@@ -75,13 +75,31 @@ pub(crate) const DEFAULT_VOICE_OAUTH_REDIRECT_URI: &str =
 /// forwarding an untrusted redirect target. Pure (no env/IO) so the fallback
 /// policy is unit-testable; [`resolve_voice_oauth_redirect_uri`] reads the env.
 pub(crate) fn sanitize_voice_oauth_redirect_uri(configured: Option<&str>) -> String {
-    // (Pre-fix behaviour, split into its own `test:` commit for the IG3
-    // fails-before-fix proof: forward the configured value unvalidated, falling
-    // back to the default only when the env var is entirely absent. The `fix:`
-    // commit replaces this body with allowlist validation.)
-    configured
-        .map(str::to_string)
-        .unwrap_or_else(|| DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string())
+    let Some(raw) = configured else {
+        return DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string();
+    };
+    let trimmed = raw.trim();
+    match common::url_validation::validate_external_url(trimmed) {
+        Ok(_) => trimmed.to_string(),
+        Err(reason) => {
+            tracing::warn!(
+                %reason,
+                "configured voice OAuth redirect URI failed the SSRF/URL allowlist; \
+                 using the known-safe default"
+            );
+            DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string()
+        }
+    }
+}
+
+/// Resolve the voice OAuth redirect (callback) URI for the platform whose
+/// callback env var is `env_var` (e.g. `ALEXA_REDIRECT_URI`,
+/// `GOOGLE_VOICE_REDIRECT_URI`), validating the configured value against the
+/// shared SSRF/URL allowlist and falling back to the known-safe default on any
+/// failure. Thin env wrapper over [`sanitize_voice_oauth_redirect_uri`], which
+/// holds the (pure, unit-tested) validation + fallback policy.
+pub(crate) fn resolve_voice_oauth_redirect_uri(env_var: &str) -> String {
+    sanitize_voice_oauth_redirect_uri(std::env::var(env_var).ok().as_deref())
 }
 
 /// RFC 6749 §5.2 HTTP status for an OAuth 2.0 token-error code.
@@ -643,15 +661,15 @@ mod tests {
         // safe default (NOT forwarded to the provider). Each is unsafe for an
         // env-independent reason so RUST_ENV cannot change the outcome.
         for unsafe_value in [
-            "",                                                   // empty
-            "   ",                                                // whitespace only
-            "not a url",                                          // malformed
-            "javascript:alert(document.cookie)",                 // disallowed scheme
-            "ftp://example.com/callback",                        // disallowed scheme
+            "",                                                      // empty
+            "   ",                                                   // whitespace only
+            "not a url",                                             // malformed
+            "javascript:alert(document.cookie)",                     // disallowed scheme
+            "ftp://example.com/callback",                            // disallowed scheme
             "https://10.0.0.1/api/v1/webhooks/voice/oauth/callback", // private IP (SSRF)
-            "https://169.254.169.254/callback",                  // cloud-metadata host
-            "https://metadata.google.internal/callback",         // blocked internal host
-            "https://redis.internal/callback",                   // blocked .internal TLD
+            "https://169.254.169.254/callback",                      // cloud-metadata host
+            "https://metadata.google.internal/callback",             // blocked internal host
+            "https://redis.internal/callback",                       // blocked .internal TLD
         ] {
             assert_eq!(
                 sanitize_voice_oauth_redirect_uri(Some(unsafe_value)),
@@ -675,9 +693,7 @@ mod tests {
             "a valid public https redirect must be preserved"
         );
         assert_eq!(
-            sanitize_voice_oauth_redirect_uri(Some(
-                "  https://voice.example.com/callback  "
-            )),
+            sanitize_voice_oauth_redirect_uri(Some("  https://voice.example.com/callback  ")),
             "https://voice.example.com/callback",
             "a valid redirect must be trimmed and preserved"
         );
