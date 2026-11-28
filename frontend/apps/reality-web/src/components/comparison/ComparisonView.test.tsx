@@ -196,3 +196,42 @@ describe('ComparisonView — shape guard on malformed comparison entries', () =>
     expect(container.querySelector('table')).toBeNull();
   });
 });
+
+describe('ComparisonView — sentinel (not "NaN") for untrusted numeric fields', () => {
+  it('renders "-" instead of "NaN" in the price + price-per-m² rows for a non-numeric price', async () => {
+    // Bug (`code-review-reality-web-comparison-unchecked-cast`): the `price`
+    // and `pricePerSqm` rows trusted `listing.price` / `listing.area` as the
+    // `number` the TS type claims, while `parseListingSummary` deliberately
+    // does NOT validate those fields. A malformed body / tampered localStorage
+    // entry with a non-numeric `price` therefore flowed straight into
+    // `Number(value)` (→ NaN) and `Math.round(l.price / l.area)` (→ NaN), and
+    // `Intl.NumberFormat.format(NaN)` rendered a literal "NaN €" cell instead
+    // of the "-" sentinel every other row uses for an absent value.
+    const good = makeListing('good', 100000, 50);
+    const bad = makeListing('bad', 'not-a-number', 50);
+    seed([good, bad]);
+
+    const { container } = render(
+      <ComparisonProvider>
+        <ComparisonView />
+      </ComparisonProvider>
+    );
+
+    await waitFor(() => expect(container.querySelector('table')).toBeTruthy());
+
+    // Regression bar: no value cell anywhere may show a literal NaN.
+    const cellText = Array.from(container.querySelectorAll('td.value-cell')).map(
+      (c) => c.textContent ?? ''
+    );
+    expect(cellText.some((text) => /NaN/.test(text))).toBe(false);
+
+    // The malformed listing's price cell is the "-" sentinel (listings render
+    // in seeded order: good = column 0, bad = column 1).
+    const priceRow = container.querySelectorAll('tbody tr')[0];
+    const priceCells = priceRow.querySelectorAll('td.value-cell');
+    expect(priceCells).toHaveLength(2);
+    expect(priceCells[1].textContent).toBe('-');
+    // ...while the well-formed listing still renders a real amount.
+    expect(priceCells[0].textContent ?? '').toMatch(/\d/);
+  });
+});
