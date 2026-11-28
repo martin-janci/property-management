@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-28T18:29:20Z",
+  "archived_at": "2026-11-28T20:29:21Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -14792,6 +14792,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-21T02:23:44Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-community-list-routes-empty-retry2",
+      "action": "ppt web ui community list routes empty [retry 2/2 of failed code-review-ppt-web-ui-community-list-routes-empty]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-28T02:25:22Z (retry_of=code-review-ppt-web-ui-community-list-routes-empty reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T00:49:19Z) | gc1-reconcile 2026-11-28T20:24:06Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T02:25:22Z",
+      "retry_of": "code-review-ppt-web-ui-community-list-routes-empty",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-28T20:24:06Z"
       }
     },
     {
@@ -35002,6 +35023,33 @@
         "merged_pr": 3845,
         "merged_at": "2026-11-26T20:32:20Z",
         "at": "2026-11-26T22:23:46Z"
+      }
+    },
+    {
+      "id": "gh-issue-3909",
+      "action": "Follow-up: nil-id notification-group retention is documented + logged but never enforced, and the cohort metric is a constant (PR #3901) (Closes #3909)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-11-28T14:24:49Z (#3909) | gc1-reconcile 2026-11-28T20:24:06Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T14:24:49Z",
+      "issue_ref": {
+        "number": 3909,
+        "url": "https://github.com/martin-janci/property-management/issues/3909",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3911,
+        "merged_at": "2026-11-28T18:34:40Z",
+        "at": "2026-11-28T20:24:06Z"
       }
     },
     {
