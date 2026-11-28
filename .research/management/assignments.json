@@ -223,18 +223,18 @@
     {
       "task_id": "code-review-api-handlers-voice-oauth-redirect-fallback",
       "branch": "auto-impl/code-review-api-handlers-voice-oauth-red-e981be9a",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-28T22:26:36Z",
-      "last_updated": "2026-11-28T22:26:36Z",
-      "status_changed_at": "2026-11-28T22:26:36Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-28T23:07:53Z",
+      "status_changed_at": "2026-11-28T23:07:53Z",
+      "pr_number": 3925,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3925",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3925 status=done specialist=rust-backend scope_drift=false note=validated voice OAuth redirect via common::validate_external_url with safe fallback (voice_webhooks/oauth.rs + ai/voice.rs); fmt+clippy(-p api-server)+2 new tests green; 22 DB/network tests env-blocked in cloud runner, deferred to backend.yml CI; IG3 two-commit split; DRAFT PR #3925",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -265,5 +265,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-28T23:04:51Z"
+  "generated": "2026-11-28T23:07:53Z"
 }
