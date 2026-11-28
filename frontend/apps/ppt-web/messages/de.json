@@ -7271,6 +7271,7 @@
       "ocrEnabled": "Texterkennung (OCR) aktiv",
       "processing": "Bild wird per OCR verarbeitet...",
       "processingFailed": "Texterkennung fehlgeschlagen. Bitte geben Sie den Wert manuell ein.",
+      "correctionFailed": "Ihre OCR-Korrektur konnte nicht gespeichert werden. Ihre Ablesung wurde dennoch erfasst.",
       "uploadForOcr": "Foto für automatische Ablesung hochladen"
     },
     "notice": {
