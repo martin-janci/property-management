@@ -39,6 +39,7 @@ export interface UseAmlDashboardResult {
   // Data
   assessments: AmlRiskAssessment[];
   thresholds: AmlThresholdsDisplay | null;
+  thresholdsError: Error | null;
   countryRisks: CountryRiskDisplay[];
   assessmentsLoading: boolean;
   assessmentsError: Error | null;
@@ -82,8 +83,10 @@ export function useAmlDashboard(): UseAmlDashboardResult {
     flagged_only: flaggedOnly || undefined,
   });
 
-  // Fetch thresholds from API
-  const { data: thresholdsData } = useAmlThresholds();
+  // Fetch thresholds from API. Capture `error` too: dropping it here silently
+  // removed the thresholds section (AmlThresholdsSection renders null when the
+  // data is absent) with no feedback to the user when the request failed.
+  const { data: thresholdsData, error: thresholdsError } = useAmlThresholds();
 
   // Fetch country risks from API
   const { data: countryRisksData } = useCountryRisks();
@@ -230,6 +233,7 @@ export function useAmlDashboard(): UseAmlDashboardResult {
     setFlaggedOnly,
     assessments,
     thresholds,
+    thresholdsError,
     countryRisks,
     assessmentsLoading,
     assessmentsError,

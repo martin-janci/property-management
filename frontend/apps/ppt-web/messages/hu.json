@@ -11,7 +11,8 @@
       "title": "AML küszöbértékek",
       "transaction": "Tranzakciós küszöbérték",
       "cumulative": "Kumulatív küszöbérték",
-      "reviewScore": "Felülvizsgálati pontszám küszöbértéke"
+      "reviewScore": "Felülvizsgálati pontszám küszöbértéke",
+      "loadError": "Az AML küszöbértékek betöltése sikertelen: {{message}}"
     },
     "countryRisks": {
       "title": "Országkockázati adatbázis",

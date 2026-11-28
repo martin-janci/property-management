@@ -34,6 +34,7 @@ export const AmlDashboardPage: React.FC = () => {
     setFlaggedOnly,
     assessments,
     thresholds,
+    thresholdsError,
     countryRisks,
     assessmentsLoading,
     assessmentsError,
@@ -92,7 +93,7 @@ export const AmlDashboardPage: React.FC = () => {
       </div>
 
       {/* Thresholds Info */}
-      <AmlThresholdsSection thresholds={thresholds} />
+      <AmlThresholdsSection thresholds={thresholds} error={thresholdsError} />
 
       {/* Country Risks */}
       <AmlCountryRisksTable countryRisks={countryRisks} />

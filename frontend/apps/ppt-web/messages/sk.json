@@ -11,7 +11,8 @@
       "title": "Prahové hodnoty AML",
       "transaction": "Prahová hodnota transakcie",
       "cumulative": "Kumulatívna prahová hodnota",
-      "reviewScore": "Prahové skóre na preskúmanie"
+      "reviewScore": "Prahové skóre na preskúmanie",
+      "loadError": "Nepodarilo sa načítať prahové hodnoty AML: {{message}}"
     },
     "countryRisks": {
       "title": "Databáza rizík krajín",
