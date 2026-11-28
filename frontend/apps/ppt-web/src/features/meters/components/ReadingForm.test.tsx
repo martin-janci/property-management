@@ -18,15 +18,33 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-// Mock the OCR hook — this test exercises the manual-entry path only.
-vi.mock('../hooks', () => ({
-  useOcrMeterReading: () => ({
+// Mock the OCR hook. Most tests exercise the manual-entry path, but the OCR
+// feedback tests below need to vary the hook's error state per test, so the
+// returned object lives in a mutable holder the tests can reassign.
+const ocrHook = vi.hoisted(() => ({
+  current: {
+    process: vi.fn(),
+    correctAndSubmit: vi.fn(),
+    isProcessing: false,
+    processingError: null as Error | null,
+    correctionError: null as Error | null,
+    reset: vi.fn(),
+  },
+}));
+
+function resetOcrHook() {
+  ocrHook.current = {
     process: vi.fn(),
     correctAndSubmit: vi.fn(),
     isProcessing: false,
     processingError: null,
+    correctionError: null,
     reset: vi.fn(),
-  }),
+  };
+}
+
+vi.mock('../hooks', () => ({
+  useOcrMeterReading: () => ocrHook.current,
 }));
 
 function makeMeter(overrides: Partial<Meter> = {}): Meter {
@@ -51,6 +69,7 @@ const REQUIRED_ERROR = 'meters.form.errors.valueRequired';
 describe('ReadingForm value validation', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetOcrHook();
   });
 
   it('does not submit a blank value silently coerced to 0', () => {
@@ -100,5 +119,45 @@ describe('ReadingForm value validation', () => {
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ value: 150.5 }));
+  });
+});
+
+const PROCESSING_FAILED = 'meters.ocr.processingFailed';
+const CORRECTION_FAILED = 'meters.ocr.correctionFailed';
+
+describe('ReadingForm OCR failure feedback', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    resetOcrHook();
+  });
+
+  // Characterization: an OCR *extraction* failure is surfaced to the user via
+  // an error banner with a manual-entry fallback hint (not swallowed silently).
+  it('shows an error banner when OCR extraction fails', () => {
+    ocrHook.current.processingError = new Error('boom');
+
+    render(<ReadingForm meter={makeMeter()} enableOcr onSubmit={vi.fn()} onCancel={vi.fn()} />);
+
+    expect(screen.getByText(PROCESSING_FAILED)).toBeInTheDocument();
+  });
+
+  // Regression: an OCR *correction* submission failure used to be swallowed
+  // entirely — the component never consumed `correctionError`, so the user got
+  // no feedback (and the floating promise produced an unhandled rejection).
+  // The correction error must now surface its own banner.
+  it('shows an error banner when an OCR correction submit fails', () => {
+    ocrHook.current.correctionError = new Error('invalid correction');
+
+    render(<ReadingForm meter={makeMeter()} enableOcr onSubmit={vi.fn()} onCancel={vi.fn()} />);
+
+    expect(screen.getByText(CORRECTION_FAILED)).toBeInTheDocument();
+  });
+
+  // No error state → neither banner is rendered.
+  it('renders no OCR error banners when there is no OCR error', () => {
+    render(<ReadingForm meter={makeMeter()} enableOcr onSubmit={vi.fn()} onCancel={vi.fn()} />);
+
+    expect(screen.queryByText(PROCESSING_FAILED)).not.toBeInTheDocument();
+    expect(screen.queryByText(CORRECTION_FAILED)).not.toBeInTheDocument();
   });
 });
