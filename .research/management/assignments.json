@@ -179,18 +179,18 @@
     {
       "task_id": "churn-hotspot-backend-servers-api-server-src-services-notification-rs",
       "branch": "auto-impl/churn-hotspot-backend-servers-api-server-75a6794b",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-28T22:26:36Z",
-      "last_updated": "2026-11-28T22:26:36Z",
-      "status_changed_at": "2026-11-28T22:26:36Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-28T23:04:51Z",
+      "status_changed_at": "2026-11-28T23:04:51Z",
+      "pr_number": 3924,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3924",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3924 status=done specialist=rust-backend scope_drift=true note=notification.rs behavior-preserving refactor: extracted nil-id group retention into enforce_nil_id_group_retention()+nil_id_group_history() helper, +1 unit test; fmt+clippy clean; api-server tests identical failing-set to origin/dev baseline (pre-existing env/DB-only), zero regression; draft PR #3924",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -265,5 +265,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-28T22:40:27Z"
+  "generated": "2026-11-28T23:04:51Z"
 }
