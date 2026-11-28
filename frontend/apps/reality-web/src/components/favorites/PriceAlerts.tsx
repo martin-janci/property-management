@@ -20,6 +20,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Link } from '@/i18n/routing';
 import { formatPrice } from '@/lib/format';
+import { toSafeLogMessage } from '@/lib/safe-error';
 
 const UNREAD_STATUS = 'pending';
 
@@ -95,7 +96,10 @@ export function PriceAlerts() {
     try {
       await markRead.mutateAsync(alertId);
     } catch (err) {
-      console.error('Failed to mark price alert read:', err);
+      // Log only the sanitized message — a raw API-client rejection carries the
+      // originating request (incl. its body) on config/request/response, so
+      // logging `err` directly would leak that payload to the console.
+      console.error('Failed to mark price alert read:', toSafeLogMessage(err));
       setActionError(tError('description'));
     }
   };
@@ -105,7 +109,7 @@ export function PriceAlerts() {
     try {
       await markAllRead.mutateAsync();
     } catch (err) {
-      console.error('Failed to mark all price alerts read:', err);
+      console.error('Failed to mark all price alerts read:', toSafeLogMessage(err));
       setActionError(tError('description'));
     }
   };
