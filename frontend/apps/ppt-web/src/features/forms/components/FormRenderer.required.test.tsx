@@ -12,8 +12,9 @@
  *
  * In every case `onSubmit` must NOT fire and the "required" error must show.
  */
-import { fireEvent, render, screen } from '@testing-library/react';
+
 import type { FormField } from '@ppt/api-client';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { FormRenderer } from './FormRenderer';
 
@@ -33,7 +34,7 @@ describe('FormRenderer required-field enforcement', () => {
         fields={[field({ id: 'consent', fieldType: 'checkbox', label: 'I consent' })]}
         onSubmit={onSubmit}
         onCancel={vi.fn()}
-      />,
+      />
     );
 
     const box = screen.getByRole('checkbox');
@@ -52,7 +53,7 @@ describe('FormRenderer required-field enforcement', () => {
         fields={[field({ id: 'consent', fieldType: 'checkbox', label: 'I consent' })]}
         onSubmit={onSubmit}
         onCancel={vi.fn()}
-      />,
+      />
     );
 
     fireEvent.click(screen.getByRole('checkbox'));
@@ -68,7 +69,7 @@ describe('FormRenderer required-field enforcement', () => {
         fields={[field({ id: 'count', fieldType: 'number', label: 'Count' })]}
         onSubmit={onSubmit}
         onCancel={vi.fn()}
-      />,
+      />
     );
 
     const input = screen.getByRole('spinbutton');
@@ -87,7 +88,7 @@ describe('FormRenderer required-field enforcement', () => {
         fields={[field({ id: 'name', fieldType: 'text', label: 'Name' })]}
         onSubmit={onSubmit}
         onCancel={vi.fn()}
-      />,
+      />
     );
 
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '   ' } });
@@ -104,7 +105,7 @@ describe('FormRenderer required-field enforcement', () => {
         fields={[field({ id: 'name', fieldType: 'text', label: 'Name' })]}
         onSubmit={onSubmit}
         onCancel={vi.fn()}
-      />,
+      />
     );
 
     fireEvent.click(screen.getByRole('button', { name: /submit form/i }));
