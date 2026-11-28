@@ -88,7 +88,7 @@ export function ListingNotFound() {
 }
 
 export function ListingDetailContent({ listing, jsonLd, layout }: ListingDetailContentProps) {
-  const _t = useTranslations('listing');
+  const t = useTranslations('listing');
   const tNav = useTranslations('nav');
 
   const { previewLayout, inPreview, sendSectionClick } =
@@ -150,7 +150,7 @@ export function ListingDetailContent({ listing, jsonLd, layout }: ListingDetailC
       <main className="main">
         <div className="container">
           {/* Breadcrumb */}
-          <nav className="breadcrumb" aria-label="Breadcrumb">
+          <nav className="breadcrumb" aria-label={t('breadcrumb')}>
             <Link href="/">{tNav('home')}</Link>
             <span className="separator">/</span>
             <Link href="/listings">{tNav('allListings')}</Link>
