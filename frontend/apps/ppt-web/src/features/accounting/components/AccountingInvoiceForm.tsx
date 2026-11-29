@@ -52,8 +52,14 @@ const VAT_RATE_OPTIONS: { i18nKey: string; value: AccountingVatRate }[] = [
  * for the rate shown in the UI AND persisted in the payload — keeping them in
  * sync so a stored invoice can never drift from what the user saw (e.g. a SK
  * standard line showing 20% must not persist the stale default 21%).
+ *
+ * The rate matrix below MUST stay in lockstep with the backend's canonical
+ * `VatRate` enum (`backend/crates/db/src/models/accounting.rs` —
+ * `cz_percentage()` / `sk_percentage()`). `AccountingInvoiceForm.test.tsx`
+ * pins the full matrix to those values so a one-sided edit here (or there)
+ * surfaces as a failing test instead of a silently drifted invoice.
  */
-function resolveVatRate(item: InvoiceFormItem, country: 'CZ' | 'SK'): number {
+export function resolveVatRate(item: InvoiceFormItem, country: 'CZ' | 'SK'): number {
   switch (item.vatRateType) {
     case 'standard':
       return country === 'CZ' ? 21 : 20;
