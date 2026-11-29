@@ -38,11 +38,13 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({
 
   const ltvRatio = totalValue > 0 ? (totalDebt / totalValue) * 100 : 0;
 
+  const interactive = typeof onClick === 'function';
+
   return (
     <div
-      className={`bg-white rounded-lg shadow-md p-6 cursor-pointer hover:shadow-lg transition-shadow ${
-        !isActive ? 'opacity-60' : ''
-      }`}
+      className={`bg-white rounded-lg shadow-md p-6 transition-shadow ${
+        interactive ? 'cursor-pointer hover:shadow-lg' : ''
+      } ${!isActive ? 'opacity-60' : ''}`}
       onClick={onClick}
     >
       <div className="flex justify-between items-start mb-4">
