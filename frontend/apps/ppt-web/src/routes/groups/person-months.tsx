@@ -37,6 +37,7 @@ import { useTranslation } from 'react-i18next';
 import { Route, useNavigate, useParams } from 'react-router-dom';
 import { ProtectedRoute, useToast } from '../../components';
 import { useAuth } from '../../contexts';
+import { ErrorState } from '../../features/errors';
 import { PendingSubmissionsPanel } from '../../features/person-months/components/PendingSubmissionsPanel';
 import type { PersonMonth as UiPersonMonth } from '../../features/person-months/components/PersonMonthCard';
 import type { YearlySummary as UiYearlySummary } from '../../features/person-months/components/YearlySummaryChart';
@@ -90,9 +91,15 @@ interface BuildingUnit {
  * the shared axios interceptors apply — most importantly Bearer-token
  * injection. A raw `fetch()` here bypassed the JWT interceptor and 401'd for
  * real signed-in users, silently leaving the units dropdown empty.
+ *
+ * Returns the query's `isError`/`error`/`refetch` alongside the units so
+ * callers can tell "this building genuinely has no units" (success, empty)
+ * apart from "the units request failed" (error). Swallowing the error branch
+ * reproduced the same empty-dropdown symptom the JWT fix above cured, just via
+ * a different failure (5xx / network drop / unrecoverable 401).
  */
 export function useBuildingUnits(buildingId: string | undefined) {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ['person-months', 'building-units', buildingId ?? ''],
     enabled: !!buildingId,
     queryFn: async (): Promise<BuildingUnit[]> => {
@@ -112,7 +119,7 @@ export function useBuildingUnits(buildingId: string | undefined) {
       return units;
     },
   });
-  return { units: data ?? [], isLoading };
+  return { units: data ?? [], isLoading, isError, error, refetch };
 }
 
 // ============================================================================
@@ -177,7 +184,12 @@ function PersonMonthsPageRoute() {
   const [month, setMonth] = useState(currentMonth);
 
   const buildingQuery = useBuilding(buildingId);
-  const { units, isLoading: unitsLoading } = useBuildingUnits(buildingId);
+  const {
+    units,
+    isLoading: unitsLoading,
+    isError: unitsError,
+    refetch: refetchUnits,
+  } = useBuildingUnits(buildingId);
   const entriesQuery = useBuildingPersonMonths(buildingId, { year, month });
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -204,6 +216,16 @@ function PersonMonthsPageRoute() {
           }),
       }
     );
+
+  // A failed /units fetch must not masquerade as "this building has no units":
+  // surface the error (with retry) instead of rendering an empty unit list.
+  if (unitsError) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <ErrorState title={t('personMonths.errors.failedToLoad')} onRetry={() => refetchUnits()} />
+      </div>
+    );
+  }
 
   const buildingName = buildingQuery.data?.name ?? '';
   const summary = buildBuildingSummary(
@@ -257,7 +279,7 @@ function BulkEntryPageRoute() {
   const { buildingId = '' } = useParams<{ buildingId: string }>();
 
   const buildingQuery = useBuilding(buildingId);
-  const { units } = useBuildingUnits(buildingId);
+  const { units, isError: unitsError, refetch: refetchUnits } = useBuildingUnits(buildingId);
   const entriesQuery = useBuildingPersonMonths(buildingId, {
     year: currentYear,
     month: currentMonth,
@@ -290,6 +312,16 @@ function BulkEntryPageRoute() {
       })),
     };
   };
+
+  // Distinguish a genuinely unit-less building from a failed /units load so the
+  // manager isn't shown an empty bulk-entry form they can't act on.
+  if (unitsError) {
+    return (
+      <div className="max-w-4xl mx-auto px-4 py-8">
+        <ErrorState title={t('personMonths.errors.failedToLoad')} onRetry={() => refetchUnits()} />
+      </div>
+    );
+  }
 
   return (
     <BulkEntryPage
