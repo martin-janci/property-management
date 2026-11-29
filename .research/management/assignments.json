@@ -93,18 +93,18 @@
     {
       "task_id": "gh-issue-3940",
       "branch": "auto-impl/gh-issue-3940-6b044f4d",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-29T10:30:32Z",
-      "last_updated": "2026-11-29T10:30:32Z",
-      "status_changed_at": "2026-11-29T10:30:32Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-29T10:55:41Z",
+      "status_changed_at": "2026-11-29T10:55:41Z",
+      "pr_number": 3942,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3942",
       "merged_at": null,
       "specialist": null,
-      "implementer_summary": null,
+      "implementer_summary": "pr=3942 status=done specialist=rust-backend scope_drift=true note=sanitized api-server /readiness DB+Redis error leak (tracing::error!+generic body, mirrors #3896); IG3 two-commit split; fmt+clippy green",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -113,5 +113,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-29T10:39:31Z"
+  "generated": "2026-11-29T10:55:41Z"
 }
