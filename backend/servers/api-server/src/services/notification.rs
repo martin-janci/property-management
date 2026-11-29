@@ -325,6 +325,21 @@ fn evaluate_nil_id_group_touch(
     }
 }
 
+/// The `(created_at, latest_notification_at)` history to evaluate a nil-id
+/// group's retention against.
+///
+/// A group that already exists contributes its own stored timestamps; a
+/// not-yet-created group has no history and is treated as **fresh** — created
+/// and last touched at `now` — so a group's first notification never trips the
+/// staleness/reset path. Extracted so this "missing group is fresh" decision is
+/// named and unit-testable instead of an inline `unwrap_or` in `send_to_user`.
+fn nil_id_group_history(
+    existing: Option<(DateTime<Utc>, DateTime<Utc>)>,
+    now: DateTime<Utc>,
+) -> (DateTime<Utc>, DateTime<Utc>) {
+    existing.unwrap_or((now, now))
+}
+
 /// Notification service for sending notifications across channels.
 pub struct NotificationService {
     pool: DbPool,
@@ -482,6 +497,86 @@ impl NotificationService {
         }
     }
 
+    /// Enforce the #3863 nil-id event-type group retention policy for a nil-id
+    /// group that is about to receive an in-app notification, and record its
+    /// cohort metrics.
+    ///
+    /// Only nil-id event-type groups (entity-less, `Uuid::nil()` id) carry the
+    /// unbounded-accumulation / time-based-reset semantics; entity-backed groups
+    /// are self-limiting, so the caller invokes this only for the nil-id case.
+    ///
+    /// Reads the group's real history (if it already exists) so the cohort
+    /// reflects when it was *created* and the staleness reflects when it was
+    /// *last touched*, not the current instant; a not-yet-created group is
+    /// treated as fresh. Logs the cohort/retention metrics and, when the group
+    /// has gone stale, resets its running count + retention window before the
+    /// caller appends the incoming notification, so lifetime growth stays bounded.
+    ///
+    /// Extracted verbatim from `send_to_user`'s in-app arm so that large method
+    /// carries one line per channel instead of this ~50-line retention block.
+    async fn enforce_nil_id_group_retention(
+        &self,
+        user_id: Uuid,
+        group_entity_type: &str,
+        group_entity_id: Uuid,
+        event_type: &str,
+        now: DateTime<Utc>,
+    ) {
+        // Read the group's real history (if it already exists) so the cohort
+        // and staleness reflect when the group was created / last touched, not
+        // the current instant. A not-yet-created group is treated as fresh.
+        let existing = match self
+            .granular_notification_repo
+            .get_group_for_user_entity(user_id, group_entity_type, group_entity_id)
+            .await
+        {
+            Ok(group) => group,
+            Err(e) => {
+                tracing::warn!(
+                    user_id = %user_id,
+                    error = %e,
+                    "Failed to read nil-id group for retention check"
+                );
+                None
+            }
+        };
+        let (created_at, latest_notification_at) = nil_id_group_history(
+            existing
+                .as_ref()
+                .map(|g| (g.created_at, g.latest_notification_at)),
+            now,
+        );
+        let touch = evaluate_nil_id_group_touch(created_at, latest_notification_at, now);
+        tracing::info!(
+            target: "notification_group_metrics",
+            user_id = %user_id,
+            event_type = %event_type,
+            cohort = ?touch.cohort,
+            retention_days = NIL_ID_GROUP_RETENTION_DAYS,
+            retention_deadline = %touch.retention_deadline,
+            needs_reset = touch.needs_reset,
+            "nil-id event-type notification group touched"
+        );
+        // A stale group has gone past its retention window: reset its running
+        // count + window before the append, so the group's lifetime growth
+        // stays bounded.
+        if touch.needs_reset {
+            if let Some(group) = existing.as_ref() {
+                if let Err(e) = self
+                    .granular_notification_repo
+                    .reset_nil_id_group_window(user_id, group.id)
+                    .await
+                {
+                    tracing::error!(
+                        user_id = %user_id,
+                        error = %e,
+                        "Failed to reset stale nil-id notification group"
+                    );
+                }
+            }
+        }
+    }
+
     /// Send a notification to a single user.
     pub async fn send_to_user(
         &self,
@@ -580,60 +675,14 @@ impl NotificationService {
                     // the unbounded-accumulation / time-based-reset semantics;
                     // entity-backed groups are self-limiting and skipped here.
                     if is_nil_id_group(group_entity_id) {
-                        let now = Utc::now();
-                        // Read the group's real history (if it already exists) so
-                        // the cohort and staleness reflect when the group was
-                        // created / last touched, not the current instant. A
-                        // not-yet-created group is treated as fresh (created now).
-                        let existing = match self
-                            .granular_notification_repo
-                            .get_group_for_user_entity(user_id, group_entity_type, group_entity_id)
-                            .await
-                        {
-                            Ok(group) => group,
-                            Err(e) => {
-                                tracing::warn!(
-                                    user_id = %user_id,
-                                    error = %e,
-                                    "Failed to read nil-id group for retention check"
-                                );
-                                None
-                            }
-                        };
-                        let (created_at, latest_notification_at) = existing
-                            .as_ref()
-                            .map(|g| (g.created_at, g.latest_notification_at))
-                            .unwrap_or((now, now));
-                        let touch =
-                            evaluate_nil_id_group_touch(created_at, latest_notification_at, now);
-                        tracing::info!(
-                            target: "notification_group_metrics",
-                            user_id = %user_id,
-                            event_type = %event_type,
-                            cohort = ?touch.cohort,
-                            retention_days = NIL_ID_GROUP_RETENTION_DAYS,
-                            retention_deadline = %touch.retention_deadline,
-                            needs_reset = touch.needs_reset,
-                            "nil-id event-type notification group touched"
-                        );
-                        // A stale group has gone past its retention window: reset
-                        // its running count + window before the append below, so
-                        // the group's lifetime growth stays bounded.
-                        if touch.needs_reset {
-                            if let Some(group) = existing.as_ref() {
-                                if let Err(e) = self
-                                    .granular_notification_repo
-                                    .reset_nil_id_group_window(user_id, group.id)
-                                    .await
-                                {
-                                    tracing::error!(
-                                        user_id = %user_id,
-                                        error = %e,
-                                        "Failed to reset stale nil-id notification group"
-                                    );
-                                }
-                            }
-                        }
+                        self.enforce_nil_id_group_retention(
+                            user_id,
+                            group_entity_type,
+                            group_entity_id,
+                            event_type,
+                            Utc::now(),
+                        )
+                        .await;
                     }
                     if let Err(e) = self
                         .granular_notification_repo
@@ -1372,6 +1421,36 @@ mod tests {
         assert!(
             nil_id_group_retention_deadline(fresh_latest) > now,
             "a group idle for less than the retention window is not yet resettable"
+        );
+    }
+
+    /// A not-yet-created nil-id group has no stored history, so its retention
+    /// evaluation must treat it as fresh (created and last touched at `now`) —
+    /// otherwise a group's very first notification could be misclassified as a
+    /// stale, pre-cutoff group and wrongly reset. An existing group contributes
+    /// its own stored timestamps unchanged.
+    #[test]
+    fn nil_id_group_history_treats_missing_group_as_fresh() {
+        let now = DateTime::<Utc>::from_timestamp(NOTIFICATION_GROUPING_3863_CUTOFF_UNIX, 0)
+            .expect("cutoff constant is a valid timestamp");
+
+        // Missing group → fresh: both timestamps are `now`, so a touch evaluated
+        // from this history is PostGrouping and never flags a reset.
+        assert_eq!(nil_id_group_history(None, now), (now, now));
+        let fresh = evaluate_nil_id_group_touch(now, now, now);
+        assert_eq!(fresh.cohort, GroupCohort::PostGrouping);
+        assert!(
+            !fresh.needs_reset,
+            "a brand-new nil-id group must never be flagged stale on first touch"
+        );
+
+        // Existing group → its own stored timestamps, passed through verbatim.
+        let created_at = now - Duration::days(400);
+        let latest_notification_at = now - Duration::days(1);
+        assert_eq!(
+            nil_id_group_history(Some((created_at, latest_notification_at)), now),
+            (created_at, latest_notification_at),
+            "an existing group must keep its own created/last-touched timestamps"
         );
     }
 
