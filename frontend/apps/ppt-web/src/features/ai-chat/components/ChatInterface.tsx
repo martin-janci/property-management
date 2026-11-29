@@ -140,7 +140,8 @@ export function ChatInterface({
           helpful,
         });
       } catch {
-        // Error handling
+        // Failure is reflected in messageFeedback.isError and rendered in the
+        // error banner below instead of being silently swallowed.
       }
     },
     [messageFeedback]
@@ -265,6 +266,11 @@ export function ChatInterface({
         {deleteSession.isError && (
           <div className="mx-4 mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-sm" role="alert">
             {t('aiChat.deleteError')}
+          </div>
+        )}
+        {messageFeedback.isError && (
+          <div className="mx-4 mb-4 p-3 bg-red-50 text-red-700 rounded-lg text-sm" role="alert">
+            {t('common.submitFailed')}
           </div>
         )}
       </div>
