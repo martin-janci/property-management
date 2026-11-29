@@ -22,7 +22,7 @@
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-29T08:32:00Z",
       "quarantined_at": "2026-11-29T10:39:31Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict \u2014 needs manual rebase"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
     },
     {
       "task_id": "code-review-mobile-rn-useapi-unchecked-cast",
@@ -117,15 +117,15 @@
       "branch": "auto-impl/code-review-ppt-web-ui-community-wired-n-18d31192",
       "status": "review",
       "claimed_at": "2026-11-29T16:27:21Z",
-      "last_updated": "2026-11-29T16:43:49Z",
+      "last_updated": "2026-11-29T16:45:27Z",
       "status_changed_at": "2026-11-29T16:43:49Z",
       "pr_number": 3951,
       "pr_url": "https://github.com/martin-janci/property-management/pull/3951",
       "merged_at": null,
       "specialist": "react-web",
       "implementer_summary": "pr=3951 status=done specialist=react-web scope_drift=true code_reuse_warn=none note=community-wired-finding-not-reproducible-added-3-char-tests-verify-green-VERIFY-OK-62dc2a95",
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
+      "reviewer_summary": "verdict=approve head_oid=30aa6afc35dcab0e1fd2f775e9344e080cabb3a5 note=tests-only-community-characterization-ci-green-selfapprove-blocked-posted-comment",
+      "last_reviewed_oid": "30aa6afc35dcab0e1fd2f775e9344e080cabb3a5",
       "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -135,5 +135,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-29T14:40:06Z"
+  "generated": "2026-11-29T16:45:51Z"
 }
