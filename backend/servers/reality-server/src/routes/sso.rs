@@ -2200,6 +2200,53 @@ mod introspect_negcache_tests {
     }
 }
 
+// ============ PM-unreachable classification tests (pm-integration) ============
+//
+// Regression guard for the SSO graceful-fail contract: a PM identity-provider
+// *outage* (connect refused / DNS failure / TLS handshake failure / the
+// connect- or request-timeout firing) during the OAuth callback must surface as
+// a retryable `503 Service Unavailable`, NOT a `400 Bad Request`. Before this
+// fix every `exchange_code_for_tokens` / `get_user_info` failure — transport
+// outage and genuine OAuth rejection alike — mapped to `400`, telling the
+// browser the sign-in request itself was malformed and not to retry while PM
+// was merely down (task pm-integration-pm-api-client-timeout).
+#[cfg(test)]
+mod pm_unreachable_classify_tests {
+    use super::pm_call_failed_unreachable;
+    use std::time::Duration;
+
+    /// A real reqwest transport failure (connection refused — nothing listens on
+    /// 127.0.0.1:1) must be classified as "PM unreachable" so the callback
+    /// returns 503.
+    #[tokio::test]
+    async fn connection_refused_is_unreachable() {
+        let transport_err = reqwest::Client::new()
+            .get("http://127.0.0.1:1/token")
+            .timeout(Duration::from_millis(500))
+            .send()
+            .await
+            .expect_err("nothing listens on port 1 — send must fail at transport");
+        let err = anyhow::Error::from(transport_err);
+        assert!(
+            pm_call_failed_unreachable(&err),
+            "a connect/transport failure must be classified PM-unreachable (-> 503): {err:#}",
+        );
+    }
+
+    /// A genuine upstream OAuth rejection — PM answered with a non-2xx body, which
+    /// the helpers wrap as a plain `anyhow!` string with no reqwest transport
+    /// source — is the caller's problem (bad/expired auth code) and must stay a
+    /// 400, i.e. NOT be classified unreachable.
+    #[test]
+    fn upstream_rejection_is_not_unreachable() {
+        let err = anyhow::anyhow!("Token exchange failed: {{\"error\":\"invalid_grant\"}}");
+        assert!(
+            !pm_call_failed_unreachable(&err),
+            "a genuine PM 4xx rejection must stay a 400, not be treated as an outage",
+        );
+    }
+}
+
 // ==================== Cookie security unit tests (P0-12) ====================
 
 #[cfg(test)]
