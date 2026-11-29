@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-29T12:31:18Z",
+  "archived_at": "2026-11-29T12:42:22Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -12570,6 +12570,24 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-financial-query-no-error",
+      "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web core financial query no error",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T20:25:54Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-31"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-financial-query-silent-error",
       "action": "ppt web core financial query silent error",
       "owner_role": "pm-backend",
@@ -17648,6 +17666,24 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-registry-full-reload-nav",
+      "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web ui registry full reload nav",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d ppt-web-ui score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T20:25:54Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-11-01"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-registry-fullpage-nav",
       "action": "ppt web ui registry fullpage nav",
       "owner_role": "pm-tech-lead",
@@ -18246,6 +18282,24 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-suggested-q-hardcoded-en",
+      "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web ui suggested q hardcoded en",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T20:25:54Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-11-01"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-toast-copy-timer-no-cleanup",
       "action": "ppt web ui toast copy timer no cleanup",
       "owner_role": "pm-backend",
@@ -18458,6 +18512,24 @@
         "merged_pr": 3020,
         "merged_at": "2026-10-07T10:39:34Z",
         "at": "2026-10-07T14:28:37Z"
+      }
+    },
+    {
+      "id": "code-review-price-map-mode-unvalidated",
+      "action": "[DUPLICATE-ALREADY-ON-DEV] price map mode unvalidated",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T20:25:54Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-11-01"
       }
     },
     {
