@@ -707,24 +707,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-ppt-web-core-person-months-units-swallow",
-      "action": "ppt web core person months units swallow",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T20:25:54Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-31"
-      }
-    },
-    {
       "id": "code-review-mobile-rn-useapi-unchecked-cast",
       "action": "mobile rn useapi unchecked cast",
       "owner_role": "pm-backend",

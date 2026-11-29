@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-29T16:27:59Z",
+  "archived_at": "2026-11-29T18:31:59Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -13474,6 +13474,30 @@
         "merged_pr": 2742,
         "merged_at": "2026-08-12T16:14:18Z",
         "at": "2026-08-12T16:42:45Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-person-months-units-swallow",
+      "action": "ppt web core person months units swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d ppt-web-core score=2 vector=bug) | dev-reconcile 2026-11-29T18:26:15Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T20:25:54Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-31"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "fcbf45c75146e90ea014e622c8879fdde9776207",
+        "subject": "code-review-ppt-web-core-person-months-units-swallow: surface person-months units-load error (#3950)",
+        "at": "2026-11-29T18:26:15Z"
       }
     },
     {
