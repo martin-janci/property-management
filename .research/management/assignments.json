@@ -133,28 +133,6 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
-    },
-    {
-      "task_id": "test-gap-pr-3900-no-regression-test",
-      "branch": "auto-impl/test-gap-pr-3900-no-regression-test-b698f170",
-      "status": "in-progress",
-      "claimed_at": "2026-11-29T18:31:51Z",
-      "last_updated": "2026-11-29T18:31:51Z",
-      "status_changed_at": "2026-11-29T18:31:51Z",
-      "pr_number": null,
-      "pr_url": null,
-      "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": null,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
     }
   ],
   "generated": "2026-11-29T18:31:59Z"
