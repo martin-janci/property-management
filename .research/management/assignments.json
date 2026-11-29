@@ -49,18 +49,18 @@
     {
       "task_id": "pm-integration-notification-retention-contract-2026-11-29",
       "branch": "auto-impl/pm-integration-notification-retention-co-33332e76",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-29T12:31:00Z",
-      "last_updated": "2026-11-29T12:31:00Z",
-      "status_changed_at": "2026-11-29T12:31:00Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-29T13:02:42Z",
+      "status_changed_at": "2026-11-29T13:02:42Z",
+      "pr_number": 3946,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3946",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3946 status=done specialist=rust-backend scope_drift=true note=verified #3911 no wire-contract/backfill change; landed characterization test for exclusive nil-id staleness boundary; draft PR #3946",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -69,5 +69,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-29T12:50:26Z"
+  "generated": "2026-11-29T13:02:42Z"
 }
