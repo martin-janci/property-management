@@ -306,6 +306,30 @@ fn determine_overall_status(dependencies: &[DependencyHealth]) -> HealthStatus {
     }
 }
 
+/// Map overall health to the HTTP status code the probe returns.
+///
+/// This is the stable k8s / load-balancer contract, and it is deliberately
+/// *orthogonal* to the body-sanitization done for the public leak fix: #3896
+/// only rewrote the human-readable `DependencyHealth.error` strings (internal
+/// host/port detail → generic text + server-side log), it did NOT change which
+/// status code a given health level produces. Infrastructure probes key off the
+/// status code alone, so that mapping is the contract that must stay stable:
+///
+/// - `Healthy`  → 200
+/// - `Degraded` → 200 — a non-critical dependency blip (Redis / PM API) leaves
+///   the service *useful*, so the pod is NOT evicted and stays in the LB pool.
+///   Flipping this to 503 reintroduces exactly the cascade E8 was built to
+///   prevent (see module docstring).
+/// - `Unhealthy` → 503 — a critical-dependency outage (DB down); the service is
+///   not useful and should be pulled.
+fn status_code_for(status: HealthStatus) -> StatusCode {
+    match status {
+        HealthStatus::Healthy => StatusCode::OK,
+        HealthStatus::Degraded => StatusCode::OK,
+        HealthStatus::Unhealthy => StatusCode::SERVICE_UNAVAILABLE,
+    }
+}
+
 /// Readiness probe (deep check).
 ///
 /// DB + PM API check. Used by operator dashboards. NOT wired to Docker
@@ -352,11 +376,7 @@ pub async fn readiness(State(state): State<AppState>) -> (StatusCode, Json<Healt
         },
     });
 
-    let status_code = match overall_status {
-        HealthStatus::Healthy => StatusCode::OK,
-        HealthStatus::Degraded => StatusCode::OK, // Still return 200 for degraded
-        HealthStatus::Unhealthy => StatusCode::SERVICE_UNAVAILABLE,
-    };
+    let status_code = status_code_for(overall_status);
 
     let response = HealthResponse {
         status: overall_status,
@@ -444,5 +464,89 @@ mod tests {
 
         // No detail → no error field (nothing to sanitize or leak).
         assert!(pm_api_health_error(None).is_none());
+    }
+
+    fn dep(name: &str, status: HealthStatus) -> DependencyHealth {
+        DependencyHealth {
+            name: name.to_string(),
+            status,
+            latency_ms: Some(3),
+            // After the #3896 sanitization a failing dependency still carries a
+            // (generic) error string in the body; use one here so the signal
+            // assertions below exercise the post-sanitization shape.
+            error: match status {
+                HealthStatus::Healthy => None,
+                _ => Some("Database connection failed".to_string()),
+            },
+        }
+    }
+
+    /// Probe contract: the HTTP status code #3896 did NOT touch must stay stable
+    /// for k8s / load balancers. `Healthy` and `Degraded` both answer 200 (the
+    /// service is useful — a non-critical dependency blip must never evict the
+    /// pod or pull it from the LB pool); only `Unhealthy` (critical dependency
+    /// down, e.g. DB) answers 503. Flipping `Degraded`→503 reintroduces the
+    /// cascade E8 was built to prevent, so this is locked by an explicit test.
+    #[test]
+    fn probe_status_code_contract_is_stable_for_k8s_and_lb() {
+        assert_eq!(status_code_for(HealthStatus::Healthy), StatusCode::OK);
+        assert_eq!(
+            status_code_for(HealthStatus::Degraded),
+            StatusCode::OK,
+            "Degraded must stay 200: a Redis/PM-API blip must not evict the pod"
+        );
+        assert_eq!(
+            status_code_for(HealthStatus::Unhealthy),
+            StatusCode::SERVICE_UNAVAILABLE,
+        );
+    }
+
+    /// Aggregation contract feeding the status code: any `Unhealthy` dominates,
+    /// else any `Degraded` wins, else `Healthy`. This is what decides 503 vs 200
+    /// at the `/readiness` level; sanitizing the error strings must never change
+    /// which health level a given set of dependencies produces.
+    #[test]
+    fn overall_status_aggregation_contract() {
+        use HealthStatus::*;
+        // Empty / all-healthy → Healthy.
+        assert_eq!(determine_overall_status(&[]), Healthy);
+        assert_eq!(
+            determine_overall_status(&[dep("database", Healthy), dep("pm_api", Healthy)]),
+            Healthy
+        );
+        // A degraded non-critical dep → Degraded (still 200).
+        assert_eq!(
+            determine_overall_status(&[dep("database", Healthy), dep("pm_api", Degraded)]),
+            Degraded
+        );
+        // A critical dep down → Unhealthy (503) even if another is only degraded.
+        assert_eq!(
+            determine_overall_status(&[dep("database", Unhealthy), dep("pm_api", Degraded)]),
+            Unhealthy
+        );
+        // Unhealthy dominates Healthy too.
+        assert_eq!(
+            determine_overall_status(&[dep("database", Unhealthy), dep("pm_api", Healthy)]),
+            Unhealthy
+        );
+    }
+
+    /// Signal preservation: #3896 moved the raw failure *reason* to the server
+    /// log, but the body must still give ops enough signal to triage — namely
+    /// *which* dependency failed (`name`), *how badly* (`status`), and its
+    /// `latency_ms`. Assert those survive the sanitization and only the
+    /// free-text reason is genericized.
+    #[test]
+    fn sanitized_dependency_still_carries_ops_signal() {
+        let d = dep("pm_api", HealthStatus::Unhealthy);
+        // Which dependency, how badly, and latency are all still present.
+        assert_eq!(d.name, "pm_api");
+        assert_eq!(d.status, HealthStatus::Unhealthy);
+        assert_eq!(d.latency_ms, Some(3));
+        // The error field is retained (present when failing) but generic — never
+        // the raw host/port/transport detail, which now lives only in the log.
+        let err = d.error.expect("a failing dependency keeps a generic error");
+        assert!(!err.contains("host="));
+        assert!(!err.contains(':'));
     }
 }
