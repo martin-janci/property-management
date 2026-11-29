@@ -1,4 +1,8 @@
-import type { Announcement, UpdateAnnouncementRequest } from '@ppt/api-client';
+import type {
+  Announcement,
+  AnnouncementTargetType,
+  UpdateAnnouncementRequest,
+} from '@ppt/api-client';
 import { useTranslation } from 'react-i18next';
 import { AnnouncementForm } from '../components/AnnouncementForm';
 
@@ -7,6 +11,7 @@ interface EditAnnouncementPageProps {
   buildings?: { id: string; name: string }[];
   units?: { id: string; name: string; buildingName: string }[];
   roles?: { id: string; name: string }[];
+  onTargetTypeChange?: (type: AnnouncementTargetType) => void;
   onSubmit: (data: UpdateAnnouncementRequest) => void;
   onCancel: () => void;
   isLoading?: boolean;
@@ -17,6 +22,7 @@ export function EditAnnouncementPage({
   buildings = [],
   units = [],
   roles = [],
+  onTargetTypeChange,
   onSubmit,
   onCancel,
   isLoading,
@@ -61,6 +67,7 @@ export function EditAnnouncementPage({
           buildings={buildings}
           units={units}
           roles={roles}
+          onTargetTypeChange={onTargetTypeChange}
           onSubmit={(data) => onSubmit(data as UpdateAnnouncementRequest)}
           onCancel={onCancel}
           isLoading={isLoading}

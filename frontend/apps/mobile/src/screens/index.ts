@@ -41,7 +41,7 @@ export type { Outage, OutageCommodity, OutageSeverity, OutageStatus } from './ou
 export { OutageDetailScreen, OutagesScreen } from './outages';
 export { PersonMonthsScreen } from './person-months';
 // Profile screens (UC-14.6)
-export { ProfileScreen } from './profile';
+export { ChangePasswordScreen, ProfileScreen } from './profile';
 // Settings screens (Epic 49)
 export { WidgetSettingsScreen } from './settings';
 export type { Vote, VoteOption, VoteStatus, VoteType } from './voting';

@@ -54,6 +54,8 @@ const mockAutoMatchPayments = vi.fn();
 const mockAllocatePayment = vi.fn();
 
 vi.mock('@ppt/api-client', () => ({
+  // The invoice / payment routes feed their building filter from GET /buildings.
+  useBuildings: () => ({ data: { items: [] } }),
   listPayments: vi.fn().mockResolvedValue({ payments: [], total: 0 }),
   listUnallocatedPayments: vi.fn().mockResolvedValue([
     {

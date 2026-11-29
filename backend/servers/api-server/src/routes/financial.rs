@@ -301,6 +301,15 @@ pub struct ListPaymentsQuery {
     /// Optional payment-status filter (pending|completed|failed|refunded|cancelled)
     #[serde(default)]
     pub status: Option<String>,
+    /// Only payments of units in this building
+    #[serde(default)]
+    pub building_id: Option<Uuid>,
+    /// Only payments made on or after this date (YYYY-MM-DD)
+    #[serde(default)]
+    pub from_date: Option<NaiveDate>,
+    /// Only payments made on or before this date (YYYY-MM-DD)
+    #[serde(default)]
+    pub to_date: Option<NaiveDate>,
     /// Page limit
     #[serde(default = "default_limit")]
     pub limit: i64,
@@ -365,6 +374,8 @@ pub struct ListInvoicesQuery {
     pub status: Option<InvoiceStatus>,
     /// Filter by unit
     pub unit_id: Option<Uuid>,
+    /// Filter by building (invoices of the building's units)
+    pub building_id: Option<Uuid>,
     /// Page limit
     #[serde(default = "default_limit")]
     pub limit: i64,
@@ -918,31 +929,60 @@ async fn list_invoices(
 ) -> Result<Json<db::models::ListInvoicesResponse>, (StatusCode, Json<ErrorResponse>)> {
     verify_org_access(&state, auth.user_id, query.organization_id).await?;
     let limit = query.limit.min(MAX_LIST_LIMIT);
-    let result = if let Some(unit_id) = query.unit_id {
-        state
-            .financial_repo
-            .list_invoices_for_unit(unit_id, query.status, limit, query.offset)
-            .await
-    } else {
-        state
-            .financial_repo
-            .list_invoices_for_org(query.organization_id, query.status, limit, query.offset)
-            .await
-    };
-
-    let mut response = result.map_err(|e| {
+    let db_error = |e: sqlx::Error| {
         tracing::error!("Failed to list invoices: {:?}", e);
         (
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorResponse::new("DB_ERROR", "Failed to list invoices")),
         )
-    })?;
-    // The unit-scoped query is not org-bound at the DB layer; filter the
-    // result to the verified org so a foreign unit_id cannot leak invoices.
+    };
+
+    let Some(unit_id) = query.unit_id else {
+        // The org query is org-bound in SQL and counts the full filtered set,
+        // so its `total` is the real total across pages.
+        let response = state
+            .financial_repo
+            .list_invoices_for_org(
+                query.organization_id,
+                query.status,
+                query.building_id,
+                limit,
+                query.offset,
+            )
+            .await
+            .map_err(db_error)?;
+        return Ok(Json(response));
+    };
+
+    // The unit-scoped query is not org-bound at the DB layer, so a foreign
+    // unit_id must not leak invoices: check the unit's org first.
+    let unit_in_org = state
+        .unit_repo
+        .belongs_to_organization(unit_id, query.organization_id)
+        .await
+        .map_err(db_error)?;
+    if !unit_in_org {
+        return Ok(Json(db::models::ListInvoicesResponse {
+            invoices: Vec::new(),
+            total: 0,
+        }));
+    }
+    let mut response = state
+        .financial_repo
+        .list_invoices_for_unit(unit_id, query.status, limit, query.offset)
+        .await
+        .map_err(db_error)?;
+    // Defense in depth: drop any row of another org. Only touch `total` when
+    // something was dropped, so pagination keeps the real total (it used to be
+    // overwritten with the page length, capping the list at one page).
+    let before = response.invoices.len();
     response
         .invoices
         .retain(|inv| inv.organization_id == query.organization_id);
-    response.total = response.invoices.len() as i64;
+    let dropped = (before - response.invoices.len()) as i64;
+    if dropped > 0 {
+        response.total = (response.total - dropped).max(response.invoices.len() as i64);
+    }
     Ok(Json(response))
 }
 
@@ -1474,16 +1514,19 @@ async fn list_payments(
 ) -> Result<Json<PaymentListResponse>, (StatusCode, Json<ErrorResponse>)> {
     verify_org_access(&state, auth.user_id, query.organization_id).await?;
     let limit = query.limit.min(MAX_LIST_LIMIT);
+    let filter = db::repositories::PaymentListFilter {
+        status: query.status.clone(),
+        building_id: query.building_id,
+        from_date: query.from_date,
+        to_date: query.to_date,
+    };
     let (payments, total) = tokio::try_join!(
-        state.financial_repo.list_payments(
-            query.organization_id,
-            query.status.clone(),
-            limit,
-            query.offset,
-        ),
         state
             .financial_repo
-            .count_payments(query.organization_id, query.status.clone()),
+            .list_payments(query.organization_id, &filter, limit, query.offset),
+        state
+            .financial_repo
+            .count_payments(query.organization_id, &filter),
     )
     .map_err(|e| {
         tracing::error!("Failed to list payments: {:?}", e);

@@ -54,6 +54,8 @@ const mockListPayments = vi.fn();
 const mockGetInvoice = vi.fn();
 
 vi.mock('@ppt/api-client', () => ({
+  // The invoice / payment routes feed their building filter from GET /buildings.
+  useBuildings: () => ({ data: { items: [] } }),
   getARAgingReport: vi.fn().mockResolvedValue({
     entries: [],
     totals: { current: 0, days_30: 0, days_60: 0, days_90_plus: 0, total: 0 },

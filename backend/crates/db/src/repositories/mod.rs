@@ -124,7 +124,7 @@ pub use feature_flag::{
     FeatureFlagRepository, FeatureFlagWithCount, FeatureFlagWithOverrides, ResolvedFeatureFlag,
 };
 pub use feedback::{FeedbackRecord, FeedbackRepository, NewFeedback};
-pub use financial::FinancialRepository;
+pub use financial::{FinancialRepository, PaymentListFilter};
 pub use granular_notification::{
     GranularNotificationRepository, InactiveDigestCandidate, PendingDigestEmail,
 };

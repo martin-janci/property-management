@@ -65,6 +65,41 @@
       "cancel": "Zrusit",
       "usePasscode": "Pouzit pristupovy kod",
       "usePassword": "Pouzit heslo"
+    },
+    "twoFactor": "Dvoufázové ověření",
+    "twoFactorSubtitle": "Přidejte další vrstvu zabezpečení: při přihlášení bude potřeba kód z ověřovací aplikace.",
+    "setUpTwoFactor": "Nastavit dvoufázové ověření",
+    "verifyAndEnable": "Ověřit a zapnout",
+    "twoFactorEnabled": "Dvoufázové ověření je zapnuté.",
+    "enterSixDigitCode": "Zadejte 6místný kód z ověřovací aplikace.",
+    "verificationCode": "Ověřovací kód",
+    "changePassword": "Změnit heslo",
+    "mfa": {
+      "title": "Ověření ve dvou krocích",
+      "loginHelp": "Zadejte 6místný kód z ověřovací aplikace nebo jeden ze záložních kódů.",
+      "verify": "Ověřit",
+      "back": "Zpět na přihlášení",
+      "codeRequired": "Zadejte ověřovací kód.",
+      "disabled": "Dvoufázové ověření je vypnuté.",
+      "noAuthenticatorApp": "Nebyla nalezena ověřovací aplikace. Zadejte klíč ručně.",
+      "backupCodesRemaining": "Zbývající záložní kódy: {{remaining}}",
+      "manageHelp": "Zadejte aktuální kód z ověřovací aplikace, pokud chcete ověření vypnout nebo získat nové záložní kódy.",
+      "regenerateCodes": "Vygenerovat nové záložní kódy",
+      "disable": "Vypnout dvoufázové ověření",
+      "addKeyHelp": "Přidejte tento klíč do ověřovací aplikace a zadejte 6místný kód, který zobrazí.",
+      "openAuthenticator": "Otevřít ověřovací aplikaci",
+      "saveCodesHelp": "Uložte si tyto záložní kódy na bezpečné místo. Každý vás jednou přihlásí, pokud ztratíte telefon. Zobrazí se jen teď."
+    },
+    "changePasswordForm": {
+      "required": "Vyplňte všechna pole.",
+      "weak": "Použijte alespoň 8 znaků včetně velkého písmene a číslice.",
+      "mismatch": "Nová hesla se neshodují.",
+      "sameAsCurrent": "Zvolte jiné heslo, než je současné.",
+      "success": "Heslo bylo změněno. Ostatní zařízení byla odhlášena.",
+      "current": "Současné heslo",
+      "new": "Nové heslo",
+      "confirm": "Potvrďte nové heslo",
+      "submit": "Změnit heslo"
     }
   },
   "dashboard": {

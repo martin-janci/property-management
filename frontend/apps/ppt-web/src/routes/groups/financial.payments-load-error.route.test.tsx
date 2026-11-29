@@ -48,6 +48,8 @@ vi.mock('../../contexts', () => ({
 const mockListPayments = vi.fn();
 
 vi.mock('@ppt/api-client', () => ({
+  // The invoice / payment routes feed their building filter from GET /buildings.
+  useBuildings: () => ({ data: { items: [] } }),
   listPayments: (...args: unknown[]) => mockListPayments(...args),
   listUnallocatedPayments: vi.fn().mockResolvedValue([]),
   listInvoices: vi.fn().mockResolvedValue({ invoices: [], total: 0 }),

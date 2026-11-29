@@ -91,8 +91,17 @@ export interface AuthState {
   biometricAvailable: boolean;
 }
 
+/**
+ * Result of `login()`. `mfaRequired` means the password was accepted but the
+ * account has two-factor authentication on: call `login()` again with the
+ * same credentials plus the 6-digit authenticator (or backup) code.
+ */
+export interface LoginOutcome {
+  mfaRequired: boolean;
+}
+
 export interface AuthContextValue extends AuthState {
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, twoFactorCode?: string) => Promise<LoginOutcome>;
   logout: () => Promise<void>;
   refreshToken: () => Promise<void>;
   enableBiometric: () => Promise<boolean>;
@@ -149,24 +158,39 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
   }, [state.user]);
 
   const login = useCallback(
-    async (email: string, password: string) => {
+    async (email: string, password: string, twoFactorCode?: string): Promise<LoginOutcome> => {
       setState((prev) => ({ ...prev, isLoading: true }));
 
       try {
+        const code = twoFactorCode?.trim();
         const response = await fetch(`${apiBaseUrl}/api/v1/auth/login`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ email, password }),
+          // `LoginRequest` is camelCase; the code is optional and only sent on
+          // the second step of a two-factor login.
+          body: JSON.stringify(
+            code ? { email, password, twoFactorCode: code } : { email, password }
+          ),
         });
 
         if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.message || 'Login failed');
+          const error = await response.json().catch(() => null);
+          throw new Error(error?.message || 'Login failed');
         }
 
         const data = await response.json();
+        // Two-factor accounts: the server accepts the password but answers
+        // `{ mfaRequired: true }` with empty tokens until the code is sent.
+        if (
+          data &&
+          typeof data === 'object' &&
+          (data as { mfaRequired?: unknown }).mfaRequired === true
+        ) {
+          setState((prev) => ({ ...prev, isLoading: false }));
+          return { mfaRequired: true };
+        }
         // The api-server answers in camelCase (`accessToken`, `refreshToken`,
         // `tenants[]`) and embeds no user object, so the user is derived from
         // the token claims plus the active tenant.
@@ -214,6 +238,7 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
           user,
           accessToken,
         }));
+        return { mfaRequired: false };
       } catch (error) {
         setState((prev) => ({ ...prev, isLoading: false }));
         throw error;

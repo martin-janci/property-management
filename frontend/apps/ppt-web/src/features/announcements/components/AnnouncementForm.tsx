@@ -14,6 +14,8 @@ interface AnnouncementFormProps {
   buildings?: { id: string; name: string }[];
   units?: { id: string; name: string; buildingName: string }[];
   roles?: { id: string; name: string }[];
+  /** Notified when the manager picks another target type (lets the page lazy-load options). */
+  onTargetTypeChange?: (type: AnnouncementTargetType) => void;
   onSubmit: (data: CreateAnnouncementRequest | UpdateAnnouncementRequest) => void;
   onCancel: () => void;
   isLoading?: boolean;
@@ -24,6 +26,7 @@ export function AnnouncementForm({
   buildings = [],
   units = [],
   roles = [],
+  onTargetTypeChange,
   onSubmit,
   onCancel,
   isLoading,
@@ -55,6 +58,16 @@ export function AnnouncementForm({
       setAcknowledgmentRequired(announcement.acknowledgmentRequired);
     }
   }, [announcement]);
+
+  // Ids from one target type are meaningless for another (a building id is not
+  // a unit id or a role key), so switching type starts a fresh selection.
+  const handleTargetTypeChange = (type: AnnouncementTargetType) => {
+    if (type !== targetType) {
+      setTargetIds([]);
+    }
+    setTargetType(type);
+    onTargetTypeChange?.(type);
+  };
 
   const validate = (): boolean => {
     const newErrors: Record<string, string> = {};
@@ -143,7 +156,7 @@ export function AnnouncementForm({
         <TargetSelector
           targetType={targetType}
           targetIds={targetIds}
-          onTargetTypeChange={setTargetType}
+          onTargetTypeChange={handleTargetTypeChange}
           onTargetIdsChange={setTargetIds}
           buildings={buildings}
           units={units}

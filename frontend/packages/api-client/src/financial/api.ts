@@ -297,6 +297,7 @@ export async function listInvoices(params: ListInvoicesParams): Promise<ListInvo
   searchParams.set('organization_id', params.organization_id);
   if (params.status) searchParams.set('status', params.status);
   if (params.unit_id) searchParams.set('unit_id', params.unit_id);
+  if (params.building_id) searchParams.set('building_id', params.building_id);
   if (params.limit) searchParams.set('limit', String(params.limit));
   if (params.offset) searchParams.set('offset', String(params.offset));
   return fetchApi<ListInvoicesResponse>(`${API_BASE}/invoices?${searchParams}`).then((r) => ({
@@ -372,6 +373,9 @@ export async function listPayments(params: ListPaymentsParams): Promise<PaymentL
   const searchParams = new URLSearchParams();
   searchParams.set('organization_id', params.organization_id);
   if (params.status) searchParams.set('status', params.status);
+  if (params.building_id) searchParams.set('building_id', params.building_id);
+  if (params.from_date) searchParams.set('from_date', params.from_date);
+  if (params.to_date) searchParams.set('to_date', params.to_date);
   if (params.limit) searchParams.set('limit', String(params.limit));
   if (params.offset) searchParams.set('offset', String(params.offset));
   return fetchApi<PaymentListResponse>(`${API_BASE}/payments?${searchParams}`).then((r) => ({
