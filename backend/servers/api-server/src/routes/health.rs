@@ -138,6 +138,34 @@ pub struct HealthResponse {
     pub timestamp: String,
 }
 
+/// Build the client-facing `DependencyHealth.error` string for a failed
+/// database connectivity probe.
+///
+/// `/readiness` is a PUBLIC, unauthenticated endpoint and this value is
+/// serialized straight into the response body, so the raw `sqlx::Error` — which
+/// can carry host / port / dbname / user / sslmode and other infrastructure
+/// detail — must never reach it.
+fn db_health_error(e: &sqlx::Error) -> String {
+    // Log the full error server-side (where ops can still read it) and return a
+    // fixed, generic string to the public client — never interpolate `e`.
+    tracing::error!(error = %e, "database readiness probe failed");
+    "Database connection failed".to_string()
+}
+
+/// Build the client-facing `DependencyHealth.error` string for a failed Redis
+/// connectivity probe.
+///
+/// Same public-exposure constraint as [`db_health_error`]: the raw
+/// [`integrations::CacheError`] can carry the Redis URL / host / port and
+/// transport-level failure text, which an anonymous internet client must never
+/// see on the public `/readiness` body.
+fn redis_health_error(e: &integrations::CacheError) -> String {
+    // Log the full error server-side (where ops can still read it) and return a
+    // fixed, generic string to the public client — never interpolate `e`.
+    tracing::error!(error = %e, "redis readiness probe failed");
+    "Redis connection failed".to_string()
+}
+
 /// Check database connectivity and measure latency.
 async fn check_database(pool: &sqlx::PgPool) -> DependencyHealth {
     let start = Instant::now();
@@ -167,7 +195,7 @@ async fn check_database(pool: &sqlx::PgPool) -> DependencyHealth {
             name: "database".to_string(),
             status: HealthStatus::Unhealthy,
             latency_ms: Some(latency_ms),
-            error: Some(format!("Database connection failed: {}", e)),
+            error: Some(db_health_error(&e)),
         },
     }
 }
@@ -207,7 +235,7 @@ async fn check_redis(redis_client: &Option<integrations::RedisClient>) -> Depend
                     name: "redis".to_string(),
                     status: HealthStatus::Degraded,
                     latency_ms: Some(latency_ms),
-                    error: Some(format!("Redis connection failed: {}", e)),
+                    error: Some(redis_health_error(&e)),
                 },
             }
         }
@@ -289,4 +317,72 @@ pub async fn readiness(State(state): State<AppState>) -> (StatusCode, Json<Healt
     };
 
     (status_code, Json(response))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Regression (gh-issue-3940, same shape as reality-server #3896):
+    /// `/readiness` is a PUBLIC, unauthenticated endpoint and
+    /// `DependencyHealth.error` is serialized straight into its response body. A
+    /// `sqlx::Error` for a connection failure can carry host / port / dbname /
+    /// user / sslmode — infrastructure detail an anonymous internet client must
+    /// never see. The body must be a fixed generic string; ops still read the
+    /// full error from the server log.
+    #[test]
+    fn db_health_error_does_not_leak_raw_db_detail() {
+        // A `sqlx::Error` whose `Display` carries the kind of connection detail
+        // a real probe failure surfaces.
+        let sensitive: Box<dyn std::error::Error + Send + Sync> =
+            "host=db.internal port=5432 dbname=ppt user=ppt_app \
+             sslmode=require: connection refused"
+                .into();
+        let err = sqlx::Error::Configuration(sensitive);
+
+        let body = db_health_error(&err);
+
+        for needle in [
+            "host=",
+            "port=",
+            "dbname=",
+            "db.internal",
+            "ppt_app",
+            "sslmode",
+            "connection refused",
+        ] {
+            assert!(
+                !body.contains(needle),
+                "public /readiness body leaked DB detail: found `{needle}` in `{body}`"
+            );
+        }
+    }
+
+    /// Regression (gh-issue-3940): the Redis dependency error on the PUBLIC,
+    /// unauthenticated `/readiness` endpoint is serialized straight into the
+    /// response body. The raw `CacheError` carries the internal Redis
+    /// URL / host / port and transport failure text, which an anonymous internet
+    /// client must never see. The public body must be a fixed generic string;
+    /// ops read the full detail from the server log.
+    #[test]
+    fn redis_health_error_does_not_leak_raw_redis_detail() {
+        let err = integrations::CacheError::Connection(
+            "redis://cache.internal:6379: connection refused (os error 111)".to_string(),
+        );
+
+        let body = redis_health_error(&err);
+
+        for needle in [
+            "cache.internal",
+            ":6379",
+            "redis://",
+            "connection refused",
+            "os error 111",
+        ] {
+            assert!(
+                !body.contains(needle),
+                "public /readiness body leaked Redis detail: found `{needle}` in `{body}`"
+            );
+        }
+    }
 }
