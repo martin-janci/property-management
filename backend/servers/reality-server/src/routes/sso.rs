@@ -396,6 +396,31 @@ fn sso_callback_internal_error(
     sso_callback_sanitized_error(StatusCode::INTERNAL_SERVER_ERROR, code, client_message, e)
 }
 
+/// Classify whether a PM OAuth/SSO call failure means the PM identity provider
+/// was *unreachable* — the TCP connect was refused, DNS/TLS failed, or the
+/// connect-/request-timeout fired — as opposed to PM actively *rejecting* the
+/// request with a non-2xx OAuth error response.
+///
+/// A transport failure is a service-availability problem (PM is down or
+/// unreachable), so the SSO callback surfaces it as a retryable
+/// `503 Service Unavailable`. A genuine upstream rejection (bad/expired auth
+/// code) is the caller's problem and stays a `400`. Without this split a PM
+/// outage looked like a client error — telling the browser the sign-in request
+/// itself was malformed and not to retry — i.e. the graceful-fail silently
+/// mis-degraded (task pm-integration-pm-api-client-timeout).
+///
+/// The PM-call helpers return `anyhow::Error`: a transport failure carries a
+/// `reqwest::Error` source (connect/timeout), while a non-2xx rejection is
+/// wrapped as a plain `anyhow!` string with no transport source — so walking the
+/// error chain for a connect/timeout `reqwest::Error` cleanly separates the two.
+fn pm_call_failed_unreachable(err: &anyhow::Error) -> bool {
+    err.chain().any(|cause| {
+        cause
+            .downcast_ref::<reqwest::Error>()
+            .is_some_and(|e| e.is_timeout() || e.is_connect())
+    })
+}
+
 /// SSO callback - exchanges authorization code for tokens.
 #[utoipa::path(
     get,
@@ -409,7 +434,8 @@ fn sso_callback_internal_error(
     ),
     responses(
         (status = 302, description = "Redirect to original destination with session"),
-        (status = 400, description = "Invalid callback parameters", body = SsoError)
+        (status = 400, description = "Invalid callback parameters", body = SsoError),
+        (status = 503, description = "Identity provider (PM) unreachable — retryable", body = SsoError)
     )
 )]
 pub async fn sso_callback(
@@ -475,12 +501,22 @@ pub async fn sso_callback(
     let tokens = exchange_code_for_tokens(&state, &code, &pending_session.code_verifier)
         .await
         .map_err(|e| {
-            sso_callback_sanitized_error(
-                StatusCode::BAD_REQUEST,
-                "token_exchange_failed",
-                "Could not complete sign-in with the identity provider",
-                &e,
-            )
+            // Graceful-fail: a PM *outage* (connect refused / timeout) is a
+            // retryable 503, not a 400 — see `pm_call_failed_unreachable`.
+            let (status, code, message) = if pm_call_failed_unreachable(&e) {
+                (
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    "identity_provider_unavailable",
+                    "The identity provider is temporarily unavailable. Please try again.",
+                )
+            } else {
+                (
+                    StatusCode::BAD_REQUEST,
+                    "token_exchange_failed",
+                    "Could not complete sign-in with the identity provider",
+                )
+            };
+            sso_callback_sanitized_error(status, code, message, &e)
         })?;
 
     // Get user info from PM. Same sanitization: `get_user_info` wraps the raw
@@ -488,12 +524,21 @@ pub async fn sso_callback(
     let user_info = get_user_info(&state, &tokens.access_token)
         .await
         .map_err(|e| {
-            sso_callback_sanitized_error(
-                StatusCode::BAD_REQUEST,
-                "user_info_failed",
-                "Could not retrieve your profile from the identity provider",
-                &e,
-            )
+            // Graceful-fail: a PM outage during userinfo is likewise a 503.
+            let (status, code, message) = if pm_call_failed_unreachable(&e) {
+                (
+                    StatusCode::SERVICE_UNAVAILABLE,
+                    "identity_provider_unavailable",
+                    "The identity provider is temporarily unavailable. Please try again.",
+                )
+            } else {
+                (
+                    StatusCode::BAD_REQUEST,
+                    "user_info_failed",
+                    "Could not retrieve your profile from the identity provider",
+                )
+            };
+            sso_callback_sanitized_error(status, code, message, &e)
         })?;
 
     // Create or update local portal user
@@ -2197,6 +2242,53 @@ mod introspect_negcache_tests {
         let cached = cache.get(token).await.expect("active result is cached");
         assert!(cached.active);
         assert_eq!(cached.sub.as_deref(), Some("u-1"));
+    }
+}
+
+// ============ PM-unreachable classification tests (pm-integration) ============
+//
+// Regression guard for the SSO graceful-fail contract: a PM identity-provider
+// *outage* (connect refused / DNS failure / TLS handshake failure / the
+// connect- or request-timeout firing) during the OAuth callback must surface as
+// a retryable `503 Service Unavailable`, NOT a `400 Bad Request`. Before this
+// fix every `exchange_code_for_tokens` / `get_user_info` failure — transport
+// outage and genuine OAuth rejection alike — mapped to `400`, telling the
+// browser the sign-in request itself was malformed and not to retry while PM
+// was merely down (task pm-integration-pm-api-client-timeout).
+#[cfg(test)]
+mod pm_unreachable_classify_tests {
+    use super::pm_call_failed_unreachable;
+    use std::time::Duration;
+
+    /// A real reqwest transport failure (connection refused — nothing listens on
+    /// 127.0.0.1:1) must be classified as "PM unreachable" so the callback
+    /// returns 503.
+    #[tokio::test]
+    async fn connection_refused_is_unreachable() {
+        let transport_err = reqwest::Client::new()
+            .get("http://127.0.0.1:1/token")
+            .timeout(Duration::from_millis(500))
+            .send()
+            .await
+            .expect_err("nothing listens on port 1 — send must fail at transport");
+        let err = anyhow::Error::from(transport_err);
+        assert!(
+            pm_call_failed_unreachable(&err),
+            "a connect/transport failure must be classified PM-unreachable (-> 503): {err:#}",
+        );
+    }
+
+    /// A genuine upstream OAuth rejection — PM answered with a non-2xx body, which
+    /// the helpers wrap as a plain `anyhow!` string with no reqwest transport
+    /// source — is the caller's problem (bad/expired auth code) and must stay a
+    /// 400, i.e. NOT be classified unreachable.
+    #[test]
+    fn upstream_rejection_is_not_unreachable() {
+        let err = anyhow::anyhow!("Token exchange failed: {{\"error\":\"invalid_grant\"}}");
+        assert!(
+            !pm_call_failed_unreachable(&err),
+            "a genuine PM 4xx rejection must stay a 400, not be treated as an outage",
+        );
     }
 }
 
