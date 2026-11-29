@@ -11,7 +11,8 @@
       "title": "AML Thresholds",
       "transaction": "Transaction Threshold",
       "cumulative": "Cumulative Threshold",
-      "reviewScore": "Review Score Threshold"
+      "reviewScore": "Review Score Threshold",
+      "loadError": "Failed to load AML thresholds: {{message}}"
     },
     "countryRisks": {
       "title": "Country Risk Database",

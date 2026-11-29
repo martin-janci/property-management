@@ -18,10 +18,30 @@ export interface AmlThresholdsDisplay {
 
 export interface AmlThresholdsSectionProps {
   thresholds: AmlThresholdsDisplay | null;
+  /** Error from the thresholds query, if it failed. Surfaced inline instead of
+   * silently hiding the section (which left the user with no feedback). */
+  error?: Error | null;
 }
 
-export const AmlThresholdsSection: React.FC<AmlThresholdsSectionProps> = ({ thresholds }) => {
+export const AmlThresholdsSection: React.FC<AmlThresholdsSectionProps> = ({
+  thresholds,
+  error = null,
+}) => {
   const { t } = useTranslation();
+
+  // Surface a failed thresholds load instead of swallowing it. Previously the
+  // query error was dropped and the section just rendered null, so the user had
+  // no idea the thresholds were missing because of an error.
+  if (error) {
+    return (
+      <div className="aml-thresholds-section">
+        <h2>{t('aml.thresholds.title')}</h2>
+        <div className="aml-thresholds-error" role="alert">
+          {t('aml.thresholds.loadError', { message: error.message })}
+        </div>
+      </div>
+    );
+  }
 
   if (!thresholds) {
     return null;

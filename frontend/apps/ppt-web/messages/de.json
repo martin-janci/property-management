@@ -11,7 +11,8 @@
       "title": "AML-Schwellenwerte",
       "transaction": "Transaktionsschwellenwert",
       "cumulative": "Kumulativer Schwellenwert",
-      "reviewScore": "Prüfungsschwellenwert"
+      "reviewScore": "Prüfungsschwellenwert",
+      "loadError": "AML-Schwellenwerte konnten nicht geladen werden: {{message}}"
     },
     "countryRisks": {
       "title": "Länderrisiko-Datenbank",

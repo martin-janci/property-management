@@ -11,7 +11,8 @@
       "title": "Progi AML",
       "transaction": "Próg transakcji",
       "cumulative": "Próg skumulowany",
-      "reviewScore": "Próg oceny do przeglądu"
+      "reviewScore": "Próg oceny do przeglądu",
+      "loadError": "Nie udało się załadować progów AML: {{message}}"
     },
     "countryRisks": {
       "title": "Baza ryzyka krajów",
