@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-29T18:31:59Z",
+  "archived_at": "2026-11-29T22:41:52Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -15675,6 +15675,25 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-document-hooks-hardcoded-sk-retry1",
+      "action": "ppt web ui document hooks hardcoded sk [retry 1/2 of failed code-review-ppt-web-ui-document-hooks-hardcoded-sk]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-ppt-web-ui-document-hooks-hardcoded-sk reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T02:41:19Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "code-review-ppt-web-ui-document-hooks-hardcoded-sk",
+      "retry_round": 1,
+      "stale_closed": {
+        "by": "dispatcher",
+        "date": "2026-11-29T22:41:39Z",
+        "note": "already-resolved on dev (070b54ad5); stale code-review finding — closed by dispatcher"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-documents-toast-hardcoded-mixed-locale",
       "action": "ppt web ui documents toast hardcoded mixed locale",
       "owner_role": "pm-tech-lead",
@@ -17095,6 +17114,31 @@
         "merged_pr": 3858,
         "merged_at": "2026-11-27T06:38:39Z",
         "at": "2026-11-27T08:23:37Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-my-unit-page-no-i18n-states",
+      "action": "ppt web ui my unit page no i18n states",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2026-11-29T22:29:17Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-31"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-29T22:29:17Z"
       }
     },
     {
@@ -21247,6 +21291,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-22T04:23:41Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-agency-slug-i18n-retry1",
+      "action": "reality web agency slug i18n [retry 1/2 of failed code-review-reality-web-agency-slug-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-reality-web-agency-slug-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T02:44:14Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "code-review-reality-web-agency-slug-i18n",
+      "retry_round": 1,
+      "stale_closed": {
+        "by": "dispatcher",
+        "date": "2026-11-29T22:41:39Z",
+        "note": "already-resolved on dev (#3155+#3166); duplicate/stale finding — closed by dispatcher"
       }
     },
     {

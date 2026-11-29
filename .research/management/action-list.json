@@ -838,24 +838,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-my-unit-page-no-i18n-states",
-      "action": "ppt web ui my unit page no i18n states",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T12:26:37Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-10-31"
-      }
-    },
-    {
       "id": "code-review-api-core-bg-workers-unsupervised",
       "action": "api core bg workers unsupervised",
       "owner_role": "pm-backend",
@@ -1065,34 +1047,6 @@
       "depends_on": [],
       "first_open_at": "2026-11-29T16:24:41Z",
       "retry_of": "code-review-ppt-web-ui-community-wired-nonfunctional",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-ppt-web-ui-document-hooks-hardcoded-sk-retry1",
-      "action": "ppt web ui document hooks hardcoded sk [retry 1/2 of failed code-review-ppt-web-ui-document-hooks-hardcoded-sk]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-ppt-web-ui-document-hooks-hardcoded-sk reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T02:41:19Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T16:24:41Z",
-      "retry_of": "code-review-ppt-web-ui-document-hooks-hardcoded-sk",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-web-agency-slug-i18n-retry1",
-      "action": "reality web agency slug i18n [retry 1/2 of failed code-review-reality-web-agency-slug-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-reality-web-agency-slug-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T02:44:14Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T16:24:41Z",
-      "retry_of": "code-review-reality-web-agency-slug-i18n",
       "retry_round": 1
     },
     {
