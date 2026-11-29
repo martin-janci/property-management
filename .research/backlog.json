@@ -17467,7 +17467,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "commit-log 2026-11-27..2026-11-28 (origin/dev)"
       ],
@@ -17479,7 +17479,12 @@
       ],
       "created_at": "2026-11-28",
       "updated_at": "2026-11-28",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-29T02:27:22Z",
+        "assignment_status": "merged",
+        "pr_number": 3914
+      }
     },
     {
       "id": "churn-hotspot-backend-servers-api-server-src-services-notification-rs",
@@ -17487,7 +17492,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "commit-log 2026-11-27..2026-11-28 (origin/dev)"
       ],
@@ -17499,7 +17504,12 @@
       ],
       "created_at": "2026-11-28",
       "updated_at": "2026-11-28",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-29T02:27:22Z",
+        "assignment_status": "merged",
+        "pr_number": 3924
+      }
     },
     {
       "id": "churn-hotspot-backend-servers-api-server-src-services-accounting-rs",
@@ -17583,7 +17593,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-11-28 mobile-rn"
       ],
@@ -17597,7 +17607,12 @@
       ],
       "created_at": "2026-11-28",
       "updated_at": "2026-11-28",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-29T02:27:22Z",
+        "assignment_status": "merged",
+        "pr_number": 3913
+      }
     }
   ]
 }

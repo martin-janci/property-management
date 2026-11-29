@@ -91,18 +91,18 @@
     {
       "task_id": "code-review-mobile-rn-feedbackmgr-no-tests",
       "branch": "auto-impl/code-review-mobile-rn-feedbackmgr-no-tes-52d1ec40",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-29T02:30:05Z",
-      "last_updated": "2026-11-29T02:30:05Z",
-      "status_changed_at": "2026-11-29T02:30:05Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-29T02:38:49Z",
+      "status_changed_at": "2026-11-29T02:38:49Z",
+      "pr_number": 3926,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3926",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "ppt-frontend",
+      "implementer_summary": "pr=3926 status=done specialist=ppt-frontend scope_drift=false code_reuse_warn=none note=expanded existing FeedbackManager.test.ts +16 tests (createFeedback opt-in/out, submit success/queue, drafts CRUD, retryPendingFeedback); 23/23 jest pass, biome clean, tsc ok; test-only +287 lines",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -155,5 +155,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-28T23:07:53Z"
+  "generated": "2026-11-29T02:35:52Z"
 }

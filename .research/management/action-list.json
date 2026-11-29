@@ -576,78 +576,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-realtor-listing-i18n",
-      "action": "reality web realtor listing i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T02:25:23Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-11-06"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-formrenderer-required-bypass",
-      "action": "ppt web ui formrenderer required bypass",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T02:25:23Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-11-04"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-aml-threshold-errors-swallowed",
-      "action": "ppt web ui aml threshold errors swallowed",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T02:25:23Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-11-04"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-reading-form-ocr-silent-fail",
-      "action": "ppt web ui reading form ocr silent fail",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T02:25:23Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-11-04"
-      }
-    },
-    {
       "id": "code-review-api-handlers-install-webhook-example-url",
       "action": "api handlers install webhook example url",
       "owner_role": "pm-backend",
@@ -680,24 +608,6 @@
         "segment": "ppt-web-core",
         "score": 2,
         "vector": "security",
-        "generated": "2026-11-02"
-      }
-    },
-    {
-      "id": "code-review-reality-web-comparison-unchecked-cast",
-      "action": "reality web comparison unchecked cast",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T02:25:23Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
         "generated": "2026-11-02"
       }
     },
@@ -755,57 +665,6 @@
       }
     },
     {
-      "id": "code-review-mobile-rn-helpcenter-untested",
-      "action": "HelpCenter.ts has zero unit tests — 480 LOC module with vote-reversal, AsyncStorage persistence, search ranking",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=2 conf=medium vector=test-gap)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T08:25:33Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "test-gap"
-      }
-    },
-    {
-      "id": "churn-hotspot-backend-servers-api-server-src-services-notification-rs",
-      "action": "api-server/services/notification.rs churn — 2 touches (203/24 lines) around deterministic group-key fix",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T08:25:33Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "churn-hotspot-frontend-apps-mobile-src-contexts-authcontext-tsx",
-      "action": "mobile/AuthContext.tsx churn — 2 touches (118/47 lines) around offline-refresh/session-role hardening",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T08:25:33Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
       "id": "pm-scrum-master-3612-supersede-check-2026-11-19-retry1",
       "action": "Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or close as superseded [retry 1/2 of failed pm-scrum-master-3612-supersede-check-2026-11-19]",
       "owner_role": "pm-scrum-master",
@@ -846,60 +705,6 @@
       "first_open_at": "2026-11-28T12:24:35Z",
       "retry_of": "pm-scrum-master-sweep-postsplit-modules-rls-before-verify-2026-11-21",
       "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-web-pricealerts-raw-err-log",
-      "action": "reality web pricealerts raw err log",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T12:24:35Z (tier1d reality-web score=2 vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T12:24:35Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "security",
-        "generated": "2026-11-02"
-      }
-    },
-    {
-      "id": "code-review-api-handlers-voice-oauth-redirect-fallback",
-      "action": "api handlers voice oauth redirect fallback",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T12:24:35Z (tier1d api-handlers score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T12:24:35Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-11-02"
-      }
-    },
-    {
-      "id": "code-review-reality-web-comparison-raw-err-log",
-      "action": "reality web comparison raw err log",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T12:24:35Z (tier1d reality-web score=1 vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T12:24:35Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "security",
-        "generated": "2026-11-02"
-      }
     },
     {
       "id": "code-review-mobile-rn-qrhistory-json-parse",

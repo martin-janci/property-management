@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-29T00:36:32Z",
+  "archived_at": "2026-11-29T02:30:22Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -1520,6 +1520,30 @@
       }
     },
     {
+      "id": "churn-hotspot-backend-servers-api-server-src-services-notification-rs",
+      "action": "api-server/services/notification.rs churn — 2 touches (203/24 lines) around deterministic group-key fix",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T08:25:33Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3924,
+        "merged_at": "2026-11-29T00:33:15Z",
+        "at": "2026-11-29T02:27:21Z"
+      }
+    },
+    {
       "id": "churn-hotspot-backend-servers-api-server-src-services-oauth-rs",
       "action": "api-server oauth.rs churning around token-usage recording — monitor for further refactor pressure",
       "owner_role": "pm-tech-lead",
@@ -2297,6 +2321,30 @@
         "merged_pr": 2185,
         "merged_at": "2026-07-09T02:19:15Z",
         "at": "2026-07-09T04:07:01Z"
+      }
+    },
+    {
+      "id": "churn-hotspot-frontend-apps-mobile-src-contexts-authcontext-tsx",
+      "action": "mobile/AuthContext.tsx churn — 2 touches (118/47 lines) around offline-refresh/session-role hardening",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T08:25:33Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3914,
+        "merged_at": "2026-11-29T00:32:20Z",
+        "at": "2026-11-29T02:27:21Z"
       }
     },
     {
@@ -8040,6 +8088,31 @@
       }
     },
     {
+      "id": "code-review-api-handlers-voice-oauth-redirect-fallback",
+      "action": "api handlers voice oauth redirect fallback",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T12:24:35Z (tier1d api-handlers score=1 vector=bug) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T12:24:35Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-11-02"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3925,
+        "merged_at": "2026-11-29T00:33:21Z",
+        "at": "2026-11-29T02:27:21Z"
+      }
+    },
+    {
       "id": "code-review-api-handlers-voice-oauth-refresh-unauthenticated",
       "action": "SECURITY: voice /oauth/refresh accepts unauth {device_id} and rotates linked user OAuth token — anyone with device_id can DoS & amplify against Amazon/Google",
       "owner_role": "pm-security",
@@ -9503,6 +9576,30 @@
         "merged_pr": 3828,
         "merged_at": "2026-11-26T12:32:32Z",
         "at": "2026-11-26T14:23:51Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-helpcenter-untested",
+      "action": "HelpCenter.ts has zero unit tests — 480 LOC module with vote-reversal, AsyncStorage persistence, search ranking",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T08:25:33Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3913,
+        "merged_at": "2026-11-29T00:32:00Z",
+        "at": "2026-11-29T02:27:21Z"
       }
     },
     {
@@ -14340,6 +14437,31 @@
       "last_updated": "2026-08-22T10:24:03Z"
     },
     {
+      "id": "code-review-ppt-web-ui-aml-threshold-errors-swallowed",
+      "action": "ppt web ui aml threshold errors swallowed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T02:25:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-11-04"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3918,
+        "merged_at": "2026-11-29T00:32:54Z",
+        "at": "2026-11-29T02:27:21Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-appshell-usermenu-arrow-keys",
       "action": "ppt-web AppShell UserMenu declares role=\"menu\" but missing arrow-key navigation + focus return — SR users cannot operate",
       "owner_role": "pm-backend",
@@ -15928,6 +16050,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-formrenderer-required-bypass",
+      "action": "ppt web ui formrenderer required bypass",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T02:25:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-11-04"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3919,
+        "merged_at": "2026-11-29T00:32:59Z",
+        "at": "2026-11-29T02:27:21Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-forms-feature-i18n",
       "action": "ppt web ui forms feature i18n",
       "owner_role": "pm-backend",
@@ -17156,6 +17303,31 @@
         "merged_pr": 3538,
         "merged_at": "2026-11-15T04:37:42Z",
         "at": "2026-11-15T06:26:16Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-reading-form-ocr-silent-fail",
+      "action": "ppt web ui reading form ocr silent fail",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T02:25:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-11-04"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3920,
+        "merged_at": "2026-11-29T00:33:05Z",
+        "at": "2026-11-29T02:27:21Z"
       }
     },
     {
@@ -21147,6 +21319,31 @@
       }
     },
     {
+      "id": "code-review-reality-web-comparison-raw-err-log",
+      "action": "reality web comparison raw err log",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T12:24:35Z (tier1d reality-web score=1 vector=security) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T12:24:35Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "security",
+        "generated": "2026-11-02"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3922,
+        "merged_at": "2026-11-29T00:33:37Z",
+        "at": "2026-11-29T02:27:21Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-comparison-share-all-or-nothing",
       "action": "reality-web ComparisonUrlHandler uses Promise.all — one bad listing id blanks the whole shared comparison URL",
       "owner_role": "pm-backend",
@@ -21234,6 +21431,31 @@
         "score": 1,
         "vector": "bug",
         "generated": "2026-08-23T10:30:00Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-comparison-unchecked-cast",
+      "action": "reality web comparison unchecked cast",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T02:25:23Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-11-02"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3923,
+        "merged_at": "2026-11-29T00:33:46Z",
+        "at": "2026-11-29T02:27:21Z"
       }
     },
     {
@@ -22358,6 +22580,31 @@
       }
     },
     {
+      "id": "code-review-reality-web-pricealerts-raw-err-log",
+      "action": "reality web pricealerts raw err log",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T12:24:35Z (tier1d reality-web score=2 vector=security) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T12:24:35Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "security",
+        "generated": "2026-11-02"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3921,
+        "merged_at": "2026-11-29T00:33:26Z",
+        "at": "2026-11-29T02:27:21Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-pricemap-hardcoded-locale",
       "action": "reality web pricemap hardcoded locale",
       "owner_role": "pm-backend",
@@ -22788,6 +23035,31 @@
         "merged_pr": 3517,
         "merged_at": "2026-11-14T16:37:31Z",
         "at": "2026-11-14T16:44:42Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-listing-i18n",
+      "action": "reality web realtor listing i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d reality-web score=1 vector=bug) | gc1-reconcile 2026-11-29T02:27:21Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T02:25:23Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-11-06"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3917,
+        "merged_at": "2026-11-29T00:32:28Z",
+        "at": "2026-11-29T02:27:21Z"
       }
     },
     {
