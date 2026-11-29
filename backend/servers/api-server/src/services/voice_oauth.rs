@@ -699,6 +699,27 @@ mod tests {
         );
     }
 
+    /// Regression (#3925 exact-match allow-list): a configured redirect URI that
+    /// is a perfectly valid, public, `https` URL but is **not a registered
+    /// callback** must NOT be forwarded to the upstream provider — it must fall
+    /// back to the known-safe registered default. SSRF/URL validation alone (the
+    /// pre-fix behaviour) passes any ordinary public host (see
+    /// `common::url_validation`'s own `..._lets_ordinary_domains_through` test),
+    /// so an injected `ALEXA_REDIRECT_URI=https://attacker.example.com/callback`
+    /// would be handed to Amazon/Google as the authorization-code `redirect_uri`,
+    /// letting the grant (and thus the account link) be steered to an
+    /// attacker-controlled host. Exact-match against the registered allow-list
+    /// closes that gap.
+    #[test]
+    fn voice_oauth_redirect_uri_rejects_unregistered_public_override() {
+        assert_eq!(
+            sanitize_voice_oauth_redirect_uri(Some("https://attacker.example.com/callback")),
+            DEFAULT_VOICE_OAUTH_REDIRECT_URI,
+            "a valid-but-unregistered public https override must fall back to the \
+             registered default, never be forwarded to the OAuth provider"
+        );
+    }
+
     // --- ct_eq_str / voice_device_token_matches (issue #2658) -----------
 
     #[test]
