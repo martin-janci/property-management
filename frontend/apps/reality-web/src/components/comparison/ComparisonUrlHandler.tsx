@@ -12,6 +12,7 @@ import { useEffect, useState } from 'react';
 
 import { useComparison } from '../../lib/comparison-context';
 import { getApiBase } from '../../lib/env';
+import { toSafeLogMessage } from '../../lib/safe-error';
 import { parseListingSummary } from './listingSummarySchema';
 
 interface ComparisonUrlHandlerProps {
@@ -72,7 +73,10 @@ export function ComparisonUrlHandler({ sharedIds }: ComparisonUrlHandlerProps) {
             }
           } else {
             // Skip the bad id but keep the rest of the comparison intact.
-            console.error('Error loading shared listing:', result.reason);
+            // Log only a sanitized message — an api-client rejection carries
+            // the originating request body on fields like config.data, so the
+            // raw object must never reach the console sink.
+            console.error('Error loading shared listing:', toSafeLogMessage(result.reason));
           }
         }
 
@@ -88,7 +92,7 @@ export function ComparisonUrlHandler({ sharedIds }: ComparisonUrlHandlerProps) {
         }
       } catch (err) {
         setError(t('loadError'));
-        console.error('Error loading shared listings:', err);
+        console.error('Error loading shared listings:', toSafeLogMessage(err));
       } finally {
         setLoading(false);
       }
