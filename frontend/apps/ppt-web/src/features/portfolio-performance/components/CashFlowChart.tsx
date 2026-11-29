@@ -1,5 +1,6 @@
 // Epic 144: Portfolio Performance Analytics - Cash Flow Chart Component
 import type React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface CashFlowDataPoint {
   period: string;
@@ -22,6 +23,7 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
   currency = 'EUR',
   showDebtService: _showDebtService = true,
 }) => {
+  const { t } = useTranslation();
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -41,9 +43,11 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
   if (data.length === 0) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Cash Flow Trend</h3>
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">
+          {t('portfolio.cashFlow.title')}
+        </h3>
         <div className="flex items-center justify-center h-48 text-gray-500">
-          No cash flow data available
+          {t('portfolio.cashFlow.empty')}
         </div>
       </div>
     );
@@ -63,28 +67,28 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
 
   return (
     <div className="bg-white rounded-lg shadow-md p-6">
-      <h3 className="text-lg font-semibold text-gray-900 mb-4">Cash Flow Trend</h3>
+      <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('portfolio.cashFlow.title')}</h3>
 
       {/* Summary stats */}
       <div className="grid grid-cols-4 gap-4 mb-6">
         <div>
-          <p className="text-xs text-gray-500">Total Income</p>
+          <p className="text-xs text-gray-500">{t('portfolio.cashFlow.totalIncome')}</p>
           <p className="text-sm font-semibold text-green-600">
             {formatCurrency(totals.grossIncome)}
           </p>
         </div>
         <div>
-          <p className="text-xs text-gray-500">Total Expenses</p>
+          <p className="text-xs text-gray-500">{t('portfolio.cashFlow.totalExpenses')}</p>
           <p className="text-sm font-semibold text-red-600">
             {formatCurrency(totals.operatingExpenses)}
           </p>
         </div>
         <div>
-          <p className="text-xs text-gray-500">Total NOI</p>
+          <p className="text-xs text-gray-500">{t('portfolio.cashFlow.totalNoi')}</p>
           <p className="text-sm font-semibold text-blue-600">{formatCurrency(totals.noi)}</p>
         </div>
         <div>
-          <p className="text-xs text-gray-500">Net Cash Flow</p>
+          <p className="text-xs text-gray-500">{t('portfolio.cashFlow.totalNetCashFlow')}</p>
           <p
             className={`text-sm font-semibold ${totals.netCashFlow >= 0 ? 'text-green-600' : 'text-red-600'}`}
           >
@@ -104,19 +108,25 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
                 <div
                   className="w-2 bg-green-400 rounded-t"
                   style={{ height: `${getBarHeight(point.grossIncome)}%` }}
-                  title={`Income: ${formatCurrency(point.grossIncome)}`}
+                  title={t('portfolio.cashFlow.tooltipIncome', {
+                    value: formatCurrency(point.grossIncome),
+                  })}
                 />
                 {/* Expense bar */}
                 <div
                   className="w-2 bg-red-400 rounded-t"
                   style={{ height: `${getBarHeight(point.operatingExpenses)}%` }}
-                  title={`Expenses: ${formatCurrency(point.operatingExpenses)}`}
+                  title={t('portfolio.cashFlow.tooltipExpenses', {
+                    value: formatCurrency(point.operatingExpenses),
+                  })}
                 />
                 {/* Net cash flow bar */}
                 <div
                   className={`w-2 rounded-t ${point.netCashFlow >= 0 ? 'bg-blue-500' : 'bg-orange-500'}`}
                   style={{ height: `${getBarHeight(point.netCashFlow)}%` }}
-                  title={`Net: ${formatCurrency(point.netCashFlow)}`}
+                  title={t('portfolio.cashFlow.tooltipNet', {
+                    value: formatCurrency(point.netCashFlow),
+                  })}
                 />
               </div>
               {/* Label */}
@@ -132,15 +142,15 @@ export const CashFlowChart: React.FC<CashFlowChartProps> = ({
       <div className="flex items-center justify-center space-x-4 mt-4">
         <div className="flex items-center">
           <div className="w-3 h-3 bg-green-400 rounded mr-1" />
-          <span className="text-xs text-gray-500">Income</span>
+          <span className="text-xs text-gray-500">{t('portfolio.cashFlow.legendIncome')}</span>
         </div>
         <div className="flex items-center">
           <div className="w-3 h-3 bg-red-400 rounded mr-1" />
-          <span className="text-xs text-gray-500">Expenses</span>
+          <span className="text-xs text-gray-500">{t('portfolio.cashFlow.legendExpenses')}</span>
         </div>
         <div className="flex items-center">
           <div className="w-3 h-3 bg-blue-500 rounded mr-1" />
-          <span className="text-xs text-gray-500">Net Cash Flow</span>
+          <span className="text-xs text-gray-500">{t('portfolio.cashFlow.legendNet')}</span>
         </div>
       </div>
     </div>
