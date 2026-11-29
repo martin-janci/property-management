@@ -51,55 +51,124 @@ pub(crate) const OAUTH_REFRESH_FAILED_MESSAGE: &str = "Token refresh failed";
 
 /// Known-safe default redirect (callback) URI for the voice OAuth
 /// account-linking code exchange, used when the platform's `*_REDIRECT_URI`
-/// env var is unset or holds an unsafe value.
+/// env var is unset or holds a value that is not in the registered allow-list.
+///
+/// This constant is itself a registered callback and is always a member of the
+/// exact-match allow-list, so the fallback target is a registered URI — never a
+/// request- or env-supplied one.
 pub(crate) const DEFAULT_VOICE_OAUTH_REDIRECT_URI: &str =
     "https://ppt.three-two-bit.com/api/v1/webhooks/voice/oauth/callback";
 
-/// Return a safe OAuth redirect URI for the account-linking code exchange.
+/// Env var holding additional registered voice OAuth redirect (callback) URIs
+/// for this deployment, as a comma-separated exact-match allow-list. Each entry
+/// must itself pass the shared SSRF/URL allowlist to be admitted. The
+/// [`DEFAULT_VOICE_OAUTH_REDIRECT_URI`] is always registered regardless of this
+/// var, so a deployment that uses the default host needs no configuration.
+pub(crate) const VOICE_OAUTH_REGISTERED_REDIRECT_URIS_ENV: &str =
+    "VOICE_OAUTH_REGISTERED_REDIRECT_URIS";
+
+/// Build the exact-match allow-list of registered voice OAuth redirect URIs from
+/// `raw` — the comma-separated value of [`VOICE_OAUTH_REGISTERED_REDIRECT_URIS_ENV`]
+/// (`None` when unset).
+///
+/// The [`DEFAULT_VOICE_OAUTH_REDIRECT_URI`] is always the first entry. Each
+/// additional operator-registered callback must pass the shared SSRF/URL
+/// allowlist ([`common::url_validation::validate_external_url`]: `https` scheme —
+/// `http` only in a development build — a real public host, no
+/// private/reserved/internal/cloud-metadata targets) to be admitted, so a
+/// misconfigured registry can never register an internal/attacker target.
+/// Blank/duplicate entries are dropped. Pure (no env/IO) so the parse + admission
+/// policy is unit-testable; [`registered_voice_oauth_redirect_uris`] reads env.
+pub(crate) fn parse_registered_redirect_uris(raw: Option<&str>) -> Vec<String> {
+    let mut registered = vec![DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string()];
+    let Some(raw) = raw else {
+        return registered;
+    };
+    for entry in raw.split(',') {
+        let candidate = entry.trim();
+        if candidate.is_empty() {
+            continue;
+        }
+        match common::url_validation::validate_external_url(candidate) {
+            Ok(_) => {
+                if !registered.iter().any(|u| u == candidate) {
+                    registered.push(candidate.to_string());
+                }
+            }
+            Err(reason) => {
+                tracing::warn!(
+                    %reason,
+                    "ignoring an unsafe entry in VOICE_OAUTH_REGISTERED_REDIRECT_URIS"
+                );
+            }
+        }
+    }
+    registered
+}
+
+/// Read the registered voice OAuth redirect-URI allow-list from the environment.
+/// Thin env wrapper over [`parse_registered_redirect_uris`].
+pub(crate) fn registered_voice_oauth_redirect_uris() -> Vec<String> {
+    parse_registered_redirect_uris(
+        std::env::var(VOICE_OAUTH_REGISTERED_REDIRECT_URIS_ENV)
+            .ok()
+            .as_deref(),
+    )
+}
+
+/// Return a safe OAuth redirect URI for the account-linking code exchange, using
+/// an **exact-match allow-list** (#3925).
 ///
 /// `configured` is the raw value of the platform's `*_REDIRECT_URI` env var
-/// (`None` when unset). This URI is sent to the upstream provider
+/// (`None` when unset); `registered` is the deployment's allow-list of registered
+/// callbacks (always includes [`DEFAULT_VOICE_OAUTH_REDIRECT_URI`], built by
+/// [`parse_registered_redirect_uris`]). This URI is sent to the upstream provider
 /// (Amazon/Google) as the authorization-code-exchange `redirect_uri`; the
 /// provider then hands the grant back to it. A misconfigured or injected value —
-/// empty, malformed, non-`https`, or pointing at an internal/attacker host —
-/// would therefore redirect the authorization grant to the wrong target (open
-/// redirect). The previous code only fell back to the default when the env var
-/// was *unset* (`std::env::var` returned `Err`) and forwarded any set-but-unsafe
-/// value verbatim.
+/// empty, malformed, non-`https`, pointing at an internal/attacker host, or even
+/// a perfectly valid *public* `https` URL that is simply **not a registered
+/// callback** — would therefore redirect the authorization grant (and thus the
+/// account link) to the wrong target (open redirect / auth-code exfiltration).
 ///
-/// We now validate the configured value against the shared SSRF/URL allowlist
-/// ([`common::url_validation::validate_external_url`]: `https` scheme — `http`
-/// only in a development build — a real public host, and no
-/// private/reserved/internal/cloud-metadata targets) and substitute the
-/// known-safe [`DEFAULT_VOICE_OAUTH_REDIRECT_URI`] on any failure instead of
-/// forwarding an untrusted redirect target. Pure (no env/IO) so the fallback
+/// The configured value is honoured only when it is a byte-for-byte match
+/// (after trimming surrounding whitespace) of a registered entry — the same
+/// exact-match discipline the OAuth provider applies in
+/// `OAuthClient::is_redirect_uri_allowed`. SSRF/URL validation alone is NOT
+/// sufficient: it admits any ordinary public host, so an injected
+/// `https://attacker.example.com/callback` would pass. On any non-match we
+/// substitute the known-safe registered [`DEFAULT_VOICE_OAUTH_REDIRECT_URI`]
+/// instead of forwarding an untrusted redirect target — the fallback is always a
+/// registered URI, never request- or env-supplied. Pure (no env/IO) so the
 /// policy is unit-testable; [`resolve_voice_oauth_redirect_uri`] reads the env.
-pub(crate) fn sanitize_voice_oauth_redirect_uri(configured: Option<&str>) -> String {
+pub(crate) fn sanitize_voice_oauth_redirect_uri(
+    configured: Option<&str>,
+    registered: &[String],
+) -> String {
     let Some(raw) = configured else {
         return DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string();
     };
     let trimmed = raw.trim();
-    match common::url_validation::validate_external_url(trimmed) {
-        Ok(_) => trimmed.to_string(),
-        Err(reason) => {
-            tracing::warn!(
-                %reason,
-                "configured voice OAuth redirect URI failed the SSRF/URL allowlist; \
-                 using the known-safe default"
-            );
-            DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string()
-        }
+    if registered.iter().any(|allowed| allowed == trimmed) {
+        return trimmed.to_string();
     }
+    tracing::warn!(
+        "configured voice OAuth redirect URI is not in the registered exact-match \
+         allow-list; using the known-safe registered default"
+    );
+    DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string()
 }
 
 /// Resolve the voice OAuth redirect (callback) URI for the platform whose
 /// callback env var is `env_var` (e.g. `ALEXA_REDIRECT_URI`,
-/// `GOOGLE_VOICE_REDIRECT_URI`), validating the configured value against the
-/// shared SSRF/URL allowlist and falling back to the known-safe default on any
-/// failure. Thin env wrapper over [`sanitize_voice_oauth_redirect_uri`], which
-/// holds the (pure, unit-tested) validation + fallback policy.
+/// `GOOGLE_VOICE_REDIRECT_URI`), honouring the configured value only when it is
+/// an exact match of a registered callback and falling back to the known-safe
+/// registered default otherwise. Thin env wrapper over
+/// [`sanitize_voice_oauth_redirect_uri`], which holds the (pure, unit-tested)
+/// exact-match + fallback policy; the allow-list comes from
+/// [`registered_voice_oauth_redirect_uris`].
 pub(crate) fn resolve_voice_oauth_redirect_uri(env_var: &str) -> String {
-    sanitize_voice_oauth_redirect_uri(std::env::var(env_var).ok().as_deref())
+    let registered = registered_voice_oauth_redirect_uris();
+    sanitize_voice_oauth_redirect_uri(std::env::var(env_var).ok().as_deref(), &registered)
 }
 
 /// RFC 6749 §5.2 HTTP status for an OAuth 2.0 token-error code.
@@ -635,32 +704,45 @@ mod tests {
         );
     }
 
-    // --- voice OAuth redirect-URI allowlist + safe fallback -------------
+    // --- voice OAuth redirect-URI exact-match allow-list + safe fallback -----
     //
     // The redirect URI is sent to Amazon/Google as the authorization-code
     // exchange `redirect_uri`, so an operator-misconfigured or injected
-    // `*_REDIRECT_URI` (empty, malformed, non-https, or an internal/attacker
-    // host) would redirect the authorization grant to the wrong target (open
-    // redirect). The previous resolution only fell back to the safe default when
-    // the env var was entirely *unset* and forwarded any set-but-unsafe value
-    // verbatim. `sanitize_voice_oauth_redirect_uri` must instead validate the
-    // configured value against the shared SSRF/URL allowlist and substitute the
-    // known-safe default on any failure. These cases are env-independent (no
-    // reliance on RUST_ENV's http relaxation) so they are hermetic.
+    // `*_REDIRECT_URI` (empty, malformed, non-https, an internal/attacker host,
+    // or even a valid-but-unregistered public host) would redirect the
+    // authorization grant — and thus the account link — to the wrong target
+    // (open redirect / auth-code exfiltration). `sanitize_voice_oauth_redirect_uri`
+    // honours the configured value ONLY when it is a byte-for-byte match of a
+    // registered callback (#3925); on any non-match it substitutes the known-safe
+    // registered default. These cases are env-independent (the allow-list is
+    // passed explicitly) so they are hermetic.
+
+    /// The registered allow-list used by the exact-match tests: the default plus
+    /// one operator-registered public-https callback.
+    fn test_registered() -> Vec<String> {
+        vec![
+            DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string(),
+            "https://voice.example.com/api/v1/webhooks/voice/oauth/callback".to_string(),
+        ]
+    }
 
     #[test]
-    fn voice_oauth_redirect_uri_falls_back_on_unsafe_or_missing() {
-        // An unset env var -> the known-safe default.
+    fn voice_oauth_redirect_uri_falls_back_on_unsafe_unregistered_or_missing() {
+        let registered = test_registered();
+
+        // An unset env var -> the known-safe (registered) default.
         assert_eq!(
-            sanitize_voice_oauth_redirect_uri(None),
+            sanitize_voice_oauth_redirect_uri(None, &registered),
             DEFAULT_VOICE_OAUTH_REDIRECT_URI,
-            "an unset *_REDIRECT_URI must use the safe default"
+            "an unset *_REDIRECT_URI must use the safe registered default"
         );
 
-        // Every configured-but-unsafe value must be rejected and replaced by the
-        // safe default (NOT forwarded to the provider). Each is unsafe for an
-        // env-independent reason so RUST_ENV cannot change the outcome.
-        for unsafe_value in [
+        // Every value that is not an exact match of a registered callback must be
+        // replaced by the registered default (NOT forwarded to the provider) —
+        // whether it is structurally unsafe OR a perfectly valid public https URL
+        // that simply was never registered (the open-redirect vector #3925
+        // closes; SSRF/URL validation alone would have forwarded the public ones).
+        for rejected in [
             "",                                                      // empty
             "   ",                                                   // whitespace only
             "not a url",                                             // malformed
@@ -670,32 +752,111 @@ mod tests {
             "https://169.254.169.254/callback",                      // cloud-metadata host
             "https://metadata.google.internal/callback",             // blocked internal host
             "https://redis.internal/callback",                       // blocked .internal TLD
+            "https://attacker.example.com/callback",                 // valid public, UNREGISTERED
+            // near-misses of a registered entry: exact-match, not prefix/suffix.
+            "https://voice.example.com/api/v1/webhooks/voice/oauth/callback/", // trailing slash
+            "https://voice.example.com/api/v1/webhooks/voice/oauth/callback?x=1", // extra query
+            "https://VOICE.example.com/api/v1/webhooks/voice/oauth/callback",  // host case differs
+            "https://evil.com/?r=https://voice.example.com/api/v1/webhooks/voice/oauth/callback",
         ] {
             assert_eq!(
-                sanitize_voice_oauth_redirect_uri(Some(unsafe_value)),
+                sanitize_voice_oauth_redirect_uri(Some(rejected), &registered),
                 DEFAULT_VOICE_OAUTH_REDIRECT_URI,
-                "unsafe redirect `{unsafe_value}` must fall back to the safe default, \
-                 never be forwarded to the OAuth provider"
+                "non-registered redirect `{rejected}` must fall back to the registered \
+                 default, never be forwarded to the OAuth provider"
             );
         }
     }
 
     #[test]
-    fn voice_oauth_redirect_uri_keeps_a_valid_public_https_override() {
-        // A legitimately-configured public https callback is honoured verbatim
-        // (surrounding whitespace trimmed) — the allowlist must not clobber a
-        // valid operator override with the default.
+    fn voice_oauth_redirect_uri_honours_a_registered_exact_match() {
+        let registered = test_registered();
+
+        // An exact match of a registered callback is honoured verbatim.
         assert_eq!(
-            sanitize_voice_oauth_redirect_uri(Some(
-                "https://voice.example.com/api/v1/webhooks/voice/oauth/callback"
-            )),
+            sanitize_voice_oauth_redirect_uri(
+                Some("https://voice.example.com/api/v1/webhooks/voice/oauth/callback"),
+                &registered,
+            ),
             "https://voice.example.com/api/v1/webhooks/voice/oauth/callback",
-            "a valid public https redirect must be preserved"
+            "a registered callback must be honoured"
+        );
+        // The default is itself registered, so an explicit configured default round-trips.
+        assert_eq!(
+            sanitize_voice_oauth_redirect_uri(Some(DEFAULT_VOICE_OAUTH_REDIRECT_URI), &registered),
+            DEFAULT_VOICE_OAUTH_REDIRECT_URI,
+            "the registered default must be honoured when configured explicitly"
+        );
+        // Surrounding whitespace is trimmed before the exact-match comparison.
+        assert_eq!(
+            sanitize_voice_oauth_redirect_uri(
+                Some("  https://voice.example.com/api/v1/webhooks/voice/oauth/callback  "),
+                &registered,
+            ),
+            "https://voice.example.com/api/v1/webhooks/voice/oauth/callback",
+            "a registered callback must be trimmed and honoured"
+        );
+    }
+
+    /// The registry builder always registers the known-safe default and admits
+    /// only SSRF-safe operator entries from `VOICE_OAUTH_REGISTERED_REDIRECT_URIS`
+    /// (comma-separated, trimmed, de-duplicated). A misconfigured registry can
+    /// never register an internal/attacker target. Pure (`raw` passed in) so it
+    /// is hermetic and does not touch the process environment.
+    #[test]
+    fn parse_registered_redirect_uris_admits_only_safe_entries() {
+        // Unset / blank registry -> just the default.
+        assert_eq!(
+            parse_registered_redirect_uris(None),
+            vec![DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string()],
+            "an unset registry must yield exactly the default"
         );
         assert_eq!(
-            sanitize_voice_oauth_redirect_uri(Some("  https://voice.example.com/callback  ")),
-            "https://voice.example.com/callback",
-            "a valid redirect must be trimmed and preserved"
+            parse_registered_redirect_uris(Some("  ,  ,")),
+            vec![DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string()],
+            "a blank/comma-only registry must yield exactly the default"
+        );
+
+        // Mixed registry: two valid public-https callbacks, interleaved with
+        // unsafe entries (private IP, metadata host, bad scheme) that must be
+        // dropped, plus a duplicate of the default.
+        let raw = concat!(
+            "https://a.example.com/cb,",
+            "https://10.0.0.1/cb,",          // private IP -> dropped
+            "  https://b.example.com/cb  ,", // trimmed, admitted
+            "ftp://c.example.com/cb,",       // bad scheme -> dropped
+            "https://169.254.169.254/cb,",   // metadata -> dropped
+            "https://ppt.three-two-bit.com/api/v1/webhooks/voice/oauth/callback"  // dup default
+        );
+        let registered = parse_registered_redirect_uris(Some(raw));
+        assert_eq!(
+            registered,
+            vec![
+                DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string(),
+                "https://a.example.com/cb".to_string(),
+                "https://b.example.com/cb".to_string(),
+            ],
+            "only SSRF-safe, de-duplicated entries (plus the default) are registered"
+        );
+    }
+
+    /// End-to-end exact-match fallback through the registry: a valid public but
+    /// UNREGISTERED configured URI falls back to the registered default, while a
+    /// URI that appears in the registry is honoured. Uses the pure registry +
+    /// sanitizer directly (no env) so it stays hermetic.
+    #[test]
+    fn voice_oauth_redirect_uri_exact_match_through_registry() {
+        let registered = parse_registered_redirect_uris(Some("https://a.example.com/cb"));
+
+        assert_eq!(
+            sanitize_voice_oauth_redirect_uri(Some("https://a.example.com/cb"), &registered),
+            "https://a.example.com/cb",
+            "a registry-registered callback is honoured"
+        );
+        assert_eq!(
+            sanitize_voice_oauth_redirect_uri(Some("https://b.example.com/cb"), &registered),
+            DEFAULT_VOICE_OAUTH_REDIRECT_URI,
+            "a valid-but-unregistered public override falls back to the registered default"
         );
     }
 
