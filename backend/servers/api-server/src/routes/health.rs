@@ -146,7 +146,10 @@ pub struct HealthResponse {
 /// can carry host / port / dbname / user / sslmode and other infrastructure
 /// detail — must never reach it.
 fn db_health_error(e: &sqlx::Error) -> String {
-    format!("Database connection failed: {}", e)
+    // Log the full error server-side (where ops can still read it) and return a
+    // fixed, generic string to the public client — never interpolate `e`.
+    tracing::error!(error = %e, "database readiness probe failed");
+    "Database connection failed".to_string()
 }
 
 /// Build the client-facing `DependencyHealth.error` string for a failed Redis
@@ -157,7 +160,10 @@ fn db_health_error(e: &sqlx::Error) -> String {
 /// transport-level failure text, which an anonymous internet client must never
 /// see on the public `/readiness` body.
 fn redis_health_error(e: &integrations::CacheError) -> String {
-    format!("Redis connection failed: {}", e)
+    // Log the full error server-side (where ops can still read it) and return a
+    // fixed, generic string to the public client — never interpolate `e`.
+    tracing::error!(error = %e, "redis readiness probe failed");
+    "Redis connection failed".to_string()
 }
 
 /// Check database connectivity and measure latency.
