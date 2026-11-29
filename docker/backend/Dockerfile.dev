@@ -6,11 +6,10 @@
 # 2026-07-22 while live-testing the build-experience roadmap).
 FROM rust:1.94-slim-bookworm
 
-# Install development dependencies. clang + lld are required because the
-# bind-mounted backend/.cargo/config.toml sets them as the linker for
-# x86_64-linux — without them every runtime `cargo run` fails with
-# "linker `clang` not found" (image-time builds worked only because the
-# COPY below does not include .cargo/).
+# Install development dependencies. clang + lld are no longer required by
+# backend/.cargo/config.toml (the linker override was removed; rustc uses its
+# bundled rust-lld). They are kept so older branches that still carry the
+# override keep working when bind-mounted into this image.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     pkg-config \
     libssl-dev \

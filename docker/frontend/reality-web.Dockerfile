@@ -57,7 +57,7 @@ COPY frontend/packages/e2e/package.json ./packages/e2e/
 COPY frontend/apps/reality-web/package.json ./apps/reality-web/
 
 # pnpm is pinned in exactly ONE place: `frontend/package.json`'s
-# `packageManager` field (pnpm@8.14.0, the version that wrote
+# `packageManager` field (pnpm@8.15.9, the version that wrote
 # `frontend/pnpm-lock.yaml`, which is still `lockfileVersion: '6.0'`, and the
 # version `pnpm/action-setup` installs in frontend.yml). `corepack install`
 # reads that field, so CI and this image can no longer run different pnpm
@@ -65,7 +65,7 @@ COPY frontend/apps/reality-web/package.json ./apps/reality-web/
 # wrong, it was INERT: with corepack enabled, the `packageManager` field of the
 # package.json in the working directory always wins, so the image silently ran
 # 8.14.0 anyway while claiming 9.15.0. Verified locally:
-# `corepack pnpm --version` in a tree carrying this package.json prints 8.14.0.
+# `corepack pnpm --version` in a tree carrying this package.json prints 8.15.9.
 #
 # It must come AFTER the manifests are copied — corepack resolves
 # `packageManager` relative to the current working directory.

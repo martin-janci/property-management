@@ -22,7 +22,7 @@
     "@ppt/shared": "workspace:*",
     "@ppt/ui-kit": "workspace:*",
     "@tanstack/react-query": "^5.105.2",
-    "next": "^16.4.4",
+    "next": "^16.4.5",
     "next-intl": "^4.14.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
