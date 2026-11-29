@@ -149,6 +149,44 @@ describe('FeedPage', () => {
     await waitFor(() => expect(screen.getByText('Hello neighbours')).toBeInTheDocument());
   });
 
+  it('narrows the merged feed to one group via the "Show" picker', async () => {
+    // Characterises the group picker (rendered only for members of >1 group):
+    // it filters the already-merged feed client-side, so a reviewer's "the
+    // filter is wired but does nothing" claim would fail here.
+    const user = userEvent.setup();
+    mockApi([
+      unitsRoute,
+      {
+        method: 'GET',
+        path: groupsPath,
+        reply: {
+          body: [
+            rawGroupWithMembership({ id: 'g-1', name: 'Gardeners' }, { is_member: true }),
+            rawGroupWithMembership({ id: 'g-2', name: 'Chess' }, { is_member: true }),
+          ],
+        },
+      },
+      {
+        method: 'GET',
+        path: '/api/v1/community/groups/g-1/posts',
+        reply: { body: [rawPost({ id: 'p-1', content: 'Tomatoes are ripe!' })] },
+      },
+      {
+        method: 'GET',
+        path: '/api/v1/community/groups/g-2/posts',
+        reply: { body: [rawPost({ id: 'p-2', group_id: 'g-2', content: 'Checkmate tonight' })] },
+      },
+    ]);
+
+    renderPage(<FeedPage />, '/community', '/community');
+    expect(await screen.findByText('Tomatoes are ripe!')).toBeInTheDocument();
+    expect(await screen.findByText('Checkmate tonight')).toBeInTheDocument();
+
+    await user.selectOptions(screen.getByLabelText('Show'), 'g-1');
+    expect(screen.getByText('Tomatoes are ripe!')).toBeInTheDocument();
+    expect(screen.queryByText('Checkmate tonight')).not.toBeInTheDocument();
+  });
+
   it('invites the user to join a group when they belong to none', async () => {
     mockApi([
       unitsRoute,

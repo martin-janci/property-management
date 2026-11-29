@@ -78,6 +78,70 @@ describe('MarketplacePage', () => {
     );
   });
 
+  it('filters the loaded page by title client-side, without refetching', async () => {
+    // The title search runs over the already-loaded page (category + paging are
+    // server-side). Characterises that the search box is wired to the grid, not
+    // a decorative input.
+    const user = userEvent.setup();
+    const api = mockApi([
+      unitsRoute,
+      {
+        method: 'GET',
+        path: listPath,
+        reply: {
+          body: [
+            rawItem({ id: 'i-1', title: 'Oak bookshelf' }),
+            rawItem({ id: 'i-2', title: 'Road bike', price: '120.00' }),
+          ],
+        },
+      },
+    ]);
+    renderPage(<MarketplacePage />, '/community/marketplace', '/community/marketplace');
+
+    expect(await screen.findByText('Oak bookshelf')).toBeInTheDocument();
+    expect(screen.getByText('Road bike')).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText('Search'), 'bike');
+    expect(screen.getByText('Road bike')).toBeInTheDocument();
+    expect(screen.queryByText('Oak bookshelf')).not.toBeInTheDocument();
+    // Still exactly one list request — the search did not hit the server.
+    expect(api.find('GET', listPath)).toHaveLength(1);
+  });
+
+  it('pages through the server-side listing with Previous / Next', async () => {
+    // A full page (PAGE_SIZE items) implies a next page; Next must request the
+    // next offset from the server, and Previous must return to the first page.
+    const user = userEvent.setup();
+    const fullPage = Array.from({ length: 24 }, (_, i) =>
+      rawItem({ id: `i-${i}`, title: `Listing ${i}` })
+    );
+    const api = mockApi([
+      unitsRoute,
+      {
+        method: 'GET',
+        path: listPath,
+        reply: (call) => ({
+          body: call.search.includes('offset=24')
+            ? [rawItem({ id: 'i-last', title: 'Final listing' })]
+            : fullPage,
+        }),
+      },
+    ]);
+    renderPage(<MarketplacePage />, '/community/marketplace', '/community/marketplace');
+
+    expect(await screen.findByText('Listing 0')).toBeInTheDocument();
+    expect(api.find('GET', listPath)[0].search).toBe('?limit=24&offset=0');
+    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByText('Final listing')).toBeInTheDocument();
+    expect(api.find('GET', listPath).at(-1)?.search).toBe('?limit=24&offset=24');
+
+    await user.click(screen.getByRole('button', { name: 'Previous' }));
+    expect(await screen.findByText('Listing 0')).toBeInTheDocument();
+    expect(screen.queryByText('Final listing')).not.toBeInTheDocument();
+  });
+
   it('shows an error state when the list fails', async () => {
     mockApi([unitsRoute, { method: 'GET', path: listPath, reply: { status: 500, body: {} } }]);
     renderPage(<MarketplacePage />, '/community/marketplace', '/community/marketplace');
