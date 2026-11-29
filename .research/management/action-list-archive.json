@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-28T20:29:21Z",
+  "archived_at": "2026-11-29T00:36:32Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -1469,6 +1469,30 @@
         "merged_pr": 3772,
         "merged_at": "2026-11-24T10:35:09Z",
         "at": "2026-11-24T12:24:53Z"
+      }
+    },
+    {
+      "id": "churn-hotspot-backend-servers-api-server-src-services-accounting-rs",
+      "action": "api-server/services/accounting.rs churn — 2 touches (186/48 lines) around cross-currency matcher + decimal literals",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-11-29T00:25:22Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T08:25:33Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3915,
+        "merged_at": "2026-11-28T22:36:51Z",
+        "at": "2026-11-29T00:25:22Z"
       }
     },
     {
@@ -9359,6 +9383,55 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-feedback-types-i18n",
+      "action": "FeedbackManager getFeedbackTypes() labels hardcoded English (Bug/Feature/Improvement/Question/Other)",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=2 conf=medium vector=bug) | gc1-reconcile 2026-11-29T00:25:22Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T08:25:33Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3912,
+        "merged_at": "2026-11-28T22:36:43Z",
+        "at": "2026-11-29T00:25:22Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-feedbackmgr-json-parse",
+      "action": "mobile rn feedbackmgr json parse",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-28T12:24:35Z (tier1d mobile-rn score=2 vector=bug) | gc1-reconcile 2026-11-29T00:25:22Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T12:24:35Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-11-01"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-29T00:25:22Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-hardcoded-button-labels",
       "action": "mobile rn hardcoded button labels",
       "owner_role": "pm-backend",
@@ -16498,6 +16571,31 @@
         "merged_pr": 3562,
         "merged_at": "2026-11-16T08:30:16Z",
         "at": "2026-11-16T08:38:19Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-moderation-full-reload-nav",
+      "action": "ppt web ui moderation full reload nav",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d ppt-web-ui score=1 vector=refactor) | gc1-reconcile 2026-11-29T00:25:22Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T02:25:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-11-04"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-29T00:25:22Z"
       }
     },
     {
@@ -36850,6 +36948,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-21T20:25:54Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-promote-or-close-6-open-prs-2026-11-21-retry1",
+      "action": "Promote-or-close the 6 open PRs (#3668 dependabot cargo group rebase, #3687/#3688 pm-integration drafts, #3676/#3677 mobile-rn i18n drafts, #3682 search-drainer) within 48h [retry 1/2 of failed pm-scrum-master-promote-or-close-6-open-prs-2026-11-21]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-28T20:25:53Z (retry_of=pm-scrum-master-promote-or-close-6-open-prs-2026-11-21 reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T18:33:24Z) | gc1-reconcile 2026-11-29T00:25:22Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T20:25:53Z",
+      "retry_of": "pm-scrum-master-promote-or-close-6-open-prs-2026-11-21",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-29T00:25:22Z"
       }
     },
     {

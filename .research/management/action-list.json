@@ -630,24 +630,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-moderation-full-reload-nav",
-      "action": "ppt web ui moderation full reload nav",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d ppt-web-ui score=1 vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T02:25:23Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "refactor",
-        "generated": "2026-11-04"
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-reading-form-ocr-silent-fail",
       "action": "ppt web ui reading form ocr silent fail",
       "owner_role": "pm-backend",
@@ -756,23 +738,6 @@
       "first_open_at": "2026-11-28T04:15:00Z"
     },
     {
-      "id": "code-review-mobile-rn-feedback-types-i18n",
-      "action": "FeedbackManager getFeedbackTypes() labels hardcoded English (Bug/Feature/Improvement/Question/Other)",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=2 conf=medium vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T08:25:33Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "code-review-mobile-rn-helpcenter-content-hardcoded-english",
       "action": "HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list",
       "owner_role": "pm-backend",
@@ -804,23 +769,6 @@
         "plan": null,
         "score": 2,
         "vector": "test-gap"
-      }
-    },
-    {
-      "id": "churn-hotspot-backend-servers-api-server-src-services-accounting-rs",
-      "action": "api-server/services/accounting.rs churn — 2 touches (186/48 lines) around cross-currency matcher + decimal literals",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T08:25:33Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
       }
     },
     {
@@ -951,24 +899,6 @@
         "score": 1,
         "vector": "security",
         "generated": "2026-11-02"
-      }
-    },
-    {
-      "id": "code-review-mobile-rn-feedbackmgr-json-parse",
-      "action": "mobile rn feedbackmgr json parse",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T12:24:35Z (tier1d mobile-rn score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T12:24:35Z",
-      "signal_ref": {
-        "segment": "mobile-rn",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-11-01"
       }
     },
     {
@@ -1124,20 +1054,6 @@
       "first_open_at": "2026-11-28T20:25:53Z",
       "retry_of": "code-review-reality-web-report-page-hardcoded-sk-strings",
       "retry_round": 2
-    },
-    {
-      "id": "pm-scrum-master-promote-or-close-6-open-prs-2026-11-21-retry1",
-      "action": "Promote-or-close the 6 open PRs (#3668 dependabot cargo group rebase, #3687/#3688 pm-integration drafts, #3676/#3677 mobile-rn i18n drafts, #3682 search-drainer) within 48h [retry 1/2 of failed pm-scrum-master-promote-or-close-6-open-prs-2026-11-21]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-28T20:25:53Z (retry_of=pm-scrum-master-promote-or-close-6-open-prs-2026-11-21 reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T18:33:24Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T20:25:53Z",
-      "retry_of": "pm-scrum-master-promote-or-close-6-open-prs-2026-11-21",
-      "retry_round": 1
     },
     {
       "id": "code-review-ppt-web-ui-registry-full-reload-nav",
@@ -1354,6 +1270,34 @@
         "vector": "bug",
         "generated": "2026-10-31"
       }
+    },
+    {
+      "id": "code-review-ppt-web-ui-facilities-hardcoded-i18n-retry1",
+      "action": "[STALE: facilities UI already fully i18n (174 keys x6 locales) — verified by implementer] ppt web ui facilities hardcoded i18n [retry 1/2 of failed code-review-ppt-web-ui-facilities-hardcoded-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-11-29T00:26:18Z (retry_of=code-review-ppt-web-ui-facilities-hardcoded-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T20:37:50Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T00:26:18Z",
+      "retry_of": "code-review-ppt-web-ui-facilities-hardcoded-i18n",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-invoice-vat-table-drift-retry1",
+      "action": "ppt web ui invoice vat table drift [retry 1/2 of failed code-review-ppt-web-ui-invoice-vat-table-drift]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-11-29T00:26:18Z (retry_of=code-review-ppt-web-ui-invoice-vat-table-drift reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T20:42:20Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T00:26:18Z",
+      "retry_of": "code-review-ppt-web-ui-invoice-vat-table-drift",
+      "retry_round": 1
     }
   ],
   "generated": "2026-11-28T04:15:00Z"
