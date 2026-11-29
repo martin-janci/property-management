@@ -901,48 +901,91 @@ impl PubSubService {
 
                 tracing::info!(channel = %full_channel, "Subscribed to channel");
 
-                // Spawn a task to forward messages
-                let span_channel = full_channel.clone();
-                tokio::spawn(
-                    async move {
-                        let mut pubsub_stream = pubsub.into_on_message();
+                // Supervised forwarder (detached, long-running). A bare
+                // `tokio::spawn` let any panic in the forward loop silently and
+                // permanently kill the subscription for the rest of the process
+                // — no log, no restart. `spawn_supervised` surfaces the panic
+                // (logs + `supervised_worker_panics_total`) and restarts the
+                // loop. The already-validated initial connection is reused for
+                // the first run (so `subscribe` still returns connection errors
+                // synchronously); a restart re-establishes a fresh dedicated
+                // pub/sub connection.
+                let initial = std::sync::Mutex::new(Some(pubsub));
+                common::tasks::spawn_supervised(
+                    "redis.pubsub_forwarder",
+                    move || {
+                        let first = initial.lock().unwrap().take();
+                        let url = url.clone();
+                        let full_channel = full_channel.clone();
+                        let instance_id = instance_id.clone();
+                        let tx = tx.clone();
+                        let span = tracing::info_span!("bg.redis_pubsub", channel = %full_channel);
+                        async move {
+                            let pubsub = match first {
+                                Some(pubsub) => pubsub,
+                                None => match open_pubsub(&url, &full_channel).await {
+                                    Ok(pubsub) => pubsub,
+                                    Err(e) => {
+                                        tracing::error!(
+                                            channel = %full_channel,
+                                            error = %e,
+                                            "redis pub/sub forwarder could not re-establish \
+                                             subscription after restart; ending supervision"
+                                        );
+                                        return;
+                                    }
+                                },
+                            };
+                            let mut pubsub_stream = pubsub.into_on_message();
 
-                        while let Some(msg) =
-                            futures_lite::StreamExt::next(&mut pubsub_stream).await
-                        {
-                            let payload: Result<String, RedisError> = msg.get_payload();
-                            if let Ok(payload) = payload {
-                                if let Ok(message) = serde_json::from_str::<PubSubMessage>(&payload)
-                                {
-                                    // Filter out messages from same instance
-                                    if message.source_instance.as_ref() != Some(&instance_id) {
-                                        let _ = tx.send(message);
+                            while let Some(msg) =
+                                futures_lite::StreamExt::next(&mut pubsub_stream).await
+                            {
+                                let payload: Result<String, RedisError> = msg.get_payload();
+                                if let Ok(payload) = payload {
+                                    if let Ok(message) =
+                                        serde_json::from_str::<PubSubMessage>(&payload)
+                                    {
+                                        // Filter out messages from same instance
+                                        if message.source_instance.as_ref() != Some(&instance_id) {
+                                            let _ = tx.send(message);
+                                        }
                                     }
                                 }
                             }
                         }
-                    }
-                    .instrument(tracing::info_span!(
-                        "bg.redis_pubsub",
-                        channel = %span_channel,
-                    )),
+                        .instrument(span)
+                    },
+                    common::tasks::SupervisorConfig::default(),
                 );
 
                 Ok(rx)
             }
             PubSubBackend::InMemory(broker) => {
                 let tx = broker.get_sender(channel).await;
-                let mut rx = tx.subscribe();
+                let rx = tx.subscribe();
                 let (filtered_tx, filtered_rx) = broadcast::channel(100);
 
-                tokio::spawn(async move {
-                    while let Ok(message) = rx.recv().await {
-                        // Filter out messages from same instance
-                        if message.source_instance.as_ref() != Some(&instance_id) {
-                            let _ = filtered_tx.send(message);
+                // Supervised forwarder (detached, long-running): see the Redis
+                // arm above. On restart the broadcast receiver is recreated with
+                // `resubscribe` so the loop picks up from the current tail.
+                common::tasks::spawn_supervised(
+                    "redis.pubsub_forwarder.in_memory",
+                    move || {
+                        let mut rx = rx.resubscribe();
+                        let filtered_tx = filtered_tx.clone();
+                        let instance_id = instance_id.clone();
+                        async move {
+                            while let Ok(message) = rx.recv().await {
+                                // Filter out messages from same instance
+                                if message.source_instance.as_ref() != Some(&instance_id) {
+                                    let _ = filtered_tx.send(message);
+                                }
+                            }
                         }
-                    }
-                });
+                    },
+                    common::tasks::SupervisorConfig::default(),
+                );
 
                 Ok(filtered_rx)
             }
@@ -1010,6 +1053,18 @@ impl PubSubService {
             }
         }
     }
+}
+
+/// Open a fresh dedicated Redis pub/sub connection subscribed to `channel`.
+///
+/// Used by the supervised Redis forwarder to re-establish its subscription
+/// after a restart (a panic in the forward loop). Returns the subscribed
+/// [`redis::aio::PubSub`] ready to be turned into a message stream.
+async fn open_pubsub(url: &str, channel: &str) -> RedisResult<redis::aio::PubSub> {
+    let client = RedisClientInner::open(url)?;
+    let mut pubsub = client.get_async_pubsub().await?;
+    pubsub.subscribe(channel).await?;
+    Ok(pubsub)
 }
 
 // ============================================================================
