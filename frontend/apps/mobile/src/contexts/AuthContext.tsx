@@ -4,12 +4,26 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 import type { ReactNode } from 'react';
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { feedbackManager } from '../onboarding/FeedbackManager';
 import { resetLocalData } from '../services/resetLocalData';
 import { isJwtExpired } from '../utils/jwt';
-import { buildSessionUser, readTokenPair, TENANT_ID_KEY } from '../utils/session';
+import {
+  buildSessionUser,
+  normalizeUser,
+  parseStoredUser,
+  readTokenPair,
+  TENANT_ID_KEY,
+} from '../utils/session';
 
 // Token storage keys
 const ACCESS_TOKEN_KEY = 'ppt_access_token';
@@ -21,6 +35,39 @@ const BIOMETRIC_ENABLED_KEY = 'ppt_biometric_enabled';
 // so a restored session refreshes it proactively instead of handing the app a
 // bearer that dies on (or moments after) the first request.
 const TOKEN_REFRESH_SKEW_SECONDS = 30;
+
+/**
+ * Raised by `refreshToken()` when the `/auth/refresh` request could not reach
+ * the server (offline / DNS / timeout — i.e. `fetch` itself rejected), so the
+ * server never reached a verdict on the refresh token.
+ *
+ * This is deliberately distinct from a server *rejection* (a non-OK response —
+ * the refresh token is genuinely expired/revoked/reused). On a rejection the
+ * session is dead and `refreshToken()` tears it down (`logout()`); on this
+ * network error the session is NOT known to be dead, so callers keep the user
+ * on their stale access token + offline cache instead of evicting them and
+ * wiping their data. See the comments in `refreshToken()` / `initialize()`.
+ */
+class TokenRefreshNetworkError extends Error {
+  constructor(options?: { cause?: unknown }) {
+    super('Token refresh failed: server unreachable', options);
+    this.name = 'TokenRefreshNetworkError';
+  }
+}
+
+/**
+ * Outcome of `ensureFreshAccessToken()`: either a token the restored session can
+ * trust, or a dead session.
+ *
+ * - `usable` carries the access token to restore with — the stored one when it
+ *   is still fresh, the rotated one after a successful refresh, or the stale one
+ *   when the refresh could not reach the server (offline — the session is kept
+ *   so the app stays usable without a network, issue #2399).
+ * - `rejected` means the server killed the session (the refresh token was
+ *   expired/revoked/reused); `refreshToken()` has already torn it down via
+ *   `logout()`, so the caller must drop to the login screen.
+ */
+type FreshAccessToken = { status: 'usable'; accessToken: string } | { status: 'rejected' };
 
 export interface User {
   id: string;
@@ -89,6 +136,17 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
     biometricEnabled: false,
     biometricAvailable: false,
   });
+
+  // Mirror the signed-in user so `updateUser()` can merge against the current
+  // user synchronously. A `useCallback([])` can't close over fresh `state`, and
+  // reading it via the `setState` updater's side effect is unreliable: React may
+  // not run the updater synchronously (eager-state bailout only fires with an
+  // empty update queue), so the persist that depended on it could silently be
+  // skipped. The ref is always current.
+  const userRef = useRef<User | null>(state.user);
+  useEffect(() => {
+    userRef.current = state.user;
+  }, [state.user]);
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -199,45 +257,99 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
   }, [queryClient]);
 
   const refreshToken = useCallback(async () => {
+    const storedRefreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+
+    if (!storedRefreshToken) {
+      // Nothing to refresh with — the session is unrecoverable, tear it down.
+      await logout();
+      throw new Error('No refresh token available');
+    }
+
+    let response: Response;
     try {
-      const storedRefreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
-
-      if (!storedRefreshToken) {
-        throw new Error('No refresh token available');
-      }
-
-      const response = await fetch(`${apiBaseUrl}/api/v1/auth/refresh`, {
+      response = await fetch(`${apiBaseUrl}/api/v1/auth/refresh`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ refreshToken: storedRefreshToken }),
       });
-
-      if (!response.ok) {
-        throw new Error('Token refresh failed');
-      }
-
-      const tokens = readTokenPair(await response.json());
-      if (!tokens) {
-        throw new Error('Token refresh failed');
-      }
-      const { accessToken, refreshToken: newRefreshToken } = tokens;
-
-      // Store new tokens
-      await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken);
-      await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, newRefreshToken);
-
-      setState((prev) => ({
-        ...prev,
-        accessToken,
-      }));
     } catch (error) {
-      // If refresh fails, log out
-      await logout();
-      throw error;
+      // Transport failure (offline / DNS / timeout): `fetch` rejected, so the
+      // server never reached a verdict on the refresh token — the session is
+      // NOT known to be dead. Do NOT log out here: `logout()` deletes the
+      // (still-valid) tokens AND calls `resetLocalData()`, which wipes the
+      // offline mutation queue, cached responses, NFC building-access
+      // credentials and widget data. Evicting a user — and destroying their
+      // offline data — merely because they opened the app without a network is
+      // the exact opposite of what the offline-support layer exists for. Keep
+      // the session intact and let the caller retry when connectivity returns;
+      // raise a distinguishable error so callers can tell "offline" apart from
+      // "refresh token rejected".
+      throw new TokenRefreshNetworkError({ cause: error });
     }
+
+    if (!response.ok) {
+      // The server reached a verdict and rejected the refresh token (expired,
+      // revoked, or already reused) — the session is genuinely dead, so tear it
+      // down.
+      await logout();
+      throw new Error('Token refresh failed');
+    }
+
+    const tokens = readTokenPair(await response.json().catch(() => null));
+    if (!tokens) {
+      // Server responded OK but the body was unusable — treat it as a failed
+      // refresh and tear the session down.
+      await logout();
+      throw new Error('Token refresh failed');
+    }
+    const { accessToken, refreshToken: newRefreshToken } = tokens;
+
+    // Store new tokens
+    await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken);
+    await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, newRefreshToken);
+
+    setState((prev) => ({
+      ...prev,
+      accessToken,
+    }));
   }, [apiBaseUrl, logout]);
+
+  // Resolve a trustworthy access token for a session being restored (cold start
+  // or biometric unlock). A still-fresh token is returned as-is; an expired one
+  // is refreshed via `refreshToken()`. The two restore paths used to inline this
+  // identical expired-token dance — including the subtle offline-vs-rejection
+  // split that keeps an offline user signed in on their stale token (issue
+  // #2399) instead of evicting them and wiping their offline data. Both now
+  // share this helper so the contract lives in one place. Only the *token* is
+  // refreshed here: callers must NOT refetch the user's cached data on restore.
+  const ensureFreshAccessToken = useCallback(
+    async (accessToken: string): Promise<FreshAccessToken> => {
+      if (!isJwtExpired(accessToken, TOKEN_REFRESH_SKEW_SECONDS)) {
+        return { status: 'usable', accessToken };
+      }
+      try {
+        await refreshToken();
+        // `refreshToken()` persisted the rotated bearer before resolving; read
+        // it back so the restored session uses the fresh token.
+        const refreshed = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+        return { status: 'usable', accessToken: refreshed ?? accessToken };
+      } catch (error) {
+        if (error instanceof TokenRefreshNetworkError) {
+          // Offline: the refresh token may still be valid, we just can't reach
+          // the server. Keep the stale token so the session survives without a
+          // network — apiRequest refreshes it opportunistically (or the server
+          // 401s and the auth-gate tears it down) once connectivity returns.
+          return { status: 'usable', accessToken };
+        }
+        // Server rejected the refresh token — refreshToken() already logged out
+        // (clearing SecureStore). The session is dead.
+        return { status: 'rejected' };
+      }
+    },
+    [refreshToken]
+  );
 
   const enableBiometric = useCallback(async (): Promise<boolean> => {
     if (!state.biometricAvailable) {
@@ -273,15 +385,21 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
     // Build the next user synchronously so the persisted copy matches the
     // in-memory one exactly. Bail when signed out — there is nothing to merge
     // into and no session to persist.
-    let nextUser: User | null = null;
-    setState((prev) => {
-      if (!prev.user) return prev;
-      nextUser = { ...prev.user, ...changes };
-      return { ...prev, user: nextUser };
-    });
-    if (nextUser) {
-      await SecureStore.setItemAsync(USER_KEY, JSON.stringify(nextUser));
-    }
+    const current = userRef.current;
+    if (!current) return;
+    // Normalise the merged user through the same canonical shaping the restore
+    // path uses (`normalizeUser`, shared with `parseStoredUser`), so a merged-in
+    // field can't drift the in-memory or persisted user away from the shape a
+    // later cold-start / biometric restore would re-derive — e.g. an arbitrary
+    // `role` is collapsed through `toAppRole` and junk keys are dropped, instead
+    // of being stored verbatim. `current` always has an id, so `normalizeUser`
+    // never returns null here; fall back to the raw merge defensively so a valid
+    // session is never dropped by an update.
+    const merged = { ...current, ...changes };
+    const nextUser = normalizeUser(merged) ?? merged;
+    userRef.current = nextUser;
+    setState((prev) => (prev.user ? { ...prev, user: nextUser } : prev));
+    await SecureStore.setItemAsync(USER_KEY, JSON.stringify(nextUser));
   }, []);
 
   const authenticateWithBiometric = useCallback(async (): Promise<boolean> => {
@@ -306,29 +424,23 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
         const accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
         const userJson = await SecureStore.getItemAsync(USER_KEY);
 
-        if (accessToken && userJson) {
-          const user = JSON.parse(userJson) as User;
+        const user = parseStoredUser(userJson);
+        if (accessToken && user) {
           // The device may have sat locked past the access-token TTL, so the
           // stored bearer can be expired even though the refresh token is still
-          // valid. Refresh it before restoring the session — but preserve the
-          // #2399 intent above: only the *token* is refreshed here, we still do
-          // NOT refetch the user's cached data.
-          let activeToken = accessToken;
-          if (isJwtExpired(accessToken, TOKEN_REFRESH_SKEW_SECONDS)) {
-            try {
-              await refreshToken();
-              activeToken = (await SecureStore.getItemAsync(ACCESS_TOKEN_KEY)) ?? accessToken;
-            } catch {
-              // refreshToken() already logged out (clearing SecureStore) when
-              // the refresh failed — the session is dead, fall back to login.
-              return false;
-            }
+          // valid. Refresh it before restoring the session. A server rejection
+          // means the session is dead (refreshToken() already logged out), so
+          // fall back to login; an offline refresh keeps the user on their stale
+          // token so biometric unlock works without a network.
+          const refreshed = await ensureFreshAccessToken(accessToken);
+          if (refreshed.status === 'rejected') {
+            return false;
           }
           setState((prev) => ({
             ...prev,
             isAuthenticated: true,
             user,
-            accessToken: activeToken,
+            accessToken: refreshed.accessToken,
           }));
           return true;
         }
@@ -339,11 +451,12 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
       console.error('Biometric authentication failed:', error);
       return false;
     }
-  }, [state.biometricEnabled, state.biometricAvailable, t, refreshToken]);
+  }, [state.biometricEnabled, state.biometricAvailable, t, ensureFreshAccessToken]);
 
   // Check biometric availability and load any stored session on mount. This
-  // runs after the callbacks above so it can reuse `refreshToken()` when a
-  // restored access token has expired (rather than duplicating refresh logic).
+  // runs after the callbacks above so it can reuse `ensureFreshAccessToken()`
+  // when a restored access token has expired (rather than duplicating refresh
+  // logic — the same helper the biometric-unlock path uses).
   useEffect(() => {
     async function initialize() {
       try {
@@ -357,45 +470,39 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
         const userJson = await SecureStore.getItemAsync(USER_KEY);
         const biometricEnabled = await SecureStore.getItemAsync(BIOMETRIC_ENABLED_KEY);
 
-        if (accessToken && userJson) {
-          const user = JSON.parse(userJson) as User;
+        // Validate the persisted user rather than casting the raw blob: a
+        // corrupt or tampered `ppt_user` (e.g. an arbitrary `role`) must drop
+        // to the login screen instead of restoring a trusted session.
+        const user = parseStoredUser(userJson);
+        if (accessToken && user) {
           const biometricEnabledFlag = biometricEnabled === 'true';
 
           // Access tokens are short-lived: a cold start after the TTL would
           // otherwise restore `isAuthenticated: true` with an already-expired
-          // bearer. Refresh it first when the stored token is expired/near
-          // expiry, and only trust the session once a fresh token is in hand.
-          if (isJwtExpired(accessToken, TOKEN_REFRESH_SKEW_SECONDS)) {
-            try {
-              await refreshToken();
-              const refreshed = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
-              setState({
-                isLoading: false,
-                isAuthenticated: true,
-                user,
-                accessToken: refreshed,
-                biometricEnabled: biometricEnabledFlag,
-                biometricAvailable,
-              });
-            } catch {
-              // refreshToken() already ran logout() (clearing SecureStore +
-              // caches) on failure; drop to the login screen.
-              setState((prev) => ({
-                ...prev,
-                isLoading: false,
-                isAuthenticated: false,
-                user: null,
-                accessToken: null,
-                biometricEnabled: biometricEnabledFlag,
-                biometricAvailable,
-              }));
-            }
+          // bearer. Refresh an expired/near-expiry token first, and only trust
+          // the session once a usable token is in hand. A server rejection drops
+          // to the login screen (refreshToken() already ran logout()); an
+          // offline refresh keeps the user signed in on their stale token so the
+          // app stays usable offline (cached reads, queued writes) — evicting
+          // them merely because they launched offline would wipe that data
+          // (issue #2399).
+          const refreshed = await ensureFreshAccessToken(accessToken);
+          if (refreshed.status === 'rejected') {
+            setState((prev) => ({
+              ...prev,
+              isLoading: false,
+              isAuthenticated: false,
+              user: null,
+              accessToken: null,
+              biometricEnabled: biometricEnabledFlag,
+              biometricAvailable,
+            }));
           } else {
             setState({
               isLoading: false,
               isAuthenticated: true,
               user,
-              accessToken,
+              accessToken: refreshed.accessToken,
               biometricEnabled: biometricEnabledFlag,
               biometricAvailable,
             });
@@ -417,7 +524,7 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
     }
 
     initialize();
-  }, [refreshToken]);
+  }, [ensureFreshAccessToken]);
 
   // Keep the global FeedbackManager singleton's bearer in sync with the signed-in
   // session. The singleton is constructed once at module load with no token and

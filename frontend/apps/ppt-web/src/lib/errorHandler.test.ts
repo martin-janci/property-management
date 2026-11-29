@@ -56,6 +56,54 @@ describe('parseApiError — network errors', () => {
   });
 });
 
+describe('parseApiError — network misclassification (regression)', () => {
+  // Regression: `isNetworkError` runs first in `parseApiError` and matched the
+  // word "network" anywhere in `error.message`. A structured backend
+  // `ErrorResponse` carries its OWN authoritative `error` code, and its English
+  // `message` can legitimately mention the word "network" (e.g. a server-side
+  // "network error connecting to database" for an INTERNAL_ERROR). Before the
+  // fix the fuzzy message heuristic hijacked such a server error into a
+  // client-side NETWORK_ERROR, discarding the real code and telling the user to
+  // "check your internet connection" for a server fault. A request that was
+  // classified by the server (structured ErrorResponse) — or that received any
+  // HTTP response — is by definition NOT a transport network failure.
+  it('keeps a structured ErrorResponse code when its message mentions "network"', () => {
+    const result = parseApiError({
+      requestId: 'req-net',
+      error: 'INTERNAL_ERROR',
+      message: 'network error connecting to database',
+    });
+
+    expect(result.code).toBe('INTERNAL_ERROR');
+    expect(result.isNetworkError).toBe(false);
+  });
+
+  it('does not treat an HTTP response carrying a "network" body as a network error', () => {
+    const result = parseApiError({
+      response: {
+        status: 503,
+        data: {
+          requestId: 'r',
+          error: 'SERVICE_UNAVAILABLE',
+          message: 'upstream network unreachable',
+        },
+      },
+    });
+
+    expect(result.code).toBe('SERVICE_UNAVAILABLE');
+    expect(result.statusCode).toBe(503);
+    expect(result.isNetworkError).toBe(false);
+  });
+
+  it('still classifies a bare transport object with a network message as NETWORK_ERROR', () => {
+    // The last-resort message heuristic must still fire for a bare transport
+    // error that has no `error` code and no HTTP `response`.
+    const result = parseApiError({ message: 'Network request failed' });
+    expect(result.code).toBe('NETWORK_ERROR');
+    expect(result.isNetworkError).toBe(true);
+  });
+});
+
 describe('parseApiError — client/request timeouts', () => {
   // Regression: a client-side timeout aborts the axios request with
   // `code: 'ECONNABORTED'` (request timeout) or `'ETIMEDOUT'` (connection
@@ -350,6 +398,50 @@ describe('formatValidationErrors', () => {
   it('uses only the last path segment for the label', () => {
     const errors = new Map<string, string>([['deeply.nested.field_name', 'bad']]);
     expect(formatValidationErrors(errors)).toBe('Field Name: bad');
+  });
+});
+
+describe('formatValidationErrors — localized field labels (regression)', () => {
+  // Regression for the errorHandler i18n leak: inline validation labels were
+  // produced by a hardcoded English title-caser (`formatFieldName`) that never
+  // routed through react-i18next, so every locale rendered English labels
+  // ("Email:", "Street Name:"). The label must now resolve from the shared
+  // `errors.fields.*` catalogue, falling back to the title-cased path segment
+  // only for fields with no translation key. The first case fails on `dev`
+  // (English title-case ignores the seeded catalogue entry) and passes once the
+  // label routes through `i18n.t`.
+  afterEach(() => {
+    i18n.changeLanguage('en');
+  });
+
+  it('routes the field label through the i18n catalogue', () => {
+    i18n.changeLanguage('en');
+    // Seed a translation for an otherwise-unmapped field key: pre-fix,
+    // formatFieldName emits the title-cased segment ("Customfield"); post-fix it
+    // resolves the catalogue entry.
+    i18n.addResource('en', 'translation', 'errors.fields.customfield', 'Preferred Name');
+
+    expect(formatValidationErrors(new Map([['profile.customfield', 'Required']]))).toBe(
+      'Preferred Name: Required'
+    );
+  });
+
+  it('falls back to the title-cased segment for fields without a translation key', () => {
+    i18n.changeLanguage('en');
+    expect(formatValidationErrors(new Map([['a.totally_unmapped_field', 'bad']]))).toBe(
+      'Totally Unmapped Field: bad'
+    );
+  });
+
+  it('localizes a seeded field label into the active (non-English) locale', () => {
+    i18n.addResourceBundle('sk', 'translation', sk, true, true);
+    i18n.changeLanguage('sk');
+
+    // sk.json ships `errors.fields.email` = "E-mail"; the English label must not
+    // leak through for a Slovak user.
+    const formatted = formatValidationErrors(new Map([['user.email', 'Neplatný e-mail']]));
+    expect(formatted).toBe('E-mail: Neplatný e-mail');
+    expect(formatted).not.toContain('Email:');
   });
 });
 

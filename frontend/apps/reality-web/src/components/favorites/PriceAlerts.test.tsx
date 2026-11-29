@@ -138,6 +138,71 @@ describe('PriceAlerts', () => {
     ).toBe(true);
   });
 
+  it('does not log the raw error carrier when a mark-read mutation fails', async () => {
+    // Credential-leak regression: an API-client rejection carries the
+    // originating request (incl. its body) on fields like `config.data` /
+    // `request.body`. The catch handler must sanitize the error before logging
+    // — handing the raw carrier to console.error would serialize that payload
+    // to the console. Here the read POST rejects with a secret-bearing carrier;
+    // the fix logs only `toSafeLogMessage(err)`, so the secret must never reach
+    // any console.error argument, and the carrier object must not be logged.
+    const SECRET = 'portal_session_SUPER_SECRET_TOKEN';
+    const leakyError = Object.assign(new Error('Request failed with status code 500'), {
+      config: { data: JSON.stringify({ session: SECRET }) },
+      request: { body: SECRET },
+    });
+
+    const fetchMock = vi.fn((url: string) => {
+      if (typeof url === 'string' && /\/alerts\/[^/]+\/read$/.test(url)) {
+        return Promise.reject(leakyError);
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          alerts: [priceDropAlert],
+          unread_count: 1,
+          limit: 100,
+          offset: 0,
+        }),
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      renderWithClient(<PriceAlerts />);
+
+      const markReadButton = await screen.findByRole('button', { name: 'markRead' });
+      fireEvent.click(markReadButton);
+
+      // The failure path ran (visible, assertive banner surfaced).
+      const alert = await screen.findByRole('alert');
+      expect(alert).toHaveAttribute('aria-live', 'assertive');
+
+      // The handler logged a diagnostic (sanitized) ...
+      await waitFor(() => expect(consoleErrorSpy).toHaveBeenCalled());
+
+      // ... but the secret must never appear in any logged argument, and the
+      // raw carrier object itself must not have been passed (every argument is
+      // a plain string — the sanitized message, not the Error carrier).
+      const loggedArgs = consoleErrorSpy.mock.calls.flat();
+      const loggedBlob = loggedArgs
+        .map((arg) => {
+          try {
+            return typeof arg === 'string' ? arg : JSON.stringify(arg);
+          } catch {
+            return String(arg);
+          }
+        })
+        .join(' ');
+      expect(loggedBlob).not.toContain(SECRET);
+      expect(loggedArgs).not.toContain(leakyError);
+    } finally {
+      consoleErrorSpy.mockRestore();
+    }
+  });
+
   it('renders the empty state when there are no alerts', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

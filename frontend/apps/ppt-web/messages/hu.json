@@ -11,7 +11,8 @@
       "title": "AML küszöbértékek",
       "transaction": "Tranzakciós küszöbérték",
       "cumulative": "Kumulatív küszöbérték",
-      "reviewScore": "Felülvizsgálati pontszám küszöbértéke"
+      "reviewScore": "Felülvizsgálati pontszám küszöbértéke",
+      "loadError": "Az AML küszöbértékek betöltése sikertelen: {{message}}"
     },
     "countryRisks": {
       "title": "Országkockázati adatbázis",
@@ -2677,6 +2678,8 @@
       "asOf": "Fordulónap",
       "export": "Exportálás:",
       "exporting": "Exportálás…",
+      "pdf": "PDF",
+      "excel": "Excel",
       "exportFailed": "Az exportálás sikertelen",
       "noEntries": "Nincsenek tételek",
       "balance": "Egyenleg",
@@ -3159,6 +3162,23 @@
     "reactionsEnabled": "Reakciók engedélyezése"
   },
   "errors": {
+    "fields": {
+      "email": "E-mail",
+      "password": "Jelszó",
+      "name": "Név",
+      "first_name": "Keresztnév",
+      "last_name": "Vezetéknév",
+      "phone": "Telefon",
+      "title": "Cím",
+      "description": "Leírás",
+      "amount": "Összeg",
+      "date": "Dátum",
+      "address": "Cím",
+      "street_name": "Utca",
+      "city": "Város",
+      "postal_code": "Irányítószám",
+      "country": "Ország"
+    },
     "generic": "Hiba történt. Próbálja újra.",
     "notFound": "Az oldal nem található",
     "unauthorized": "Nincs jogosultsága az oldal megtekintéséhez.",
@@ -7280,6 +7300,7 @@
       "ocrEnabled": "Szövegfelismerés (OCR) bekapcsolva",
       "processing": "A kép feldolgozása OCR-rel...",
       "processingFailed": "A felismerés sikertelen. Adja meg az értéket kézzel.",
+      "correctionFailed": "Az OCR-javítás mentése sikertelen. A leolvasás ennek ellenére rögzítve lett.",
       "uploadForOcr": "Fotó feltöltése automatikus leolvasáshoz"
     },
     "notice": {
@@ -8656,6 +8677,62 @@
         "markReadFailed": "Nem sikerült a riasztást olvasottként megjelölni",
         "resolveFailed": "Nem sikerült a riasztást megoldani"
       }
+    },
+    "alert": {
+      "resolved": "Megoldva",
+      "markRead": "Megjelölés olvasottként",
+      "resolve": "Megoldás",
+      "metric": "Mutató: {{name}}",
+      "current": "Jelenlegi: {{value}}",
+      "threshold": "Küszöbérték: {{value}}"
+    },
+    "cashFlow": {
+      "title": "Pénzforgalmi trend",
+      "empty": "Nincs elérhető pénzforgalmi adat",
+      "totalIncome": "Összes bevétel",
+      "totalExpenses": "Összes kiadás",
+      "totalNoi": "Összes NOI",
+      "totalNetCashFlow": "Nettó pénzforgalom",
+      "tooltipIncome": "Bevétel: {{value}}",
+      "tooltipExpenses": "Kiadás: {{value}}",
+      "tooltipNet": "Nettó: {{value}}",
+      "legendIncome": "Bevétel",
+      "legendExpenses": "Kiadás",
+      "legendNet": "Nettó pénzforgalom"
+    },
+    "propertyCard": {
+      "statusExcellent": "Kiváló",
+      "statusGood": "Jó",
+      "statusFair": "Átlagos",
+      "statusNeedsAttention": "Figyelmet igényel",
+      "statusNoData": "Nincs adat",
+      "currentValue": "Aktuális érték",
+      "equity": "Saját tőke",
+      "noi": "NOI",
+      "capRate": "Tőkésítési ráta",
+      "cashOnCash": "Cash-on-Cash",
+      "dscr": "DSCR",
+      "ltv": "LTV",
+      "monthlyCashFlow": "Havi pénzforgalom"
+    },
+    "metricsTable": {
+      "defaultTitle": "Pénzügyi mutatók",
+      "empty": "Nincsenek elérhető mutatók",
+      "colProperty": "Ingatlan",
+      "colNoi": "NOI",
+      "colCapRate": "Tőkésítési ráta",
+      "colCashOnCash": "Cash-on-Cash",
+      "colIrr": "IRR",
+      "colDscr": "DSCR",
+      "colEquityMultiple": "Sajáttőke-szorzó",
+      "colPeriod": "Időszak",
+      "portfolioRow": "Portfólió",
+      "legendGood": "Jó",
+      "legendFair": "Átlagos",
+      "legendNeedsAttention": "Figyelmet igényel",
+      "legendGoodRange": "Cap Rate: 8%+ | DSCR: 1.25x+",
+      "legendFairRange": "Cap Rate: 4-8% | DSCR: 1.0-1.25x",
+      "legendNeedsAttentionRange": "Cap Rate: <4% | DSCR: <1.0x"
     }
   },
   "documentTemplates": {

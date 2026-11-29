@@ -19,7 +19,8 @@
     "submit": "Wyślij",
     "tryAgain": "Spróbuj ponownie",
     "errorTitle": "Coś poszło nie tak",
-    "errorDescription": "Spróbuj ponownie. Jeśli problem będzie się powtarzał, skontaktuj się z pomocą techniczną."
+    "errorDescription": "Spróbuj ponownie. Jeśli problem będzie się powtarzał, skontaktuj się z pomocą techniczną.",
+    "previous": "Poprzednie"
   },
   "tabs": {
     "home": "Glowna",
@@ -261,6 +262,11 @@
       "voteNotAcceptingBallots": "Głosowanie obecnie nie przyjmuje głosów.",
       "notEligibleInBuilding": "Nie masz uprawnień do głosowania w tym budynku.",
       "allUnitsVoted": "Wszystkie Twoje uprawnione lokale już zagłosowały."
+    },
+    "status": {
+      "active": "Aktywne",
+      "closed": "Zakończone",
+      "pending": "Oczekujące"
     }
   },
   "documents": {
@@ -298,7 +304,26 @@
       "draftNote": "Ten dokument jest wersja robocza i jest widoczny tylko dla autora i menedzerow.",
       "archivedNote": "Ten dokument zostal zarchiwizowany i nie jest juz aktywnie udostepniany.",
       "rlsTitle": "Zabezpieczenia na poziomie wierszy",
-      "rlsBody": "Dostep do tego dokumentu jest wymuszany przez serwer. Pokazani odbiorcy odzwierciedlaja kto moze go zobaczyc."
+      "rlsBody": "Dostep do tego dokumentu jest wymuszany przez serwer. Pokazani odbiorcy odzwierciedlaja kto moze go zobaczyc.",
+      "audienceLabels": {
+        "organization": "Wszyscy mieszkańcy",
+        "building": "Tylko budynek",
+        "unit": "Tylko lokal",
+        "user": "Określeni użytkownicy",
+        "public": "Publiczne"
+      },
+      "audienceDescriptions": {
+        "organization": "Widoczne dla każdego mieszkańca w organizacji.",
+        "building": "Widoczne dla mieszkańców określonego budynku.",
+        "unit": "Widoczne tylko dla mieszkańców określonego lokalu.",
+        "user": "Widoczne tylko dla wyraźnie wskazanych użytkowników.",
+        "public": "Widoczne dla każdego, także dla niezalogowanych użytkowników."
+      },
+      "statusLabels": {
+        "published": "Opublikowano",
+        "draft": "Wersja robocza",
+        "archived": "Zarchiwizowano"
+      }
     },
     "folder": {
       "newTitle": "Nowy folder",
@@ -350,7 +375,14 @@
     "detailLoadError": "Nie można załadować dokumentu",
     "openErrorTitle": "Nie można otworzyć dokumentu",
     "openErrorMessage": "Przeglądarka plików jest niedostępna na tym urządzeniu.",
-    "notFound": "Nie znaleziono dokumentu"
+    "notFound": "Nie znaleziono dokumentu",
+    "open": "Otwórz dokument",
+    "opening": "Otwieranie…",
+    "detailCategory": "Kategoria",
+    "detailFile": "Plik",
+    "detailCreated": "Utworzono",
+    "backToList": "← Dokumenty",
+    "updatedAt": "Zaktualizowano {{date}}"
   },
   "settings": {
     "title": "Ustawienia",
@@ -412,6 +444,13 @@
   "feedback": {
     "title": "Wyslij opinie",
     "typeLabel": "Typ opinii",
+    "types": {
+      "bug": "Zgloszenie bledu",
+      "feature": "Propozycja funkcji",
+      "improvement": "Ulepszenie",
+      "question": "Pytanie",
+      "other": "Inne"
+    },
     "titleLabel": "Tytul",
     "titlePlaceholder": "Krotkie podsumowanie Twojej opinii",
     "descriptionLabel": "Opis",
@@ -456,7 +495,14 @@
       "ackError": "Blad potwierdzenia: {{message}}",
       "publishedAt": "Opublikowano: {{date}}"
     },
-    "loadError": "Nie można załadować ogłoszeń"
+    "loadError": "Nie można załadować ogłoszeń",
+    "status": {
+      "published": "Opublikowane",
+      "draft": "Szkic",
+      "scheduled": "Zaplanowane"
+    },
+    "unreadBadge": "{{count}} nieprzeczytane",
+    "byLine": "Autor: {{author}}"
   },
   "widgets": {
     "addedTitle": "Widget dodany",
@@ -518,7 +564,9 @@
     "latestReading": "Ostatni odczyt",
     "usedSincePrevious": "Zużycie od poprzedniego odczytu: {{amount}} {{unit}}",
     "readingHistory": "Historia odczytów",
-    "submitNewReading": "Prześlij nowy odczyt"
+    "submitNewReading": "Prześlij nowy odczyt",
+    "listTitle": "Liczniki",
+    "listSubtitle": "Liczniki przypisane do Twojego lokalu."
   },
   "esignature": {
     "title": "Prosba o podpis",
@@ -608,7 +656,16 @@
     "amenities": "Udogodnienia",
     "loadError": "Nie można załadować budynków",
     "emptyTitle": "Brak budynków",
-    "emptyText": "Do Twojego konta nie przypisano jeszcze żadnych nieruchomości."
+    "emptyText": "Do Twojego konta nie przypisano jeszcze żadnych nieruchomości.",
+    "status": {
+      "active": "Aktywny",
+      "under_construction": "W budowie",
+      "renovation": "Remont",
+      "inactive": "Nieaktywny"
+    },
+    "title": "Budynki",
+    "subtitle": "Nieruchomości powiązane z Twoim kontem.",
+    "units": "Lokale"
   },
   "messages": {
     "newMessage": "+ Nowa wiadomość",
@@ -632,7 +689,9 @@
     "syncing": "Synchronizowanie…",
     "authorYou": "Ty",
     "authorFallback": "Uczestnik",
-    "send": "Wyślij"
+    "send": "Wyślij",
+    "title": "Wiadomości",
+    "threadUnread": "{{count}} nowe"
   },
   "leases": {
     "loadError": "Nie można załadować umów najmu",
@@ -640,7 +699,25 @@
     "emptyText": "Nie zostałeś jeszcze dodany do żadnej umowy najmu.",
     "detailLoadError": "Nie można załadować umowy najmu",
     "noPayments": "Brak zaplanowanych nadchodzących płatności.",
-    "notFound": "Nie znaleziono umowy najmu."
+    "notFound": "Nie znaleziono umowy najmu.",
+    "status": {
+      "active": "Aktywna",
+      "pending": "Oczekująca",
+      "expired": "Wygasła",
+      "terminated": "Zakończona"
+    },
+    "title": "Umowy najmu",
+    "subtitle": "Twoje aktywne i minione umowy najmu.",
+    "detailTitle": "Umowa najmu",
+    "monthlyRent": "Czynsz miesięczny",
+    "upcomingPayments": "Nadchodzące płatności",
+    "documentsSection": "Dokumenty",
+    "signedPdfHint": "Podpisany PDF — otwórz, aby przejrzeć lub udostępnić.",
+    "backToList": "← Umowy najmu",
+    "due": "Termin {{date}}",
+    "asRole": "Jako {{role}}",
+    "paidTo": ", płatne na rzecz {{name}}",
+    "leaseAgreement": "Umowa najmu"
   },
   "personMonths": {
     "title": "Osobomiesiące",
@@ -693,7 +770,10 @@
     "availableCount_other": "{{count}} dostępnych formularzy",
     "loadError": "Nie można załadować formularzy",
     "emptyTitle": "Brak formularzy",
-    "emptyText": "Obecnie nie masz żadnych formularzy do wypełnienia."
+    "emptyText": "Obecnie nie masz żadnych formularzy do wypełnienia.",
+    "title": "Formularze",
+    "required": "Wymagane",
+    "due": "Termin {{date}}"
   },
   "neighbors": {
     "loadError": "Nie można załadować sąsiadów",

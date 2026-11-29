@@ -31,8 +31,9 @@ type PersonMonthApiError = (StatusCode, Json<ErrorResponse>);
 ///
 /// The building must belong to the caller's tenant and the unit, if given, to
 /// the building — 404 otherwise. `person_months` RLS is not FORCE'd, so these
-/// predicates are explicit. When `require_manager` is set the caller's DB
-/// membership role must be manager-level (403 otherwise).
+/// predicates are explicit. Managers pass. When `require_manager` is set,
+/// anyone else gets 403. Otherwise (reads) a non-manager may only read a unit
+/// they currently live in; building-wide reads are manager-only.
 async fn authorize_building_inner(
     state: &AppState,
     rls: &mut RlsConnection,
@@ -93,12 +94,41 @@ async fn authorize_building_inner(
         }
     }
 
-    if require_manager && !rls.role().is_manager() {
+    if rls.role().is_manager() {
+        return Ok(());
+    }
+    if require_manager {
         return Err((
             StatusCode::FORBIDDEN,
             Json(ErrorResponse::new(
                 "INSUFFICIENT_ROLE",
                 "Manager role required to modify person months",
+            )),
+        ));
+    }
+
+    // Non-managers may read person counts only for a unit they currently
+    // live in; building-wide views stay manager-only.
+    let Some(unit_id) = unit_id else {
+        return Err((
+            StatusCode::FORBIDDEN,
+            Json(ErrorResponse::new(
+                "INSUFFICIENT_ROLE",
+                "Manager role required to view building person months",
+            )),
+        ));
+    };
+    let is_resident = state
+        .person_month_repo
+        .is_active_resident(rls.conn(), unit_id, user_id)
+        .await
+        .map_err(db_err)?;
+    if !is_resident {
+        return Err((
+            StatusCode::FORBIDDEN,
+            Json(ErrorResponse::new(
+                "NOT_RESIDENT",
+                "You can only view person months for your own unit",
             )),
         ));
     }
@@ -122,6 +152,76 @@ async fn authorize_building(
         rls.release().await;
     }
     res
+}
+
+/// Verify a unit belongs to the given building, returning 404 otherwise.
+///
+/// This check does not use the RLS connection, so callers may release it
+/// before invoking this helper.
+async fn ensure_unit_in_building(
+    state: &AppState,
+    unit_id: Uuid,
+    building_id: Uuid,
+) -> Result<(), PersonMonthApiError> {
+    let belongs = state
+        .unit_repo
+        .belongs_to_building(unit_id, building_id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to check unit building");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
+            )
+        })?;
+    if !belongs {
+        return Err((
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::new(
+                "NOT_FOUND",
+                "Unit not found in this building",
+            )),
+        ));
+    }
+    Ok(())
+}
+
+/// Load a person month by id, returning 404 if it is missing or does not
+/// belong to `unit_id`. Does not use the RLS connection.
+async fn load_unit_person_month(
+    state: &AppState,
+    id: Uuid,
+    unit_id: Uuid,
+) -> Result<PersonMonth, PersonMonthApiError> {
+    let entry = state
+        .person_month_repo
+        .find_by_id(id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to get person month");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
+            )
+        })?
+        .ok_or_else(|| {
+            (
+                StatusCode::NOT_FOUND,
+                Json(ErrorResponse::new("NOT_FOUND", "Person month not found")),
+            )
+        })?;
+
+    if entry.unit_id != unit_id {
+        return Err((
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::new(
+                "NOT_FOUND",
+                "Person month not found for this unit",
+            )),
+        ));
+    }
+
+    Ok(entry)
 }
 
 /// Create person months router.
@@ -362,27 +462,7 @@ pub async fn get_unit_person_months(
     rls.release().await;
 
     // Verify unit belongs to building
-    let belongs = state
-        .unit_repo
-        .belongs_to_building(unit_id, building_id)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = %e, "Failed to check unit building");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Database error")),
-            )
-        })?;
-
-    if !belongs {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new(
-                "NOT_FOUND",
-                "Unit not found in this building",
-            )),
-        ));
-    }
+    ensure_unit_in_building(&state, unit_id, building_id).await?;
 
     // Get person months
     let entries = if let Some(month) = query.month {
@@ -463,27 +543,7 @@ async fn upsert_person_month_inner(
     authorize_building(state, rls, auth.user_id, building_id, Some(unit_id), true).await?;
 
     // Verify unit belongs to building
-    let belongs = state
-        .unit_repo
-        .belongs_to_building(unit_id, building_id)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = %e, "Failed to check unit building");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Database error")),
-            )
-        })?;
-
-    if !belongs {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new(
-                "NOT_FOUND",
-                "Unit not found in this building",
-            )),
-        ));
-    }
+    ensure_unit_in_building(state, unit_id, building_id).await?;
 
     // Validate month
     if req.month < 1 || req.month > 12 {
@@ -597,34 +657,7 @@ pub async fn get_person_month(
     // Authorization is the last use of the RLS connection here.
     rls.release().await;
 
-    let entry = state
-        .person_month_repo
-        .find_by_id(id)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = %e, "Failed to get person month");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Database error")),
-            )
-        })?
-        .ok_or_else(|| {
-            (
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Person month not found")),
-            )
-        })?;
-
-    // Verify it belongs to the unit
-    if entry.unit_id != unit_id {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new(
-                "NOT_FOUND",
-                "Person month not found for this unit",
-            )),
-        ));
-    }
+    let entry = load_unit_person_month(&state, id, unit_id).await?;
 
     Ok(Json(PersonMonthResponse::from(entry)))
 }
@@ -671,33 +704,7 @@ pub async fn update_person_month(
     rls.release().await;
 
     // Verify entry exists and belongs to unit
-    let existing = state
-        .person_month_repo
-        .find_by_id(id)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = %e, "Failed to get person month");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Database error")),
-            )
-        })?
-        .ok_or_else(|| {
-            (
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Person month not found")),
-            )
-        })?;
-
-    if existing.unit_id != unit_id {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new(
-                "NOT_FOUND",
-                "Person month not found for this unit",
-            )),
-        ));
-    }
+    load_unit_person_month(&state, id, unit_id).await?;
 
     // Validate count if provided
     if let Some(count) = req.count {
@@ -891,27 +898,7 @@ pub async fn get_yearly_summary(
     rls.release().await;
 
     // Verify unit belongs to building
-    let belongs = state
-        .unit_repo
-        .belongs_to_building(unit_id, building_id)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = %e, "Failed to check unit building");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Database error")),
-            )
-        })?;
-
-    if !belongs {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new(
-                "NOT_FOUND",
-                "Unit not found in this building",
-            )),
-        ));
-    }
+    ensure_unit_in_building(&state, unit_id, building_id).await?;
 
     let summary = state
         .person_month_repo
@@ -968,27 +955,7 @@ pub async fn calculate_from_residents(
     rls.release().await;
 
     // Verify unit belongs to building
-    let belongs = state
-        .unit_repo
-        .belongs_to_building(unit_id, building_id)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = %e, "Failed to check unit building");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Database error")),
-            )
-        })?;
-
-    if !belongs {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new(
-                "NOT_FOUND",
-                "Unit not found in this building",
-            )),
-        ));
-    }
+    ensure_unit_in_building(&state, unit_id, building_id).await?;
 
     let month = req.month.unwrap_or(1);
 
@@ -1293,7 +1260,7 @@ async fn authorize_unit_resident(
     }
     let is_resident = state
         .person_month_repo
-        .is_active_resident(unit_id, user_id)
+        .is_active_resident(rls.conn(), unit_id, user_id)
         .await
         .map_err(pm_db_err)?;
     if is_resident || (allow_manager && rls.role().is_manager()) {
@@ -1395,10 +1362,20 @@ pub async fn submit_person_month(
     Path((building_id, unit_id)): Path<(Uuid, Uuid)>,
     Json(req): Json<SubmitPersonMonthRequest>,
 ) -> Result<impl IntoResponse, PersonMonthApiError> {
-    let auth_res =
-        authorize_unit_resident(&state, &mut rls, auth.user_id, building_id, unit_id, false).await;
+    let out = submit_person_month_inner(&state, &auth, &mut rls, building_id, unit_id, req).await;
     rls.release().await;
-    auth_res?;
+    out
+}
+
+async fn submit_person_month_inner(
+    state: &AppState,
+    auth: &AuthUser,
+    rls: &mut RlsConnection,
+    building_id: Uuid,
+    unit_id: Uuid,
+    req: SubmitPersonMonthRequest,
+) -> Result<(StatusCode, Json<PersonMonthSubmission>), PersonMonthApiError> {
+    authorize_unit_resident(state, rls, auth.user_id, building_id, unit_id, false).await?;
     validate_submission(&req)?;
 
     let note = req
@@ -1407,7 +1384,15 @@ pub async fn submit_person_month(
         .filter(|n| !n.is_empty());
     let submission = state
         .person_month_repo
-        .submit(unit_id, req.year, req.month, req.count, note, auth.user_id)
+        .submit(
+            rls.conn(),
+            unit_id,
+            req.year,
+            req.month,
+            req.count,
+            note,
+            auth.user_id,
+        )
         .await
         .map_err(pm_db_err)?;
     Ok((StatusCode::CREATED, Json(submission)))
@@ -1433,13 +1418,24 @@ pub async fn list_unit_submissions(
     Path((building_id, unit_id)): Path<(Uuid, Uuid)>,
     Query(query): Query<UnitSubmissionsQuery>,
 ) -> Result<Json<Vec<PersonMonthSubmission>>, PersonMonthApiError> {
-    let auth_res =
-        authorize_unit_resident(&state, &mut rls, auth.user_id, building_id, unit_id, true).await;
+    let out =
+        list_unit_submissions_inner(&state, &auth, &mut rls, building_id, unit_id, query).await;
     rls.release().await;
-    auth_res?;
+    out
+}
+
+async fn list_unit_submissions_inner(
+    state: &AppState,
+    auth: &AuthUser,
+    rls: &mut RlsConnection,
+    building_id: Uuid,
+    unit_id: Uuid,
+    query: UnitSubmissionsQuery,
+) -> Result<Json<Vec<PersonMonthSubmission>>, PersonMonthApiError> {
+    authorize_unit_resident(state, rls, auth.user_id, building_id, unit_id, true).await?;
     let rows = state
         .person_month_repo
-        .list_unit_submissions(unit_id, query.year)
+        .list_unit_submissions(rls.conn(), unit_id, query.year)
         .await
         .map_err(pm_db_err)?;
     Ok(Json(rows))
@@ -1466,8 +1462,19 @@ pub async fn list_building_submissions(
     Path(building_id): Path<Uuid>,
     Query(query): Query<BuildingSubmissionsQuery>,
 ) -> Result<Json<Vec<PersonMonthSubmissionWithUnit>>, PersonMonthApiError> {
-    authorize_building(&state, &mut rls, auth.user_id, building_id, None, true).await?;
+    let out = list_building_submissions_inner(&state, &auth, &mut rls, building_id, query).await;
     rls.release().await;
+    out
+}
+
+async fn list_building_submissions_inner(
+    state: &AppState,
+    auth: &AuthUser,
+    rls: &mut RlsConnection,
+    building_id: Uuid,
+    query: BuildingSubmissionsQuery,
+) -> Result<Json<Vec<PersonMonthSubmissionWithUnit>>, PersonMonthApiError> {
+    authorize_building(state, rls, auth.user_id, building_id, None, true).await?;
 
     let status = match query.status.as_deref().unwrap_or("pending") {
         "all" => None,
@@ -1484,7 +1491,7 @@ pub async fn list_building_submissions(
     };
     let rows = state
         .person_month_repo
-        .list_building_submissions(building_id, status)
+        .list_building_submissions(rls.conn(), building_id, status)
         .await
         .map_err(pm_db_err)?;
     Ok(Json(rows))
@@ -1493,12 +1500,13 @@ pub async fn list_building_submissions(
 /// Load a submission and check it belongs to a unit of `building_id`.
 async fn load_building_submission(
     state: &AppState,
+    conn: &mut sqlx::postgres::PgConnection,
     building_id: Uuid,
     submission_id: Uuid,
 ) -> Result<PersonMonthSubmission, PersonMonthApiError> {
     let submission = state
         .person_month_repo
-        .find_submission(submission_id)
+        .find_submission(conn, submission_id)
         .await
         .map_err(pm_db_err)?
         .ok_or_else(|| pm_err(StatusCode::NOT_FOUND, "NOT_FOUND", "Submission not found"))?;
@@ -1534,7 +1542,8 @@ async fn approve_submission_inner(
     note: Option<String>,
 ) -> Result<Json<PersonMonthSubmission>, PersonMonthApiError> {
     authorize_building(state, rls, auth.user_id, building_id, None, true).await?;
-    let submission = load_building_submission(state, building_id, submission_id).await?;
+    let submission =
+        load_building_submission(state, rls.conn(), building_id, submission_id).await?;
 
     // Mark decided and write the count in one transaction, so a submission is
     // never approved without its value landing in `person_months`.
@@ -1613,7 +1622,7 @@ async fn reject_submission_inner(
     note: Option<String>,
 ) -> Result<Json<PersonMonthSubmission>, PersonMonthApiError> {
     authorize_building(state, rls, auth.user_id, building_id, None, true).await?;
-    load_building_submission(state, building_id, submission_id).await?;
+    load_building_submission(state, rls.conn(), building_id, submission_id).await?;
     let decided = state
         .person_month_repo
         .decide_submission(

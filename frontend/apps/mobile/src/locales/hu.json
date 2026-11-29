@@ -19,7 +19,8 @@
     "submit": "Küldés",
     "tryAgain": "Próbáld újra",
     "errorTitle": "Valami hiba történt",
-    "errorDescription": "Kérjük, próbálja újra. Ha a probléma továbbra is fennáll, forduljon az ügyfélszolgálathoz."
+    "errorDescription": "Kérjük, próbálja újra. Ha a probléma továbbra is fennáll, forduljon az ügyfélszolgálathoz.",
+    "previous": "Előző"
   },
   "tabs": {
     "home": "Fooldal",
@@ -259,6 +260,11 @@
       "voteNotAcceptingBallots": "A szavazás jelenleg nem fogad szavazatokat.",
       "notEligibleInBuilding": "Ebben az épületben nincs szavazati jogosultsága.",
       "allUnitsVoted": "Minden jogosult egysége már szavazott."
+    },
+    "status": {
+      "active": "Aktív",
+      "closed": "Lezárt",
+      "pending": "Függőben"
     }
   },
   "documents": {
@@ -296,7 +302,26 @@
       "draftNote": "Ez a dokumentum piszkozat, es csak a szerzo es a kezelok szamara lathato.",
       "archivedNote": "Ez a dokumentum archivalva lett, es mar nem osztjak meg aktivan.",
       "rlsTitle": "Sor szintu biztonsag",
-      "rlsBody": "A dokumentumhoz valo hozzaferést a szerver kenyszeriti ki. A fent láthátó kozonseg azt tukrozi, ki lathatja azt."
+      "rlsBody": "A dokumentumhoz valo hozzaferést a szerver kenyszeriti ki. A fent láthátó kozonseg azt tukrozi, ki lathatja azt.",
+      "audienceLabels": {
+        "organization": "Minden lakó",
+        "building": "Csak az épület",
+        "unit": "Csak a lakás",
+        "user": "Meghatározott felhasználók",
+        "public": "Nyilvános"
+      },
+      "audienceDescriptions": {
+        "organization": "Látható a szervezet minden lakója számára.",
+        "building": "Látható az adott épület lakói számára.",
+        "unit": "Csak az adott lakás lakói számára látható.",
+        "user": "Csak a kifejezetten megnevezett felhasználók számára látható.",
+        "public": "Bárki számára látható, beleértve a be nem jelentkezett felhasználókat is."
+      },
+      "statusLabels": {
+        "published": "Közzétéve",
+        "draft": "Piszkozat",
+        "archived": "Archiválva"
+      }
     },
     "folder": {
       "newTitle": "Uj mappa",
@@ -348,7 +373,14 @@
     "detailLoadError": "A dokumentum nem tölthető be",
     "openErrorTitle": "A dokumentum nem nyitható meg",
     "openErrorMessage": "A fájlnézegető nem érhető el ezen az eszközön.",
-    "notFound": "A dokumentum nem található"
+    "notFound": "A dokumentum nem található",
+    "open": "Dokumentum megnyitása",
+    "opening": "Megnyitás…",
+    "detailCategory": "Kategória",
+    "detailFile": "Fájl",
+    "detailCreated": "Létrehozva",
+    "backToList": "← Dokumentumok",
+    "updatedAt": "Frissítve: {{date}}"
   },
   "settings": {
     "title": "Beallitasok",
@@ -410,6 +442,13 @@
   "feedback": {
     "title": "Visszajelzes kuldese",
     "typeLabel": "Visszajelzes tipusa",
+    "types": {
+      "bug": "Hibajelentes",
+      "feature": "Funkciokeres",
+      "improvement": "Fejlesztes",
+      "question": "Kerdes",
+      "other": "Egyeb"
+    },
     "titleLabel": "Cim",
     "titlePlaceholder": "Visszajelzesenek rovid osszefoglalasa",
     "descriptionLabel": "Leiras",
@@ -454,7 +493,14 @@
       "ackError": "A visszaigazolas sikertelen: {{message}}",
       "publishedAt": "Kozzeteve: {{date}}"
     },
-    "loadError": "A közlemények nem tölthetők be"
+    "loadError": "A közlemények nem tölthetők be",
+    "status": {
+      "published": "Közzétéve",
+      "draft": "Piszkozat",
+      "scheduled": "Ütemezett"
+    },
+    "unreadBadge": "{{count}} olvasatlan",
+    "byLine": "Szerző: {{author}}"
   },
   "widgets": {
     "addedTitle": "Widget hozzaadva",
@@ -516,7 +562,9 @@
     "latestReading": "Legutóbbi leolvasás",
     "usedSincePrevious": "Fogyasztás az előző leolvasás óta: {{amount}} {{unit}}",
     "readingHistory": "Leolvasási előzmények",
-    "submitNewReading": "Új leolvasás beküldése"
+    "submitNewReading": "Új leolvasás beküldése",
+    "listTitle": "Mérők",
+    "listSubtitle": "Az Ön egységéhez regisztrált mérők."
   },
   "esignature": {
     "title": "Alairasi keres",
@@ -606,7 +654,16 @@
     "amenities": "Felszereltség",
     "loadError": "Az épületek nem tölthetők be",
     "emptyTitle": "Nincsenek épületek",
-    "emptyText": "Fiókjához még nincs ingatlan társítva."
+    "emptyText": "Fiókjához még nincs ingatlan társítva.",
+    "status": {
+      "active": "Aktív",
+      "under_construction": "Építés alatt",
+      "renovation": "Felújítás",
+      "inactive": "Inaktív"
+    },
+    "title": "Épületek",
+    "subtitle": "A fiókjához társított ingatlanok.",
+    "units": "Egységek"
   },
   "messages": {
     "newMessage": "+ Új üzenet",
@@ -628,7 +685,9 @@
     "syncing": "Szinkronizálás…",
     "authorYou": "Ön",
     "authorFallback": "Résztvevő",
-    "send": "Küldés"
+    "send": "Küldés",
+    "title": "Üzenetek",
+    "threadUnread": "{{count}} új"
   },
   "leases": {
     "loadError": "A bérleti szerződések nem tölthetők be",
@@ -636,7 +695,25 @@
     "emptyText": "Még egyetlen bérleti szerződéshez sem adták hozzá.",
     "detailLoadError": "A bérleti szerződés nem tölthető be",
     "noPayments": "Nincsenek ütemezett közelgő fizetések.",
-    "notFound": "A bérleti szerződés nem található."
+    "notFound": "A bérleti szerződés nem található.",
+    "status": {
+      "active": "Aktív",
+      "pending": "Függőben",
+      "expired": "Lejárt",
+      "terminated": "Megszüntetett"
+    },
+    "title": "Bérletek",
+    "subtitle": "Az Ön aktív és korábbi bérleti szerződései.",
+    "detailTitle": "Bérlet",
+    "monthlyRent": "Havi bérleti díj",
+    "upcomingPayments": "Közelgő fizetések",
+    "documentsSection": "Dokumentumok",
+    "signedPdfHint": "Aláírt PDF — nyissa meg megtekintéshez vagy megosztáshoz.",
+    "backToList": "← Bérletek",
+    "due": "Esedékes: {{date}}",
+    "asRole": "Mint {{role}}",
+    "paidTo": ", neki fizetve: {{name}}",
+    "leaseAgreement": "Bérleti szerződés"
   },
   "personMonths": {
     "title": "Személyhónapok",
@@ -685,7 +762,10 @@
     "availableCount_other": "{{count}} elérhető űrlap",
     "loadError": "Az űrlapok nem tölthetők be",
     "emptyTitle": "Nincsenek űrlapok",
-    "emptyText": "Jelenleg nincs kitöltendő űrlapja."
+    "emptyText": "Jelenleg nincs kitöltendő űrlapja.",
+    "title": "Űrlapok",
+    "required": "Kötelező",
+    "due": "Esedékes: {{date}}"
   },
   "neighbors": {
     "loadError": "A szomszédok nem tölthetők be",

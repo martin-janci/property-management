@@ -365,7 +365,25 @@ export async function saveScanToHistory(qrCode: ParsedQRCode, action: string): P
  */
 export async function getScanHistory(): Promise<ScanHistoryEntry[]> {
   const stored = await AsyncStorage.getItem(SCAN_HISTORY_KEY);
-  return stored ? JSON.parse(stored) : [];
+  if (!stored) {
+    return [];
+  }
+
+  // The persisted history blob can be corrupt (device killed mid-write),
+  // externally mutated, or from an incompatible schema. Parse defensively:
+  // an unguarded `JSON.parse` here throws and rejects the promise, which
+  // breaks every caller (saveScanToHistory reads history before unshifting,
+  // getRecentScansCount, and the history screen) and wedges the QR feature
+  // until storage is cleared. Degrade to an empty history instead.
+  try {
+    const parsed: unknown = JSON.parse(stored);
+    return Array.isArray(parsed) ? (parsed as ScanHistoryEntry[]) : [];
+  } catch {
+    if (__DEV__) {
+      console.warn('[QR Scanner] Corrupt scan history in storage — resetting to empty.');
+    }
+    return [];
+  }
 }
 
 /**

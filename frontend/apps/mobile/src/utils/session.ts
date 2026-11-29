@@ -31,6 +31,18 @@ export interface SessionUser {
   organizationName?: string;
 }
 
+/**
+ * The user as persisted to SecureStore (`ppt_user`) and restored on cold start
+ * / biometric unlock. Superset of {@link SessionUser}: it also carries the
+ * profile fields `updateUser()` merges in after login. Structurally matches the
+ * auth context's `User`.
+ */
+export interface StoredUser extends SessionUser {
+  buildingId?: string;
+  unitId?: string;
+  avatarUrl?: string;
+}
+
 function str(value: unknown): string | undefined {
   return typeof value === 'string' && value.length > 0 ? value : undefined;
 }
@@ -111,9 +123,19 @@ export function buildSessionUser(
       : undefined;
 
   if (embedded && typeof embedded === 'object' && str(embedded.id)) {
-    const user = { ...embedded } as unknown as SessionUser;
-    if (!user.organizationId && tenantId) user.organizationId = tenantId;
-    if (!user.organizationName && active?.tenantName) user.organizationName = active.tenantName;
+    // Narrow each field off the response body instead of casting the whole
+    // object into a SessionUser: a non-string / missing field (or junk key)
+    // must not be trusted verbatim, and the role must still pass through
+    // toAppRole() rather than leak an arbitrary server string.
+    const user: SessionUser = {
+      id: str(embedded.id) ?? '',
+      email: str(embedded.email) ?? str(claims.email) ?? '',
+      firstName: str(embedded.firstName) ?? '',
+      lastName: str(embedded.lastName) ?? '',
+      role: toAppRole(str(embedded.role) ?? str(claims.role) ?? active?.role),
+      organizationId: str(embedded.organizationId) ?? tenantId ?? undefined,
+      organizationName: str(embedded.organizationName) ?? active?.tenantName,
+    };
     return { user, tenantId };
   }
 
@@ -130,6 +152,62 @@ export function buildSessionUser(
     organizationName: active?.tenantName,
   };
   return { user, tenantId };
+}
+
+/**
+ * Normalise an arbitrary user-shaped value into the canonical {@link StoredUser}
+ * shape: narrow every field off the object (dropping non-strings and junk keys)
+ * and run `role` through {@link toAppRole} so no arbitrary / privileged role can
+ * leak through. Returns `null` when the value is not an object or has no id.
+ *
+ * This is the single source of truth for user-shape normalisation on the
+ * device. Both the cold-start / biometric restore path ({@link parseStoredUser})
+ * and the auth context's `updateUser()` merge path run their result through it,
+ * so the in-memory session, the persisted `ppt_user` blob, and a later restored
+ * session can never drift apart — a field merged in via `updateUser()` is shaped
+ * exactly as the restore path would re-shape it, instead of being stored
+ * verbatim.
+ */
+export function normalizeUser(raw: unknown): StoredUser | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const u = raw as Record<string, unknown>;
+  const id = str(u.id);
+  if (!id) return null;
+  return {
+    id,
+    email: str(u.email) ?? '',
+    firstName: str(u.firstName) ?? '',
+    lastName: str(u.lastName) ?? '',
+    role: toAppRole(str(u.role)),
+    buildingId: str(u.buildingId),
+    unitId: str(u.unitId),
+    avatarUrl: str(u.avatarUrl),
+    organizationId: str(u.organizationId),
+    organizationName: str(u.organizationName),
+  };
+}
+
+/**
+ * Parse and validate the user persisted to SecureStore (`ppt_user`).
+ *
+ * The stored blob is on-device, mutable state restored on cold start and
+ * biometric unlock, so it must be validated like any other untrusted input
+ * rather than cast straight into a `User`. In particular the `role` is run
+ * through {@link toAppRole} — exactly as the login path does — so a tampered or
+ * drifted blob can never grant an arbitrary / privileged role, and every other
+ * field is narrowed off the object (non-string and junk keys dropped). Returns
+ * `null` when the blob is missing, not JSON, not an object, or has no id (an
+ * id-less user would restore a half-formed session).
+ */
+export function parseStoredUser(json: string | null | undefined): StoredUser | null {
+  if (!json) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    return null;
+  }
+  return normalizeUser(raw);
 }
 
 /**

@@ -11,7 +11,8 @@
       "title": "AML-Schwellenwerte",
       "transaction": "Transaktionsschwellenwert",
       "cumulative": "Kumulativer Schwellenwert",
-      "reviewScore": "Prüfungsschwellenwert"
+      "reviewScore": "Prüfungsschwellenwert",
+      "loadError": "AML-Schwellenwerte konnten nicht geladen werden: {{message}}"
     },
     "countryRisks": {
       "title": "Länderrisiko-Datenbank",
@@ -2677,6 +2678,8 @@
       "asOf": "Stichtag",
       "export": "Export:",
       "exporting": "Wird exportiert…",
+      "pdf": "PDF",
+      "excel": "Excel",
       "exportFailed": "Export fehlgeschlagen",
       "noEntries": "Keine Einträge",
       "balance": "Saldo",
@@ -3159,6 +3162,23 @@
     "reactionsEnabled": "Reaktionen aktivieren"
   },
   "errors": {
+    "fields": {
+      "email": "E-Mail",
+      "password": "Passwort",
+      "name": "Name",
+      "first_name": "Vorname",
+      "last_name": "Nachname",
+      "phone": "Telefon",
+      "title": "Titel",
+      "description": "Beschreibung",
+      "amount": "Betrag",
+      "date": "Datum",
+      "address": "Adresse",
+      "street_name": "Straße",
+      "city": "Stadt",
+      "postal_code": "Postleitzahl",
+      "country": "Land"
+    },
     "generic": "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.",
     "notFound": "Seite nicht gefunden",
     "unauthorized": "Sie sind nicht berechtigt, diese Seite anzuzeigen.",
@@ -7280,6 +7300,7 @@
       "ocrEnabled": "Texterkennung (OCR) aktiv",
       "processing": "Bild wird per OCR verarbeitet...",
       "processingFailed": "Texterkennung fehlgeschlagen. Bitte geben Sie den Wert manuell ein.",
+      "correctionFailed": "Ihre OCR-Korrektur konnte nicht gespeichert werden. Ihre Ablesung wurde dennoch erfasst.",
       "uploadForOcr": "Foto für automatische Ablesung hochladen"
     },
     "notice": {
@@ -8656,6 +8677,62 @@
         "markReadFailed": "Warnung konnte nicht als gelesen markiert werden",
         "resolveFailed": "Warnung konnte nicht aufgelöst werden"
       }
+    },
+    "alert": {
+      "resolved": "Gelöst",
+      "markRead": "Als gelesen markieren",
+      "resolve": "Lösen",
+      "metric": "Kennzahl: {{name}}",
+      "current": "Aktuell: {{value}}",
+      "threshold": "Schwellenwert: {{value}}"
+    },
+    "cashFlow": {
+      "title": "Cashflow-Verlauf",
+      "empty": "Keine Cashflow-Daten verfügbar",
+      "totalIncome": "Gesamteinnahmen",
+      "totalExpenses": "Gesamtausgaben",
+      "totalNoi": "Gesamt-NOI",
+      "totalNetCashFlow": "Netto-Cashflow",
+      "tooltipIncome": "Einnahmen: {{value}}",
+      "tooltipExpenses": "Ausgaben: {{value}}",
+      "tooltipNet": "Netto: {{value}}",
+      "legendIncome": "Einnahmen",
+      "legendExpenses": "Ausgaben",
+      "legendNet": "Netto-Cashflow"
+    },
+    "propertyCard": {
+      "statusExcellent": "Ausgezeichnet",
+      "statusGood": "Gut",
+      "statusFair": "Durchschnittlich",
+      "statusNeedsAttention": "Handlungsbedarf",
+      "statusNoData": "Keine Daten",
+      "currentValue": "Aktueller Wert",
+      "equity": "Eigenkapital",
+      "noi": "NOI",
+      "capRate": "Kapitalisierungsrate",
+      "cashOnCash": "Cash-on-Cash",
+      "dscr": "DSCR",
+      "ltv": "LTV",
+      "monthlyCashFlow": "Monatlicher Cashflow"
+    },
+    "metricsTable": {
+      "defaultTitle": "Finanzkennzahlen",
+      "empty": "Keine Kennzahlen verfügbar",
+      "colProperty": "Immobilie",
+      "colNoi": "NOI",
+      "colCapRate": "Kapitalisierungsrate",
+      "colCashOnCash": "Cash-on-Cash",
+      "colIrr": "IRR",
+      "colDscr": "DSCR",
+      "colEquityMultiple": "Eigenkapitalmultiplikator",
+      "colPeriod": "Zeitraum",
+      "portfolioRow": "Portfolio",
+      "legendGood": "Gut",
+      "legendFair": "Durchschnittlich",
+      "legendNeedsAttention": "Handlungsbedarf",
+      "legendGoodRange": "Cap Rate: 8%+ | DSCR: 1.25x+",
+      "legendFairRange": "Cap Rate: 4-8% | DSCR: 1.0-1.25x",
+      "legendNeedsAttentionRange": "Cap Rate: <4% | DSCR: <1.0x"
     }
   },
   "documentTemplates": {

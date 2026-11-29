@@ -1,5 +1,6 @@
 // Epic 144: Portfolio Performance Analytics - Financial Metrics Table Component
 import type React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface FinancialMetric {
   propertyId?: string;
@@ -23,8 +24,10 @@ interface FinancialMetricsTableProps {
 export const FinancialMetricsTable: React.FC<FinancialMetricsTableProps> = ({
   metrics,
   showPropertyColumn = true,
-  title = 'Financial Metrics',
+  title,
 }) => {
+  const { t } = useTranslation();
+  const resolvedTitle = title ?? t('portfolio.metricsTable.defaultTitle');
   const formatCurrency = (value: number, currency: string) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -62,8 +65,8 @@ export const FinancialMetricsTable: React.FC<FinancialMetricsTableProps> = ({
   if (metrics.length === 0) {
     return (
       <div className="bg-white rounded-lg shadow-md p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">{title}</h3>
-        <p className="text-center text-gray-500 py-4">No metrics available</p>
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">{resolvedTitle}</h3>
+        <p className="text-center text-gray-500 py-4">{t('portfolio.metricsTable.empty')}</p>
       </div>
     );
   }
@@ -71,7 +74,7 @@ export const FinancialMetricsTable: React.FC<FinancialMetricsTableProps> = ({
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden">
       <div className="px-6 py-4 border-b border-gray-200">
-        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+        <h3 className="text-lg font-semibold text-gray-900">{resolvedTitle}</h3>
       </div>
 
       <div className="overflow-x-auto">
@@ -80,29 +83,29 @@ export const FinancialMetricsTable: React.FC<FinancialMetricsTableProps> = ({
             <tr>
               {showPropertyColumn && (
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Property
+                  {t('portfolio.metricsTable.colProperty')}
                 </th>
               )}
               <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                NOI
+                {t('portfolio.metricsTable.colNoi')}
               </th>
               <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Cap Rate
+                {t('portfolio.metricsTable.colCapRate')}
               </th>
               <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Cash-on-Cash
+                {t('portfolio.metricsTable.colCashOnCash')}
               </th>
               <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                IRR
+                {t('portfolio.metricsTable.colIrr')}
               </th>
               <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                DSCR
+                {t('portfolio.metricsTable.colDscr')}
               </th>
               <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Equity Multiple
+                {t('portfolio.metricsTable.colEquityMultiple')}
               </th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Period
+                {t('portfolio.metricsTable.colPeriod')}
               </th>
             </tr>
           </thead>
@@ -111,7 +114,7 @@ export const FinancialMetricsTable: React.FC<FinancialMetricsTableProps> = ({
               <tr key={metric.propertyId || index} className="hover:bg-gray-50">
                 {showPropertyColumn && (
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                    {metric.propertyName || 'Portfolio'}
+                    {metric.propertyName || t('portfolio.metricsTable.portfolioRow')}
                   </td>
                 )}
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-900 font-semibold">
@@ -149,16 +152,22 @@ export const FinancialMetricsTable: React.FC<FinancialMetricsTableProps> = ({
       <div className="px-6 py-3 bg-gray-50 border-t border-gray-200">
         <div className="flex items-center space-x-6 text-xs text-gray-500">
           <div className="flex items-center">
-            <span className="font-semibold text-green-600 mr-1">Good</span>
-            <span>Cap Rate: 8%+ | DSCR: 1.25x+</span>
+            <span className="font-semibold text-green-600 mr-1">
+              {t('portfolio.metricsTable.legendGood')}
+            </span>
+            <span>{t('portfolio.metricsTable.legendGoodRange')}</span>
           </div>
           <div className="flex items-center">
-            <span className="font-semibold text-yellow-600 mr-1">Fair</span>
-            <span>Cap Rate: 4-8% | DSCR: 1.0-1.25x</span>
+            <span className="font-semibold text-yellow-600 mr-1">
+              {t('portfolio.metricsTable.legendFair')}
+            </span>
+            <span>{t('portfolio.metricsTable.legendFairRange')}</span>
           </div>
           <div className="flex items-center">
-            <span className="font-semibold text-red-600 mr-1">Needs Attention</span>
-            <span>Cap Rate: &lt;4% | DSCR: &lt;1.0x</span>
+            <span className="font-semibold text-red-600 mr-1">
+              {t('portfolio.metricsTable.legendNeedsAttention')}
+            </span>
+            <span>{t('portfolio.metricsTable.legendNeedsAttentionRange')}</span>
           </div>
         </div>
       </div>

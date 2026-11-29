@@ -49,6 +49,59 @@ pub(crate) const OAUTH_EXCHANGE_FAILED_MESSAGE: &str = "Authorization code excha
 /// policy as [`OAUTH_EXCHANGE_FAILED_MESSAGE`].
 pub(crate) const OAUTH_REFRESH_FAILED_MESSAGE: &str = "Token refresh failed";
 
+/// Known-safe default redirect (callback) URI for the voice OAuth
+/// account-linking code exchange, used when the platform's `*_REDIRECT_URI`
+/// env var is unset or holds an unsafe value.
+pub(crate) const DEFAULT_VOICE_OAUTH_REDIRECT_URI: &str =
+    "https://ppt.three-two-bit.com/api/v1/webhooks/voice/oauth/callback";
+
+/// Return a safe OAuth redirect URI for the account-linking code exchange.
+///
+/// `configured` is the raw value of the platform's `*_REDIRECT_URI` env var
+/// (`None` when unset). This URI is sent to the upstream provider
+/// (Amazon/Google) as the authorization-code-exchange `redirect_uri`; the
+/// provider then hands the grant back to it. A misconfigured or injected value —
+/// empty, malformed, non-`https`, or pointing at an internal/attacker host —
+/// would therefore redirect the authorization grant to the wrong target (open
+/// redirect). The previous code only fell back to the default when the env var
+/// was *unset* (`std::env::var` returned `Err`) and forwarded any set-but-unsafe
+/// value verbatim.
+///
+/// We now validate the configured value against the shared SSRF/URL allowlist
+/// ([`common::url_validation::validate_external_url`]: `https` scheme — `http`
+/// only in a development build — a real public host, and no
+/// private/reserved/internal/cloud-metadata targets) and substitute the
+/// known-safe [`DEFAULT_VOICE_OAUTH_REDIRECT_URI`] on any failure instead of
+/// forwarding an untrusted redirect target. Pure (no env/IO) so the fallback
+/// policy is unit-testable; [`resolve_voice_oauth_redirect_uri`] reads the env.
+pub(crate) fn sanitize_voice_oauth_redirect_uri(configured: Option<&str>) -> String {
+    let Some(raw) = configured else {
+        return DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string();
+    };
+    let trimmed = raw.trim();
+    match common::url_validation::validate_external_url(trimmed) {
+        Ok(_) => trimmed.to_string(),
+        Err(reason) => {
+            tracing::warn!(
+                %reason,
+                "configured voice OAuth redirect URI failed the SSRF/URL allowlist; \
+                 using the known-safe default"
+            );
+            DEFAULT_VOICE_OAUTH_REDIRECT_URI.to_string()
+        }
+    }
+}
+
+/// Resolve the voice OAuth redirect (callback) URI for the platform whose
+/// callback env var is `env_var` (e.g. `ALEXA_REDIRECT_URI`,
+/// `GOOGLE_VOICE_REDIRECT_URI`), validating the configured value against the
+/// shared SSRF/URL allowlist and falling back to the known-safe default on any
+/// failure. Thin env wrapper over [`sanitize_voice_oauth_redirect_uri`], which
+/// holds the (pure, unit-tested) validation + fallback policy.
+pub(crate) fn resolve_voice_oauth_redirect_uri(env_var: &str) -> String {
+    sanitize_voice_oauth_redirect_uri(std::env::var(env_var).ok().as_deref())
+}
+
 /// RFC 6749 §5.2 HTTP status for an OAuth 2.0 token-error code.
 ///
 /// §5.2 fixes the response status by error code: `invalid_client` MAY be 401
@@ -579,6 +632,70 @@ mod tests {
         assert!(
             voice_simulated_oauth_allowed(true),
             "debug builds may use the simulated fallback"
+        );
+    }
+
+    // --- voice OAuth redirect-URI allowlist + safe fallback -------------
+    //
+    // The redirect URI is sent to Amazon/Google as the authorization-code
+    // exchange `redirect_uri`, so an operator-misconfigured or injected
+    // `*_REDIRECT_URI` (empty, malformed, non-https, or an internal/attacker
+    // host) would redirect the authorization grant to the wrong target (open
+    // redirect). The previous resolution only fell back to the safe default when
+    // the env var was entirely *unset* and forwarded any set-but-unsafe value
+    // verbatim. `sanitize_voice_oauth_redirect_uri` must instead validate the
+    // configured value against the shared SSRF/URL allowlist and substitute the
+    // known-safe default on any failure. These cases are env-independent (no
+    // reliance on RUST_ENV's http relaxation) so they are hermetic.
+
+    #[test]
+    fn voice_oauth_redirect_uri_falls_back_on_unsafe_or_missing() {
+        // An unset env var -> the known-safe default.
+        assert_eq!(
+            sanitize_voice_oauth_redirect_uri(None),
+            DEFAULT_VOICE_OAUTH_REDIRECT_URI,
+            "an unset *_REDIRECT_URI must use the safe default"
+        );
+
+        // Every configured-but-unsafe value must be rejected and replaced by the
+        // safe default (NOT forwarded to the provider). Each is unsafe for an
+        // env-independent reason so RUST_ENV cannot change the outcome.
+        for unsafe_value in [
+            "",                                                      // empty
+            "   ",                                                   // whitespace only
+            "not a url",                                             // malformed
+            "javascript:alert(document.cookie)",                     // disallowed scheme
+            "ftp://example.com/callback",                            // disallowed scheme
+            "https://10.0.0.1/api/v1/webhooks/voice/oauth/callback", // private IP (SSRF)
+            "https://169.254.169.254/callback",                      // cloud-metadata host
+            "https://metadata.google.internal/callback",             // blocked internal host
+            "https://redis.internal/callback",                       // blocked .internal TLD
+        ] {
+            assert_eq!(
+                sanitize_voice_oauth_redirect_uri(Some(unsafe_value)),
+                DEFAULT_VOICE_OAUTH_REDIRECT_URI,
+                "unsafe redirect `{unsafe_value}` must fall back to the safe default, \
+                 never be forwarded to the OAuth provider"
+            );
+        }
+    }
+
+    #[test]
+    fn voice_oauth_redirect_uri_keeps_a_valid_public_https_override() {
+        // A legitimately-configured public https callback is honoured verbatim
+        // (surrounding whitespace trimmed) — the allowlist must not clobber a
+        // valid operator override with the default.
+        assert_eq!(
+            sanitize_voice_oauth_redirect_uri(Some(
+                "https://voice.example.com/api/v1/webhooks/voice/oauth/callback"
+            )),
+            "https://voice.example.com/api/v1/webhooks/voice/oauth/callback",
+            "a valid public https redirect must be preserved"
+        );
+        assert_eq!(
+            sanitize_voice_oauth_redirect_uri(Some("  https://voice.example.com/callback  ")),
+            "https://voice.example.com/callback",
+            "a valid redirect must be trimmed and preserved"
         );
     }
 

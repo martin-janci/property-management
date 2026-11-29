@@ -7,8 +7,10 @@
 //! No new migration needed (read-only aggregation over existing listings table).
 
 use crate::state::AppState;
+use api_core::middleware::RateLimitDecision;
 use axum::{
     extract::{Query, State},
+    http::HeaderMap,
     routing::get,
     Json, Router,
 };
@@ -269,6 +271,34 @@ pub struct PriceMapResponse {
     pub cached: bool,
 }
 
+/// Enforce the per-IP anonymous price-map throttle. Returns `Err(429)` once the
+/// client has exceeded its quota (see `AppState::price_map_rate_limiters`).
+///
+/// This runs BEFORE the cache read and the DB aggregation: the endpoint is
+/// public and every cache MISS triggers an expensive full-table double-CTE
+/// aggregation over `listings`. The result cache bounds only *memory* — an
+/// anonymous caller rotating distinct query params mints a fresh cache key (and
+/// thus a fresh aggregation) on every request, so without this throttle the
+/// cache does nothing to bound the DB-CPU cost (unthrottled-aggregation DoS).
+/// Keyed on the same spoof-resistant client-IP hash the inquiry/view/login
+/// throttles use, so a single client cannot mint unlimited distinct buckets.
+async fn enforce_price_map_rate_limit(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    let key = crate::routes::inquiries::client_ip_bucket(headers, state.inquiry_trusted_proxy_hops);
+    match state.price_map_rate_limiters.check(key).await {
+        RateLimitDecision::Allow => Ok(()),
+        RateLimitDecision::DenyTooManyRequests => {
+            tracing::warn!("Anonymous price-map rate limit tripped");
+            Err((
+                axum::http::StatusCode::TOO_MANY_REQUESTS,
+                "Too many requests. Please try again in a minute.".to_string(),
+            ))
+        }
+    }
+}
+
 /// Get city-level price aggregations.
 ///
 /// Aggregates avg price/m² from the `listings` table grouped by city.
@@ -284,8 +314,16 @@ pub struct PriceMapResponse {
 )]
 pub async fn get_price_map(
     State(state): State<AppState>,
+    headers: HeaderMap,
     Query(query): Query<PriceMapQuery>,
 ) -> Result<Json<PriceMapResponse>, (axum::http::StatusCode, String)> {
+    // Throttle FIRST — before validation, the cache read, and the DB
+    // aggregation. The expensive work (a full-table double-CTE aggregation on
+    // every cache miss) must never run for a client that has already blown its
+    // per-IP budget, and an invalid request must not be a cheaper way past the
+    // throttle than a valid one.
+    enforce_price_map_rate_limit(&state, &headers).await?;
+
     let mode = query.mode.clone().unwrap_or_else(|| "sale".to_string());
     // Validate time_window — reject unsupported values up-front rather than
     // silently falling back. Otherwise the response echoed back an invalid

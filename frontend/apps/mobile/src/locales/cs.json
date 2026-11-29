@@ -19,7 +19,8 @@
     "submit": "Odeslat",
     "tryAgain": "Zkusit znovu",
     "errorTitle": "Něco se pokazilo",
-    "errorDescription": "Zkuste to prosím znovu. Pokud problém přetrvává, kontaktujte podporu."
+    "errorDescription": "Zkuste to prosím znovu. Pokud problém přetrvává, kontaktujte podporu.",
+    "previous": "Předchozí"
   },
   "tabs": {
     "home": "Domu",
@@ -261,6 +262,11 @@
       "voteNotAcceptingBallots": "Hlasování momentálně nepřijímá hlasy.",
       "notEligibleInBuilding": "V této budově nemáte oprávnění hlasovat.",
       "allUnitsVoted": "Všechny vaše oprávněné jednotky již hlasovaly."
+    },
+    "status": {
+      "active": "Aktivní",
+      "closed": "Ukončená",
+      "pending": "Čekající"
     }
   },
   "documents": {
@@ -377,7 +383,26 @@
       "draftNote": "Tento dokument je koncept a je viditelny pouze pro autora a spravce.",
       "archivedNote": "Tento dokument byl archivovan a jiz neni aktivne sdilet.",
       "rlsTitle": "Zabezpeceni na urovni radku",
-      "rlsBody": "Pristup k tomuto dokumentu je vynucen serverem. Zobrazene publikum odrazi kdo jej muze videt."
+      "rlsBody": "Pristup k tomuto dokumentu je vynucen serverem. Zobrazene publikum odrazi kdo jej muze videt.",
+      "audienceLabels": {
+        "organization": "Všichni obyvatelé",
+        "building": "Pouze budova",
+        "unit": "Pouze jednotka",
+        "user": "Konkrétní uživatelé",
+        "public": "Veřejné"
+      },
+      "audienceDescriptions": {
+        "organization": "Viditelné pro každého obyvatele v organizaci.",
+        "building": "Viditelné pro obyvatele konkrétní budovy.",
+        "unit": "Viditelné pouze pro obyvatele konkrétní jednotky.",
+        "user": "Viditelné pouze pro výslovně uvedené uživatele.",
+        "public": "Viditelné pro kohokoli včetně nepřihlášených uživatelů."
+      },
+      "statusLabels": {
+        "published": "Publikováno",
+        "draft": "Koncept",
+        "archived": "Archivováno"
+      }
     },
     "folderMove": {
       "title": "Presunout slozku",
@@ -390,7 +415,14 @@
     "detailLoadError": "Nepodařilo se načíst dokument",
     "openErrorTitle": "Dokument se nepodařilo otevřít",
     "openErrorMessage": "Prohlížeč souborů není na tomto zařízení dostupný.",
-    "notFound": "Dokument nebyl nalezen"
+    "notFound": "Dokument nebyl nalezen",
+    "open": "Otevřít dokument",
+    "opening": "Otevírá se…",
+    "detailCategory": "Kategorie",
+    "detailFile": "Soubor",
+    "detailCreated": "Vytvořeno",
+    "backToList": "← Dokumenty",
+    "updatedAt": "Aktualizováno {{date}}"
   },
   "settings": {
     "title": "Nastaveni",
@@ -452,6 +484,13 @@
   "feedback": {
     "title": "Odeslat zpetnou vazbu",
     "typeLabel": "Typ zpetne vazby",
+    "types": {
+      "bug": "Nahlaseni chyby",
+      "feature": "Pozadavek na funkci",
+      "improvement": "Vylepseni",
+      "question": "Otazka",
+      "other": "Jine"
+    },
     "titleLabel": "Nazev",
     "titlePlaceholder": "Kratke shrnuti vasi zpetne vazby",
     "descriptionLabel": "Popis",
@@ -496,7 +535,14 @@
       "ackError": "Nepodarilo se potvrdit: {{message}}",
       "publishedAt": "Zverejneno: {{date}}"
     },
-    "loadError": "Nepodařilo se načíst oznámení"
+    "loadError": "Nepodařilo se načíst oznámení",
+    "status": {
+      "published": "Zveřejněno",
+      "draft": "Koncept",
+      "scheduled": "Naplánované"
+    },
+    "unreadBadge": "{{count}} nepřečtených",
+    "byLine": "Od {{author}}"
   },
   "widgets": {
     "addedTitle": "Widget pridan",
@@ -558,7 +604,9 @@
     "latestReading": "Poslední odečet",
     "usedSincePrevious": "Spotřeba od předchozího odečtu: {{amount}} {{unit}}",
     "readingHistory": "Historie odečtů",
-    "submitNewReading": "Odeslat nový odečet"
+    "submitNewReading": "Odeslat nový odečet",
+    "listTitle": "Měřiče",
+    "listSubtitle": "Měřiče registrované k vaší jednotce."
   },
   "esignature": {
     "title": "Zadost o podpis",
@@ -648,7 +696,16 @@
     "amenities": "Vybavení",
     "loadError": "Nepodařilo se načíst budovy",
     "emptyTitle": "Žádné budovy",
-    "emptyText": "K vašemu účtu zatím nejsou přiřazeny žádné nemovitosti."
+    "emptyText": "K vašemu účtu zatím nejsou přiřazeny žádné nemovitosti.",
+    "status": {
+      "active": "Aktivní",
+      "under_construction": "Ve výstavbě",
+      "renovation": "Rekonstrukce",
+      "inactive": "Neaktivní"
+    },
+    "title": "Budovy",
+    "subtitle": "Nemovitosti přiřazené k vašemu účtu.",
+    "units": "Jednotky"
   },
   "messages": {
     "newMessage": "+ Nová zpráva",
@@ -672,7 +729,9 @@
     "syncing": "Synchronizuje se…",
     "authorYou": "Vy",
     "authorFallback": "Účastník",
-    "send": "Odeslat"
+    "send": "Odeslat",
+    "title": "Zprávy",
+    "threadUnread": "{{count}} nové"
   },
   "leases": {
     "loadError": "Nepodařilo se načíst nájemní smlouvy",
@@ -680,7 +739,25 @@
     "emptyText": "Zatím jste nebyli přidáni k žádné nájemní smlouvě.",
     "detailLoadError": "Nepodařilo se načíst nájemní smlouvu",
     "noPayments": "Nejsou naplánovány žádné nadcházející platby.",
-    "notFound": "Nájemní smlouva nebyla nalezena."
+    "notFound": "Nájemní smlouva nebyla nalezena.",
+    "status": {
+      "active": "Aktivní",
+      "pending": "Čekající",
+      "expired": "Vypršelé",
+      "terminated": "Ukončené"
+    },
+    "title": "Nájmy",
+    "subtitle": "Vaše aktivní a minulé nájemní smlouvy.",
+    "detailTitle": "Nájem",
+    "monthlyRent": "Měsíční nájemné",
+    "upcomingPayments": "Nadcházející platby",
+    "documentsSection": "Dokumenty",
+    "signedPdfHint": "Podepsané PDF — otevřete k prohlédnutí nebo sdílení.",
+    "backToList": "← Nájmy",
+    "due": "Splatné {{date}}",
+    "asRole": "Jako {{role}}",
+    "paidTo": ", placeno {{name}}",
+    "leaseAgreement": "Nájemní smlouva"
   },
   "personMonths": {
     "title": "Osoboměsíce",
@@ -733,7 +810,10 @@
     "availableCount_other": "{{count}} dostupných formulářů",
     "loadError": "Nepodařilo se načíst formuláře",
     "emptyTitle": "Žádné formuláře",
-    "emptyText": "Momentálně nemáte žádné formuláře k vyplnění."
+    "emptyText": "Momentálně nemáte žádné formuláře k vyplnění.",
+    "title": "Formuláře",
+    "required": "Povinné",
+    "due": "Splatné {{date}}"
   },
   "neighbors": {
     "loadError": "Nepodařilo se načíst sousedy",

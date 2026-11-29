@@ -1,55 +1,60 @@
-# PPT delivery — project state
+# Project state — 2026-11-29
 
-<sub>Generated: 2026-11-25 by routine Phase 1.6 (pm-scrum-master + pm-security)</sub>
+## Exec summary
 
-## Executive summary
+Delivery sprint CLOSED 2026-11-21 with all 49 stories done across 13 epics. The
+Hardening & Refactor sprint is in week 2. **33 PRs merged on `dev`** since the
+last run (#3891–#3925), overwhelmingly dispatcher-driven `code-review-*`,
+`churn-hotspot-*`, and `pm-*` process PRs; the one substantive application fix
+is **#3900** (`API_BASE_URL` fail-closed for portal webhook URLs). No sprint
+counter advanced: `modules-under-watch` 0/6, `release-248-quarantine-burndown`
+3/201 (registry at 198 rows), `mobile-native-backlog` 0/4 (blocked on
+pm-devops cloud-runner, #2652/#2966).
 
-Sprint "Hardening & Refactor" has 0 of 3 workstreams done: watch-module refactors and quarantine burn-down are in-progress, and the mobile-native KMP track is blocked. Coverage was 49/49 stories done at the last scan (2026-11-24), so planning is hardening-driven, not gap-driven. 15 PRs (#3769–#3785) merged on 2026-11-24, headlined by the UC-10 resident person-month submissions slice (#3775) and the seed-RLS-context fix (#3770). The i18n warn→error flip is T-6d (2026-12-01).
+## Active sprint
 
-## Sprint progress
+- **Name:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
+- **Started:** 2026-11-21
+- **Workstreams:**
+  - `modules-under-watch` — 0/6 (in-progress; no watch module split yet)
+  - `release-248-quarantine-burndown` — 3/201 (in-progress, due 2027-02-19 — ~17 rows/week needed)
+  - `mobile-native-backlog` — 0/4 (blocked on pm-devops cloud-runner, #2652/#2966)
 
-- **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
-- **Workstreams done:** 0 / 3
-- **Churn hotspots this run:** PersonMonthsScreen.tsx (444), person_months.rs (436), apns.rs (415)
-- **Code review slice:** api-core (churn-aligned) — 0 findings, segment is clean post recent fixes
+## Shipped since last run (33 PRs, #3891–#3925)
 
-## Shipped since last run
-
-Fifteen PRs merged on 2026-11-24. Highlights:
-
-- **feat(UC-10):** resident person-month submissions with manager approval (#3775) — new UC-10 slice
-- **fix(api-server):** evict APNs token on 410 even when error body is unparseable (#3769)
-- **code-review-api-core-rls-context-pool-not-conn (#3770):** bind seed RLS context to the query connection
-- **Push hotspot characterization:** FCM regression tests (#3771), APNs+FCM hotspots (#3780), voice OAuth error-channel test (#3772)
-- **Dependabot/axum-test 21.0.0→21.1.0** (#3773), **quarantine burn-down cadence** (#3774)
-- **pm-integration** property_type i18n enum stability (#3776)
-- **pm-scrum-master** airbnb env-leak flake fix (#3778)
-- **ppt-web i18n + UI** code-review PRs: #3779, #3782, #3783, #3785
-- **Dispatcher unshallow fix** (#3784 closes #3781)
+- **Real fix** — #3900 `fix(api-server)`: fail-closed when `API_BASE_URL` unset for portal webhook URL (security + correctness).
+- **Follow-up fix** — #3911 `gh-issue-3909`: nil-id notification-group retention enforced; cohort metric no longer constant.
+- **Error-leak sanitation sweep** — #3893, #3908 (listings.rs), #3896, #3907 (reality-server /readiness + PM-API client), #3921, #3922 (reality-web comparison), #3918 (AML threshold).
+- **Routing/UI robustness** — #3895 (null-dispute crash), #3899 (messaging + community auth-guard tests), #3923 (comparison NaN rendering), #3919 (required FormRenderer fields), #3929–#3931 (open: portfolio noop click, AI-chat mutation err, price-map DoS).
+- **i18n sweep** — #3891, #3892, #3894, #3917, #3912, #3916 (open).
+- **Hotspot splits (behaviour-preserving)** — #3924 (notification.rs nil-id helpers), #3915 (accounting.rs matcher currency guard), #3914 (AuthContext.tsx shared token refresh helper).
+- **PM process** — #3904, #3905, #3897, #3898, #3910, #3903, #3902, #3901 — stale-PR triage, quarantine burn-down plan, hardening-PR→counter mapping, burn-down-series schema, RLS-before-verify audit, canonicalize-management.sh.
 
 ## What's next (top 5)
 
-1. **[high]** Promote or close mobile-RN i18n drafts #3676 and #3677 before the 2026-12-01 flip — pm-frontend (deadline 2026-11-29).
-2. **[high]** Verify dispatcher stall #3357 status after #3784 and resolve remaining non-mechanical conflicts — pm-tech-lead.
-3. **[high]** `FORCE ROW LEVEL SECURITY` on `person_month_submissions` (and `person_months` if not forced) + route submission repo calls through the RLS connection + cross-tenant integration test — pm-security.
-4. **[high]** Unblock KMP + swagger-ui egress for the cloud runner (#2652, #2966), or formally defer mobile-native track 3 — pm-devops.
-5. **[medium]** Restrict non-manager reads on person-month endpoints — any org resident can read other units' occupancy counts — pm-security.
-
-## Blockers
-
-- **Mobile-native KMP backlog** (create-listing-screen, inquiries-response-contract, ktor-http-timeout, sso-error-body) — cloud-runner Gradle/KMP + swagger-ui egress blocked (#2652, #2966). Carried since 2026-08.
-- **Dispatcher stall #3357** — non-mechanical merge conflicts; #3784 closed the unshallow symptom.
-- **i18n flip gate** — mobile-RN drafts #3676 / #3677 stale with no reviewDecision.
+1. **high** — Split `routes/listings.rs` (625 churn, new hotspot) and `services/notification.rs` (508 churn, runs_seen=2) with regression tests (pm-backend).
+2. **high** — Decompose one watch module (routes/financial.rs or reports/mod.rs) to move modules-under-watch counter (pm-tech-lead).
+3. **high** — Quarantine burn-down: gated integration lane for `#[ignore]` tests; ~17 rows/week to hit 0 by 2027-02-19 (pm-backend).
+4. **high** — Unblock KMP cloud-runner builds (#2652, #2966); pair each mobile-native stub with a jvmTest contract test (pm-devops).
+5. **high** — Add `API_BASE_URL` to `backend/CLAUDE.md` env table + `backend/.env.example` as required — #3900 fails closed with 500 CONFIG_ERROR (pm-integration → pm-devops).
 
 ## Role focus today
 
-- `pm-scrum-master` (always-on)
-- `pm-security` (rotating; last run 2026-11-16)
+- pm-scrum-master (always-on)
+- pm-integration (daily rotation, index 7 → wraps next to pm-tech-lead)
 
-### pm-scrum-master one-liner
+## Role summaries (this run)
 
-Hardening sprint — 0/3 workstreams done. 15 PRs merged yesterday. i18n flip at T-6d gated on two stale mobile-RN drafts.
+- **pm-scrum-master** — 33 PRs merged, sprint counters flat; next-ups: split hot files, decompose a watch module, burn quarantine.
+- **pm-integration** — #3900 fail-closed verified; docs/env.example drift flagged; 5 downstream contract checks queued for #3907/#3896/#3911/#3925.
 
-### pm-security one-liner
+## Blockers
 
-UC-10 authorization is correct at handler level but lacks DB-level defense in depth (`person_month_submissions` not `FORCE`'d; repo uses the pool). Residents can also read any unit's person-month counts via GET endpoints. Add `FORCE RLS` + RLS-connection refactor + gate reads on residency / manager; audit the pattern repo-wide.
+- `mobile-native-backlog` (4 items) — KMP cloud runner down (#2652, #2966).
+- Stalled PRs #2555, #2559 (123d) — ACC features awaiting pm-product.
+- Dependabot PRs #3443, #3444, #3446–#3449, #3634, #3829–#3833 — unmerged.
+
+## Coverage upkeep
+
+- `coverage.json`: `scan_kind=upkeep`; `coverage_cursor.next_index` advanced 0 → 1 (epic-10a → epic-10b next run); epic-10a all stories still `done`.
+- `screen_gaps`: see `coverage.json` (`orphan_epics`, `orphan_screens`, `missing_use_cases`).

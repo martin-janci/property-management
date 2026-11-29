@@ -1,5 +1,6 @@
 // Epic 144: Portfolio Performance Analytics - Property Card Component
 import type React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface PropertyCardProps {
   id: string;
@@ -34,6 +35,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   currency,
   onClick,
 }) => {
+  const { t } = useTranslation();
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -61,15 +63,15 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
   const getStatusLabel = (status: string) => {
     switch (status) {
       case 'excellent':
-        return 'Excellent';
+        return t('portfolio.propertyCard.statusExcellent');
       case 'good':
-        return 'Good';
+        return t('portfolio.propertyCard.statusGood');
       case 'fair':
-        return 'Fair';
+        return t('portfolio.propertyCard.statusFair');
       case 'needs_attention':
-        return 'Needs Attention';
+        return t('portfolio.propertyCard.statusNeedsAttention');
       default:
-        return 'No Data';
+        return t('portfolio.propertyCard.statusNoData');
     }
   };
 
@@ -94,35 +96,35 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
 
       <div className="grid grid-cols-2 gap-4 mb-4">
         <div>
-          <p className="text-sm text-gray-500">Current Value</p>
+          <p className="text-sm text-gray-500">{t('portfolio.propertyCard.currentValue')}</p>
           <p className="text-xl font-bold text-gray-900">{formatCurrency(currentValue)}</p>
         </div>
         <div>
-          <p className="text-sm text-gray-500">Equity</p>
+          <p className="text-sm text-gray-500">{t('portfolio.propertyCard.equity')}</p>
           <p className="text-xl font-bold text-green-600">{formatCurrency(equity)}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-4 gap-3 pt-4 border-t border-gray-100">
         <div>
-          <p className="text-xs text-gray-500">NOI</p>
+          <p className="text-xs text-gray-500">{t('portfolio.propertyCard.noi')}</p>
           <p className="text-sm font-semibold">{formatCurrency(noi)}</p>
         </div>
         {capRate !== undefined && (
           <div>
-            <p className="text-xs text-gray-500">Cap Rate</p>
+            <p className="text-xs text-gray-500">{t('portfolio.propertyCard.capRate')}</p>
             <p className="text-sm font-semibold">{capRate.toFixed(2)}%</p>
           </div>
         )}
         {cashOnCash !== undefined && (
           <div>
-            <p className="text-xs text-gray-500">Cash-on-Cash</p>
+            <p className="text-xs text-gray-500">{t('portfolio.propertyCard.cashOnCash')}</p>
             <p className="text-sm font-semibold">{cashOnCash.toFixed(2)}%</p>
           </div>
         )}
         {dscr !== undefined && (
           <div>
-            <p className="text-xs text-gray-500">DSCR</p>
+            <p className="text-xs text-gray-500">{t('portfolio.propertyCard.dscr')}</p>
             <p className="text-sm font-semibold">{dscr.toFixed(2)}x</p>
           </div>
         )}
@@ -132,13 +134,13 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
         <div className="grid grid-cols-2 gap-4 pt-3 mt-3 border-t border-gray-100">
           {ltv !== undefined && (
             <div>
-              <p className="text-xs text-gray-500">LTV</p>
+              <p className="text-xs text-gray-500">{t('portfolio.propertyCard.ltv')}</p>
               <p className="text-sm font-semibold">{ltv.toFixed(1)}%</p>
             </div>
           )}
           {monthlyCashFlow !== undefined && (
             <div>
-              <p className="text-xs text-gray-500">Monthly Cash Flow</p>
+              <p className="text-xs text-gray-500">{t('portfolio.propertyCard.monthlyCashFlow')}</p>
               <p
                 className={`text-sm font-semibold ${monthlyCashFlow >= 0 ? 'text-green-600' : 'text-red-600'}`}
               >

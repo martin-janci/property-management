@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-11-25T04:19:46Z",
-  "last_run_ms": 1800000,
-  "last_pr_seen": 3785,
-  "last_issue_seen": 3781,
-  "last_commit_sha": "12e0bbfee52af3541fdeab2d1acd615b0a630427",
+  "last_run_iso": "2026-11-29T04:19:23Z",
+  "last_run_ms": 0,
+  "last_pr_seen": 3925,
+  "last_issue_seen": 3909,
+  "last_commit_sha": "00c4b3a35cf044ba5a13505551be0f42e02ddfed",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -793,9 +793,9 @@
       "recent_churn": 379
     },
     "frontend/apps/ppt-web/src/features/government-portal/pages/GuestReportSubmissionPage.tsx": {
-      "runs_seen": 1,
-      "last_seen": "2026-11-24",
-      "recent_churn": 283
+      "runs_seen": 2,
+      "last_seen": "2026-11-27",
+      "recent_churn": 2
     },
     "backend/servers/api-server/src/routes/voice_webhooks/handlers.rs": {
       "runs_seen": 1,
@@ -808,9 +808,34 @@
       "recent_churn": 444
     },
     "backend/servers/api-server/src/routes/person_months.rs": {
+      "runs_seen": 2,
+      "last_seen": "2026-11-27",
+      "recent_churn": 3
+    },
+    "frontend/apps/reality-web/src/lib/auth-api.ts": {
       "runs_seen": 1,
-      "last_seen": "2026-11-25",
-      "recent_churn": 436
+      "last_seen": "2026-11-27",
+      "recent_churn": 2
+    },
+    "frontend/apps/mobile/src/contexts/AuthContext.tsx": {
+      "runs_seen": 2,
+      "last_seen": "2026-11-29",
+      "recent_churn": 210
+    },
+    "backend/servers/api-server/src/services/notification.rs": {
+      "runs_seen": 2,
+      "last_seen": "2026-11-29",
+      "recent_churn": 508
+    },
+    "backend/servers/api-server/src/services/accounting.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-11-28",
+      "recent_churn": 234
+    },
+    "backend/servers/api-server/src/routes/listings.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-11-29",
+      "recent_churn": 625
     }
   },
   "seen_signals": [
@@ -842,6 +867,8 @@
     "churn-hotspot-backend-servers-api-server-src-routes-vendors-rs",
     "churn-hotspot-backend-servers-api-server-src-routes-voice-webhooks-handlers-rs",
     "churn-hotspot-backend-servers-api-server-src-routes-voice-webhooks-rs",
+    "churn-hotspot-backend-servers-api-server-src-services-accounting-rs",
+    "churn-hotspot-backend-servers-api-server-src-services-notification-rs",
     "churn-hotspot-backend-servers-api-server-src-services-oauth-rs",
     "churn-hotspot-backend-servers-api-server-src-services-push-fanout-rs",
     "churn-hotspot-backend-servers-api-server-src-services-scheduler-rs",
@@ -870,6 +897,7 @@
     "churn-hotspot-backend/servers/api-server/src/routes/integrations.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/integrations/install.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/integrations/webhook.rs",
+    "churn-hotspot-backend/servers/api-server/src/routes/listings.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/oauth.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/organizations.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/person_months.rs",
@@ -882,6 +910,7 @@
     "churn-hotspot-backend/servers/api-server/src/routes/voice_webhooks/oauth.rs",
     "churn-hotspot-backend/servers/api-server/src/services/actions/api_call.rs",
     "churn-hotspot-backend/servers/api-server/src/services/auth_policy.rs",
+    "churn-hotspot-backend/servers/api-server/src/services/notification.rs",
     "churn-hotspot-backend/servers/api-server/src/services/notification_digest.rs",
     "churn-hotspot-backend/servers/api-server/src/services/oauth.rs",
     "churn-hotspot-backend/servers/api-server/src/services/push/apns.rs",
@@ -918,12 +947,14 @@
     "churn-hotspot-docs/screens/ppt/dashboard.md",
     "churn-hotspot-frontend-apps-mobile-app-config-icon-test-ts",
     "churn-hotspot-frontend-apps-mobile-app-config-ts",
+    "churn-hotspot-frontend-apps-mobile-src-contexts-authcontext-tsx",
     "churn-hotspot-frontend-apps-mobile-src-hooks-useOfflineSupport-test-ts",
     "churn-hotspot-frontend-apps-ppt-web-features-reports-analyticschart-tsx",
     "churn-hotspot-frontend-apps-ppt-web-features-reports-trendchart-tsx",
     "churn-hotspot-frontend-apps-ppt-web-src-features-government-portal-pages-guest-report-submission-page-tsx",
     "churn-hotspot-frontend-apps-ppt-web-src-i18n-buildings-i18n-test-ts",
     "churn-hotspot-frontend-apps-ppt-web-src-routes-groups-rentals-mappers-test-tsx",
+    "churn-hotspot-frontend-apps-reality-web-src-lib-auth-api-ts",
     "churn-hotspot-frontend/apps/admin-web/src/features/help/HelpSidebar.test.tsx",
     "churn-hotspot-frontend/apps/admin-web/src/features/layout-editor/LayoutEditorPage.tsx",
     "churn-hotspot-frontend/apps/admin-web/src/features/onboarding/TourOverlay.tsx",
@@ -933,6 +964,7 @@
     "churn-hotspot-frontend/apps/mobile/package.json",
     "churn-hotspot-frontend/apps/mobile/src/App.outageNewsDetail.test.tsx",
     "churn-hotspot-frontend/apps/mobile/src/App.tsx",
+    "churn-hotspot-frontend/apps/mobile/src/contexts/AuthContext.tsx",
     "churn-hotspot-frontend/apps/mobile/src/hooks/useOfflineSupport.ts",
     "churn-hotspot-frontend/apps/mobile/src/screens/announcements/AnnouncementsScreen.test.ts",
     "churn-hotspot-frontend/apps/mobile/src/screens/announcements/AnnouncementsScreen.tsx",
@@ -1105,8 +1137,11 @@
     "code-review-mobile-rn-detail-back-button-hardcoded-en",
     "code-review-mobile-rn-fault-photos-silently-dropped",
     "code-review-mobile-rn-feedback-manager-no-auth-token",
+    "code-review-mobile-rn-feedback-types-i18n",
     "code-review-mobile-rn-hardcoded-empty-error-i18n",
     "code-review-mobile-rn-hardcoded-locale",
+    "code-review-mobile-rn-helpcenter-content-hardcoded-english",
+    "code-review-mobile-rn-helpcenter-untested",
     "code-review-mobile-rn-meter-reading-no-numeric-validation",
     "code-review-mobile-rn-news-personmonths-badge-untranslated",
     "code-review-mobile-rn-offline-permanent-4xx-silent-drop",
@@ -1349,6 +1384,11 @@
     "dep-update-noise-pr-3636",
     "dep-update-noise-pr-3637",
     "dep-update-noise-pr-3668",
+    "dep-update-noise-pr-3829",
+    "dep-update-noise-pr-3830",
+    "dep-update-noise-pr-3831",
+    "dep-update-noise-pr-3832",
+    "dep-update-noise-pr-3833",
     "dep-update-noise-pr-665",
     "dep-update-noise-pr-666",
     "dep-update-noise-pr-672",
@@ -1370,6 +1410,8 @@
     "hotfix-no-test-pr-3497",
     "hotfix-no-test-pr-3525",
     "hotfix-no-test-pr-3762",
+    "hotfix-no-test-pr-3848",
+    "hotfix-no-test-pr-3900",
     "hotfix-no-test-pr-497",
     "hotfix-no-test-pr-532",
     "hotfix-no-test-pr-553",
@@ -1415,6 +1457,7 @@
     "lag-warning-2026-11-09",
     "lag-warning-2026-11-13",
     "lag-warning-2026-11-15",
+    "lag-warning-2026-11-27",
     "lag-warning-supplement-2026-08-31",
     "merged-review-followup-issue-2366",
     "merged-review-followup-issue-2575",
@@ -1438,10 +1481,12 @@
     "repeated-churn-backend/servers/api-server/src/routes/organizations.rs",
     "repeated-churn-backend/servers/api-server/src/routes/reports.rs",
     "repeated-churn-backend/servers/api-server/src/routes/voice_webhooks.rs",
+    "repeated-churn-backend/servers/api-server/src/services/notification.rs",
     "repeated-churn-backend/servers/api-server/src/services/notification_digest.rs",
     "repeated-churn-backend/servers/api-server/src/services/push_fanout.rs",
     "repeated-churn-backend/servers/api-server/tests/suites/compliance_wave1b_tests.rs",
     "repeated-churn-backend/servers/api-server/tests/suites/voice_oauth_refresh_auth_tests.rs",
+    "repeated-churn-frontend/apps/mobile/src/contexts/AuthContext.tsx",
     "repeated-churn-frontend/apps/mobile/src/screens/voting/VoteDetailScreen.test.tsx",
     "repeated-churn-frontend/apps/ppt-web/messages/en.json",
     "repeated-churn-frontend/apps/ppt-web/messages/sk.json",
@@ -1501,6 +1546,11 @@
     "screen-map-drift-pr-3700-ppt",
     "screen-map-drift-pr-3740-reality",
     "screen-map-drift-pr-3764-reality",
+    "screen-map-drift-pr-3788-reality",
+    "screen-map-drift-pr-3793-reality",
+    "screen-map-drift-pr-3809-reality",
+    "screen-map-drift-pr-3895-ppt",
+    "screen-map-drift-pr-3899-ppt",
     "screen-map-drift-pr-460-reality",
     "screen-map-drift-pr-464-ppt",
     "screen-map-drift-pr-547-ppt",
@@ -1592,18 +1642,18 @@
   ],
   "auto_fix_history": {},
   "review_cursor": {
-    "api-handlers": "2026-11-20",
-    "api-core": "2026-11-23",
+    "api-handlers": "2026-11-29",
+    "api-core": "2026-11-27",
     "reality-server": "2026-11-16",
     "ppt-web-ui": "2026-11-24",
     "ppt-web-core": "2026-11-04",
     "reality-web": "2026-11-19",
-    "mobile-rn": "2026-11-15",
+    "mobile-rn": "2026-11-28",
     "mobile-native-kmp": "2026-11-04"
   },
   "stats": {
-    "runs": 129,
-    "vectors_created": 588,
+    "runs": 132,
+    "vectors_created": 605,
     "plans_created": 38,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1619,7 +1669,7 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 6,
+    "next_index": 0,
     "role_last_run": {
       "pm-tech-lead": "2026-11-20",
       "pm-backend": "2026-11-21",
@@ -1627,12 +1677,12 @@
       "pm-qa": "2026-11-23",
       "pm-devops": "2026-11-24",
       "pm-security": "2026-11-25",
-      "pm-data": "2026-11-17",
-      "pm-integration": "2026-11-19",
-      "pm-scrum-master": "2026-11-25"
+      "pm-data": "2026-11-28",
+      "pm-integration": "2026-11-29",
+      "pm-scrum-master": "2026-11-29"
     }
   },
   "coverage_cursor": {
-    "next_index": 12
+    "next_index": 1
   }
 }

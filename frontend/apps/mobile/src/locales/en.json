@@ -19,7 +19,8 @@
     "submit": "Submit",
     "tryAgain": "Try again",
     "errorTitle": "Something went wrong",
-    "errorDescription": "Please try again. If the issue persists, contact support."
+    "errorDescription": "Please try again. If the issue persists, contact support.",
+    "previous": "Previous"
   },
   "tabs": {
     "home": "Home",
@@ -259,7 +260,12 @@
     "noQuestions": "No questions yet",
     "youHaveVoted": "You have already voted on this ballot.",
     "notActive": "This vote is not currently active.",
-    "votingAs": "Voting as"
+    "votingAs": "Voting as",
+    "status": {
+      "active": "Active",
+      "closed": "Closed",
+      "pending": "Pending"
+    }
   },
   "documents": {
     "title": "Documents",
@@ -296,7 +302,26 @@
       "draftNote": "This document is a draft and is only visible to the author and managers.",
       "archivedNote": "This document has been archived and is no longer actively shared.",
       "rlsTitle": "Row-Level Security",
-      "rlsBody": "Access to this document is enforced by the server. The audience shown above reflects who can see it — this cannot be overridden on the device."
+      "rlsBody": "Access to this document is enforced by the server. The audience shown above reflects who can see it — this cannot be overridden on the device.",
+      "audienceLabels": {
+        "organization": "All Residents",
+        "building": "Building Only",
+        "unit": "Unit Only",
+        "user": "Specific Users",
+        "public": "Public"
+      },
+      "audienceDescriptions": {
+        "organization": "Visible to every resident in the organization.",
+        "building": "Visible to residents of the specific building.",
+        "unit": "Visible only to occupants of a specific unit.",
+        "user": "Visible only to explicitly named users.",
+        "public": "Visible to anyone, including unauthenticated users."
+      },
+      "statusLabels": {
+        "published": "Published",
+        "draft": "Draft",
+        "archived": "Archived"
+      }
     },
     "preview": {
       "fetching": "Preparing preview…",
@@ -388,7 +413,14 @@
     "detailLoadError": "Couldn't load document",
     "openErrorTitle": "Could not open document",
     "openErrorMessage": "The file viewer is unavailable on this device.",
-    "notFound": "Document not found"
+    "notFound": "Document not found",
+    "open": "Open document",
+    "opening": "Opening…",
+    "detailCategory": "Category",
+    "detailFile": "File",
+    "detailCreated": "Created",
+    "backToList": "← Documents",
+    "updatedAt": "Updated {{date}}"
   },
   "settings": {
     "title": "Settings",
@@ -450,6 +482,13 @@
   "feedback": {
     "title": "Send Feedback",
     "typeLabel": "Feedback Type",
+    "types": {
+      "bug": "Bug Report",
+      "feature": "Feature Request",
+      "improvement": "Improvement",
+      "question": "Question",
+      "other": "Other"
+    },
     "titleLabel": "Title",
     "titlePlaceholder": "Brief summary of your feedback",
     "descriptionLabel": "Description",
@@ -494,7 +533,14 @@
       "ackError": "Failed to acknowledge: {{message}}",
       "publishedAt": "Published: {{date}}"
     },
-    "loadError": "Couldn't load announcements"
+    "loadError": "Couldn't load announcements",
+    "status": {
+      "published": "Published",
+      "draft": "Draft",
+      "scheduled": "Scheduled"
+    },
+    "unreadBadge": "{{count}} unread",
+    "byLine": "By {{author}}"
   },
   "widgets": {
     "addedTitle": "Widget Added",
@@ -556,7 +602,9 @@
     "latestReading": "Latest reading",
     "usedSincePrevious": "Used since previous reading: {{amount}} {{unit}}",
     "readingHistory": "Reading history",
-    "submitNewReading": "Submit new reading"
+    "submitNewReading": "Submit new reading",
+    "listTitle": "Meters",
+    "listSubtitle": "Meters registered to your unit."
   },
   "esignature": {
     "title": "Signature Request",
@@ -646,7 +694,16 @@
     "amenities": "Amenities",
     "loadError": "Couldn't load buildings",
     "emptyTitle": "No buildings",
-    "emptyText": "No properties are linked to your account yet."
+    "emptyText": "No properties are linked to your account yet.",
+    "status": {
+      "active": "Active",
+      "under_construction": "Under construction",
+      "renovation": "Renovation",
+      "inactive": "Inactive"
+    },
+    "title": "Buildings",
+    "subtitle": "Properties associated with your account.",
+    "units": "Units"
   },
   "messages": {
     "newMessage": "+ New message",
@@ -668,7 +725,9 @@
     "syncing": "Syncing…",
     "authorYou": "You",
     "authorFallback": "Participant",
-    "send": "Send"
+    "send": "Send",
+    "title": "Messages",
+    "threadUnread": "{{count}} new"
   },
   "leases": {
     "loadError": "Couldn't load leases",
@@ -676,7 +735,25 @@
     "emptyText": "You haven't been added to any rental agreement yet.",
     "detailLoadError": "Couldn't load lease",
     "noPayments": "No upcoming payments scheduled.",
-    "notFound": "Lease not found."
+    "notFound": "Lease not found.",
+    "status": {
+      "active": "Active",
+      "pending": "Pending",
+      "expired": "Expired",
+      "terminated": "Terminated"
+    },
+    "title": "Leases",
+    "subtitle": "Your active and past rental agreements.",
+    "detailTitle": "Lease",
+    "monthlyRent": "Monthly rent",
+    "upcomingPayments": "Upcoming payments",
+    "documentsSection": "Documents",
+    "signedPdfHint": "Signed PDF — open to review or share.",
+    "backToList": "← Leases",
+    "due": "Due {{date}}",
+    "asRole": "As {{role}}",
+    "paidTo": ", paid to {{name}}",
+    "leaseAgreement": "Lease agreement"
   },
   "personMonths": {
     "title": "Person-months",
@@ -725,7 +802,10 @@
     "availableCount_other": "{{count}} forms available",
     "loadError": "Couldn't load forms",
     "emptyTitle": "No forms",
-    "emptyText": "You have no forms to complete right now."
+    "emptyText": "You have no forms to complete right now.",
+    "title": "Forms",
+    "required": "Required",
+    "due": "Due {{date}}"
   },
   "neighbors": {
     "loadError": "Could not load neighbours",

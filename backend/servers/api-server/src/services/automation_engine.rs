@@ -24,7 +24,7 @@
 //! rule's run/error counters are updated.
 //!
 //! RLS: the rule tables carry FORCE RLS. Cross-org due-work reads run under
-//! the global-read context (migration 00251); everything else runs on a
+//! the global-read context (migration 00252); everything else runs on a
 //! connection scoped to the rule's organization.
 
 use std::sync::Arc;

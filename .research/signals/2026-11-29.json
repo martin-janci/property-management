@@ -1,0 +1,253 @@
+{
+  "run_iso": "2026-11-29T04:19:04Z",
+  "signals": [
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/listings.rs",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "625 lines churned across 2 commits since 2026-11-28T04:15Z; NEW hotspot (not in hotspot_history before); touched by #3893 + #3908"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/services/notification.rs",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "508 lines churned across 3 commits; touched by #3911 + #3924"
+      ]
+    },
+    {
+      "id": "repeated-churn-backend/servers/api-server/src/services/notification.rs",
+      "type": "repeated-churn",
+      "source": "hotspot_history",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "hotspot_history.runs_seen becomes 2 (prior last_seen=2026-11-28, prior churn=227)"
+      ]
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/contexts/AuthContext.tsx",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "210 lines churned across 2 commits; touched by #3914 + #3906"
+      ]
+    },
+    {
+      "id": "repeated-churn-frontend/apps/mobile/src/contexts/AuthContext.tsx",
+      "type": "repeated-churn",
+      "source": "hotspot_history",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "hotspot_history.runs_seen becomes 2 (prior last_seen=2026-11-28, prior churn=165)"
+      ]
+    },
+    {
+      "id": "hotfix-no-test-pr-3900",
+      "type": "hotfix-no-test",
+      "source": "PR #3900",
+      "score_delta": 2,
+      "confidence": "high",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #3900 fix(api-server) fail-closed API_BASE_URL guard merged with only install.rs in diff; no *test*/*spec* file"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-3895-ppt",
+      "type": "screen-map-drift",
+      "source": "PR #3895",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #3895 touched frontend/apps/ppt-web/src/routes/groups/disputes.test.tsx without updating docs/screens/ppt/*.md; heuristic caveat: test-only route file"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-3899-ppt",
+      "type": "screen-map-drift",
+      "source": "PR #3899",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #3899 touched frontend/apps/ppt-web/src/routes/groups/messaging-community-auth-guard.route.test.tsx without updating docs/screens/ppt/*.md; heuristic caveat: test-only route file"
+      ]
+    }
+  ],
+  "code_review": {
+    "segment_reviewed": "api-handlers",
+    "selection_reason": "churn-aligned (listings.rs hotspot) + 9d-old cursor (oldest among churn hits)",
+    "experts_used": [
+      "rust",
+      "security"
+    ],
+    "findings_count": 0,
+    "note": "No material findings — recent PRs #3893, #3908, #3900, #3925 cleared obvious hotspots in routes/."
+  },
+  "merged_prs_this_run": {
+    "count": 33,
+    "range_lo": 3891,
+    "range_hi": 3925,
+    "fix_or_hotfix": 1,
+    "dep_update_noise": 0
+  },
+  "open_prs_touched": 22,
+  "closed_unmerged_prs": 0,
+  "issues_this_run": 1,
+  "commits": 64,
+  "churn_hotspots_top3": [
+    {
+      "file": "backend/servers/api-server/src/routes/listings.rs",
+      "churn": 625,
+      "touches": 2
+    },
+    {
+      "file": "backend/servers/api-server/src/services/notification.rs",
+      "churn": 508,
+      "touches": 3
+    },
+    {
+      "file": "frontend/apps/mobile/src/contexts/AuthContext.tsx",
+      "churn": 210,
+      "touches": 2
+    }
+  ],
+  "auto_fix_actions": [],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f .research/briefs/$TODAY.md && head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq staged vs HEAD state advancement",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq .items id uniqueness",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "non-cumulative signal re-emit with score_delta !=0",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "score cap <=8 + 14d decay check",
+      "observed": "all pass",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "new plans adversarial pass annotation",
+      "observed": "no new plans",
+      "expected": "true"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "new plan count <=2",
+      "observed": "0",
+      "expected": "<=2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only | grep -v ^\\.research/",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "secrets/private-hostname scan on staged diff",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "regen backlog.md byte-identity",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "phase failure honesty",
+      "observed": "no phase failed",
+      "expected": "true"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior-run plan slugs present in plans/ or _archive/",
+      "observed": "all present",
+      "expected": "true"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count >= HEAD count",
+      "observed": "24 >= 24",
+      "expected": ">=0"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "regen IDEAS_TRIAGE.md byte-identity",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix_actions count caps",
+      "observed": "0 actions",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid + GC7 coverage_cursor advanced",
+      "observed": "EPICS=13 CC_NOW=1 CC_HEAD=0 PM advanced 7->0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "Telegram token scan on staged diff",
+      "observed": "0",
+      "expected": "0"
+    }
+  ]
+}

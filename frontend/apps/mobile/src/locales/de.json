@@ -19,7 +19,8 @@
     "submit": "Absenden",
     "tryAgain": "Erneut versuchen",
     "errorTitle": "Etwas ist schiefgelaufen",
-    "errorDescription": "Bitte versuchen Sie es erneut. Besteht das Problem weiterhin, wenden Sie sich an den Support."
+    "errorDescription": "Bitte versuchen Sie es erneut. Besteht das Problem weiterhin, wenden Sie sich an den Support.",
+    "previous": "Zurück"
   },
   "tabs": {
     "home": "Startseite",
@@ -259,6 +260,11 @@
       "voteNotAcceptingBallots": "Die Abstimmung nimmt derzeit keine Stimmen an.",
       "notEligibleInBuilding": "Sie sind in diesem Gebäude nicht stimmberechtigt.",
       "allUnitsVoted": "Alle Ihre stimmberechtigten Einheiten haben bereits abgestimmt."
+    },
+    "status": {
+      "active": "Aktiv",
+      "closed": "Beendet",
+      "pending": "Ausstehend"
     }
   },
   "documents": {
@@ -296,7 +302,26 @@
       "draftNote": "Dieses Dokument ist ein Entwurf und nur fur den Autor und Manager sichtbar.",
       "archivedNote": "Dieses Dokument wurde archiviert und wird nicht mehr aktiv geteilt.",
       "rlsTitle": "Zeilenebenensicherheit",
-      "rlsBody": "Der Zugriff auf dieses Dokument wird vom Server erzwungen. Das oben gezeigte Publikum spiegelt wider, wer es sehen kann."
+      "rlsBody": "Der Zugriff auf dieses Dokument wird vom Server erzwungen. Das oben gezeigte Publikum spiegelt wider, wer es sehen kann.",
+      "audienceLabels": {
+        "organization": "Alle Bewohner",
+        "building": "Nur Gebäude",
+        "unit": "Nur Einheit",
+        "user": "Bestimmte Benutzer",
+        "public": "Öffentlich"
+      },
+      "audienceDescriptions": {
+        "organization": "Für jeden Bewohner der Organisation sichtbar.",
+        "building": "Für Bewohner des bestimmten Gebäudes sichtbar.",
+        "unit": "Nur für Bewohner einer bestimmten Einheit sichtbar.",
+        "user": "Nur für ausdrücklich genannte Benutzer sichtbar.",
+        "public": "Für jeden sichtbar, auch für nicht angemeldete Benutzer."
+      },
+      "statusLabels": {
+        "published": "Veröffentlicht",
+        "draft": "Entwurf",
+        "archived": "Archiviert"
+      }
     },
     "folder": {
       "newTitle": "Neuer Ordner",
@@ -348,7 +373,14 @@
     "detailLoadError": "Dokument konnte nicht geladen werden",
     "openErrorTitle": "Dokument konnte nicht geöffnet werden",
     "openErrorMessage": "Der Dateibetrachter ist auf diesem Gerät nicht verfügbar.",
-    "notFound": "Dokument nicht gefunden"
+    "notFound": "Dokument nicht gefunden",
+    "open": "Dokument öffnen",
+    "opening": "Wird geöffnet…",
+    "detailCategory": "Kategorie",
+    "detailFile": "Datei",
+    "detailCreated": "Erstellt",
+    "backToList": "← Dokumente",
+    "updatedAt": "Aktualisiert {{date}}"
   },
   "settings": {
     "title": "Einstellungen",
@@ -410,6 +442,13 @@
   "feedback": {
     "title": "Feedback senden",
     "typeLabel": "Feedback-Typ",
+    "types": {
+      "bug": "Fehlerbericht",
+      "feature": "Funktionswunsch",
+      "improvement": "Verbesserung",
+      "question": "Frage",
+      "other": "Sonstiges"
+    },
     "titleLabel": "Titel",
     "titlePlaceholder": "Kurze Zusammenfassung Ihres Feedbacks",
     "descriptionLabel": "Beschreibung",
@@ -454,7 +493,14 @@
       "ackError": "Bestatigung fehlgeschlagen: {{message}}",
       "publishedAt": "Veroffentlicht: {{date}}"
     },
-    "loadError": "Ankündigungen konnten nicht geladen werden"
+    "loadError": "Ankündigungen konnten nicht geladen werden",
+    "status": {
+      "published": "Veröffentlicht",
+      "draft": "Entwurf",
+      "scheduled": "Geplant"
+    },
+    "unreadBadge": "{{count}} ungelesen",
+    "byLine": "Von {{author}}"
   },
   "widgets": {
     "addedTitle": "Widget hinzugefugt",
@@ -516,7 +562,9 @@
     "latestReading": "Letzter Stand",
     "usedSincePrevious": "Verbrauch seit letztem Stand: {{amount}} {{unit}}",
     "readingHistory": "Ableseverlauf",
-    "submitNewReading": "Neuen Stand absenden"
+    "submitNewReading": "Neuen Stand absenden",
+    "listTitle": "Zähler",
+    "listSubtitle": "Für Ihre Einheit registrierte Zähler."
   },
   "esignature": {
     "title": "Unterschriftsanfrage",
@@ -606,7 +654,16 @@
     "amenities": "Ausstattung",
     "loadError": "Gebäude konnten nicht geladen werden",
     "emptyTitle": "Keine Gebäude",
-    "emptyText": "Mit Ihrem Konto sind noch keine Immobilien verknüpft."
+    "emptyText": "Mit Ihrem Konto sind noch keine Immobilien verknüpft.",
+    "status": {
+      "active": "Aktiv",
+      "under_construction": "Im Bau",
+      "renovation": "Renovierung",
+      "inactive": "Inaktiv"
+    },
+    "title": "Gebäude",
+    "subtitle": "Mit Ihrem Konto verknüpfte Immobilien.",
+    "units": "Einheiten"
   },
   "messages": {
     "newMessage": "+ Neue Nachricht",
@@ -628,7 +685,9 @@
     "syncing": "Wird synchronisiert…",
     "authorYou": "Sie",
     "authorFallback": "Teilnehmer",
-    "send": "Senden"
+    "send": "Senden",
+    "title": "Nachrichten",
+    "threadUnread": "{{count}} neu"
   },
   "leases": {
     "loadError": "Mietverträge konnten nicht geladen werden",
@@ -636,7 +695,25 @@
     "emptyText": "Sie wurden noch keinem Mietvertrag hinzugefügt.",
     "detailLoadError": "Mietvertrag konnte nicht geladen werden",
     "noPayments": "Keine anstehenden Zahlungen geplant.",
-    "notFound": "Mietvertrag nicht gefunden."
+    "notFound": "Mietvertrag nicht gefunden.",
+    "status": {
+      "active": "Aktiv",
+      "pending": "Ausstehend",
+      "expired": "Abgelaufen",
+      "terminated": "Beendet"
+    },
+    "title": "Mietverträge",
+    "subtitle": "Ihre aktuellen und vergangenen Mietverträge.",
+    "detailTitle": "Mietvertrag",
+    "monthlyRent": "Monatliche Miete",
+    "upcomingPayments": "Anstehende Zahlungen",
+    "documentsSection": "Dokumente",
+    "signedPdfHint": "Signiertes PDF — zum Ansehen oder Teilen öffnen.",
+    "backToList": "← Mietverträge",
+    "due": "Fällig {{date}}",
+    "asRole": "Als {{role}}",
+    "paidTo": ", gezahlt an {{name}}",
+    "leaseAgreement": "Mietvertrag"
   },
   "personMonths": {
     "title": "Personenmonate",
@@ -685,7 +762,10 @@
     "availableCount_other": "{{count}} Formulare verfügbar",
     "loadError": "Formulare konnten nicht geladen werden",
     "emptyTitle": "Keine Formulare",
-    "emptyText": "Sie haben derzeit keine Formulare auszufüllen."
+    "emptyText": "Sie haben derzeit keine Formulare auszufüllen.",
+    "title": "Formulare",
+    "required": "Erforderlich",
+    "due": "Fällig {{date}}"
   },
   "neighbors": {
     "loadError": "Nachbarn konnten nicht geladen werden",

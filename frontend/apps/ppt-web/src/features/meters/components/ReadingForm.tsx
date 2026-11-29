@@ -54,6 +54,7 @@ export function ReadingForm({
     correctAndSubmit: submitOcrCorrection,
     isProcessing: isOcrProcessing,
     processingError: ocrError,
+    correctionError: ocrCorrectionError,
     reset: resetOcr,
   } = useOcrMeterReading(meter.id);
 
@@ -126,9 +127,15 @@ export function ReadingForm({
           setOcrResult(result.result);
           setOcrImageUrl(result.imageUrl);
           setShowOcrPreview(true);
-        } catch {
-          // OCR failed, user can still enter value manually
-          console.error('OCR processing failed');
+        } catch (err) {
+          // OCR extraction failed. The rejection is already recorded on the
+          // mutation and surfaced to the user via the `ocrError` banner below
+          // (with a "enter the value manually" fallback hint). Swallowing the
+          // rejection here only prevents an unhandled promise rejection; it is
+          // NOT the user-facing feedback. Keep stale preview state clear so a
+          // previous successful result can't linger behind a failed retake.
+          setShowOcrPreview(false);
+          console.error('OCR processing failed', err);
         }
       }
     }
@@ -152,7 +159,15 @@ export function ReadingForm({
   };
 
   const handleOcrCorrect = (correction: OcrCorrection) => {
-    submitOcrCorrection(correction);
+    // `submitOcrCorrection` rejects on failure. Previously this floated the
+    // promise, so a failed correction submit became an unhandled rejection and
+    // the user saw nothing. Swallow the rejection here (it is recorded on the
+    // mutation and surfaced via the `ocrCorrectionError` banner below). The
+    // correction is best-effort training feedback — the accepted reading has
+    // already been applied, so a failure must not block manual entry.
+    void submitOcrCorrection(correction).catch(() => {
+      /* surfaced via ocrCorrectionError banner */
+    });
   };
 
   const handleOcrRetake = () => {
@@ -279,8 +294,21 @@ export function ReadingForm({
 
         {/* OCR Error */}
         {ocrError && (
-          <div className="p-3 mb-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+          <div
+            className="p-3 mb-2 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700"
+            role="alert"
+          >
             {t('meters.ocr.processingFailed')}
+          </div>
+        )}
+
+        {/* OCR correction submission error — previously a silent failure */}
+        {ocrCorrectionError && (
+          <div
+            className="p-3 mb-2 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-700"
+            role="alert"
+          >
+            {t('meters.ocr.correctionFailed')}
           </div>
         )}
 

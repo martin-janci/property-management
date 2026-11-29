@@ -11,7 +11,8 @@
       "title": "Prahové hodnoty AML",
       "transaction": "Prahová hodnota transakcie",
       "cumulative": "Kumulatívna prahová hodnota",
-      "reviewScore": "Prahové skóre na preskúmanie"
+      "reviewScore": "Prahové skóre na preskúmanie",
+      "loadError": "Nepodarilo sa načítať prahové hodnoty AML: {{message}}"
     },
     "countryRisks": {
       "title": "Databáza rizík krajín",
@@ -2731,6 +2732,8 @@
       "asOf": "K dátumu",
       "export": "Exportovať:",
       "exporting": "Exportuje sa…",
+      "pdf": "PDF",
+      "excel": "Excel",
       "exportFailed": "Export zlyhal",
       "noEntries": "Žiadne položky",
       "balance": "Zostatok",
@@ -3134,6 +3137,23 @@
     }
   },
   "errors": {
+    "fields": {
+      "email": "E-mail",
+      "password": "Heslo",
+      "name": "Meno",
+      "first_name": "Krstné meno",
+      "last_name": "Priezvisko",
+      "phone": "Telefón",
+      "title": "Názov",
+      "description": "Popis",
+      "amount": "Suma",
+      "date": "Dátum",
+      "address": "Adresa",
+      "street_name": "Ulica",
+      "city": "Mesto",
+      "postal_code": "PSČ",
+      "country": "Krajina"
+    },
     "generic": "Vyskytla sa chyba. Skúste to znova.",
     "notFound": "Stránka nebola nájdená",
     "unauthorized": "Nemáte oprávnenie na zobrazenie tejto stránky.",
@@ -7210,6 +7230,7 @@
       "ocrEnabled": "Rozpoznávanie (OCR) zapnuté",
       "processing": "Obrázok sa spracúva pomocou OCR...",
       "processingFailed": "Rozpoznanie zlyhalo. Zadajte hodnotu ručne.",
+      "correctionFailed": "Opravu OCR sa nepodarilo uložiť. Váš odpočet bol napriek tomu zaznamenaný.",
       "uploadForOcr": "Nahrajte fotografiu na automatický odpočet"
     },
     "summary_one": "Zobrazené: {{shown}} z {{count}} meradla",
@@ -9389,6 +9410,62 @@
         "markReadFailed": "Upozornenie sa nepodarilo označiť ako prečítané",
         "resolveFailed": "Upozornenie sa nepodarilo vyriešiť"
       }
+    },
+    "alert": {
+      "resolved": "Vyriešené",
+      "markRead": "Označiť ako prečítané",
+      "resolve": "Vyriešiť",
+      "metric": "Metrika: {{name}}",
+      "current": "Aktuálne: {{value}}",
+      "threshold": "Prahová hodnota: {{value}}"
+    },
+    "cashFlow": {
+      "title": "Vývoj cash flow",
+      "empty": "Nie sú k dispozícii žiadne údaje o cash flow",
+      "totalIncome": "Celkové príjmy",
+      "totalExpenses": "Celkové výdavky",
+      "totalNoi": "Celkové NOI",
+      "totalNetCashFlow": "Čistý cash flow",
+      "tooltipIncome": "Príjmy: {{value}}",
+      "tooltipExpenses": "Výdavky: {{value}}",
+      "tooltipNet": "Čisté: {{value}}",
+      "legendIncome": "Príjmy",
+      "legendExpenses": "Výdavky",
+      "legendNet": "Čistý cash flow"
+    },
+    "propertyCard": {
+      "statusExcellent": "Vynikajúca",
+      "statusGood": "Dobrá",
+      "statusFair": "Priemerná",
+      "statusNeedsAttention": "Vyžaduje pozornosť",
+      "statusNoData": "Žiadne údaje",
+      "currentValue": "Aktuálna hodnota",
+      "equity": "Vlastný kapitál",
+      "noi": "NOI",
+      "capRate": "Kapitalizačná miera",
+      "cashOnCash": "Cash-on-Cash",
+      "dscr": "DSCR",
+      "ltv": "LTV",
+      "monthlyCashFlow": "Mesačný cash flow"
+    },
+    "metricsTable": {
+      "defaultTitle": "Finančné metriky",
+      "empty": "Nie sú k dispozícii žiadne metriky",
+      "colProperty": "Nehnuteľnosť",
+      "colNoi": "NOI",
+      "colCapRate": "Kapitalizačná miera",
+      "colCashOnCash": "Cash-on-Cash",
+      "colIrr": "IRR",
+      "colDscr": "DSCR",
+      "colEquityMultiple": "Násobok vlastného kapitálu",
+      "colPeriod": "Obdobie",
+      "portfolioRow": "Portfólio",
+      "legendGood": "Dobré",
+      "legendFair": "Priemerné",
+      "legendNeedsAttention": "Vyžaduje pozornosť",
+      "legendGoodRange": "Cap Rate: 8%+ | DSCR: 1.25x+",
+      "legendFairRange": "Cap Rate: 4-8% | DSCR: 1.0-1.25x",
+      "legendNeedsAttentionRange": "Cap Rate: <4% | DSCR: <1.0x"
     }
   },
   "governmentPortal": {

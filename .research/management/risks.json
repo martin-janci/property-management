@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-11-25T04:15:57Z",
+  "generated": "2026-11-29T04:14:18Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -903,6 +903,101 @@
       "impact": "medium",
       "mitigation": "Repo-wide audit (tracked in pm-security-audit-non-force-rls-pool-bypass-2026-11-25).",
       "owner_role": "pm-security",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-quarantine-burndown-no-progress-2026-11-28",
+      "risk": "Quarantine burn-down of 201 items has not started and the pace needed grows each week",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Set weekly targets and route dispatcher capacity to quarantine items",
+      "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-scrum-master 2026-11-28"
+    },
+    {
+      "id": "pm-scrum-master-hardening-prs-not-tagged-2026-11-28",
+      "risk": "Hardening PRs land without being tied to sprint counters; progress is invisible and work may be duplicated",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Add module and quarantine tags to the PR template and dispatcher output",
+      "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-scrum-master 2026-11-28"
+    },
+    {
+      "id": "pm-scrum-master-mobile-native-cloud-runner-slip-2026-11-28",
+      "risk": "The mobile-native cloud-runner block persists and the mobile-native backlog slips out of the sprint",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Escalate to pm-devops with a due date, or descope to the next sprint",
+      "owner_role": "pm-devops",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-scrum-master 2026-11-28"
+    },
+    {
+      "id": "pm-data-notification-group-unbounded-nil-uuid-2026-11-28",
+      "risk": "Entity-less notification groups become unbounded per-user counters (nil-uuid, event_type key). Skews unread/grouped-count KPIs; can produce very large notification_count or UX/query hot spot",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Reset/archive the group on mark-read or after a TTL; add count-reset test; monitor p99 notification_count per group",
+      "owner_role": "pm-backend",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-data 2026-11-28"
+    },
+    {
+      "id": "pm-data-quarantine-burndown-invisible-2026-11-28",
+      "risk": "Burn-down of 201 quarantined tests invisible until 2027-02-19 age gate fails CI; manual counter and due can be bumped; 193 DB-lane rows likely move in a late batch so a linear trend will mislead",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Publish daily series with explicit due-bump counter; interim milestone (≥50% by 2027-01-15) with alert if weekly rate drops below ≈17",
+      "owner_role": "pm-devops",
+      "trigger": "weekly_rate < 17",
+      "status": "open",
+      "source": "pm-data 2026-11-28"
+    },
+    {
+      "id": "pm-integration-api-base-url-silent-regression-2026-11-29",
+      "risk": "Environments where API_BASE_URL is unset will now get 500s on portal-connection creation after #3900 — silent regression for deployments relying on the old placeholder",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Audit every environment + deploy template; add startup warning or health-check item",
+      "owner_role": "pm-integration",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-integration-stale-portal-connection-webhook-urls-2026-11-29",
+      "risk": "Portal connections created before #3900 may hold webhook URLs on the placeholder domain api.ppt.example.com — inbound webhooks silently fail or could be hijacked by a third party registering the domain",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Query existing portal_connection rows for webhook URLs on the old default; re-issue + rotate HMAC secrets",
+      "owner_role": "pm-integration",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-reactive-pr-volume-crowds-out-sprint-work-2026-11-29",
+      "risk": "Dispatcher PR volume (33/day) is mostly reactive review & security fixes; planned burn-down and decomposition counters stay flat → sprint goals 1 and 2 may not finish",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Reserve dispatcher capacity for ≥1 decomposition or quarantine PR per day; report counter deltas every run",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-hotspot-review-fix-loops-2026-11-29",
+      "risk": "Repeated hotspot churn in listings.rs (625, new), notification.rs (508, runs_seen=2) and AuthContext.tsx (210, runs_seen=2) indicates review-fix loops on unsplit modules",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Decompose modules along domain seams + add targeted regression tests",
+      "owner_role": "pm-scrum-master",
       "trigger": null,
       "status": "open"
     }

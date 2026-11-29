@@ -563,7 +563,7 @@ macro_rules! automation_rule_columns {
 ///
 /// `workflow_automation_rules` / `_logs` carry FORCE RLS (00114). Cross-org
 /// due-work reads run under the global-read context (SELECT leg added by
-/// migration 00251); everything else runs under the rule's tenant context.
+/// migration 00252); everything else runs under the rule's tenant context.
 impl AutomationRepository {
     /// Active schedule rules that are due or have never been scheduled
     /// (`next_run_at IS NULL`). Cross-org: global-read context required.

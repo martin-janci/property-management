@@ -6,6 +6,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+
+use anyhow::Context;
 use tokio::sync::{Mutex, RwLock};
 
 use db::{
@@ -753,13 +755,18 @@ pub struct PmApiClient {
 
 impl PmApiClient {
     /// Create a new PM API client.
-    pub fn new(health_url: String, timeout_seconds: u64) -> Self {
+    ///
+    /// Returns `Err` if the HTTP client fails to build (e.g. the TLS backend
+    /// fails to initialize). The error is propagated to the caller — and from
+    /// there to process startup — instead of panicking via `.expect(...)`, so a
+    /// bad environment produces a clean, logged startup failure rather than an
+    /// unwind through `main`.
+    pub fn new(health_url: String, timeout_seconds: u64) -> Result<Self, reqwest::Error> {
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(timeout_seconds))
-            .build()
-            .expect("Failed to create HTTP client");
+            .build()?;
 
-        Self { client, health_url }
+        Ok(Self { client, health_url })
     }
 
     /// Check PM API health.
@@ -842,10 +849,12 @@ pub const PM_OAUTH_CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 /// timeouts so a hung PM endpoint can never block an SSO request indefinitely.
 ///
 /// A build failure (e.g. the TLS backend failing to initialize) is fatal: we
-/// `expect` rather than fall back to `reqwest::Client::default()`, which is a
-/// **timeout-less** client and would silently reintroduce the unbounded-hang
-/// bug this client exists to prevent. Mirrors `PmApiClient::new`'s fail-fast.
-pub fn build_pm_oauth_client() -> reqwest::Client {
+/// surface it as an `Err` rather than fall back to `reqwest::Client::default()`,
+/// which is a **timeout-less** client and would silently reintroduce the
+/// unbounded-hang bug this client exists to prevent. The error is propagated to
+/// the caller (and from there to process startup) instead of panicking via
+/// `.expect(...)`. Mirrors `PmApiClient::new`'s fail-fast.
+pub fn build_pm_oauth_client() -> Result<reqwest::Client, reqwest::Error> {
     build_pm_oauth_client_with(PM_OAUTH_REQUEST_TIMEOUT, PM_OAUTH_CONNECT_TIMEOUT)
 }
 
@@ -854,12 +863,11 @@ pub fn build_pm_oauth_client() -> reqwest::Client {
 pub fn build_pm_oauth_client_with(
     request_timeout: Duration,
     connect_timeout: Duration,
-) -> reqwest::Client {
+) -> Result<reqwest::Client, reqwest::Error> {
     reqwest::Client::builder()
         .timeout(request_timeout)
         .connect_timeout(connect_timeout)
         .build()
-        .expect("Failed to build PM OAuth HTTP client")
 }
 
 /// Application state shared across all handlers.
@@ -942,6 +950,31 @@ pub struct AppState {
     /// budget. Bounded like the inquiry set so a rotating-IP flood can't grow
     /// the map without bound.
     pub view_rate_limiters: std::sync::Arc<api_core::middleware::TenantRateLimiterSet>,
+    /// Per-IP throttle for the UNAUTHENTICATED portal login endpoint
+    /// (`POST /api/v1/users/login`, `routes::users::login`). Without it the
+    /// endpoint accepts unbounded email/password attempts from one source,
+    /// enabling offline-speed password guessing and credential-stuffing against
+    /// the portal user population. Keyed on the SAME spoof-resistant client-IP
+    /// hash the inquiry/view throttles use (`routes::inquiries::client_ip_bucket`)
+    /// but held in a SEPARATE set with a deliberately low quota
+    /// (`LOGIN_RATE_LIMIT_RPM`): a human mistyping a password retries a handful
+    /// of times per minute, while a guessing bot needs far more. Bounded like the
+    /// inquiry/view sets so a rotating-IP flood can't grow the map without bound.
+    pub login_rate_limiters: std::sync::Arc<api_core::middleware::TenantRateLimiterSet>,
+    /// Per-IP throttle for the UNAUTHENTICATED price-map aggregation endpoint
+    /// (`GET /api/v1/price-map`, `routes::price_map::get_price_map`). The endpoint
+    /// is public and every cache MISS runs an expensive full-table double-CTE
+    /// aggregation over `listings`. The in-process result cache bounds only
+    /// *memory*: an anonymous caller rotating distinct query params (`city`,
+    /// `property_type`, `mode`, `time_window`) produces a fresh cache key — hence
+    /// a fresh full-table aggregation — on every request, so the cache never
+    /// throttles the DB-CPU cost (unthrottled-aggregation DoS). Keyed on the SAME
+    /// spoof-resistant client-IP hash the inquiry/view/login throttles use
+    /// (`routes::inquiries::client_ip_bucket`) but held in a SEPARATE set with its
+    /// own quota (`PRICE_MAP_RATE_LIMIT_RPM`) so expensive aggregations get a
+    /// tighter budget than cheap anonymous traffic. Bounded like the sibling sets
+    /// so a rotating-IP flood can't grow the map without bound.
+    pub price_map_rate_limiters: std::sync::Arc<api_core::middleware::TenantRateLimiterSet>,
     /// Number of trusted reverse-proxy hops in front of reality-server, used to
     /// pick a **spoof-resistant** client address out of `X-Forwarded-For` (the
     /// hop our own trusted proxy appended, counted from the right — see
@@ -975,13 +1008,31 @@ pub const INQUIRY_RATE_LIMIT_IDLE_TTL: Duration = Duration::from_secs(300);
 /// Override with `VIEW_RATE_LIMIT_RPM`.
 pub const VIEW_RATE_LIMIT_RPM: u32 = 120;
 
+/// Default per-IP quota (requests/minute) for the unauthenticated portal login
+/// endpoint (`routes::users::login`). Deliberately low: a legitimate user
+/// mistyping their password retries only a handful of times per minute, whereas
+/// a password-guessing / credential-stuffing bot needs far more throughput to be
+/// effective. This is the brute-force throttle, not a UX limit. Override with
+/// `LOGIN_RATE_LIMIT_RPM`.
+pub const LOGIN_RATE_LIMIT_RPM: u32 = 10;
+
+/// Default per-IP quota (requests/minute) for the unauthenticated price-map
+/// aggregation endpoint (`routes::price_map::get_price_map`). Each cache MISS
+/// is a full-table double-CTE aggregation over `listings`, so this caps how
+/// many *distinct* expensive aggregations one source IP can force per minute.
+/// Comfortably above a legitimate visitor toggling the map's filters (mode /
+/// property-type / time-window / city), while a distinct-key flood meant to
+/// bypass the result cache and hammer the DB needs far more throughput.
+/// Override with `PRICE_MAP_RATE_LIMIT_RPM`.
+pub const PRICE_MAP_RATE_LIMIT_RPM: u32 = 60;
+
 impl AppState {
     /// Create a new AppState with database pool.
     pub fn new(
         db: DbPool,
         tenant_resolution_cache: std::sync::Arc<api_core::middleware::TenantResolutionCache>,
         tenant_rate_limiters: std::sync::Arc<api_core::middleware::TenantRateLimiterSet>,
-    ) -> Self {
+    ) -> anyhow::Result<Self> {
         let portal_repo = PortalRepository::new(db.clone());
         let reality_portal_repo = RealityPortalRepository::new(db.clone());
         let portal_password_reset_repo = PortalPasswordResetRepository::new(db.clone());
@@ -1001,8 +1052,11 @@ impl AppState {
         let config = AppConfig::from_env();
         let jwt_secret = config.jwt_secret.clone();
 
-        // Epic 104.1: Create PM API client for health checks
-        let pm_api_client = PmApiClient::new(config.pm_api_health_url.clone(), 5);
+        // Epic 104.1: Create PM API client for health checks. A builder failure
+        // (e.g. TLS backend init) is surfaced as a startup error instead of a
+        // panic, so a bad environment fails cleanly through `main`.
+        let pm_api_client = PmApiClient::new(config.pm_api_health_url.clone(), 5)
+            .context("failed to build PM API health-check HTTP client")?;
 
         // Shared pooled HTTP client for the SSO OAuth calls (exchange /
         // userinfo / introspect). Built once here so the three handlers reuse a
@@ -1010,8 +1064,10 @@ impl AppState {
         // (`PM_OAUTH_REQUEST_TIMEOUT` / `PM_OAUTH_CONNECT_TIMEOUT`), rather than
         // each spinning up a fresh, timeout-less `reqwest::Client::new()` per
         // request. `build_pm_oauth_client` fails fast on a builder error instead
-        // of falling back to the timeout-less `reqwest::Client::default()`.
-        let pm_oauth_client = build_pm_oauth_client();
+        // of falling back to the timeout-less `reqwest::Client::default()`; the
+        // error is propagated to startup rather than panicking.
+        let pm_oauth_client =
+            build_pm_oauth_client().context("failed to build PM OAuth/SSO HTTP client")?;
 
         // Epic 104.1: Health check cache with 30 second TTL
         let health_cache = HealthCheckCache::new(30);
@@ -1060,6 +1116,39 @@ impl AppState {
                 inquiry_max_ips,
             ),
         );
+        // Per-IP throttle for the unauthenticated portal login endpoint. Same
+        // bounded construction and client-IP keying as the inquiry/view sets,
+        // but a separate, deliberately low quota so it acts as a brute-force /
+        // credential-stuffing throttle without affecting other anonymous traffic.
+        let login_rpm = std::env::var("LOGIN_RATE_LIMIT_RPM")
+            .ok()
+            .and_then(|v| v.parse::<u32>().ok())
+            .filter(|v| *v > 0)
+            .unwrap_or(LOGIN_RATE_LIMIT_RPM);
+        let login_rate_limiters = Arc::new(
+            api_core::middleware::TenantRateLimiterSet::with_default_bounded(
+                login_rpm,
+                INQUIRY_RATE_LIMIT_IDLE_TTL,
+                inquiry_max_ips,
+            ),
+        );
+        // Per-IP throttle for the unauthenticated price-map aggregation. Same
+        // bounded construction and client-IP keying as the inquiry/view/login
+        // sets, but a separate quota: each cache miss is a full-table double-CTE
+        // aggregation, so distinct-key floods that bypass the result cache must
+        // be throttled regardless of how cheap the sibling anonymous traffic is.
+        let price_map_rpm = std::env::var("PRICE_MAP_RATE_LIMIT_RPM")
+            .ok()
+            .and_then(|v| v.parse::<u32>().ok())
+            .filter(|v| *v > 0)
+            .unwrap_or(PRICE_MAP_RATE_LIMIT_RPM);
+        let price_map_rate_limiters = Arc::new(
+            api_core::middleware::TenantRateLimiterSet::with_default_bounded(
+                price_map_rpm,
+                INQUIRY_RATE_LIMIT_IDLE_TTL,
+                inquiry_max_ips,
+            ),
+        );
         // Trusted reverse-proxy hop count for spoof-resistant client-IP
         // derivation (default 1 = a single reverse proxy in front of us).
         let inquiry_trusted_proxy_hops = std::env::var("INQUIRY_TRUSTED_PROXY_HOPS")
@@ -1068,7 +1157,7 @@ impl AppState {
             .filter(|v| *v > 0)
             .unwrap_or(1);
 
-        Self {
+        Ok(Self {
             db,
             portal_repo,
             reality_portal_repo,
@@ -1092,8 +1181,12 @@ impl AppState {
             inquiry_rate_limiters,
             // Per-IP throttle for the unauthenticated listing view beacon.
             view_rate_limiters,
+            // Per-IP throttle for the unauthenticated portal login endpoint.
+            login_rate_limiters,
+            // Per-IP throttle for the unauthenticated price-map aggregation.
+            price_map_rate_limiters,
             inquiry_trusted_proxy_hops,
-        }
+        })
     }
 
     /// Acquire a connection for public (non-tenant-scoped) queries such as
@@ -1302,11 +1395,15 @@ mod pm_oauth_client_timeout_tests {
     /// The default-configured SSO client must build successfully and the
     /// documented defaults must be bounded and non-zero. A build failure used to
     /// degrade silently to the timeout-less `reqwest::Client::default()` via
-    /// `.unwrap_or_default()`; `build_pm_oauth_client` now fails fast instead, and
-    /// this guards that the happy path still produces a client.
+    /// `.unwrap_or_default()`; `build_pm_oauth_client` now returns a `Result`
+    /// that is propagated to startup instead of panicking, and this guards that
+    /// the happy path still produces a client.
     #[test]
     fn default_sso_client_builds_with_bounded_timeouts() {
-        let _client = build_pm_oauth_client();
+        assert!(
+            build_pm_oauth_client().is_ok(),
+            "the default SSO client must build on a healthy environment",
+        );
         assert!(
             PM_OAUTH_REQUEST_TIMEOUT > Duration::ZERO,
             "request timeout must be a positive bound",
@@ -1341,7 +1438,8 @@ mod pm_oauth_client_timeout_tests {
         });
 
         let timeout = Duration::from_millis(300);
-        let client = build_pm_oauth_client_with(timeout, timeout);
+        let client = build_pm_oauth_client_with(timeout, timeout)
+            .expect("the SSO client must build on a healthy environment");
         let start = Instant::now();
         let result = client.get(format!("http://{addr}/")).send().await;
         let elapsed = start.elapsed();
@@ -1351,6 +1449,28 @@ mod pm_oauth_client_timeout_tests {
         assert!(
             elapsed < Duration::from_secs(5),
             "the request must abort near the 300ms bound, not hang (took {elapsed:?})",
+        );
+    }
+}
+
+#[cfg(test)]
+mod pm_api_client_build_tests {
+    use super::PmApiClient;
+
+    /// Regression (code-review: reality-server PM API client build `.expect`):
+    /// `PmApiClient::new` used to `.expect("Failed to create HTTP client")`,
+    /// which panics the process on a builder failure (e.g. TLS backend init).
+    /// It now returns a `Result` so the error is propagated to startup and
+    /// surfaced cleanly instead of unwinding. This test pins that contract: the
+    /// constructor returns a fallible `Result` and yields `Ok` on a healthy
+    /// environment. The assertion only compiles while `new` returns `Result`,
+    /// so a revert to a panicking constructor breaks the build here.
+    #[test]
+    fn new_returns_result_and_builds_on_healthy_env() {
+        let client = PmApiClient::new("http://127.0.0.1:9/readiness".to_string(), 5);
+        assert!(
+            client.is_ok(),
+            "PmApiClient::new must return Ok on a healthy environment, not panic",
         );
     }
 }

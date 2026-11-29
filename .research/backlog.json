@@ -16981,7 +16981,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3724",
         "PR #3726",
@@ -16997,7 +16997,12 @@
       ],
       "created_at": "2026-11-23",
       "updated_at": "2026-11-25",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-25T10:38:25Z",
+        "assignment_status": "merged",
+        "pr_number": 3790
+      }
     },
     {
       "id": "churn-hotspot-backend-servers-api-server-src-services-push-fcm-rs",
@@ -17056,7 +17061,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3745"
       ],
@@ -17068,7 +17073,12 @@
       ],
       "created_at": "2026-11-24",
       "updated_at": "2026-11-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T10:24:19Z",
+        "assignment_status": "merged",
+        "pr_number": 3819
+      }
     },
     {
       "id": "churn-hotspot-frontend-apps-ppt-web-src-features-government-portal-pages-guest-report-submission-page-tsx",
@@ -17076,7 +17086,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3756"
       ],
@@ -17088,7 +17098,12 @@
       ],
       "created_at": "2026-11-24",
       "updated_at": "2026-11-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T06:25:11Z",
+        "assignment_status": "merged",
+        "pr_number": 3816
+      }
     },
     {
       "id": "churn-hotspot-backend-servers-api-server-src-routes-voice-webhooks-handlers-rs",
@@ -17096,7 +17111,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3760"
       ],
@@ -17108,7 +17123,12 @@
       ],
       "created_at": "2026-11-24",
       "updated_at": "2026-11-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T06:25:11Z",
+        "assignment_status": "merged",
+        "pr_number": 3815
+      }
     },
     {
       "id": "test-gap-pr-3762-payment-match-no-test-diff",
@@ -17116,7 +17136,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3762"
       ],
@@ -17128,7 +17148,12 @@
       ],
       "created_at": "2026-11-24",
       "updated_at": "2026-11-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T04:23:35Z",
+        "assignment_status": "merged",
+        "pr_number": 3812
+      }
     },
     {
       "id": "test-gap-screen-map-drift-reality-journal-pr-3764",
@@ -17136,7 +17161,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3764"
       ],
@@ -17149,7 +17174,12 @@
       ],
       "created_at": "2026-11-24",
       "updated_at": "2026-11-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T06:25:11Z",
+        "assignment_status": "merged",
+        "pr_number": 3814
+      }
     },
     {
       "id": "test-gap-screen-map-drift-reality-realtor-analytics-pr-3740",
@@ -17157,7 +17187,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3740"
       ],
@@ -17170,7 +17200,12 @@
       ],
       "created_at": "2026-11-24",
       "updated_at": "2026-11-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T06:25:11Z",
+        "assignment_status": "merged",
+        "pr_number": 3813
+      }
     },
     {
       "id": "code-review-ppt-web-ui-appshell-usermenu-arrow-keys",
@@ -17178,7 +17213,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review ppt-web-ui 2026-11-24"
       ],
@@ -17191,7 +17226,12 @@
       ],
       "created_at": "2026-11-24",
       "updated_at": "2026-11-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T04:23:35Z",
+        "assignment_status": "merged",
+        "pr_number": 3811
+      }
     },
     {
       "id": "code-review-ppt-web-ui-toast-role-alert-mismatch",
@@ -17199,7 +17239,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review ppt-web-ui 2026-11-24"
       ],
@@ -17212,7 +17252,12 @@
       ],
       "created_at": "2026-11-24",
       "updated_at": "2026-11-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T10:24:19Z",
+        "assignment_status": "merged",
+        "pr_number": 3821
+      }
     },
     {
       "id": "code-review-ppt-web-ui-confirm-dialog-static-ids",
@@ -17220,7 +17265,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review ppt-web-ui 2026-11-24"
       ],
@@ -17233,7 +17278,12 @@
       ],
       "created_at": "2026-11-24",
       "updated_at": "2026-11-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T10:24:19Z",
+        "assignment_status": "merged",
+        "pr_number": 3820
+      }
     },
     {
       "id": "churn-hotspot-frontend-apps-mobile-src-screens-person-months-personmonthsscreen-tsx",
@@ -17241,7 +17291,7 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3775"
       ],
@@ -17253,7 +17303,12 @@
       ],
       "created_at": "2026-11-25",
       "updated_at": "2026-11-25",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T10:24:19Z",
+        "assignment_status": "merged",
+        "pr_number": 3818
+      }
     },
     {
       "id": "churn-hotspot-backend-servers-api-server-src-routes-person-months-rs",
@@ -17261,7 +17316,7 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3775"
       ],
@@ -17273,6 +17328,426 @@
       ],
       "created_at": "2026-11-25",
       "updated_at": "2026-11-25",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-26T10:24:19Z",
+        "assignment_status": "merged",
+        "pr_number": 3817
+      }
+    },
+    {
+      "id": "test-gap-screen-map-drift-reality-pr-3809",
+      "title": "Screen-map drift: PR #3809 touched reality-web layout.tsx without doc update",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "done",
+      "sources": [
+        "PR #3809"
+      ],
+      "evidence": [
+        "PR #3809 touched frontend/apps/reality-web/src/app/[locale]/layout.tsx without updating any docs/screens/reality/*.md (heuristic: route basename vs doc slug)"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/layout.tsx"
+      ],
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-27T16:35:27Z",
+        "assignment_status": "merged",
+        "pr_number": 3871
+      }
+    },
+    {
+      "id": "test-gap-screen-map-drift-reality-pr-3793",
+      "title": "Screen-map drift: PR #3793 touched reality-web account listings-edit + password pages without doc update",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "done",
+      "sources": [
+        "PR #3793"
+      ],
+      "evidence": [
+        "PR #3793 touched reality-web account pages (listings/[id]/edit + password) without updating docs/screens/reality/account-*.md"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.tsx",
+        "frontend/apps/reality-web/src/app/[locale]/account/password/page.tsx"
+      ],
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-27T16:35:27Z",
+        "assignment_status": "merged",
+        "pr_number": 3872
+      }
+    },
+    {
+      "id": "test-gap-screen-map-drift-reality-pr-3788",
+      "title": "Screen-map drift: PR #3788 touched reality-web /compare page without doc update",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "done",
+      "sources": [
+        "PR #3788"
+      ],
+      "evidence": [
+        "PR #3788 touched frontend/apps/reality-web/src/app/[locale]/compare/page.tsx without updating docs/screens/reality/compare-properties.md"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/compare/page.tsx"
+      ],
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-27T16:35:27Z",
+        "assignment_status": "merged",
+        "pr_number": 3870
+      }
+    },
+    {
+      "id": "churn-hotspot-frontend-apps-reality-web-src-lib-auth-api-ts",
+      "title": "Churn hotspot: frontend/apps/reality-web/src/lib/auth-api.ts touched by 2 PRs since last run",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "merged-PR-churn-window"
+      ],
+      "evidence": [
+        "Phase 1 churn count = 2 PRs this run"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/lib/auth-api.ts"
+      ],
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-27T16:35:27Z",
+        "assignment_status": "merged",
+        "pr_number": 3874
+      }
+    },
+    {
+      "id": "test-gap-hotfix-no-test-pr-3848",
+      "title": "Hotfix-no-test: PR #3848 fix(api-server) 2FA fail-closed ships without a dedicated test file",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "done",
+      "sources": [
+        "PR #3848"
+      ],
+      "evidence": [
+        "PR #3848 touched only backend/servers/api-server/src/routes/auth/mod.rs — no test file in diff; PR body says inline regression test was added but no separate *test* file to anchor on"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/auth/mod.rs"
+      ],
+      "created_at": "2026-11-27",
+      "updated_at": "2026-11-27",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-27T16:35:27Z",
+        "assignment_status": "merged",
+        "pr_number": 3875
+      }
+    },
+    {
+      "id": "churn-hotspot-frontend-apps-mobile-src-contexts-authcontext-tsx",
+      "title": "mobile/AuthContext.tsx churn — 2 touches (118/47 lines) around offline-refresh/session-role hardening",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "commit-log 2026-11-27..2026-11-28 (origin/dev)"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/contexts/AuthContext.tsx — 2 touches, 118/47 lines since 2026-11-27T04:12:49Z (PR #3876 offline-refresh + PR #3884 session-role-cast-bypass)"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/contexts/AuthContext.tsx"
+      ],
+      "created_at": "2026-11-28",
+      "updated_at": "2026-11-28",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-29T02:27:22Z",
+        "assignment_status": "merged",
+        "pr_number": 3914
+      }
+    },
+    {
+      "id": "churn-hotspot-backend-servers-api-server-src-services-notification-rs",
+      "title": "api-server/services/notification.rs churn — 2 touches (203/24 lines) around deterministic group-key fix",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "commit-log 2026-11-27..2026-11-28 (origin/dev)"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/services/notification.rs — 2 touches, 203/24 lines since 2026-11-27T04:12:49Z (PR #3863 group-key determinism + follow-ups)"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/notification.rs"
+      ],
+      "created_at": "2026-11-28",
+      "updated_at": "2026-11-28",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-29T02:27:22Z",
+        "assignment_status": "merged",
+        "pr_number": 3924
+      }
+    },
+    {
+      "id": "churn-hotspot-backend-servers-api-server-src-services-accounting-rs",
+      "title": "api-server/services/accounting.rs churn — 2 touches (186/48 lines) around cross-currency matcher + decimal literals",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "commit-log 2026-11-27..2026-11-28 (origin/dev)"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/services/accounting.rs — 2 touches, 186/48 lines since 2026-11-27T04:12:49Z (PR #3855 decimal literals, PR #3886 skip cross-currency invoices)"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/accounting.rs"
+      ],
+      "created_at": "2026-11-28",
+      "updated_at": "2026-11-28",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-29T00:25:23Z",
+        "assignment_status": "merged",
+        "pr_number": 3915
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-helpcenter-content-hardcoded-english",
+      "title": "HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-11-28 mobile-rn"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/onboarding/HelpCenter.ts:96-107 — categoryLabels Record<FAQCategory,string> hardcoded English; returned by getFAQCategories() as user-facing label",
+        "frontend/apps/mobile/src/onboarding/HelpCenter.ts:208-380 — loadDefaultContent() hardcodes every FAQ question/answer/tags and every HelpContent title/shortDescription/fullContent as English literals",
+        "frontend/apps/mobile/src/screens/help/HelpCenterScreen.tsx:212 — renders {cat.label} straight from HelpCenter; lines 64/70 render {faq.question}/{faq.answer}; surrounding chrome uses t('help.*')"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/onboarding/HelpCenter.ts",
+        "frontend/apps/mobile/src/screens/help/HelpCenterScreen.tsx"
+      ],
+      "created_at": "2026-11-28",
+      "updated_at": "2026-11-28",
+      "plan": null
+    },
+    {
+      "id": "code-review-mobile-rn-feedback-types-i18n",
+      "title": "FeedbackManager getFeedbackTypes() labels hardcoded English (Bug/Feature/Improvement/Question/Other)",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "done",
+      "sources": [
+        "rotating-expert-review 2026-11-28 mobile-rn"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/onboarding/FeedbackManager.ts:212-220 — getFeedbackTypes() returns hardcoded English labels",
+        "frontend/apps/mobile/src/screens/help/FeedbackScreen.tsx:53,137-150 — maps feedbackTypes and renders {type.label} directly; non-English users see English labels",
+        "frontend/apps/mobile/src/screens/help/FeedbackScreen.i18n.test.tsx:38-48 — i18n test stubs getFeedbackTypes with a single mocked label; no regression coverage"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/onboarding/FeedbackManager.ts",
+        "frontend/apps/mobile/src/screens/help/FeedbackScreen.tsx"
+      ],
+      "created_at": "2026-11-28",
+      "updated_at": "2026-11-28",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-29T00:25:23Z",
+        "assignment_status": "merged",
+        "pr_number": 3912
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-helpcenter-untested",
+      "title": "HelpCenter.ts has zero unit tests — 480 LOC module with vote-reversal, AsyncStorage persistence, search ranking",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "done",
+      "sources": [
+        "rotating-expert-review 2026-11-28 mobile-rn"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/onboarding/HelpCenter.ts:1-480 — 480 LOC: searchFAQs() relevance scoring, voteFAQ with vote-reversal + AsyncStorage persistence via FAQ_VOTES_KEY, loadUserVotes with JSON-parse/shape validation",
+        "frontend/apps/mobile/src/onboarding/ — sibling TourManager.ts and FeedbackManager.ts ship .test.ts; HelpCenter.ts has no colocated test",
+        "frontend/apps/mobile/src/screens/help/HelpCenterScreen.tsx:25-47 — consumer calls helpCenter.getFAQCategories / searchFAQs / voteFAQ / getUserVote directly"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/onboarding/HelpCenter.ts"
+      ],
+      "created_at": "2026-11-28",
+      "updated_at": "2026-11-28",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-29T02:27:22Z",
+        "assignment_status": "merged",
+        "pr_number": 3913
+      }
+    },
+    {
+      "id": "refactor-listings-rs-hotspot",
+      "title": "churn: backend/servers/api-server/src/routes/listings.rs (625 lines churned, 2 touches this run)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn 2026-11-29",
+        "PR #3893 (db error leak)",
+        "PR #3908 (structured error envelope)"
+      ],
+      "evidence": [
+        "churn-hotspot 2026-11-29: 625 churn across 2 commits; new hotspot (not in hotspot_history before)",
+        "touched by #3893 (code-review-listings-rs-raw-db-error-leak) and #3908 (code-review-listings-rs-unstructured-error-body) — iterative review-fix loop"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/listings.rs"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "refactor-notification-rs-hotspot",
+      "title": "churn: backend/servers/api-server/src/services/notification.rs (508 lines, 3 touches, runs_seen=2)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "churn 2026-11-28",
+        "churn 2026-11-29",
+        "PR #3911 (nil-id retention)",
+        "PR #3924 (helper extraction)"
+      ],
+      "evidence": [
+        "churn-hotspot 2026-11-29: 508 churn across 3 commits",
+        "repeated-churn 2026-11-29: runs_seen=2 (prior run saw 227 churn, this run 508)",
+        "touched by #3911 (gh-issue-3909 retention fix) and #3924 (behavior-preserving helper extraction) — still churning after refactor"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/notification.rs"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "refactor-authcontext-tsx-hotspot",
+      "title": "churn: frontend/apps/mobile/src/contexts/AuthContext.tsx (210 lines, 2 touches, runs_seen=2)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "churn 2026-11-28",
+        "churn 2026-11-29",
+        "PR #3914 (shared refresh helper)",
+        "PR #3906 (session user normalize)"
+      ],
+      "evidence": [
+        "churn-hotspot 2026-11-29: 210 churn across 2 commits",
+        "repeated-churn 2026-11-29: runs_seen=2 (prior run 165 churn, this run 210)",
+        "touched by #3914 (extract shared access-token refresh helper) and #3906 (normalize updateUser) — biometric-refresh + updateUser contracts both hot"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/contexts/AuthContext.tsx"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-3900-no-regression-test",
+      "title": "hotfix-no-test: PR #3900 fail-closed API_BASE_URL guard shipped with no regression test",
+      "vector": "test-gap",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3900"
+      ],
+      "evidence": [
+        "PR #3900 (fix(api-server): fail closed when API_BASE_URL unset for portal webhook URL) merged 2026-11-28; diff contains only backend/servers/api-server/src/routes/integrations/install.rs (no *test*/*spec*/*_test* path)",
+        "Security-adjacent fix (fail-closed on operator-unowned placeholder host); regression test should assert 500 CONFIG_ERROR when API_BASE_URL is unset/blank and trailing-slash trimming"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/integrations/install.rs"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-3895-screen-map-drift-ppt",
+      "title": "screen-map-drift (heuristic): PR #3895 touched ppt-web routes/* without updating docs/screens/ppt/*",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3895"
+      ],
+      "evidence": [
+        "PR #3895 (code-review-ppt-web-core-disputes-uidispute-nonnull-crash-retry2) touched frontend/apps/ppt-web/src/routes/groups/disputes.test.tsx but no docs/screens/ppt/*.md",
+        "heuristic caveat: test-only files under routes/ match the trigger pattern but don't change route shape; review candidate, not promotable without human sign-off"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/disputes.test.tsx"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-3899-screen-map-drift-ppt",
+      "title": "screen-map-drift (heuristic): PR #3899 touched ppt-web routes/* without updating docs/screens/ppt/*",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3899"
+      ],
+      "evidence": [
+        "PR #3899 (code-review-ppt-web-core-route-auth-guard-gap) touched frontend/apps/ppt-web/src/routes/groups/messaging-community-auth-guard.route.test.tsx but no docs/screens/ppt/*.md",
+        "heuristic caveat: test-only files under routes/ match the trigger pattern but don't change route shape; review candidate, not promotable without human sign-off"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/messaging-community-auth-guard.route.test.tsx"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
       "plan": null
     }
   ]

@@ -20,10 +20,11 @@ import sk from '../../locales/sk.json';
 import {
   canReport,
   latestSubmissionByMonth,
-  PersonMonthsScreen,
   parsePersonMonths,
+  parseReportCount,
   visibleMonths,
-} from './PersonMonthsScreen';
+} from './helpers';
+import { PersonMonthsScreen } from './PersonMonthsScreen';
 
 const mockMutate = jest.fn();
 jest.mock('../../hooks/useApi', () => ({
@@ -191,6 +192,18 @@ describe('helpers', () => {
     ]);
     expect(map.get(1)?.id).toBe('b');
   });
+
+  it('parseReportCount accepts whole numbers in range and rejects the rest', () => {
+    expect(parseReportCount('3')).toBe(3);
+    expect(parseReportCount('0')).toBe(0);
+    expect(parseReportCount('50')).toBe(50);
+    expect(parseReportCount('')).toBeNull();
+    expect(parseReportCount('  ')).toBeNull();
+    expect(parseReportCount('99')).toBeNull();
+    expect(parseReportCount('-1')).toBeNull();
+    expect(parseReportCount('2.5')).toBeNull();
+    expect(parseReportCount('abc')).toBeNull();
+  });
 });
 
 describe('parsePersonMonths', () => {
@@ -238,6 +251,19 @@ describe('personMonths keys resolve in every locale', () => {
       }
       expect(locale.personMonths.subtitle).not.toBe(en.personMonths.subtitle);
       expect(locale.personMonths.personCount_other).toContain('{{count}}');
+    }
+  });
+
+  // The screen renders `personMonths.submissionStatus.<status>` for a report's
+  // badge (pending / rejected — approved reports carry no badge), so every
+  // locale must define those nested keys or the badge would show a raw key.
+  it('every locale defines the submissionStatus badge keys', () => {
+    for (const locale of [en, sk, cs, de, pl, hu]) {
+      const status = locale.personMonths.submissionStatus as unknown as Record<string, string>;
+      for (const key of ['pending', 'rejected']) {
+        expect(typeof status[key]).toBe('string');
+        expect(status[key].length).toBeGreaterThan(0);
+      }
     }
   });
 });

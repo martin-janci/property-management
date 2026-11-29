@@ -30,15 +30,25 @@ export function FormRenderer({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const isDrawing = useRef(false);
 
+  // A required field is only satisfied by a meaningful value. Each field type
+  // has its own "empty" representation, so checking against undefined/null/''
+  // alone let required checkboxes (false), multiselects ([]), numbers (NaN) and
+  // whitespace-only text slip through — see FormRenderer.required.test.tsx.
+  const isEmptyValue = (value: unknown): boolean => {
+    if (value === undefined || value === null) return true;
+    if (typeof value === 'string') return value.trim() === '';
+    if (typeof value === 'number') return Number.isNaN(value);
+    if (typeof value === 'boolean') return value === false;
+    if (Array.isArray(value)) return value.length === 0;
+    return false;
+  };
+
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
 
     for (const field of fields) {
-      if (field.required) {
-        const value = formData[field.id];
-        if (value === undefined || value === null || value === '') {
-          newErrors[field.id] = t('forms.renderer.requiredField');
-        }
+      if (field.required && isEmptyValue(formData[field.id])) {
+        newErrors[field.id] = t('forms.renderer.requiredField');
       }
 
       // Email validation

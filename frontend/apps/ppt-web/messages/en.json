@@ -11,7 +11,8 @@
       "title": "AML Thresholds",
       "transaction": "Transaction Threshold",
       "cumulative": "Cumulative Threshold",
-      "reviewScore": "Review Score Threshold"
+      "reviewScore": "Review Score Threshold",
+      "loadError": "Failed to load AML thresholds: {{message}}"
     },
     "countryRisks": {
       "title": "Country Risk Database",
@@ -2677,6 +2678,8 @@
       "asOf": "As of",
       "export": "Export:",
       "exporting": "Exporting…",
+      "pdf": "PDF",
+      "excel": "Excel",
       "exportFailed": "Export failed",
       "noEntries": "No entries",
       "balance": "Balance",
@@ -3159,6 +3162,23 @@
     }
   },
   "errors": {
+    "fields": {
+      "email": "Email",
+      "password": "Password",
+      "name": "Name",
+      "first_name": "First Name",
+      "last_name": "Last Name",
+      "phone": "Phone",
+      "title": "Title",
+      "description": "Description",
+      "amount": "Amount",
+      "date": "Date",
+      "address": "Address",
+      "street_name": "Street Name",
+      "city": "City",
+      "postal_code": "Postal Code",
+      "country": "Country"
+    },
     "generic": "An error occurred. Please try again.",
     "notFound": "Page not found",
     "unauthorized": "You are not authorized to view this page.",
@@ -3930,6 +3950,7 @@
       "ocrEnabled": "OCR enabled",
       "processing": "Processing image with OCR...",
       "processingFailed": "OCR processing failed. Please enter the value manually.",
+      "correctionFailed": "Couldn't save your OCR correction. Your reading was still recorded.",
       "uploadForOcr": "Upload photo for automatic reading"
     },
     "readingSubmitted": "Reading submitted",
@@ -9201,6 +9222,62 @@
         "markReadFailed": "Could not mark alert as read",
         "resolveFailed": "Could not resolve alert"
       }
+    },
+    "alert": {
+      "resolved": "Resolved",
+      "markRead": "Mark Read",
+      "resolve": "Resolve",
+      "metric": "Metric: {{name}}",
+      "current": "Current: {{value}}",
+      "threshold": "Threshold: {{value}}"
+    },
+    "cashFlow": {
+      "title": "Cash Flow Trend",
+      "empty": "No cash flow data available",
+      "totalIncome": "Total Income",
+      "totalExpenses": "Total Expenses",
+      "totalNoi": "Total NOI",
+      "totalNetCashFlow": "Net Cash Flow",
+      "tooltipIncome": "Income: {{value}}",
+      "tooltipExpenses": "Expenses: {{value}}",
+      "tooltipNet": "Net: {{value}}",
+      "legendIncome": "Income",
+      "legendExpenses": "Expenses",
+      "legendNet": "Net Cash Flow"
+    },
+    "propertyCard": {
+      "statusExcellent": "Excellent",
+      "statusGood": "Good",
+      "statusFair": "Fair",
+      "statusNeedsAttention": "Needs Attention",
+      "statusNoData": "No Data",
+      "currentValue": "Current Value",
+      "equity": "Equity",
+      "noi": "NOI",
+      "capRate": "Cap Rate",
+      "cashOnCash": "Cash-on-Cash",
+      "dscr": "DSCR",
+      "ltv": "LTV",
+      "monthlyCashFlow": "Monthly Cash Flow"
+    },
+    "metricsTable": {
+      "defaultTitle": "Financial Metrics",
+      "empty": "No metrics available",
+      "colProperty": "Property",
+      "colNoi": "NOI",
+      "colCapRate": "Cap Rate",
+      "colCashOnCash": "Cash-on-Cash",
+      "colIrr": "IRR",
+      "colDscr": "DSCR",
+      "colEquityMultiple": "Equity Multiple",
+      "colPeriod": "Period",
+      "portfolioRow": "Portfolio",
+      "legendGood": "Good",
+      "legendFair": "Fair",
+      "legendNeedsAttention": "Needs Attention",
+      "legendGoodRange": "Cap Rate: 8%+ | DSCR: 1.25x+",
+      "legendFairRange": "Cap Rate: 4-8% | DSCR: 1.0-1.25x",
+      "legendNeedsAttentionRange": "Cap Rate: <4% | DSCR: <1.0x"
     }
   },
   "governmentPortal": {

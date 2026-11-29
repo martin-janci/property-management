@@ -1,60 +1,49 @@
-# pm-scrum-master — 2026-11-25
+# pm-scrum-master — 2026-11-29
 
 ## Summary
 
-Sprint "Hardening & Refactor" has 0 of 3 workstreams done: the watch-module refactors and quarantine burn-down are in-progress, and the mobile-native KMP track is blocked. Coverage was 49/49 stories done at the last scan (2026-11-24), so planning is hardening-driven, not gap-driven. 15 PRs (#3769–#3785) merged on 2026-11-24, and the i18n warn→error flip is now T-6d (2026-12-01).
+Hardening & Refactor sprint (started 2026-11-21) is in week 2. **33 PRs (#3891–#3925) merged** since the last run, mostly `code-review-*`, `churn-hotspot-*`, `pm-*` and security fixes. Sprint counters have not moved from the 2026-11-28 mapping: modules-under-watch 0/6, quarantine burn-down 3/201 (registry at 198 rows), mobile-native 0/4 (blocked). The delivery sprint closed 2026-11-21 with all 13 epics done.
+
+## Shipped since last run
+
+- 33 PRs merged (#3891–#3925), grouped from titles.
+- **#3911** `gh-issue-3909`: nil-id notification-group retention enforced, constant cohort metric fixed.
+- **#3900** `fix(api-server)`: fail-closed `API_BASE_URL` guard for portal webhook URL.
+- **#3891 / #3892 / #3893**: listings.rs db-error leak sanitation + i18n fixes.
+- ~28 remaining code-review-*, churn-hotspot-*, pm-* process/hardening PRs.
 
 ## Sprint progress
 
-- Sprint: Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
-- Workstreams done: 0 / 3
-
-## Shipped since last run (15 PRs, all merged 2026-11-24)
-
-- #3775 feat(UC-10): resident person-month submissions with manager approval
-- #3769 fix(api-server): evict APNs token on 410 even when error body is unparseable
-- #3770 code-review-api-core-rls-context-pool-not-conn (seed RLS context bound to query connection)
-- #3771 churn-hotspot FCM push regression tests
-- #3772 voice OAuth handler error-channel test
-- #3773 pm-devops-dependabot-3441-axum-test-land
-- #3774 quarantine burn-down cadence + weekly metric
-- #3776 pm-integration property_type i18n enum stability
-- #3778 pm-scrum-master-airbnb-env-leak-flake fix
-- #3780 push APNs+FCM hotspot characterization
-- #3779, #3782, #3783, #3785 — ppt-web i18n + UI code-review PRs
-- #3784 dispatcher unshallow fix (closes #3781)
+- **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
+- **Epics done:** 13 / 13
 
 ## Blockers
 
-- **Mobile-native KMP backlog** (create-listing-screen, inquiries-response-contract, ktor-http-timeout, sso-error-body) — cloud-runner Gradle/KMP + swagger-ui egress blocked (#2652, #2966). Carried since 2026-08. Owner: pm-devops.
-- **Dispatcher stall #3357** — non-mechanical merge conflicts remain after #3718 resolver; #3784 addressed the unshallow symptom but did not verify the stall clears. Owner: pm-tech-lead.
-- **i18n flip gate: mobile-RN drafts #3676 and #3677** — both stale, gate the 2026-12-01 flip. Owner: pm-frontend.
+- mobile-native-backlog (0/4) — Cloud-runner KMP builds unavailable (#2652 egress, #2966). Owner: pm-devops.
+- PRs #2555 and #2559 (July 2026 ACC features) — Stalled for months with no owner decision. Owner: pm-product.
+- Dependabot PRs #3443, #3444, #3446–#3449, #3634 — Open and unmerged across multiple runs. Owner: pm-devops.
 
-## Next actions
+## Next actions (top 6)
 
-1. **[high]** Promote or close mobile-RN i18n drafts #3676 and #3677 before the 2026-12-01 warn→error flip — pm-frontend (deadline 2026-11-29).
-2. **[high]** Verify dispatcher stall #3357 status after #3784 and resolve remaining non-mechanical conflicts — pm-tech-lead.
-3. **[high]** Unblock KMP + swagger-ui egress for the cloud runner (#2652, #2966), or formally defer mobile-native track 3 — pm-devops.
-4. **[medium]** Land a UC-10 follow-up (tests, i18n, screen-map) for PersonMonthsScreen.tsx (444 churn) and person_months.rs (436 churn); add a watch entry if churn continues — pm-backend/pm-frontend/pm-qa.
-5. **[medium]** Triage open PRs: #3786 epic-gap-audit round 12, drafts #3787/#3788/#3789, stale #2555/#2559 (UC-ACC-05 wiring open since July) — pm-tech-lead.
-6. **[medium]** Continue quarantine burn-down (201 rows, due 2027-02-19) using #3774 cadence; decompose watch modules (vote.rs, sso.rs, financial.rs, lease.rs) — pm-qa + pm-backend.
+1. **high** — Decompose one watch module per PR, starting with `routes/financial.rs` or `reports/mod.rs`, then `vote.rs`. (pm-tech-lead)
+2. **high** — Split `routes/listings.rs` (625 churn, new hotspot) and `services/notification.rs` (508 churn, runs_seen=2) with regression tests. (pm-backend)
+3. **high** — Burn down quarantine: gated integration lane for `#[ignore]` tests. ~17 rows/week to hit 0 by 2027-02-19. (pm-backend)
+4. **high** — Land machine-readable quarantine burn-down series from `registry.toml`, appended daily. (pm-devops)
+5. **high** — Unblock KMP cloud-runner builds (#2652, #2966); pair each mobile-native stub with a jvmTest contract test. (pm-devops)
+6. **medium** — Stabilize `AuthContext.tsx` in mobile (210 churn, runs_seen=2); triage 22 open PRs. (pm-frontend)
 
 ## Risks
 
-- i18n warn→error flip lands 2026-12-01 with mobile-RN drafts unresolved → CI breaks (medium × high).
-- Quarantine deadline 2027-02-19 missed — burn-down was 0 in 2 weeks before #3774 (high × medium).
-- Push hotspots (apns.rs 415, fcm.rs) keep regressing without an architectural pass (medium × medium).
-- Mobile-native track blocked since August with no cloud-side fix (high × medium).
-- New UC-10 approval flow + high churn raises chance of RLS/authz defects (medium × medium).
-
-## Open questions
-
-- Are #3676/#3677 still open and stale? (State carried from 2026-11-24, not re-verified today.)
-- Does #3784 fully resolve dispatcher stall #3357, or only the unshallow symptom?
-- Were #3777 and #3781's sibling PRs among the 15 merged?
-- Has coverage.json been rescanned for UC-10 person-month submissions? Last scan (2026-11-24T04:19Z) predates #3775.
-- Are #2555 and #2559 (UC-ACC-05 wiring) still wanted, or should they be closed as superseded?
+- **high × high** — Dispatcher PR volume mostly reactive review/security; decomposition and burn-down counters stay flat.
+- **medium × high** — Quarantine deadline 2027-02-19 slipping → age gate fails CI for all PRs.
+- **high × medium** — Repeated hotspot churn in listings.rs, notification.rs, AuthContext.tsx indicates review-fix loops on unsplit modules.
+- **high × medium** — Mobile-native backlog stays blocked.
+- **medium × medium** — Sprint-status counters may lag merged PRs; most of #3891–#3925 unverified against modules/registry.
 
 ## Decisions needed
 
-See `.research/management/decisions.md` — 2026-11-25 block.
+- Close or revive stalled PRs #2555 and #2559 — owner: pm-product.
+- Decide whether to cap reactive dispatcher PRs so decomposition and quarantine work gets guaranteed throughput — owner: pm-tech-lead.
+- Approve the dated quarantine burn-down series format and location — owner: pm-devops.
+
+_Always-on Scrum Master pass._

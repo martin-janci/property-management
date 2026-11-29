@@ -158,8 +158,8 @@ export function LeasesScreen({ onNavigate }: LeasesScreenProps) {
   return (
     <View style={s.container}>
       <View style={s.header}>
-        <Text style={s.headerTitle}>Leases</Text>
-        <Text style={s.headerSubtitle}>Your active and past rental agreements.</Text>
+        <Text style={s.headerTitle}>{t('leases.title')}</Text>
+        <Text style={s.headerSubtitle}>{t('leases.subtitle')}</Text>
       </View>
 
       <ScrollView
@@ -195,7 +195,9 @@ export function LeasesScreen({ onNavigate }: LeasesScreenProps) {
                     {lease.unitLabel} · {lease.buildingName}
                   </Text>
                   <View style={[s.badge, { backgroundColor: sc.background }]}>
-                    <Text style={[s.badgeText, { color: sc.color }]}>{lease.status}</Text>
+                    <Text style={[s.badgeText, { color: sc.color }]}>
+                      {t(`leases.status.${lease.status}`)}
+                    </Text>
                   </View>
                 </View>
                 <Text style={s.cardBody}>

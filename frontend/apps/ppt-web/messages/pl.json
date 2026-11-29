@@ -11,7 +11,8 @@
       "title": "Progi AML",
       "transaction": "Próg transakcji",
       "cumulative": "Próg skumulowany",
-      "reviewScore": "Próg oceny do przeglądu"
+      "reviewScore": "Próg oceny do przeglądu",
+      "loadError": "Nie udało się załadować progów AML: {{message}}"
     },
     "countryRisks": {
       "title": "Baza ryzyka krajów",
@@ -2731,6 +2732,8 @@
       "asOf": "Na dzień",
       "export": "Eksport:",
       "exporting": "Eksportowanie…",
+      "pdf": "PDF",
+      "excel": "Excel",
       "exportFailed": "Eksport nie powiódł się",
       "noEntries": "Brak pozycji",
       "balance": "Saldo",
@@ -3231,6 +3234,23 @@
     "reactionsEnabled": "Włącz reakcje"
   },
   "errors": {
+    "fields": {
+      "email": "E-mail",
+      "password": "Hasło",
+      "name": "Imię",
+      "first_name": "Imię",
+      "last_name": "Nazwisko",
+      "phone": "Telefon",
+      "title": "Tytuł",
+      "description": "Opis",
+      "amount": "Kwota",
+      "date": "Data",
+      "address": "Adres",
+      "street_name": "Ulica",
+      "city": "Miasto",
+      "postal_code": "Kod pocztowy",
+      "country": "Kraj"
+    },
     "generic": "Wystąpił błąd. Spróbuj ponownie.",
     "notFound": "Strona nie została znaleziona",
     "unauthorized": "Nie masz uprawnień do wyświetlenia tej strony.",
@@ -7416,6 +7436,7 @@
       "ocrEnabled": "Rozpoznawanie (OCR) włączone",
       "processing": "Przetwarzanie obrazu przez OCR...",
       "processingFailed": "Rozpoznawanie nie powiodło się. Wprowadź wartość ręcznie.",
+      "correctionFailed": "Nie udało się zapisać korekty OCR. Odczyt został mimo to zarejestrowany.",
       "uploadForOcr": "Prześlij zdjęcie do automatycznego odczytu"
     },
     "notice": {
@@ -8828,6 +8849,62 @@
         "markReadFailed": "Nie udało się oznaczyć alertu jako przeczytanego",
         "resolveFailed": "Nie udało się rozwiązać alertu"
       }
+    },
+    "alert": {
+      "resolved": "Rozwiązano",
+      "markRead": "Oznacz jako przeczytane",
+      "resolve": "Rozwiąż",
+      "metric": "Metryka: {{name}}",
+      "current": "Bieżąca: {{value}}",
+      "threshold": "Próg: {{value}}"
+    },
+    "cashFlow": {
+      "title": "Trend przepływów pieniężnych",
+      "empty": "Brak dostępnych danych o przepływach pieniężnych",
+      "totalIncome": "Łączne przychody",
+      "totalExpenses": "Łączne wydatki",
+      "totalNoi": "Łączne NOI",
+      "totalNetCashFlow": "Przepływy pieniężne netto",
+      "tooltipIncome": "Przychody: {{value}}",
+      "tooltipExpenses": "Wydatki: {{value}}",
+      "tooltipNet": "Netto: {{value}}",
+      "legendIncome": "Przychody",
+      "legendExpenses": "Wydatki",
+      "legendNet": "Przepływy pieniężne netto"
+    },
+    "propertyCard": {
+      "statusExcellent": "Doskonała",
+      "statusGood": "Dobra",
+      "statusFair": "Przeciętna",
+      "statusNeedsAttention": "Wymaga uwagi",
+      "statusNoData": "Brak danych",
+      "currentValue": "Wartość bieżąca",
+      "equity": "Kapitał własny",
+      "noi": "NOI",
+      "capRate": "Stopa kapitalizacji",
+      "cashOnCash": "Cash-on-Cash",
+      "dscr": "DSCR",
+      "ltv": "LTV",
+      "monthlyCashFlow": "Miesięczne przepływy pieniężne"
+    },
+    "metricsTable": {
+      "defaultTitle": "Wskaźniki finansowe",
+      "empty": "Brak dostępnych wskaźników",
+      "colProperty": "Nieruchomość",
+      "colNoi": "NOI",
+      "colCapRate": "Stopa kapitalizacji",
+      "colCashOnCash": "Cash-on-Cash",
+      "colIrr": "IRR",
+      "colDscr": "DSCR",
+      "colEquityMultiple": "Mnożnik kapitału własnego",
+      "colPeriod": "Okres",
+      "portfolioRow": "Portfel",
+      "legendGood": "Dobre",
+      "legendFair": "Przeciętne",
+      "legendNeedsAttention": "Wymaga uwagi",
+      "legendGoodRange": "Cap Rate: 8%+ | DSCR: 1.25x+",
+      "legendFairRange": "Cap Rate: 4-8% | DSCR: 1.0-1.25x",
+      "legendNeedsAttentionRange": "Cap Rate: <4% | DSCR: <1.0x"
     }
   },
   "documentTemplates": {

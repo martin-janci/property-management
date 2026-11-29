@@ -162,6 +162,40 @@ describe('ComparisonUrlHandler', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('logs a sanitized message, never the raw error carrier, for a failed shared listing', async () => {
+    // An api-client / fetch-wrapper rejection embeds the originating request
+    // (including its body) on carrier fields like `config.data`. Logging the
+    // raw error object would serialize that secret-bearing payload to the
+    // console. The handler must log only a safe message string.
+    const secret = 'SECRET-REQUEST-BODY-TOKEN';
+    const leaky = new Error('Request failed');
+    // Simulate the carrier fields an axios/fetch-wrapper rejection hangs off.
+    (leaky as unknown as { config: { data: string } }).config = { data: secret };
+
+    const fetchMock = vi.fn().mockRejectedValue(leaky);
+    vi.stubGlobal('fetch', fetchMock);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    render(<ComparisonUrlHandler sharedIds={['leaky']} />);
+
+    await waitFor(() => expect(errorSpy).toHaveBeenCalled());
+
+    // Isolate the handler's own diagnostic from any React/jsdom console noise.
+    const logged = errorSpy.mock.calls.filter(
+      (c) => typeof c[0] === 'string' && c[0].startsWith('Error loading shared listing')
+    );
+    expect(logged.length).toBeGreaterThan(0);
+
+    for (const call of logged) {
+      // The raw carrier object must never be handed to the console sink...
+      expect(call[1]).not.toBe(leaky);
+      // ...the diagnostic payload is a plain string, not an object carrier...
+      expect(typeof call[1]).toBe('string');
+      // ...and nothing logged may contain the secret request body.
+      expect(JSON.stringify(call[1])).not.toContain(secret);
+    }
+  });
+
   it('shows the error state when every shared listing body is malformed', async () => {
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,

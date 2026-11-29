@@ -8,12 +8,44 @@ use db::models::accounting::{
 };
 use db::repositories::{AccConfigRepository, AccountingRepository};
 use rust_decimal::Decimal;
+use rust_decimal_macros::dec;
 use serde::Deserialize;
 use sqlx::{Connection, PgConnection};
 use std::collections::HashMap;
 use std::io::Cursor;
-use std::str::FromStr;
 use uuid::Uuid;
+
+/// Payment-matching confidence weights (see [`score_invoice_match`]). Kept as
+/// named `dec!` constants — parsed at compile time, in one place — so production
+/// scoring and the tests that pin it can never drift apart, and a future edit to
+/// a weight is a single, reviewable change. The weights sum to at most 1.0, then
+/// are clamped.
+///
+/// Variable-symbol match — the primary "auto-match by reference" signal
+/// (FR-16.8 / BR-16.8.1) and the only one strong enough on its own to clear the
+/// auto-suggest threshold.
+const WEIGHT_VARIABLE_SYMBOL: Decimal = dec!(0.8);
+/// Amount corroboration when the line pays the invoice's remaining balance exactly.
+const WEIGHT_AMOUNT_EXACT: Decimal = dec!(0.15);
+/// Amount corroboration when the line is a partial payment (`0 < line ≤ remaining`).
+const WEIGHT_AMOUNT_PARTIAL: Decimal = dec!(0.05);
+/// Counterparty-IBAN corroboration when the line's payer account is the invoice
+/// contact's IBAN.
+const WEIGHT_COUNTERPARTY_IBAN: Decimal = dec!(0.05);
+
+/// Auto-suggest threshold: a (line, invoice) pair whose confidence is at least
+/// this is surfaced as a suggestion; below it the line stays unmatched for manual
+/// review.
+const AUTO_SUGGEST_THRESHOLD: Decimal = dec!(0.5);
+
+/// Whether a bank statement line and an invoice are denominated in the same
+/// currency. Compared case-insensitively since bank exports vary in ISO-code
+/// casing (`"eur"` vs `"EUR"`). A mismatch means the amounts are not comparable
+/// and a shared variable symbol must not auto-suggest a cross-currency invoice,
+/// so such a pair must never match.
+fn same_currency(line_currency: &str, invoice_currency: &str) -> bool {
+    line_currency.eq_ignore_ascii_case(invoice_currency)
+}
 
 /// Normalise an IBAN for comparison: drop all whitespace and upper-case it, so
 /// `"sk11 1000"` and `"SK111000"` compare equal. Bank exports vary in casing
@@ -41,6 +73,65 @@ fn closest_due_date<T>(
         .into_iter()
         .filter(|c| distance(c) == min)
         .collect()
+}
+
+/// Confidence that bank statement `line` pays `invoice`, as a `0.0..=1.0` score.
+///
+/// Signals (the weights sum to at most 1.0, then are clamped):
+/// 1. Variable-symbol match — 0.8, the primary "auto-match by reference" signal
+///    (FR-16.8 / BR-16.8.1) and the only one strong enough on its own to clear
+///    the auto-suggest threshold.
+/// 2. Amount corroboration — 0.15 when the line pays the invoice's remaining
+///    balance exactly, 0.05 when it is a partial payment (`0 < line ≤ remaining`).
+/// 3. Counterparty-IBAN corroboration — 0.05 when the line's payer account is the
+///    invoice contact's IBAN.
+///
+/// `line_iban` is the line's counterparty IBAN already in canonical form (see
+/// [`normalize_iban`]); `contact_iban` maps each contact id to its canonical IBAN.
+fn score_invoice_match(
+    line: &BankStatementLine,
+    invoice: &Invoice,
+    line_iban: Option<&str>,
+    contact_iban: &HashMap<Uuid, String>,
+) -> Decimal {
+    // A bank line and an invoice in different currencies are never a match:
+    // amounts across currencies are not comparable, and a shared variable symbol
+    // must not auto-suggest a cross-currency invoice. Mismatched currency scores
+    // zero — below any threshold — so the line stays unmatched for manual review.
+    if !same_currency(&line.currency, &invoice.currency) {
+        return Decimal::ZERO;
+    }
+
+    let mut confidence = Decimal::ZERO;
+
+    // 1. Variable Symbol match (highest weight).
+    if let (Some(l_vs), Some(i_vs)) = (&line.variable_symbol, &invoice.variable_symbol) {
+        if l_vs == i_vs && !l_vs.is_empty() {
+            confidence += WEIGHT_VARIABLE_SYMBOL;
+        }
+    }
+
+    // 2. Amount match (corroboration / tie-breaker).
+    let remaining_amount = invoice.total_amount - invoice.paid_amount;
+    if line.amount == remaining_amount {
+        confidence += WEIGHT_AMOUNT_EXACT;
+    } else if line.amount > Decimal::ZERO && line.amount <= remaining_amount {
+        confidence += WEIGHT_AMOUNT_PARTIAL;
+    }
+
+    // 3. Counterparty IBAN match (corroboration / tie-breaker). When several
+    //    invoices share a variable symbol (e.g. a tenant's recurring monthly
+    //    invoices), a matching payer account promotes the invoice whose contact
+    //    actually owns the originating IBAN above its VS-only peers.
+    if let Some(l_iban) = line_iban {
+        if contact_iban.get(&invoice.contact_id).map(String::as_str) == Some(l_iban) {
+            confidence += WEIGHT_COUNTERPARTY_IBAN;
+        }
+    }
+
+    // Confidence is a 0..1 score; the weights above sum to at most 1.0, but
+    // clamp defensively so future signals can't overflow the documented range.
+    confidence.min(Decimal::ONE)
 }
 
 #[derive(Debug, Deserialize)]
@@ -221,7 +312,7 @@ impl AccountingService {
             })
             .collect();
 
-        let threshold = Decimal::from_str("0.5").unwrap();
+        let threshold = AUTO_SUGGEST_THRESHOLD;
 
         for line in lines {
             if line.match_state != "unmatched" && line.match_state != "suggested" {
@@ -249,48 +340,12 @@ impl AccountingService {
                 .filter(|i| !i.is_empty());
 
             for invoice in &open_invoices {
-                let mut confidence = Decimal::ZERO;
-
-                // 1. Variable Symbol match (highest weight) — the primary
-                //    "auto-match by reference" signal (FR-16.8 / BR-16.8.1). It
-                //    is the only signal strong enough on its own to clear the
-                //    auto-suggest threshold; amount and IBAN below are
-                //    corroboration that breaks ties between VS-sharing invoices.
-                if let (Some(l_vs), Some(i_vs)) = (&line.variable_symbol, &invoice.variable_symbol)
-                {
-                    if l_vs == i_vs && !l_vs.is_empty() {
-                        confidence += Decimal::from_str("0.8").unwrap();
-                    }
-                }
-
-                // 2. Amount match (corroboration / tie-breaker)
-                let remaining_amount = invoice.total_amount - invoice.paid_amount;
-                if line.amount == remaining_amount {
-                    confidence += Decimal::from_str("0.15").unwrap();
-                } else if line.amount > Decimal::ZERO && line.amount <= remaining_amount {
-                    confidence += Decimal::from_str("0.05").unwrap();
-                }
-
-                // 3. Counterparty IBAN match (corroboration / tie-breaker).
-                //    When several invoices share a variable symbol (e.g. a
-                //    tenant's recurring monthly invoices), a matching payer
-                //    account promotes the invoice whose contact actually owns
-                //    the originating IBAN above its VS-only peers.
-                if let Some(l_iban) = &line_iban {
-                    if contact_iban.get(&invoice.contact_id) == Some(l_iban) {
-                        confidence += Decimal::from_str("0.05").unwrap();
-                    }
-                }
-
-                // 4. Date proximity is not scored here: it only breaks ties
-                //    between equal-confidence candidates below (see
-                //    `closest_due_date`), so it can never lift a line over the
-                //    auto-suggest threshold on its own.
-
-                // Confidence is a 0..1 score; the weights above sum to at most
-                // 1.0, but clamp defensively so future signals can't overflow
-                // the documented range.
-                let confidence = confidence.min(Decimal::ONE);
+                // Per-(line, invoice) confidence. Date proximity is deliberately
+                // NOT part of the score: it only breaks ties between equal-
+                // confidence candidates below (see `closest_due_date`), so it can
+                // never lift a line over the auto-suggest threshold on its own.
+                let confidence =
+                    score_invoice_match(&line, invoice, line_iban.as_deref(), &contact_iban);
 
                 if confidence >= threshold {
                     scored.push((invoice, confidence));
@@ -583,5 +638,144 @@ mod tests {
     #[test]
     fn statement_account_iban_falls_back_to_empty_when_unconfigured() {
         assert_eq!(AccountingService::statement_account_iban(None), "");
+    }
+
+    // The payment-matching confidence weights and the auto-suggest threshold are
+    // named `dec!` constants (parsed at compile time, in one place). This test
+    // references those same constants — not re-declared local copies — so it
+    // genuinely pins production scoring: a future edit to a weight that broke an
+    // invariant would fail here rather than passing against a stale literal. It
+    // asserts the documented 0..1 scoring invariants (FR-16.8):
+    //   - a Variable-Symbol match alone (0.8) must clear the auto-suggest threshold
+    //     (0.5), since VS is the only signal strong enough on its own;
+    //   - amount/IBAN corroboration alone must NOT clear it;
+    //   - the full weight set must sum to exactly 1.0 (the clamped maximum).
+    #[test]
+    fn confidence_weights_match_documented_scoring_invariants() {
+        // VS match alone clears the auto-suggest threshold.
+        assert!(
+            WEIGHT_VARIABLE_SYMBOL >= AUTO_SUGGEST_THRESHOLD,
+            "VS match must auto-suggest on its own"
+        );
+        // Corroboration signals alone must never clear the threshold.
+        assert!(WEIGHT_AMOUNT_EXACT < AUTO_SUGGEST_THRESHOLD);
+        assert!(WEIGHT_AMOUNT_PARTIAL < AUTO_SUGGEST_THRESHOLD);
+        assert!(WEIGHT_COUNTERPARTY_IBAN < AUTO_SUGGEST_THRESHOLD);
+        // Exact-amount corroboration outweighs partial-amount corroboration.
+        assert!(WEIGHT_AMOUNT_EXACT > WEIGHT_AMOUNT_PARTIAL);
+        // The strongest combination (VS + exact amount + IBAN) sums to the
+        // documented maximum of 1.0, so the `.min(Decimal::ONE)` clamp is exact,
+        // never lossy.
+        assert_eq!(
+            WEIGHT_VARIABLE_SYMBOL + WEIGHT_AMOUNT_EXACT + WEIGHT_COUNTERPARTY_IBAN,
+            Decimal::ONE
+        );
+    }
+
+    // The exact weight values are a contract (they appear in docs and drive the
+    // scored output asserted elsewhere), so pin them literally too: the invariants
+    // above would still hold under a proportional rescale of every weight, which
+    // would nonetheless change the numeric confidence surfaced to users.
+    #[test]
+    fn confidence_weights_have_expected_values() {
+        assert_eq!(WEIGHT_VARIABLE_SYMBOL, dec!(0.8));
+        assert_eq!(WEIGHT_AMOUNT_EXACT, dec!(0.15));
+        assert_eq!(WEIGHT_AMOUNT_PARTIAL, dec!(0.05));
+        assert_eq!(WEIGHT_COUNTERPARTY_IBAN, dec!(0.05));
+        assert_eq!(AUTO_SUGGEST_THRESHOLD, dec!(0.5));
+    }
+
+    // The currency guard is case-insensitive and rejects differing currencies.
+    // Pinned directly on the helper so the cross-currency invariant is anchored
+    // independently of the full scoring path.
+    #[test]
+    fn same_currency_is_case_insensitive_and_rejects_mismatches() {
+        assert!(same_currency("EUR", "EUR"));
+        assert!(same_currency("eur", "EUR"));
+        assert!(same_currency("Eur", "eUR"));
+        assert!(!same_currency("EUR", "CZK"));
+        assert!(!same_currency("CZK", "EUR"));
+    }
+
+    fn ts_line(amount: Decimal, currency: &str, vs: Option<&str>) -> BankStatementLine {
+        BankStatementLine {
+            id: Uuid::new_v4(),
+            statement_id: Uuid::new_v4(),
+            tenant_id: Uuid::new_v4(),
+            booking_date: d(2026, 3, 14),
+            amount,
+            currency: currency.to_string(),
+            counterparty_iban: None,
+            variable_symbol: vs.map(|s| s.to_string()),
+            raw_ref: None,
+            match_state: "unmatched".to_string(),
+        }
+    }
+
+    fn inv(total: Decimal, paid: Decimal, currency: &str, vs: Option<&str>) -> Invoice {
+        let now = Utc::now();
+        Invoice {
+            id: Uuid::new_v4(),
+            tenant_id: Uuid::new_v4(),
+            contact_id: Uuid::new_v4(),
+            number: "2026-001".to_string(),
+            issue_date: d(2026, 3, 1),
+            due_date: d(2026, 3, 15),
+            taxable_supply_date: None,
+            currency: currency.to_string(),
+            total_amount: total,
+            base_amount: total,
+            vat_amount: Decimal::ZERO,
+            variable_symbol: vs.map(|s| s.to_string()),
+            status: InvoiceStatus::Issued,
+            paid_amount: paid,
+            created_at: now,
+            updated_at: now,
+        }
+    }
+
+    // Regression (code-review: matcher ignored currency): a bank statement line
+    // must never be matched to an invoice denominated in a DIFFERENT currency.
+    // Amounts across currencies are not comparable, and a shared variable symbol
+    // must not auto-suggest a cross-currency invoice. Here a 100 EUR line shares
+    // VS "1234" and an equal nominal amount with a 100 CZK invoice — before the
+    // fix this scored 0.8 (VS) + 0.15 (exact amount) = 0.95 and was auto-suggested;
+    // it must now score exactly zero, below any threshold.
+    #[test]
+    fn cross_currency_line_and_invoice_never_match() {
+        let empty: HashMap<Uuid, String> = HashMap::new();
+        let line = ts_line(dec!(100), "EUR", Some("1234"));
+        let invoice = inv(dec!(100), Decimal::ZERO, "CZK", Some("1234"));
+        let score = score_invoice_match(&line, &invoice, None, &empty);
+        assert_eq!(
+            score,
+            Decimal::ZERO,
+            "a EUR line must not match a CZK invoice even on a shared VS and equal nominal amount",
+        );
+    }
+
+    // The currency guard must not suppress a legitimate same-currency match: the
+    // VS match (0.8) plus exact-amount corroboration (0.15) clears the threshold.
+    #[test]
+    fn same_currency_matches_on_variable_symbol_and_amount() {
+        let empty: HashMap<Uuid, String> = HashMap::new();
+        let line = ts_line(dec!(100), "EUR", Some("1234"));
+        let invoice = inv(dec!(100), Decimal::ZERO, "EUR", Some("1234"));
+        let score = score_invoice_match(&line, &invoice, None, &empty);
+        assert_eq!(score, dec!(0.95));
+    }
+
+    // Currency comparison is case-insensitive: "eur" and "EUR" are one currency,
+    // so a case-only difference must still match (bank exports vary in casing).
+    #[test]
+    fn currency_match_is_case_insensitive() {
+        let empty: HashMap<Uuid, String> = HashMap::new();
+        let line = ts_line(dec!(100), "eur", Some("1234"));
+        let invoice = inv(dec!(100), Decimal::ZERO, "EUR", Some("1234"));
+        let score = score_invoice_match(&line, &invoice, None, &empty);
+        assert!(
+            score >= dec!(0.5),
+            "a case-only currency difference must still clear the auto-suggest threshold",
+        );
     }
 }
