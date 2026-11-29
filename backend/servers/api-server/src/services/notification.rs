@@ -1424,6 +1424,55 @@ mod tests {
         );
     }
 
+    /// Characterization (issue #3909, verify pass): the staleness boundary is
+    /// *exclusive*. A nil-id group last touched **exactly**
+    /// `NIL_ID_GROUP_RETENTION_DAYS` before `now` is NOT yet stale — only a group
+    /// idle strictly longer than the window is reset. This pins the `<` (not
+    /// `<=`) comparator in [`nil_id_group_is_stale`] and the `needs_reset` it
+    /// feeds via [`evaluate_nil_id_group_touch`]: a refactor flipping the
+    /// comparator would silently change retention semantics (resetting a group a
+    /// full day early) and escape every other test, which probe the deadline
+    /// helper with ±1s offsets or use `RETENTION_DAYS + 1` rather than the exact
+    /// edge.
+    #[test]
+    fn nil_id_group_staleness_boundary_is_exclusive() {
+        let now = DateTime::<Utc>::from_timestamp(NOTIFICATION_GROUPING_3863_CUTOFF_UNIX, 0)
+            .expect("cutoff constant is a valid timestamp");
+
+        // Last touched exactly one window ago: deadline == now, and `< now` is
+        // false, so the group is on the edge but NOT stale.
+        let at_boundary = now - Duration::days(NIL_ID_GROUP_RETENTION_DAYS);
+        assert_eq!(
+            nil_id_group_retention_deadline(at_boundary),
+            now,
+            "a group idle for exactly the window has its deadline land on now"
+        );
+        assert!(
+            !nil_id_group_is_stale(at_boundary, now),
+            "the staleness boundary is exclusive: idle for exactly the window is \
+             not yet stale (pins `<`, not `<=`)"
+        );
+
+        // One second past the window: strictly over the deadline, so stale.
+        let past_boundary = at_boundary - Duration::seconds(1);
+        assert!(
+            nil_id_group_is_stale(past_boundary, now),
+            "a group idle strictly longer than the window is stale"
+        );
+
+        // The same edge propagates through the touch evaluation into `needs_reset`
+        // — the field that actually gates the reset write at the call site.
+        let created_at = now - Duration::days(1);
+        assert!(
+            !evaluate_nil_id_group_touch(created_at, at_boundary, now).needs_reset,
+            "a group touched exactly one window ago must not be flagged for reset"
+        );
+        assert!(
+            evaluate_nil_id_group_touch(created_at, past_boundary, now).needs_reset,
+            "a group touched just over one window ago must be flagged for reset"
+        );
+    }
+
     /// A not-yet-created nil-id group has no stored history, so its retention
     /// evaluation must treat it as fresh (created and last touched at `now`) —
     /// otherwise a group's very first notification could be misclassified as a
