@@ -51,8 +51,16 @@ export function ComparisonView() {
   const formatPrice = useMemo(
     () => (value: string | number | undefined, listing?: ListingSummary) => {
       if (value === undefined) return '-';
+      // `value` comes from untrusted listing data (shared `?ids=` bodies,
+      // rehydrated localStorage) whose numeric fields `parseListingSummary`
+      // deliberately does NOT validate, so `Number(value)` can be NaN (e.g. a
+      // `price: "abc"` body). Feeding NaN to `Intl.NumberFormat` renders a
+      // literal "NaN €"; fall back to the same "-" sentinel the other rows use
+      // for an absent value instead of trusting the number blindly.
+      const amount = Number(value);
+      if (!Number.isFinite(amount)) return '-';
       const currency = listing?.currency ?? 'EUR';
-      return formatPriceIntl(Number(value), locale, { currency });
+      return formatPriceIntl(amount, locale, { currency });
     },
     [locale]
   );
@@ -118,7 +126,19 @@ export function ComparisonView() {
       {
         id: 'pricePerSqm',
         label: t('rows.pricePerSqm'),
-        getValue: (l) => (l.area > 0 ? Math.round(l.price / l.area) : undefined),
+        // `price`/`area` are typed `number` but arrive from an untrusted source
+        // (see getHighlightClass) that `parseListingSummary` does not validate.
+        // A bare `l.price / l.area` trusted that cast and produced a NaN
+        // "number" for a non-numeric field; narrow both to finite numbers
+        // first so a malformed entry yields `undefined` (→ "-") instead.
+        getValue: (l) => {
+          const price = Number(l.price);
+          const area = Number(l.area);
+          if (!Number.isFinite(price) || !Number.isFinite(area) || area <= 0) {
+            return undefined;
+          }
+          return Math.round(price / area);
+        },
         format: formatPrice,
         highlight: 'lowest',
       },
