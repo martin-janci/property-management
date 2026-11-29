@@ -176,7 +176,16 @@ async function requestWithRefresh<T>(
     return undefined as T;
   }
 
-  return (await response.json()) as T;
+  // Deliberate trust boundary. `Response.json()` is typed `any`, so without this
+  // step the server body would flow into the caller's `T` as an implicit `any`
+  // escape. Routing it through `unknown` first makes the cast to `T` explicit
+  // and auditable: this wrapper does NOT validate the body against `T` at
+  // runtime (see the module header on why it bypasses the validated
+  // `@ppt/api-client`). Callers that need runtime validation layer a schema
+  // (e.g. zod) on top. The "returns the parsed body verbatim" characterization
+  // tests in `useApi.test.ts` pin this no-validation contract.
+  const body: unknown = await response.json();
+  return body as T;
 }
 
 /**
