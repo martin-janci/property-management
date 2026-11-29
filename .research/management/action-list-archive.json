@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-29T14:28:22Z",
+  "archived_at": "2026-11-29T16:27:59Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -15998,6 +15998,27 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-facilities-hardcoded-i18n-retry1",
+      "action": "[STALE: facilities UI already fully i18n (174 keys x6 locales) — verified by implementer] ppt web ui facilities hardcoded i18n [retry 1/2 of failed code-review-ppt-web-ui-facilities-hardcoded-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-29T00:26:18Z (retry_of=code-review-ppt-web-ui-facilities-hardcoded-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T20:37:50Z) | gc1-reconcile 2026-11-29T16:23:40Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T00:26:18Z",
+      "retry_of": "code-review-ppt-web-ui-facilities-hardcoded-i18n",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-29T16:23:40Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-facilities-ismanager-hardcoded-true",
       "action": "ppt web ui facilities ismanager hardcoded true",
       "owner_role": "pm-backend",
@@ -23307,6 +23328,31 @@
         "merged_pr": 3740,
         "merged_at": "2026-11-23T04:38:45Z",
         "at": "2026-11-23T04:39:34Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-id-mock-data",
+      "action": "reality web realtor id mock data",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-11-29T16:23:40Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T20:25:54Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-31"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-29T16:23:40Z"
       }
     },
     {

@@ -725,24 +725,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-realtor-id-mock-data",
-      "action": "reality web realtor id mock data",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T20:25:54Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-31"
-      }
-    },
-    {
       "id": "code-review-mobile-rn-useapi-unchecked-cast",
       "action": "mobile rn useapi unchecked cast",
       "owner_role": "pm-backend",
@@ -795,20 +777,6 @@
         "vector": "bug",
         "generated": "2026-10-31"
       }
-    },
-    {
-      "id": "code-review-ppt-web-ui-facilities-hardcoded-i18n-retry1",
-      "action": "[STALE: facilities UI already fully i18n (174 keys x6 locales) — verified by implementer] ppt web ui facilities hardcoded i18n [retry 1/2 of failed code-review-ppt-web-ui-facilities-hardcoded-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-29T00:26:18Z (retry_of=code-review-ppt-web-ui-facilities-hardcoded-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T20:37:50Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T00:26:18Z",
-      "retry_of": "code-review-ppt-web-ui-facilities-hardcoded-i18n",
-      "retry_round": 1
     },
     {
       "id": "code-review-ppt-web-ui-invoice-vat-table-drift-retry1",
@@ -1173,6 +1141,90 @@
         "vector": "bug",
         "generated": "2026-10-29"
       }
+    },
+    {
+      "id": "code-review-ppt-web-ui-community-wired-nonfunctional-retry1",
+      "action": "ppt web ui community wired nonfunctional [retry 1/2 of failed code-review-ppt-web-ui-community-wired-nonfunctional]",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "in-progress",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-ppt-web-ui-community-wired-nonfunctional reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T00:40:55Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "code-review-ppt-web-ui-community-wired-nonfunctional",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-document-hooks-hardcoded-sk-retry1",
+      "action": "ppt web ui document hooks hardcoded sk [retry 1/2 of failed code-review-ppt-web-ui-document-hooks-hardcoded-sk]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-ppt-web-ui-document-hooks-hardcoded-sk reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T02:41:19Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "code-review-ppt-web-ui-document-hooks-hardcoded-sk",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-agency-slug-i18n-retry1",
+      "action": "reality web agency slug i18n [retry 1/2 of failed code-review-reality-web-agency-slug-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-reality-web-agency-slug-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T02:44:14Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "code-review-reality-web-agency-slug-i18n",
+      "retry_round": 1
+    },
+    {
+      "id": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry1",
+      "action": "Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 1/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22]",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "status": "in-progress",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T04:40:56Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22",
+      "retry_round": 1
+    },
+    {
+      "id": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22-retry1",
+      "action": "Promote-or-close the 5 draft PRs (#3713 dispatcher dev-truth guard, #3714 ppt-web date/number locale, #3715 ppt-web native confirm dialogs, #3676/#3677 mobile-rn i18n) [retry 1/2 of failed pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "in-progress",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T10:37:49Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22",
+      "retry_round": 1
+    },
+    {
+      "id": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22-retry1",
+      "action": "Triage new issue #3711 (dispatcher signals-promote dev-truth guard follow-up) into the dispatcher-reliability track [retry 1/2 of failed pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "in-progress",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T10:37:49Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22",
+      "retry_round": 1
     }
   ],
   "generated": "2026-11-29T04:14:05Z"
