@@ -7272,6 +7272,7 @@
       "ocrEnabled": "Szövegfelismerés (OCR) bekapcsolva",
       "processing": "A kép feldolgozása OCR-rel...",
       "processingFailed": "A felismerés sikertelen. Adja meg az értéket kézzel.",
+      "correctionFailed": "Az OCR-javítás mentése sikertelen. A leolvasás ennek ellenére rögzítve lett.",
       "uploadForOcr": "Fotó feltöltése automatikus leolvasáshoz"
     },
     "notice": {

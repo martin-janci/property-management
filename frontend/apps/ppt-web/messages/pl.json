@@ -7408,6 +7408,7 @@
       "ocrEnabled": "Rozpoznawanie (OCR) włączone",
       "processing": "Przetwarzanie obrazu przez OCR...",
       "processingFailed": "Rozpoznawanie nie powiodło się. Wprowadź wartość ręcznie.",
+      "correctionFailed": "Nie udało się zapisać korekty OCR. Odczyt został mimo to zarejestrowany.",
       "uploadForOcr": "Prześlij zdjęcie do automatycznego odczytu"
     },
     "notice": {

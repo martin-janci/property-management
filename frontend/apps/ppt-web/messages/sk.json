@@ -7202,6 +7202,7 @@
       "ocrEnabled": "Rozpoznávanie (OCR) zapnuté",
       "processing": "Obrázok sa spracúva pomocou OCR...",
       "processingFailed": "Rozpoznanie zlyhalo. Zadajte hodnotu ručne.",
+      "correctionFailed": "Opravu OCR sa nepodarilo uložiť. Váš odpočet bol napriek tomu zaznamenaný.",
       "uploadForOcr": "Nahrajte fotografiu na automatický odpočet"
     },
     "summary_one": "Zobrazené: {{shown}} z {{count}} meradla",

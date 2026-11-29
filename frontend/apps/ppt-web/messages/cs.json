@@ -7202,6 +7202,7 @@
       "ocrEnabled": "Rozpoznávání (OCR) zapnuto",
       "processing": "Obrázek se zpracovává pomocí OCR...",
       "processingFailed": "Rozpoznání selhalo. Zadejte hodnotu ručně.",
+      "correctionFailed": "Opravu OCR se nepodařilo uložit. Váš odečet byl přesto zaznamenán.",
       "uploadForOcr": "Nahrajte fotografii pro automatický odečet"
     },
     "summary_one": "Zobrazeno: {{shown}} z {{count}} měřidla",

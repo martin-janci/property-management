@@ -3950,6 +3950,7 @@
       "ocrEnabled": "OCR enabled",
       "processing": "Processing image with OCR...",
       "processingFailed": "OCR processing failed. Please enter the value manually.",
+      "correctionFailed": "Couldn't save your OCR correction. Your reading was still recorded.",
       "uploadForOcr": "Upload photo for automatic reading"
     },
     "readingSubmitted": "Reading submitted",
