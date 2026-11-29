@@ -1740,9 +1740,9 @@ fn resolve_webhook_base_url(
     request_body = CreatePortalConnectionRequest,
     responses(
         (status = 201, description = "Portal connection created", body = PortalConnectionResponse),
-        (status = 400, description = "Invalid request"),
-        (status = 403, description = "Forbidden"),
-        (status = 500, description = "Internal server error")
+        (status = 400, description = "Invalid portal type (`INVALID_PORTAL_TYPE`): `portal_type` is not one of `sreality`, `bezrealitky`, `immowelt`, `custom`", body = ErrorResponse),
+        (status = 403, description = "Forbidden: the authenticated caller does not belong to the target organization", body = ErrorResponse),
+        (status = 500, description = "Server misconfiguration (`CONFIG_ERROR`): the public API base URL (`API_BASE_URL`) is unset or empty, so a portal webhook callback URL cannot be issued. The connection is not created — fail-closed to avoid handing the external provider a placeholder/unowned webhook host.", body = ErrorResponse)
     ),
     security(("bearer_auth" = [])),
     tag = "Integrations - Portals"
