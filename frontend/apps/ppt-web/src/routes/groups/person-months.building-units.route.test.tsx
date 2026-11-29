@@ -101,3 +101,55 @@ describe('useBuildingUnits — routes through the JWT-injecting axios client', (
     expect(reqs[0].params).toMatchObject({ offset: 0, limit: 100 });
   });
 });
+
+/**
+ * Regression (code-review-ppt-web-core-person-months-units-swallow):
+ * `useBuildingUnits` must surface the query's error branch, not swallow it.
+ *
+ * Before the fix the hook destructured only `{ data, isLoading }` and returned
+ * `{ units: data ?? [], isLoading }`. On a failed `/units` fetch the caller
+ * therefore saw `units: []` with `isLoading: false` and NO error signal —
+ * indistinguishable from a building that genuinely has no units, so the
+ * person-months unit list rendered empty with no error/retry. This test drives
+ * the query into its error state and asserts the hook reports `isError: true`
+ * (and still exposes `error`/`refetch`). It fails on the swallowing version
+ * (`isError` is `undefined`) and passes once the hook returns the error branch.
+ */
+function failingAdapter(): AxiosAdapter {
+  return () => Promise.reject(new Error('boom: /units 500'));
+}
+
+describe('useBuildingUnits — surfaces the query error instead of swallowing it', () => {
+  beforeEach(() => {
+    resetApiClient();
+  });
+
+  afterEach(() => {
+    resetApiClient();
+  });
+
+  it('reports isError (not an indistinguishable empty list) when /units fails', async () => {
+    const instance = configureApiClient({ getToken: () => ACCESS_TOKEN });
+    instance.defaults.adapter = failingAdapter();
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false, gcTime: 0 } },
+    });
+
+    const { result } = renderHook(() => useBuildingUnits('building-1'), {
+      wrapper: wrapper(queryClient),
+    });
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    // The swallow bug: without surfacing the error branch this is `undefined`
+    // and the caller cannot tell "no units" from "units failed to load".
+    expect(result.current.isError).toBe(true);
+    expect(result.current.error).toBeInstanceOf(Error);
+    expect(result.current.units).toEqual([]);
+    // The retry affordance the ErrorState wiring depends on.
+    expect(typeof result.current.refetch).toBe('function');
+  });
+});
