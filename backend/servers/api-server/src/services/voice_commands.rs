@@ -261,8 +261,20 @@ impl VoiceCommandProcessor {
     }
 
     /// Record the outcome of the best-effort "last used" timestamp bump.
-    fn record_last_used_update(_device_id: Uuid, _result: Result<(), sqlx::Error>) {
-        // (commit split) — still swallows; the fix: commit adds the warn.
+    ///
+    /// The update is non-critical (a stale `last_used_at` must not fail a voice
+    /// command that otherwise succeeded), but a failure must never be silently
+    /// swallowed: surface it as a WARN so a degraded device-tracking path is
+    /// observable in the logs, mirroring the best-effort logging pattern used
+    /// across the notification services.
+    fn record_last_used_update(device_id: Uuid, result: Result<(), sqlx::Error>) {
+        if let Err(e) = result {
+            tracing::warn!(
+                device_id = %device_id,
+                error = %e,
+                "Failed to update voice device last-used timestamp"
+            );
+        }
     }
 
     // =========================================================================
