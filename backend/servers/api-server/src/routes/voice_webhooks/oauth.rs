@@ -13,8 +13,9 @@
 
 use crate::routes::rate_limit::{rate_limit_allowed, InProcessRateLimiter};
 use crate::services::voice_oauth::{
-    classify_voice_oauth_error, encrypt_voice_token_pair, voice_oauth_error_response,
-    voice_simulated_oauth_allowed, OAUTH_EXCHANGE_FAILED_MESSAGE, OAUTH_REFRESH_FAILED_MESSAGE,
+    classify_voice_oauth_error, encrypt_voice_token_pair, resolve_voice_oauth_redirect_uri,
+    voice_oauth_error_response, voice_simulated_oauth_allowed, OAUTH_EXCHANGE_FAILED_MESSAGE,
+    OAUTH_REFRESH_FAILED_MESSAGE,
 };
 use crate::state::AppState;
 use axum::{
@@ -235,15 +236,16 @@ pub(crate) async fn oauth_token_exchange(
     let (access_encrypted, refresh_encrypted, expires_at, access_hash) = if oauth_manager
         .has_platform(voice_platform)
     {
-        // Get redirect URI from environment
+        // Get redirect URI from environment, validated against the shared
+        // SSRF/URL allowlist with a known-safe fallback: a misconfigured or
+        // injected `*_REDIRECT_URI` must not redirect the authorization grant to
+        // an untrusted target (open redirect). See
+        // `services::voice_oauth::resolve_voice_oauth_redirect_uri`.
         let redirect_uri = match voice_platform {
-            VoicePlatform::Alexa => std::env::var("ALEXA_REDIRECT_URI").unwrap_or_else(|_| {
-                "https://ppt.three-two-bit.com/api/v1/webhooks/voice/oauth/callback".to_string()
-            }),
-            VoicePlatform::GoogleAssistant => std::env::var("GOOGLE_VOICE_REDIRECT_URI")
-                .unwrap_or_else(|_| {
-                    "https://ppt.three-two-bit.com/api/v1/webhooks/voice/oauth/callback".to_string()
-                }),
+            VoicePlatform::Alexa => resolve_voice_oauth_redirect_uri("ALEXA_REDIRECT_URI"),
+            VoicePlatform::GoogleAssistant => {
+                resolve_voice_oauth_redirect_uri("GOOGLE_VOICE_REDIRECT_URI")
+            }
         };
 
         // Exchange the authorization code for tokens
