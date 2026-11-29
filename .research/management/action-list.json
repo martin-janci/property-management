@@ -707,39 +707,11 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-mobile-rn-faults-screen-no-i18n-retry1",
-      "action": "mobile rn faults screen no i18n [retry 1/2 of failed code-review-mobile-rn-faults-screen-no-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-28T20:25:53Z (retry_of=code-review-mobile-rn-faults-screen-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T16:40:19Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T20:25:53Z",
-      "retry_of": "code-review-mobile-rn-faults-screen-no-i18n",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-web-report-page-hardcoded-sk-strings-retry2",
-      "action": "reality web report page hardcoded sk strings [retry 2/2 of failed code-review-reality-web-report-page-hardcoded-sk-strings]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-28T20:25:53Z (retry_of=code-review-reality-web-report-page-hardcoded-sk-strings reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T16:40:19Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T20:25:53Z",
-      "retry_of": "code-review-reality-web-report-page-hardcoded-sk-strings",
-      "retry_round": 2
-    },
-    {
       "id": "code-review-ppt-web-ui-registry-full-reload-nav",
       "action": "ppt web ui registry full reload nav",
       "owner_role": "pm-tech-lead",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d ppt-web-ui score=1 vector=refactor)",
       "deadline": null,
       "dependency": null,
@@ -757,7 +729,7 @@
       "action": "ppt web ui suggested q hardcoded en",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d ppt-web-ui score=1 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -775,7 +747,7 @@
       "action": "price map mode unvalidated",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d reality-server score=1 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -789,47 +761,11 @@
       }
     },
     {
-      "id": "code-review-reality-web-realtor-flow-no-i18n",
-      "action": "reality web realtor flow no i18n",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d reality-web score=1 vector=i18n)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T20:25:54Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "i18n",
-        "generated": "2026-11-01"
-      }
-    },
-    {
-      "id": "code-review-mobile-rn-widget-provider-json-parse",
-      "action": "mobile rn widget provider json parse",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d mobile-rn score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T20:25:54Z",
-      "signal_ref": {
-        "segment": "mobile-rn",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-31"
-      }
-    },
-    {
       "id": "code-review-ppt-web-core-financial-query-no-error",
       "action": "ppt web core financial query no error",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d ppt-web-core score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -915,24 +851,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-core-tokens-localstorage-xss",
-      "action": "ppt web core tokens localstorage xss",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-28T20:25:54Z (tier1d ppt-web-core score=1 vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T20:25:54Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 1,
-        "vector": "security",
-        "generated": "2026-10-31"
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-invitations-date-locale-ignored",
       "action": "ppt web ui invitations date locale ignored",
       "owner_role": "pm-backend",
@@ -1012,24 +930,13 @@
       "source": "pm-analysis 2026-11-29"
     },
     {
-      "id": "pm-integration-voice-oauth-redirect-allowlist-2026-11-29",
-      "action": "Verify #3925 voice OAuth redirect_uri uses exact-match allow-list; fallback is a registered URI, never request-supplied",
-      "owner_role": "pm-integration",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-11-29"
-    },
-    {
       "id": "pm-integration-notification-retention-contract-2026-11-29",
       "action": "Verify #3911 nil-id notification-group retention + cohort metric — check for wire-contract changes or backfill needs",
       "owner_role": "pm-integration",
       "priority": "low",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "in-progress",
       "deadline": null,
       "source": "pm-analysis 2026-11-29"
     },
@@ -1152,6 +1059,243 @@
         "labels": [
           "follow-up"
         ]
+      }
+    },
+    {
+      "id": "gh-issue-3941",
+      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (approved PR #3916 — non-mechanical conflict) (Closes #3941)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "in-progress",
+      "source": "dispatcher-issue-ingest 2026-11-29T12:25:46Z (#3941)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:25:46Z",
+      "issue_ref": {
+        "number": 3941,
+        "url": "https://github.com/martin-janci/property-management/issues/3941",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-my-unit-page-no-i18n-states",
+      "action": "ppt web ui my unit page no i18n states",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-31"
+      }
+    },
+    {
+      "id": "code-review-api-core-bg-workers-unsupervised",
+      "action": "api core bg workers unsupervised",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-30"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-qrscan-no-consumer-no-camera",
+      "action": "mobile rn qrscan no consumer no camera",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d mobile-rn score=2 vector=completeness)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "completeness",
+        "generated": "2026-10-30"
+      }
+    },
+    {
+      "id": "code-review-api-core-pkce-nonconst-cmp",
+      "action": "api core pkce nonconst cmp",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-30"
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-device-err-swallowed",
+      "action": "api core voice device err swallowed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-30"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-voice-module-unwired",
+      "action": "mobile rn voice module unwired",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d mobile-rn score=1 vector=completeness)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "completeness",
+        "generated": "2026-10-30"
+      }
+    },
+    {
+      "id": "code-review-api-core-accounting-currency-blind-match",
+      "action": "api core accounting currency blind match",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      }
+    },
+    {
+      "id": "code-review-api-core-scheduler-no-panic-isolation",
+      "action": "api core scheduler no panic isolation",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      }
+    },
+    {
+      "id": "code-review-api-core-stmt-upload-no-tx",
+      "action": "api core stmt upload no tx",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      }
+    },
+    {
+      "id": "code-review-api-core-syndication-worker-missing",
+      "action": "api core syndication worker missing",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      }
+    },
+    {
+      "id": "code-review-api-core-workflow-email-noop-success",
+      "action": "api core workflow email noop success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      }
+    },
+    {
+      "id": "code-review-api-core-workflow-notify-noop-success",
+      "action": "api core workflow notify noop success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
       }
     }
   ],
