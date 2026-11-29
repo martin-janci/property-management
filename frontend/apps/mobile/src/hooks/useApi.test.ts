@@ -242,6 +242,43 @@ describe('apiRequest', () => {
     expect(result).toBeUndefined();
     expect(json).not.toHaveBeenCalled();
   });
+
+  // Characterization tests for the response cast (`body as T`). This wrapper is
+  // a deliberate trust boundary: the parsed JSON is routed through `unknown` and
+  // cast to the caller's declared type `T` *without* runtime validation. These
+  // pin that no-validation contract so a future change that starts validating
+  // (or that lets the `any` from `Response.json()` leak back in) has to update
+  // them consciously.
+  it('returns the parsed body verbatim even when it does not match the declared shape', async () => {
+    primeToken(makeJwt({ tenant_id: 'org-42' }));
+    // Server sends a payload that violates the caller's `T` — an extra field and
+    // a missing one. The wrapper performs no runtime check, so the body comes
+    // back exactly as the server sent it.
+    const serverBody = { unexpected: 'field', nested: { a: [1, 2, 3] } };
+    fetchMock.mockResolvedValueOnce(fakeResponse({ json: async () => serverBody }));
+
+    const result = await apiRequest<{ id: number }>('https://api.test/v1/faults/1');
+
+    expect(result).toEqual(serverBody);
+  });
+
+  it('passes a JSON null body through unchanged (no validation coerces it)', async () => {
+    primeToken(makeJwt({ tenant_id: 'org-42' }));
+    fetchMock.mockResolvedValueOnce(fakeResponse({ json: async () => null }));
+
+    const result = await apiRequest<{ id: number } | null>('https://api.test/v1/me');
+
+    expect(result).toBeNull();
+  });
+
+  it('returns a primitive JSON body verbatim', async () => {
+    primeToken(makeJwt({ tenant_id: 'org-42' }));
+    fetchMock.mockResolvedValueOnce(fakeResponse({ json: async () => 42 }));
+
+    const result = await apiRequest<number>('https://api.test/v1/counter');
+
+    expect(result).toBe(42);
+  });
 });
 
 describe('apiRequest — 401 token refresh', () => {
