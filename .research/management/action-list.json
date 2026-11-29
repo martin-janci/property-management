@@ -979,17 +979,6 @@
       "retry_round": 1
     },
     {
-      "id": "pm-integration-api-base-url-docs-2026-11-29",
-      "action": "Add API_BASE_URL to backend/CLAUDE.md env table and backend/.env.example as required for portal connection creation, noting 500 CONFIG_ERROR fail-closed",
-      "owner_role": "pm-integration",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-11-29"
-    },
-    {
       "id": "pm-integration-config-error-openapi-2026-11-29",
       "action": "Update OpenAPI annotation on create_portal_connection and regenerate clients; CONFIG_ERROR body description currently generic",
       "owner_role": "pm-integration",
@@ -1038,28 +1027,6 @@
       "action": "Verify #3911 nil-id notification-group retention + cohort metric — check for wire-contract changes or backfill needs",
       "owner_role": "pm-integration",
       "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-11-29"
-    },
-    {
-      "id": "pm-scrum-master-decompose-watch-module-2026-11-29",
-      "action": "Decompose one watch module per PR, starting with routes/financial.rs or reports/mod.rs, then vote.rs — move modules-under-watch counter",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-11-29"
-    },
-    {
-      "id": "pm-scrum-master-split-listings-notification-2026-11-29",
-      "action": "Split routes/listings.rs (625 churn, new hotspot) and services/notification.rs (508 churn, runs_seen=2) with regression tests to stop review-fix churn",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
@@ -1166,6 +1133,25 @@
         "plan": null,
         "score": 1,
         "vector": "refactor"
+      }
+    },
+    {
+      "id": "gh-issue-3940",
+      "action": "api-server /readiness interpolates raw sqlx/Redis errors into the response body (info-disclosure, same shape #3896 fixed for reality-server) (Closes #3940)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-11-29T10:26:17Z (#3940)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T10:26:17Z",
+      "issue_ref": {
+        "number": 3940,
+        "url": "https://github.com/martin-janci/property-management/issues/3940",
+        "labels": [
+          "follow-up"
+        ]
       }
     }
   ],

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-29T08:29:11Z",
+  "archived_at": "2026-11-29T10:30:53Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -36408,6 +36408,24 @@
       }
     },
     {
+      "id": "pm-integration-api-base-url-docs-2026-11-29",
+      "action": "Add API_BASE_URL to backend/CLAUDE.md env table and backend/.env.example as required for portal connection creation, noting 500 CONFIG_ERROR fail-closed",
+      "owner_role": "pm-integration",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-29 | gc1-reconcile 2026-11-29T10:25:52Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3935,
+        "merged_at": "2026-11-29T08:34:41Z",
+        "at": "2026-11-29T10:25:52Z"
+      }
+    },
+    {
       "id": "pm-integration-audit-integration-prs-openapi-drift",
       "action": "Audit integration-touching PRs since 2026-10-17 for OpenAPI/TypeSpec drift (draft #3123 is api-core TOTP RNG — no contract impact; recent merged #3121/#3122 are client-side only)",
       "owner_role": "pm-integration",
@@ -37188,6 +37206,24 @@
       "resolved_at": "2026-11-17"
     },
     {
+      "id": "pm-scrum-master-decompose-watch-module-2026-11-29",
+      "action": "Decompose one watch module per PR, starting with routes/financial.rs or reports/mod.rs, then vote.rs — move modules-under-watch counter",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-29 | gc1-reconcile 2026-11-29T10:25:52Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3933,
+        "merged_at": "2026-11-29T08:38:59Z",
+        "at": "2026-11-29T10:25:52Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-dependabot-3441-axum-test-2026-11-24",
       "action": "Dependabot #3441 (axum-test 21.0.0 → 21.1.0) open since 2026-11-23 — trivial patch bump, land next cycle.",
       "owner_role": "pm-scrum-master",
@@ -37948,6 +37984,24 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-08-06T10:11:51Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-split-listings-notification-2026-11-29",
+      "action": "Split routes/listings.rs (625 churn, new hotspot) and services/notification.rs (508 churn, runs_seen=2) with regression tests to stop review-fix churn",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-29 | gc1-reconcile 2026-11-29T10:25:52Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3934,
+        "merged_at": "2026-11-29T08:38:28Z",
+        "at": "2026-11-29T10:25:52Z"
       }
     },
     {
