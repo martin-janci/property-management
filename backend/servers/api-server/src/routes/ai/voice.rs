@@ -270,10 +270,11 @@ async fn exchange_voice_oauth_tokens(
         return unconfigured_platform_link_tokens(platform, cfg!(debug_assertions));
     }
 
-    // Get redirect URI from environment (platform-specific), validated against
-    // the shared SSRF/URL allowlist with a known-safe fallback so a
-    // misconfigured or injected `*_REDIRECT_URI` can't redirect the
-    // authorization grant to an untrusted target (open redirect).
+    // Get redirect URI from environment (platform-specific), honoured only on an
+    // exact match of a registered callback with a known-safe registered fallback
+    // (#3925) so a misconfigured or injected `*_REDIRECT_URI` (even a valid-but-
+    // unregistered public host) can't redirect the authorization grant to an
+    // untrusted target (open redirect).
     use crate::services::voice_oauth::resolve_voice_oauth_redirect_uri;
     let redirect_uri = match voice_platform {
         VoicePlatform::Alexa => resolve_voice_oauth_redirect_uri("ALEXA_REDIRECT_URI"),

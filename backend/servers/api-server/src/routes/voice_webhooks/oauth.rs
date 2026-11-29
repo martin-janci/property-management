@@ -236,9 +236,10 @@ pub(crate) async fn oauth_token_exchange(
     let (access_encrypted, refresh_encrypted, expires_at, access_hash) = if oauth_manager
         .has_platform(voice_platform)
     {
-        // Get redirect URI from environment, validated against the shared
-        // SSRF/URL allowlist with a known-safe fallback: a misconfigured or
-        // injected `*_REDIRECT_URI` must not redirect the authorization grant to
+        // Get redirect URI from environment, honoured only on an exact match of
+        // a registered callback with a known-safe registered fallback (#3925): a
+        // misconfigured or injected `*_REDIRECT_URI` (even a valid-but-
+        // unregistered public host) must not redirect the authorization grant to
         // an untrusted target (open redirect). See
         // `services::voice_oauth::resolve_voice_oauth_redirect_uri`.
         let redirect_uri = match voice_platform {
