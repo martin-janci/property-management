@@ -68,7 +68,7 @@
 
 ### frontend/
 
-Workspace toolchain: Node ≥ 20, pnpm 8.14 (`packageManager` pinned), TypeScript 5.3, Biome 2.4 (lint + format).
+Workspace toolchain: Node ≥ 20, pnpm 8.15 (`packageManager` pinned), TypeScript 5.3, Biome 2.4 (lint + format).
 
 | App | Technology |
 |-----|------------|
