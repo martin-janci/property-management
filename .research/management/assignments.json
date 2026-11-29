@@ -71,15 +71,15 @@
     {
       "task_id": "code-review-api-core-bg-workers-unsupervised",
       "branch": "auto-impl/code-review-api-core-bg-workers-unsuperv-a74ea307",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-29T20:28:29Z",
-      "last_updated": "2026-11-29T22:40:19Z",
-      "status_changed_at": "2026-11-29T22:40:19Z",
+      "last_updated": "2026-11-29T23:00:40Z",
+      "status_changed_at": "2026-11-29T23:00:40Z",
       "pr_number": 3961,
       "pr_url": "https://github.com/martin-janci/property-management/pull/3961",
       "merged_at": null,
       "specialist": null,
-      "implementer_summary": null,
+      "implementer_summary": " | 5.7-round1: wired spawn_supervised into 3 detached worker loops (event_bus + redis pubsub x2), relocated primitive api-core->common; gates green; pushed 34b8f694e. Re-review pending (new head).",
       "reviewer_summary": "verdict=changes head_oid=9c37ab4c1c449ada88e2f4d6bb62253534c9159c note=primitive-not-wired-into-any-worker-loop-defect-unfixed",
       "last_reviewed_oid": "9c37ab4c1c449ada88e2f4d6bb62253534c9159c",
       "scope_drift": null,
@@ -223,5 +223,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-29T22:53:57Z"
+  "generated": "2026-11-29T23:00:40Z"
 }
