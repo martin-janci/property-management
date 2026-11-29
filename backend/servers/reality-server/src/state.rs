@@ -961,6 +961,20 @@ pub struct AppState {
     /// of times per minute, while a guessing bot needs far more. Bounded like the
     /// inquiry/view sets so a rotating-IP flood can't grow the map without bound.
     pub login_rate_limiters: std::sync::Arc<api_core::middleware::TenantRateLimiterSet>,
+    /// Per-IP throttle for the UNAUTHENTICATED price-map aggregation endpoint
+    /// (`GET /api/v1/price-map`, `routes::price_map::get_price_map`). The endpoint
+    /// is public and every cache MISS runs an expensive full-table double-CTE
+    /// aggregation over `listings`. The in-process result cache bounds only
+    /// *memory*: an anonymous caller rotating distinct query params (`city`,
+    /// `property_type`, `mode`, `time_window`) produces a fresh cache key — hence
+    /// a fresh full-table aggregation — on every request, so the cache never
+    /// throttles the DB-CPU cost (unthrottled-aggregation DoS). Keyed on the SAME
+    /// spoof-resistant client-IP hash the inquiry/view/login throttles use
+    /// (`routes::inquiries::client_ip_bucket`) but held in a SEPARATE set with its
+    /// own quota (`PRICE_MAP_RATE_LIMIT_RPM`) so expensive aggregations get a
+    /// tighter budget than cheap anonymous traffic. Bounded like the sibling sets
+    /// so a rotating-IP flood can't grow the map without bound.
+    pub price_map_rate_limiters: std::sync::Arc<api_core::middleware::TenantRateLimiterSet>,
     /// Number of trusted reverse-proxy hops in front of reality-server, used to
     /// pick a **spoof-resistant** client address out of `X-Forwarded-For` (the
     /// hop our own trusted proxy appended, counted from the right — see
@@ -1001,6 +1015,16 @@ pub const VIEW_RATE_LIMIT_RPM: u32 = 120;
 /// effective. This is the brute-force throttle, not a UX limit. Override with
 /// `LOGIN_RATE_LIMIT_RPM`.
 pub const LOGIN_RATE_LIMIT_RPM: u32 = 10;
+
+/// Default per-IP quota (requests/minute) for the unauthenticated price-map
+/// aggregation endpoint (`routes::price_map::get_price_map`). Each cache MISS
+/// is a full-table double-CTE aggregation over `listings`, so this caps how
+/// many *distinct* expensive aggregations one source IP can force per minute.
+/// Comfortably above a legitimate visitor toggling the map's filters (mode /
+/// property-type / time-window / city), while a distinct-key flood meant to
+/// bypass the result cache and hammer the DB needs far more throughput.
+/// Override with `PRICE_MAP_RATE_LIMIT_RPM`.
+pub const PRICE_MAP_RATE_LIMIT_RPM: u32 = 60;
 
 impl AppState {
     /// Create a new AppState with database pool.
@@ -1108,6 +1132,23 @@ impl AppState {
                 inquiry_max_ips,
             ),
         );
+        // Per-IP throttle for the unauthenticated price-map aggregation. Same
+        // bounded construction and client-IP keying as the inquiry/view/login
+        // sets, but a separate quota: each cache miss is a full-table double-CTE
+        // aggregation, so distinct-key floods that bypass the result cache must
+        // be throttled regardless of how cheap the sibling anonymous traffic is.
+        let price_map_rpm = std::env::var("PRICE_MAP_RATE_LIMIT_RPM")
+            .ok()
+            .and_then(|v| v.parse::<u32>().ok())
+            .filter(|v| *v > 0)
+            .unwrap_or(PRICE_MAP_RATE_LIMIT_RPM);
+        let price_map_rate_limiters = Arc::new(
+            api_core::middleware::TenantRateLimiterSet::with_default_bounded(
+                price_map_rpm,
+                INQUIRY_RATE_LIMIT_IDLE_TTL,
+                inquiry_max_ips,
+            ),
+        );
         // Trusted reverse-proxy hop count for spoof-resistant client-IP
         // derivation (default 1 = a single reverse proxy in front of us).
         let inquiry_trusted_proxy_hops = std::env::var("INQUIRY_TRUSTED_PROXY_HOPS")
@@ -1142,6 +1183,8 @@ impl AppState {
             view_rate_limiters,
             // Per-IP throttle for the unauthenticated portal login endpoint.
             login_rate_limiters,
+            // Per-IP throttle for the unauthenticated price-map aggregation.
+            price_map_rate_limiters,
             inquiry_trusted_proxy_hops,
         })
     }
