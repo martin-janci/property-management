@@ -15744,6 +15744,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-facilities-hardcoded-i18n-retry1",
+      "branch": "auto-impl/code-review-ppt-web-ui-facilities-hardco-98cc7ac3",
+      "status": "failed",
+      "claimed_at": "2026-11-29T14:28:02Z",
+      "last_updated": "2026-11-29T14:35:17Z",
+      "status_changed_at": "2026-11-29T14:35:17Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=react-web scope_drift=false note=stale-already-i18n: facilities UI fully i18n (176 keys x6 locales, full parity); no real gap; empty branch removed",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": true,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-facilities-ismanager-hardcoded-true",
       "branch": "auto-impl/code-review-ppt-web-ui-facilities-ismana-5e39e501",
       "status": "merged",
@@ -22840,6 +22862,28 @@
       "merge_attempted_at": "2026-11-23T04:37:31Z",
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "code-review-reality-web-realtor-id-mock-data",
+      "branch": "auto-impl/code-review-reality-web-realtor-id-mock-879234e4",
+      "status": "failed",
+      "claimed_at": "2026-11-29T14:28:02Z",
+      "last_updated": "2026-11-29T14:35:17Z",
+      "status_changed_at": "2026-11-29T14:35:17Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=nextjs-web scope_drift=false note=stale finding — /realtor/[id] already wired to real reality-server API + characterization test present (PR #3225)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": true,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-reality-web-realtor-id-no-i18n",
@@ -33419,6 +33463,28 @@
       "merge_attempted_at": "2026-11-29T12:38:29Z"
     },
     {
+      "task_id": "gh-issue-3941",
+      "branch": "auto-impl/gh-issue-3941-5b82ea3e",
+      "status": "merged",
+      "claimed_at": "2026-11-29T12:31:00Z",
+      "last_updated": "2026-11-29T14:39:30Z",
+      "status_changed_at": "2026-11-29T14:39:30Z",
+      "pr_number": 3944,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3944",
+      "merged_at": "2026-11-29T14:38:08Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=3944 status=done specialist=react-native scope_drift=true note=re-impl of #3916 HelpCenter FAQ/category i18n off current dev; conflict root-caused+resolved; 1250 tests green; draft PR #3944",
+      "reviewer_summary": "verdict=approve head_oid=e6f6e5a7f90a2e0be901d5f3871a17eb568c82c8 note=i18n-clean-6-locale-parity-ci-green-posted-as-COMMENT-self-approve-blocked",
+      "last_reviewed_oid": "e6f6e5a7f90a2e0be901d5f3871a17eb568c82c8",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-11-29T14:36:18Z"
+    },
+    {
       "task_id": "hotfix-no-test-pr-3497",
       "branch": "auto-impl/hotfix-no-test-pr-3497-ecc94f46",
       "status": "done",
@@ -34383,6 +34449,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-integration-notification-retention-contract-2026-11-29",
+      "branch": "auto-impl/pm-integration-notification-retention-co-33332e76",
+      "status": "merged",
+      "claimed_at": "2026-11-29T12:31:00Z",
+      "last_updated": "2026-11-29T14:39:30Z",
+      "status_changed_at": "2026-11-29T14:39:30Z",
+      "pr_number": 3946,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3946",
+      "merged_at": "2026-11-29T14:37:48Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3946 status=done specialist=rust-backend scope_drift=true note=verified #3911 no wire-contract/backfill change; landed characterization test for exclusive nil-id staleness boundary; draft PR #3946",
+      "reviewer_summary": "verdict=approve head_oid=0d24ef7ad724fe5c957e0b3b97fa810f6d42690b note=test-only-characterization-verified-no-wire-contract-no-backfill-CI-green-posted-as-comment-self-PR-blocks-APPROVE",
+      "last_reviewed_oid": "0d24ef7ad724fe5c957e0b3b97fa810f6d42690b",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-11-29T14:36:18Z"
     },
     {
       "task_id": "pm-integration-pm-api-client-timeout-2026-11-29",
@@ -40114,5 +40202,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-11-29T12:42:22Z"
+  "archived_at": "2026-11-29T14:40:06Z"
 }

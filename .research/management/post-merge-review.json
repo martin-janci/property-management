@@ -1,9 +1,32 @@
 {
-  "generated": "2026-11-28T12:36:53Z",
+  "generated": "2026-11-29T14:27:23Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-11-29T14:27:23Z",
+      "prs_scanned": 15,
+      "clean": [
+        3942,
+        3938,
+        3939,
+        3943,
+        3937,
+        3936,
+        3933,
+        3934,
+        3935,
+        3932,
+        3931,
+        3930,
+        3929,
+        3928,
+        3926
+      ],
+      "with_issues": [],
+      "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1, MCP-primary GitHub I/O). repo=martin-janci/property-management, window=14d (merged>=2026-11-15), base=dev, max_prs=15, labels=follow-up,from-merged-review. No Task fan-out tool available to this reviewer; all 15 diffs reviewed inline. Scanned the 15 newest in-window dev merges lacking post-merge-reviewed/no-review-needed (merged 2026-11-29 04:39..12:41); #3889-3903 already carried post-merge-reviewed from the prior run and were skipped; #3904-3927 + #3905-3925 fall below the 15-cap and roll to the next run. 15 CLEAN, 0 follow-ups. The set is the usual reviewer-gated auto-impl products, each shipping an IG3-style regression test: #3942 api-server /readiness fails closed with generic 'Database/Redis connection failed' (raw sqlx/CacheError host/port detail logged server-side only) mirroring reality-server #3896; #3938 SSO callback maps a PM transport outage (reqwest is_connect/is_timeout in the anyhow chain) to retryable 503, genuine OAuth rejections stay 400; #3939 locks the #3896 /readiness k8s status-code contract (Healthy/Degraded->200, Unhealthy->503) with explicit tests; #3936 hardens voice OAuth redirect_uri from SSRF-validate-only to an exact-match registered allow-list (near-miss trailing-slash/query/host-case all fall back to the registered default); #3931 rate-limits the public price-map double-CTE aggregation before cache/DB (per-IP 429, PRICE_MAP_RATE_LIMIT_RPM=60) closing an unthrottled-aggregation DoS; #3934/#3933 are behavior-preserving module splits (listings.rs -> crud/global/photos/publish/shared/syndication; reports/mod.rs -> schedules) that preserve the db_error()/sanitized-envelope helpers; #3937/#3935 document CONFIG_ERROR + API_BASE_URL fail-closed contract; #3932 localizes the portfolio dashboard children across 6 locales with render+parity tests; #3930/#3929/#3928 surface swallowed errors / gate a dead-click affordance / guard corrupt QR-history JSON; #3926 expands FeedbackManager unit coverage. One pre-existing non-blocking note (not filed to avoid cross-PR i18n-issue noise): the portfolio-performance components still hardcode Intl.NumberFormat('en-US') for currency, untouched by the label-i18n PR #3932."
+    },
     {
       "run_at": "2026-11-28T12:36:53Z",
       "prs_scanned": 15,
@@ -553,19 +576,6 @@
       ],
       "with_issues": [],
       "note": "Phase 2.5 post-merge review (24h cadence), window 14d (merged>=2026-10-26), base=dev. 6 unreviewed in-window merges since the 2026-11-07 run; all older in-window PRs already post-merge-reviewed. All 6 CLEAN, 0 follow-ups: #3363 (messaging DB-error sanitize via db_error() helper + source-scan regression guard), #3362 (budgets DB-error leak -> db_error(ctx,e) with to_bytes body test), #3361 (health-alerts page_size.clamp(1,100) matching tenants/audit siblings + IG3 test seeding 101 alerts), #3364 (tenant-export out_dir confined to PPT_EXPORT_ROOT via component-level traversal rejection on RLS-bypassing pool; thorough security fix + 6 unit tests), #3360 (.research dispatcher-self-test T33 quarantined-row recovery; deterministic offline jq fixture), #3358 (docs-only screen-map realtor-detail i18n reland). JSON-key-case camelCase check N/A (no snake_case accessors vs camelCase DTOs). Labeled all 6 post-merge-reviewed via MCP (gh pr/push 403'd in cloud). DISPATCHER_OWNED_COMMIT single-writer: artifacts written, no git add/commit/push."
-    },
-    {
-      "run_at": "2026-11-07T10:32:09Z",
-      "prs_scanned": 5,
-      "clean": [
-        3282,
-        3275,
-        3297,
-        3296,
-        3295
-      ],
-      "with_issues": [],
-      "note": "Tier-1d demand-driven backlog generator. Merge pipeline wedged (#3215): no new merges since the 06:28Z run (top updated_at=2026-11-07T06:27:36Z, all 30 newest labeled post-merge-reviewed). Reviewed the 5 most substantive UNreviewed in-window (merged>=2026-10-24, base=dev) backend leftovers that earlier max_prs=15 caps skipped: #3282 (org+role-from-membership TenantAuthUser across 20 modules + analytics tenant isolation; sound - its only critique, per-file require_manager duplication, duplicates already-filed #3306/#3287 theme), #3275 (community: secret-group visibility gate, last-owner-leave 409, enum+content validation; solid), #3295/#3296/#3297 (code-review follow-up fixes with regression tests: forgot-password token-invalidation error now propagated, workflow HTTP client build fail-soft instead of panic, suspend-cascade partial failure surfaced as 500). All clean, 0 follow-ups. Remaining unreviewed in-window leftovers are ppt-web i18n/wiring (#3237,#3242,#3243,#3244,#3247,#3249,#3251,#3257,#3263) + screen-map doc #3292 + merge-train #3290, whose themes (i18n reorder churn #3309, community-feed author #3311) are already filed. Dedup: only open from-merged-review issue is #3116 (unrelated); prior follow-ups #3304-3315/#3341/#3352 already fixed+closed. Labeled the 5 reviewed PRs post-merge-reviewed. GitHub I/O via MCP (gh token invalid in env). DISPATCHER_OWNED_COMMIT=1: artifacts written, no git add/commit/push."
     }
   ]
 }
