@@ -34229,6 +34229,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry1",
+      "branch": "auto-impl/pm-frontend-promote-drafts-3714-ppt-web-1b95206e",
+      "status": "failed",
+      "claimed_at": "2026-11-29T16:27:21Z",
+      "last_updated": "2026-11-29T16:30:57Z",
+      "status_changed_at": "2026-11-29T16:30:57Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web scope_drift=false code_reuse_warn=none note=PRs-#3714-and-#3715-already-closed-merged-into-dev-2026-11-22-nothing-to-promote-no-landable-change",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-frontend-reality-web-listing-page-ssr-crash-2026-10-28",
       "branch": "auto-impl/pm-frontend-reality-web-listing-page-ssr-fe5ee39c",
       "status": "failed",
@@ -35405,6 +35427,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22-retry1",
+      "branch": "auto-impl/pm-scrum-master-promote-or-close-the-5-d-c8f9ab52",
+      "status": "failed",
+      "claimed_at": "2026-11-29T16:27:21Z",
+      "last_updated": "2026-11-29T16:31:32Z",
+      "status_changed_at": "2026-11-29T16:31:32Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=none scope_drift=false code_reuse_warn=none note=coordination-only; all 5 target PRs already resolved (#3713/#3714/#3715 merged 11-22, #3677 merged 11-25, #3676 closed 11-25) — no landable code delta",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-provision-cloud-runner-2026-11-28",
       "branch": "auto-impl/pm-scrum-master-provision-cloud-runner-2-cd1a3666",
       "status": "merged",
@@ -36156,6 +36200,28 @@
       "merged_at": null,
       "specialist": null,
       "implementer_summary": "pr=none status=blocked: issue #3711 already closed/resolved by merged PR #3713; triage-into-track is coordination not code. Terminal-failed.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22-retry1",
+      "branch": "auto-impl/pm-scrum-master-triage-new-issue-3711-di-99466c9c",
+      "status": "failed",
+      "claimed_at": "2026-11-29T16:27:21Z",
+      "last_updated": "2026-11-29T16:31:20Z",
+      "status_changed_at": "2026-11-29T16:31:20Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=none scope_drift=false code_reuse_warn=none note=issue-3711-already-resolved-by-merged-PR-3713",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": null,
@@ -40202,5 +40268,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-11-29T14:40:06Z"
+  "archived_at": "2026-11-29T16:33:10Z"
 }
