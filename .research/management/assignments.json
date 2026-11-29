@@ -91,18 +91,18 @@
     {
       "task_id": "pm-integration-readiness-signal-tradeoff-2026-11-29",
       "branch": "auto-impl/pm-integration-readiness-signal-tradeoff-d8439411",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-29T08:28:42Z",
-      "last_updated": "2026-11-29T08:28:42Z",
-      "status_changed_at": "2026-11-29T08:28:42Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-29T09:21:17Z",
+      "status_changed_at": "2026-11-29T09:21:17Z",
+      "pr_number": 3939,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3939",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3939 status=done specialist=rust-backend scope_drift=true note=#3896-correct(signal-preserved,probe-contract-unchanged); landed probe-contract regression tests",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -111,5 +111,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-29T09:08:23Z"
+  "generated": "2026-11-29T09:21:17Z"
 }
