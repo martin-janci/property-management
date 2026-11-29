@@ -22,23 +22,23 @@
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-29T08:32:00Z",
       "quarantined_at": "2026-11-29T10:39:31Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict \u2014 needs manual rebase"
     },
     {
       "task_id": "gh-issue-3941",
       "branch": "auto-impl/gh-issue-3941-5b82ea3e",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-29T12:31:00Z",
-      "last_updated": "2026-11-29T12:31:00Z",
-      "status_changed_at": "2026-11-29T12:31:00Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-29T12:50:26Z",
+      "status_changed_at": "2026-11-29T12:50:26Z",
+      "pr_number": 3944,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3944",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=3944 status=done specialist=react-native scope_drift=true note=re-impl of #3916 HelpCenter FAQ/category i18n off current dev; conflict root-caused+resolved; 1250 tests green; draft PR #3944",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -69,5 +69,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-29T12:42:22Z"
+  "generated": "2026-11-29T12:50:26Z"
 }
