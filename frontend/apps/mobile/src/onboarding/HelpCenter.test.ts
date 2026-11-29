@@ -22,9 +22,29 @@
  * so we can assert exactly what is persisted and drive the load path.
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import en from '../locales/en.json';
 import { HelpCenter } from './HelpCenter';
 
 const FAQ_VOTES_KEY = '@ppt/faq_votes';
+
+// HelpCenter stores i18n KEYS in its display fields and resolves them through a
+// `Translator` passed by the UI (react-i18next's `t`). `tId` is an identity
+// translator (returns the key) for tests that only need record references;
+// `tEn` resolves keys against the English resource bundle so the search-ranking
+// assertions below score against real localized text.
+const tId = (key: string) => key;
+
+function makeTranslator(resources: Record<string, unknown>) {
+  return (key: string): string => {
+    const value = key
+      .split('.')
+      // biome-ignore lint/suspicious/noExplicitAny: test-only key walker
+      .reduce<any>((obj, segment) => (obj == null ? undefined : obj[segment]), resources);
+    return typeof value === 'string' ? value : key;
+  };
+}
+
+const tEn = makeTranslator(en as unknown as Record<string, unknown>);
 
 jest.mock('@react-native-async-storage/async-storage', () => {
   const store = new Map<string, string>();
@@ -65,11 +85,11 @@ describe('HelpCenter — vote reversal', () => {
     const hc = new HelpCenter();
     // faq-1 seed: helpful 42 / notHelpful 3. searchFAQs returns live references
     // to the stored FAQItem, so snapshot the counts as numbers before voting.
-    const beforeHelpful = hc.searchFAQs('', undefined).find((f) => f.id === 'faq-1')?.helpful;
+    const beforeHelpful = hc.searchFAQs('', tId).find((f) => f.id === 'faq-1')?.helpful;
 
     await hc.voteFAQ('faq-1', true);
 
-    const after = hc.searchFAQs('', undefined).find((f) => f.id === 'faq-1');
+    const after = hc.searchFAQs('', tId).find((f) => f.id === 'faq-1');
     expect(beforeHelpful).toBe(42);
     expect(after?.helpful).toBe(43);
     expect(after?.notHelpful).toBe(3);
@@ -82,7 +102,7 @@ describe('HelpCenter — vote reversal', () => {
     await hc.voteFAQ('faq-1', true); // helpful 43 / notHelpful 3
     await hc.voteFAQ('faq-1', false); // undo helpful -> 42, add notHelpful -> 4
 
-    const faq = hc.searchFAQs('', undefined).find((f) => f.id === 'faq-1');
+    const faq = hc.searchFAQs('', tId).find((f) => f.id === 'faq-1');
     expect(faq?.helpful).toBe(42);
     expect(faq?.notHelpful).toBe(4);
     expect(hc.getUserVote('faq-1')).toBe('not_helpful');
@@ -94,7 +114,7 @@ describe('HelpCenter — vote reversal', () => {
     await hc.voteFAQ('faq-1', false); // helpful 42 / notHelpful 4
     await hc.voteFAQ('faq-1', true); // undo notHelpful -> 3, add helpful -> 43
 
-    const faq = hc.searchFAQs('', undefined).find((f) => f.id === 'faq-1');
+    const faq = hc.searchFAQs('', tId).find((f) => f.id === 'faq-1');
     expect(faq?.helpful).toBe(43);
     expect(faq?.notHelpful).toBe(3);
     expect(hc.getUserVote('faq-1')).toBe('helpful');
@@ -106,7 +126,7 @@ describe('HelpCenter — vote reversal', () => {
     await hc.voteFAQ('faq-1', true);
     await hc.voteFAQ('faq-1', true);
 
-    const faq = hc.searchFAQs('', undefined).find((f) => f.id === 'faq-1');
+    const faq = hc.searchFAQs('', tId).find((f) => f.id === 'faq-1');
     expect(faq?.helpful).toBe(43); // +1 then undo +re-add, net +1
     expect(faq?.notHelpful).toBe(3);
     expect(hc.getUserVote('faq-1')).toBe('helpful');
@@ -198,7 +218,7 @@ describe('HelpCenter — search ranking', () => {
     const hc = new HelpCenter();
     // "change": faq-8 question "How do I change my password?" (10) + answer
     // "...Change Password..." (5) = 15; faq-6 answer "...can be changed..." (5).
-    const results = hc.searchFAQs('change');
+    const results = hc.searchFAQs('change', tEn);
 
     expect(results.map((r) => r.id)).toEqual(['faq-8', 'faq-6']);
   });
@@ -208,7 +228,7 @@ describe('HelpCenter — search ranking', () => {
     // "dashboard": faq-1 answer (5) + tag "dashboard" (3) = 8 ranks first;
     // faq-3 and faq-4 each match in their answer only (5), kept in insertion
     // order by the stable sort.
-    const results = hc.searchFAQs('dashboard');
+    const results = hc.searchFAQs('dashboard', tEn);
 
     expect(results.map((r) => r.id)).toEqual(['faq-1', 'faq-3', 'faq-4']);
   });
@@ -216,7 +236,7 @@ describe('HelpCenter — search ranking', () => {
   it('matches on tags (score 3)', () => {
     const hc = new HelpCenter();
     // "alerts" only appears in faq-2's tags.
-    const results = hc.searchFAQs('alerts');
+    const results = hc.searchFAQs('alerts', tEn);
 
     expect(results.map((r) => r.id)).toEqual(['faq-2']);
   });
@@ -224,27 +244,27 @@ describe('HelpCenter — search ranking', () => {
   it('is case-insensitive and trims the query', () => {
     const hc = new HelpCenter();
 
-    expect(hc.searchFAQs('  PASSWORD  ').map((r) => r.id)).toEqual(['faq-8']);
+    expect(hc.searchFAQs('  PASSWORD  ', tEn).map((r) => r.id)).toEqual(['faq-8']);
   });
 
   it('returns an empty list when nothing matches', () => {
     const hc = new HelpCenter();
 
-    expect(hc.searchFAQs('zzz-no-such-term')).toEqual([]);
+    expect(hc.searchFAQs('zzz-no-such-term', tEn)).toEqual([]);
   });
 
   it('filters by category, excluding otherwise-matching FAQs', () => {
     const hc = new HelpCenter();
 
     // faq-8 ("password") is category "account", so a "security" filter drops it.
-    expect(hc.searchFAQs('password', 'account').map((r) => r.id)).toEqual(['faq-8']);
-    expect(hc.searchFAQs('password', 'security')).toEqual([]);
+    expect(hc.searchFAQs('password', tEn, 'account').map((r) => r.id)).toEqual(['faq-8']);
+    expect(hc.searchFAQs('password', tEn, 'security')).toEqual([]);
   });
 
   it('returns every FAQ in insertion order for an empty query (includes("") is always true)', () => {
     const hc = new HelpCenter();
 
-    const ids = hc.searchFAQs('').map((r) => r.id);
+    const ids = hc.searchFAQs('', tId).map((r) => r.id);
     expect(ids).toHaveLength(10);
     expect(ids[0]).toBe('faq-1');
     expect(ids).toEqual([
@@ -259,5 +279,67 @@ describe('HelpCenter — search ranking', () => {
       'faq-9',
       'faq-10',
     ]);
+  });
+});
+
+// Regression contract for
+// code-review-mobile-rn-helpcenter-content-hardcoded-english: the FAQ /
+// category / tutorial / help-content copy must be sourced from i18n KEYS under
+// the `help.*` namespace (resolved by the UI with `t`), never literal English
+// baked into HelpCenter.ts.
+describe('HelpCenter i18n-key contract', () => {
+  const help = new HelpCenter();
+
+  it('FAQ display fields hold i18n keys, not literal English', () => {
+    const faqs = help.searchFAQs('', tId);
+    expect(faqs.length).toBeGreaterThan(0);
+    for (const faq of faqs) {
+      expect(faq.question).toMatch(/^help\.faqs\.[\w-]+\.question$/);
+      expect(faq.answer).toMatch(/^help\.faqs\.[\w-]+\.answer$/);
+    }
+  });
+
+  it('category labels are exposed as i18n keys via labelKey', () => {
+    const categories = help.getFAQCategories();
+    expect(categories.length).toBeGreaterThan(0);
+    for (const cat of categories) {
+      expect(cat.labelKey).toBe(`help.categories.${cat.category}`);
+    }
+  });
+
+  it('tutorial + help-content display fields hold i18n keys', () => {
+    for (const tut of help.getAllTutorials()) {
+      expect(tut.title).toMatch(/^help\.tutorials\.[\w-]+\.title$/);
+      expect(tut.description).toMatch(/^help\.tutorials\.[\w-]+\.description$/);
+      for (const step of tut.steps ?? []) {
+        expect(step.title).toMatch(/^help\.tutorials\..+\.title$/);
+        expect(step.content).toMatch(/^help\.tutorials\..+\.content$/);
+      }
+    }
+    const dashboard = help.getHelpForScreen('Dashboard');
+    expect(dashboard?.title).toMatch(/^help\.content\.dashboard\.title$/);
+    expect(dashboard?.fullContent).toMatch(/^help\.content\.dashboard\.fullContent$/);
+    // searchTutorials with identity translator returns key-bearing records.
+    expect(help.searchTutorials('', tId).length).toBeGreaterThan(0);
+  });
+});
+
+describe('HelpCenter localized search scoring', () => {
+  const help = new HelpCenter();
+
+  it('ranks the password FAQ first when searching localized answer text', () => {
+    const results = help.searchFAQs('password', tEn);
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0].id).toBe('faq-8');
+  });
+
+  it('matches FAQs against the resolved localized question text', () => {
+    const results = help.searchFAQs('two-factor authentication', tEn);
+    expect(results.map((r) => r.id)).toContain('faq-10');
+  });
+
+  it('filters tutorials by resolved localized title/description', () => {
+    const results = help.searchTutorials('report', tEn);
+    expect(results.map((r) => r.id)).toContain('tutorial-faults');
   });
 });
