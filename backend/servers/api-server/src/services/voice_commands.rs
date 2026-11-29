@@ -236,11 +236,15 @@ impl VoiceCommandProcessor {
             )
             .await?;
 
-        // Update device last used timestamp
-        let _ = self
-            .llm_document_repo
-            .update_voice_device_last_used(&mut *conn, device_id)
-            .await;
+        // Update device last used timestamp. This is a best-effort side
+        // effect — a stale `last_used_at` must not fail an otherwise-successful
+        // voice command — but the error must never be silently swallowed.
+        Self::record_last_used_update(
+            device_id,
+            self.llm_document_repo
+                .update_voice_device_last_used(&mut *conn, device_id)
+                .await,
+        );
 
         Ok((
             result.unwrap_or_else(|e| VoiceActionResult {
@@ -254,6 +258,11 @@ impl VoiceCommandProcessor {
             }),
             history,
         ))
+    }
+
+    /// Record the outcome of the best-effort "last used" timestamp bump.
+    fn record_last_used_update(_device_id: Uuid, _result: Result<(), sqlx::Error>) {
+        // (commit split) — still swallows; the fix: commit adds the warn.
     }
 
     // =========================================================================
@@ -1252,6 +1261,70 @@ mod tests {
         assert_eq!(
             VoiceCommandProcessor::extract_language("cs"),
             "cs".to_string()
+        );
+    }
+
+    /// Regression (code review: swallowed error): the best-effort "last used"
+    /// timestamp update used to be discarded with `let _ = ...`, so a DB
+    /// failure on that path was silently swallowed. It must now be surfaced as
+    /// a WARN instead of hidden — while still not failing the voice command.
+    /// Capture the tracing output and assert a warning is emitted on error and
+    /// nothing is logged on success.
+    #[test]
+    fn test_last_used_update_error_is_logged_not_swallowed() {
+        use std::io::Write;
+        use std::sync::{Arc, Mutex};
+
+        #[derive(Clone)]
+        struct BufWriter(Arc<Mutex<Vec<u8>>>);
+        impl Write for BufWriter {
+            fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+                self.0.lock().unwrap().extend_from_slice(buf);
+                Ok(buf.len())
+            }
+            fn flush(&mut self) -> std::io::Result<()> {
+                Ok(())
+            }
+        }
+        impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for BufWriter {
+            type Writer = BufWriter;
+            fn make_writer(&'a self) -> Self::Writer {
+                self.clone()
+            }
+        }
+
+        let capture = |result: Result<(), sqlx::Error>, device_id: Uuid| -> String {
+            let buf = Arc::new(Mutex::new(Vec::new()));
+            let subscriber = tracing_subscriber::fmt()
+                .with_max_level(tracing::Level::WARN)
+                .with_writer(BufWriter(buf.clone()))
+                .without_time()
+                .finish();
+            tracing::subscriber::with_default(subscriber, || {
+                VoiceCommandProcessor::record_last_used_update(device_id, result);
+            });
+            let bytes = buf.lock().unwrap().clone();
+            String::from_utf8(bytes).unwrap()
+        };
+
+        let device_id = Uuid::new_v4();
+
+        // Error path: the failure must be surfaced, not swallowed.
+        let logged = capture(Err(sqlx::Error::RowNotFound), device_id);
+        assert!(
+            logged.contains("last-used"),
+            "last-used update failure must be logged, not swallowed; got: {logged:?}"
+        );
+        assert!(
+            logged.contains(&device_id.to_string()),
+            "log line must identify the device; got: {logged:?}"
+        );
+
+        // Success path: nothing to report.
+        let quiet = capture(Ok(()), device_id);
+        assert!(
+            quiet.is_empty(),
+            "successful update must not log a warning; got: {quiet:?}"
         );
     }
 }
