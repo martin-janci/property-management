@@ -204,3 +204,12 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - **NEW (2026-11-28, pm-data):** Metric definition for quarantine burn-down: count rows as done only when deleted, or also when moved to a gated integration lane? Owner: pm-scrum-master with pm-backend.
 - **NEW (2026-11-28, pm-data):** Retention/reset policy for entity-less notification groups (nil-id event-type key), and whether to backfill or clean legacy random-key groups. Owner: pm-backend.
 - **NEW (2026-11-28, pm-data):** Should `coverage.json` model Hardening workstreams, or does `sprint-status.yaml` remain the sole source (coverage.json retired for this sprint)? Owner: operator.
+
+## Decisions logged 2026-11-29 (Phase 1.6 — pm-scrum-master + pm-integration)
+
+- **NEW (2026-11-29, pm-scrum-master):** Close or revive stalled PRs #2555 and #2559 — restatement of a persistent backlog decision. Owner: pm-product.
+- **NEW (2026-11-29, pm-scrum-master):** Cap reactive dispatcher PRs so decomposition and quarantine work gets guaranteed throughput (1 decomposition/day minimum), or let dispatcher churn continue at 33 PRs/day? Owner: pm-tech-lead.
+- **NEW (2026-11-29, pm-scrum-master):** Approve the dated quarantine burn-down series format and location (yaml under `.research/management/` vs `.github/quarantine/`). Owner: pm-devops.
+- **NEW (2026-11-29, pm-integration):** Make `API_BASE_URL` a required startup variable (fail at boot) instead of per-request CONFIG_ERROR 500 (after #3900). Owner: pm-devops / pm-backend.
+- **NEW (2026-11-29, pm-integration):** Set a deprecation deadline for body-only webhook signatures on per-portal receivers (the legacy path differs from the stricter PORTAL_WEBHOOK_SECRET receiver that enforces the timestamp). Owner: pm-security.
+- **NEW (2026-11-29, pm-integration):** Re-issue and rotate existing `portal_connection` rows created before #3900 (webhook URLs may be on the `api.ppt.example.com` placeholder domain). Owner: pm-tech-lead.

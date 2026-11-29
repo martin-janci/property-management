@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-11-28T04:15:00Z",
-  "last_run_ms": 45000,
-  "last_pr_seen": 3890,
-  "last_issue_seen": 3842,
-  "last_commit_sha": "9126992cfa5a33e4fd6e778ee2bc1e5d11806e40",
+  "last_run_iso": "2026-11-29T04:19:23Z",
+  "last_run_ms": 0,
+  "last_pr_seen": 3925,
+  "last_issue_seen": 3909,
+  "last_commit_sha": "00c4b3a35cf044ba5a13505551be0f42e02ddfed",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -818,19 +818,24 @@
       "recent_churn": 2
     },
     "frontend/apps/mobile/src/contexts/AuthContext.tsx": {
-      "runs_seen": 1,
-      "last_seen": "2026-11-28",
-      "recent_churn": 165
+      "runs_seen": 2,
+      "last_seen": "2026-11-29",
+      "recent_churn": 210
     },
     "backend/servers/api-server/src/services/notification.rs": {
-      "runs_seen": 1,
-      "last_seen": "2026-11-28",
-      "recent_churn": 227
+      "runs_seen": 2,
+      "last_seen": "2026-11-29",
+      "recent_churn": 508
     },
     "backend/servers/api-server/src/services/accounting.rs": {
       "runs_seen": 1,
       "last_seen": "2026-11-28",
       "recent_churn": 234
+    },
+    "backend/servers/api-server/src/routes/listings.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-11-29",
+      "recent_churn": 625
     }
   },
   "seen_signals": [
@@ -892,6 +897,7 @@
     "churn-hotspot-backend/servers/api-server/src/routes/integrations.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/integrations/install.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/integrations/webhook.rs",
+    "churn-hotspot-backend/servers/api-server/src/routes/listings.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/oauth.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/organizations.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/person_months.rs",
@@ -904,6 +910,7 @@
     "churn-hotspot-backend/servers/api-server/src/routes/voice_webhooks/oauth.rs",
     "churn-hotspot-backend/servers/api-server/src/services/actions/api_call.rs",
     "churn-hotspot-backend/servers/api-server/src/services/auth_policy.rs",
+    "churn-hotspot-backend/servers/api-server/src/services/notification.rs",
     "churn-hotspot-backend/servers/api-server/src/services/notification_digest.rs",
     "churn-hotspot-backend/servers/api-server/src/services/oauth.rs",
     "churn-hotspot-backend/servers/api-server/src/services/push/apns.rs",
@@ -957,6 +964,7 @@
     "churn-hotspot-frontend/apps/mobile/package.json",
     "churn-hotspot-frontend/apps/mobile/src/App.outageNewsDetail.test.tsx",
     "churn-hotspot-frontend/apps/mobile/src/App.tsx",
+    "churn-hotspot-frontend/apps/mobile/src/contexts/AuthContext.tsx",
     "churn-hotspot-frontend/apps/mobile/src/hooks/useOfflineSupport.ts",
     "churn-hotspot-frontend/apps/mobile/src/screens/announcements/AnnouncementsScreen.test.ts",
     "churn-hotspot-frontend/apps/mobile/src/screens/announcements/AnnouncementsScreen.tsx",
@@ -1403,6 +1411,7 @@
     "hotfix-no-test-pr-3525",
     "hotfix-no-test-pr-3762",
     "hotfix-no-test-pr-3848",
+    "hotfix-no-test-pr-3900",
     "hotfix-no-test-pr-497",
     "hotfix-no-test-pr-532",
     "hotfix-no-test-pr-553",
@@ -1472,10 +1481,12 @@
     "repeated-churn-backend/servers/api-server/src/routes/organizations.rs",
     "repeated-churn-backend/servers/api-server/src/routes/reports.rs",
     "repeated-churn-backend/servers/api-server/src/routes/voice_webhooks.rs",
+    "repeated-churn-backend/servers/api-server/src/services/notification.rs",
     "repeated-churn-backend/servers/api-server/src/services/notification_digest.rs",
     "repeated-churn-backend/servers/api-server/src/services/push_fanout.rs",
     "repeated-churn-backend/servers/api-server/tests/suites/compliance_wave1b_tests.rs",
     "repeated-churn-backend/servers/api-server/tests/suites/voice_oauth_refresh_auth_tests.rs",
+    "repeated-churn-frontend/apps/mobile/src/contexts/AuthContext.tsx",
     "repeated-churn-frontend/apps/mobile/src/screens/voting/VoteDetailScreen.test.tsx",
     "repeated-churn-frontend/apps/ppt-web/messages/en.json",
     "repeated-churn-frontend/apps/ppt-web/messages/sk.json",
@@ -1538,6 +1549,8 @@
     "screen-map-drift-pr-3788-reality",
     "screen-map-drift-pr-3793-reality",
     "screen-map-drift-pr-3809-reality",
+    "screen-map-drift-pr-3895-ppt",
+    "screen-map-drift-pr-3899-ppt",
     "screen-map-drift-pr-460-reality",
     "screen-map-drift-pr-464-ppt",
     "screen-map-drift-pr-547-ppt",
@@ -1629,7 +1642,7 @@
   ],
   "auto_fix_history": {},
   "review_cursor": {
-    "api-handlers": "2026-11-20",
+    "api-handlers": "2026-11-29",
     "api-core": "2026-11-27",
     "reality-server": "2026-11-16",
     "ppt-web-ui": "2026-11-24",
@@ -1639,8 +1652,8 @@
     "mobile-native-kmp": "2026-11-04"
   },
   "stats": {
-    "runs": 131,
-    "vectors_created": 599,
+    "runs": 132,
+    "vectors_created": 605,
     "plans_created": 38,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1656,7 +1669,7 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 7,
+    "next_index": 0,
     "role_last_run": {
       "pm-tech-lead": "2026-11-20",
       "pm-backend": "2026-11-21",
@@ -1665,11 +1678,11 @@
       "pm-devops": "2026-11-24",
       "pm-security": "2026-11-25",
       "pm-data": "2026-11-28",
-      "pm-integration": "2026-11-19",
-      "pm-scrum-master": "2026-11-28"
+      "pm-integration": "2026-11-29",
+      "pm-scrum-master": "2026-11-29"
     }
   },
   "coverage_cursor": {
-    "next_index": 0
+    "next_index": 1
   }
 }

@@ -1,43 +1,38 @@
-# pm-integration — 2026-11-19
-
-<sub>Rotating role — last run 2026-10-19 (31 days). Focus: API contracts, generated clients, external integrations, dependency hygiene.</sub>
+# pm-integration — 2026-11-29
 
 ## Summary
 
-Two contract themes stand out this sprint.
-1. **reality-server `/listings`** gained a `slug` field on `ListingSummary` (#3616) — additive, but client-side regeneration (TS `@ppt/reality-api-client`, KMP, iOS) and the canonical-identifier decision are unverified.
-2. **Compliance pagination hardening (#3627)** and **voice OAuth error sanitization (#3621)** tightened error contracts, but compliance list responses may still echo an unclamped `limit`, and the voice account-linking error shape hasn't been checked against Alexa/Google (RFC 6749 §5.2) expectations.
-
-`sprint-status.yaml` shows all tracked epics done, so this is a hotspot/PR-driven read. The cargo-deny advisories blocker (#3604, closed via #3608 + #3619) remains the recurring merge-queue risk pattern.
+Checked #3900 in code: `install.rs` has `resolve_webhook_base_url`, and `create_portal_connection` returns 500 CONFIG_ERROR when `API_BASE_URL` is unset or empty. The deploy-server `blue_green.rs` also sets `API_BASE_URL`. Did not open diffs for #3925, #3896, #3907, #3911, and sprint-status `current_sprint` block wasn't read — those need verification, and the CLAUDE.md-level docs still don't list `API_BASE_URL` as required.
 
 ## Next actions
 
-| Priority | Action | Dependency | Definition of done |
-|----------|--------|------------|--------------------|
-| high | Confirm #3616 slug reaches OpenAPI/TypeSpec, `@ppt/reality-api-client`, KMP + iOS generated clients; document slug as always-populated; state whether detail lookup accepts slug, id, or both. | pm-qa | api-validation.yml green; generated TS/Kotlin clients contain `slug`; deep-link note states lookup identifier. |
-| medium | Make compliance list routes echo clamped `limit` (not raw param); add test with `limit=5000`; same pattern audit near line 340. | — | Response `limit` equals the limit actually applied; test with over-limit param; OpenAPI documents max 1000 + 400 on negatives. |
-| medium | Verify sanitized `voice_oauth_error_response` bodies follow RFC 6749 §5.2 on Alexa/Google account-linking path. | pm-security | Test asserts body shape + status for `invalid_grant` / `invalid_request` / `server_error`; upstream detail only in logs; voice integration docs updated. |
-| low | Document compliance 400 behaviour for negative limit/offset in TypeSpec/OpenAPI; decide: keep `(StatusCode, String)` or move to standard error envelope. | pm-backend | Spec lists 400 for compliance list endpoints; decision recorded. |
-| low | Verify #3609 property_type i18n helper keeps filter contract on stable enum codes across sk/cs/de/en. | pm-qa | Test or spec note confirms locale-independent filter query values. |
-| high (carry) | Triage #3604 outcome (cargo-deny advisories) and record a bounded exception policy, same failure vetoed merges on 2026-10-19 (#3124). | pm-security | Advisory fixed or exception recorded in `deny.toml` with deadline + approver; cargo-deny gate green on dev. |
+- **high** — Add `API_BASE_URL` to `backend/CLAUDE.md` env table and `backend/.env.example` as required for portal-connection creation, noting fail-closed 500 CONFIG_ERROR. (depends on pm-devops)
+- **medium** — Update the OpenAPI annotation on `create_portal_connection` and regenerate clients; CONFIG_ERROR body description currently generic. (depends on pm-frontend)
+- **medium** — Confirm PM API client in reality-server has explicit timeouts and retries; #3907 graceful-fail path returns a defined status (503) rather than panicking or going silent. (depends on pm-backend)
+- **medium** — Check #3896 sanitized `/readiness` response still gives ops enough signal (detail to logs/metrics, probe contract unchanged for k8s/LB). (depends on pm-devops)
+- **high** — Verify #3925 voice OAuth `redirect_uri` uses exact-match allow-list; fallback is a registered URI, never request-supplied. (depends on pm-security)
+- **low** — Verify #3911 nil-id notification-group retention and cohort-metric fix; check for wire-contract changes or backfill needs. (depends on pm-backend)
 
 ## Risks
 
-- **slug client drift (medium / medium)** — additive field may not propagate to generated clients; strict-decode clients could fail; mitigation: run spec/client regen in CI, keep field additive, clients tolerant of unknown fields.
-- **compliance `limit` echo mismatch (medium / low)** — paging clients that use `limit` to detect last page could mis-paginate or loop; mitigation: echo effective limit + document semantics in spec.
-- **voice OAuth sanitized shape drift (low / medium)** — could break Alexa/Google linking if sanitized message/status drifts; mitigation: contract test + alert on upstream-failure log.
-- **cargo-deny advisories recurring (medium / high)** — can block all backend merges; non-required gate so regressions may be silent; mitigation: bounded exception window with owner + deadline, surface triage owner in CI gate description.
-- **listings.rs + compliance.rs spec drift (medium / medium)** — churn hotspots receive contract-adjacent edits without evidence that OpenAPI/TypeSpec was updated in the same PRs; mitigation: require `no contract delta` or spec-update line in PR descriptions touching these files.
+- **medium × high** — Environments where `API_BASE_URL` is unset will now get 500s on portal-connection creation.
+- **medium × high** — Portal connections created before #3900 may hold webhook URLs on the placeholder domain; inbound webhooks silently fail or are exposed to a third party.
+- **medium × medium** — Two webhook secret families (`PORTAL_WEBHOOK_SECRET` vs per-portal) with different replay protection are easy to confuse.
+- **medium × medium** — Reality→PM dependency hardened (#3896, #3907) but no end-to-end contract evidenced; timeout/retry and internal API versioning unconfirmed.
+- **low × medium** — 33 small code-review PRs with only one real fix — integration-surface fixes landing without matching contract docs / generated client updates; drift risk.
 
 ## Open questions
 
-- Was OpenAPI/TypeSpec + generated clients updated in #3616 (slug) and #3627 (400 on negative pagination)? Diffs not inspected this run.
-- Does the reality-server detail endpoint resolve by slug, UUID, or both now that search results expose slug?
-- Is the clamped `limit` (max 1000) applied consistently across all compliance list handlers? Only the audit-log handler confirmed.
-- Is there a contract test for Alexa/Google account-linking error responses beyond the unit test around voice_webhooks.rs:1906?
+- Is `API_BASE_URL` set in every deployed environment, and who owns that config?
+- Do any existing `portal_connection` rows hold webhook URLs on the old placeholder domain?
+- What are the PM API client's timeout/retry policy in reality-server, and what status does it return when client build fails (#3907)?
+- What does the #3925 voice OAuth fallback redirect URI resolve to, and is it checked against registered redirect URIs?
+- What is the planned EOL date for legacy body-only signatures on per-portal webhooks?
 
 ## Decisions needed
 
-- Standard error envelope vs plain-text `(StatusCode, String)` for compliance validation errors — **pm-backend**
-- RUSTSEC exception policy (max deadline, approver, CI gate surfacing) — **pm-security**
-- Whether `slug` becomes canonical public identifier for reality listings (UUID kept for back-compat) — **pm-product**
+- Make `API_BASE_URL` a required startup variable (fail at boot) instead of per-request — owner: pm-devops / pm-backend
+- Set a deprecation deadline for body-only webhook signatures on per-portal receivers — owner: pm-security
+- Decide whether to re-issue and rotate existing portal connections created before #3900 — owner: pm-tech-lead
+
+_Role run as part of daily rotation. Previous run: 2026-11-19._

@@ -17613,6 +17613,142 @@
         "assignment_status": "merged",
         "pr_number": 3913
       }
+    },
+    {
+      "id": "refactor-listings-rs-hotspot",
+      "title": "churn: backend/servers/api-server/src/routes/listings.rs (625 lines churned, 2 touches this run)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn 2026-11-29",
+        "PR #3893 (db error leak)",
+        "PR #3908 (structured error envelope)"
+      ],
+      "evidence": [
+        "churn-hotspot 2026-11-29: 625 churn across 2 commits; new hotspot (not in hotspot_history before)",
+        "touched by #3893 (code-review-listings-rs-raw-db-error-leak) and #3908 (code-review-listings-rs-unstructured-error-body) — iterative review-fix loop"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/listings.rs"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "refactor-notification-rs-hotspot",
+      "title": "churn: backend/servers/api-server/src/services/notification.rs (508 lines, 3 touches, runs_seen=2)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "churn 2026-11-28",
+        "churn 2026-11-29",
+        "PR #3911 (nil-id retention)",
+        "PR #3924 (helper extraction)"
+      ],
+      "evidence": [
+        "churn-hotspot 2026-11-29: 508 churn across 3 commits",
+        "repeated-churn 2026-11-29: runs_seen=2 (prior run saw 227 churn, this run 508)",
+        "touched by #3911 (gh-issue-3909 retention fix) and #3924 (behavior-preserving helper extraction) — still churning after refactor"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/notification.rs"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "refactor-authcontext-tsx-hotspot",
+      "title": "churn: frontend/apps/mobile/src/contexts/AuthContext.tsx (210 lines, 2 touches, runs_seen=2)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "churn 2026-11-28",
+        "churn 2026-11-29",
+        "PR #3914 (shared refresh helper)",
+        "PR #3906 (session user normalize)"
+      ],
+      "evidence": [
+        "churn-hotspot 2026-11-29: 210 churn across 2 commits",
+        "repeated-churn 2026-11-29: runs_seen=2 (prior run 165 churn, this run 210)",
+        "touched by #3914 (extract shared access-token refresh helper) and #3906 (normalize updateUser) — biometric-refresh + updateUser contracts both hot"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/contexts/AuthContext.tsx"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-3900-no-regression-test",
+      "title": "hotfix-no-test: PR #3900 fail-closed API_BASE_URL guard shipped with no regression test",
+      "vector": "test-gap",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3900"
+      ],
+      "evidence": [
+        "PR #3900 (fix(api-server): fail closed when API_BASE_URL unset for portal webhook URL) merged 2026-11-28; diff contains only backend/servers/api-server/src/routes/integrations/install.rs (no *test*/*spec*/*_test* path)",
+        "Security-adjacent fix (fail-closed on operator-unowned placeholder host); regression test should assert 500 CONFIG_ERROR when API_BASE_URL is unset/blank and trailing-slash trimming"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/integrations/install.rs"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-3895-screen-map-drift-ppt",
+      "title": "screen-map-drift (heuristic): PR #3895 touched ppt-web routes/* without updating docs/screens/ppt/*",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3895"
+      ],
+      "evidence": [
+        "PR #3895 (code-review-ppt-web-core-disputes-uidispute-nonnull-crash-retry2) touched frontend/apps/ppt-web/src/routes/groups/disputes.test.tsx but no docs/screens/ppt/*.md",
+        "heuristic caveat: test-only files under routes/ match the trigger pattern but don't change route shape; review candidate, not promotable without human sign-off"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/disputes.test.tsx"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-3899-screen-map-drift-ppt",
+      "title": "screen-map-drift (heuristic): PR #3899 touched ppt-web routes/* without updating docs/screens/ppt/*",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3899"
+      ],
+      "evidence": [
+        "PR #3899 (code-review-ppt-web-core-route-auth-guard-gap) touched frontend/apps/ppt-web/src/routes/groups/messaging-community-auth-guard.route.test.tsx but no docs/screens/ppt/*.md",
+        "heuristic caveat: test-only files under routes/ match the trigger pattern but don't change route shape; review candidate, not promotable without human sign-off"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/messaging-community-auth-guard.route.test.tsx"
+      ],
+      "created_at": "2026-11-29",
+      "updated_at": "2026-11-29",
+      "plan": null
     }
   ]
 }
