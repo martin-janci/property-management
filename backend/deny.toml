@@ -330,6 +330,45 @@ ignore = [
     # tracking note. Tracked by GH #3604.
     "RUSTSEC-2026-0543",
     "RUSTSEC-2026-0555",
+
+    # RUSTSEC-2026-0620 (GH #3963) — "Scalar Multiplication Arithmetic Bug in
+    # AVX-512 Backend" in `curve25519-dalek 4.1.3`. The bug is in the OPTIONAL
+    # AVX-512 `simd` backend's scalar-multiplication routine. Pulled in
+    # transitively by `jsonwebtoken 10` -> `ed25519-dalek 2.2.0` (Ed25519 / EdDSA
+    # JWT algorithm support).
+    #
+    # DOUBLY unreachable here:
+    #   1. The vulnerable code is the AVX-512 `simd` backend. On stable it is only
+    #      compiled under an explicit `--cfg curve25519_dalek_backend="simd"` with
+    #      avx512 target features; our build target is the default serial `u64`
+    #      backend (`[graph] targets = x86_64-unknown-linux-gnu`, no such cfg /
+    #      RUSTFLAGS), so the AVX-512 scalar-mult code is not even built.
+    #   2. Even the serial scalar-mult is never called: our JWT service signs and
+    #      verifies with HMAC (HS256) only — `EncodingKey::from_secret` /
+    #      `DecodingKey::from_secret` + `Header::default()` (HS256) in
+    #      servers/api-server/src/services/jwt.rs. We perform no Ed25519 signing or
+    #      verification, so curve25519-dalek's scalar multiplication is dead weight
+    #      (same posture as the `rsa` Marvin ignore RUSTSEC-2023-0071 above: the
+    #      crypto crate is in the graph but its vulnerable path is unexercised).
+    #
+    # No reachable fix: the advisory's patched floor is `>= 4.1.4`, but 4.1.4 does
+    # NOT exist on crates.io, and the only `>= 4.1.4` release — curve25519-dalek
+    # 4.2.0 — is YANKED by the author. With `yanked = "deny"` at the top of this
+    # file, `cargo update -p curve25519-dalek --precise 4.2.0` would trade this
+    # advisory for a yanked-crate failure, not fix anything. The sole parent
+    # (`ed25519-dalek 2.2.0`, via `jsonwebtoken 10`) ships no release on a
+    # non-yanked patched curve25519-dalek, so reaching the fix needs a major
+    # jsonwebtoken / ed25519-dalek migration — out of scope for clearing this deny
+    # job. Unlike the tokio (-0386), ctutils (-0385) and ammonia patched lines —
+    # all BUMPED in Cargo.lock and guarded by a `[bans]` patched-floor — there is
+    # no reachable non-yanked patched version to pin to, so (as with crypto-bigint
+    # -0387, lopdf -0187 and rsa -2023-0071) this is suppressed here with a bounded
+    # deadline instead of a ban guard.
+    # REMOVAL / RE-EVALUATION DEADLINE: 2027-05-31 — drop once a non-yanked patched
+    # curve25519-dalek (>= 4.1.4) ships and ed25519-dalek / jsonwebtoken reach it,
+    # or once jsonwebtoken moves to a backend without ed25519-dalek. Tracked by
+    # GH #3963.
+    "RUSTSEC-2026-0620",
 ]
 
 [bans]
