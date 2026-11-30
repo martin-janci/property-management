@@ -71,18 +71,18 @@
     {
       "task_id": "refactor-mobile-app-tsx-churn-2026-11-30",
       "branch": "auto-impl/refactor-mobile-app-tsx-churn-2026-11-30-d8447c6e",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-30T20:35:18Z",
-      "last_updated": "2026-11-30T20:35:18Z",
-      "status_changed_at": "2026-11-30T20:35:18Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-30T20:46:09Z",
+      "status_changed_at": "2026-11-30T20:46:09Z",
+      "pr_number": 3980,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3980",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=3980 status=done: extracted NavButton+MoreMenu from App.tsx (625->488); verify green 127 suites/1326 tests; scope_drift false-positive (owner-hint maps docs/**, real files frontend/apps/mobile/**)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -91,5 +91,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-30T20:42:10Z"
+  "generated": "2026-11-30T20:46:32Z"
 }
