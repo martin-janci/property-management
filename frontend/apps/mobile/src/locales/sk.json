@@ -1006,5 +1006,19 @@
       "hoursAgo": "pred {{count}} h",
       "daysAgo": "pred {{count}} d"
     }
+  },
+  "scanner": {
+    "title": "Skenovať QR kód",
+    "requestingPermission": "Žiadosť o povolenie kamery…",
+    "permissionDeniedTitle": "Potrebný prístup ku kamere",
+    "grantAccess": "Povoliť prístup ku kamere",
+    "instruction": "Namierte kameru na QR kód a naskenujte ho.",
+    "manualEntryLabel": "Zadať kód ručne",
+    "manualEntryPlaceholder": "Vložte alebo zadajte hodnotu QR",
+    "scanButton": "Skenovať",
+    "externalUrlTitle": "Otvoriť externý odkaz?",
+    "openLink": "Otvoriť odkaz",
+    "unrecognizedTitle": "Nerozpoznaný kód",
+    "unrecognizedMessage": "Tento QR kód aplikácia nerozpoznala."
   }
 }

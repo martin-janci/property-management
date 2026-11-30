@@ -17668,7 +17668,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn 2026-11-28",
         "churn 2026-11-29",
@@ -17685,7 +17685,12 @@
       ],
       "created_at": "2026-11-29",
       "updated_at": "2026-11-29",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-30T00:28:00Z",
+        "assignment_status": "merged",
+        "pr_number": 3954
+      }
     },
     {
       "id": "test-gap-pr-3900-no-regression-test",
@@ -17693,7 +17698,7 @@
       "vector": "test-gap",
       "confidence": "high",
       "score": 2,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #3900"
       ],
@@ -17706,7 +17711,12 @@
       ],
       "created_at": "2026-11-29",
       "updated_at": "2026-11-29",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-29T22:29:21Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "test-gap-pr-3895-screen-map-drift-ppt",
@@ -17714,7 +17724,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3895"
       ],
@@ -17727,7 +17737,12 @@
       ],
       "created_at": "2026-11-29",
       "updated_at": "2026-11-29",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-30T00:28:00Z",
+        "assignment_status": "merged",
+        "pr_number": 3952
+      }
     },
     {
       "id": "test-gap-pr-3899-screen-map-drift-ppt",
@@ -17735,7 +17750,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3899"
       ],
@@ -17748,7 +17763,12 @@
       ],
       "created_at": "2026-11-29",
       "updated_at": "2026-11-29",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-11-30T00:28:00Z",
+        "assignment_status": "merged",
+        "pr_number": 3953
+      }
     }
   ]
 }
