@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-30T02:38:20Z",
+  "archived_at": "2026-11-30T04:38:35Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -5436,6 +5436,31 @@
       }
     },
     {
+      "id": "code-review-api-core-scheduler-no-panic-isolation",
+      "action": "api core scheduler no panic isolation",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-11-30T04:24:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-30T04:24:43Z"
+      }
+    },
+    {
       "id": "code-review-api-core-scheduler-no-panic-supervision",
       "action": "api core scheduler no panic supervision",
       "owner_role": "pm-backend",
@@ -5640,6 +5665,31 @@
       }
     },
     {
+      "id": "code-review-api-core-stmt-upload-no-tx",
+      "action": "api core stmt upload no tx",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-11-30T04:24:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-30T04:24:43Z"
+      }
+    },
+    {
       "id": "code-review-api-core-syndication-jobs-never-drained",
       "action": "api core syndication jobs never drained",
       "owner_role": "pm-tech-lead",
@@ -5687,6 +5737,31 @@
         "merged_pr": 3684,
         "merged_at": "2026-11-21T00:36:19Z",
         "at": "2026-11-21T02:23:44Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-syndication-worker-missing",
+      "action": "api core syndication worker missing",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-11-30T04:24:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-30T04:24:43Z"
       }
     },
     {
@@ -10965,6 +11040,31 @@
         "merged_pr": 2837,
         "merged_at": "2026-08-23T08:37:46Z",
         "at": "2026-08-23T08:39:06Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-voice-module-unwired",
+      "action": "mobile rn voice module unwired",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d mobile-rn score=1 vector=completeness) | gc1-reconcile 2026-11-30T04:24:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "completeness",
+        "generated": "2026-10-30"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3964,
+        "merged_at": "2026-11-30T02:27:17Z",
+        "at": "2026-11-30T04:24:43Z"
       }
     },
     {
@@ -18164,6 +18264,27 @@
       "retry_of": "code-review-ppt-web-ui-registry-silent-mutation-fail",
       "retry_round": 1,
       "dev_reconciled": "already-resolved on origin/dev by #3359 (RegistryPage.tsx showToast in 4 catch blocks + RegistryPage.toast.test.tsx verified); dev-reconcile missed it (fix landed under id registry-mutation-reland)"
+    },
+    {
+      "id": "code-review-ppt-web-ui-registry-silent-mutation-fail-retry2",
+      "action": "ppt web ui registry silent mutation fail [retry 2/2 of failed code-review-ppt-web-ui-registry-silent-mutation-fail]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-29T20:25:15Z (retry_of=code-review-ppt-web-ui-registry-silent-mutation-fail reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T18:47:20Z) | gc1-reconcile 2026-11-30T04:24:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T20:25:15Z",
+      "retry_of": "code-review-ppt-web-ui-registry-silent-mutation-fail",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-30T04:24:43Z"
+      }
     },
     {
       "id": "code-review-ppt-web-ui-rentals-load-error-unhandled",
@@ -36014,6 +36135,34 @@
         "merged_pr": 3942,
         "merged_at": "2026-11-29T12:41:20Z",
         "at": "2026-11-29T14:23:59Z"
+      }
+    },
+    {
+      "id": "gh-issue-3963",
+      "action": "cargo-deny advisories FAILED on all backend PRs — curve25519-dalek 4.1.3 (RUSTSEC) not on deny.toml ignore list (Closes #3963)",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-11-30T00:28:28Z (#3963) | gc1-reconcile 2026-11-30T04:24:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T00:28:28Z",
+      "issue_ref": {
+        "number": 3963,
+        "url": "https://github.com/martin-janci/property-management/issues/3963",
+        "labels": [
+          "security",
+          "backend",
+          "follow-up"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3968,
+        "merged_at": "2026-11-30T02:25:33Z",
+        "at": "2026-11-30T04:24:43Z"
       }
     },
     {
