@@ -187,13 +187,21 @@ export class NFCCredentialManager {
   }
 
   /**
+   * Whether a credential may currently be presented for access: it is active
+   * and its validity window has not elapsed (judged against the server-
+   * corrected clock, see now()). Single predicate behind both
+   * getActiveCredentials() and getActiveCredentialById(), so an explicitly
+   * chosen credential is held to exactly the same bar as an auto-selected one.
+   */
+  isCredentialActive(credential: NFCCredential): boolean {
+    return credential.status === 'active' && new Date(credential.validUntil).getTime() > this.now();
+  }
+
+  /**
    * Get all active credentials.
    */
   getActiveCredentials(): NFCCredential[] {
-    const nowMs = this.now();
-    return this.credentials.filter(
-      (c) => c.status === 'active' && new Date(c.validUntil).getTime() > nowMs
-    );
+    return this.credentials.filter((c) => this.isCredentialActive(c));
   }
 
   /**
@@ -201,6 +209,17 @@ export class NFCCredentialManager {
    */
   getCredentialById(id: string): NFCCredential | undefined {
     return this.credentials.find((c) => c.id === id);
+  }
+
+  /**
+   * Get a credential by ID only when it is currently usable (active + unexpired).
+   * Returns undefined for an unknown, expired, suspended or revoked id so an
+   * explicitly-supplied credentialId is validated exactly like an auto-selected
+   * one (getActiveCredentials) instead of being trusted on its id alone.
+   */
+  getActiveCredentialById(id: string): NFCCredential | undefined {
+    const credential = this.getCredentialById(id);
+    return credential && this.isCredentialActive(credential) ? credential : undefined;
   }
 
   /**
