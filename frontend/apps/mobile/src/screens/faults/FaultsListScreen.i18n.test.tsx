@@ -24,7 +24,7 @@ import cs from '../../locales/cs.json';
 import de from '../../locales/de.json';
 import en from '../../locales/en.json';
 import sk from '../../locales/sk.json';
-import { FaultsListScreen } from './FaultsListScreen';
+import { FaultsListScreen, toUiFault } from './FaultsListScreen';
 
 jest.mock('../../hooks/useApi', () => ({
   useApiQuery: jest.fn(),
@@ -170,6 +170,23 @@ describe('fault chrome keys resolve to real, locale-distinct translations', () =
 });
 
 describe('reporter fallback is localized, not a hardcoded literal', () => {
+  it('toUiFault uses the injected fallback when the summary has no reporter_name', () => {
+    const summary = {
+      id: 'f1',
+      title: 'Leak',
+      status: 'new',
+      priority: 'low',
+      category: 'plumbing',
+      created_at: '2026-01-01T10:00:00Z',
+    };
+    // No fallback passed → empty string (no English literal baked into the mapper).
+    expect(toUiFault(summary).reportedBy).toBe('');
+    // Caller supplies the localized label, which flows straight through.
+    expect(toUiFault(summary, 'Obyvateľ').reportedBy).toBe('Obyvateľ');
+    // A present reporter_name always wins over the fallback.
+    expect(toUiFault({ ...summary, reporter_name: 'Jane' }, 'Obyvateľ').reportedBy).toBe('Jane');
+  });
+
   it('en carries "Resident" and every locale localizes it away from English', () => {
     expect(en.faults.reporterFallback).toBe('Resident');
     for (const locale of [sk, cs, de]) {
