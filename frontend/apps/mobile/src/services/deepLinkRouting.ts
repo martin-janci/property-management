@@ -50,6 +50,7 @@ export type Screen =
   | 'Leases'
   | 'LeaseDetail'
   | 'LeaseSignature'
+  | 'Scanner'
   | 'More';
 
 /**

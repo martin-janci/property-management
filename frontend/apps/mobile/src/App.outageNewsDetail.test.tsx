@@ -53,6 +53,7 @@ jest.mock('./hooks', () => ({
   }),
   usePushNotifications: () => ({ registerForPushNotifications: jest.fn() }),
   useDeepLinkRouting: jest.fn(),
+  useVoiceAssistant: jest.fn(),
 }));
 
 // ── Sync UI components ────────────────────────────────────────────────────────
