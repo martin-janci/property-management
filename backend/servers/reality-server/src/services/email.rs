@@ -175,6 +175,37 @@ impl SmtpSettings {
     }
 }
 
+/// Whether these SMTP settings would open a plaintext (non-TLS) connection.
+///
+/// With TLS disabled the transport is built via lettre's `builder_dangerous`,
+/// which sends the SMTP AUTH credentials and the message body in the clear. We
+/// still allow it for local/dev relays (e.g. MailHog on `localhost:1025`), but
+/// a production deployment must never run this way.
+fn smtp_is_plaintext(settings: &SmtpSettings) -> bool {
+    !settings.use_tls
+}
+
+/// Emit a loud startup warning when `settings` would use a plaintext (non-TLS)
+/// SMTP connection. Returns `true` when the warning fired.
+///
+/// Every transport builder calls this before falling back to
+/// `builder_dangerous`, so no reality-server deployment can silently send
+/// credentials and email contents over an unencrypted SMTP connection.
+fn warn_if_plaintext_smtp(settings: &SmtpSettings) -> bool {
+    if smtp_is_plaintext(settings) {
+        tracing::warn!(
+            host = %settings.host,
+            port = settings.port,
+            "SMTP_TLS is disabled — using a PLAINTEXT (non-TLS) SMTP connection. \
+             Credentials and email contents are sent unencrypted; use this only \
+             for local/dev relays (e.g. MailHog) and set SMTP_TLS=true in production."
+        );
+        true
+    } else {
+        false
+    }
+}
+
 /// Production transport: delivers the reset link over SMTP.
 pub struct SmtpPasswordResetMailer {
     transport: AsyncSmtpTransport<Tokio1Executor>,
@@ -185,6 +216,7 @@ pub struct SmtpPasswordResetMailer {
 
 impl SmtpPasswordResetMailer {
     fn new(settings: SmtpSettings, base_url: String) -> Result<Self> {
+        warn_if_plaintext_smtp(&settings);
         let creds = Credentials::new(settings.username.clone(), settings.password.clone());
         let builder = if settings.use_tls {
             AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&settings.host)?
@@ -294,6 +326,7 @@ pub fn build_alert_email_transport() -> Arc<dyn AlertEmailTransport> {
         tracing::info!("SMTP not configured; saved-search alert emails stay pending");
         return Arc::new(LogEmailTransport);
     };
+    warn_if_plaintext_smtp(&settings);
     let from = format!("{} <{}>", settings.from_name, settings.from_address);
     let creds = Credentials::new(settings.username.clone(), settings.password.clone());
     let builder = if settings.use_tls {
@@ -410,6 +443,7 @@ pub fn build_inquiry_notifier(repo: RealityPortalRepository) -> Arc<dyn InquiryN
     let Some(settings) = SmtpSettings::from_env() else {
         return Arc::new(LogInquiryNotifier);
     };
+    warn_if_plaintext_smtp(&settings);
     let from = format!("{} <{}>", settings.from_name, settings.from_address);
     let creds = Credentials::new(settings.username.clone(), settings.password.clone());
     let builder = if settings.use_tls {
