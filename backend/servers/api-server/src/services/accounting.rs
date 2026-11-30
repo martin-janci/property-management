@@ -448,6 +448,32 @@ impl AccountingService {
                 ))
             })?;
 
+        // Currency guard (cross-currency blind-match defense). A statement line
+        // and the invoice it is matched against must share a currency before we
+        // apply `line.amount` to the invoice's `paid_amount`. Without this, a
+        // confirm would add e.g. a EUR line amount straight onto a CZK invoice's
+        // paid total — amounts in different currencies are not comparable and
+        // must never be summed. The suggest-scorer already refuses to *propose*
+        // a cross-currency match (see `same_currency` in `score_invoice_match`),
+        // but `confirm_match` operates on a match id directly (a mismatched match
+        // can predate the scorer guard or arrive via another path), so the
+        // invariant has to be re-asserted here, before any financial mutation.
+        let invoice = self
+            .repo
+            .find_invoice_for_tenant(&mut *executor, tenant_id, p_match.invoice_id)
+            .await
+            .map_err(|e| AppError::Database(e.to_string()))?
+            .ok_or_else(|| {
+                AppError::NotFound(format!("Invoice {} not found", p_match.invoice_id))
+            })?;
+        if !same_currency(&line.currency, &invoice.currency) {
+            return Err(AppError::Conflict(format!(
+                "Match {match_id} links a {} statement line to a {} invoice; \
+                 cross-currency matches cannot be confirmed",
+                line.currency, invoice.currency
+            )));
+        }
+
         // 1. Update match state
         let mut updated_match = p_match.clone();
         updated_match.state = PaymentMatchState::Confirmed;
