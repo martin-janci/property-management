@@ -76,10 +76,20 @@ export function PaymentMatchingPage() {
     enabled: !!selectedLineId,
   });
 
+  // Every mutation logs its failure before the UI renders the localized error
+  // banner below. Without the `onError` hook the thrown request error was
+  // swallowed entirely — the banner told the user "it failed" but nothing ever
+  // reached the console/telemetry, so an operator couldn't tell a 403 from a
+  // 500 from a dropped connection. Mirror the project convention used by the
+  // other mutation surfaces (e.g. ContentModerationPage): log on `onError`, let
+  // the existing `isError` render state carry the user-facing message.
   const uploadMutation = useMutation({
     mutationFn: uploadStatement,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.accounting.statements() });
+    },
+    onError: (err) => {
+      console.error('Payment matching: statement upload failed', err);
     },
   });
 
@@ -88,12 +98,18 @@ export function PaymentMatchingPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.accounting.all });
     },
+    onError: (err) => {
+      console.error('Payment matching: confirm match failed', err);
+    },
   });
 
   const rejectMutation = useMutation({
     mutationFn: rejectMatch,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.accounting.all });
+    },
+    onError: (err) => {
+      console.error('Payment matching: reject match failed', err);
     },
   });
 
