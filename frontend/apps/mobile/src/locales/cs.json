@@ -188,7 +188,8 @@
     "filterAll": "Vsechny",
     "filterOpen": "Otevreno",
     "filterResolved": "Vyreseno",
-    "assignedTo": "Prirazeno:"
+    "assignedTo": "Prirazeno:",
+    "reporterFallback": "Obyvatel"
   },
   "news": {
     "backToList": "‹ Zpravy",
@@ -873,7 +874,8 @@
     "authorFallback": "Účastník",
     "send": "Odeslat",
     "title": "Zprávy",
-    "threadUnread": "{{count}} nové"
+    "threadUnread": "{{count}} nové",
+    "previewEmpty": "Zatím žádné zprávy."
   },
   "leases": {
     "loadError": "Nepodařilo se načíst nájemní smlouvy",

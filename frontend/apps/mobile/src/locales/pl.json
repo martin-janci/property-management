@@ -188,7 +188,8 @@
     "filterAll": "Wszystkie",
     "filterOpen": "Otwarte",
     "filterResolved": "Rozwiazane",
-    "assignedTo": "Przypisane do:"
+    "assignedTo": "Przypisane do:",
+    "reporterFallback": "Mieszkaniec"
   },
   "news": {
     "backToList": "‹ Aktualnosci",
@@ -833,7 +834,8 @@
     "authorFallback": "Uczestnik",
     "send": "Wyślij",
     "title": "Wiadomości",
-    "threadUnread": "{{count}} nowe"
+    "threadUnread": "{{count}} nowe",
+    "previewEmpty": "Brak wiadomości."
   },
   "leases": {
     "loadError": "Nie można załadować umów najmu",

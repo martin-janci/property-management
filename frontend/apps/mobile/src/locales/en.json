@@ -188,7 +188,8 @@
     "filterAll": "All",
     "filterOpen": "Open",
     "filterResolved": "Resolved",
-    "assignedTo": "Assigned to:"
+    "assignedTo": "Assigned to:",
+    "reporterFallback": "Resident"
   },
   "news": {
     "backToList": "‹ News",
@@ -869,7 +870,8 @@
     "authorFallback": "Participant",
     "send": "Send",
     "title": "Messages",
-    "threadUnread": "{{count}} new"
+    "threadUnread": "{{count}} new",
+    "previewEmpty": "No messages yet."
   },
   "leases": {
     "loadError": "Couldn't load leases",

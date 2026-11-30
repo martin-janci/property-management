@@ -188,7 +188,8 @@
     "filterAll": "Alle",
     "filterOpen": "Offen",
     "filterResolved": "Gelost",
-    "assignedTo": "Zugewiesen an:"
+    "assignedTo": "Zugewiesen an:",
+    "reporterFallback": "Bewohner"
   },
   "news": {
     "backToList": "‹ Nachrichten",
@@ -829,7 +830,8 @@
     "authorFallback": "Teilnehmer",
     "send": "Senden",
     "title": "Nachrichten",
-    "threadUnread": "{{count}} neu"
+    "threadUnread": "{{count}} neu",
+    "previewEmpty": "Noch keine Nachrichten."
   },
   "leases": {
     "loadError": "Mietverträge konnten nicht geladen werden",

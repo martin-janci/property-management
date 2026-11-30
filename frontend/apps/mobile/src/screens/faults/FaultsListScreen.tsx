@@ -95,8 +95,10 @@ const FAULT_CATEGORIES: readonly FaultCategory[] = [
 const narrow = <T extends string>(value: string, allowed: readonly T[], fallback: T): T =>
   (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
 
-/** Exported for unit testing. */
-export function toUiFault(f: ApiFaultSummary): Fault {
+/** Exported for unit testing. `reporterFallback` is the localized label used
+ *  when the summary carries no `reporter_name`; the caller resolves it via
+ *  `t('faults.reporterFallback')` so no user-facing copy is hardcoded here. */
+export function toUiFault(f: ApiFaultSummary, reporterFallback = ''): Fault {
   return {
     id: f.id,
     title: f.title,
@@ -109,7 +111,7 @@ export function toUiFault(f: ApiFaultSummary): Fault {
     // The summary carries no `updated_at`; fall back so the card shows a date.
     updatedAt: f.updated_at ?? f.created_at,
     photos: [],
-    reportedBy: f.reporter_name ?? 'Resident',
+    reportedBy: f.reporter_name ?? reporterFallback,
     assignedTo: f.assignee_name ?? undefined,
   };
 }
@@ -209,7 +211,8 @@ export function FaultsListScreen({ onNavigate }: FaultsListScreenProps) {
     { staleTime: 30_000 }
   );
 
-  const faults: Fault[] = (data?.faults ?? []).map(toUiFault);
+  const reporterFallback = t('faults.reporterFallback');
+  const faults: Fault[] = (data?.faults ?? []).map((f) => toUiFault(f, reporterFallback));
 
   const onRefresh = useCallback(async () => {
     await refetch();

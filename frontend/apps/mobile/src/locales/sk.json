@@ -188,7 +188,8 @@
     "filterAll": "Vsetky",
     "filterOpen": "Otvorene",
     "filterResolved": "Vyriesene",
-    "assignedTo": "Priradene:"
+    "assignedTo": "Priradene:",
+    "reporterFallback": "Obyvateľ"
   },
   "news": {
     "backToList": "‹ Spravy",
@@ -873,7 +874,8 @@
     "authorFallback": "Účastník",
     "send": "Odoslať",
     "title": "Správy",
-    "threadUnread": "{{count}} nové"
+    "threadUnread": "{{count}} nové",
+    "previewEmpty": "Zatiaľ žiadne správy."
   },
   "leases": {
     "loadError": "Nepodarilo sa načítať nájomné zmluvy",
