@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-29T18:31:59Z",
+  "archived_at": "2026-11-30T00:33:27Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -15675,6 +15675,25 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-document-hooks-hardcoded-sk-retry1",
+      "action": "ppt web ui document hooks hardcoded sk [retry 1/2 of failed code-review-ppt-web-ui-document-hooks-hardcoded-sk]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-ppt-web-ui-document-hooks-hardcoded-sk reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T02:41:19Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "code-review-ppt-web-ui-document-hooks-hardcoded-sk",
+      "retry_round": 1,
+      "stale_closed": {
+        "by": "dispatcher",
+        "date": "2026-11-29T22:41:39Z",
+        "note": "already-resolved on dev (070b54ad5); stale code-review finding — closed by dispatcher"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-documents-toast-hardcoded-mixed-locale",
       "action": "ppt web ui documents toast hardcoded mixed locale",
       "owner_role": "pm-tech-lead",
@@ -16596,6 +16615,27 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-invoice-vat-table-drift-retry1",
+      "action": "ppt web ui invoice vat table drift [retry 1/2 of failed code-review-ppt-web-ui-invoice-vat-table-drift]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-29T00:26:18Z (retry_of=code-review-ppt-web-ui-invoice-vat-table-drift reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T20:42:20Z) | gc1-reconcile 2026-11-30T00:27:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T00:26:18Z",
+      "retry_of": "code-review-ppt-web-ui-invoice-vat-table-drift",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3955,
+        "merged_at": "2026-11-29T22:37:14Z",
+        "at": "2026-11-30T00:27:58Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-iot-dashboard-swallows-query-errors",
       "action": "ppt web ui iot dashboard swallows query errors",
       "owner_role": "pm-backend",
@@ -17095,6 +17135,31 @@
         "merged_pr": 3858,
         "merged_at": "2026-11-27T06:38:39Z",
         "at": "2026-11-27T08:23:37Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-my-unit-page-no-i18n-states",
+      "action": "ppt web ui my unit page no i18n states",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2026-11-29T22:29:17Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-31"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-11-29T22:29:17Z"
       }
     },
     {
@@ -21247,6 +21312,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-22T04:23:41Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-agency-slug-i18n-retry1",
+      "action": "reality web agency slug i18n [retry 1/2 of failed code-review-reality-web-agency-slug-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-reality-web-agency-slug-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T02:44:14Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "code-review-reality-web-agency-slug-i18n",
+      "retry_round": 1,
+      "stale_closed": {
+        "by": "dispatcher",
+        "date": "2026-11-29T22:41:39Z",
+        "note": "already-resolved on dev (#3155+#3166); duplicate/stale finding — closed by dispatcher"
       }
     },
     {
@@ -39147,6 +39231,30 @@
       }
     },
     {
+      "id": "refactor-authcontext-tsx-hotspot",
+      "action": "churn: frontend/apps/mobile/src/contexts/AuthContext.tsx (210 lines, 2 touches, runs_seen=2)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-29T06:27:15Z (score=2 conf=high vector=refactor) | gc1-reconcile 2026-11-30T00:27:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T06:27:15Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3954,
+        "merged_at": "2026-11-29T22:36:55Z",
+        "at": "2026-11-30T00:27:58Z"
+      }
+    },
+    {
       "id": "refactor-churn-hotspot-api-server-auth-2026-07-31",
       "action": "Churn hotspot: backend/servers/api-server/src/routes/auth.rs — 2950 lines this window (runs_seen=5, no refactor PR yet)",
       "owner_role": "pm-tech-lead",
@@ -41983,6 +42091,54 @@
         "merged_pr": 3812,
         "merged_at": "2026-11-26T02:36:23Z",
         "at": "2026-11-26T04:23:34Z"
+      }
+    },
+    {
+      "id": "test-gap-pr-3895-screen-map-drift-ppt",
+      "action": "screen-map-drift (heuristic): PR #3895 touched ppt-web routes/* without updating docs/screens/ppt/*",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-29T06:27:15Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-11-30T00:27:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T06:27:15Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3952,
+        "merged_at": "2026-11-29T22:30:09Z",
+        "at": "2026-11-30T00:27:58Z"
+      }
+    },
+    {
+      "id": "test-gap-pr-3899-screen-map-drift-ppt",
+      "action": "screen-map-drift (heuristic): PR #3899 touched ppt-web routes/* without updating docs/screens/ppt/*",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-29T06:27:15Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-11-30T00:27:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T06:27:15Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3953,
+        "merged_at": "2026-11-29T22:29:57Z",
+        "at": "2026-11-30T00:27:58Z"
       }
     },
     {
