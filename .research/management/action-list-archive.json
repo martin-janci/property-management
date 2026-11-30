@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-30T06:30:10Z",
+  "archived_at": "2026-11-30T06:33:07Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -22039,6 +22039,21 @@
       }
     },
     {
+      "id": "code-review-reality-web-compare-button-i18n-retry1",
+      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web compare button i18n [retry 1/2 of failed code-review-reality-web-compare-button-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-29T20:25:15Z (retry_of=code-review-reality-web-compare-button-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T16:43:14Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T20:25:15Z",
+      "retry_of": "code-review-reality-web-compare-button-i18n",
+      "retry_round": 1,
+      "dup_closed": "ab98ecf comparison-i18n-gap (dispatcher 2026-11-30)"
+    },
+    {
       "id": "code-review-reality-web-compare-url-unvalidated-body",
       "action": "reality web compare url unvalidated body",
       "owner_role": "pm-backend",
@@ -22250,6 +22265,21 @@
         "vector": "bug",
         "generated": "2026-08-23T10:30:00Z"
       }
+    },
+    {
+      "id": "code-review-reality-web-comparison-tray-i18n-retry1",
+      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web comparison tray i18n [retry 1/2 of failed code-review-reality-web-comparison-tray-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-29T20:25:15Z (retry_of=code-review-reality-web-comparison-tray-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T16:43:14Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T20:25:15Z",
+      "retry_of": "code-review-reality-web-comparison-tray-i18n",
+      "retry_round": 1,
+      "dup_closed": "ab98ecf comparison-i18n-gap (dispatcher 2026-11-30)"
     },
     {
       "id": "code-review-reality-web-comparison-unchecked-cast",
@@ -23067,6 +23097,21 @@
         "vector": "bug",
         "generated": "2026-08-23T10:30:00Z"
       }
+    },
+    {
+      "id": "code-review-reality-web-listing-grid-empty-i18n-retry1",
+      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web listing grid empty i18n [retry 1/2 of failed code-review-reality-web-listing-grid-empty-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-29T20:25:15Z (retry_of=code-review-reality-web-listing-grid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T16:43:14Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T20:25:15Z",
+      "retry_of": "code-review-reality-web-listing-grid-empty-i18n",
+      "retry_round": 1,
+      "dup_closed": "ab98ecf comparison-i18n-gap (dispatcher 2026-11-30)"
     },
     {
       "id": "code-review-reality-web-listing-page-ssr-crash",

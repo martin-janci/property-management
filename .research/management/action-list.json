@@ -831,48 +831,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-reality-web-compare-button-i18n-retry1",
-      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web compare button i18n [retry 1/2 of failed code-review-reality-web-compare-button-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-29T20:25:15Z (retry_of=code-review-reality-web-compare-button-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T16:43:14Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T20:25:15Z",
-      "retry_of": "code-review-reality-web-compare-button-i18n",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-web-comparison-tray-i18n-retry1",
-      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web comparison tray i18n [retry 1/2 of failed code-review-reality-web-comparison-tray-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-29T20:25:15Z (retry_of=code-review-reality-web-comparison-tray-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T16:43:14Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T20:25:15Z",
-      "retry_of": "code-review-reality-web-comparison-tray-i18n",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-web-listing-grid-empty-i18n-retry1",
-      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web listing grid empty i18n [retry 1/2 of failed code-review-reality-web-listing-grid-empty-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-29T20:25:15Z (retry_of=code-review-reality-web-listing-grid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T16:43:14Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T20:25:15Z",
-      "retry_of": "code-review-reality-web-listing-grid-empty-i18n",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-ppt-web-ui-registry-full-page-reload",
       "action": "ppt web ui registry full page reload",
       "owner_role": "pm-backend",

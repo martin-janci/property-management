@@ -21642,6 +21642,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-web-compare-button-i18n-retry1",
+      "branch": "auto-impl/code-review-reality-web-compare-button-i-57dc9ce1",
+      "status": "failed",
+      "claimed_at": "2026-11-30T06:30:00Z",
+      "last_updated": "2026-11-30T06:34:00Z",
+      "status_changed_at": "2026-11-30T06:34:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "[not-spawned] dup-resolved-by-ab98ecf (comparison-i18n-gap); no remaining work — dispatcher closed at claim-time",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-compare-url-unvalidated-body",
       "branch": "auto-impl/code-review-reality-web-compare-url-unva-bfa0f02b",
       "status": "merged",
@@ -21840,6 +21862,28 @@
       "empty_branch": null,
       "rebase_attempts": 0,
       "reclaim_attempts": 1,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-comparison-tray-i18n-retry1",
+      "branch": "auto-impl/code-review-reality-web-comparison-tray-2ded7636",
+      "status": "failed",
+      "claimed_at": "2026-11-30T06:30:00Z",
+      "last_updated": "2026-11-30T06:34:00Z",
+      "status_changed_at": "2026-11-30T06:34:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "[not-spawned] dup-resolved-by-ab98ecf (comparison-i18n-gap); no remaining work — dispatcher closed at claim-time",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
     },
@@ -22692,6 +22736,28 @@
       "empty_branch": null,
       "rebase_attempts": 0,
       "reclaim_attempts": 1,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-listing-grid-empty-i18n-retry1",
+      "branch": "auto-impl/code-review-reality-web-listing-grid-emp-dbba06da",
+      "status": "failed",
+      "claimed_at": "2026-11-30T06:30:00Z",
+      "last_updated": "2026-11-30T06:34:00Z",
+      "status_changed_at": "2026-11-30T06:34:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "[not-spawned] dup-resolved-by-ab98ecf (comparison-i18n-gap); no remaining work — dispatcher closed at claim-time",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
     },
@@ -40972,5 +41038,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-11-30T06:30:09Z"
+  "archived_at": "2026-11-30T06:33:07Z"
 }
