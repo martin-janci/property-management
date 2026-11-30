@@ -282,7 +282,8 @@ impl Scheduler {
     /// instead [`MissedTickBehavior::Skip`] the backlog: at most one tick fires
     /// per overrun and the loop resumes on its normal cadence.
     fn build_ticker(interval_secs: u64) -> tokio::time::Interval {
-        let ticker = interval(Duration::from_secs(interval_secs));
+        let mut ticker = interval(Duration::from_secs(interval_secs));
+        ticker.set_missed_tick_behavior(MissedTickBehavior::Skip);
         ticker
     }
 
