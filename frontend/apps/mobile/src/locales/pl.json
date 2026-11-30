@@ -966,5 +966,19 @@
       "hoursAgo": "{{count}} godz. temu",
       "daysAgo": "{{count}} dni temu"
     }
+  },
+  "scanner": {
+    "title": "Skanuj kod QR",
+    "requestingPermission": "Prośba o dostęp do aparatu…",
+    "permissionDeniedTitle": "Wymagany dostęp do aparatu",
+    "grantAccess": "Zezwól na dostęp do aparatu",
+    "instruction": "Skieruj aparat na kod QR, aby go zeskanować.",
+    "manualEntryLabel": "Wprowadź kod ręcznie",
+    "manualEntryPlaceholder": "Wklej lub wpisz wartość QR",
+    "scanButton": "Skanuj",
+    "externalUrlTitle": "Otworzyć link zewnętrzny?",
+    "openLink": "Otwórz link",
+    "unrecognizedTitle": "Nierozpoznany kod",
+    "unrecognizedMessage": "Ta aplikacja nie rozpoznaje tego kodu QR."
   }
 }
