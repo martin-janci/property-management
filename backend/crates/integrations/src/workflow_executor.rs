@@ -3,7 +3,9 @@
 //! Executes workflow actions in sequence with retry and failure handling.
 //!
 //! Supported action types:
-//! - send_email: Send email via configured provider
+//! - send_email: not implemented in this low-level executor (returns an
+//!   explicit not-implemented error — delivery happens in api-server's
+//!   `ActionRegistry`/`EmailService`, which sits above this crate)
 //! - send_notification: Push notification to users
 //! - create_fault: Create a new fault report
 //! - assign_task: Assign task to a user
@@ -29,6 +31,9 @@ use uuid::Uuid;
 pub enum WorkflowExecutionError {
     #[error("Action type not supported: {0}")]
     UnsupportedActionType(String),
+
+    #[error("Action '{0}' is not implemented in this executor")]
+    ActionNotImplemented(String),
 
     #[error("Invalid action configuration: {0}")]
     InvalidConfig(String),
@@ -310,40 +315,38 @@ impl WorkflowExecutor {
     // =========================================================================
 
     /// Execute send email action.
+    ///
+    /// This low-level executor has **no email backend wired in**. The
+    /// `integrations` crate sits below `api-server`, so it cannot reach the
+    /// shared `EmailService`; real delivery for workflow `send_email` actions
+    /// happens in `api_server::services::actions::EmailActionExecutor`, which
+    /// the production workflow path uses instead.
+    ///
+    /// Previously this method logged the recipients and returned
+    /// `{"sent": true}` without sending anything (the optional callback below
+    /// is only a side-channel notification — it never carries the message body,
+    /// so it cannot deliver mail). That meant any caller of this executor
+    /// believed an email had gone out when none had. It now returns an explicit
+    /// [`WorkflowExecutionError::ActionNotImplemented`] instead of a false
+    /// success. The config is still parsed first so malformed actions keep
+    /// failing fast with `InvalidConfig`.
     async fn execute_send_email(&self, config: &Value) -> Result<Value, WorkflowExecutionError> {
         let email_config: SendEmailConfig =
             serde_json::from_value(config.clone()).map_err(|e| {
                 WorkflowExecutionError::InvalidConfig(format!("Invalid email config: {}", e))
             })?;
 
-        // In production, this would call an email service (SendGrid, SES, etc.)
-        // For now, log and return success
-        tracing::info!(
-            "Sending email to {:?} with subject: {}",
-            email_config.to,
-            email_config.subject
+        tracing::warn!(
+            recipients = ?email_config.to,
+            subject = %email_config.subject,
+            "send_email action invoked on the integrations WorkflowExecutor, which has no email \
+             backend; refusing to report a false success — deliver via api-server's \
+             ActionRegistry/EmailService instead"
         );
 
-        // If there's a callback URL configured, notify it
-        if let Some(ref callback_url) = self.action_callback_url {
-            let _ = self
-                .http_client
-                .post(format!("{}/email", callback_url))
-                .json(&serde_json::json!({
-                    "action": "send_email",
-                    "to": email_config.to,
-                    "subject": email_config.subject,
-                    "status": "sent"
-                }))
-                .send()
-                .await;
-        }
-
-        Ok(serde_json::json!({
-            "sent": true,
-            "recipients": email_config.to.len(),
-            "subject": email_config.subject
-        }))
+        Err(WorkflowExecutionError::ActionNotImplemented(
+            action_type::SEND_EMAIL.to_string(),
+        ))
     }
 
     /// Execute send notification action.
