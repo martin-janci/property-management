@@ -27,18 +27,18 @@
     {
       "task_id": "code-review-reality-server-smtp-plaintext-no-warn",
       "branch": "auto-impl/code-review-reality-server-smtp-plaintex-b59d13d8",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-30T20:35:18Z",
-      "last_updated": "2026-11-30T20:35:18Z",
-      "status_changed_at": "2026-11-30T20:35:18Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-30T21:20:53Z",
+      "status_changed_at": "2026-11-30T21:20:53Z",
+      "pr_number": 3981,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3981",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3981 status=partial->review: SMTP plaintext warning wired into all 3 transport builders; fmt+clippy+235 tests green incl 2 new; verify failed only on DB-less layout_namespace_tests (env, not diff); PR auto-opened by dispatcher, backend.yml CI authoritative",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -91,5 +91,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-30T20:46:32Z"
+  "generated": "2026-11-30T21:20:53Z"
 }
