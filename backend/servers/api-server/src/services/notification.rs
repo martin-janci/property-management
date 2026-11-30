@@ -1551,4 +1551,159 @@ mod tests {
             "a nil-id group touched inside the retention window must not be reset"
         );
     }
+
+    /// Characterization: the full `NotificationType → event_type` table. These
+    /// strings are a cross-boundary contract — they key granular notification
+    /// preferences in the DB (`as_event_type` feeds `get_user_event_preference`)
+    /// and are matched by clients — so every variant's string is pinned here,
+    /// not just the three spot-checked in `test_notification_type_event_type`.
+    /// The `match` in `as_event_type` is exhaustive, so adding a variant without
+    /// a string is a compile error; this test additionally guards the *value* of
+    /// each string against an accidental rename.
+    #[test]
+    fn as_event_type_pins_every_variant_string() {
+        use NotificationType::*;
+        let cases = [
+            (AnnouncementPublished, "announcement.published"),
+            (
+                AnnouncementAcknowledgmentRequired,
+                "announcement.acknowledgment_required",
+            ),
+            (VoteStarted, "vote.started"),
+            (VoteEndingSoon, "vote.ending_soon"),
+            (VoteClosed, "vote.closed"),
+            (VoteResultsAvailable, "vote.results_available"),
+            (MeterReadingDue, "meter.reading_due"),
+            (PaymentDue, "payment.due"),
+            (PaymentOverdue, "payment.overdue"),
+            (VoteReminderNotVoted, "vote.reminder_not_voted"),
+            (SessionExpiringSoon, "session.expiring_soon"),
+            (WorkflowAction, "workflow.action"),
+        ];
+        for (ty, expected) in cases {
+            assert_eq!(ty.as_event_type(), expected, "event_type string for {ty:?}");
+        }
+    }
+
+    /// `push_entity_type` deep-links only the two tappable categories
+    /// (Announcements, Votes). Everything else — System (meter / session /
+    /// workflow) and Financial (payments) — returns `None`, so the mobile app
+    /// gets no `type`/`id` tap target. Pins the category→link mapping directly
+    /// rather than only through `to_push_notification`.
+    #[test]
+    fn push_entity_type_links_only_announcements_and_votes() {
+        assert_eq!(
+            push_entity_type(NotificationType::AnnouncementPublished),
+            Some("announcement")
+        );
+        assert_eq!(
+            push_entity_type(NotificationType::AnnouncementAcknowledgmentRequired),
+            Some("announcement")
+        );
+        assert_eq!(push_entity_type(NotificationType::VoteClosed), Some("vote"));
+        assert_eq!(push_entity_type(NotificationType::PaymentOverdue), None);
+        assert_eq!(push_entity_type(NotificationType::MeterReadingDue), None);
+        assert_eq!(
+            push_entity_type(NotificationType::SessionExpiringSoon),
+            None
+        );
+        assert_eq!(push_entity_type(NotificationType::WorkflowAction), None);
+    }
+
+    /// Characterization: for a category the mobile app does not deep-link
+    /// (Financial / System → `push_entity_type` is `None`),
+    /// `to_push_notification` still attaches `entity_id` to `data`, but omits the
+    /// `type`/`id` tap-routing pair. The two are built from independent
+    /// conditions in `to_push_notification` (`entity_id` on `Some(id)`, the
+    /// routing pair additionally on `entity_type.is_some()`), so a refactor that
+    /// folds them together would silently drop the entity id for payment / meter
+    /// / session pushes.
+    #[test]
+    fn push_data_carries_entity_id_without_routing_pair_for_non_linked_category() {
+        let user_id = Uuid::new_v4();
+        let invoice_id = Uuid::new_v4();
+        let notification = Notification {
+            notification_type: NotificationType::PaymentDue,
+            title: "Payment Reminder".to_string(),
+            body: "Due soon".to_string(),
+            data: serde_json::json!({ "invoice_id": invoice_id }),
+            channels: vec![NotificationChannel::Push],
+        };
+
+        let push = to_push_notification(user_id, &notification, Some(invoice_id));
+        assert_eq!(push.category, NotificationCategory::Financial);
+        let data = push.data.expect("data payload");
+        // entity_id is attached whenever an id is present, regardless of category.
+        assert_eq!(data["entity_id"], invoice_id.to_string());
+        assert_eq!(data["event_type"], "payment.due");
+        // The tap-routing `type`/`id` pair is only added for deep-linked
+        // categories, so it must be absent for a Financial push.
+        assert!(
+            data.get("type").is_none(),
+            "a non-linked category must not set the routing `type`"
+        );
+        assert!(
+            data.get("id").is_none(),
+            "a non-linked category must not set the routing `id`"
+        );
+    }
+
+    /// Characterization: when a notification's `data` is not a JSON object,
+    /// `to_push_notification` starts from a fresh map — the non-object payload is
+    /// dropped — but still injects `event_type` and, for a deep-linked category,
+    /// the `type`/`id` routing pair. Pins the `_ => serde_json::Map::new()`
+    /// fallback arm of the `data` match.
+    #[test]
+    fn push_data_falls_back_to_fresh_map_for_non_object_data() {
+        let user_id = Uuid::new_v4();
+        let vote_id = Uuid::new_v4();
+        let notification = Notification {
+            notification_type: NotificationType::VoteStarted,
+            title: "New vote".to_string(),
+            body: "Roof".to_string(),
+            data: serde_json::Value::Null, // not an object → fresh-map fallback
+            channels: vec![NotificationChannel::Push],
+        };
+
+        let push = to_push_notification(user_id, &notification, Some(vote_id));
+        let data = push.data.expect("data payload");
+        assert!(
+            data.is_object(),
+            "non-object data must be replaced by a fresh object map"
+        );
+        assert_eq!(data["event_type"], "vote.started");
+        // A deep-linked category still gets its routing pair even from a fresh map.
+        assert_eq!(data["type"], "vote");
+        assert_eq!(data["id"], vote_id.to_string());
+    }
+
+    /// Characterization: `claim_send_in_cache` evicts entries older than twice
+    /// the dedup window on every call (the `retain` sweep), so the cache cannot
+    /// grow without bound. A later claim for an unrelated key sweeps out a stamp
+    /// that is more than `2 × window` old, while a stamp still inside that span
+    /// is retained.
+    #[test]
+    fn claim_send_evicts_entries_older_than_twice_the_window() {
+        let mut cache = std::collections::HashMap::new();
+        let key_a = dedup_key();
+        let key_b = dedup_key();
+        let t0 = Utc::now();
+
+        assert!(!claim_send_in_cache(&mut cache, key_a.clone(), 300, t0));
+        assert_eq!(cache.len(), 1);
+
+        // A claim for a different key more than 2× the window later evicts the
+        // stale stamp for key_a as a side effect of the retain sweep.
+        let later = t0 + Duration::seconds(300 * 2 + 1);
+        assert!(!claim_send_in_cache(&mut cache, key_b.clone(), 300, later));
+        assert!(
+            !cache.contains_key(&key_a),
+            "a stamp older than twice the window must be evicted"
+        );
+        assert!(
+            cache.contains_key(&key_b),
+            "the just-claimed key must remain in the cache"
+        );
+        assert_eq!(cache.len(), 1);
+    }
 }
