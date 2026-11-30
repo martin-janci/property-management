@@ -739,24 +739,6 @@
       }
     },
     {
-      "id": "code-review-api-core-workflow-email-noop-success",
-      "action": "api core workflow email noop success",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T12:26:37Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-29"
-      }
-    },
-    {
       "id": "code-review-api-core-workflow-notify-noop-success",
       "action": "api core workflow notify noop success",
       "owner_role": "pm-backend",
