@@ -831,24 +831,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-ppt-web-ui-registry-full-page-reload",
-      "action": "ppt web ui registry full page reload",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-29T20:25:16Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T20:25:16Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-29"
-      }
-    },
-    {
       "id": "code-review-api-core-scheduler-burst-ticks",
       "action": "api core scheduler burst ticks",
       "owner_role": "pm-backend",

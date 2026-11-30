@@ -17781,6 +17781,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-registry-full-page-reload",
+      "branch": "auto-impl/code-review-ppt-web-ui-registry-full-pag-921a8229",
+      "status": "failed",
+      "claimed_at": "2026-11-30T06:30:00Z",
+      "last_updated": "2026-11-30T06:42:00Z",
+      "status_changed_at": "2026-11-30T06:42:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=already-fixed on dev by PR #3755 (09c1f3cc5): RegistryPage nav handlers use useNavigate, forms call preventDefault, test pins no-reload; no remaining full-page reload. No code change warranted.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-registry-full-reload-nav",
       "branch": "auto-impl/code-review-ppt-web-ui-registry-full-rel-ac48cd42",
       "status": "failed",
@@ -41060,5 +41082,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-11-30T06:34:59Z"
+  "archived_at": "2026-11-30T06:36:52Z"
 }
