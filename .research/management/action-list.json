@@ -795,96 +795,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-api-core-scheduler-burst-ticks",
-      "action": "api core scheduler burst ticks",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-29T20:25:16Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T20:25:16Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-10-29"
-      }
-    },
-    {
-      "id": "code-review-api-core-registry-rebuilt-per-exec",
-      "action": "api core registry rebuilt per exec",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-29T20:25:16Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T20:25:16Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-10-28"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-api-401-handler-no-trycatch",
-      "action": "ppt web core api 401 handler no trycatch",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-29T20:25:16Z (tier1d ppt-web-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T20:25:16Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-10-28"
-      }
-    },
-    {
-      "id": "code-review-mobile-rn-nfc-explicit-id-no-expiry",
-      "action": "mobile rn nfc explicit id no expiry",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-29T20:25:16Z (tier1d mobile-rn score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T20:25:16Z",
-      "signal_ref": {
-        "segment": "mobile-rn",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-27"
-      }
-    },
-    {
-      "id": "code-review-mobile-rn-i18n-hardcoded-strings",
-      "action": "mobile rn i18n hardcoded strings",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-30T00:29:00Z (tier1d mobile-rn score=1 vector=improvement)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T00:29:00Z",
-      "signal_ref": {
-        "segment": "mobile-rn",
-        "score": 1,
-        "vector": "improvement",
-        "generated": "2026-10-27"
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-registry-hard-nav-reload",
       "action": "ppt web ui registry hard nav reload",
       "owner_role": "pm-tech-lead",
@@ -918,24 +828,6 @@
         "score": 1,
         "vector": "improvement",
         "generated": "2026-10-27"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-faultlist-no-i18n",
-      "action": "ppt web ui faultlist no i18n",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-30T00:29:00Z (tier1d ppt-web-ui score=2 vector=i18n)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T00:29:00Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "i18n",
-        "generated": "2026-10-14"
       }
     },
     {
@@ -989,24 +881,6 @@
         "segment": "ppt-web-ui",
         "score": 1,
         "vector": "i18n",
-        "generated": "2026-10-14"
-      }
-    },
-    {
-      "id": "code-review-reality-server-realtors-err-string-status",
-      "action": "reality server realtors err string status",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-30T00:29:00Z (tier1d reality-server score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T00:29:00Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 1,
-        "vector": "bug",
         "generated": "2026-10-14"
       }
     },
@@ -1114,20 +988,6 @@
       "first_open_at": "2026-11-30T14:26:58Z",
       "retry_of": "code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk",
       "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-web-csv-import-filepick-no-type-guard-retry2",
-      "action": "reality web csv import filepick no type guard [retry 2/2 of failed code-review-reality-web-csv-import-filepick-no-type-guard]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-30T14:26:58Z (retry_of=code-review-reality-web-csv-import-filepick-no-type-guard reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T08:35:12Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T14:26:58Z",
-      "retry_of": "code-review-reality-web-csv-import-filepick-no-type-guard",
-      "retry_round": 2
     },
     {
       "id": "code-review-ppt-web-core-route-toasts-i18n-gap-retry2",

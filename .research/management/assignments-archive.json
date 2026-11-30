@@ -16467,6 +16467,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-faultlist-no-i18n",
+      "branch": "auto-impl/code-review-ppt-web-ui-faultlist-no-i18n-bc882b95",
+      "status": "failed",
+      "claimed_at": "2026-11-30T20:35:18Z",
+      "last_updated": "2026-11-30T20:40:04Z",
+      "status_changed_at": "2026-11-30T20:40:04Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked: stale finding — FaultList.tsx already fully i18n (dev commit a3a123f73); no diff to ship",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": true,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-faulttimeline-rating-repeat-crash",
       "branch": "auto-impl/code-review-ppt-web-ui-faulttimeline-rat-0641a80e",
       "status": "merged",
@@ -20641,6 +20663,28 @@
       "merge_attempted_at": "2026-11-12T00:31:15Z"
     },
     {
+      "task_id": "code-review-reality-server-realtors-err-string-status",
+      "branch": "auto-impl/code-review-reality-server-realtors-err-1feeb6f5",
+      "status": "failed",
+      "claimed_at": "2026-11-30T20:35:18Z",
+      "last_updated": "2026-11-30T20:40:55Z",
+      "status_changed_at": "2026-11-30T20:40:55Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked: already-resolved duplicate — DB errors now classified by typed sqlx variant (db_error_or); fixed by PRs #3302,#3345",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": true,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-server-record-view-no-check",
       "branch": "auto-impl/code-review-reality-server-record-view-n-df877633",
       "status": "merged",
@@ -22360,6 +22404,28 @@
       "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-csv-import-filepick-no-type-guard-retry2",
+      "branch": "auto-impl/code-review-reality-web-csv-import-filep-e824c114",
+      "status": "failed",
+      "claimed_at": "2026-11-30T20:35:18Z",
+      "last_updated": "2026-11-30T20:40:27Z",
+      "status_changed_at": "2026-11-30T20:40:27Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=done: superseded — CSV filepick type-guard already landed via PR #3436 (ef1a15b06); no diff to ship",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": true,
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
@@ -41360,5 +41426,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-11-30T20:34:34Z"
+  "archived_at": "2026-11-30T20:41:55Z"
 }
