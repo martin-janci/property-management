@@ -42,6 +42,8 @@ export { OutageDetailScreen, OutagesScreen } from './outages';
 export { PersonMonthsScreen } from './person-months';
 // Profile screens (UC-14.6)
 export { ProfileScreen } from './profile';
+// QR scanner (Epic 49 - Story 49.3)
+export { QRScannerScreen } from './scanner';
 // Settings screens (Epic 49)
 export { WidgetSettingsScreen } from './settings';
 export type { Vote, VoteOption, VoteStatus, VoteType } from './voting';
