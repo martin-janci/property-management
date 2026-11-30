@@ -806,27 +806,43 @@ impl VoteRepository {
         let title = data.title.clone();
         let quorum_type = data.quorum_type.clone();
 
-        let vote = self.create_poll_rls(&self.pool, data).await?;
+        // The vote row and its audit entry must be created atomically: a
+        // failure writing the audit entry must roll back the vote so no
+        // orphaned `votes` row is left behind (see the non-atomic-orphan
+        // code-review finding). Run both inside one transaction.
+        let mut tx = self.pool.begin().await?;
 
-        // Create audit log entry (using legacy pool)
-        self.create_audit_entry(CreateVoteAuditLog {
-            vote_id: vote.id,
-            user_id: Some(created_by),
-            action: audit_action::VOTE_CREATED.to_string(),
-            data: serde_json::json!({
-                "title": title,
-                "quorum_type": quorum_type,
-            }),
-            ip_address: None,
-            user_agent: None,
-        })
+        let vote = self.create_poll_rls(&mut *tx, data).await?;
+
+        Self::create_audit_entry_rls(
+            &mut *tx,
+            CreateVoteAuditLog {
+                vote_id: vote.id,
+                user_id: Some(created_by),
+                action: audit_action::VOTE_CREATED.to_string(),
+                data: serde_json::json!({
+                    "title": title,
+                    "quorum_type": quorum_type,
+                }),
+                ip_address: None,
+                user_agent: None,
+            },
+        )
         .await?;
+
+        tx.commit().await?;
 
         Ok(vote)
     }
 
     /// Create a new vote (Story 5.1) - non-deprecated version for internal use.
     pub async fn create_vote(&self, data: CreateVote) -> Result<Vote, SqlxError> {
+        // The vote row and its audit entry must be created atomically: a
+        // failure writing the audit entry must roll back the vote so no
+        // orphaned `votes` row is left behind (see the non-atomic-orphan
+        // code-review finding). Run both inside one transaction.
+        let mut tx = self.pool.begin().await?;
+
         let vote = sqlx::query_as::<_, Vote>(
             r#"
             INSERT INTO votes (
@@ -849,22 +865,27 @@ impl VoteRepository {
         .bind(data.allow_delegation.unwrap_or(true))
         .bind(data.anonymous_voting.unwrap_or(false))
         .bind(data.created_by)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await?;
 
-        // Create audit log entry
-        self.create_audit_entry(CreateVoteAuditLog {
-            vote_id: vote.id,
-            user_id: Some(data.created_by),
-            action: audit_action::VOTE_CREATED.to_string(),
-            data: serde_json::json!({
-                "title": data.title,
-                "quorum_type": data.quorum_type,
-            }),
-            ip_address: None,
-            user_agent: None,
-        })
+        // Create audit log entry on the same transaction.
+        Self::create_audit_entry_rls(
+            &mut *tx,
+            CreateVoteAuditLog {
+                vote_id: vote.id,
+                user_id: Some(data.created_by),
+                action: audit_action::VOTE_CREATED.to_string(),
+                data: serde_json::json!({
+                    "title": data.title,
+                    "quorum_type": data.quorum_type,
+                }),
+                ip_address: None,
+                user_agent: None,
+            },
+        )
         .await?;
+
+        tx.commit().await?;
 
         Ok(vote)
     }
