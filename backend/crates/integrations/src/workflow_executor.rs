@@ -350,6 +350,20 @@ impl WorkflowExecutor {
     }
 
     /// Execute send notification action.
+    ///
+    /// Like [`Self::execute_send_email`], this low-level executor has no
+    /// notification backend: the `integrations` crate sits below `api-server`,
+    /// so it cannot reach whatever push/notification service delivers to users.
+    ///
+    /// Previously this method logged the recipients and returned
+    /// `{"sent": true}` without pushing anything. The optional action callback
+    /// below is only a side-channel ping — it carries the `title` but never
+    /// delivers the notification body to a device — so it cannot stand in for
+    /// real delivery. That meant any caller of this executor believed users had
+    /// been notified when none had. It now returns an explicit
+    /// [`WorkflowExecutionError::ActionNotImplemented`] instead of a false
+    /// success. The config is still parsed first so malformed actions keep
+    /// failing fast with `InvalidConfig`.
     async fn execute_send_notification(
         &self,
         config: &Value,
@@ -359,32 +373,17 @@ impl WorkflowExecutor {
                 WorkflowExecutionError::InvalidConfig(format!("Invalid notification config: {}", e))
             })?;
 
-        tracing::info!(
-            "Sending notification to {} users: {}",
-            notif_config.user_ids.len(),
-            notif_config.title
+        tracing::warn!(
+            recipients = notif_config.user_ids.len(),
+            title = %notif_config.title,
+            "send_notification action invoked on the integrations WorkflowExecutor, which has no \
+             notification backend; refusing to report a false success — deliver via api-server's \
+             notification service instead"
         );
 
-        // Notify callback if configured
-        if let Some(ref callback_url) = self.action_callback_url {
-            let _ = self
-                .http_client
-                .post(format!("{}/notification", callback_url))
-                .json(&serde_json::json!({
-                    "action": "send_notification",
-                    "user_ids": notif_config.user_ids,
-                    "title": notif_config.title,
-                    "status": "sent"
-                }))
-                .send()
-                .await;
-        }
-
-        Ok(serde_json::json!({
-            "sent": true,
-            "recipients": notif_config.user_ids.len(),
-            "title": notif_config.title
-        }))
+        Err(WorkflowExecutionError::ActionNotImplemented(
+            action_type::SEND_NOTIFICATION.to_string(),
+        ))
     }
 
     /// Execute webhook action.
