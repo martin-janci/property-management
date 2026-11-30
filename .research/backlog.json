@@ -17542,21 +17542,23 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
-        "rotating-expert-review 2026-11-28 mobile-rn"
+        "rotating-expert-review 2026-11-28 mobile-rn",
+        "PR #3944"
       ],
       "evidence": [
         "frontend/apps/mobile/src/onboarding/HelpCenter.ts:96-107 — categoryLabels Record<FAQCategory,string> hardcoded English; returned by getFAQCategories() as user-facing label",
         "frontend/apps/mobile/src/onboarding/HelpCenter.ts:208-380 — loadDefaultContent() hardcodes every FAQ question/answer/tags and every HelpContent title/shortDescription/fullContent as English literals",
-        "frontend/apps/mobile/src/screens/help/HelpCenterScreen.tsx:212 — renders {cat.label} straight from HelpCenter; lines 64/70 render {faq.question}/{faq.answer}; surrounding chrome uses t('help.*')"
+        "frontend/apps/mobile/src/screens/help/HelpCenterScreen.tsx:212 — renders {cat.label} straight from HelpCenter; lines 64/70 render {faq.question}/{faq.answer}; surrounding chrome uses t('help.*')",
+        "resolved 2026-11-30: PR #3944 (re-impl of #3916) landed — categoryLabels Record<> and loadDefaultContent hardcoded strings no longer present in cited files; all display copy now i18n keys under help.* namespace"
       ],
       "files": [
         "frontend/apps/mobile/src/onboarding/HelpCenter.ts",
         "frontend/apps/mobile/src/screens/help/HelpCenterScreen.tsx"
       ],
       "created_at": "2026-11-28",
-      "updated_at": "2026-11-28",
+      "updated_at": "2026-11-30",
       "plan": null
     },
     {
@@ -17769,6 +17771,70 @@
         "assignment_status": "merged",
         "pr_number": 3953
       }
+    },
+    {
+      "id": "test-gap-pr-3966-screen-map-drift-ppt",
+      "title": "screen-map drift: PR #3966 touched ppt-web routes without updating docs/screens/ppt/*.md",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3966",
+        "screen-map drift heuristic 2026-11-30"
+      ],
+      "evidence": [
+        "PR #3966 touched frontend/apps/ppt-web/src/routes/groups/financial.list-role-gate.route.test.tsx — test-file-only trigger; heuristic caveat applies (review candidate, not promotable without human confirmation)"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/financial.list-role-gate.route.test.tsx"
+      ],
+      "created_at": "2026-11-30",
+      "updated_at": "2026-11-30",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-3950-screen-map-drift-ppt",
+      "title": "screen-map drift: PR #3950 touched ppt-web person-months route without updating docs/screens/ppt/*.md",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3950",
+        "screen-map drift heuristic 2026-11-30"
+      ],
+      "evidence": [
+        "PR #3950 touched frontend/apps/ppt-web/src/routes/groups/person-months.tsx + its colocated route test — check if person-months screen-map needs update"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/person-months.tsx"
+      ],
+      "created_at": "2026-11-30",
+      "updated_at": "2026-11-30",
+      "plan": null
+    },
+    {
+      "id": "refactor-mobile-app-tsx-churn-2026-11-30",
+      "title": "churn: frontend/apps/mobile/src/App.tsx (3 touches, runs_seen will be 3 after this run)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn 2026-11-30",
+        "PR #3964 (voice assistant wire)",
+        "PR #3957 (QR scan wire)"
+      ],
+      "evidence": [
+        "mobile App.tsx 3 touches this run from voice-assistant + QR-scan + i18n sweep landing together; repeated-churn signal fires (prior runs_seen=2)"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/App.tsx"
+      ],
+      "created_at": "2026-11-30",
+      "updated_at": "2026-11-30",
+      "plan": null
     }
   ]
 }
