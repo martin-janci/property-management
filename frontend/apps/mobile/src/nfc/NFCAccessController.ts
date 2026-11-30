@@ -113,10 +113,14 @@ export class NFCAccessController {
       throw new Error('NFC not ready');
     }
 
-    // Use specified credential or find active one
+    // Use specified credential or find active one. The explicit-id path must
+    // re-validate status/validUntil exactly like the auto-select path below —
+    // getActiveCredentialById() applies the same active+unexpired bar as
+    // getActiveCredentials(), so a caller can't start a session (and transmit)
+    // with an expired/revoked credential by passing its id directly.
     let credential: NFCCredential | undefined;
     if (credentialId) {
-      credential = this.credentialManager.getCredentialById(credentialId);
+      credential = this.credentialManager.getActiveCredentialById(credentialId);
     } else {
       const activeCredentials = this.credentialManager.getActiveCredentials();
       if (activeCredentials.length === 1) {
