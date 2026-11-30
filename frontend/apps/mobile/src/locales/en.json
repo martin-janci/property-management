@@ -1033,5 +1033,19 @@
       "hoursAgo": "{{count}}h ago",
       "daysAgo": "{{count}}d ago"
     }
+  },
+  "scanner": {
+    "title": "Scan QR Code",
+    "requestingPermission": "Requesting camera permission…",
+    "permissionDeniedTitle": "Camera access needed",
+    "grantAccess": "Grant camera access",
+    "instruction": "Point your camera at a QR code to scan it.",
+    "manualEntryLabel": "Enter code manually",
+    "manualEntryPlaceholder": "Paste or type a QR value",
+    "scanButton": "Scan",
+    "externalUrlTitle": "Open external link?",
+    "openLink": "Open link",
+    "unrecognizedTitle": "Unrecognized code",
+    "unrecognizedMessage": "This QR code isn't recognized by the app."
   }
 }

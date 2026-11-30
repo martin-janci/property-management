@@ -993,5 +993,19 @@
       "hoursAgo": "{{count}} órája",
       "daysAgo": "{{count}} napja"
     }
+  },
+  "scanner": {
+    "title": "QR-kód beolvasása",
+    "requestingPermission": "Kamera engedély kérése…",
+    "permissionDeniedTitle": "Kamera-hozzáférés szükséges",
+    "grantAccess": "Kamera-hozzáférés engedélyezése",
+    "instruction": "Irányítsa a kamerát egy QR-kódra a beolvasáshoz.",
+    "manualEntryLabel": "Kód megadása kézzel",
+    "manualEntryPlaceholder": "Illessze be vagy írja be a QR-értéket",
+    "scanButton": "Beolvasás",
+    "externalUrlTitle": "Külső hivatkozás megnyitása?",
+    "openLink": "Hivatkozás megnyitása",
+    "unrecognizedTitle": "Ismeretlen kód",
+    "unrecognizedMessage": "Az alkalmazás nem ismeri fel ezt a QR-kódot."
   }
 }

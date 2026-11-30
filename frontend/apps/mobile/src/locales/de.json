@@ -993,5 +993,19 @@
       "hoursAgo": "vor {{count}} Std",
       "daysAgo": "vor {{count}} T"
     }
+  },
+  "scanner": {
+    "title": "QR-Code scannen",
+    "requestingPermission": "Kameraberechtigung wird angefordert…",
+    "permissionDeniedTitle": "Kamerazugriff erforderlich",
+    "grantAccess": "Kamerazugriff erlauben",
+    "instruction": "Richten Sie die Kamera auf einen QR-Code, um ihn zu scannen.",
+    "manualEntryLabel": "Code manuell eingeben",
+    "manualEntryPlaceholder": "QR-Wert einfügen oder eingeben",
+    "scanButton": "Scannen",
+    "externalUrlTitle": "Externen Link öffnen?",
+    "openLink": "Link öffnen",
+    "unrecognizedTitle": "Unbekannter Code",
+    "unrecognizedMessage": "Dieser QR-Code wird von der App nicht erkannt."
   }
 }

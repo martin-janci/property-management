@@ -43,6 +43,7 @@ import {
   OutagesScreen,
   PersonMonthsScreen,
   ProfileScreen,
+  QRScannerScreen,
   ReportFaultScreen,
   ThreadDetailScreen,
   TwoFactorScreen,
@@ -323,6 +324,10 @@ function MainApp() {
             onBack={() => handleNavigate('LeaseDetail')}
           />
         );
+      case 'Scanner':
+        return (
+          <QRScannerScreen onNavigate={handleNavigate} onBack={() => handleNavigate('More')} />
+        );
       case 'More':
         return <MoreMenu onNavigate={handleNavigate} />;
       default:
@@ -411,7 +416,8 @@ function MainApp() {
             currentScreen === 'MeterDetail' ||
             currentScreen === 'Profile' ||
             currentScreen === 'TwoFactor' ||
-            currentScreen === 'ChangePassword'
+            currentScreen === 'ChangePassword' ||
+            currentScreen === 'Scanner'
           }
           onPress={() => handleNavigate('More')}
         />
@@ -453,6 +459,7 @@ const MORE_ITEMS: ReadonlyArray<{
   { icon: '🏘️', label: 'Neighbours', screen: 'Neighbors' },
   { icon: '📏', label: 'Meters', screen: 'Meters' },
   { icon: '👥', labelKey: 'personMonths.title', screen: 'PersonMonths' },
+  { icon: '📷', labelKey: 'scanner.title', screen: 'Scanner' },
   { icon: '⚡', label: 'Outages', screen: 'Outages' },
   { icon: '📰', label: 'News', screen: 'News' },
   { icon: '📝', label: 'Forms', screen: 'Forms' },

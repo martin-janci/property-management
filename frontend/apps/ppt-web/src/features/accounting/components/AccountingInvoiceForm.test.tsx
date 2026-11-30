@@ -11,10 +11,14 @@
  * quantity/unit price can never reach `onSubmit`.
  */
 
-import type { AccountingContact } from '@ppt/api-client';
+import type { AccountingContact, AccountingVatRate } from '@ppt/api-client';
 /// <reference types="vitest/globals" />
 import { fireEvent, render } from '@testing-library/react';
-import { AccountingInvoiceForm } from './AccountingInvoiceForm';
+import {
+  AccountingInvoiceForm,
+  type InvoiceFormItem,
+  resolveVatRate,
+} from './AccountingInvoiceForm';
 
 const contacts = [{ id: 'contact-1', name: 'Acme s.r.o.' }] as AccountingContact[];
 
@@ -138,5 +142,58 @@ describe('AccountingInvoiceForm — VAT rate payload consistency', () => {
       items: { vat_rate: string; vat_rate_type?: string }[];
     };
     expect(payload.items[0].vat_rate).toBe('20');
+  });
+});
+
+/**
+ * Characterization test for the resolveVatRate matrix (code-review: "VAT table
+ * drift"). The ppt-web form derives each line's effective VAT percentage from a
+ * named rate type + the invoice country. That table MUST mirror the backend's
+ * canonical `VatRate` enum (backend/crates/db/src/models/accounting.rs —
+ * `cz_percentage()` / `sk_percentage()`):
+ *
+ *   type           | CZ | SK
+ *   -------------- | -- | --
+ *   zero           |  0 |  0
+ *   reduced        | 10 | 10
+ *   first_reduced  | 15 | 10   (SK has no 15% rate)
+ *   standard       | 21 | 20
+ *   custom (none)  | verbatim user-typed `vatRate`
+ *
+ * These expectations are pinned to the backend values as of 2026-11-29; the
+ * frontend table currently matches (no live drift). If either side changes a
+ * rate without the other, this test fails and the drift is caught before a
+ * stored invoice diverges from what the user saw.
+ */
+describe('AccountingInvoiceForm — resolveVatRate matrix pins backend VAT table', () => {
+  const item = (vatRateType?: AccountingVatRate, vatRate = 7): InvoiceFormItem => ({
+    description: 'x',
+    qty: 1,
+    unitPrice: 100,
+    vatRate,
+    vatRateType,
+  });
+
+  const cases: {
+    type: AccountingVatRate | 'custom';
+    cz: number;
+    sk: number;
+  }[] = [
+    { type: 'zero', cz: 0, sk: 0 },
+    { type: 'reduced', cz: 10, sk: 10 },
+    { type: 'first_reduced', cz: 15, sk: 10 },
+    { type: 'standard', cz: 21, sk: 20 },
+  ];
+
+  for (const c of cases) {
+    it(`${c.type}: CZ=${c.cz}%, SK=${c.sk}%`, () => {
+      expect(resolveVatRate(item(c.type as AccountingVatRate), 'CZ')).toBe(c.cz);
+      expect(resolveVatRate(item(c.type as AccountingVatRate), 'SK')).toBe(c.sk);
+    });
+  }
+
+  it('custom (no named type): uses the verbatim user-typed rate, country-independent', () => {
+    expect(resolveVatRate(item(undefined, 7), 'CZ')).toBe(7);
+    expect(resolveVatRate(item(undefined, 7), 'SK')).toBe(7);
   });
 });
