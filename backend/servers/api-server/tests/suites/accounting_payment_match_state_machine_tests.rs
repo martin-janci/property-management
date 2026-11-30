@@ -48,7 +48,21 @@ async fn seed_user(pool: &PgPool, slug: &str) -> Uuid {
 
 /// Seed an org + contact + invoice (total 100) + statement line (amount 100) +
 /// a `suggested` payment match. Returns (org, invoice_id, match_id, user_id).
+///
+/// Both invoice and line are CZK — the currencies match, so confirm applies.
 async fn seed_match_scenario(pool: &PgPool, slug: &str) -> (Uuid, Uuid, Uuid, Uuid) {
+    seed_match_scenario_with_currencies(pool, slug, "CZK", "CZK").await
+}
+
+/// Like `seed_match_scenario`, but lets a test pick the invoice and statement
+/// line currencies independently. Used to seed a cross-currency match whose
+/// confirmation must be refused by the currency guard in `confirm_match`.
+async fn seed_match_scenario_with_currencies(
+    pool: &PgPool,
+    slug: &str,
+    invoice_currency: &str,
+    line_currency: &str,
+) -> (Uuid, Uuid, Uuid, Uuid) {
     let org = seed_org(pool, slug).await;
     let user = seed_user(pool, slug).await;
     let contact = sqlx::query_scalar::<_, Uuid>(
@@ -60,10 +74,11 @@ async fn seed_match_scenario(pool: &PgPool, slug: &str) -> (Uuid, Uuid, Uuid, Uu
     .unwrap();
     let invoice = sqlx::query_scalar::<_, Uuid>(
         "INSERT INTO invoice (tenant_id, contact_id, number, issue_date, due_date, currency, total_amount, status) \
-         VALUES ($1, $2, 'INV-1', NOW(), NOW(), 'CZK', 100, 'issued') RETURNING id",
+         VALUES ($1, $2, 'INV-1', NOW(), NOW(), $3, 100, 'issued') RETURNING id",
     )
     .bind(org)
     .bind(contact)
+    .bind(invoice_currency)
     .fetch_one(pool)
     .await
     .unwrap();
@@ -77,10 +92,11 @@ async fn seed_match_scenario(pool: &PgPool, slug: &str) -> (Uuid, Uuid, Uuid, Uu
     .unwrap();
     let line = sqlx::query_scalar::<_, Uuid>(
         "INSERT INTO bank_statement_line (statement_id, tenant_id, booking_date, amount, currency, match_state) \
-         VALUES ($1, $2, NOW(), 100, 'CZK', 'suggested') RETURNING id",
+         VALUES ($1, $2, NOW(), 100, $3, 'suggested') RETURNING id",
     )
     .bind(stmt)
     .bind(org)
+    .bind(line_currency)
     .fetch_one(pool)
     .await
     .unwrap();
@@ -255,4 +271,56 @@ async fn foreign_tenant_match_is_not_found(pool: PgPool) {
         .await
         .unwrap();
     assert_eq!(state, "suggested");
+}
+
+/// Currency guard: confirming a match whose statement line currency differs
+/// from the invoice currency must be refused (409 Conflict) and must leave the
+/// invoice's `paid_amount` untouched. Without the guard, `confirm_match` would
+/// blindly add the EUR line amount (100) onto the CZK invoice's paid total —
+/// summing non-comparable cross-currency amounts. The match itself must stay
+/// `suggested` (no state mutation on a rejected confirm).
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn cross_currency_confirm_is_refused_and_does_not_apply_paid_amount(pool: PgPool) {
+    // Invoice in CZK, statement line in EUR — currencies deliberately differ.
+    let (org, invoice, match_id, user) =
+        seed_match_scenario_with_currencies(&pool, "ccy-guard", "CZK", "EUR").await;
+    let svc = AccountingService::new(
+        AccountingRepository::new(pool.clone()),
+        AccConfigRepository::new(pool.clone()),
+    );
+    let mut conn = pool.acquire().await.unwrap();
+    set_ctx(&mut conn, org).await;
+
+    let err = svc
+        .confirm_match(&mut conn, org, match_id, user)
+        .await
+        .expect_err("confirming a cross-currency match must fail");
+    assert!(
+        matches!(err, ::common::errors::AppError::Conflict(_)),
+        "cross-currency confirm must be a 409 Conflict, got {err:?}"
+    );
+
+    // The blind match would have set paid_amount to 100; the guard keeps it 0.
+    let (paid, status) = invoice_state(&pool, invoice).await;
+    assert_eq!(
+        paid,
+        dec!(0),
+        "a cross-currency confirm must never apply paid_amount"
+    );
+    assert_eq!(
+        status,
+        InvoiceStatus::Issued,
+        "a refused confirm must not advance invoice status"
+    );
+
+    // The match must remain Suggested — no partial mutation on the refused path.
+    let state: String = sqlx::query_scalar("SELECT state::text FROM payment_match WHERE id = $1")
+        .bind(match_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        state, "suggested",
+        "a refused cross-currency confirm must not mutate match state"
+    );
 }
