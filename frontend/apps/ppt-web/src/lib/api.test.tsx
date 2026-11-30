@@ -401,6 +401,44 @@ describe('api client — 401 awaits refresh and replays the failed request', () 
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 
+  it('rejects with a transformed ApiError when the refresh handler THROWS (no recovery)', async () => {
+    // Regression (code-review): the UnauthorizedHandler contract (lib/api.ts)
+    // documents that a handler *throwing* means the session could not be
+    // recovered — the interceptor must then reject the original request with the
+    // transformed `ApiError`, exactly as it does for a `null` return. Before the
+    // fix the `await onUnauthorizedCallback()` had no try/catch, so a throwing
+    // handler propagated the RAW thrown error: it bypassed
+    // `Promise.reject(transformError(error))`, so `isApiError()` was false and
+    // the `__authRetried` guard / retry loop were skipped.
+    vi.useRealTimers();
+    const onUnauthorized = vi.fn(async () => {
+      throw new Error('refresh exploded');
+    });
+    const instance = configureApiClient({ onUnauthorized });
+    const { adapter, attempts } = scriptedAdapter([
+      { kind: 'status', status: 401, data: { error: 'UNAUTHORIZED', message: 'expired' } },
+    ]);
+    installAdapter(instance, adapter);
+
+    let reason: unknown;
+    try {
+      await getApiClient().get('/me');
+      throw new Error('expected the request to reject');
+    } catch (err) {
+      reason = err;
+    }
+    // Core assertion: the rejection is the structured ApiError, NOT the raw
+    // thrown Error. On the unfixed code `isApiError(reason)` is false (the raw
+    // `refresh exploded` Error propagates past the transform).
+    expect(isApiError(reason)).toBe(true);
+    const apiError = reason as ApiError;
+    expect(apiError.status).toBe(401);
+    expect(apiError.code).toBe('UNAUTHORIZED');
+    // No replay when recovery failed — same shape as the null-return path.
+    expect(attempts()).toBe(1);
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
   it('shares a single refresh across concurrent 401s and replays each request', async () => {
     vi.useRealTimers();
     // Model AuthContext's single-flight refresh: concurrent callers await one
