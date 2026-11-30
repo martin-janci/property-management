@@ -22,7 +22,7 @@
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-29T08:32:00Z",
       "quarantined_at": "2026-11-29T10:39:31Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict \u2014 needs manual rebase"
     },
     {
       "task_id": "refactor-notification-rs-hotspot",
@@ -181,18 +181,18 @@
     {
       "task_id": "gh-issue-3963",
       "branch": "auto-impl/gh-issue-3963-c94fe1ea",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-11-30T00:33:09Z",
-      "last_updated": "2026-11-30T00:33:09Z",
-      "status_changed_at": "2026-11-30T00:33:09Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-11-30T00:53:32Z",
+      "status_changed_at": "2026-11-30T00:53:06Z",
+      "pr_number": 3968,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3968",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3968 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=added RUSTSEC-2026-0620 to deny.toml [advisories] ignore w/ reachability justification (no reachable fix: 4.1.4 absent, 4.2.0 yanked; AVX-512 simd backend not compiled; JWT uses HMAC/HS256 not Ed25519); time-boxed 2027-05-31; cargo-deny GREEN",
+      "reviewer_summary": "verdict=approve head_oid=764048f7c08a587a23d232d47c0f91ac596d8320 note=SECURITY-reachability-verified-against-real-code:zero-ed25519/curve25519-usages-in-backend;JWT=HMAC-HS256;only-RS256/ES256-asym-algs;AVX512-backend-not-compiled;4.2.0-yanked-no-reachable-fix;time-boxed-2027-05-31;self-approve-422-posted-as-COMMENT",
+      "last_reviewed_oid": "764048f7c08a587a23d232d47c0f91ac596d8320",
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -267,5 +267,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-11-30T00:45:15Z"
+  "generated": "2026-11-30T00:53:32Z"
 }
