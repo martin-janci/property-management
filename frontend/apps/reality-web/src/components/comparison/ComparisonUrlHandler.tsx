@@ -42,7 +42,15 @@ export function ComparisonUrlHandler({ sharedIds }: ComparisonUrlHandlerProps) {
           // (the same pattern every other reality-web client fetcher uses).
           // The previous bare `/api/listings/${id}` targeted a Next.js API
           // route that does not exist, so every shared comparison URL 404'd.
-          const response = await fetch(`${getApiBase()}/api/v1/listings/${id}`);
+          //
+          // `id` originates from the fully attacker-controlled `?ids=` query
+          // param. `parseSharedIdsParam` already allow-lists each id to the
+          // UUID shape upstream, so a path-traversal / absolute-URL / query-
+          // injection segment never reaches here. `encodeURIComponent` is the
+          // belt-and-suspenders at the sink (mirroring `realtor-api.ts`): even
+          // if an un-narrowed id ever slipped through, it is encoded so it
+          // cannot break out of the `{id}` path segment.
+          const response = await fetch(`${getApiBase()}/api/v1/listings/${encodeURIComponent(id)}`);
           if (!response.ok) {
             throw new Error(`Failed to load listing ${id} (HTTP ${response.status})`);
           }
