@@ -5,6 +5,7 @@ pub mod cache;
 pub mod extractors;
 pub mod middleware;
 pub mod openapi;
+pub mod tasks;
 
 pub use extractors::*;
 pub use middleware::*;

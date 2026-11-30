@@ -6,6 +6,7 @@ pub mod log_hash;
 pub mod media;
 pub mod notifications;
 pub mod sitemap;
+pub mod tasks;
 pub mod tenant;
 pub mod types;
 

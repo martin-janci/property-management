@@ -266,7 +266,7 @@ impl EventBus {
     where
         H: EventHandler + 'static,
     {
-        let mut rx = self.pubsub.subscribe(channel).await?;
+        let rx = self.pubsub.subscribe(channel).await?;
         let backoff = self.backoff;
         let channel_name = channel.to_string();
         let (dlq_tx, dlq_rx) = broadcast::channel::<DeadLetter>(100);
@@ -274,63 +274,92 @@ impl EventBus {
         let handler = Arc::new(handler);
         let semaphore = Arc::new(Semaphore::new(self.max_in_flight));
 
-        tokio::spawn(async move {
-            loop {
-                match rx.recv().await {
-                    Ok(message) => {
-                        // Concurrent dispatch (#1765/#1792): handle each message
-                        // in its own task so a slow/retrying handler does not
-                        // stall later messages. Bounded by `semaphore` to cap
-                        // in-flight work. `acquire_owned` only errors if the
-                        // semaphore is closed, which we never do.
-                        let Ok(permit) = semaphore.clone().acquire_owned().await else {
-                            break;
-                        };
-                        let handler = handler.clone();
-                        let dlq_tx = dlq_tx.clone();
-                        tokio::spawn(async move {
-                            dispatch_with_retry(handler.as_ref(), &message, backoff, &dlq_tx).await;
-                            drop(permit);
-                        });
-                    }
-                    // SECURITY/RELIABILITY (#1792): a `while let Ok(..)` exits on
-                    // BOTH `Lagged` and `Closed`, so the first broadcast-buffer
-                    // overflow silently and permanently terminated the
-                    // subscription — defeating the at-least-once guarantee with
-                    // no log, no dead-letter, no recovery. Handle `Lagged`
-                    // explicitly: surface it loudly + as a synthetic dead-letter
-                    // for monitoring, then KEEP the subscription alive.
-                    Err(broadcast::error::RecvError::Lagged(skipped)) => {
-                        tracing::error!(
-                            channel = %channel_name,
-                            skipped,
-                            "Event subscription lagged; broadcast buffer overflowed and \
-                             dropped messages (at-least-once violated for the gap)"
-                        );
-                        let _ = dlq_tx.send(DeadLetter {
-                            message: PubSubMessage::new(
-                                &channel_name,
-                                "event_bus.lagged",
-                                serde_json::json!({ "skipped_messages": skipped }),
-                            ),
-                            attempts: 0,
-                            last_error: format!(
-                                "subscription lagged: {skipped} message(s) dropped by \
-                                 broadcast buffer overflow"
-                            ),
-                        });
-                        continue;
-                    }
-                    Err(broadcast::error::RecvError::Closed) => {
-                        tracing::debug!(
-                            channel = %channel_name,
-                            "Event subscription channel closed; subscriber task exiting"
-                        );
-                        break;
+        // Supervised: this is a detached, long-running worker loop whose
+        // `JoinHandle` we drop. A bare `tokio::spawn` here means any panic in
+        // the dispatch loop (a malformed message, a handler bug surfacing as an
+        // `unwrap` on `None`, …) would unwind the task and *silently* kill the
+        // subscription for the rest of the process — no log, no restart,
+        // at-least-once quietly broken. `spawn_supervised` catches the panic,
+        // logs + counts it, and restarts the loop with a fresh broadcast
+        // receiver (`resubscribe`). The factory closure is re-run per attempt,
+        // so every piece of per-loop state is reconstructed on restart.
+        common::tasks::spawn_supervised(
+            "event_bus.subscriber",
+            move || {
+                let mut rx = rx.resubscribe();
+                let handler = handler.clone();
+                let dlq_tx = dlq_tx.clone();
+                let semaphore = semaphore.clone();
+                let channel_name = channel_name.clone();
+                async move {
+                    loop {
+                        match rx.recv().await {
+                            Ok(message) => {
+                                // Concurrent dispatch (#1765/#1792): handle each
+                                // message in its own task so a slow/retrying
+                                // handler does not stall later messages. Bounded
+                                // by `semaphore` to cap in-flight work.
+                                // `acquire_owned` only errors if the semaphore is
+                                // closed, which we never do.
+                                let Ok(permit) = semaphore.clone().acquire_owned().await else {
+                                    break;
+                                };
+                                let handler = handler.clone();
+                                let dlq_tx = dlq_tx.clone();
+                                tokio::spawn(async move {
+                                    dispatch_with_retry(
+                                        handler.as_ref(),
+                                        &message,
+                                        backoff,
+                                        &dlq_tx,
+                                    )
+                                    .await;
+                                    drop(permit);
+                                });
+                            }
+                            // SECURITY/RELIABILITY (#1792): a `while let Ok(..)`
+                            // exits on BOTH `Lagged` and `Closed`, so the first
+                            // broadcast-buffer overflow silently and permanently
+                            // terminated the subscription — defeating the
+                            // at-least-once guarantee with no log, no
+                            // dead-letter, no recovery. Handle `Lagged`
+                            // explicitly: surface it loudly + as a synthetic
+                            // dead-letter for monitoring, then KEEP the
+                            // subscription alive.
+                            Err(broadcast::error::RecvError::Lagged(skipped)) => {
+                                tracing::error!(
+                                    channel = %channel_name,
+                                    skipped,
+                                    "Event subscription lagged; broadcast buffer overflowed and \
+                                     dropped messages (at-least-once violated for the gap)"
+                                );
+                                let _ = dlq_tx.send(DeadLetter {
+                                    message: PubSubMessage::new(
+                                        &channel_name,
+                                        "event_bus.lagged",
+                                        serde_json::json!({ "skipped_messages": skipped }),
+                                    ),
+                                    attempts: 0,
+                                    last_error: format!(
+                                        "subscription lagged: {skipped} message(s) dropped by \
+                                         broadcast buffer overflow"
+                                    ),
+                                });
+                                continue;
+                            }
+                            Err(broadcast::error::RecvError::Closed) => {
+                                tracing::debug!(
+                                    channel = %channel_name,
+                                    "Event subscription channel closed; subscriber task exiting"
+                                );
+                                break;
+                            }
+                        }
                     }
                 }
-            }
-        });
+            },
+            common::tasks::SupervisorConfig::default(),
+        );
 
         Ok(dlq_rx)
     }
@@ -636,5 +665,84 @@ mod tests {
 
         // Unblock the slow handler so the spawned task can finish cleanly.
         release.notify_one();
+    }
+
+    /// Handler that panics on its very first message and then succeeds.
+    struct PanicThenOkHandler {
+        seen: Arc<AtomicU32>,
+        done: tokio::sync::mpsc::UnboundedSender<String>,
+    }
+
+    #[async_trait]
+    impl EventHandler for PanicThenOkHandler {
+        async fn handle(&self, message: &PubSubMessage) -> Result<(), EventHandlerError> {
+            if self.seen.fetch_add(1, Ordering::SeqCst) == 0 {
+                panic!("handler blew up on the first message");
+            }
+            let _ = self.done.send(message.event_type.clone());
+            Ok(())
+        }
+    }
+
+    /// End-to-end regression guard for the `spawn_supervised` wiring of the
+    /// subscriber loop: the detached subscriber keeps delivering messages after
+    /// one of them blows up.
+    ///
+    /// The subscriber dispatch loop is now wrapped in `spawn_supervised`, and
+    /// each message is dispatched on its own child task. A panic on the first
+    /// message must not take the subscription down — a later message published
+    /// on the same channel must still reach the handler. On a regression (loop
+    /// death on the first panic, or the wiring dropping messages) the second
+    /// delivery never arrives and this times out.
+    #[tokio::test]
+    async fn supervised_subscriber_keeps_delivering_after_a_message_panics() {
+        let broker = Arc::new(crate::redis::InMemoryBroker::new());
+        let publisher = PubSubService::with_broker(broker.clone());
+        let bus = EventBus::new(PubSubService::with_broker(broker.clone()));
+
+        let seen = Arc::new(AtomicU32::new(0));
+        let (done_tx, mut done_rx) = tokio::sync::mpsc::unbounded_channel::<String>();
+        let handler = PanicThenOkHandler {
+            seen: seen.clone(),
+            done: done_tx,
+        };
+
+        let _dlq = bus
+            .subscribe_with_handler("panic-survive", handler)
+            .await
+            .expect("subscribe");
+
+        // Let the subscribe forwarder wire up (broadcast has no pre-subscribe
+        // replay).
+        tokio::time::sleep(Duration::from_millis(50)).await;
+
+        // First message: handler panics (in its own dispatch task).
+        publisher
+            .publish(
+                "panic-survive",
+                PubSubMessage::new("panic-survive", "boom", serde_json::json!({})),
+            )
+            .await
+            .expect("publish boom");
+
+        // Give the panicking dispatch a moment to unwind.
+        tokio::time::sleep(Duration::from_millis(50)).await;
+
+        // Second message: must still be delivered — the subscriber loop survived.
+        publisher
+            .publish(
+                "panic-survive",
+                PubSubMessage::new("panic-survive", "ok", serde_json::json!({})),
+            )
+            .await
+            .expect("publish ok");
+
+        let got = tokio::time::timeout(Duration::from_secs(5), done_rx.recv()).await;
+        assert_eq!(
+            got.ok().flatten().as_deref(),
+            Some("ok"),
+            "the supervised subscriber must keep delivering after an earlier message \
+             panicked — the subscription must not silently die"
+        );
     }
 }
