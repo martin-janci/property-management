@@ -58,7 +58,11 @@ Reachable from the building detail page via a "Person-months" quick link.
 - **Empty**: units with no entry render a card with count 0; unit history shows
   an empty-state when a year has no entries.
 - **Error**: mutations surface failures via toast; the bulk results panel lists
-  per-unit failures returned by the backend.
+  per-unit failures returned by the backend. A failed `/units` load on the
+  building-summary and bulk-entry routes renders an `ErrorState` with a retry
+  (not an empty unit list), so a request failure is distinguishable from a
+  building that genuinely has no units. The unit-detail/edit routes use units
+  only for a display label and keep their own primary queries.
 
 ## Notes
 
@@ -75,6 +79,7 @@ Reachable from the building detail page via a "Person-months" quick link.
   units that already have an entry.
 
 ## Agent Log
+- 2026-11-30 — agent: screen-map drift reconcile for PR #3950 — `useBuildingUnits` now returns `isError`/`error`/`refetch`; the building-summary (`PersonMonthsPage`) and bulk-entry (`BulkEntryPage`) routes render an `ErrorState` with retry on a failed `/units` load instead of a silent empty unit list (empty-dropdown symptom, via 5xx / network drop / unrecoverable 401). Unit-detail/edit routes unchanged (units are a label only). Updated the Error state notes; buildStatus/apiStatus unchanged (shipped/complete). No code change.
 - 2026-11-25 — agent: UC-10 follow-up test/i18n hardening — added a mobile i18n test asserting the `personMonths.submissionStatus.{pending,rejected}` badge keys resolve in every locale (previously used by `PersonMonthsScreen` but unverified), and a backend `person_month_submissions` suite case covering the uncovered submission-validation/review branches (`NOTE_TOO_LONG`, far-past `INVALID_PERIOD`, unknown `INVALID_STATUS` review filter, and approve-after-reject `409`). No behaviour change; status unchanged.
 - 2026-11-25 — agent: visibility (Martin's decision): non-managers read person counts only for a unit they currently live in (`unit_residents.end_date IS NULL`); building-wide reads (`GET /buildings/{b}/person-months`, `/summary`) are manager-only (403). ppt-web building route and its link on the building detail page are manager-only.
 - 2026-11-24 — agent: resident submissions (Martin's decision, option B): residents report a count per month in mobile (`POST /buildings/{b}/units/{u}/person-months/submissions`), managers approve/reject on the building page panel (`GET/POST /buildings/{b}/person-months/submissions[/{id}/approve|reject]`); approval writes `person_months`. New table `person_month_submissions` (migration 00250).
