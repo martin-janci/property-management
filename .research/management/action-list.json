@@ -791,24 +791,6 @@
       }
     },
     {
-      "id": "code-review-mobile-rn-qrscan-no-consumer-no-camera",
-      "action": "mobile rn qrscan no consumer no camera",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d mobile-rn score=2 vector=completeness)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T12:26:37Z",
-      "signal_ref": {
-        "segment": "mobile-rn",
-        "score": 2,
-        "vector": "completeness",
-        "generated": "2026-10-30"
-      }
-    },
-    {
       "id": "code-review-api-core-pkce-nonconst-cmp",
       "action": "api core pkce nonconst cmp",
       "owner_role": "pm-backend",
@@ -1081,24 +1063,6 @@
       "first_open_at": "2026-11-29T20:25:15Z",
       "retry_of": "code-review-ppt-web-ui-registry-silent-mutation-fail",
       "retry_round": 2
-    },
-    {
-      "id": "code-review-ppt-web-core-financial-routes-unguarded",
-      "action": "ppt web core financial routes unguarded",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-29T20:25:16Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-29T20:25:16Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-29"
-      }
     },
     {
       "id": "code-review-ppt-web-ui-registry-full-page-reload",
