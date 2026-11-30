@@ -1175,6 +1175,57 @@
       "deadline": null,
       "source": "pm-analysis 2026-11-30",
       "first_open_at": "2026-11-30T04:13:05Z"
+    },
+    {
+      "id": "test-gap-pr-3950-screen-map-drift-ppt",
+      "action": "screen-map drift: PR #3950 touched ppt-web person-months route without updating docs/screens/ppt/*.md",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-11-30T10:26:52Z (score=2 conf=medium vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T10:26:52Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      }
+    },
+    {
+      "id": "test-gap-pr-3966-screen-map-drift-ppt",
+      "action": "screen-map drift: PR #3966 touched ppt-web routes without updating docs/screens/ppt/*.md",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-11-30T10:26:52Z (score=2 conf=medium vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T10:26:52Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      }
+    },
+    {
+      "id": "refactor-mobile-app-tsx-churn-2026-11-30",
+      "action": "churn: frontend/apps/mobile/src/App.tsx (3 touches, runs_seen will be 3 after this run)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-11-30T10:26:52Z (score=1 conf=high vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T10:26:52Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
     }
   ],
   "generated": "2026-11-30T04:13:05Z"
