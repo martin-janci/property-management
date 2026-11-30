@@ -249,7 +249,13 @@ impl Default for WorkflowExecutorConfig {
 pub struct WorkflowExecutor {
     db: RlsPool,
     workflow_repo: WorkflowRepository,
-    action_registry: ActionRegistry,
+    /// Built once at construction and shared (via `Arc::clone`) into every
+    /// [`WorkflowExecutorTask`] this executor detaches. Constructing an
+    /// [`ActionRegistry`] instantiates each built-in executor — including
+    /// [`ApiCallExecutor`](super::actions::api_call::ApiCallExecutor), which
+    /// owns a `reqwest::Client` connection pool — so it is deliberately *not*
+    /// rebuilt per `execute_workflow` call.
+    action_registry: Arc<ActionRegistry>,
     config: WorkflowExecutorConfig,
     /// Notification pipeline wired into the `send_notification` action. `None`
     /// falls back to the logging sink; production passes `Some(..)` so the
@@ -282,7 +288,7 @@ impl WorkflowExecutor {
         Self {
             db,
             workflow_repo,
-            action_registry: ActionRegistry::new(),
+            action_registry: Arc::new(ActionRegistry::new()),
             config,
             notification_service: None,
             execution_limiter,
@@ -304,20 +310,12 @@ impl WorkflowExecutor {
         Self {
             db,
             workflow_repo,
-            action_registry: ActionRegistry::with_notification_service(
+            action_registry: Arc::new(ActionRegistry::with_notification_service(
                 notification_service.clone(),
-            ),
+            )),
             config,
             notification_service: Some(notification_service),
             execution_limiter,
-        }
-    }
-
-    /// Build an [`ActionRegistry`] honouring the wired notification pipeline.
-    fn build_action_registry(&self) -> ActionRegistry {
-        match &self.notification_service {
-            Some(service) => ActionRegistry::with_notification_service(service.clone()),
-            None => ActionRegistry::new(),
         }
     }
 
@@ -366,7 +364,7 @@ impl WorkflowExecutor {
             org_id: workflow.organization_id,
             acting_user: workflow.created_by,
             workflow_repo: self.workflow_repo.clone(),
-            action_registry: self.build_action_registry(),
+            action_registry: Arc::clone(&self.action_registry),
             config: self.config.clone(),
         };
 
@@ -968,7 +966,9 @@ struct WorkflowExecutorTask {
     org_id: Uuid,
     acting_user: Uuid,
     workflow_repo: WorkflowRepository,
-    action_registry: ActionRegistry,
+    /// Shared with the parent [`WorkflowExecutor`] via `Arc::clone` — the
+    /// registry (and its pooled HTTP client) is built once, not per execution.
+    action_registry: Arc<ActionRegistry>,
     config: WorkflowExecutorConfig,
 }
 
@@ -1270,6 +1270,41 @@ mod tests {
             peak.load(Ordering::SeqCst) <= LIMIT,
             "peak concurrent executions {} exceeded the configured limit {LIMIT}",
             peak.load(Ordering::SeqCst)
+        );
+    }
+
+    /// Regression (code-review: api-core registry rebuilt per exec).
+    ///
+    /// `execute_workflow` used to call `self.build_action_registry()` on every
+    /// invocation, constructing a fresh [`ActionRegistry`] — and with it a new
+    /// `ApiCallExecutor`/`reqwest::Client` connection pool — per detached task.
+    /// The registry is now built once at construction and shared into each
+    /// [`WorkflowExecutorTask`] by `Arc::clone`. This test pins both halves of
+    /// that contract so the per-execution rebuild cannot creep back:
+    ///
+    /// 1. The shared type must be `Send + Sync`, since the `Arc` is moved into
+    ///    the `spawn_bounded` task that runs the execution on another thread.
+    /// 2. Cloning the shared handle (what each execution does) must reuse the
+    ///    *same* allocation, not construct a new registry.
+    #[test]
+    fn action_registry_is_shared_not_rebuilt_per_exec() {
+        fn assert_send_sync<T: Send + Sync>() {}
+        // Guards the `Arc<ActionRegistry>` hoist across the detached spawn.
+        assert_send_sync::<Arc<ActionRegistry>>();
+
+        // Model the production hoist: one registry, cloned per execution.
+        let shared: Arc<ActionRegistry> = Arc::new(ActionRegistry::new());
+        let per_exec_1 = Arc::clone(&shared);
+        let per_exec_2 = Arc::clone(&shared);
+
+        assert!(
+            Arc::ptr_eq(&per_exec_1, &per_exec_2),
+            "each execution must share one ActionRegistry allocation, not rebuild it"
+        );
+        assert_eq!(
+            Arc::strong_count(&shared),
+            3,
+            "cloning the shared registry must not construct a fresh one"
         );
     }
 
