@@ -6204,6 +6204,28 @@
       "task_id": "code-review-api-core-workflow-condition-err-aborts-batch"
     },
     {
+      "task_id": "code-review-api-core-workflow-email-noop-success",
+      "branch": "auto-impl/code-review-api-core-workflow-email-noop-9442c927",
+      "status": "merged",
+      "claimed_at": "2026-11-30T02:37:55Z",
+      "last_updated": "2026-11-30T06:30:00Z",
+      "status_changed_at": "2026-11-30T06:30:00Z",
+      "pr_number": 3972,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3972",
+      "merged_at": "2026-11-30T06:28:52Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3972 status=partial specialist=rust-backend — real finding: integrations/src/workflow_executor.rs:313 execute_send_email returned {\"sent\":true} without sending (false-success no-op). Fixed: added ActionNotImplemented + tracing warn + honest error return; IG3 test:/fix: split (b3dbcc84b/31f818df2). Gate green except pre-existing env SSRF test execute_rejects_dns_rebinding_to_private_ip_at_connect (sandbox proxy artifact, unrelated; green in CI). DRAFT PR #3972.",
+      "reviewer_summary": "verdict=approve head_oid=31f818df226626d9a1cf39a7cd345de0068fcc91 note=honest-fail-replaces-false-success-noop; approve posted as COMMENT (API blocks approving own PR)",
+      "last_reviewed_oid": "31f818df226626d9a1cf39a7cd345de0068fcc91",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-workflow-eq-type-strict-no-coercion",
       "branch": "auto-impl/code-review-api-core-workflow-eq-type-st-d4976a8b",
       "status": "merged",
@@ -40950,5 +40972,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-11-30T04:38:27Z"
+  "archived_at": "2026-11-30T06:30:09Z"
 }

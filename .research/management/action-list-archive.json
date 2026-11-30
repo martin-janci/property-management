@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-11-30T04:38:35Z",
+  "archived_at": "2026-11-30T06:30:10Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -3851,6 +3851,31 @@
       }
     },
     {
+      "id": "code-review-api-core-accounting-currency-blind-match",
+      "action": "api core accounting currency blind match",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3971,
+        "merged_at": "2026-11-30T04:36:56Z",
+        "at": "2026-11-30T06:23:27Z"
+      }
+    },
+    {
       "id": "code-review-api-core-accounting-date-proximity-todo",
       "action": "api core accounting date proximity todo",
       "owner_role": "pm-backend",
@@ -4198,6 +4223,31 @@
         "merged_pr": 3394,
         "merged_at": "2026-11-10T20:29:12Z",
         "at": "2026-11-10T20:42:08Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-bg-workers-unsupervised",
+      "action": "api core bg workers unsupervised",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-30"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3961,
+        "merged_at": "2026-11-30T04:36:43Z",
+        "at": "2026-11-30T06:23:27Z"
       }
     },
     {
@@ -4980,6 +5030,31 @@
         "merged_pr": 3556,
         "merged_at": "2026-11-15T20:39:07Z",
         "at": "2026-11-15T20:41:17Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-pkce-nonconst-cmp",
+      "action": "api core pkce nonconst cmp",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=1 vector=bug) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-30"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3960,
+        "merged_at": "2026-11-30T04:36:37Z",
+        "at": "2026-11-30T06:23:27Z"
       }
     },
     {
@@ -5954,6 +6029,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-23T22:24:13Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-device-err-swallowed",
+      "action": "api core voice device err swallowed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-29T12:26:37Z (tier1d api-core score=1 vector=bug) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:26:37Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-30"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3958,
+        "merged_at": "2026-11-30T04:36:30Z",
+        "at": "2026-11-30T06:23:27Z"
       }
     },
     {
@@ -16312,6 +16412,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-faulttimeline-rating-repeat-crash",
+      "action": "ppt web ui faulttimeline rating repeat crash",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T00:29:00Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T00:29:00Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-14"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3969,
+        "merged_at": "2026-11-30T04:30:31Z",
+        "at": "2026-11-30T06:23:27Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-file-dispute-page-no-i18n",
       "action": "ppt web ui file dispute page no i18n",
       "owner_role": "pm-backend",
@@ -17456,6 +17581,31 @@
         "merged_pr": 3373,
         "merged_at": "2026-11-10T06:39:30Z",
         "at": "2026-11-10T06:39:49Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-paymentmatch-silent-err",
+      "action": "ppt web ui paymentmatch silent err",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T00:29:00Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T00:29:00Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-14"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3970,
+        "merged_at": "2026-11-30T04:29:36Z",
+        "at": "2026-11-30T06:23:27Z"
       }
     },
     {
@@ -18699,6 +18849,31 @@
         "merged_pr": 2819,
         "merged_at": "2026-08-21T16:50:15Z",
         "at": "2026-08-21T16:52:08Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-vote-create-non-atomic-orphan",
+      "action": "ppt web ui vote create non atomic orphan",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-29T20:25:16Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T20:25:16Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-29"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3965,
+        "merged_at": "2026-11-30T04:36:50Z",
+        "at": "2026-11-30T06:23:27Z"
       }
     },
     {
@@ -21861,6 +22036,31 @@
         "score": 1,
         "vector": "bug",
         "generated": "2026-08-23T10:30:00Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-compare-url-unvalidated-body",
+      "action": "reality web compare url unvalidated body",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T00:29:00Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T00:29:00Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-14"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3967,
+        "merged_at": "2026-11-30T04:30:38Z",
+        "at": "2026-11-30T06:23:27Z"
       }
     },
     {
@@ -40193,6 +40393,30 @@
       "inprogress_reconciled": "assignment=merged @2026-08-01T04:08:40Z"
     },
     {
+      "id": "refactor-listings-rs-hotspot",
+      "action": "churn: backend/servers/api-server/src/routes/listings.rs (625 lines churned, 2 touches this run)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-29T06:27:15Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T06:27:15Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3959,
+        "merged_at": "2026-11-30T04:36:23Z",
+        "at": "2026-11-30T06:23:27Z"
+      }
+    },
+    {
       "id": "refactor-mediation-duplicated-spinner",
       "action": "Duplicated animate-spin spinner markup across mediation page + chat thread (no shared Spinner) (files: frontend/apps/ppt-web/src/features/disputes/pages/MediationWorkspacePage.tsx) [src: PR #555, code-review 2026-05-27]",
       "owner_role": "pm-frontend",
@@ -40203,6 +40427,30 @@
       "dependency": null,
       "depends_on": [],
       "gc1_closed": "merged #1118 @ 2026-06-05T05:48:05Z; closed by dispatcher 2026-06-05T12:30:29Z (archive-terminal leak, refactor-* id not caught by gc1-reconcile stem match)"
+    },
+    {
+      "id": "refactor-notification-rs-hotspot",
+      "action": "churn: backend/servers/api-server/src/services/notification.rs (508 lines, 3 touches, runs_seen=2)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-29T06:27:15Z (score=2 conf=high vector=refactor) | gc1-reconcile 2026-11-30T06:23:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T06:27:15Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3956,
+        "merged_at": "2026-11-30T04:36:16Z",
+        "at": "2026-11-30T06:23:27Z"
+      }
     },
     {
       "id": "refactor-repeated-churn-integrations-webhook",
