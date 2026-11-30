@@ -169,6 +169,17 @@ describe('fault chrome keys resolve to real, locale-distinct translations', () =
   });
 });
 
+describe('reporter fallback is localized, not a hardcoded literal', () => {
+  it('en carries "Resident" and every locale localizes it away from English', () => {
+    expect(en.faults.reporterFallback).toBe('Resident');
+    for (const locale of [sk, cs, de]) {
+      expect(typeof locale.faults.reporterFallback).toBe('string');
+      expect(locale.faults.reporterFallback.length).toBeGreaterThan(0);
+      expect(locale.faults.reporterFallback).not.toBe(en.faults.reporterFallback);
+    }
+  });
+});
+
 describe('faults state keys resolve to real, locale-distinct translations', () => {
   it('en carries the expected English copy', () => {
     expect(en.common.loading).toBe('Loading...');
