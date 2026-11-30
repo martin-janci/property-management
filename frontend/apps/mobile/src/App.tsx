@@ -6,7 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { OfflineBanner, SyncProgressToast, SyncStatusBadge } from './components/sync';
 import { AuthProvider, useAuth } from './contexts';
-import { useDeepLinkRouting, useOfflineSupport, usePushNotifications } from './hooks';
+import {
+  useDeepLinkRouting,
+  useOfflineSupport,
+  usePushNotifications,
+  useVoiceAssistant,
+} from './hooks';
 import { resolveAuthGate } from './navigation/authGate';
 import { colors } from './screens/shared/screenStyles';
 import type { Screen } from './services/deepLinkRouting';
@@ -128,6 +133,14 @@ function MainApp() {
   // URL, runtime `url` events, and the auth gate that queues auth-required
   // links until the user is authenticated.
   useDeepLinkRouting(handleNavigate, isAuthenticated, user?.id ?? null);
+
+  // Epic 49 / Story 49.2: wire the voice assistant into the app. The voice
+  // module was fully implemented but unwired — recognized commands' navigation
+  // targets went nowhere. This routes them through `handleNavigate` (same
+  // callback the deep-link glue uses) and registers the OS-level voice
+  // shortcuts (Siri / Google App Actions), both no-oping gracefully when the
+  // native speech / intents modules are unavailable.
+  useVoiceAssistant(handleNavigate);
 
   // Navigation auth guard (AC-5): pick the top-level view from auth state.
   // `auth` replaces every protected route with the login flow, i.e. it
