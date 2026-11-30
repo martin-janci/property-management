@@ -559,6 +559,51 @@ mod tests {
         assert!(build_alert_message("broken", "b@example.com", "B", &alert()).is_err());
     }
 
+    fn plaintext_settings() -> SmtpSettings {
+        SmtpSettings {
+            host: "localhost".to_string(),
+            port: 1025,
+            username: "user".to_string(),
+            password: "pass".to_string(),
+            from_address: "noreply@example.com".to_string(),
+            from_name: "Reality Portal".to_string(),
+            use_tls: false,
+        }
+    }
+
+    #[test]
+    fn plaintext_smtp_is_detected_and_tls_is_not() {
+        let settings = plaintext_settings();
+        assert!(
+            smtp_is_plaintext(&settings),
+            "SMTP_TLS=false must be reported as plaintext"
+        );
+
+        let mut tls = plaintext_settings();
+        tls.use_tls = true;
+        assert!(
+            !smtp_is_plaintext(&tls),
+            "a TLS-secured transport is not plaintext"
+        );
+    }
+
+    #[test]
+    fn plaintext_smtp_fires_the_startup_warning_guard() {
+        // The guard must fire for a plaintext relay so no deployment silently
+        // runs unencrypted SMTP, and must stay silent when TLS is on.
+        let mut settings = plaintext_settings();
+        assert!(
+            warn_if_plaintext_smtp(&settings),
+            "plaintext SMTP must trigger the non-TLS warning guard"
+        );
+
+        settings.use_tls = true;
+        assert!(
+            !warn_if_plaintext_smtp(&settings),
+            "TLS-secured SMTP must not trigger the plaintext warning"
+        );
+    }
+
     #[test]
     fn delivery_decision_truth_table() {
         // Configured transport always sends, regardless of the fallback flag.
