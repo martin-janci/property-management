@@ -1226,6 +1226,48 @@
         "score": 1,
         "vector": "refactor"
       }
+    },
+    {
+      "id": "code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk-retry1",
+      "action": "ppt web ui move folder dialog hardcoded sk [retry 1/2 of failed code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-11-30T14:26:58Z (retry_of=code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T08:35:12Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T14:26:58Z",
+      "retry_of": "code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-csv-import-filepick-no-type-guard-retry2",
+      "action": "reality web csv import filepick no type guard [retry 2/2 of failed code-review-reality-web-csv-import-filepick-no-type-guard]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-11-30T14:26:58Z (retry_of=code-review-reality-web-csv-import-filepick-no-type-guard reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T08:35:12Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T14:26:58Z",
+      "retry_of": "code-review-reality-web-csv-import-filepick-no-type-guard",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-ppt-web-core-route-toasts-i18n-gap-retry2",
+      "action": "ppt web core route toasts i18n gap [retry 2/2 of failed code-review-ppt-web-core-route-toasts-i18n-gap]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-11-30T14:26:58Z (retry_of=code-review-ppt-web-core-route-toasts-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T10:42:13Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T14:26:58Z",
+      "retry_of": "code-review-ppt-web-core-route-toasts-i18n-gap",
+      "retry_round": 2
     }
   ],
   "generated": "2026-11-30T04:13:05Z"
