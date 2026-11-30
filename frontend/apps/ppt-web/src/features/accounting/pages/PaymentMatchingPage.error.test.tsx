@@ -29,17 +29,19 @@ vi.mock('react-i18next', async (importOriginal) => ({
   }),
 }));
 
-// ── data layer: control each read independently ──
+// ── data layer: control each read + decision independently ──
 const mockFetchStatements = vi.fn();
 const mockFetchStatementLines = vi.fn();
 const mockFetchLineMatches = vi.fn();
+const mockConfirmMatch = vi.fn();
+const mockRejectMatch = vi.fn();
 
 vi.mock('../api/paymentMatching', () => ({
   fetchStatements: (...args: unknown[]) => mockFetchStatements(...args),
   fetchStatementLines: (...args: unknown[]) => mockFetchStatementLines(...args),
   fetchLineMatches: (...args: unknown[]) => mockFetchLineMatches(...args),
-  confirmMatch: vi.fn().mockResolvedValue(undefined),
-  rejectMatch: vi.fn().mockResolvedValue(undefined),
+  confirmMatch: (...args: unknown[]) => mockConfirmMatch(...args),
+  rejectMatch: (...args: unknown[]) => mockRejectMatch(...args),
   uploadStatement: vi.fn().mockResolvedValue(undefined),
 }));
 
@@ -58,6 +60,13 @@ const LINE = {
   match_state: 'suggested',
   variable_symbol: '12345',
   counterparty_iban: 'SK9999',
+};
+
+const SUGGESTED_MATCH = {
+  id: 'match-1',
+  state: 'suggested',
+  confidence: '0.92',
+  invoice_id: 'inv-1',
 };
 
 function renderPage() {
@@ -109,6 +118,95 @@ describe('PaymentMatchingPage query-failure surfacing', () => {
       const alerts = screen.getAllByRole('alert');
       expect(
         alerts.some((el) => el.textContent?.includes('accounting.paymentMatching.loadFailed'))
+      ).toBe(true);
+    });
+  });
+});
+
+/**
+ * Mutation-failure surfacing (silent-error regression —
+ * code-review-ppt-web-ui-paymentmatch-silent-err).
+ *
+ * The confirm/reject decision mutations had no `onError` hook, so a rejected
+ * request was swallowed: the page rendered the localized `actionFailed` banner
+ * via `isError`, but the underlying error never reached the console/telemetry —
+ * an operator could not tell a 403 from a 500 from a dropped connection. These
+ * tests assert both halves of the project convention now hold: the error is
+ * LOGGED and the user-facing alert is shown.
+ */
+describe('PaymentMatchingPage mutation-failure surfacing', () => {
+  let errorSpy: ReturnType<typeof vi.spyOn>;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockFetchStatements.mockResolvedValue([STATEMENT]);
+    mockFetchStatementLines.mockResolvedValue([LINE]);
+    mockFetchLineMatches.mockResolvedValue([SUGGESTED_MATCH]);
+    mockConfirmMatch.mockResolvedValue(undefined);
+    mockRejectMatch.mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    errorSpy.mockRestore();
+  });
+
+  async function openSuggestedMatch() {
+    renderPage();
+    await userEvent.click(
+      await screen.findByRole('button', { name: /july-statement\.csv/ }, { timeout: 5000 })
+    );
+    await userEvent.click(await screen.findByRole('button', { name: /250\.00/ }));
+  }
+
+  it('logs and surfaces an alert when confirming a match rejects', async () => {
+    mockConfirmMatch.mockRejectedValue(new Error('confirm boom'));
+
+    await openSuggestedMatch();
+    await userEvent.click(
+      await screen.findByRole('button', { name: /accounting\.paymentMatching\.confirm/ })
+    );
+
+    // The error must reach the console (telemetry), not be silently swallowed.
+    await waitFor(() => {
+      expect(errorSpy).toHaveBeenCalled();
+    });
+    expect(
+      errorSpy.mock.calls.some((call) =>
+        call.some((arg) => arg instanceof Error && arg.message === 'confirm boom')
+      )
+    ).toBe(true);
+
+    // ...and the user still sees the localized failure banner.
+    await waitFor(() => {
+      const alerts = screen.getAllByRole('alert');
+      expect(
+        alerts.some((el) => el.textContent?.includes('accounting.paymentMatching.actionFailed'))
+      ).toBe(true);
+    });
+  });
+
+  it('logs and surfaces an alert when rejecting a match rejects', async () => {
+    mockRejectMatch.mockRejectedValue(new Error('reject boom'));
+
+    await openSuggestedMatch();
+    await userEvent.click(
+      await screen.findByRole('button', { name: /accounting\.paymentMatching\.reject/ })
+    );
+
+    await waitFor(() => {
+      expect(errorSpy).toHaveBeenCalled();
+    });
+    expect(
+      errorSpy.mock.calls.some((call) =>
+        call.some((arg) => arg instanceof Error && arg.message === 'reject boom')
+      )
+    ).toBe(true);
+
+    await waitFor(() => {
+      const alerts = screen.getAllByRole('alert');
+      expect(
+        alerts.some((el) => el.textContent?.includes('accounting.paymentMatching.actionFailed'))
       ).toBe(true);
     });
   });
