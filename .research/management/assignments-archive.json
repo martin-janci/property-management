@@ -10472,6 +10472,28 @@
       "merge_attempted_at": "2026-11-29T06:31:08Z"
     },
     {
+      "task_id": "code-review-mobile-rn-qrscan-no-consumer-no-camera",
+      "branch": "auto-impl/code-review-mobile-rn-qrscan-no-consumer-11bb3cc4",
+      "status": "merged",
+      "claimed_at": "2026-11-29T20:28:29Z",
+      "last_updated": "2026-11-30T00:46:10Z",
+      "status_changed_at": "2026-11-30T00:46:10Z",
+      "pr_number": 3957,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3957",
+      "merged_at": "2026-11-30T00:45:04Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=5b52bab7df0536876004d96162f73813a3255f48 note=clean-rn-qrscan-consumer+camera-perm;minor-followup-contact/building_access-not-wired",
+      "last_reviewed_oid": "5b52bab7df0536876004d96162f73813a3255f48",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-11-30T00:43:43Z"
+    },
+    {
       "task_id": "code-review-mobile-rn-raw-status-untranslated",
       "branch": "auto-impl/code-review-mobile-rn-raw-status-untrans-0178def7",
       "status": "failed",
@@ -12484,6 +12506,28 @@
       "merge_attempted_at": null,
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "code-review-ppt-web-core-financial-routes-unguarded",
+      "branch": "auto-impl/code-review-ppt-web-core-financial-route-52b39733",
+      "status": "merged",
+      "claimed_at": "2026-11-29T22:40:19Z",
+      "last_updated": "2026-11-30T00:46:10Z",
+      "status_changed_at": "2026-11-30T00:46:10Z",
+      "pr_number": 3966,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3966",
+      "merged_at": "2026-11-30T00:45:07Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=3966 status=done specialist=react-web note=routes already guarded (#3606); added lock-in regression test for manager-role gate; verify 16857 tests; scope_drift=owner-mapping artifact",
+      "reviewer_summary": "verdict=approve head_oid=aad069a4ed39334781e3871f322d1331d445689a note=guard-verified-real-regression-test-not-tautology;scope_drift=owner-mapping-artifact;CI-green;review-posted-as-comment(self-approve-blocked)",
+      "last_reviewed_oid": "aad069a4ed39334781e3871f322d1331d445689a",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-11-30T00:43:43Z"
     },
     {
       "task_id": "code-review-ppt-web-core-group-delete-stub",
@@ -40554,5 +40598,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-11-29T22:41:51Z"
+  "archived_at": "2026-11-30T00:46:11Z"
 }
