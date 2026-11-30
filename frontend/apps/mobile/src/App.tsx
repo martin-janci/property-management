@@ -3,7 +3,8 @@ import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, StyleSheet, Text, View } from 'react-native';
+import { MoreMenu, NavButton } from './components';
 import { OfflineBanner, SyncProgressToast, SyncStatusBadge } from './components/sync';
 import { AuthProvider, useAuth } from './contexts';
 import {
@@ -448,100 +449,6 @@ function MainApp() {
   );
 }
 
-interface MoreMenuProps {
-  onNavigate: (screen: string) => void;
-}
-
-const MORE_ITEMS: ReadonlyArray<{
-  icon: string;
-  label?: string;
-  labelKey?: string;
-  screen: string;
-}> = [
-  { icon: '🔔', label: 'Notifications', screen: 'Notifications' },
-  { icon: '💬', label: 'Messages', screen: 'Messages' },
-  { icon: '🏘️', label: 'Neighbours', screen: 'Neighbors' },
-  { icon: '📏', label: 'Meters', screen: 'Meters' },
-  { icon: '👥', labelKey: 'personMonths.title', screen: 'PersonMonths' },
-  { icon: '📷', labelKey: 'scanner.title', screen: 'Scanner' },
-  { icon: '⚡', label: 'Outages', screen: 'Outages' },
-  { icon: '📰', label: 'News', screen: 'News' },
-  { icon: '📝', label: 'Forms', screen: 'Forms' },
-  { icon: '🏢', label: 'Buildings', screen: 'Buildings' },
-  { icon: '📑', label: 'Leases', screen: 'Leases' },
-  { icon: '👤', label: 'Profile', screen: 'Profile' },
-];
-
-function MoreMenu({ onNavigate }: MoreMenuProps) {
-  const { t } = useTranslation();
-  return (
-    <View style={moreStyles.container}>
-      <View style={moreStyles.header}>
-        <Text style={moreStyles.title}>More</Text>
-        <Text style={moreStyles.subtitle}>Everything else available in the app.</Text>
-      </View>
-      {MORE_ITEMS.map((item) => (
-        <Pressable key={item.screen} style={moreStyles.row} onPress={() => onNavigate(item.screen)}>
-          <Text style={moreStyles.rowIcon}>{item.icon}</Text>
-          <Text style={moreStyles.rowLabel}>{item.labelKey ? t(item.labelKey) : item.label}</Text>
-          <Text style={moreStyles.rowChevron}>›</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
-}
-
-const moreStyles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surfaceMuted },
-  header: {
-    padding: 20,
-    paddingTop: 60,
-    backgroundColor: colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  title: { fontSize: 24, fontWeight: 'bold', color: colors.text },
-  subtitle: { fontSize: 13, color: colors.textMuted, marginTop: 4 },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    backgroundColor: colors.white,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.surfaceMuted,
-  },
-  rowIcon: { fontSize: 20, width: 32 },
-  rowLabel: { flex: 1, fontSize: 16, color: colors.text },
-  rowChevron: { fontSize: 20, color: colors.textSubtle },
-});
-
-interface NavButtonProps {
-  icon: string;
-  label: string;
-  isActive: boolean;
-  onPress: () => void;
-  badge?: number;
-  syncBadge?: React.ReactNode;
-}
-
-function NavButton({ icon, label, isActive, onPress, badge, syncBadge }: NavButtonProps) {
-  return (
-    <Pressable style={styles.navButton} onPress={onPress}>
-      <View style={styles.navIconContainer}>
-        <Text style={styles.navIcon}>{icon}</Text>
-        {badge && badge > 0 && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
-          </View>
-        )}
-        {syncBadge && <View style={styles.syncBadgeContainer}>{syncBadge}</View>}
-      </View>
-      <Text style={[styles.navLabel, isActive && styles.navLabelActive]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -577,48 +484,5 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     paddingBottom: 24,
     paddingTop: 8,
-  },
-  navButton: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 8,
-  },
-  navIconContainer: {
-    position: 'relative',
-  },
-  navIcon: {
-    fontSize: 24,
-  },
-  badge: {
-    position: 'absolute',
-    top: -4,
-    right: -10,
-    backgroundColor: colors.danger,
-    borderRadius: 10,
-    minWidth: 18,
-    height: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 4,
-  },
-  badgeText: {
-    color: colors.white,
-    fontSize: 10,
-    fontWeight: 'bold',
-  },
-  navLabel: {
-    fontSize: 11,
-    color: colors.textMuted,
-    marginTop: 4,
-  },
-  navLabelActive: {
-    color: colors.accent,
-    fontWeight: '600',
-  },
-  syncBadgeContainer: {
-    position: 'absolute',
-    top: -4,
-    right: -12,
   },
 });
