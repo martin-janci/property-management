@@ -11580,6 +11580,30 @@
       "merge_attempted_at": "2026-11-19T04:44:41Z"
     },
     {
+      "task_id": "code-review-mobile-rn-widget-silent-error-swallow",
+      "branch": "auto-impl/code-review-mobile-rn-widget-silent-erro-32b10102",
+      "status": "done",
+      "claimed_at": "2026-11-30T16:22:00Z",
+      "last_updated": "2026-11-30T16:42:00Z",
+      "status_changed_at": "2026-11-30T16:42:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=done [superseded: already on dev via #3806 09e9f3561 — typed rethrow+cache-fallback+test]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": true,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-mobile-rn-widget-storage-unguarded-jsonparse",
       "branch": "auto-impl/code-review-mobile-rn-widget-storage-ung-2716c56e",
       "status": "merged",
@@ -18222,6 +18246,30 @@
       "fix_rounds": 0,
       "merge_attempted_at": null,
       "archived_at": "2026-10-01T22:31:08Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-registry-silent-mutation-error",
+      "branch": "auto-impl/code-review-ppt-web-ui-registry-silent-m-14c6b3d0",
+      "status": "done",
+      "claimed_at": "2026-11-30T16:22:00Z",
+      "last_updated": "2026-11-30T16:42:00Z",
+      "status_changed_at": "2026-11-30T16:42:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked [superseded: already on dev via #3359 d5e36f072 — toasts+test+i18n present]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": true,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-ppt-web-ui-registry-silent-mutation-errors",
@@ -41192,5 +41240,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-11-30T14:37:06Z"
+  "archived_at": "2026-11-30T16:40:19Z"
 }
