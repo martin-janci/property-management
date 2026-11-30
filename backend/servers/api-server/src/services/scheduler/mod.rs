@@ -13,7 +13,7 @@ use db::DbPool;
 use integrations::LightweightProvider;
 use std::sync::Arc;
 use std::time::Duration;
-use tokio::time::interval;
+use tokio::time::{interval, MissedTickBehavior};
 use tracing::Instrument;
 
 use super::notification::{NotificationService, NotificationServiceConfig};
@@ -272,6 +272,21 @@ impl Scheduler {
         }
     }
 
+    /// Build the periodic ticker that drives the scheduler loop.
+    ///
+    /// tokio's [`interval`] defaults to [`MissedTickBehavior::Burst`]: if a
+    /// scheduled run overruns `interval_secs` (e.g. a slow maintenance pass
+    /// under load), every tick that elapsed in the meantime is then delivered
+    /// back-to-back with no delay, so the loop fires a backlog of runs in a
+    /// burst — amplifying the overload it was already struggling with. We
+    /// instead [`MissedTickBehavior::Skip`] the backlog: at most one tick fires
+    /// per overrun and the loop resumes on its normal cadence.
+    fn build_ticker(interval_secs: u64) -> tokio::time::Interval {
+        let mut ticker = interval(Duration::from_secs(interval_secs));
+        ticker.set_missed_tick_behavior(MissedTickBehavior::Skip);
+        ticker
+    }
+
     /// Start the scheduler background loop.
     ///
     /// This spawns a tokio task that runs indefinitely,
@@ -290,7 +305,7 @@ impl Scheduler {
                     self.config.interval_secs
                 );
 
-                let mut ticker = interval(Duration::from_secs(self.config.interval_secs));
+                let mut ticker = Self::build_ticker(self.config.interval_secs);
 
                 loop {
                     ticker.tick().await;
@@ -1597,6 +1612,22 @@ mod tests {
             }
         }
         targets
+    }
+
+    #[tokio::test]
+    async fn test_build_ticker_skips_missed_ticks_instead_of_bursting() {
+        // Regression: the scheduler loop must NOT use tokio's default
+        // `MissedTickBehavior::Burst`. Under load a run can overrun
+        // `interval_secs`; with Burst the loop then fires the whole backlog of
+        // missed ticks back-to-back, hammering the DB exactly when it is
+        // already struggling. `build_ticker` must configure `Skip` so at most
+        // one tick fires per overrun.
+        let ticker = Scheduler::build_ticker(60);
+        assert_eq!(
+            ticker.missed_tick_behavior(),
+            MissedTickBehavior::Skip,
+            "scheduler ticker must skip missed ticks, not burst them"
+        );
     }
 
     #[test]
