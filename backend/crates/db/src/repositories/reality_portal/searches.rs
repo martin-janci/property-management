@@ -21,6 +21,23 @@ pub enum FavoriteAlertReadOutcome {
     NotFound,
 }
 
+/// Insert a favorite (`$1` user, `$2` listing, `$3` notes), capturing the
+/// listing's current price/status. Shared by `add_favorite` and
+/// `add_favorite_capped`.
+///
+/// SECURITY: only publicly visible listings can be favorited (mirrors
+/// compare.rs H4). A draft/withdrawn UUID yields `RowNotFound`, which the
+/// route maps to 404.
+const INSERT_FAVORITE_SQL: &str = r#"
+    INSERT INTO portal_favorites (
+        user_id, listing_id, notes, original_price, last_seen_listing_status
+    )
+    SELECT $1, $2, $3, l.price, l.status
+    FROM listings l
+    WHERE l.id = $2 AND l.status = 'active'
+    RETURNING *
+"#;
+
 /// Typed failure of [`RealityPortalRepository::add_favorite_capped`].
 #[derive(Debug, thiserror::Error)]
 pub enum FavoriteError {
@@ -434,25 +451,12 @@ impl RealityPortalRepository {
         listing_id: Uuid,
         notes: Option<String>,
     ) -> Result<PortalFavorite, SqlxError> {
-        sqlx::query_as::<_, PortalFavorite>(
-            r#"
-            INSERT INTO portal_favorites (
-                user_id, listing_id, notes, original_price, last_seen_listing_status
-            )
-            SELECT $1, $2, $3, l.price, l.status
-            FROM listings l
-            -- SECURITY: only publicly visible listings can be favorited
-            -- (mirrors compare.rs H4). A draft/withdrawn UUID yields
-            -- RowNotFound, which the route maps to 404.
-            WHERE l.id = $2 AND l.status = 'active'
-            RETURNING *
-            "#,
-        )
-        .bind(user_id)
-        .bind(listing_id)
-        .bind(&notes)
-        .fetch_one(&self.pool)
-        .await
+        sqlx::query_as::<_, PortalFavorite>(INSERT_FAVORITE_SQL)
+            .bind(user_id)
+            .bind(listing_id)
+            .bind(&notes)
+            .fetch_one(&self.pool)
+            .await
     }
 
     /// Add a listing to favorites, enforcing a per-user cap of `max` atomically.
@@ -483,25 +487,12 @@ impl RealityPortalRepository {
             return Err(FavoriteError::LimitReached { max });
         }
 
-        let favorite = sqlx::query_as::<_, PortalFavorite>(
-            r#"
-            INSERT INTO portal_favorites (
-                user_id, listing_id, notes, original_price, last_seen_listing_status
-            )
-            SELECT $1, $2, $3, l.price, l.status
-            FROM listings l
-            -- SECURITY: only publicly visible listings can be favorited
-            -- (mirrors compare.rs H4). A draft/withdrawn UUID yields
-            -- RowNotFound, which the route maps to 404.
-            WHERE l.id = $2 AND l.status = 'active'
-            RETURNING *
-            "#,
-        )
-        .bind(user_id)
-        .bind(listing_id)
-        .bind(&notes)
-        .fetch_one(&mut *tx)
-        .await?;
+        let favorite = sqlx::query_as::<_, PortalFavorite>(INSERT_FAVORITE_SQL)
+            .bind(user_id)
+            .bind(listing_id)
+            .bind(&notes)
+            .fetch_one(&mut *tx)
+            .await?;
         tx.commit().await?;
         Ok(favorite)
     }

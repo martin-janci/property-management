@@ -317,17 +317,14 @@ impl TotpService {
         code: &str,
         hashed_codes: &[String],
     ) -> Result<Option<usize>, TotpError> {
-        // Normalize the code (remove any dashes/spaces, uppercase)
-        let normalized_code = code.trim().replace(['-', ' '], "").to_uppercase();
-
         // Cheap pre-filter: a string that cannot be a backup code (wrong
         // length or outside the backup-code alphabet — e.g. any 6-digit TOTP
         // code) can never match, so skip the up-to-N Argon2 verifications
         // entirely. Without this, every mistyped TOTP code at login cost ten
         // full Argon2 hashes on the request path.
-        if !self.is_plausible_backup_code(&normalized_code) {
+        let Some(normalized_code) = self.normalize_backup_code(code) else {
             return Ok(None);
-        }
+        };
 
         for (index, hashed) in hashed_codes.iter().enumerate() {
             // Skip empty/used codes
@@ -353,8 +350,9 @@ impl TotpService {
         code: String,
         hashed_codes: Vec<String>,
     ) -> Result<Option<usize>, TotpError> {
-        let normalized_code = code.trim().replace(['-', ' '], "").to_uppercase();
-        if !self.is_plausible_backup_code(&normalized_code) {
+        // Same cheap pre-filter as `verify_backup_code`, applied before taking
+        // a hash permit / blocking-pool slot.
+        if self.normalize_backup_code(&code).is_none() {
             return Ok(None);
         }
         let _permit = crate::services::auth::password_hash_limiter()
@@ -362,11 +360,25 @@ impl TotpService {
             .await
             .map_err(|e| TotpError::VerifyError(e.to_string()))?;
         let this = self.clone();
-        tokio::task::spawn_blocking(move || {
-            this.verify_backup_code(&normalized_code, &hashed_codes)
-        })
-        .await
-        .map_err(|e| TotpError::VerifyError(e.to_string()))?
+        tokio::task::spawn_blocking(move || this.verify_backup_code(&code, &hashed_codes))
+            .await
+            .map_err(|e| TotpError::VerifyError(e.to_string()))?
+    }
+
+    /// Verify `code` against per-row recovery codes given as `(id, code_hash)`
+    /// pairs (as returned by `list_unused_recovery_codes_rls`), returning the
+    /// id of the matching row. Runs on the blocking pool like
+    /// [`Self::verify_backup_code_async`].
+    pub async fn match_recovery_row(
+        &self,
+        code: &str,
+        rows: &[(uuid::Uuid, String)],
+    ) -> Result<Option<uuid::Uuid>, TotpError> {
+        let hashes = rows.iter().map(|(_, h)| h.clone()).collect();
+        Ok(self
+            .verify_backup_code_async(code.to_owned(), hashes)
+            .await?
+            .map(|idx| rows[idx].0))
     }
 
     /// Async, non-blocking variant of [`Self::generate_backup_codes`]
@@ -384,6 +396,15 @@ impl TotpService {
             .map_err(|e| TotpError::HashError(e.to_string()))?
     }
 
+    /// Normalize user input (trim, strip dashes/spaces, uppercase) and return
+    /// it only when it has the shape of a backup code; `None` means the input
+    /// can never match any stored backup code.
+    pub fn normalize_backup_code(&self, code: &str) -> Option<String> {
+        let normalized = code.trim().replace(['-', ' '], "").to_uppercase();
+        self.is_plausible_backup_code(&normalized)
+            .then_some(normalized)
+    }
+
     /// Whether an already-normalized input has the shape of a backup code
     /// (exact length, backup-code alphabet only).
     pub fn is_plausible_backup_code(&self, normalized_code: &str) -> bool {
@@ -398,13 +419,12 @@ impl TotpService {
     /// Uses OS CSPRNG directly; backup codes are shared secrets used to
     /// recover a TOTP-protected account.
     fn generate_random_code(&self) -> String {
-        const CHARSET: &[u8] = BACKUP_CODE_CHARSET;
         let mut rng = rand::rand_core::UnwrapErr(rand::rngs::SysRng);
 
         (0..self.backup_code_length)
             .map(|_| {
-                let idx = rng.random_range(0..CHARSET.len());
-                CHARSET[idx] as char
+                let idx = rng.random_range(0..BACKUP_CODE_CHARSET.len());
+                BACKUP_CODE_CHARSET[idx] as char
             })
             .collect()
     }

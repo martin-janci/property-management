@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
 import { routing } from './i18n/routing';
 import { renderKillSwitchHtml } from './lib/kill-switch';
+import { resolveTenantConfigApiBase } from './lib/server-api-base';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -58,26 +59,12 @@ export default async function middleware(request: NextRequest) {
   return response;
 }
 
-/**
- * Resolve the api-server URL the edge middleware should call.
- *
- * Mirrors `getApiInternalUrl` in `lib/tenant-config.ts` — edge code cannot
- * import that file (it pulls in `next/headers`), so the resolver is
- * duplicated here. Keep them in sync.
- */
-function getApiInternalUrl(): string {
-  // Never NEXT_PUBLIC_API_URL: that is reality-server, which has no /tenant-config.
-  const raw =
-    process.env.TENANT_CONFIG_API_URL || process.env.API_INTERNAL_URL || 'http://localhost:8080';
-  return raw.replace(/\/+$/, '');
-}
-
 type KillSwitchInfo = { disabled: boolean; locale: string | null };
 
 async function fetchKillSwitch(host: string): Promise<KillSwitchInfo> {
   if (!host) return { disabled: false, locale: null };
   try {
-    const response = await fetch(`${getApiInternalUrl()}/tenant-config`, {
+    const response = await fetch(`${resolveTenantConfigApiBase()}/tenant-config`, {
       method: 'GET',
       headers: { Host: host },
       // 60s ISR — same cadence as the SSR-side getTenantConfig. The SSR

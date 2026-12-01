@@ -6,19 +6,25 @@
  * prefill must round-trip: parsing the input value as local time yields the
  * original instant.
  */
-import { describe, expect, it } from 'vitest';
-import { toLocalDatetimeInput } from './EditOutagePage';
 
-describe('toLocalDatetimeInput', () => {
+import { formatDateTimeLocalInput } from '@ppt/shared';
+import { describe, expect, it } from 'vitest';
+
+describe('formatDateTimeLocalInput', () => {
   it('formats in local wall-clock time and round-trips to the same instant', () => {
     const iso = '2026-12-01T10:00:00Z';
-    const value = toLocalDatetimeInput(iso);
+    const value = formatDateTimeLocalInput(iso);
     expect(value).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
     // `new Date('YYYY-MM-DDTHH:mm')` parses as local time — same as the input.
     expect(new Date(value).toISOString()).toBe('2026-12-01T10:00:00.000Z');
   });
 
   it('returns an empty string for an unparseable timestamp', () => {
-    expect(toLocalDatetimeInput('not-a-date')).toBe('');
+    expect(formatDateTimeLocalInput('not-a-date')).toBe('');
+  });
+
+  it('returns an empty string for a missing timestamp', () => {
+    expect(formatDateTimeLocalInput(undefined)).toBe('');
+    expect(formatDateTimeLocalInput(null)).toBe('');
   });
 });

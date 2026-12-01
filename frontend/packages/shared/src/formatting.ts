@@ -200,6 +200,21 @@ export function formatISODate(date: DateInput): string {
 }
 
 /**
+ * Formats an ISO timestamp as a `datetime-local` input value in the browser's
+ * LOCAL wall-clock time (`YYYY-MM-DDTHH:mm`). `toISOString().slice(0, 16)`
+ * would yield UTC wall time, which the input then treats as local — so every
+ * save would shift the value by the UTC offset.
+ * Returns an empty string for missing or unparseable input.
+ */
+export function formatDateTimeLocalInput(iso?: string | null): string {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/**
  * Formats a relative time (e.g., "2 hours ago", "in 3 days").
  * Returns an empty string for invalid/missing input instead of throwing.
  */

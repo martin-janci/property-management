@@ -17,7 +17,7 @@ use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 use utoipa::ToSchema;
 
-use crate::routes::rate_limit::{rate_limit_allowed, InProcessRateLimiter};
+use crate::routes::rate_limit::{rate_limit_allowed, rate_limit_reset, InProcessRateLimiter};
 use crate::state::AppState;
 
 // ── Generic per-user in-process brute-force throttle ────────────────────────
@@ -61,9 +61,7 @@ fn recovery_attempt_allowed(user_id: uuid::Uuid) -> bool {
 /// legitimate user is never penalised by earlier mistyped codes. Also used by
 /// tests to reset the process-global limiter for a given user (GH #1583).
 pub fn recovery_attempts_reset(user_id: uuid::Uuid) {
-    if let Ok(mut map) = MFA_RECOVERY_RATE_LIMITER.lock() {
-        map.remove(&user_id);
-    }
+    rate_limit_reset(&MFA_RECOVERY_RATE_LIMITER, &user_id);
 }
 
 // ── Brute-force throttle for MFA setup-verification (issue #2159) ───────────
@@ -97,9 +95,7 @@ fn setup_verify_attempt_allowed(user_id: uuid::Uuid) -> bool {
 /// Clear a user's setup-verify counter (on successful enable, and for tests to
 /// reset the process-global limiter).
 pub fn setup_verify_attempts_reset(user_id: uuid::Uuid) {
-    if let Ok(mut map) = MFA_SETUP_VERIFY_RATE_LIMITER.lock() {
-        map.remove(&user_id);
-    }
+    rate_limit_reset(&MFA_SETUP_VERIFY_RATE_LIMITER, &user_id);
 }
 
 // ── Brute-force throttle for MFA-sensitive mutations ────────────────────────
@@ -131,12 +127,10 @@ fn sensitive_attempt_allowed(user_id: uuid::Uuid) -> bool {
 
 /// Clear a user's disable/regenerate counter (on success, and for tests).
 pub fn sensitive_attempts_reset(user_id: uuid::Uuid) {
-    if let Ok(mut map) = MFA_SENSITIVE_RATE_LIMITER.lock() {
-        map.remove(&user_id);
-    }
+    rate_limit_reset(&MFA_SENSITIVE_RATE_LIMITER, &user_id);
 }
 
-/// The 429 returned when [`sensitive_attempt_allowed`] denies.
+/// The 429 returned when an MFA verification limiter denies.
 fn sensitive_rate_limited() -> (StatusCode, Json<ErrorResponse>) {
     (
         StatusCode::TOO_MANY_REQUESTS,
@@ -373,13 +367,7 @@ pub async fn verify_mfa_setup(
     // access so a flood cannot amplify into load.
     if !setup_verify_attempt_allowed(user_id) {
         tracing::warn!(%user_id, "mfa/verify: setup-verification rate limited");
-        return Err((
-            StatusCode::TOO_MANY_REQUESTS,
-            Json(ErrorResponse::new(
-                "RATE_LIMITED",
-                "Too many verification attempts. Please try again later.",
-            )),
-        ));
+        return Err(sensitive_rate_limited());
     }
 
     // Get pending MFA setup
@@ -724,13 +712,11 @@ pub async fn disable_mfa(
         true
     } else {
         // Load unused recovery codes for this user.
-        let rows: Vec<(uuid::Uuid, String)> = sqlx::query_as(
-            "SELECT id, code_hash FROM mfa_recovery_codes WHERE user_id = $1 AND used_at IS NULL",
-        )
-        .bind(user_id)
-        .fetch_all(&mut **rls.conn())
-        .await
-        .unwrap_or_default();
+        let rows = state
+            .two_factor_repo
+            .list_unused_recovery_codes_rls(&mut **rls.conn(), user_id)
+            .await
+            .unwrap_or_default();
 
         if rows.is_empty() {
             // Fall back to legacy JSONB backup_codes for users enrolled before the migration.
@@ -743,11 +729,9 @@ pub async fn disable_mfa(
                 .map(|result| result.is_some())
                 .unwrap_or(false)
         } else {
-            let normalized = req.code.trim().replace(['-', ' '], "").to_uppercase();
-            let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
             state
                 .totp_service
-                .verify_backup_code_async(normalized, hashes)
+                .match_recovery_row(&req.code, &rows)
                 .await
                 .map(|result| result.is_some())
                 .unwrap_or(false)
@@ -1275,22 +1259,20 @@ pub async fn verify_recovery_code(
     }
 
     // Load unused recovery codes for this user.
-    let rows: Vec<(uuid::Uuid, String)> = sqlx::query_as(
-        "SELECT id, code_hash FROM mfa_recovery_codes WHERE user_id = $1 AND used_at IS NULL",
-    )
-    .bind(user_id)
-    .fetch_all(&mut **rls.conn())
-    .await
-    .map_err(|e| {
-        tracing::error!(error = %e, "recovery/verify: fetch codes failed");
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::new(
-                "DATABASE_ERROR",
-                "Failed to fetch recovery codes",
-            )),
-        )
-    })?;
+    let rows = state
+        .two_factor_repo
+        .list_unused_recovery_codes_rls(&mut **rls.conn(), user_id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "recovery/verify: fetch codes failed");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DATABASE_ERROR",
+                    "Failed to fetch recovery codes",
+                )),
+            )
+        })?;
 
     if rows.is_empty() {
         if let Err(e) = state
@@ -1324,11 +1306,9 @@ pub async fn verify_recovery_code(
     }
 
     // Constant-time Argon2 comparison against each unused hash.
-    let normalized = req.code.trim().replace(['-', ' '], "").to_uppercase();
-    let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
-    let matched_idx = state
+    let matched_id = state
         .totp_service
-        .verify_backup_code_async(normalized, hashes)
+        .match_recovery_row(&req.code, &rows)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, "recovery/verify: hash comparison failed");
@@ -1341,7 +1321,7 @@ pub async fn verify_recovery_code(
             )
         })?;
 
-    let Some(idx) = matched_idx else {
+    let Some(matched_id) = matched_id else {
         if let Err(e) = state
             .audit_log_repo
             .create(CreateAuditLog {
@@ -1369,8 +1349,6 @@ pub async fn verify_recovery_code(
             )),
         ));
     };
-
-    let matched_id = rows[idx].0;
 
     // Mark as used atomically. The `AND used_at IS NULL` guard + rows_affected
     // check prevents replay under concurrent requests.

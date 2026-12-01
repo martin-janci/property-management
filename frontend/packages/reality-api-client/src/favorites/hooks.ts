@@ -10,7 +10,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getApiBase, portalFetch } from '../config';
 import type { ListingSummary } from '../listings/types';
-import { criteriaToFilters, filtersToCriteria } from '../listings/wire';
+import { criteriaToFilters, filtersToCriteria, primaryPhotoFromUrl } from '../listings/wire';
 import type {
   CreateSavedSearchRequest,
   FavoriteAlertsResponse,
@@ -51,15 +51,7 @@ function mapWireFavorite(w: PortalFavoriteWire): FavoriteListing {
     // Not carried by the favorites list DTO.
     area: 0,
     address: { city: w.city, country: '' },
-    primaryPhoto: w.photo_url
-      ? {
-          id: w.listing_id,
-          url: w.photo_url,
-          thumbnailUrl: w.photo_url,
-          isPrimary: true,
-          order: 0,
-        }
-      : undefined,
+    primaryPhoto: primaryPhotoFromUrl(w.listing_id, w.photo_url),
     isFeatured: false,
     createdAt: w.created_at,
     updatedAt: w.created_at,
@@ -357,8 +349,13 @@ export function mapWireSavedSearch(w: PortalSavedSearchWire): SavedSearch {
   };
 }
 
-/** Build the snake_case `UpdatePortalSavedSearch` body (all fields optional). */
-function toWireUpdate(data: UpdateSavedSearchRequest): Record<string, unknown> {
+/**
+ * Build the snake_case saved-search body. Used for both `UpdatePortalSavedSearch`
+ * (all fields optional) and `CreatePortalSavedSearch` (name + criteria required).
+ */
+function toWireUpdate(
+  data: UpdateSavedSearchRequest | CreateSavedSearchRequest
+): Record<string, unknown> {
   const body: Record<string, unknown> = {};
   if (data.name !== undefined) body.name = data.name;
   if (data.filters !== undefined) body.criteria = filtersToCriteria(data.filters);
@@ -403,12 +400,7 @@ export function useCreateSavedSearch() {
     mutationFn: async (data: CreateSavedSearchRequest): Promise<SavedSearch> => {
       // `CreatePortalSavedSearch` is snake_case with `criteria`; omitted
       // alert fields take the server defaults (enabled, daily).
-      const body: Record<string, unknown> = {
-        name: data.name,
-        criteria: filtersToCriteria(data.filters),
-      };
-      if (data.alertsEnabled !== undefined) body.alerts_enabled = data.alertsEnabled;
-      if (data.alertFrequency !== undefined) body.alert_frequency = data.alertFrequency;
+      const body = toWireUpdate(data);
       const response = await portalFetch(`${getApiBase()}/api/v1/saved-searches`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

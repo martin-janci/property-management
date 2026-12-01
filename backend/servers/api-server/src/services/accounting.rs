@@ -405,42 +405,36 @@ impl AccountingService {
     /// concurrent confirm/reject calls on the same match serialize and the
     /// state check below cannot be raced.
     async fn lock_payment_match(
+        &self,
         conn: &mut PgConnection,
         tenant_id: Uuid,
         match_id: Uuid,
     ) -> Result<PaymentMatch, AppError> {
-        sqlx::query_as::<_, PaymentMatch>(
-            "SELECT * FROM payment_match WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
-        )
-        .bind(match_id)
-        .bind(tenant_id)
-        .fetch_optional(&mut *conn)
-        .await
-        .map_err(|e| AppError::Database(e.to_string()))?
-        .ok_or_else(|| AppError::NotFound(format!("Match {} not found", match_id)))
+        self.repo
+            .lock_payment_match_for_tenant(&mut *conn, tenant_id, match_id)
+            .await
+            .map_err(|e| AppError::Database(e.to_string()))?
+            .ok_or_else(|| AppError::NotFound(format!("Match {} not found", match_id)))
     }
 
     /// Lock a bank statement line of `tenant_id` (`SELECT ... FOR UPDATE`).
     /// Confirming any match on a line takes this lock, so confirms of sibling
     /// matches (ties kept by the matcher) on the same line serialize.
     async fn lock_statement_line(
+        &self,
         conn: &mut PgConnection,
         tenant_id: Uuid,
         line_id: Uuid,
     ) -> Result<BankStatementLine, AppError> {
-        sqlx::query_as::<_, BankStatementLine>(
-            "SELECT * FROM bank_statement_line WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
-        )
-        .bind(line_id)
-        .bind(tenant_id)
-        .fetch_optional(&mut *conn)
-        .await
-        .map_err(|e| AppError::Database(e.to_string()))?
-        .ok_or_else(|| {
-            // 404, not 500 (#1827): a missing/RLS-excluded statement line is a
-            // stale/cross-tenant id on the match — a client error.
-            AppError::NotFound(format!("Statement line {} not found", line_id))
-        })
+        self.repo
+            .lock_statement_line_for_tenant(&mut *conn, tenant_id, line_id)
+            .await
+            .map_err(|e| AppError::Database(e.to_string()))?
+            .ok_or_else(|| {
+                // 404, not 500 (#1827): a missing/RLS-excluded statement line is a
+                // stale/cross-tenant id on the match — a client error.
+                AppError::NotFound(format!("Statement line {} not found", line_id))
+            })
     }
 
     /// Confirm a suggested payment match.
@@ -464,7 +458,9 @@ impl AccountingService {
             .map_err(|e| AppError::Database(e.to_string()))?;
 
         // Explicit tenant predicate: a foreign match id is NotFound (404).
-        let p_match = Self::lock_payment_match(&mut tx, tenant_id, match_id).await?;
+        let p_match = self
+            .lock_payment_match(&mut tx, tenant_id, match_id)
+            .await?;
 
         // PAP-325: enforce legal transitions. Only a `Suggested` match may be
         // confirmed. Re-confirming an already-`Confirmed` match is an idempotent
@@ -480,7 +476,9 @@ impl AccountingService {
             PaymentMatchState::Suggested => {}
         }
 
-        let line = Self::lock_statement_line(&mut tx, tenant_id, p_match.statement_line_id).await?;
+        let line = self
+            .lock_statement_line(&mut tx, tenant_id, p_match.statement_line_id)
+            .await?;
 
         // One bank line pays at most one invoice: refuse if the line is already
         // matched or any sibling match on it is already confirmed. Without this,
@@ -610,7 +608,9 @@ impl AccountingService {
             .map_err(|e| AppError::Database(e.to_string()))?;
 
         // Explicit tenant predicate: a foreign match id is NotFound (404).
-        let p_match = Self::lock_payment_match(&mut tx, tenant_id, match_id).await?;
+        let p_match = self
+            .lock_payment_match(&mut tx, tenant_id, match_id)
+            .await?;
 
         // PAP-325: enforce legal transitions. Rejecting an already-`Rejected`
         // match is an idempotent no-op. Rejecting a `Confirmed` match is an
@@ -623,7 +623,9 @@ impl AccountingService {
         };
 
         // Lock the line in the same order as `confirm_match` (match, then line).
-        let line = Self::lock_statement_line(&mut tx, tenant_id, p_match.statement_line_id).await?;
+        let line = self
+            .lock_statement_line(&mut tx, tenant_id, p_match.statement_line_id)
+            .await?;
 
         // 1. Update match state
         let mut updated_match = p_match.clone();

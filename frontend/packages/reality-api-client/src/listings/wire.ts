@@ -152,6 +152,18 @@ export function buildListingSearchQuery(filters: ListingFilters, page = 1, pageS
   return params.toString();
 }
 
+/**
+ * Build the single primary photo a summary DTO exposes via its flat
+ * `photo_url` (the URL doubles as the thumbnail). Shared by the search and
+ * favorites mappers.
+ */
+export function primaryPhotoFromUrl(
+  id: string,
+  url: string | null | undefined
+): ListingSummary['primaryPhoto'] {
+  return url ? { id, url, thumbnailUrl: url, isPrimary: true, order: 0 } : undefined;
+}
+
 /** Map a wire search row into the client {@link ListingSummary}. */
 export function mapWireListingSummary(w: ListingSummaryWire): ListingSummary {
   return {
@@ -167,15 +179,7 @@ export function mapWireListingSummary(w: ListingSummaryWire): ListingSummary {
     area: w.area ?? 0,
     rooms: w.rooms ?? undefined,
     address: { city: w.city, country: '' },
-    primaryPhoto: w.photo_url
-      ? {
-          id: w.id,
-          url: w.photo_url,
-          thumbnailUrl: w.photo_url,
-          isPrimary: true,
-          order: 0,
-        }
-      : undefined,
+    primaryPhoto: primaryPhotoFromUrl(w.id, w.photo_url),
     isFeatured: false,
     createdAt: w.published_at,
     updatedAt: w.published_at,

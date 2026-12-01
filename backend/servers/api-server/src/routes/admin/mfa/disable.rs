@@ -51,18 +51,7 @@ pub async fn disable_mfa(
 
     // Brute-force throttle (shared admin MFA counter), before any DB / crypto
     // work: a 6-digit code must not be guessable by looping this endpoint.
-    if !super::admin_mfa_attempt_allowed(user_id) {
-        audit_mfa_event(
-            &audit,
-            user_id,
-            AuditOutcome::Denied,
-            "mfa_disable_rate_limited",
-            user_id,
-            None,
-        )
-        .await;
-        return Err(super::admin_mfa_rate_limited());
-    }
+    super::admin_mfa_throttle(&audit, user_id, "mfa_disable_rate_limited").await?;
 
     // Fetch current enrollment state.
     let row: Option<(String, bool)> =
@@ -117,31 +106,26 @@ pub async fn disable_mfa(
     let recovery_match: Option<uuid::Uuid> = if totp_ok {
         None
     } else {
-        let rows: Vec<(uuid::Uuid, String)> = sqlx::query_as(
-            "SELECT id, code_hash FROM mfa_recovery_codes WHERE user_id = $1 AND used_at IS NULL",
-        )
-        .bind(user_id)
-        .fetch_all(&state.db)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = %e, "mfa/disable: fetch recovery codes failed");
-            internal()
-        })?;
+        let rows = state
+            .two_factor_repo
+            .list_unused_recovery_codes_rls(&state.db, user_id)
+            .await
+            .map_err(|e| {
+                tracing::error!(error = %e, "mfa/disable: fetch recovery codes failed");
+                internal()
+            })?;
 
         if rows.is_empty() {
             None
         } else {
-            let normalized = req.code.trim().replace(['-', ' '], "").to_uppercase();
-            let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
             state
                 .totp_service
-                .verify_backup_code_async(normalized, hashes)
+                .match_recovery_row(&req.code, &rows)
                 .await
                 .map_err(|e| {
                     tracing::error!(error = %e, "mfa/disable: verify_backup_code failed");
                     internal()
                 })?
-                .map(|idx| rows[idx].0)
         }
     };
 

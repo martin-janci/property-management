@@ -8,6 +8,10 @@
 //! Behavior-preserving move: the public handler/type names are re-exported from
 //! `reports` (see `pub use schedules::*` in `mod.rs`) so `router()`, the OpenAPI
 //! path registration, and every caller resolve exactly as before.
+//!
+//! Every handler runs its queries on the tenant-scoped `RlsConnection` and
+//! releases it on all paths: the tables have FORCE RLS, so the bare pool (no
+//! org GUC) would see no rows.
 
 use api_core::extractors::RlsConnection;
 use axum::{
@@ -71,8 +75,6 @@ pub async fn pause_schedule(
     }
     let caller_org_id = rls.tenant_id();
 
-    // Run on the tenant-scoped RLS connection, then release it: the tables
-    // have FORCE RLS, so the bare pool (no org GUC) would see no rows.
     let result = state
         .report_schedule_repo
         .pause(rls.conn(), id, caller_org_id)
@@ -133,8 +135,6 @@ pub async fn resume_schedule(
     }
     let caller_org_id = rls.tenant_id();
 
-    // Run on the tenant-scoped RLS connection, then release it: the tables
-    // have FORCE RLS, so the bare pool (no org GUC) would see no rows.
     let result = state
         .report_schedule_repo
         .resume(rls.conn(), id, caller_org_id)
@@ -373,8 +373,6 @@ pub async fn get_execution(
 ) -> Result<Json<ReportExecution>, (StatusCode, Json<ErrorResponse>)> {
     let caller_org_id = rls.tenant_id();
 
-    // Run on the tenant-scoped RLS connection, then release it: the tables
-    // have FORCE RLS, so the bare pool (no org GUC) would see no rows.
     let result = state
         .report_schedule_repo
         .get_execution_scoped(rls.conn(), id, caller_org_id)
@@ -428,8 +426,6 @@ pub async fn get_execution_download_url(
     let caller_org_id = rls.tenant_id();
 
     // Verify the execution belongs to the caller's org before generating a URL.
-    // Run on the tenant-scoped RLS connection, then release it: the tables
-    // have FORCE RLS, so the bare pool (no org GUC) would see no rows.
     let result = state
         .report_schedule_repo
         .get_execution_scoped(rls.conn(), id, caller_org_id)
@@ -533,8 +529,6 @@ pub async fn retry_execution(
     }
     let caller_org_id = rls.tenant_id();
 
-    // Run on the tenant-scoped RLS connection, then release it: the tables
-    // have FORCE RLS, so the bare pool (no org GUC) would see no rows.
     let result = state
         .report_schedule_repo
         .retry_execution_scoped(rls.conn(), id, caller_org_id)
@@ -619,16 +613,9 @@ pub async fn list_schedules(
     // Tenant scoping comes from the authenticated context, not the query string.
     let caller_org_id = rls.tenant_id();
 
-    // Run on the tenant-scoped RLS connection, then release it: the tables
-    // have FORCE RLS, so the bare pool (no org GUC) would see no rows.
     let result = state
         .report_schedule_repo
-        .list_by_org(
-            rls.conn(),
-            caller_org_id,
-            query.report_id,
-            query.is_active,
-        )
+        .list_by_org(rls.conn(), caller_org_id, query.report_id, query.is_active)
         .await;
     rls.release().await;
 
@@ -739,209 +726,235 @@ pub async fn create_schedule(
     // Tenant for the new schedule comes from the authenticated context.
     let caller_org_id = rls.tenant_id();
 
-    // The INSERT runs on the tenant-scoped RLS connection (FORCE RLS: on the
-    // bare pool its WITH CHECK fails). The connection is held until then and
-    // released on every path once the block completes.
-    let result: Result<(StatusCode, Json<ReportSchedule>), (StatusCode, Json<ErrorResponse>)> =
-        async {
-            // --- Validation --------------------------------------------------------
-            // `report_id` is opaque (no report-definitions table / no FK — see the
-            // CreateScheduleRequest doc, issue #2198). Reject only the obviously-bogus
-            // nil UUID; any other value is persisted as-is.
-            if req.report_id.is_nil() {
-                return Err(bad_request(
-                    "INVALID_REPORT_ID",
-                    "report_id must not be the nil UUID",
-                ));
-            }
-
-            let name = req.name.trim();
-            if name.is_empty() {
-                return Err(bad_request("EMPTY_NAME", "Schedule name must not be empty"));
-            }
-
-            let frequency = req.frequency.to_lowercase();
-            if !VALID_SCHEDULE_FREQUENCIES.contains(&frequency.as_str()) {
-                return Err(bad_request(
-                    "INVALID_FREQUENCY",
-                    "frequency must be one of: daily, weekly, monthly",
-                ));
-            }
-
-            // Weekly schedules need a day-of-week; monthly schedules need a day-of-month.
-            match frequency.as_str() {
-                "weekly" => match req.day_of_week {
-                    Some(d) if (0..=6).contains(&d) => {}
-                    _ => {
-                        return Err(bad_request(
-                            "INVALID_DAY_OF_WEEK",
-                            "weekly schedules require day_of_week in 0..=6 (0=Sunday)",
-                        ))
-                    }
-                },
-                "monthly" => match req.day_of_month {
-                    Some(d) if (1..=31).contains(&d) => {}
-                    _ => {
-                        return Err(bad_request(
-                            "INVALID_DAY_OF_MONTH",
-                            "monthly schedules require day_of_month in 1..=31",
-                        ))
-                    }
-                },
-                _ => {}
-            }
-            // Range-check any provided day fields even when not required by frequency.
-            if let Some(d) = req.day_of_week {
-                if !(0..=6).contains(&d) {
-                    return Err(bad_request(
-                        "INVALID_DAY_OF_WEEK",
-                        "day_of_week must be in 0..=6 (0=Sunday)",
-                    ));
-                }
-            }
-            if let Some(d) = req.day_of_month {
-                if !(1..=31).contains(&d) {
-                    return Err(bad_request(
-                        "INVALID_DAY_OF_MONTH",
-                        "day_of_month must be in 1..=31",
-                    ));
-                }
-            }
-
-            let time = req
-                .time
-                .as_deref()
-                .map(str::trim)
-                .filter(|t| !t.is_empty())
-                .unwrap_or(DEFAULT_SCHEDULE_TIME)
-                .to_string();
-            let Some((time_hour, time_minute)) = parse_time_hhmm(&time) else {
-                return Err(bad_request(
-                    "INVALID_TIME",
-                    "time must be a 24-hour HH:MM value (e.g. \"08:30\")",
-                ));
-            };
-
-            let format = req
-                .format
-                .as_deref()
-                .map(str::to_lowercase)
-                .unwrap_or_else(|| "pdf".to_string());
-            if !VALID_SCHEDULE_FORMATS.contains(&format.as_str()) {
-                return Err(bad_request(
-                    "INVALID_FORMAT",
-                    "format must be one of: pdf, excel, csv",
-                ));
-            }
-
-            if req.recipients.len() > 50 {
-                return Err(bad_request(
-                    "TOO_MANY_RECIPIENTS",
-                    "A schedule may have at most 50 recipients",
-                ));
-            }
-            for email in &req.recipients {
-                if !crate::services::auth::AuthService::validate_email(email) {
-                    return Err(bad_request(
-                        "INVALID_RECIPIENT_EMAIL",
-                        format!("Invalid recipient email address: {email}"),
-                    ));
-                }
-            }
-
-            let timezone = req
-                .timezone
-                .as_deref()
-                .map(str::trim)
-                .filter(|t| !t.is_empty())
-                .unwrap_or("UTC")
-                .to_string();
-            // The timezone is the basis for the scheduler's delivery-time math, so an
-            // unrecognised value is a latent break — reject it at the edge (issue #2198)
-            // instead of storing e.g. "Mars/Phobos".
-            let Ok(tz) = timezone.parse::<Tz>() else {
-                return Err(bad_request(
-                    "INVALID_TIMEZONE",
-                    "timezone must be a valid IANA timezone name (e.g. \"Europe/Bratislava\")",
-                ));
-            };
-
-            // issue #2303 (finding 2): a caller may supply a `cron_expression` at create
-            // time. When present it is the cadence source of truth — validate it and
-            // compute the first fire from the cron walker (the SAME path edits use) so a
-            // row is never created with a cron/legacy split-brain. The legacy
-            // frequency/time columns are still stored (they are NOT NULL in the schema)
-            // but `compute_next_run_for_schedule` treats cron_expression as authoritative
-            // for all later scheduling math.
-            let cron_expression = match req.cron_expression.as_deref().map(str::trim) {
-                Some(cron) if !cron.is_empty() => {
-                    if !validate_cron_expression(cron) {
-                        return Err(bad_request(
-                            "INVALID_CRON_EXPRESSION",
-                            "cron_expression must be a valid 5-field UNIX cron expression \
-                     (e.g. \"0 8 * * 1\")",
-                        ));
-                    }
-                    Some(cron.to_string())
-                }
-                _ => None,
-            };
-
-            // Compute the first fire time now so the row is schedulable immediately;
-            // otherwise a due-work query (`WHERE next_run_at <= NOW()`) would never
-            // pick up a freshly created schedule (issue #2198). Route through the cron
-            // walker when a cron_expression was supplied, else the legacy walker.
-            let next_run_at = match cron_expression.as_deref() {
-                Some(cron) => compute_next_run_from_cron(Utc::now().with_timezone(&tz), cron),
-                None => compute_first_next_run(
-                    &frequency,
-                    req.day_of_week,
-                    req.day_of_month,
-                    time_hour,
-                    time_minute,
-                    tz,
-                ),
-            };
-
-            // --- Persist -----------------------------------------------------------
-            let schedule = state
-                .report_schedule_repo
-                .create(
-                    rls.conn(),
-                    db::models::report_schedule::NewReportSchedule {
-                        organization_id: caller_org_id,
-                        report_id: req.report_id,
-                        name: name.to_string(),
-                        frequency,
-                        day_of_week: req.day_of_week,
-                        day_of_month: req.day_of_month,
-                        time,
-                        timezone,
-                        format,
-                        recipients: req.recipients,
-                        next_run_at,
-                        cron_expression,
-                    },
-                )
-                .await
-                .map_err(|e| {
-                    tracing::error!(
-                        error = %e,
-                        org_id = %caller_org_id,
-                        report_id = %req.report_id,
-                        "Failed to create report schedule"
-                    );
-                    (
-                        StatusCode::INTERNAL_SERVER_ERROR,
-                        Json(ErrorResponse::new("DB_ERROR", "Failed to create schedule")),
-                    )
-                })?;
-
-            Ok((StatusCode::CREATED, Json(schedule)))
+    // Validation is CPU-only, so it runs before touching the connection.
+    let validated = match validate_create_request(&req) {
+        Ok(v) => v,
+        Err(e) => {
+            rls.release().await;
+            return Err(e);
         }
+    };
+
+    let result = state
+        .report_schedule_repo
+        .create(
+            rls.conn(),
+            db::models::report_schedule::NewReportSchedule {
+                organization_id: caller_org_id,
+                report_id: req.report_id,
+                name: validated.name,
+                frequency: validated.frequency,
+                day_of_week: req.day_of_week,
+                day_of_month: req.day_of_month,
+                time: validated.time,
+                timezone: validated.timezone,
+                format: validated.format,
+                recipients: req.recipients,
+                next_run_at: validated.next_run_at,
+                cron_expression: validated.cron_expression,
+            },
+        )
         .await;
     rls.release().await;
-    result
+
+    let schedule = result.map_err(|e| {
+        tracing::error!(
+            error = %e,
+            org_id = %caller_org_id,
+            report_id = %req.report_id,
+            "Failed to create report schedule"
+        );
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new("DB_ERROR", "Failed to create schedule")),
+        )
+    })?;
+
+    Ok((StatusCode::CREATED, Json(schedule)))
+}
+
+/// Normalised, validated fields of a [`CreateScheduleRequest`].
+struct ValidatedCreateSchedule {
+    name: String,
+    frequency: String,
+    time: String,
+    timezone: String,
+    format: String,
+    cron_expression: Option<String>,
+    next_run_at: Option<chrono::DateTime<Utc>>,
+}
+
+/// Validate and normalise a create request (pure — no DB access).
+fn validate_create_request(
+    req: &CreateScheduleRequest,
+) -> Result<ValidatedCreateSchedule, (StatusCode, Json<ErrorResponse>)> {
+    // `report_id` is opaque (no report-definitions table / no FK — see the
+    // CreateScheduleRequest doc, issue #2198). Reject only the obviously-bogus
+    // nil UUID; any other value is persisted as-is.
+    if req.report_id.is_nil() {
+        return Err(bad_request(
+            "INVALID_REPORT_ID",
+            "report_id must not be the nil UUID",
+        ));
+    }
+
+    let name = req.name.trim();
+    if name.is_empty() {
+        return Err(bad_request("EMPTY_NAME", "Schedule name must not be empty"));
+    }
+
+    let frequency = req.frequency.to_lowercase();
+    if !VALID_SCHEDULE_FREQUENCIES.contains(&frequency.as_str()) {
+        return Err(bad_request(
+            "INVALID_FREQUENCY",
+            "frequency must be one of: daily, weekly, monthly",
+        ));
+    }
+
+    // Weekly schedules need a day-of-week; monthly schedules need a day-of-month.
+    match frequency.as_str() {
+        "weekly" => match req.day_of_week {
+            Some(d) if (0..=6).contains(&d) => {}
+            _ => {
+                return Err(bad_request(
+                    "INVALID_DAY_OF_WEEK",
+                    "weekly schedules require day_of_week in 0..=6 (0=Sunday)",
+                ))
+            }
+        },
+        "monthly" => match req.day_of_month {
+            Some(d) if (1..=31).contains(&d) => {}
+            _ => {
+                return Err(bad_request(
+                    "INVALID_DAY_OF_MONTH",
+                    "monthly schedules require day_of_month in 1..=31",
+                ))
+            }
+        },
+        _ => {}
+    }
+    // Range-check any provided day fields even when not required by frequency.
+    if let Some(d) = req.day_of_week {
+        if !(0..=6).contains(&d) {
+            return Err(bad_request(
+                "INVALID_DAY_OF_WEEK",
+                "day_of_week must be in 0..=6 (0=Sunday)",
+            ));
+        }
+    }
+    if let Some(d) = req.day_of_month {
+        if !(1..=31).contains(&d) {
+            return Err(bad_request(
+                "INVALID_DAY_OF_MONTH",
+                "day_of_month must be in 1..=31",
+            ));
+        }
+    }
+
+    let time = req
+        .time
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .unwrap_or(DEFAULT_SCHEDULE_TIME)
+        .to_string();
+    let Some((time_hour, time_minute)) = parse_time_hhmm(&time) else {
+        return Err(bad_request(
+            "INVALID_TIME",
+            "time must be a 24-hour HH:MM value (e.g. \"08:30\")",
+        ));
+    };
+
+    let format = req
+        .format
+        .as_deref()
+        .map(str::to_lowercase)
+        .unwrap_or_else(|| "pdf".to_string());
+    if !VALID_SCHEDULE_FORMATS.contains(&format.as_str()) {
+        return Err(bad_request(
+            "INVALID_FORMAT",
+            "format must be one of: pdf, excel, csv",
+        ));
+    }
+
+    if req.recipients.len() > 50 {
+        return Err(bad_request(
+            "TOO_MANY_RECIPIENTS",
+            "A schedule may have at most 50 recipients",
+        ));
+    }
+    for email in &req.recipients {
+        if !crate::services::auth::AuthService::validate_email(email) {
+            return Err(bad_request(
+                "INVALID_RECIPIENT_EMAIL",
+                format!("Invalid recipient email address: {email}"),
+            ));
+        }
+    }
+
+    let timezone = req
+        .timezone
+        .as_deref()
+        .map(str::trim)
+        .filter(|t| !t.is_empty())
+        .unwrap_or("UTC")
+        .to_string();
+    // The timezone is the basis for the scheduler's delivery-time math, so an
+    // unrecognised value is a latent break — reject it at the edge (issue #2198)
+    // instead of storing e.g. "Mars/Phobos".
+    let Ok(tz) = timezone.parse::<Tz>() else {
+        return Err(bad_request(
+            "INVALID_TIMEZONE",
+            "timezone must be a valid IANA timezone name (e.g. \"Europe/Bratislava\")",
+        ));
+    };
+
+    // issue #2303 (finding 2): a caller may supply a `cron_expression` at create
+    // time. When present it is the cadence source of truth — validate it and
+    // compute the first fire from the cron walker (the SAME path edits use) so a
+    // row is never created with a cron/legacy split-brain. The legacy
+    // frequency/time columns are still stored (they are NOT NULL in the schema)
+    // but `compute_next_run_for_schedule` treats cron_expression as authoritative
+    // for all later scheduling math.
+    let cron_expression = match req.cron_expression.as_deref().map(str::trim) {
+        Some(cron) if !cron.is_empty() => {
+            if !validate_cron_expression(cron) {
+                return Err(bad_request(
+                    "INVALID_CRON_EXPRESSION",
+                    "cron_expression must be a valid 5-field UNIX cron expression \
+             (e.g. \"0 8 * * 1\")",
+                ));
+            }
+            Some(cron.to_string())
+        }
+        _ => None,
+    };
+
+    // Compute the first fire time now so the row is schedulable immediately;
+    // otherwise a due-work query (`WHERE next_run_at <= NOW()`) would never
+    // pick up a freshly created schedule (issue #2198). Route through the cron
+    // walker when a cron_expression was supplied, else the legacy walker.
+    let next_run_at = match cron_expression.as_deref() {
+        Some(cron) => compute_next_run_from_cron(Utc::now().with_timezone(&tz), cron),
+        None => compute_first_next_run(
+            &frequency,
+            req.day_of_week,
+            req.day_of_month,
+            time_hour,
+            time_minute,
+            tz,
+        ),
+    };
+
+    Ok(ValidatedCreateSchedule {
+        name: name.to_string(),
+        frequency,
+        time,
+        timezone,
+        format,
+        cron_expression,
+        next_run_at,
+    })
 }
 
 /// Small helper to build a `400 Bad Request` error tuple.
@@ -1023,56 +1036,14 @@ pub async fn update_schedule(
     // Capture the caller's tenant_id for cross-tenant WHERE scoping (closes #624).
     let caller_org_id = rls.tenant_id();
 
-    // The lookup and UPDATE run on the tenant-scoped RLS connection (FORCE
-    // RLS: the bare pool would see no rows). The connection is released on
-    // every path once the block completes.
+    // Validation is CPU-only, so it runs before touching the connection.
+    if let Err(e) = validate_update_request(&req) {
+        rls.release().await;
+        return Err(e);
+    }
+
+    // The connection is released on every path once the lookup + UPDATE block completes.
     let result: Result<Json<ReportSchedule>, (StatusCode, Json<ErrorResponse>)> = async {
-        // At least one field must be supplied.
-        if req.cron_expression.is_none() && req.recipients.is_none() && req.enabled.is_none() {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new(
-                    "EMPTY_UPDATE",
-                    "At least one of cron_expression, recipients, or enabled must be provided",
-                )),
-            ));
-        }
-        // Validate cron expression when present.
-        if let Some(ref cron) = req.cron_expression {
-            if !validate_cron_expression(cron) {
-                return Err((
-                    StatusCode::BAD_REQUEST,
-                    Json(ErrorResponse::new(
-                        "INVALID_CRON_EXPRESSION",
-                        "cron_expression must be a valid 5-field UNIX cron expression \
-                     (e.g. \"0 8 * * 1\")",
-                    )),
-                ));
-            }
-        }
-        // Validate recipient email addresses when present.
-        if let Some(ref recipients) = req.recipients {
-            if recipients.len() > 50 {
-                return Err((
-                    StatusCode::BAD_REQUEST,
-                    Json(ErrorResponse::new(
-                        "TOO_MANY_RECIPIENTS",
-                        "A schedule may have at most 50 recipients",
-                    )),
-                ));
-            }
-            for email in recipients {
-                if !crate::services::auth::AuthService::validate_email(email) {
-                    return Err((
-                        StatusCode::BAD_REQUEST,
-                        Json(ErrorResponse::new(
-                            "INVALID_RECIPIENT_EMAIL",
-                            format!("Invalid recipient email address: {email}"),
-                        )),
-                    ));
-                }
-            }
-        }
         // When the cron expression changes, recompute the next fire time from the
         // NEW expression so the schedule fires at the edited cadence instead of the
         // stale time carried over from the previous expression (issue #2242). The
@@ -1154,6 +1125,59 @@ pub async fn update_schedule(
     .await;
     rls.release().await;
     result
+}
+
+/// Validate an update request (pure — no DB access).
+fn validate_update_request(
+    req: &UpdateScheduleRequest,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    // At least one field must be supplied.
+    if req.cron_expression.is_none() && req.recipients.is_none() && req.enabled.is_none() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "EMPTY_UPDATE",
+                "At least one of cron_expression, recipients, or enabled must be provided",
+            )),
+        ));
+    }
+    // Validate cron expression when present.
+    if let Some(ref cron) = req.cron_expression {
+        if !validate_cron_expression(cron) {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "INVALID_CRON_EXPRESSION",
+                    "cron_expression must be a valid 5-field UNIX cron expression \
+                 (e.g. \"0 8 * * 1\")",
+                )),
+            ));
+        }
+    }
+    // Validate recipient email addresses when present.
+    if let Some(ref recipients) = req.recipients {
+        if recipients.len() > 50 {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "TOO_MANY_RECIPIENTS",
+                    "A schedule may have at most 50 recipients",
+                )),
+            ));
+        }
+        for email in recipients {
+            if !crate::services::auth::AuthService::validate_email(email) {
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(ErrorResponse::new(
+                        "INVALID_RECIPIENT_EMAIL",
+                        format!("Invalid recipient email address: {email}"),
+                    )),
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 // ============================================================================

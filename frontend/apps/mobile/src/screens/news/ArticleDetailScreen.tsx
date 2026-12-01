@@ -12,6 +12,7 @@
  * request — the query is gated on `enabled: !!articleId`.
  */
 
+import type { ArticleWithDetails } from '@ppt/api-client';
 import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
@@ -29,21 +30,11 @@ import { colors, screenStyles as s } from '../shared/screenStyles';
 /**
  * Wire shape of `GET /api/v1/news/{id}` — the api-server's
  * `ArticleDetailResponse { article, media, user_reaction, reaction_counts }`.
- * `article` is `ArticleWithDetails`, which flattens a `NewsArticle` (body in
- * `content`, image in `cover_image_url`). The server sends no category.
+ * `article` is `ArticleWithDetails` (snake_case; body in `content`, image in
+ * `cover_image_url`). The server sends no category.
  */
-interface ApiNewsArticle {
-  id: string;
-  title: string;
-  content?: string | null;
-  excerpt?: string | null;
-  cover_image_url?: string | null;
-  published_at?: string | null;
-  created_at: string;
-}
-
 interface ApiArticleDetailResponse {
-  article: ApiNewsArticle;
+  article: ArticleWithDetails;
   media?: unknown[];
   user_reaction?: string | null;
   reaction_counts?: unknown;

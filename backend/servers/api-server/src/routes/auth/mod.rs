@@ -282,10 +282,9 @@ async fn consume_login_recovery_code(
     code: &str,
     mfa_record: &db::models::TwoFactorAuth,
 ) -> Result<Option<serde_json::Value>, String> {
-    let normalized = code.trim().replace(['-', ' '], "").to_uppercase();
     // A TOTP-shaped (or otherwise malformed) input can never be a recovery
     // code: skip the DB round-trip and the Argon2 work entirely.
-    if !state.totp_service.is_plausible_backup_code(&normalized) {
+    if state.totp_service.normalize_backup_code(code).is_none() {
         return Ok(None);
     }
 
@@ -296,16 +295,14 @@ async fn consume_login_recovery_code(
         .map_err(|e| e.to_string())?;
 
     if !rows.is_empty() {
-        let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
-        let Some(idx) = state
+        let Some(code_id) = state
             .totp_service
-            .verify_backup_code_async(normalized, hashes)
+            .match_recovery_row(code, &rows)
             .await
             .map_err(|e| e.to_string())?
         else {
             return Ok(None);
         };
-        let code_id = rows[idx].0;
         let consumed = state
             .two_factor_repo
             .consume_recovery_code_for_login(user_id, code_id)
@@ -324,7 +321,7 @@ async fn consume_login_recovery_code(
     }
     let Some(code_index) = state
         .totp_service
-        .verify_backup_code_async(normalized, backup_codes.clone())
+        .verify_backup_code_async(code.to_owned(), backup_codes.clone())
         .await
         .map_err(|e| e.to_string())?
     else {
@@ -760,6 +757,11 @@ pub async fn login(
 /// lifetime). Shared by login and refresh so the two cannot drift.
 const REFRESH_COOKIE_MAX_AGE_SECONDS: i64 = 7 * 24 * 60 * 60;
 
+/// `PPT_AUTH_COOKIE_SAMESITE` override, read once at first use (a deployment
+/// setting; see [`build_refresh_cookie`]).
+static AUTH_COOKIE_SAMESITE: LazyLock<Option<String>> =
+    LazyLock::new(|| std::env::var("PPT_AUTH_COOKIE_SAMESITE").ok());
+
 /// Response headers carrying the `Set-Cookie` for a freshly issued refresh
 /// token. Used by both `login()` and `refresh_token()`: refresh MUST re-issue
 /// the cookie after rotating, otherwise the browser keeps the old (now
@@ -773,7 +775,7 @@ fn refresh_cookie_headers(refresh_token: &str) -> axum::http::HeaderMap {
     match build_refresh_cookie(
         refresh_token,
         REFRESH_COOKIE_MAX_AGE_SECONDS,
-        std::env::var("PPT_AUTH_COOKIE_SAMESITE").ok().as_deref(),
+        AUTH_COOKIE_SAMESITE.as_deref(),
     )
     .and_then(|c| axum::http::HeaderValue::from_str(&c).map_err(|_| "non-ASCII cookie"))
     {
@@ -1365,12 +1367,8 @@ pub async fn logout(
     // Always return success to prevent token enumeration. Clear the
     // refresh cookie by setting Max-Age=0 with the same attributes.
     let mut response_headers = axum::http::HeaderMap::new();
-    if let Ok(hv) = build_refresh_cookie(
-        "",
-        0,
-        std::env::var("PPT_AUTH_COOKIE_SAMESITE").ok().as_deref(),
-    )
-    .and_then(|c| axum::http::HeaderValue::from_str(&c).map_err(|_| "non-ASCII cookie"))
+    if let Ok(hv) = build_refresh_cookie("", 0, AUTH_COOKIE_SAMESITE.as_deref())
+        .and_then(|c| axum::http::HeaderValue::from_str(&c).map_err(|_| "non-ASCII cookie"))
     {
         response_headers.append(axum::http::header::SET_COOKIE, hv);
     }

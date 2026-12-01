@@ -50,18 +50,20 @@ pub fn extract_session_token(headers: &HeaderMap) -> Option<String> {
 /// the cookie is set on the SSO callback — there is no Authorization header
 /// to fall back to in that flow.
 pub fn extract_session_cookie(headers: &HeaderMap) -> Option<String> {
+    extract_cookie(headers, "portal_session")
+}
+
+/// Value of the first cookie called `name` across all `Cookie` headers.
+pub fn extract_cookie(headers: &HeaderMap, name: &str) -> Option<String> {
     headers
-        .get(axum::http::header::COOKIE)
-        .and_then(|v| v.to_str().ok())
-        .and_then(|cookies| {
-            cookies
-                .split(';')
-                .find(|c| c.trim().starts_with("portal_session="))
-                .map(|c| {
-                    c.trim()
-                        .strip_prefix("portal_session=")
-                        .unwrap()
-                        .to_string()
-                })
+        .get_all(axum::http::header::COOKIE)
+        .iter()
+        .filter_map(|v| v.to_str().ok())
+        .flat_map(|cookies| cookies.split(';'))
+        .find_map(|c| {
+            c.trim()
+                .strip_prefix(name)
+                .and_then(|rest| rest.strip_prefix('='))
+                .map(str::to_string)
         })
 }

@@ -164,97 +164,6 @@ impl TwoFactorAuthRepository {
         Ok(result.rows_affected() > 0)
     }
 
-    /// Use a backup code (decrement count and mark code as used) with RLS context.
-    /// Returns the updated record if successful.
-    ///
-    /// Note: This method requires fetching the current state first, so it uses
-    /// an Acquire-capable executor to obtain multiple connections if needed.
-    pub async fn use_backup_code_rls<'e, E>(
-        &self,
-        executor: E,
-        user_id: Uuid,
-        code_index: usize,
-    ) -> Result<Option<TwoFactorAuth>, SqlxError>
-    where
-        E: Executor<'e, Database = Postgres>,
-    {
-        // For RLS version, we perform this in a single update using JSON functions
-        // to avoid needing multiple queries
-        sqlx::query_as::<_, TwoFactorAuth>(
-            r#"
-            WITH current_codes AS (
-                SELECT user_id, backup_codes
-                FROM user_2fa
-                WHERE user_id = $1
-            ),
-            updated_codes AS (
-                SELECT
-                    user_id,
-                    jsonb_agg(
-                        CASE
-                            WHEN (row_number() OVER ()) - 1 = $2 THEN ''::jsonb
-                            ELSE elem
-                        END
-                        ORDER BY idx
-                    ) as new_codes
-                FROM current_codes,
-                     jsonb_array_elements(backup_codes) WITH ORDINALITY AS t(elem, idx)
-                GROUP BY user_id
-            )
-            UPDATE user_2fa u
-            SET
-                backup_codes = uc.new_codes,
-                backup_codes_remaining = (
-                    SELECT COUNT(*)
-                    FROM jsonb_array_elements_text(uc.new_codes) AS code
-                    WHERE code != ''
-                ),
-                updated_at = NOW()
-            FROM updated_codes uc
-            WHERE u.user_id = uc.user_id
-              AND u.user_id = $1
-              AND jsonb_array_length(u.backup_codes) > $2
-            RETURNING u.*
-            "#,
-        )
-        .bind(user_id)
-        .bind(code_index as i64)
-        .fetch_optional(executor)
-        .await
-    }
-
-    /// Regenerate backup codes (replaces all existing codes) with RLS context.
-    ///
-    /// Legacy: writes only the JSONB `user_2fa.backup_codes` column and does
-    /// NOT invalidate rows in `mfa_recovery_codes`. Use
-    /// [`Self::replace_recovery_codes_rls`] for user-facing regeneration.
-    pub async fn regenerate_backup_codes_rls<'e, E>(
-        &self,
-        executor: E,
-        user_id: Uuid,
-        new_codes: Vec<String>,
-    ) -> Result<Option<TwoFactorAuth>, SqlxError>
-    where
-        E: Executor<'e, Database = Postgres>,
-    {
-        let codes_json =
-            serde_json::to_value(&new_codes).map_err(|e| SqlxError::Protocol(e.to_string()))?;
-
-        sqlx::query_as::<_, TwoFactorAuth>(
-            r#"
-            UPDATE user_2fa
-            SET backup_codes = $2, backup_codes_remaining = $3, updated_at = NOW()
-            WHERE user_id = $1
-            RETURNING *
-            "#,
-        )
-        .bind(user_id)
-        .bind(&codes_json)
-        .bind(new_codes.len() as i32)
-        .fetch_optional(executor)
-        .await
-    }
-
     // ========================================================================
     // Per-row recovery codes (`mfa_recovery_codes`, migration 00149)
     // ========================================================================
@@ -340,13 +249,14 @@ impl TwoFactorAuthRepository {
         .execute(&mut *tx)
         .await?;
 
-        for hash in new_hashes {
-            sqlx::query("INSERT INTO mfa_recovery_codes (user_id, code_hash) VALUES ($1, $2)")
-                .bind(user_id)
-                .bind(hash)
-                .execute(&mut *tx)
-                .await?;
-        }
+        sqlx::query(
+            "INSERT INTO mfa_recovery_codes (user_id, code_hash) \
+             SELECT $1, unnest($2::text[])",
+        )
+        .bind(user_id)
+        .bind(new_hashes)
+        .execute(&mut *tx)
+        .await?;
 
         let updated = sqlx::query(
             r#"
@@ -493,72 +403,5 @@ impl TwoFactorAuthRepository {
     #[deprecated(since = "0.2.276", note = "Use delete_rls with RlsConnection instead")]
     pub async fn delete(&self, user_id: Uuid) -> Result<bool, SqlxError> {
         self.delete_rls(&self.pool, user_id).await
-    }
-
-    /// Use a backup code (decrement count and mark code as used).
-    /// Returns the updated record if successful.
-    ///
-    /// **Deprecated**: Use `use_backup_code_rls` with an RLS-enabled connection instead.
-    #[deprecated(
-        since = "0.2.276",
-        note = "Use use_backup_code_rls with RlsConnection instead"
-    )]
-    #[allow(deprecated)]
-    pub async fn use_backup_code(
-        &self,
-        user_id: Uuid,
-        code_index: usize,
-    ) -> Result<Option<TwoFactorAuth>, SqlxError> {
-        // Legacy implementation uses the original multi-query approach
-        // First get the current backup codes
-        let current = match self.get_by_user_id(user_id).await? {
-            Some(auth) => auth,
-            None => return Ok(None),
-        };
-
-        // Remove the used code from the array
-        let mut codes: Vec<String> = serde_json::from_value(current.backup_codes.clone())
-            .map_err(|e| SqlxError::Protocol(e.to_string()))?;
-
-        if code_index >= codes.len() {
-            return Ok(None);
-        }
-
-        // Mark the code as used by replacing it with empty string
-        codes[code_index] = String::new();
-
-        let remaining = codes.iter().filter(|c| !c.is_empty()).count() as i32;
-        let codes_json =
-            serde_json::to_value(&codes).map_err(|e| SqlxError::Protocol(e.to_string()))?;
-
-        sqlx::query_as::<_, TwoFactorAuth>(
-            r#"
-            UPDATE user_2fa
-            SET backup_codes = $2, backup_codes_remaining = $3, updated_at = NOW()
-            WHERE user_id = $1
-            RETURNING *
-            "#,
-        )
-        .bind(user_id)
-        .bind(&codes_json)
-        .bind(remaining)
-        .fetch_optional(&self.pool)
-        .await
-    }
-
-    /// Regenerate backup codes (replaces all existing codes).
-    ///
-    /// **Deprecated**: Use `regenerate_backup_codes_rls` with an RLS-enabled connection instead.
-    #[deprecated(
-        since = "0.2.276",
-        note = "Use regenerate_backup_codes_rls with RlsConnection instead"
-    )]
-    pub async fn regenerate_backup_codes(
-        &self,
-        user_id: Uuid,
-        new_codes: Vec<String>,
-    ) -> Result<Option<TwoFactorAuth>, SqlxError> {
-        self.regenerate_backup_codes_rls(&self.pool, user_id, new_codes)
-            .await
     }
 }

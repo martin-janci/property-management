@@ -61,9 +61,7 @@ pub(super) fn admin_mfa_attempt_allowed(user_id: Uuid) -> bool {
 /// Clear a user's admin MFA attempt counter after a successful verification
 /// (also used by tests to reset the process-global limiter).
 pub fn admin_mfa_attempts_reset(user_id: Uuid) {
-    if let Ok(mut map) = ADMIN_MFA_RATE_LIMITER.lock() {
-        map.remove(&user_id);
-    }
+    crate::routes::rate_limit::rate_limit_reset(&ADMIN_MFA_RATE_LIMITER, &user_id);
 }
 
 /// The 429 returned when [`admin_mfa_attempt_allowed`] denies.
@@ -75,6 +73,21 @@ pub(super) fn admin_mfa_rate_limited() -> (axum::http::StatusCode, axum::Json<se
             "message": "Too many MFA attempts. Please try again later."
         })),
     )
+}
+
+/// Shared admin MFA brute-force gate: records an attempt for `user_id` and,
+/// when the limiter denies, writes a `Denied` audit event of `event` type and
+/// returns the 429. Call before any DB / crypto work.
+pub(super) async fn admin_mfa_throttle(
+    audit: &Arc<dyn AuditWriter>,
+    user_id: Uuid,
+    event: &str,
+) -> Result<(), (axum::http::StatusCode, axum::Json<serde_json::Value>)> {
+    if admin_mfa_attempt_allowed(user_id) {
+        return Ok(());
+    }
+    audit_mfa_event(audit, user_id, AuditOutcome::Denied, event, user_id, None).await;
+    Err(admin_mfa_rate_limited())
 }
 
 /// Sub-router mounted at `/api/v1/admin/mfa`.

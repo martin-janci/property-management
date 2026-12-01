@@ -19,14 +19,17 @@ import type {
 } from './types';
 import {
   buildListingSearchQuery,
+  filtersToCriteria,
   type ListingSearchResponseWire,
   mapListingSearchResponse,
 } from './wire';
 
 // Listings Search with Pagination
+// Keyed on the wire criteria actually sent, so client-only filter fields the
+// server ignores (e.g. `features`, `district`) don't fragment the cache.
 export function useListings(filters: ListingFilters = {}, page = 1, pageSize = 20) {
   return useQuery({
-    queryKey: ['listings', filters, page],
+    queryKey: ['listings', filtersToCriteria(filters), page],
     queryFn: async (): Promise<PaginatedListings> => {
       const queryString = buildListingSearchQuery(filters, page, pageSize);
       const response = await portalFetch(`${getApiBase()}/api/v1/listings?${queryString}`, {
@@ -43,7 +46,7 @@ export function useListings(filters: ListingFilters = {}, page = 1, pageSize = 2
 // Infinite scroll listings
 export function useInfiniteListings(filters: ListingFilters = {}, pageSize = 20) {
   return useInfiniteQuery({
-    queryKey: ['listings-infinite', filters],
+    queryKey: ['listings-infinite', filtersToCriteria(filters)],
     queryFn: async ({ pageParam = 1 }): Promise<PaginatedListings> => {
       const queryString = buildListingSearchQuery(filters, pageParam, pageSize);
       const response = await portalFetch(`${getApiBase()}/api/v1/listings?${queryString}`, {

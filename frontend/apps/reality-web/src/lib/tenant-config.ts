@@ -31,6 +31,7 @@ import type React from 'react';
 import { cache } from 'react';
 import { isSafeCssVarName, sanitizeCssValue } from './sanitize-css';
 import { sanitizeHref } from './sanitize-url';
+import { resolveTenantConfigApiBase } from './server-api-base';
 
 // Re-exported so existing callers can keep importing these pure helpers from
 // `tenant-config`. Their real home is the client-safe `./sanitize-css` module
@@ -82,30 +83,6 @@ const PLATFORM_DEFAULT: TenantConfig = {
 };
 
 /**
- * Resolve the **api-server** URL for `/tenant-config` (only api-server serves
- * that route; reality-server does not).
- *
- * Priority:
- * 1. `TENANT_CONFIG_API_URL` — dedicated api-server URL for reality-web, e.g.
- *    `http://api-server:8080` in docker-compose.
- * 2. `API_INTERNAL_URL` — the api-server service URL as defined by the
- *    multitenancy design / infra/caddy.
- * 3. `http://localhost:8080` — local dev default.
- *
- * Deliberately NOT `NEXT_PUBLIC_API_URL`: in reality-web that points at
- * reality-server, which 404s `/tenant-config` and silently disables tenant
- * branding and the kill switch. reality-server SSR fetches use
- * `REALITY_API_INTERNAL_URL` instead (see `server-api-base.ts`).
- */
-function getApiInternalUrl(): string {
-  return (
-    process.env.TENANT_CONFIG_API_URL ||
-    process.env.API_INTERNAL_URL ||
-    'http://localhost:8080'
-  ).replace(/\/+$/, '');
-}
-
-/**
  * Fetch the tenant config for the inbound request's host.
  *
  * Memoized per-request via React's `cache()`. The `Host` header is
@@ -125,7 +102,7 @@ export const getTenantConfig = cache(async (): Promise<TenantConfig> => {
     // safe in that branch — those pages render the global portal shell.
   }
 
-  const apiUrl = `${getApiInternalUrl()}/tenant-config`;
+  const apiUrl = `${resolveTenantConfigApiBase()}/tenant-config`;
 
   try {
     const response = await fetch(apiUrl, {

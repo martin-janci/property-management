@@ -10,7 +10,7 @@
 
 export type OutageCommodity = 'electricity' | 'water' | 'gas' | 'heating' | 'internet' | 'other';
 
-export type OutageSeverity = 'critical' | 'major' | 'minor' | 'informational';
+export type OutageSeverity = 'critical' | 'high' | 'medium' | 'low';
 
 export type OutageStatus = 'planned' | 'ongoing' | 'resolved' | 'cancelled';
 

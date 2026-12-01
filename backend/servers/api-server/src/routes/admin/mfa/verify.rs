@@ -71,18 +71,7 @@ pub async fn verify_step_up(
 
     // Brute-force throttle (shared admin MFA counter), before any DB / crypto
     // work: a 6-digit code must not be guessable by looping this endpoint.
-    if !super::admin_mfa_attempt_allowed(user_id) {
-        audit_mfa_event(
-            &audit,
-            user_id,
-            AuditOutcome::Denied,
-            "mfa_step_up_rate_limited",
-            user_id,
-            None,
-        )
-        .await;
-        return Err(super::admin_mfa_rate_limited());
-    }
+    super::admin_mfa_throttle(&audit, user_id, "mfa_step_up_rate_limited").await?;
 
     // Load the enrollment + encrypted secret. Must be enabled — an
     // un-enrolled user has no secret to verify against and must enroll first.

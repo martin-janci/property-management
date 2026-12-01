@@ -37,6 +37,27 @@ pub struct BuildingRepository {
     pool: DbPool,
 }
 
+/// `WHERE` clause for the building list queries: `$1` is the organization id
+/// and, when `has_search`, `$<search_param>` is the search text.
+fn building_list_where(include_archived: bool, has_search: bool, search_param: u8) -> String {
+    let mut conditions = vec!["organization_id = $1".to_string()];
+
+    if !include_archived {
+        conditions.push("status = 'active'".to_string());
+    }
+
+    if has_search {
+        let p = format!("${search_param}::text");
+        conditions.push(format!(
+            "(LOWER(street) LIKE '%' || LOWER({p}) || '%' OR \
+             LOWER(city) LIKE '%' || LOWER({p}) || '%' OR \
+             LOWER(name) LIKE '%' || LOWER({p}) || '%')"
+        ));
+    }
+
+    conditions.join(" AND ")
+}
+
 impl BuildingRepository {
     /// Create a new BuildingRepository.
     pub fn new(pool: DbPool) -> Self {
@@ -274,22 +295,8 @@ impl BuildingRepository {
     where
         E: Executor<'e, Database = Postgres>,
     {
-        let mut conditions = vec!["organization_id = $1".to_string()];
-
-        if !include_archived {
-            conditions.push("status = 'active'".to_string());
-        }
-
-        if search.is_some() {
-            conditions.push(
-                "(LOWER(street) LIKE '%' || LOWER($4::text) || '%' OR \
-                 LOWER(city) LIKE '%' || LOWER($4::text) || '%' OR \
-                 LOWER(name) LIKE '%' || LOWER($4::text) || '%')"
-                    .to_string(),
-            );
-        }
-
-        let where_clause = conditions.join(" AND ");
+        // Search is bound after (org, LIMIT, OFFSET) in the data query.
+        let where_clause = building_list_where(include_archived, search.is_some(), 4);
 
         let data_query = format!(
             r#"
@@ -326,27 +333,12 @@ impl BuildingRepository {
         include_archived: bool,
         search: Option<&str>,
     ) -> Result<(Vec<BuildingSummary>, i64), SqlxError> {
-        let mut conditions = vec!["organization_id = $1".to_string()];
-
-        if !include_archived {
-            conditions.push("status = 'active'".to_string());
-        }
-
-        if search.is_some() {
-            conditions.push(
-                "(LOWER(street) LIKE '%' || LOWER($4::text) || '%' OR \
-                 LOWER(city) LIKE '%' || LOWER($4::text) || '%' OR \
-                 LOWER(name) LIKE '%' || LOWER($4::text) || '%')"
-                    .to_string(),
-            );
-        }
-
-        let where_clause = conditions.join(" AND ");
+        // Search is bound after (org, LIMIT, OFFSET) in the data query.
+        let where_clause = building_list_where(include_archived, search.is_some(), 4);
 
         // Get count first. The count query binds only (organization_id, search),
-        // so the search placeholder must be $2 there (it is $4 in the data query,
-        // after LIMIT/OFFSET).
-        let count_where = where_clause.replace("$4::text", "$2::text");
+        // so the search placeholder is $2 there.
+        let count_where = building_list_where(include_archived, search.is_some(), 2);
         let count_query = format!(
             r#"
             SELECT COUNT(*) as count
@@ -580,26 +572,12 @@ impl BuildingRepository {
         include_archived: bool,
         search: Option<&str>,
     ) -> Result<(Vec<BuildingSummary>, i64), SqlxError> {
-        let mut conditions = vec!["organization_id = $1".to_string()];
-
-        if !include_archived {
-            conditions.push("status = 'active'".to_string());
-        }
-
-        if search.is_some() {
-            conditions.push(
-                "(LOWER(street) LIKE '%' || LOWER($4::text) || '%' OR \
-                 LOWER(city) LIKE '%' || LOWER($4::text) || '%' OR \
-                 LOWER(name) LIKE '%' || LOWER($4::text) || '%')"
-                    .to_string(),
-            );
-        }
-
-        let where_clause = conditions.join(" AND ");
+        // Search is bound after (org, LIMIT, OFFSET) in the data query.
+        let where_clause = building_list_where(include_archived, search.is_some(), 4);
 
         // The count query binds only (organization_id, search), so the search
-        // placeholder must be $2 there (it is $4 in the data query, after LIMIT/OFFSET).
-        let count_where = where_clause.replace("$4::text", "$2::text");
+        // placeholder is $2 there.
+        let count_where = building_list_where(include_archived, search.is_some(), 2);
         let count_query = format!("SELECT COUNT(*) FROM buildings WHERE {}", count_where);
         let data_query = format!(
             r#"

@@ -64,7 +64,7 @@ export function inferSiteUrlFromHost(host: string | null): string | null {
  * Order (first match wins):
  *   1. REALITY_API_INTERNAL_URL — Docker-network internal reality-server URL
  *                              when set. (Not `API_INTERNAL_URL`, which means
- *                              the api-server — see `tenant-config.ts`.)
+ *                              the api-server — see `resolveTenantConfigApiBase`.)
  *   2. host inference        — authoritative for known *.rlt.sk hosts, so a
  *                              baked-in/misconfigured NEXT_PUBLIC_API_URL
  *                              (e.g. `http://localhost:8081`) can't take down
@@ -77,4 +77,30 @@ export function resolveApiBase(host: string | null): string {
   const inferred = inferApiBaseFromHost(host);
   if (inferred) return inferred;
   return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081';
+}
+
+/**
+ * Resolve the **api-server** URL for `/tenant-config` (only api-server serves
+ * that route; reality-server does not). Shared by the edge middleware (kill
+ * switch) and `tenant-config.ts`; this module has no imports, so it is
+ * edge-safe.
+ *
+ * Priority:
+ * 1. `TENANT_CONFIG_API_URL` — dedicated api-server URL for reality-web, e.g.
+ *    `http://api-server:8080` in docker-compose.
+ * 2. `API_INTERNAL_URL` — the api-server service URL as defined by the
+ *    multitenancy design / infra/caddy.
+ * 3. `http://localhost:8080` — local dev default.
+ *
+ * Deliberately NOT `NEXT_PUBLIC_API_URL`: in reality-web that points at
+ * reality-server, which 404s `/tenant-config` and silently disables tenant
+ * branding and the kill switch. reality-server SSR fetches use
+ * `REALITY_API_INTERNAL_URL` instead (see `resolveApiBase`).
+ */
+export function resolveTenantConfigApiBase(): string {
+  return (
+    process.env.TENANT_CONFIG_API_URL ||
+    process.env.API_INTERNAL_URL ||
+    'http://localhost:8080'
+  ).replace(/\/+$/, '');
 }

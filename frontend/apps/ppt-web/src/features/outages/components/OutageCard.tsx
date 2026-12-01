@@ -23,9 +23,9 @@ const statusColors: Record<OutageStatus, string> = {
 };
 
 const severityColors: Record<OutageSeverity, string> = {
-  informational: 'text-gray-500',
-  minor: 'text-blue-500',
-  major: 'text-orange-500',
+  low: 'text-gray-500',
+  medium: 'text-blue-500',
+  high: 'text-orange-500',
   critical: 'text-red-600 font-bold',
 };
 

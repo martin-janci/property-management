@@ -3,22 +3,10 @@
  * UC-12: Utility Outages
  */
 
+import { formatDateTimeLocalInput } from '@ppt/shared';
 import { useTranslation } from 'react-i18next';
 import { OutageForm, type OutageFormData } from '../components';
 import type { OutageDetail } from './ViewOutagePage';
-
-/**
- * Format an ISO timestamp as a `datetime-local` input value in the browser's
- * LOCAL wall-clock time (`YYYY-MM-DDTHH:mm`). `toISOString().slice(0, 16)`
- * would yield UTC wall time, which the input then treats as local — so every
- * save shifted the schedule by the UTC offset.
- */
-export function toLocalDatetimeInput(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  const p = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-}
 
 interface Building {
   id: string;
@@ -50,8 +38,8 @@ export function EditOutagePage({
     commodity: outage.commodity,
     severity: outage.severity,
     buildingIds: outage.buildingIds,
-    scheduledStart: outage.scheduledStart ? toLocalDatetimeInput(outage.scheduledStart) : '',
-    scheduledEnd: outage.scheduledEnd ? toLocalDatetimeInput(outage.scheduledEnd) : '',
+    scheduledStart: formatDateTimeLocalInput(outage.scheduledStart),
+    scheduledEnd: formatDateTimeLocalInput(outage.scheduledEnd),
   };
 
   return (

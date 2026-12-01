@@ -94,6 +94,10 @@ async fn authorize_claim_write(
     claim_id: Uuid,
     privileged: bool,
 ) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    // Manager-only review fields: reject non-managers before any lookup.
+    if privileged {
+        crate::routes::rls_authz::require_manager_rls(rls).await?;
+    }
     let org_id = rls.tenant_id();
     let user_id = rls.user_id();
     let is_manager = rls.role().is_manager();
@@ -114,10 +118,6 @@ async fn authorize_claim_write(
     };
     if is_manager {
         return Ok(());
-    }
-    if privileged {
-        rls.release().await;
-        return Err(forbidden("Manager-level access required"));
     }
     if claim.submitted_by != Some(user_id) || claim.status != "draft" {
         rls.release().await;

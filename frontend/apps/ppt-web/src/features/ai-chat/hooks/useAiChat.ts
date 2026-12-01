@@ -33,72 +33,108 @@ const API_BASE = '/ai/chat';
  * the send-message envelope in snake_case (`created_at`, `message_count`,
  * `user_message`, …) — there is no `rename_all` and the shared axios client does
  * no key-case conversion. The feature's view types are camelCase, so every
- * response is normalized here. Reading the snake_case key first (falling back
- * to camelCase) keeps this correct if the backend ever switches casing.
+ * response is mapped once here from the typed wire shapes below. Nullable wire
+ * fields (`null`) are normalized to `undefined` for the optional view fields.
  */
-type Raw = Record<string, unknown>;
-
-function pick<T>(raw: Raw, snake: string, camel: string): T | undefined {
-  const v = raw[snake] !== undefined ? raw[snake] : raw[camel];
-  return (v ?? undefined) as T | undefined;
+interface WireAiSource {
+  source_type?: string | null;
+  source_id?: string | null;
+  title?: string | null;
+  snippet?: string | null;
+  relevance_score?: number | null;
 }
 
-function toAiSource(raw: Raw): AiSource {
+interface WireChatMessage {
+  id: string;
+  session_id: string;
+  role: MessageRole;
+  content: string;
+  confidence?: number | null;
+  sources?: WireAiSource[] | null;
+  escalated?: boolean | null;
+  escalation_reason?: string | null;
+  tokens_used?: number | null;
+  latency_ms?: number | null;
+  created_at: string;
+}
+
+interface WireChatSessionSummary {
+  id: string;
+  title?: string | null;
+  message_count: number;
+  last_message_at?: string | null;
+  created_at: string;
+}
+
+interface WireChatSession {
+  id: string;
+  organization_id: string;
+  user_id: string;
+  title?: string | null;
+  context?: Record<string, unknown> | null;
+  created_at: string;
+  updated_at: string;
+  last_message_at?: string | null;
+}
+
+interface WireSendMessageResponse {
+  user_message?: WireChatMessage | null;
+  assistant_message?: WireChatMessage | null;
+}
+
+function toAiSource(raw: WireAiSource): AiSource {
   return {
-    sourceType: pick<string>(raw, 'source_type', 'sourceType') ?? '',
-    sourceId: pick<string>(raw, 'source_id', 'sourceId') ?? '',
-    title: (raw.title as string | undefined) ?? '',
-    snippet: (raw.snippet as string | null | undefined) ?? undefined,
-    relevanceScore: pick<number>(raw, 'relevance_score', 'relevanceScore') ?? 0,
+    sourceType: raw.source_type ?? '',
+    sourceId: raw.source_id ?? '',
+    title: raw.title ?? '',
+    snippet: raw.snippet ?? undefined,
+    relevanceScore: raw.relevance_score ?? 0,
   };
 }
 
-export function toChatMessage(raw: Raw): ChatMessage {
-  const sources = Array.isArray(raw.sources) ? (raw.sources as Raw[]) : [];
+export function toChatMessage(raw: WireChatMessage): ChatMessage {
   return {
-    id: raw.id as string,
-    sessionId: pick<string>(raw, 'session_id', 'sessionId') as string,
-    role: raw.role as MessageRole,
-    content: raw.content as string,
-    confidence: (raw.confidence as number | null | undefined) ?? undefined,
-    sources: sources.map(toAiSource),
+    id: raw.id,
+    sessionId: raw.session_id,
+    role: raw.role,
+    content: raw.content,
+    confidence: raw.confidence ?? undefined,
+    sources: Array.isArray(raw.sources) ? raw.sources.map(toAiSource) : [],
     escalated: Boolean(raw.escalated),
-    escalationReason: pick<string>(raw, 'escalation_reason', 'escalationReason'),
-    tokensUsed: pick<number>(raw, 'tokens_used', 'tokensUsed'),
-    latencyMs: pick<number>(raw, 'latency_ms', 'latencyMs'),
-    createdAt: pick<string>(raw, 'created_at', 'createdAt') as string,
+    escalationReason: raw.escalation_reason ?? undefined,
+    tokensUsed: raw.tokens_used ?? undefined,
+    latencyMs: raw.latency_ms ?? undefined,
+    createdAt: raw.created_at,
   };
 }
 
-export function toChatSessionSummary(raw: Raw): ChatSessionSummary {
+export function toChatSessionSummary(raw: WireChatSessionSummary): ChatSessionSummary {
   return {
-    id: raw.id as string,
-    title: (raw.title as string | null | undefined) ?? undefined,
-    messageCount: pick<number>(raw, 'message_count', 'messageCount') as number,
-    lastMessageAt: pick<string>(raw, 'last_message_at', 'lastMessageAt'),
-    createdAt: pick<string>(raw, 'created_at', 'createdAt') as string,
+    id: raw.id,
+    title: raw.title ?? undefined,
+    messageCount: raw.message_count,
+    lastMessageAt: raw.last_message_at ?? undefined,
+    createdAt: raw.created_at,
   };
 }
 
-export function toChatSession(raw: Raw): ChatSession {
+export function toChatSession(raw: WireChatSession): ChatSession {
   return {
-    id: raw.id as string,
-    organizationId: pick<string>(raw, 'organization_id', 'organizationId') as string,
-    userId: pick<string>(raw, 'user_id', 'userId') as string,
-    title: (raw.title as string | null | undefined) ?? undefined,
-    context: (raw.context as Record<string, unknown> | null | undefined) ?? {},
-    createdAt: pick<string>(raw, 'created_at', 'createdAt') as string,
-    updatedAt: pick<string>(raw, 'updated_at', 'updatedAt') as string,
-    lastMessageAt: pick<string>(raw, 'last_message_at', 'lastMessageAt'),
+    id: raw.id,
+    organizationId: raw.organization_id,
+    userId: raw.user_id,
+    title: raw.title ?? undefined,
+    context: raw.context ?? {},
+    createdAt: raw.created_at,
+    updatedAt: raw.updated_at,
+    lastMessageAt: raw.last_message_at ?? undefined,
   };
 }
 
-function toSendMessageResponse(raw: Raw): SendMessageResponse {
-  const user = pick<Raw>(raw, 'user_message', 'userMessage');
-  const assistant = pick<Raw>(raw, 'assistant_message', 'assistantMessage');
+function toSendMessageResponse(raw: WireSendMessageResponse): SendMessageResponse {
   return {
-    userMessage: user ? toChatMessage(user) : undefined,
-    assistantMessage: assistant ? toChatMessage(assistant) : undefined,
+    userMessage: raw.user_message ? toChatMessage(raw.user_message) : undefined,
+    assistantMessage: raw.assistant_message ? toChatMessage(raw.assistant_message) : undefined,
   };
 }
 
@@ -139,9 +175,12 @@ export function useAiChatSessions(limit = 50, offset = 0) {
   return useQuery({
     queryKey: aiChatKeys.sessionsList(limit, offset),
     queryFn: async () => {
-      const res = await getApiClient().get<{ sessions?: Raw[] }>(`${API_BASE}/sessions`, {
-        params: { limit, offset },
-      });
+      const res = await getApiClient().get<{ sessions?: WireChatSessionSummary[] }>(
+        `${API_BASE}/sessions`,
+        {
+          params: { limit, offset },
+        }
+      );
       return (res.data.sessions ?? []).map(toChatSessionSummary);
     },
     staleTime: 30 * 1000, // 30 seconds
@@ -154,7 +193,7 @@ export function useAiChatSession(sessionId: string | null) {
     queryKey: aiChatKeys.session(sessionId ?? ''),
     queryFn: async () => {
       if (!sessionId) return null;
-      const res = await getApiClient().get<Raw>(`${API_BASE}/sessions/${sessionId}`);
+      const res = await getApiClient().get<WireChatSession>(`${API_BASE}/sessions/${sessionId}`);
       return toChatSession(res.data);
     },
     enabled: !!sessionId,
@@ -167,7 +206,7 @@ export function useAiChatMessages(sessionId: string | null, limit = 100, offset 
     queryKey: aiChatKeys.messagesList(sessionId ?? '', limit, offset),
     queryFn: async () => {
       if (!sessionId) return [];
-      const res = await getApiClient().get<{ messages?: Raw[] }>(
+      const res = await getApiClient().get<{ messages?: WireChatMessage[] }>(
         `${API_BASE}/sessions/${sessionId}/messages`,
         { params: { limit, offset } }
       );
@@ -184,7 +223,7 @@ export function useCreateSession() {
 
   return useMutation({
     mutationFn: async (request: CreateSessionRequest) => {
-      const res = await getApiClient().post<Raw>(`${API_BASE}/sessions`, request);
+      const res = await getApiClient().post<WireChatSession>(`${API_BASE}/sessions`, request);
       return toChatSession(res.data);
     },
     onSuccess: () => {
@@ -209,10 +248,13 @@ export function useSendMessage() {
     mutationFn: async ({ sessionId, content }: SendMessageVariables) => {
       // The backend `SendChatMessage` body also carries `session_id` (the path
       // segment is authoritative); sending it keeps the body deserializable.
-      const res = await getApiClient().post<Raw>(`${API_BASE}/sessions/${sessionId}/messages`, {
-        session_id: sessionId,
-        content,
-      });
+      const res = await getApiClient().post<WireSendMessageResponse>(
+        `${API_BASE}/sessions/${sessionId}/messages`,
+        {
+          session_id: sessionId,
+          content,
+        }
+      );
       return toSendMessageResponse(res.data);
     },
     onSuccess: (data, { sessionId }) => {
@@ -222,21 +264,21 @@ export function useSendMessage() {
       // (plural) rather than a single fixed key — otherwise the write would
       // land on a stale key that no live query reads and the new turn would
       // not appear until a refetch.
+      // Never write `undefined` entries into the cache (a missing envelope
+      // key would otherwise crash `messages.map(m => m.id)` on render).
+      const added = [data.userMessage, data.assistantMessage].filter(
+        (m): m is ChatMessage => m != null
+      );
       queryClient.setQueriesData<ChatMessage[]>(
         { queryKey: aiChatKeys.messages(sessionId) },
-        (old) => {
-          // Never write `undefined` entries into the cache (a missing envelope
-          // key would otherwise crash `messages.map(m => m.id)` on render).
-          const added = [data.userMessage, data.assistantMessage].filter(
-            (m): m is ChatMessage => m != null
-          );
-          if (!old) return added;
-          return [...old, ...added];
-        }
+        (old) => (old ? [...old, ...added] : added)
       );
-      // Refetch the message pages so the cache converges on server truth.
-      queryClient.invalidateQueries({ queryKey: aiChatKeys.messages(sessionId) });
-      // Also invalidate to ensure we have latest
+      // Only refetch the message pages when the response did not carry both
+      // turns; otherwise the append above already matches server truth.
+      if (added.length < 2) {
+        queryClient.invalidateQueries({ queryKey: aiChatKeys.messages(sessionId) });
+      }
+      // Session summaries (message count / last message time) changed.
       queryClient.invalidateQueries({ queryKey: aiChatKeys.sessions() });
     },
   });
@@ -278,9 +320,12 @@ export function useEscalatedMessages(limit = 50, offset = 0) {
   return useQuery({
     queryKey: aiChatKeys.escalatedList(limit, offset),
     queryFn: async () => {
-      const res = await getApiClient().get<{ messages?: Raw[] }>(`${API_BASE}/escalated`, {
-        params: { limit, offset },
-      });
+      const res = await getApiClient().get<{ messages?: WireChatMessage[] }>(
+        `${API_BASE}/escalated`,
+        {
+          params: { limit, offset },
+        }
+      );
       return (res.data.messages ?? []).map(toChatMessage);
     },
     staleTime: 60 * 1000, // 1 minute

@@ -6,7 +6,7 @@
 use api_core::extractors::RlsConnection;
 use axum::{
     extract::{Path, Query, State},
-    http::{header::AUTHORIZATION, HeaderMap, StatusCode},
+    http::{HeaderMap, StatusCode},
     routing::{delete, get, post, put},
     Json, Router,
 };
@@ -30,71 +30,21 @@ fn require_super_admin(
     headers: &HeaderMap,
     state: &AppState,
 ) -> Result<Uuid, (StatusCode, Json<ErrorResponse>)> {
-    let auth_header = headers
-        .get(AUTHORIZATION)
-        .and_then(|h| h.to_str().ok())
-        .ok_or_else(|| {
-            (
-                StatusCode::UNAUTHORIZED,
-                Json(ErrorResponse::new(
-                    "MISSING_TOKEN",
-                    "Authorization header required",
-                )),
-            )
-        })?;
-
-    if !auth_header.starts_with("Bearer ") {
-        return Err((
-            StatusCode::UNAUTHORIZED,
-            Json(ErrorResponse::new("INVALID_TOKEN", "Bearer token required")),
-        ));
-    }
-
-    let token = &auth_header[7..];
-    let claims = state
-        .jwt_service
-        .validate_access_token(token)
-        .map_err(|e| {
-            tracing::debug!(error = %e, "Invalid access token");
-            (
-                StatusCode::UNAUTHORIZED,
-                Json(ErrorResponse::new(
-                    "INVALID_TOKEN",
-                    "Invalid or expired token",
-                )),
-            )
-        })?;
-
-    let user_id: Uuid = claims.sub.parse().map_err(|_| {
-        (
-            StatusCode::UNAUTHORIZED,
-            Json(ErrorResponse::new("INVALID_TOKEN", "Invalid token format")),
-        )
-    })?;
-
-    // Real tokens carry `roles: None` and the signed `kind` claim; see
-    // `platform_admin::is_platform_admin_claims`.
-    if !crate::routes::platform_admin::is_platform_admin_claims(
-        &claims.roles,
-        claims.kind.as_deref(),
-    ) {
-        tracing::warn!(
-            user_id = %user_id,
-            email = %claims.email,
-            roles = ?claims.roles,
-            kind = ?claims.kind,
-            "Unauthorized feature package admin access attempt"
-        );
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "INSUFFICIENT_PERMISSIONS",
-                "Super Admin role required for feature package management",
-            )),
-        ));
-    }
-
-    Ok(user_id)
+    crate::routes::platform_admin::extract_super_admin_token(headers, state)
+        .map(|(user_id, _email)| user_id)
+        .map_err(|(status, body)| {
+            if status == StatusCode::FORBIDDEN {
+                (
+                    status,
+                    Json(ErrorResponse::new(
+                        "INSUFFICIENT_PERMISSIONS",
+                        "Super Admin role required for feature package management",
+                    )),
+                )
+            } else {
+                (status, body)
+            }
+        })
 }
 
 /// Verify user has access to the organization.

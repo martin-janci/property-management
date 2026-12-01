@@ -13,8 +13,9 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::extractors::auth::{extract_session_cookie, extract_session_token};
+use crate::extractors::auth::{extract_cookie, extract_session_cookie, extract_session_token};
 use crate::state::AppState;
+use subtle::ConstantTimeEq;
 
 /// Maximum lifetime of a pending PKCE SSO login session, in minutes.
 ///
@@ -1686,23 +1687,14 @@ fn build_sso_state_cookie(value: &str, max_age_seconds: i64) -> String {
 
 /// Read the `sso_state` cookie from the request headers, if present.
 fn extract_sso_state_cookie(headers: &axum::http::HeaderMap) -> Option<String> {
-    let prefix = format!("{SSO_STATE_COOKIE}=");
-    headers
-        .get_all(axum::http::header::COOKIE)
-        .iter()
-        .filter_map(|v| v.to_str().ok())
-        .flat_map(|cookies| cookies.split(';'))
-        .find_map(|c| c.trim().strip_prefix(prefix.as_str()).map(str::to_string))
+    extract_cookie(headers, SSO_STATE_COOKIE)
 }
 
 /// Constant-time comparison of the `sso_state` cookie against the callback
 /// `state`. An empty cookie never matches.
 fn sso_state_matches(cookie_value: &str, state: &str) -> bool {
-    let (a, b) = (cookie_value.as_bytes(), state.as_bytes());
-    if a.is_empty() || a.len() != b.len() {
-        return false;
-    }
-    a.iter().zip(b).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
+    // `ct_eq` returns false on a length mismatch without comparing bytes.
+    !cookie_value.is_empty() && bool::from(cookie_value.as_bytes().ct_eq(state.as_bytes()))
 }
 
 /// Extract roles from OAuth scope string.
@@ -2396,6 +2388,20 @@ mod cookie_security_tests {
             extract_sso_state_cookie(&axum::http::HeaderMap::new()),
             None
         );
+    }
+
+    #[test]
+    fn extract_cookie_matches_whole_name_across_cookie_headers() {
+        let mut h = axum::http::HeaderMap::new();
+        h.append(
+            axum::http::header::COOKIE,
+            "sso_state_x=no".parse().unwrap(),
+        );
+        h.append(
+            axum::http::header::COOKIE,
+            "a=b; sso_state=yes".parse().unwrap(),
+        );
+        assert_eq!(extract_sso_state_cookie(&h).as_deref(), Some("yes"));
     }
 
     #[test]
