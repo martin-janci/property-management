@@ -1,0 +1,324 @@
+{
+  "run_iso": "2026-12-01T04:13:46Z",
+  "signals": [
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/App.tsx",
+      "type": "churn-hotspot",
+      "source": "churn-analysis 2026-12-01",
+      "score_delta": 0,
+      "evidence": [
+        "frontend/apps/mobile/src/App.tsx churned 140 lines across PR #3980 (refactor extracting NavButton + MoreMenu). Seen before — cumulative re-emit, no score added."
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "frontend/apps/mobile/src/App.tsx"
+      ]
+    },
+    {
+      "id": "repeated-churn-frontend/apps/mobile/src/App.tsx",
+      "type": "repeated-churn",
+      "source": "churn-analysis 2026-12-01",
+      "score_delta": 0,
+      "evidence": [
+        "App.tsx hotspot_history runs_seen=3 before this run — instability proxy. Cumulative re-emit, no score added. (After this run runs_seen=4.)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "frontend/apps/mobile/src/App.tsx"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/crates/integrations/src/workflow_executor.rs",
+      "type": "churn-hotspot",
+      "source": "churn-analysis 2026-12-01",
+      "score_delta": 1,
+      "evidence": [
+        "backend/crates/integrations/src/workflow_executor.rs churned 104 lines across PR #3972 (workflow send_email noop-success fix) and PR #3973 (workflow send_notification noop-success fix) — first hotspot entry; two no-op success false-positives were discovered in one day, possible pattern elsewhere."
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/crates/integrations/src/workflow_executor.rs"
+      ]
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/components/NavButton.tsx",
+      "type": "churn-hotspot",
+      "source": "churn-analysis 2026-12-01",
+      "score_delta": 1,
+      "evidence": [
+        "frontend/apps/mobile/src/components/NavButton.tsx — newly created file extracted from App.tsx in PR #3980 (84 add+del lines). Flagged as top-3 raw churn; new-file artifact of refactor, not instability."
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "frontend/apps/mobile/src/components/NavButton.tsx"
+      ]
+    },
+    {
+      "id": "stalled-review-pr-3444",
+      "type": "stalled-review",
+      "source": "PR #3444",
+      "score_delta": 1,
+      "evidence": [
+        "PR #3444 chore(deps): bump jsonwebtoken 10.4.0→11.1.0 — 18d since last update, no reviewDecision. Auth-critical dependency bump stalled."
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "files": []
+    },
+    {
+      "id": "stalled-review-pr-3443",
+      "type": "stalled-review",
+      "source": "PR #3443",
+      "score_delta": 1,
+      "evidence": [
+        "PR #3443 chore(deps): bump utoipa-swagger-ui 9.0.2→10.0.2 — 18d since last update, no reviewDecision."
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "files": []
+    },
+    {
+      "id": "stalled-review-pr-3288",
+      "type": "stalled-review",
+      "source": "PR #3288",
+      "score_delta": 1,
+      "evidence": [
+        "PR #3288 fix(api-server): bind vote ballots to unit owner, scope reply parents and vote buildings — 26d idle. Security-relevant ownership fix stuck."
+      ],
+      "confidence": "high",
+      "candidate_vector": "security",
+      "files": []
+    },
+    {
+      "id": "stalled-review-pr-3276",
+      "type": "stalled-review",
+      "source": "PR #3276",
+      "score_delta": 1,
+      "evidence": [
+        "PR #3276 fix(ppt-web): hide manager actions from residents, / redirects to dashboard, live dashboard stats — 26d idle. Role-based UI gap unresolved."
+      ],
+      "confidence": "high",
+      "candidate_vector": "security",
+      "files": []
+    },
+    {
+      "id": "stalled-review-pr-3272",
+      "type": "stalled-review",
+      "source": "PR #3272",
+      "score_delta": 1,
+      "evidence": [
+        "PR #3272 feat(epic-19): lease edit/renew/terminate/amend, list filters, full leases+meters i18n — 26d idle."
+      ],
+      "confidence": "high",
+      "candidate_vector": "dx",
+      "files": []
+    },
+    {
+      "id": "stalled-review-pr-3262",
+      "type": "stalled-review",
+      "source": "PR #3262",
+      "score_delta": 1,
+      "evidence": [
+        "PR #3262 feat(ppt-web): wire budgets list, create and detail to the api-server — 27d idle."
+      ],
+      "confidence": "high",
+      "candidate_vector": "dx",
+      "files": []
+    },
+    {
+      "id": "code-review-mobile-rn-biome-lint-gate-tripped",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review 2026-12-01 mobile-rn",
+      "segment": "mobile-rn",
+      "score_delta": 3,
+      "evidence": [
+        "frontend/apps/mobile/biome-lint-gate.test.ts:41 — FLIP_BACK_DEADLINE = '2026-12-01' and today IS 2026-12-01; pastDeadline() uses Date.now() >= Date.parse(`${FLIP_BACK_DEADLINE}T00:00:00Z`) so the enforcement branch (lines 83-108) is now live.",
+        "frontend/apps/mobile/biome.json:7-10 — useHookAtTopLevel and useExhaustiveDependencies are still 'warn', not 'error'; the gate test will throw 'Mobile lint flip-back is overdue (deadline 2026-12-01, issue #3584)'.",
+        "frontend/apps/mobile/biome-plugins/no-hardcoded-strings.grit:19,24 — both register_diagnostic sites still at severity='warn' — grit branch of the enforcement block will also fail.",
+        "Net: pnpm --filter mobile test is now red in CI; the self-triggering CI tripwire fired."
+      ],
+      "confidence": "high",
+      "candidate_vector": "test-gap",
+      "expert": "tester",
+      "files": [
+        "frontend/apps/mobile/biome.json",
+        "frontend/apps/mobile/biome-plugins/no-hardcoded-strings.grit",
+        "frontend/apps/mobile/biome-lint-gate.test.ts"
+      ]
+    },
+    {
+      "id": "code-review-mobile-rn-sync-components-zero-tests",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review 2026-12-01 mobile-rn",
+      "segment": "mobile-rn",
+      "score_delta": 2,
+      "evidence": [
+        "frontend/apps/mobile/src/components/sync/SyncStatusBadge.tsx — four observable branches (count===0 early return, 'small|medium|large' size style, isSyncing icon path, count>99→'99+' clamp) with no sibling SyncStatusBadge.test.tsx.",
+        "frontend/apps/mobile/src/components/sync/{OfflineBanner.tsx,SyncProgressToast.tsx,PendingSyncIndicator.tsx} — ship with zero sibling .test.tsx files.",
+        "App shell tests (src/App.detailParams.test.tsx:49-51 et al.) jest.mock('./components/sync') and return () => null so the sync UI is never exercised at either unit or integration level despite being critical offline-sync surface.",
+        "Contrast: PR #3980 NavButton.test.tsx got focused tests — same shape SyncStatusBadge needs."
+      ],
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "expert": "tester",
+      "files": [
+        "frontend/apps/mobile/src/components/sync/SyncStatusBadge.tsx",
+        "frontend/apps/mobile/src/components/sync/OfflineBanner.tsx",
+        "frontend/apps/mobile/src/components/sync/SyncProgressToast.tsx",
+        "frontend/apps/mobile/src/components/sync/PendingSyncIndicator.tsx"
+      ]
+    },
+    {
+      "id": "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review 2026-12-01 mobile-rn",
+      "segment": "mobile-rn",
+      "score_delta": 1,
+      "evidence": [
+        "frontend/apps/mobile/src/components/NavButton.tsx:28 — `{badge && badge > 0 && (<View …/>)}`: when badge is 0 the `badge &&` short-circuits to 0 (a bare number), which React Native then tries to render inside the parent <View>, throwing 'Text strings must be rendered within a <Text> component'.",
+        "Guard should be `typeof badge === 'number' && badge > 0 && (...)` so numeric 0 evaluates to false in JSX.",
+        "frontend/apps/mobile/src/components/NavButton.test.tsx:36-41 — only badge=120 covered; no badge=0 case, so PR #3980 shipped a latent RN crash the first caller passing unread-count=0 will hit."
+      ],
+      "confidence": "high",
+      "candidate_vector": "bug",
+      "expert": "frontend",
+      "files": [
+        "frontend/apps/mobile/src/components/NavButton.tsx",
+        "frontend/apps/mobile/src/components/NavButton.test.tsx"
+      ]
+    }
+  ],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/$today.md && head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state.json diff vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no non-cumulative double-count",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-cap",
+      "passed": true,
+      "command": "no score > 8",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-decay",
+      "passed": true,
+      "command": "no open items with updated_at > 14d",
+      "observed": "none applicable",
+      "expected": "decayed-or-ok"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "brief has plans/<slug>.md adversarial pass annotation",
+      "observed": "passed",
+      "expected": "present"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "at most 2 new plans, all template-compliant, files exist",
+      "observed": "1 new, all passes",
+      "expected": "<=2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only: only .research/",
+      "observed": "0 non-.research paths",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets in diff",
+      "observed": "0 matches",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md byte-identical to regen",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "brief \"Phases that failed\" lists none; all cursors advanced",
+      "observed": "none",
+      "expected": "none"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "all prior-run plans still present or in _archive",
+      "observed": "all present",
+      "expected": "all present"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "plans/_archive count >= HEAD",
+      "observed": ">=",
+      "expected": ">="
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md byte-identical to regen",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix_actions length + per-type cap",
+      "observed": "true (0 actions)",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid; pm_cursor + coverage_cursor advanced",
+      "observed": "pm 1->2, cc 2->3",
+      "expected": "valid + advanced"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no literal Telegram token in diff",
+      "observed": "0 matches",
+      "expected": "0"
+    }
+  ],
+  "auto_fix_actions": []
+}

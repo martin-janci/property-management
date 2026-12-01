@@ -213,3 +213,12 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - **NEW (2026-11-29, pm-integration):** Make `API_BASE_URL` a required startup variable (fail at boot) instead of per-request CONFIG_ERROR 500 (after #3900). Owner: pm-devops / pm-backend.
 - **NEW (2026-11-29, pm-integration):** Set a deprecation deadline for body-only webhook signatures on per-portal receivers (the legacy path differs from the stricter PORTAL_WEBHOOK_SECRET receiver that enforces the timestamp). Owner: pm-security.
 - **NEW (2026-11-29, pm-integration):** Re-issue and rotate existing `portal_connection` rows created before #3900 (webhook URLs may be on the `api.ppt.example.com` placeholder domain). Owner: pm-tech-lead.
+
+## 2026-12-01 — new decisions needed
+
+- **2026-12-01** (pm-scrum-master): Add mobile App.tsx and workflow_executor.rs as watch items (items_total 6->8), or keep the list at 6 - owner: pm-tech-lead
+- **2026-12-01** (pm-scrum-master): Close the PRs stalled for 100+ days (#2559, #2555) and re-slice the work, or revive them - owner: pm-scrum-master with pm-backend
+- **2026-12-01** (pm-scrum-master): Park the mobile-native track for this sprint or fund the KMP egress fix - owner: pm-devops
+- **2026-12-01** (pm-backend): Do we fail closed on SMTP without TLS in production (#3981 currently only warns)? — owner: pm-security
+- **2026-12-01** (pm-backend): Should the integrations WorkflowExecutor keep its send_email and send_notification actions at all, or should it be restricted to actions it can really perform? — owner: pm-architect
+- **2026-12-01** (pm-backend): Do we merge #3288 first or decompose vote.rs first? — owner: pm-tech-lead
