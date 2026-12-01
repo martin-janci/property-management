@@ -6493,10 +6493,10 @@
     },
     "rules": {
       "toast": {
-        "saved": "Registry rules saved",
-        "savedBody": "Your registry rule changes have been applied.",
-        "saveFailed": "Failed to save registry rules",
-        "saveFailedBody": "Your changes could not be saved. Please try again."
+        "saved": "Pravidla registru uložena",
+        "savedBody": "Vaše změny pravidel registru byly použity.",
+        "saveFailed": "Pravidla registru se nepodařilo uložit",
+        "saveFailedBody": "Vaše změny se nepodařilo uložit. Zkuste to znovu."
       },
       "page": {
         "title": "Pravidla registru",
