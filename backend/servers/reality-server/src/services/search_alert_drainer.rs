@@ -311,28 +311,33 @@ impl SearchAlertDrainerWorker {
     /// Spawn the background task and return its `JoinHandle`.
     pub fn start(self) -> tokio::task::JoinHandle<()> {
         let poll_secs = self.config.poll_interval_secs;
-        tokio::spawn(
+        // Supervised, not a bare `tokio::spawn`: `main.rs` drops this handle, so
+        // a panic in the poll loop would otherwise silently kill the worker for
+        // the process lifetime. `spawn_alert_worker` catches + logs + restarts.
+        let worker = Arc::new(self);
+        crate::services::spawn_alert_worker("bg.search_alert_drainer", move || {
+            let worker = Arc::clone(&worker);
             async move {
-                if !self.config.enabled {
+                if !worker.config.enabled {
                     tracing::info!("[BIT-139] SearchAlertDrainerWorker disabled — not starting");
                     return;
                 }
                 tracing::info!(
-                    poll_interval_secs = self.config.poll_interval_secs,
-                    batch_size = self.config.batch_size,
+                    poll_interval_secs = worker.config.poll_interval_secs,
+                    batch_size = worker.config.batch_size,
                     "[BIT-139] SearchAlertDrainerWorker started"
                 );
-                let mut ticker = interval(self.config.poll_interval());
+                let mut ticker = interval(worker.config.poll_interval());
                 loop {
                     ticker.tick().await;
-                    self.run_once().await;
+                    worker.run_once().await;
                 }
             }
             .instrument(tracing::info_span!(
                 "bg.search_alert_drainer",
                 poll_secs = poll_secs
-            )),
-        )
+            ))
+        })
     }
 
     /// One drain pass. Returns the number of alerts marked delivered (handy for
