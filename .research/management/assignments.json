@@ -75,18 +75,18 @@
     {
       "task_id": "pm-backend-add-a-regression-test-for-3975-covering-the-scheduler-s-skip",
       "branch": "auto-impl/pm-backend-add-a-regression-test-for-397-eeac6d09",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-01T04:31:37Z",
-      "last_updated": "2026-12-01T04:31:37Z",
-      "status_changed_at": "2026-12-01T04:31:37Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-01T05:11:34Z",
+      "status_changed_at": "2026-12-01T05:11:34Z",
+      "pr_number": 3984,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3984",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3984 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=added paused-time test test_build_ticker_overrun_yields_single_catchup_not_burst + tokio test-util dev-feature; fmt+clippy+new tests green, IG3 via Burst-flip; verify cargo-test failures all pre-existing no-PG env, baseline-confirmed; draft so backend.yml runs DB suite",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -95,5 +95,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-01T04:31:49Z"
+  "generated": "2026-12-01T05:11:34Z"
 }
