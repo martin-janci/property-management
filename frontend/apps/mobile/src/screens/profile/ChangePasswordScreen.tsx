@@ -32,9 +32,23 @@ interface ChangePasswordScreenProps {
   onDonePress?: () => void;
 }
 
-/** Mirrors the server rule: at least 8 characters, one uppercase letter, one digit. */
+/** UTF-8 byte length, which is what the server's `password.len()` counts. */
+function utf8Length(value: string): number {
+  let bytes = 0;
+  for (const ch of value) {
+    const cp = ch.codePointAt(0) ?? 0;
+    bytes += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+  }
+  return bytes;
+}
+
+/**
+ * Mirrors `AuthService::validate_password`: at least 8 UTF-8 bytes, one
+ * uppercase letter and one numeric character, both Unicode-aware (so
+ * `Červená12` passes, as it does on the server).
+ */
 export function isStrongPassword(value: string): boolean {
-  return value.length >= 8 && /[A-Z]/.test(value) && /\d/.test(value);
+  return utf8Length(value) >= 8 && /\p{Uppercase}/u.test(value) && /\p{N}/u.test(value);
 }
 
 export function ChangePasswordScreen({ onDonePress }: ChangePasswordScreenProps) {

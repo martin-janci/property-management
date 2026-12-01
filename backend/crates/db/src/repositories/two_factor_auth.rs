@@ -375,7 +375,7 @@ impl TwoFactorAuthRepository {
     /// Enrollment (`POST /auth/mfa/verify`) stores codes in
     /// `mfa_recovery_codes`; regeneration used to write only the legacy
     /// `user_2fa.backup_codes` JSON, so the old per-row codes stayed valid.
-    /// This deletes them, inserts the new ones, clears the legacy JSON and
+    /// This marks them used, inserts the new ones, clears the legacy JSON and
     /// syncs `backup_codes_remaining`, all inside one transaction on the
     /// caller's (RLS) connection.
     pub async fn replace_recovery_codes_rls(
@@ -386,10 +386,23 @@ impl TwoFactorAuthRepository {
     ) -> Result<(), SqlxError> {
         use sqlx::Acquire;
         let mut tx = conn.begin().await?;
-        sqlx::query("DELETE FROM mfa_recovery_codes WHERE user_id = $1")
-            .bind(user_id)
-            .execute(&mut *tx)
-            .await?;
+        // Serialise rotations per user: without it two concurrent rotations
+        // each retire only the rows they can see and both new batches survive.
+        sqlx::query(
+            "SELECT pg_advisory_xact_lock(hashtextextended('mfa_recovery_codes:' || $1::text, 0))",
+        )
+        .bind(user_id.to_string())
+        .execute(&mut *tx)
+        .await?;
+        // Retire with UPDATE, not DELETE: migration 00149 grants users
+        // SELECT/UPDATE on their own rows but no DELETE policy, so a DELETE
+        // under RLS silently matches nothing.
+        sqlx::query(
+            "UPDATE mfa_recovery_codes SET used_at = NOW() WHERE user_id = $1 AND used_at IS NULL",
+        )
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?;
         for hash in hashed_codes {
             sqlx::query("INSERT INTO mfa_recovery_codes (user_id, code_hash) VALUES ($1, $2)")
                 .bind(user_id)

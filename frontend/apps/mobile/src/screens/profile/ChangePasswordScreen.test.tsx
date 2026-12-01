@@ -68,4 +68,10 @@ describe('ChangePasswordScreen', () => {
     expect(isStrongPassword('nouppercase1')).toBe(false);
     expect(isStrongPassword('NoDigitsHere')).toBe(false);
   });
+
+  it('accepts non-ASCII passwords the server accepts', () => {
+    expect(isStrongPassword('Červená12')).toBe(true); // uppercase Č
+    expect(isStrongPassword('žltý1Ľ')).toBe(true); // 6 chars but 9 UTF-8 bytes
+    expect(isStrongPassword('ščťž١')).toBe(false); // Arabic-Indic digit, no uppercase
+  });
 });
