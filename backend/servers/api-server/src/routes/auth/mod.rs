@@ -476,7 +476,34 @@ pub async fn login(
                         None
                     };
 
+                    // Codes issued by enrollment / regeneration live per-row in
+                    // `mfa_recovery_codes` (migration 00149); the JSON field above
+                    // only holds codes of users enrolled before that. Without
+                    // this check a newly enrolled user could not sign in with
+                    // any of the recovery codes they were shown.
+                    let mut recovery_used = false;
                     if !is_valid && backup_result.is_none() {
+                        let rows = state
+                            .two_factor_repo
+                            .list_unused_recovery_codes(user.id)
+                            .await
+                            .unwrap_or_default();
+                        let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
+                        if let Some(idx) = state
+                            .totp_service
+                            .verify_backup_code(code, &hashes)
+                            .ok()
+                            .flatten()
+                        {
+                            recovery_used = state
+                                .two_factor_repo
+                                .consume_recovery_code(user.id, rows[idx].0)
+                                .await
+                                .unwrap_or(false);
+                        }
+                    }
+
+                    if !is_valid && backup_result.is_none() && !recovery_used {
                         let _ = state
                             .session_repo
                             .record_login_attempt(&req.email, &ip_address, false)
@@ -490,6 +517,29 @@ pub async fn login(
 
                     // MFA factor verified (TOTP or backup code).
                     mfa_presented = true;
+
+                    if recovery_used {
+                        if let Err(e) = state
+                            .audit_log_repo
+                            .create(CreateAuditLog {
+                                user_id: Some(user.id),
+                                action: AuditAction::MfaBackupCodeUsed,
+                                resource_type: Some("two_factor_auth".to_string()),
+                                resource_id: Some(user.id),
+                                org_id: None,
+                                details: Some(
+                                    serde_json::json!({ "source": "mfa_recovery_codes" }),
+                                ),
+                                old_values: None,
+                                new_values: None,
+                                ip_address: Some(ip_address.clone()),
+                                user_agent: None,
+                            })
+                            .await
+                        {
+                            tracing::error!(error = %e, user_id = %user.id, "Failed to create audit log for recovery code login");
+                        }
+                    }
 
                     // If backup code was used, consume it and log it
                     if let Some(code_index) = backup_result {

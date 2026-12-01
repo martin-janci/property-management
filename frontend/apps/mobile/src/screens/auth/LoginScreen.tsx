@@ -21,8 +21,11 @@ interface LoginScreenProps {
 
 export function LoginScreen({ onRegisterPress, onForgotPasswordPress }: LoginScreenProps = {}) {
   const { t } = useTranslation();
-  const { login, authenticateWithBiometric, biometricAvailable, biometricEnabled, isLoading } =
-    useAuth();
+  const { login, authenticateWithBiometric, biometricAvailable, biometricEnabled } = useAuth();
+  // Local in-flight flag: the context's `isLoading` is for session restore and
+  // is no longer toggled by login(), so this screen stays mounted across the
+  // two-factor step.
+  const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -57,6 +60,7 @@ export function LoginScreen({ onRegisterPress, onForgotPasswordPress }: LoginScr
       return;
     }
 
+    setIsLoading(true);
     try {
       const outcome = await login(email, password);
       if (outcome.mfaRequired) {
@@ -69,6 +73,8 @@ export function LoginScreen({ onRegisterPress, onForgotPasswordPress }: LoginScr
         t('auth.loginFailed'),
         error instanceof Error ? error.message : t('auth.checkCredentials')
       );
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -79,10 +85,13 @@ export function LoginScreen({ onRegisterPress, onForgotPasswordPress }: LoginScr
       return;
     }
     setMfaError(undefined);
+    setIsLoading(true);
     try {
       await login(email, password, code);
     } catch (error) {
       setMfaError(error instanceof Error ? error.message : t('auth.checkCredentials'));
+    } finally {
+      setIsLoading(false);
     }
   };
 

@@ -365,4 +365,101 @@ impl TwoFactorAuthRepository {
         self.regenerate_backup_codes_rls(&self.pool, user_id, new_codes)
             .await
     }
+
+    // ========================================================================
+    // Per-row recovery codes (`mfa_recovery_codes`, migration 00149)
+    // ========================================================================
+
+    /// Replace every recovery code of `user_id` with `hashed_codes`.
+    ///
+    /// Enrollment (`POST /auth/mfa/verify`) stores codes in
+    /// `mfa_recovery_codes`; regeneration used to write only the legacy
+    /// `user_2fa.backup_codes` JSON, so the old per-row codes stayed valid.
+    /// This deletes them, inserts the new ones, clears the legacy JSON and
+    /// syncs `backup_codes_remaining`, all inside one transaction on the
+    /// caller's (RLS) connection.
+    pub async fn replace_recovery_codes_rls(
+        &self,
+        conn: &mut sqlx::PgConnection,
+        user_id: Uuid,
+        hashed_codes: &[String],
+    ) -> Result<(), SqlxError> {
+        use sqlx::Acquire;
+        let mut tx = conn.begin().await?;
+        sqlx::query("DELETE FROM mfa_recovery_codes WHERE user_id = $1")
+            .bind(user_id)
+            .execute(&mut *tx)
+            .await?;
+        for hash in hashed_codes {
+            sqlx::query("INSERT INTO mfa_recovery_codes (user_id, code_hash) VALUES ($1, $2)")
+                .bind(user_id)
+                .bind(hash)
+                .execute(&mut *tx)
+                .await?;
+        }
+        sqlx::query(
+            r#"
+            UPDATE user_2fa
+            SET backup_codes = '[]'::jsonb, backup_codes_remaining = $2, updated_at = NOW()
+            WHERE user_id = $1
+            "#,
+        )
+        .bind(user_id)
+        .bind(hashed_codes.len() as i32)
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await
+    }
+
+    /// Unused per-row recovery codes of `user_id` as `(id, code_hash)`.
+    ///
+    /// Pool-based because the caller is the pre-auth login path (no RLS
+    /// context exists yet); the `WHERE user_id` clause scopes it to the
+    /// password-verified user.
+    pub async fn list_unused_recovery_codes(
+        &self,
+        user_id: Uuid,
+    ) -> Result<Vec<(Uuid, String)>, SqlxError> {
+        sqlx::query_as(
+            "SELECT id, code_hash FROM mfa_recovery_codes WHERE user_id = $1 AND used_at IS NULL",
+        )
+        .bind(user_id)
+        .fetch_all(&self.pool)
+        .await
+    }
+
+    /// Mark one recovery code used. Returns `false` when it was already used
+    /// (a concurrent login won the race), so a code works exactly once.
+    pub async fn consume_recovery_code(
+        &self,
+        user_id: Uuid,
+        code_id: Uuid,
+    ) -> Result<bool, SqlxError> {
+        let consumed = sqlx::query(
+            r#"
+            UPDATE mfa_recovery_codes SET used_at = NOW()
+            WHERE id = $1 AND user_id = $2 AND used_at IS NULL
+            "#,
+        )
+        .bind(code_id)
+        .bind(user_id)
+        .execute(&self.pool)
+        .await?
+        .rows_affected()
+            == 1;
+        if consumed {
+            sqlx::query(
+                r#"
+                UPDATE user_2fa
+                SET backup_codes_remaining = GREATEST(backup_codes_remaining - 1, 0),
+                    updated_at = NOW()
+                WHERE user_id = $1
+                "#,
+            )
+            .bind(user_id)
+            .execute(&self.pool)
+            .await?;
+        }
+        Ok(consumed)
+    }
 }

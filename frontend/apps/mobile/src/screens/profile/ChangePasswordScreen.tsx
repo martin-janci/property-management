@@ -77,11 +77,18 @@ export function ChangePasswordScreen({ onDonePress }: ChangePasswordScreenProps)
     setError(undefined);
     setSaving(true);
     try {
-      const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
       await apiRequest(
         '/api/v1/auth/password/change',
         { method: 'POST', body: { currentPassword, newPassword } },
-        { headers: refreshToken ? { 'X-Refresh-Token': refreshToken } : {} }
+        {
+          // Read per attempt: if the access token had expired, apiRequest
+          // refreshes (rotating the refresh token) and retries, and the retry
+          // must name the NEW session or the server revokes it too.
+          resolveHeaders: async (): Promise<Record<string, string>> => {
+            const refreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+            return refreshToken ? { 'X-Refresh-Token': refreshToken } : {};
+          },
+        }
       );
       setCurrentPassword('');
       setNewPassword('');

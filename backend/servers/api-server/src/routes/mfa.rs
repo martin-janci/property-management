@@ -1015,10 +1015,12 @@ pub async fn regenerate_backup_codes(
         )
     })?;
 
-    // Update the backup codes
+    // Replace the per-row recovery codes that enrollment issued (and that
+    // recovery / disable / login check), and clear the legacy JSON codes, in
+    // one transaction. Writing only the legacy field left every old code valid.
     state
         .two_factor_repo
-        .regenerate_backup_codes_rls(&mut **rls.conn(), user_id, hashed_codes)
+        .replace_recovery_codes_rls(rls.conn(), user_id, &hashed_codes)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, "Failed to save new backup codes");

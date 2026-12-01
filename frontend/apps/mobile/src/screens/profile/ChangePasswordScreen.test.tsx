@@ -33,11 +33,14 @@ describe('ChangePasswordScreen', () => {
     await fireEvent.press(screen.getByText('auth.changePasswordForm.submit'));
 
     await waitFor(() => expect(mockApiRequest).toHaveBeenCalledTimes(1));
-    expect(mockApiRequest).toHaveBeenCalledWith(
-      '/api/v1/auth/password/change',
-      { method: 'POST', body: { currentPassword: 'OldPass1', newPassword: 'NewPass22' } },
-      { headers: { 'X-Refresh-Token': 'rt-1' } }
-    );
+    const [path, init, options] = mockApiRequest.mock.calls[0];
+    expect(path).toBe('/api/v1/auth/password/change');
+    expect(init).toEqual({
+      method: 'POST',
+      body: { currentPassword: 'OldPass1', newPassword: 'NewPass22' },
+    });
+    // Resolved per attempt so a 401-refresh retry sends the rotated token.
+    await expect(options.resolveHeaders()).resolves.toEqual({ 'X-Refresh-Token': 'rt-1' });
     await waitFor(() => expect(screen.getByText('auth.changePasswordForm.success')).toBeTruthy());
   });
 

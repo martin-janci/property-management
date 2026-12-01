@@ -961,7 +961,17 @@ async fn list_invoices(
         .belongs_to_organization(unit_id, query.organization_id)
         .await
         .map_err(db_error)?;
-    if !unit_in_org {
+    // Both filters given: they intersect, so a unit outside the requested
+    // building matches nothing.
+    let unit_in_building = match query.building_id {
+        Some(building_id) => state
+            .unit_repo
+            .belongs_to_building(unit_id, building_id)
+            .await
+            .map_err(db_error)?,
+        None => true,
+    };
+    if !unit_in_org || !unit_in_building {
         return Ok(Json(db::models::ListInvoicesResponse {
             invoices: Vec::new(),
             total: 0,

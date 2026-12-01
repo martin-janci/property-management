@@ -51,3 +51,8 @@ it('lists the buildings it is given', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Building' }));
   expect(screen.getByLabelText('Hlavná 1')).toBeInTheDocument();
 });
+
+it('hides role targeting when no roles are offered', () => {
+  render(<AnnouncementForm buildings={buildings} onSubmit={vi.fn()} onCancel={() => {}} />);
+  expect(screen.queryByRole('button', { name: 'By Role' })).not.toBeInTheDocument();
+});

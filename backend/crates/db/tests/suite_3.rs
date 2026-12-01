@@ -5,6 +5,8 @@
 
 mod common;
 
+#[path = "suites/mfa_recovery_codes_tests.rs"]
+mod mfa_recovery_codes_tests;
 #[path = "suites/notification_rls_guc_tests.rs"]
 mod notification_rls_guc_tests;
 #[path = "suites/nparty_unread_watermark_tests.rs"]

@@ -159,90 +159,85 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
 
   const login = useCallback(
     async (email: string, password: string, twoFactorCode?: string): Promise<LoginOutcome> => {
-      setState((prev) => ({ ...prev, isLoading: true }));
+      // `isLoading` means "restoring the session" and makes App.tsx swap the
+      // auth flow for a loading view. Toggling it here unmounted LoginScreen
+      // mid-request, so its state (credentials, the two-factor code step) was
+      // lost before the MFA challenge came back. The login screen tracks its
+      // own in-flight state instead.
+      const code = twoFactorCode?.trim();
+      const response = await fetch(`${apiBaseUrl}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        // `LoginRequest` is camelCase; the code is optional and only sent on
+        // the second step of a two-factor login.
+        body: JSON.stringify(code ? { email, password, twoFactorCode: code } : { email, password }),
+      });
 
-      try {
-        const code = twoFactorCode?.trim();
-        const response = await fetch(`${apiBaseUrl}/api/v1/auth/login`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          // `LoginRequest` is camelCase; the code is optional and only sent on
-          // the second step of a two-factor login.
-          body: JSON.stringify(
-            code ? { email, password, twoFactorCode: code } : { email, password }
-          ),
-        });
-
-        if (!response.ok) {
-          const error = await response.json().catch(() => null);
-          throw new Error(error?.message || 'Login failed');
-        }
-
-        const data = await response.json();
-        // Two-factor accounts: the server accepts the password but answers
-        // `{ mfaRequired: true }` with empty tokens until the code is sent.
-        if (
-          data &&
-          typeof data === 'object' &&
-          (data as { mfaRequired?: unknown }).mfaRequired === true
-        ) {
-          setState((prev) => ({ ...prev, isLoading: false }));
-          return { mfaRequired: true };
-        }
-        // The api-server answers in camelCase (`accessToken`, `refreshToken`,
-        // `tenants[]`) and embeds no user object, so the user is derived from
-        // the token claims plus the active tenant.
-        const tokens = readTokenPair(data);
-        if (!tokens) {
-          throw new Error('Login failed');
-        }
-        const { accessToken, refreshToken } = tokens;
-        const { user, tenantId } = buildSessionUser(data, accessToken);
-
-        // Store tokens securely
-        await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken);
-        await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
-        await SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));
-
-        // A login always begins a fresh session, so no previous org's cached
-        // data may survive it (issue #2361). Removing only the ['auth',
-        // 'tenant-id'] key fixed tenant-id resolution (issue #2329) but left
-        // every other cached query from the prior org in place — the mobile
-        // read-query keys (['buildings','list'], ['documents','list',…],
-        // ['faults','list'], etc.) are NOT tenant-scoped, so after a login that
-        // follows a session which wasn't explicitly logged out, TanStack Query
-        // would serve user A's data to user B until a background refetch (or
-        // never, if offline). Clear the whole cache to mirror logout().
-        //
-        // queryClient.clear() only wipes the in-memory cache; the AsyncStorage
-        // caches (offline queue/responses, home-screen widget data) outlive the
-        // process, so purge those first or a prior org's data survives the
-        // login (issue #2399, follow-up to #2361).
-        await resetLocalData();
-        queryClient.clear();
-
-        // Remember the organisation so tenant-scoped requests can send
-        // X-Tenant-ID (the access token has no `tenant_id` claim).
-        if (tenantId) {
-          await SecureStore.setItemAsync(TENANT_ID_KEY, tenantId);
-        } else {
-          await SecureStore.deleteItemAsync(TENANT_ID_KEY);
-        }
-
-        setState((prev) => ({
-          ...prev,
-          isLoading: false,
-          isAuthenticated: true,
-          user,
-          accessToken,
-        }));
-        return { mfaRequired: false };
-      } catch (error) {
-        setState((prev) => ({ ...prev, isLoading: false }));
-        throw error;
+      if (!response.ok) {
+        const error = await response.json().catch(() => null);
+        throw new Error(error?.message || 'Login failed');
       }
+
+      const data = await response.json();
+      // Two-factor accounts: the server accepts the password but answers
+      // `{ mfaRequired: true }` with empty tokens until the code is sent.
+      if (
+        data &&
+        typeof data === 'object' &&
+        (data as { mfaRequired?: unknown }).mfaRequired === true
+      ) {
+        return { mfaRequired: true };
+      }
+      // The api-server answers in camelCase (`accessToken`, `refreshToken`,
+      // `tenants[]`) and embeds no user object, so the user is derived from
+      // the token claims plus the active tenant.
+      const tokens = readTokenPair(data);
+      if (!tokens) {
+        throw new Error('Login failed');
+      }
+      const { accessToken, refreshToken } = tokens;
+      const { user, tenantId } = buildSessionUser(data, accessToken);
+
+      // Store tokens securely
+      await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken);
+      await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, refreshToken);
+      await SecureStore.setItemAsync(USER_KEY, JSON.stringify(user));
+
+      // A login always begins a fresh session, so no previous org's cached
+      // data may survive it (issue #2361). Removing only the ['auth',
+      // 'tenant-id'] key fixed tenant-id resolution (issue #2329) but left
+      // every other cached query from the prior org in place — the mobile
+      // read-query keys (['buildings','list'], ['documents','list',…],
+      // ['faults','list'], etc.) are NOT tenant-scoped, so after a login that
+      // follows a session which wasn't explicitly logged out, TanStack Query
+      // would serve user A's data to user B until a background refetch (or
+      // never, if offline). Clear the whole cache to mirror logout().
+      //
+      // queryClient.clear() only wipes the in-memory cache; the AsyncStorage
+      // caches (offline queue/responses, home-screen widget data) outlive the
+      // process, so purge those first or a prior org's data survives the
+      // login (issue #2399, follow-up to #2361).
+      await resetLocalData();
+      queryClient.clear();
+
+      // Remember the organisation so tenant-scoped requests can send
+      // X-Tenant-ID (the access token has no `tenant_id` claim).
+      if (tenantId) {
+        await SecureStore.setItemAsync(TENANT_ID_KEY, tenantId);
+      } else {
+        await SecureStore.deleteItemAsync(TENANT_ID_KEY);
+      }
+
+      setState((prev) => ({
+        ...prev,
+        isLoading: false,
+        isAuthenticated: true,
+        user,
+        accessToken,
+      }));
+      return { mfaRequired: false };
     },
     [apiBaseUrl, queryClient]
   );

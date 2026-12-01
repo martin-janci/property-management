@@ -169,23 +169,26 @@ export function TargetSelector({
       </span>
 
       <div className="flex flex-wrap gap-2 mb-3">
-        {(['all', 'building', 'units', 'roles'] as const).map((type) => (
-          <button
-            key={type}
-            type="button"
-            onClick={() => onTargetTypeChange(type)}
-            className={`px-3 py-1 rounded-full text-sm transition-colors ${
-              targetType === type
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            }`}
-          >
-            {type === 'all' && t('announcements.target.allUsers')}
-            {type === 'building' && t('announcements.target.building')}
-            {type === 'units' && t('announcements.target.specificUnits')}
-            {type === 'roles' && t('announcements.target.byRole')}
-          </button>
-        ))}
+        {(['all', 'building', 'units', 'roles'] as const)
+          // Role targeting shows only when roles are offered (or already stored).
+          .filter((type) => type !== 'roles' || roles.length > 0 || targetType === 'roles')
+          .map((type) => (
+            <button
+              key={type}
+              type="button"
+              onClick={() => onTargetTypeChange(type)}
+              className={`px-3 py-1 rounded-full text-sm transition-colors ${
+                targetType === type
+                  ? 'bg-blue-600 text-white'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              {type === 'all' && t('announcements.target.allUsers')}
+              {type === 'building' && t('announcements.target.building')}
+              {type === 'units' && t('announcements.target.specificUnits')}
+              {type === 'roles' && t('announcements.target.byRole')}
+            </button>
+          ))}
       </div>
 
       {targetType !== 'all' && (

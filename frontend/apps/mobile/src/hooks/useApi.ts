@@ -101,6 +101,12 @@ async function getTenantId(): Promise<string | null> {
 interface RequestOptions {
   signal?: AbortSignal;
   headers?: Record<string, string>;
+  /**
+   * Extra headers computed fresh for EVERY attempt, including the retry after
+   * a 401-triggered token refresh. Use it for values the refresh rotates, such
+   * as the stored refresh token sent as `X-Refresh-Token`.
+   */
+  resolveHeaders?: () => Promise<Record<string, string>>;
 }
 
 /**
@@ -142,6 +148,7 @@ async function requestWithRefresh<T>(
     ...(tenantId ? { 'X-Tenant-ID': tenantId } : {}),
     ...(init.headers as Record<string, string> | undefined),
     ...options.headers,
+    ...(options.resolveHeaders ? await options.resolveHeaders() : {}),
   };
 
   const response = await fetch(url, {
