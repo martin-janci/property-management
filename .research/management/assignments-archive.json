@@ -35189,6 +35189,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-devops-push-subtree-codeowners-2026-11-24-retry1",
+      "branch": "auto-impl/pm-devops-push-subtree-codeowners-2026-1-281835b6",
+      "status": "failed",
+      "claimed_at": "2026-12-01T12:29:54Z",
+      "last_updated": "2026-12-01T12:37:19Z",
+      "status_changed_at": "2026-12-01T12:37:19Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=none status=blocked specialist=generic note=needs-org-setup: @pm-backend/@pm-qa non-resolvable CODEOWNERS owners (User repo, 0 teams); documented fp-codeowners false-positive; do not retry",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-devops-quarantine-burndown-cadence-2026-11-24",
       "branch": "auto-impl/pm-devops-quarantine-burndown-cadence-20-f5b66550",
       "status": "merged",
@@ -36859,6 +36881,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-reconcile-sprint-status-yaml-add-a-note-that-the-3980-app-ts",
+      "branch": "auto-impl/pm-scrum-master-reconcile-sprint-status-78699742",
+      "status": "merged",
+      "claimed_at": "2026-12-01T10:31:59Z",
+      "last_updated": "2026-12-01T12:42:46Z",
+      "status_changed_at": "2026-12-01T12:42:46Z",
+      "pr_number": 3986,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3986",
+      "merged_at": "2026-12-01T12:41:08Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=5199650e7b76233d84f1b7f2b09da44b15945df6 note=yaml-valid note-accurate noncode +1/-0 sprint-status; review-post 422 own-pr",
+      "last_reviewed_oid": "5199650e7b76233d84f1b7f2b09da44b15945df6",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-01T12:40:24Z"
     },
     {
       "task_id": "pm-scrum-master-reset-sprint-status-yaml-hardening-track-2026-11-21",
@@ -41766,5 +41810,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-01T10:38:27Z"
+  "archived_at": "2026-12-01T12:43:09Z"
 }
