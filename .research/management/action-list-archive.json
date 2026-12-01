@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-01T08:30:29Z",
+  "archived_at": "2026-12-01T10:32:11Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -37014,6 +37014,25 @@
       "inprogress_reconciled": "assignment=merged @2026-08-01T04:08:40Z"
     },
     {
+      "id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec",
+      "action": "Audit every caller of the integrations WorkflowExecutor::execute for the new ActionNotImplemented error from send_email and send_notification (crates/integrations/src/workflow_executor.rs:333-387). Confirm production workflows go through api-server's ActionRegistry/EmailService, and that a failing action does not retry forever, leave a run stuck, or silently drop the workflow.",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-01T10:27:24Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-01T10:27:24Z"
+      }
+    },
+    {
       "id": "pm-backend-characterize-postsplit-modules-under-watch-2026-11-21",
       "action": "Characterize the post-split push/ and voice_webhooks/ child modules in sprint-status and coverage; the new file footprint should move to a 'done, under watch' bucket for the next 2 runs so regressions surface",
       "owner_role": "pm-backend",
@@ -37109,6 +37128,25 @@
         "merged_pr": 3693,
         "merged_at": "2026-11-21T08:43:19Z",
         "at": "2026-11-21T10:30:37Z"
+      }
+    },
+    {
+      "id": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id",
+      "action": "Resolve the stalled PR #3288 (vote ballot ownership, 26 days idle). Rebase it and review the authz check. Land it together with the vote.rs decomposition (watch-backend-repositories-vote), the largest repository file at about 103K, so the two do not conflict.",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-01T10:27:24Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-01T10:27:24Z"
       }
     },
     {
@@ -38593,6 +38631,25 @@
       ]
     },
     {
+      "id": "pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req",
+      "action": "Continue the quarantine burn-down: convert the pm-backend 'requires Postgres' rows to a gated integration lane and delete their rows. Start the 2 pm-security rows, which are ready-for-dev.",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-01T10:27:24Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-01T10:27:24Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-coverage-scan-refresh-2026-11-16",
       "action": "Run a coverage scan to refresh coverage.json and project-state.md (both dated 2026-11-13), and confirm that epic rollups and coverage are still 100% done.",
       "owner_role": "pm-scrum-master",
@@ -39578,6 +39635,25 @@
         "merged_pr": 3370,
         "merged_at": "2026-11-09T22:28:43Z",
         "at": "2026-11-09T22:40:58Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote",
+      "action": "Triage and merge or close the stalled security PRs: #3288 (vote ballot ownership), #3276 (manager actions visible to residents) and #3444 (jsonwebtoken bump)",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-01T10:27:24Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-01T10:27:24Z"
       }
     },
     {

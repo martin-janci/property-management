@@ -16513,6 +16513,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-faulttimeline-no-i18n",
+      "branch": "auto-impl/code-review-ppt-web-ui-faulttimeline-no-d03fe632",
+      "status": "failed",
+      "claimed_at": "2026-12-01T10:31:59Z",
+      "last_updated": "2026-12-01T10:38:27Z",
+      "status_changed_at": "2026-12-01T10:38:27Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=already-resolved-on-dev: FaultTimeline.tsx fully i18n'd (a3a123f73); no hardcoded strings remain",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-faulttimeline-rating-repeat-crash",
       "branch": "auto-impl/code-review-ppt-web-ui-faulttimeline-rat-0641a80e",
       "status": "merged",
@@ -17637,6 +17659,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-10T02:43:27Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-paymentmatch-no-i18n",
+      "branch": "auto-impl/code-review-ppt-web-ui-paymentmatch-no-i-8f7cee91",
+      "status": "failed",
+      "claimed_at": "2026-12-01T10:31:59Z",
+      "last_updated": "2026-12-01T10:38:27Z",
+      "status_changed_at": "2026-12-01T10:38:27Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=PaymentMatchingPage already fully i18n'd on dev (76e47198f); finding already resolved, no changes",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-ppt-web-ui-paymentmatch-silent-err",
@@ -41722,5 +41766,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-01T08:36:40Z"
+  "archived_at": "2026-12-01T10:38:27Z"
 }
