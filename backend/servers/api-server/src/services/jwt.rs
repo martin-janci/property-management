@@ -213,8 +213,13 @@ impl JwtService {
     /// `refresh_token_rejected_by_validate_access_token` test below pins the
     /// `token_type` gate so a regression fails CI.
     pub fn validate_access_token(&self, token: &str) -> Result<Claims, JwtError> {
-        let mut validation = Validation::default();
-        validation.validate_exp = true;
+        // jsonwebtoken 11 makes `Validation`'s fields publicly constructible, so
+        // clippy's `field_reassign_with_default` fires on a post-default field
+        // write; initialise via struct-update form instead.
+        let mut validation = Validation {
+            validate_exp: true,
+            ..Default::default()
+        };
         // Bind first-party iss/aud leniently (GH #3427): a token that carries
         // them must match, a token that omits them is still accepted (legacy
         // tokens). jsonwebtoken v10 would otherwise reject our own aud-stamped
@@ -237,8 +242,13 @@ impl JwtService {
 
     /// Validate and decode a refresh token.
     pub fn validate_refresh_token(&self, token: &str) -> Result<Claims, JwtError> {
-        let mut validation = Validation::default();
-        validation.validate_exp = true;
+        // jsonwebtoken 11 makes `Validation`'s fields publicly constructible, so
+        // clippy's `field_reassign_with_default` fires on a post-default field
+        // write; initialise via struct-update form instead.
+        let mut validation = Validation {
+            validate_exp: true,
+            ..Default::default()
+        };
         // Same lenient iss/aud binding as `validate_access_token` (GH #3427).
         validation.set_issuer(&[JWT_ISSUER]);
         validation.set_audience(&[JWT_AUDIENCE]);
