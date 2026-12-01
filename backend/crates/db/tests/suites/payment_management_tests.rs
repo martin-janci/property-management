@@ -9,7 +9,7 @@
 //! `DATABASE_URL=... cargo test -p db --test payment_management_tests`.
 
 use crate::common::seed_org;
-use db::repositories::FinancialRepository;
+use db::repositories::{FinancialRepository, PaymentListFilter};
 use rust_decimal::Decimal;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -103,26 +103,96 @@ async fn list_payments_is_org_scoped_and_counted(pool: PgPool) {
     seed_payment(&pool, org_a, unit_a, money(50)).await;
     seed_payment(&pool, org_b, unit_b, money(70)).await;
 
-    let payments = repo.list_payments(org_a, None, 100, 0).await.unwrap();
+    let payments = repo
+        .list_payments(org_a, &PaymentListFilter::default(), 100, 0)
+        .await
+        .unwrap();
     assert_eq!(payments.len(), 2, "only org A's payments are listed");
     assert!(payments.iter().all(|p| p.organization_id == org_a));
-    assert_eq!(repo.count_payments(org_a, None).await.unwrap(), 2);
+    assert_eq!(
+        repo.count_payments(org_a, &PaymentListFilter::default())
+            .await
+            .unwrap(),
+        2
+    );
 
     // Status filter (all seeded payments default to 'completed').
     assert_eq!(
-        repo.list_payments(org_a, Some("completed".into()), 100, 0)
-            .await
-            .unwrap()
-            .len(),
+        repo.list_payments(
+            org_a,
+            &PaymentListFilter {
+                status: Some("completed".into()),
+                ..Default::default()
+            },
+            100,
+            0
+        )
+        .await
+        .unwrap()
+        .len(),
         2
     );
     assert_eq!(
-        repo.list_payments(org_a, Some("failed".into()), 100, 0)
-            .await
-            .unwrap()
-            .len(),
+        repo.list_payments(
+            org_a,
+            &PaymentListFilter {
+                status: Some("failed".into()),
+                ..Default::default()
+            },
+            100,
+            0
+        )
+        .await
+        .unwrap()
+        .len(),
         0
     );
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn list_payments_filters_by_building_and_date(pool: PgPool) {
+    let repo = FinancialRepository::new(pool.clone());
+    let org = seed_org(&pool, "list-bld").await;
+    let unit_1 = seed_unit(&pool, org).await;
+    let unit_2 = seed_unit(&pool, org).await;
+    let building_1: Uuid = sqlx::query_scalar("SELECT building_id FROM units WHERE id = $1")
+        .bind(unit_1)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+    let old = seed_payment(&pool, org, unit_1, money(10)).await;
+    seed_payment(&pool, org, unit_1, money(20)).await;
+    seed_payment(&pool, org, unit_2, money(30)).await;
+    sqlx::query("UPDATE payments SET payment_date = DATE '2026-01-15' WHERE id = $1")
+        .bind(old)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let by_building = PaymentListFilter {
+        building_id: Some(building_1),
+        ..Default::default()
+    };
+    let listed = repo.list_payments(org, &by_building, 100, 0).await.unwrap();
+    assert_eq!(listed.len(), 2, "only building 1's payments");
+    assert!(listed.iter().all(|p| p.unit_id == unit_1));
+    assert_eq!(repo.count_payments(org, &by_building).await.unwrap(), 2);
+
+    let since_feb = PaymentListFilter {
+        building_id: Some(building_1),
+        from_date: chrono::NaiveDate::from_ymd_opt(2026, 2, 1),
+        ..Default::default()
+    };
+    assert_eq!(repo.count_payments(org, &since_feb).await.unwrap(), 1);
+
+    let until_jan = PaymentListFilter {
+        to_date: chrono::NaiveDate::from_ymd_opt(2026, 1, 31),
+        ..Default::default()
+    };
+    let listed = repo.list_payments(org, &until_jan, 100, 0).await.unwrap();
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].id, old);
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]

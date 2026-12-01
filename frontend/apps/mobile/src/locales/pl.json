@@ -65,6 +65,41 @@
       "cancel": "Anuluj",
       "usePasscode": "Uzyj kodu dostepu",
       "usePassword": "Uzyj hasla"
+    },
+    "twoFactor": "Uwierzytelnianie dwuskładnikowe",
+    "twoFactorSubtitle": "Dodaj dodatkową warstwę zabezpieczeń: przy logowaniu potrzebny będzie kod z aplikacji uwierzytelniającej.",
+    "setUpTwoFactor": "Skonfiguruj uwierzytelnianie dwuskładnikowe",
+    "verifyAndEnable": "Zweryfikuj i włącz",
+    "twoFactorEnabled": "Uwierzytelnianie dwuskładnikowe jest włączone.",
+    "enterSixDigitCode": "Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej.",
+    "verificationCode": "Kod weryfikacyjny",
+    "changePassword": "Zmień hasło",
+    "mfa": {
+      "title": "Weryfikacja dwuetapowa",
+      "loginHelp": "Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej lub jeden z kodów zapasowych.",
+      "verify": "Zweryfikuj",
+      "back": "Wróć do logowania",
+      "codeRequired": "Wpisz kod weryfikacyjny.",
+      "disabled": "Uwierzytelnianie dwuskładnikowe jest wyłączone.",
+      "noAuthenticatorApp": "Nie znaleziono aplikacji uwierzytelniającej. Wpisz klucz ręcznie.",
+      "backupCodesRemaining": "Pozostałe kody zapasowe: {{remaining}}",
+      "manageHelp": "Wpisz aktualny kod z aplikacji, aby wyłączyć weryfikację lub uzyskać nowe kody zapasowe.",
+      "regenerateCodes": "Wygeneruj nowe kody zapasowe",
+      "disable": "Wyłącz uwierzytelnianie dwuskładnikowe",
+      "addKeyHelp": "Dodaj ten klucz do aplikacji uwierzytelniającej i wpisz wyświetlony 6-cyfrowy kod.",
+      "openAuthenticator": "Otwórz aplikację uwierzytelniającą",
+      "saveCodesHelp": "Zapisz te kody zapasowe w bezpiecznym miejscu. Każdy pozwala zalogować się raz, jeśli zgubisz telefon. Są widoczne tylko teraz."
+    },
+    "changePasswordForm": {
+      "required": "Wypełnij wszystkie pola.",
+      "weak": "Użyj co najmniej 8 znaków, w tym wielkiej litery i cyfry.",
+      "mismatch": "Nowe hasła nie są zgodne.",
+      "sameAsCurrent": "Wybierz hasło inne niż obecne.",
+      "success": "Hasło zostało zmienione. Inne urządzenia zostały wylogowane.",
+      "current": "Obecne hasło",
+      "new": "Nowe hasło",
+      "confirm": "Potwierdź nowe hasło",
+      "submit": "Zmień hasło"
     }
   },
   "dashboard": {

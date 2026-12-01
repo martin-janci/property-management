@@ -65,6 +65,41 @@
       "cancel": "Megse",
       "usePasscode": "Jelkod hasznalata",
       "usePassword": "Jelszo hasznalata"
+    },
+    "twoFactor": "Kétlépcsős azonosítás",
+    "twoFactorSubtitle": "Extra biztonság: bejelentkezéskor a hitelesítő alkalmazás kódja is kell.",
+    "setUpTwoFactor": "Kétlépcsős azonosítás beállítása",
+    "verifyAndEnable": "Ellenőrzés és bekapcsolás",
+    "twoFactorEnabled": "A kétlépcsős azonosítás be van kapcsolva.",
+    "enterSixDigitCode": "Írja be a hitelesítő alkalmazás 6 jegyű kódját.",
+    "verificationCode": "Ellenőrző kód",
+    "changePassword": "Jelszó módosítása",
+    "mfa": {
+      "title": "Kétlépéses ellenőrzés",
+      "loginHelp": "Írja be a hitelesítő alkalmazás 6 jegyű kódját vagy egy tartalékkódot.",
+      "verify": "Ellenőrzés",
+      "back": "Vissza a bejelentkezéshez",
+      "codeRequired": "Adja meg az ellenőrző kódot.",
+      "disabled": "A kétlépcsős azonosítás ki van kapcsolva.",
+      "noAuthenticatorApp": "Nem található hitelesítő alkalmazás. Adja meg a kulcsot kézzel.",
+      "backupCodesRemaining": "Megmaradt tartalékkódok: {{remaining}}",
+      "manageHelp": "Adja meg a hitelesítő alkalmazás aktuális kódját a kikapcsoláshoz vagy új tartalékkódokhoz.",
+      "regenerateCodes": "Új tartalékkódok",
+      "disable": "Kétlépcsős azonosítás kikapcsolása",
+      "addKeyHelp": "Adja hozzá ezt a kulcsot a hitelesítő alkalmazáshoz, majd írja be a megjelenő 6 jegyű kódot.",
+      "openAuthenticator": "Hitelesítő alkalmazás megnyitása",
+      "saveCodesHelp": "Tárolja biztonságos helyen ezeket a tartalékkódokat. Mindegyikkel egyszer beléphet, ha elveszíti a telefonját. Csak most láthatók."
+    },
+    "changePasswordForm": {
+      "required": "Töltse ki az összes mezőt.",
+      "weak": "Legalább 8 karakter, egy nagybetűvel és egy számmal.",
+      "mismatch": "Az új jelszavak nem egyeznek.",
+      "sameAsCurrent": "Válasszon a jelenlegitől eltérő jelszót.",
+      "success": "A jelszó megváltozott. A többi eszköz kijelentkezett.",
+      "current": "Jelenlegi jelszó",
+      "new": "Új jelszó",
+      "confirm": "Új jelszó megerősítése",
+      "submit": "Jelszó módosítása"
     }
   },
   "dashboard": {

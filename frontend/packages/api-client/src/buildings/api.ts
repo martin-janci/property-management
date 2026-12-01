@@ -35,11 +35,16 @@ const _win = typeof window !== 'undefined' ? (window as unknown as Record<string
 const API_BASE = `${_win.__API_BASE_URL__ ? String(_win.__API_BASE_URL__) : ''}/api/v1/buildings`;
 
 async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T> {
+  // Tenant-scoped routes (RlsConnection) need X-Tenant-ID when the host does
+  // not resolve the tenant; without it `/buildings` and `/buildings/{id}/units`
+  // answer 400 and selectors fed by them render empty.
+  const org = getOrg();
   const response = await fetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
       ...bearerAuthHeader(),
+      ...(org ? { 'X-Tenant-ID': org } : {}),
       ...options.headers,
     },
   });

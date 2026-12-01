@@ -71,9 +71,9 @@ function isoDate(d: Date): string {
  * no org-wide payments endpoint in the api-client.
  *
  * Recent payments come from listPayments({ organization_id, limit: 5 }) (the
- * server orders by payment_date DESC). The building / date-range filters are
- * not wired: invoices, overdue invoices and payments have no building or date
- * query params, so the page hides those filters rather than render inert ones.
+ * server orders by payment_date DESC). The dashboard's building / date-range
+ * filters stay hidden: the AR-aging and overdue-invoice endpoints have no
+ * building or date params (the invoice and payment lists do).
  */
 function FinancialDashboardPageRoute() {
   const navigate = useNavigate();
@@ -186,10 +186,10 @@ const RECENT_PAYMENTS_LIMIT = 5;
 /**
  * Route wrapper for invoice management (Epic 52, #975.2).
  *
- * Lists invoices via listInvoices({ organization_id, status, limit, offset }) with
- * status + pagination state, and sends invoices via sendInvoice (invalidating the
- * list on success). ListInvoicesParams only supports status + unit_id + limit/offset
- * (no building or search), so only status + pagination are wired; buildings stays `[]`.
+ * Lists invoices via listInvoices({ organization_id, status, building_id, limit,
+ * offset }) with status, building and pagination state, and sends invoices via
+ * sendInvoice (invalidating the list on success). The building dropdown is fed
+ * from GET /buildings (first 100).
  */
 function InvoiceManagementPageRoute() {
   const navigate = useNavigate();
@@ -212,13 +212,17 @@ function InvoiceManagementPageRoute() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [statusFilter, setStatusFilter] = useState<InvoiceStatus | undefined>();
+  const [buildingFilter, setBuildingFilter] = useState<string | undefined>();
+  const { data: buildingsData } = useBuildings({ pageSize: 100 });
+  const buildings = (buildingsData?.items ?? []).map((b) => ({ id: b.id, name: b.name }));
 
   const { data, isLoading } = useQuery({
-    queryKey: ['financial', 'invoices', orgId, statusFilter, page, pageSize],
+    queryKey: ['financial', 'invoices', orgId, statusFilter, buildingFilter, page, pageSize],
     queryFn: () =>
       listInvoices({
         organization_id: orgId,
         status: statusFilter,
+        building_id: buildingFilter,
         limit: pageSize,
         offset: (page - 1) * pageSize,
       }),
@@ -283,7 +287,7 @@ function InvoiceManagementPageRoute() {
       <InvoiceManagementPage
         invoices={data?.invoices ?? []}
         total={data?.total ?? 0}
-        buildings={[]}
+        buildings={buildings}
         isLoading={isLoading}
         onNavigateToCreate={() => navigate('/financial/invoices/new')}
         onNavigateToDetail={(id: string) => navigate(`/financial/invoices/${id}`)}
@@ -294,6 +298,7 @@ function InvoiceManagementPageRoute() {
         }
         onFilterChange={(params) => {
           setStatusFilter(params.status);
+          setBuildingFilter(params.buildingId);
           setPage(params.page);
           setPageSize(params.pageSize);
         }}
@@ -340,11 +345,22 @@ function PaymentManagementPageRoute() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+  const [filters, setFilters] = useState<{
+    buildingId?: string;
+    startDate?: string;
+    endDate?: string;
+  }>({});
+  const { data: buildingsData } = useBuildings({ pageSize: 100 });
+  const buildings = (buildingsData?.items ?? []).map((b) => ({ id: b.id, name: b.name }));
+
   const paymentsQuery = useQuery({
-    queryKey: ['financial', 'payments', orgId, page, pageSize],
+    queryKey: ['financial', 'payments', orgId, filters, page, pageSize],
     queryFn: () =>
       listPayments({
         organization_id: orgId,
+        building_id: filters.buildingId,
+        from_date: filters.startDate || undefined,
+        to_date: filters.endDate || undefined,
         limit: pageSize,
         offset: (page - 1) * pageSize,
       }),
@@ -406,7 +422,7 @@ function PaymentManagementPageRoute() {
     <PaymentManagementPage
       payments={payments}
       total={paymentsData?.total ?? 0}
-      buildings={[]}
+      buildings={buildings}
       unallocatedPayments={unallocatedPayments}
       unpaidInvoices={unpaidInvoices}
       metrics={{ totalReceived, pendingReconciliation, currency }}
@@ -424,6 +440,11 @@ function PaymentManagementPageRoute() {
       }
       onAutoMatch={() => autoMatchMutation.mutate()}
       onFilterChange={(params) => {
+        setFilters({
+          buildingId: params.buildingId,
+          startDate: params.startDate,
+          endDate: params.endDate,
+        });
         setPage(params.page);
         setPageSize(params.pageSize);
       }}

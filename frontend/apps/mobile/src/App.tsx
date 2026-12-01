@@ -24,6 +24,7 @@ import {
   AuthFlow,
   BuildingDetailScreen,
   BuildingsScreen,
+  ChangePasswordScreen,
   DashboardScreen,
   DocumentDetailScreen,
   DocumentPermissionsScreen,
@@ -257,7 +258,14 @@ function MainApp() {
           />
         );
       case 'Profile':
-        return <ProfileScreen onTwoFactorPress={() => handleNavigate('TwoFactor')} />;
+        return (
+          <ProfileScreen
+            onChangePasswordPress={() => handleNavigate('ChangePassword')}
+            onTwoFactorPress={() => handleNavigate('TwoFactor')}
+          />
+        );
+      case 'ChangePassword':
+        return <ChangePasswordScreen onDonePress={() => handleNavigate('Profile')} />;
       case 'TwoFactor':
         return <TwoFactorScreen onDonePress={() => handleNavigate('Profile')} />;
       case 'Messages':
@@ -422,6 +430,7 @@ function MainApp() {
             currentScreen === 'MeterDetail' ||
             currentScreen === 'Profile' ||
             currentScreen === 'TwoFactor' ||
+            currentScreen === 'ChangePassword' ||
             currentScreen === 'Scanner'
           }
           onPress={() => handleNavigate('More')}

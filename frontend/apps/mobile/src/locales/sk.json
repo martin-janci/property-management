@@ -65,6 +65,41 @@
       "cancel": "Zrusit",
       "usePasscode": "Pouzit pristupovy kod",
       "usePassword": "Pouzit heslo"
+    },
+    "twoFactor": "Dvojfaktorové overenie",
+    "twoFactorSubtitle": "Pridajte ďalšiu vrstvu zabezpečenia: pri prihlásení bude potrebný kód z overovacej aplikácie.",
+    "setUpTwoFactor": "Nastaviť dvojfaktorové overenie",
+    "verifyAndEnable": "Overiť a zapnúť",
+    "twoFactorEnabled": "Dvojfaktorové overenie je zapnuté.",
+    "enterSixDigitCode": "Zadajte 6-miestny kód z overovacej aplikácie.",
+    "verificationCode": "Overovací kód",
+    "changePassword": "Zmeniť heslo",
+    "mfa": {
+      "title": "Overenie v dvoch krokoch",
+      "loginHelp": "Zadajte 6-miestny kód z overovacej aplikácie alebo jeden zo záložných kódov.",
+      "verify": "Overiť",
+      "back": "Späť na prihlásenie",
+      "codeRequired": "Zadajte overovací kód.",
+      "disabled": "Dvojfaktorové overenie je vypnuté.",
+      "noAuthenticatorApp": "Nenašla sa overovacia aplikácia. Zadajte kľúč ručne.",
+      "backupCodesRemaining": "Zostávajúce záložné kódy: {{remaining}}",
+      "manageHelp": "Zadajte aktuálny kód z overovacej aplikácie, ak chcete overenie vypnúť alebo získať nové záložné kódy.",
+      "regenerateCodes": "Vygenerovať nové záložné kódy",
+      "disable": "Vypnúť dvojfaktorové overenie",
+      "addKeyHelp": "Pridajte tento kľúč do overovacej aplikácie a zadajte 6-miestny kód, ktorý zobrazí.",
+      "openAuthenticator": "Otvoriť overovaciu aplikáciu",
+      "saveCodesHelp": "Uložte si tieto záložné kódy na bezpečné miesto. Každý vás raz prihlási, ak stratíte telefón. Zobrazia sa iba teraz."
+    },
+    "changePasswordForm": {
+      "required": "Vyplňte všetky polia.",
+      "weak": "Použite aspoň 8 znakov vrátane veľkého písmena a číslice.",
+      "mismatch": "Nové heslá sa nezhodujú.",
+      "sameAsCurrent": "Zvoľte iné heslo, než je súčasné.",
+      "success": "Heslo bolo zmenené. Ostatné zariadenia boli odhlásené.",
+      "current": "Súčasné heslo",
+      "new": "Nové heslo",
+      "confirm": "Potvrďte nové heslo",
+      "submit": "Zmeniť heslo"
     }
   },
   "dashboard": {

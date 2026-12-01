@@ -17,6 +17,19 @@ use rust_decimal::Decimal;
 use sqlx::Error as SqlxError;
 use uuid::Uuid;
 
+/// Optional filters for the org-wide payments list (`GET /payments`).
+#[derive(Debug, Clone, Default)]
+pub struct PaymentListFilter {
+    /// Payment status (`pending|completed|failed|refunded|cancelled`).
+    pub status: Option<String>,
+    /// Only payments of units in this building.
+    pub building_id: Option<Uuid>,
+    /// Only payments made on or after this date.
+    pub from_date: Option<NaiveDate>,
+    /// Only payments made on or before this date.
+    pub to_date: Option<NaiveDate>,
+}
+
 /// Repository for financial operations.
 #[derive(Clone)]
 pub struct FinancialRepository {
@@ -706,53 +719,45 @@ impl FinancialRepository {
         })
     }
 
-    /// List invoices for an organization.
+    /// List invoices for an organization, optionally narrowed to one status
+    /// and/or one building (invoices of the building's units).
     pub async fn list_invoices_for_org(
         &self,
         org_id: Uuid,
         status: Option<InvoiceStatus>,
+        building_id: Option<Uuid>,
         limit: i64,
         offset: i64,
     ) -> Result<ListInvoicesResponse, SqlxError> {
-        let invoices = if let Some(s) = status {
-            sqlx::query_as::<_, Invoice>(
-                r#"
-                SELECT * FROM invoices
-                WHERE organization_id = $1 AND status = $2
-                ORDER BY issue_date DESC
-                LIMIT $3 OFFSET $4
-                "#,
-            )
-            .bind(org_id)
-            .bind(s)
-            .bind(limit)
-            .bind(offset)
-            .fetch_all(&self.pool)
-            .await?
-        } else {
-            sqlx::query_as::<_, Invoice>(
-                r#"
-                SELECT * FROM invoices
-                WHERE organization_id = $1
-                ORDER BY issue_date DESC
-                LIMIT $2 OFFSET $3
-                "#,
-            )
-            .bind(org_id)
-            .bind(limit)
-            .bind(offset)
-            .fetch_all(&self.pool)
-            .await?
-        };
-
-        let total: (i64,) = sqlx::query_as(
+        let invoices = sqlx::query_as::<_, Invoice>(
             r#"
-            SELECT COUNT(*) FROM invoices
-            WHERE organization_id = $1 AND ($2::invoice_status IS NULL OR status = $2)
+            SELECT * FROM invoices
+            WHERE organization_id = $1
+              AND ($2::invoice_status IS NULL OR status = $2)
+              AND ($3::uuid IS NULL OR unit_id IN (SELECT id FROM units WHERE building_id = $3))
+            ORDER BY issue_date DESC
+            LIMIT $4 OFFSET $5
             "#,
         )
         .bind(org_id)
         .bind(status)
+        .bind(building_id)
+        .bind(limit)
+        .bind(offset)
+        .fetch_all(&self.pool)
+        .await?;
+
+        let total: (i64,) = sqlx::query_as(
+            r#"
+            SELECT COUNT(*) FROM invoices
+            WHERE organization_id = $1
+              AND ($2::invoice_status IS NULL OR status = $2)
+              AND ($3::uuid IS NULL OR unit_id IN (SELECT id FROM units WHERE building_id = $3))
+            "#,
+        )
+        .bind(org_id)
+        .bind(status)
+        .bind(building_id)
         .fetch_one(&self.pool)
         .await?;
 
@@ -1022,7 +1027,7 @@ impl FinancialRepository {
     pub async fn list_payments(
         &self,
         organization_id: Uuid,
-        status: Option<String>,
+        filter: &PaymentListFilter,
         limit: i64,
         offset: i64,
     ) -> Result<Vec<Payment>, SqlxError> {
@@ -1031,12 +1036,18 @@ impl FinancialRepository {
             SELECT * FROM payments
             WHERE organization_id = $1
               AND ($2::text IS NULL OR status::text = $2)
+              AND ($3::uuid IS NULL OR unit_id IN (SELECT id FROM units WHERE building_id = $3))
+              AND ($4::date IS NULL OR payment_date >= $4)
+              AND ($5::date IS NULL OR payment_date <= $5)
             ORDER BY payment_date DESC, created_at DESC
-            LIMIT $3 OFFSET $4
+            LIMIT $6 OFFSET $7
             "#,
         )
         .bind(organization_id)
-        .bind(&status)
+        .bind(&filter.status)
+        .bind(filter.building_id)
+        .bind(filter.from_date)
+        .bind(filter.to_date)
         .bind(limit)
         .bind(offset)
         .fetch_all(&self.pool)
@@ -1049,17 +1060,23 @@ impl FinancialRepository {
     pub async fn count_payments(
         &self,
         organization_id: Uuid,
-        status: Option<String>,
+        filter: &PaymentListFilter,
     ) -> Result<i64, SqlxError> {
         sqlx::query_scalar::<_, i64>(
             r#"
             SELECT COUNT(*) FROM payments
             WHERE organization_id = $1
               AND ($2::text IS NULL OR status::text = $2)
+              AND ($3::uuid IS NULL OR unit_id IN (SELECT id FROM units WHERE building_id = $3))
+              AND ($4::date IS NULL OR payment_date >= $4)
+              AND ($5::date IS NULL OR payment_date <= $5)
             "#,
         )
         .bind(organization_id)
-        .bind(&status)
+        .bind(&filter.status)
+        .bind(filter.building_id)
+        .bind(filter.from_date)
+        .bind(filter.to_date)
         .fetch_one(&self.pool)
         .await
     }

@@ -41,7 +41,7 @@ export type { Outage, OutageCommodity, OutageSeverity, OutageStatus } from './ou
 export { OutageDetailScreen, OutagesScreen } from './outages';
 export { PersonMonthsScreen } from './person-months';
 // Profile screens (UC-14.6)
-export { ProfileScreen } from './profile';
+export { ChangePasswordScreen, ProfileScreen } from './profile';
 // QR scanner (Epic 49 - Story 49.3)
 export { QRScannerScreen } from './scanner';
 // Settings screens (Epic 49)
