@@ -34719,6 +34719,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec",
+      "branch": "auto-impl/pm-backend-audit-every-caller-of-the-int-38e826fc",
+      "status": "failed",
+      "claimed_at": "2026-12-01T08:30:13Z",
+      "last_updated": "2026-12-01T08:36:11Z",
+      "status_changed_at": "2026-12-01T08:36:11Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend note=audit complete, no code change — integrations WorkflowExecutor has zero production callers; new ActionNotImplemented path safe, retries bounded, no stuck-run/silent-drop",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-backend-characterize-postsplit-modules-under-watch-2026-11-21",
       "branch": "auto-impl/pm-backend-characterize-postsplit-module-aa2c5b7a",
       "status": "merged",
@@ -34805,6 +34827,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-21T08:43:19Z"
+    },
+    {
+      "task_id": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id",
+      "branch": "auto-impl/pm-backend-resolve-the-stalled-pr-3288-v-7a15ff18",
+      "status": "failed",
+      "claimed_at": "2026-12-01T08:30:13Z",
+      "last_updated": "2026-12-01T08:35:23Z",
+      "status_changed_at": "2026-12-01T08:35:23Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend scope_drift=false code_reuse_warn=none note=PR #3288 already merged into dev (commit f1ea2b9f7 via merge-train 65707412b); authz check + all 3 regression tests present — no fresh code to land",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "pm-backend-scheduler-rs-refactor-extract-jobs",
@@ -36237,6 +36281,28 @@
       "merge_attempted_at": "2026-11-22T10:37:49Z"
     },
     {
+      "task_id": "pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req",
+      "branch": "auto-impl/pm-scrum-master-continue-the-quarantine-d9cd18c5",
+      "status": "failed",
+      "claimed_at": "2026-12-01T08:30:13Z",
+      "last_updated": "2026-12-01T08:36:11Z",
+      "status_changed_at": "2026-12-01T08:36:11Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend note=task-targets-dot-research-state-forbidden-to-implementer; gated Postgres integration lane already exists (#[ignore]+backend.yml)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-coverage-scan-refresh-2026-11-16",
       "branch": "auto-impl/pm-scrum-master-coverage-scan-refresh-20-bb801283",
       "status": "merged",
@@ -37349,6 +37415,28 @@
       "reviewer_summary": "verdict=approve note=faithful backlog-refill mirror + sink reader; dedup(4-sink)+KMP-gate reuse correct, fail-closed/count-invariant, Tier-1d prompt+T32b self-test+CI wiring sound, 18/18 smoke green; minor nits only (tmpfile leak, fail-open-if-gate-missing backstopped by claim gate)",
       "last_reviewed_oid": "09c27e65c2eee89419f49642c0bcdce4d7380e63",
       "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote",
+      "branch": "auto-impl/pm-scrum-master-triage-and-merge-or-clos-54b15bd6",
+      "status": "failed",
+      "claimed_at": "2026-12-01T08:30:13Z",
+      "last_updated": "2026-12-01T08:36:40Z",
+      "status_changed_at": "2026-12-01T08:36:40Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend note=coordination-task-no-mergeable-code-change; #3288+#3276 already on dev (close candidates); #3444 open mergeable dependabot major-bump; CLAUDE.md jsonwebtoken drift 9.2->10.4",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -41634,5 +41722,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-01T06:36:13Z"
+  "archived_at": "2026-12-01T08:36:40Z"
 }
