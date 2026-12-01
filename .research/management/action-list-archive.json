@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-01T14:34:53Z",
+  "archived_at": "2026-12-01T16:28:42Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -14455,6 +14455,27 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-route-toasts-i18n-gap-retry2",
+      "action": "ppt web core route toasts i18n gap [retry 2/2 of failed code-review-ppt-web-core-route-toasts-i18n-gap]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-30T14:26:58Z (retry_of=code-review-ppt-web-core-route-toasts-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T10:42:13Z) | gc1-reconcile 2026-12-01T16:27:19Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T14:26:58Z",
+      "retry_of": "code-review-ppt-web-core-route-toasts-i18n-gap",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-01T16:27:19Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-tokens-localstorage-xss",
       "action": "ppt web core tokens localstorage xss",
       "owner_role": "pm-security",
@@ -17750,6 +17771,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-23T08:38:15Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk-retry1",
+      "action": "ppt web ui move folder dialog hardcoded sk [retry 1/2 of failed code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-30T14:26:58Z (retry_of=code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T08:35:12Z) | gc1-reconcile 2026-12-01T16:27:19Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T14:26:58Z",
+      "retry_of": "code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-01T16:27:19Z"
       }
     },
     {
@@ -37528,6 +37570,27 @@
       }
     },
     {
+      "id": "pm-devops-security-test-gate-path-filter-2026-11-24-retry1",
+      "action": "Verify security-test-gate.yml still fires on the right PR paths after the voice_webhooks/* routes split; silent no-op would explain low signal. [retry 1/2 of failed pm-devops-security-test-gate-path-filter-2026-11-24]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-01T12:28:20Z (retry_of=pm-devops-security-test-gate-path-filter-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T08:36:52Z) | gc1-reconcile 2026-12-01T16:27:19Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "retry_of": "pm-devops-security-test-gate-path-filter-2026-11-24",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3989,
+        "merged_at": "2026-12-01T14:28:40Z",
+        "at": "2026-12-01T16:27:19Z"
+      }
+    },
+    {
       "id": "pm-devops-security-test-gate-required-check",
       "action": "Confirm `security-test-gate.yml` is configured as a required status check on `dev` branch protection (`gh api repos/.../branches/dev/protection`). Still unconfirmed from 2026-05-27 run.",
       "owner_role": "pm-devops",
@@ -38752,6 +38815,25 @@
       "resolved_at": "2026-11-17"
     },
     {
+      "id": "pm-scrum-master-decompose-the-next-watch-module-sequence-per-the-triage-doc",
+      "action": "Decompose the next watch module. Sequence per the triage doc: vote.rs (~103K) first, then sso/financial/lease/llm_document, one module per PR. Churn on workflow_executor.rs (104, first sighting) belongs in the same triage.",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-01T16:27:19Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3988,
+        "merged_at": "2026-12-01T14:28:12Z",
+        "at": "2026-12-01T16:27:19Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-decompose-watch-module-2026-11-29",
       "action": "Decompose one watch module per PR, starting with routes/financial.rs or reports/mod.rs, then vote.rs — move modules-under-watch counter",
       "owner_role": "pm-scrum-master",
@@ -39341,6 +39423,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-08-13T20:25:32Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded",
+      "action": "Review and land the open PRs #3982 and #3983 (ppt-web hardcoded-string i18n, both draft) and #3962 (epic-14 gap audit round 17, non-draft)",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-01T16:27:19Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-01T16:27:19Z"
       }
     },
     {

@@ -852,34 +852,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk-retry1",
-      "action": "ppt web ui move folder dialog hardcoded sk [retry 1/2 of failed code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-30T14:26:58Z (retry_of=code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T08:35:12Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T14:26:58Z",
-      "retry_of": "code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-ppt-web-core-route-toasts-i18n-gap-retry2",
-      "action": "ppt web core route toasts i18n gap [retry 2/2 of failed code-review-ppt-web-core-route-toasts-i18n-gap]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-30T14:26:58Z (retry_of=code-review-ppt-web-core-route-toasts-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T10:42:13Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T14:26:58Z",
-      "retry_of": "code-review-ppt-web-core-route-toasts-i18n-gap",
-      "retry_round": 2
-    },
-    {
       "id": "code-review-reality-server-alert-workers-fire-forget",
       "action": "reality server alert workers fire forget",
       "owner_role": "pm-backend",
@@ -1132,30 +1104,6 @@
       "first_open_at": "2026-11-30T22:27:53Z",
       "retry_of": "code-review-ppt-web-ui-registry-silent-mutation-errors",
       "retry_round": 1
-    },
-    {
-      "id": "pm-scrum-master-decompose-the-next-watch-module-sequence-per-the-triage-doc",
-      "action": "Decompose the next watch module. Sequence per the triage doc: vote.rs (~103K) first, then sso/financial/lease/llm_document, one module per PR. Churn on workflow_executor.rs (104, first sighting) belongs in the same triage.",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-01",
-      "first_open_at": "2026-12-01T04:13:46Z"
-    },
-    {
-      "id": "pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded",
-      "action": "Review and land the open PRs #3982 and #3983 (ppt-web hardcoded-string i18n, both draft) and #3962 (epic-14 gap audit round 17, non-draft)",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-01",
-      "first_open_at": "2026-12-01T04:13:46Z"
     },
     {
       "id": "pm-scrum-master-unblock-kmp-cloud-builds-2652-2966-or-declare-the-mobile-nat",
@@ -1432,20 +1380,6 @@
       "first_open_at": "2026-12-01T12:28:20Z",
       "retry_of": "risky-churn-pr-3524-pl-json",
       "retry_round": 2
-    },
-    {
-      "id": "pm-devops-security-test-gate-path-filter-2026-11-24-retry1",
-      "action": "Verify security-test-gate.yml still fires on the right PR paths after the voice_webhooks/* routes split; silent no-op would explain low signal. [retry 1/2 of failed pm-devops-security-test-gate-path-filter-2026-11-24]",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-01T12:28:20Z (retry_of=pm-devops-security-test-gate-path-filter-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T08:36:52Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "retry_of": "pm-devops-security-test-gate-path-filter-2026-11-24",
-      "retry_round": 1
     }
   ],
   "generated": "2026-12-01T04:13:46Z"
