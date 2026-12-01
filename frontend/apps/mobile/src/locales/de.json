@@ -65,6 +65,41 @@
       "cancel": "Abbrechen",
       "usePasscode": "Passcode verwenden",
       "usePassword": "Passwort verwenden"
+    },
+    "twoFactor": "Zwei-Faktor-Authentifizierung",
+    "twoFactorSubtitle": "Mehr Sicherheit: Bei der Anmeldung wird ein Code aus Ihrer Authenticator-App benötigt.",
+    "setUpTwoFactor": "Zwei-Faktor-Authentifizierung einrichten",
+    "verifyAndEnable": "Bestätigen und aktivieren",
+    "twoFactorEnabled": "Die Zwei-Faktor-Authentifizierung ist aktiv.",
+    "enterSixDigitCode": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App ein.",
+    "verificationCode": "Bestätigungscode",
+    "changePassword": "Passwort ändern",
+    "mfa": {
+      "title": "Bestätigung in zwei Schritten",
+      "loginHelp": "Geben Sie den 6-stelligen Code aus Ihrer Authenticator-App oder einen Ihrer Backup-Codes ein.",
+      "verify": "Bestätigen",
+      "back": "Zurück zur Anmeldung",
+      "codeRequired": "Geben Sie Ihren Bestätigungscode ein.",
+      "disabled": "Die Zwei-Faktor-Authentifizierung ist deaktiviert.",
+      "noAuthenticatorApp": "Keine Authenticator-App gefunden. Geben Sie den Schlüssel manuell ein.",
+      "backupCodesRemaining": "Verbleibende Backup-Codes: {{remaining}}",
+      "manageHelp": "Geben Sie einen aktuellen Code aus Ihrer Authenticator-App ein, um die Funktion zu deaktivieren oder neue Backup-Codes zu erhalten.",
+      "regenerateCodes": "Neue Backup-Codes erzeugen",
+      "disable": "Zwei-Faktor-Authentifizierung deaktivieren",
+      "addKeyHelp": "Fügen Sie diesen Schlüssel Ihrer Authenticator-App hinzu und geben Sie den angezeigten 6-stelligen Code ein.",
+      "openAuthenticator": "Authenticator-App öffnen",
+      "saveCodesHelp": "Bewahren Sie diese Backup-Codes sicher auf. Jeder meldet Sie einmal an, falls Sie Ihr Telefon verlieren. Sie werden nur jetzt angezeigt."
+    },
+    "changePasswordForm": {
+      "required": "Füllen Sie alle Felder aus.",
+      "weak": "Mindestens 8 Zeichen mit einem Großbuchstaben und einer Ziffer.",
+      "mismatch": "Die neuen Passwörter stimmen nicht überein.",
+      "sameAsCurrent": "Wählen Sie ein anderes als das aktuelle Passwort.",
+      "success": "Passwort geändert. Andere Geräte wurden abgemeldet.",
+      "current": "Aktuelles Passwort",
+      "new": "Neues Passwort",
+      "confirm": "Neues Passwort bestätigen",
+      "submit": "Passwort ändern"
     }
   },
   "dashboard": {

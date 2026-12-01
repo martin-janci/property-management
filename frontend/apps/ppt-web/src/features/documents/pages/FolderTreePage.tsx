@@ -15,7 +15,10 @@
  *
  * gap-7a-2-folder-ui additions:
  *   - FolderBreadcrumb in the content panel header shows the path of the
- *     currently-selected folder (e.g. "Všetky / Rok 2025 / Faktúry").
+ *     currently-selected folder (e.g. "All / Year 2025 / Invoices"). The root
+ *     crumb label is rendered via t('documents.folder.breadcrumbRoot'); every
+ *     breadcrumb/label string in this page is externalized to the documents.*
+ *     i18n namespace, so no copy is hardcoded in any locale.
  *   - Each document row in the folder-scoped list has a "Move to folder" button
  *     that opens MoveFolderDialog.
  */

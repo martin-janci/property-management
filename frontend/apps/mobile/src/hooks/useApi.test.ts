@@ -364,6 +364,35 @@ describe('apiRequest — 401 token refresh', () => {
     expect(retryHeaders.Authorization).toBe(`Bearer ${freshAccess}`);
   });
 
+  it('re-resolves resolveHeaders on the retry so it sees the rotated refresh token', async () => {
+    const store = primeTokenStore({
+      access: makeJwt({ sub: 'u-1', tenant_id: 'org-42', exp: 1 }),
+      refresh: 'refresh-abc',
+    });
+    fetchMock
+      .mockResolvedValueOnce(
+        fakeResponse({ status: 401, ok: false, json: async () => ({ message: 'token expired' }) })
+      )
+      .mockResolvedValueOnce(
+        fakeResponse({
+          json: async () => ({
+            accessToken: makeJwt({ sub: 'u-1', tenant_id: 'org-42' }),
+            refreshToken: 'refresh-def',
+          }),
+        })
+      )
+      .mockResolvedValueOnce(fakeResponse({ json: async () => ({ ok: true }) }));
+
+    await apiRequest(
+      '/api/v1/auth/password/change',
+      { method: 'POST', body: {} },
+      { resolveHeaders: async () => ({ 'X-Refresh-Token': store.refresh ?? '' }) }
+    );
+
+    expect(fetchMock.mock.calls[0][1].headers['X-Refresh-Token']).toBe('refresh-abc');
+    expect(fetchMock.mock.calls[2][1].headers['X-Refresh-Token']).toBe('refresh-def');
+  });
+
   it('surfaces the 401 without retrying when no refresh token is stored', async () => {
     primeTokenStore({ access: makeJwt({ tenant_id: 'org-42' }), refresh: null });
     fetchMock.mockResolvedValueOnce(

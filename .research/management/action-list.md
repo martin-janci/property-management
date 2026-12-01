@@ -1,105 +1,99 @@
-# Action list — delivery backlog
+# Action list — 2026-12-01
 
-<sub>Generated: 2026-11-30T04:13:21Z</sub>
+<sub>Generated: 2026-12-01T04:13:46Z. Canonical: `action-list.json`.</sub>
 
-- **Open:** 59
-- **In-progress:** 35
-- **Done:** 0
-- **Failed:** 0
-
-| ID | Priority | Owner | Action | Dep | Status | Deadline |
-|----|----------|-------|--------|-----|--------|----------|
-| `pm-data-hardening-burndown-series-2026-11-28` | high | `pm-devops` | Add a machine-readable Hardening burn-down series (date, workstream, rows_total, rows_deleted, rows_converted_to_gated_lane, due_bumps) generated from .github/quarantine/registry.toml and appended daily | none | in-progress | — |
-| `pm-data-notification-group-retention-2026-11-28` | high | `pm-backend` | Define grouped-notification retention/reset semantics for nil-id event-type groups (#3863 aftermath); record pre/post-#3863 cutoff for notification-group metrics | none | in-progress | — |
-| `pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry1` | high | `pm-frontend` | Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 1/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22] | - | in-progress | — |
-| `pm-scrum-master-3612-supersede-check-2026-11-19-retry1` | high | `pm-scrum-master` | Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or close as superseded [retry 1/2 of failed pm-scrum-master-3612-supersede-check-2026-11-19] | - | in-progress | — |
-| `pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22` | high | `pm-scrum-master` | Land the 2026-12-01 i18n warn→error lint-flip burn-down: merge or close the 10+ open `code-review-*-i18n-retry1` items + drafts #3676/#3677 within 9 days | none | in-progress | — |
-| `pm-scrum-master-listings-rs-merge-sequence-2026-11-19-retry1` | high | `pm-scrum-master` | Sequence listings.rs PRs: rebase #3617 (record_view existence + per-IP throttle) and #3628 (suggestions region seed); merge #3617 first (security-flavored) [retry 1/2 of failed pm-scrum-master-listings-rs-merge-sequence-2026-11-19] | - | in-progress | — |
-| `pm-scrum-master-map-hardening-prs-to-counters-2026-11-28` | high | `pm-tech-lead` | Map merged hardening PRs to modules-under-watch and quarantine-burndown counters and update sprint-status.yaml | none | in-progress | — |
-| `pm-scrum-master-sweep-postsplit-modules-rls-before-verify-2026-11-21-retry1` | high | `pm-scrum-master` | Sweep the new push/ and voice_webhooks/ child modules for the RLS-before-verify ordering bug that survived the split [retry 1/2 of failed pm-scrum-master-sweep-postsplit-modules-rls-before-verify-2026-11-21] | - | in-progress | — |
-| `code-review-ppt-web-core-logout-purge-disputes-leases-iot-retry1` | medium | `pm-security` | ppt web core logout purge disputes leases iot [retry 1/2 of failed code-review-ppt-web-core-logout-purge-disputes-leases-iot] | none | in-progress | — |
-| `code-review-ppt-web-ui-community-wired-nonfunctional-retry1` | medium | `pm-backend` | ppt web ui community wired nonfunctional [retry 1/2 of failed code-review-ppt-web-ui-community-wired-nonfunctional] | - | in-progress | — |
-| `gh-issue-3834` | medium | `pm-tech-lead` | Follow-up: guest-report submission dates hardcoded to en-GB despite full i18n (PR #3816) (Closes #3834) | - | in-progress | — |
-| `gh-issue-3941` | medium | `pm-tech-lead` | stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (approved PR #3916 — non-mechanical conflict) (Closes #3941) | - | in-progress | — |
-| `pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22-retry1` | medium | `pm-scrum-master` | Promote-or-close the 5 draft PRs (#3713 dispatcher dev-truth guard, #3714 ppt-web date/number locale, #3715 ppt-web native confirm dialogs, #3676/#3677 mobile-rn i18n) [retry 1/2 of failed pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22] | - | in-progress | — |
-| `pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22-retry1` | medium | `pm-scrum-master` | Triage new issue #3711 (dispatcher signals-promote dev-truth guard follow-up) into the dispatcher-reliability track [retry 1/2 of failed pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22] | - | in-progress | — |
-| `code-review-ai-ocr-rls-bypass-pattern` | low | `pm-tech-lead` | ai ocr rls bypass pattern | - | in-progress | — |
-| `code-review-api-core-authz-require-perm-fail-open` | low | `pm-backend` | api core authz require perm fail open | - | in-progress | — |
-| `code-review-api-core-digest-sweep-lock-release-leak-retry1` | low | `pm-tech-lead` | release_digest_sweep returns a failed-unlock connection to the pool (advisory-lock leak) [retry 1/2 of failed code-review-api-core-digest-sweep-lock-release-leak] | - | in-progress | — |
-| `code-review-api-core-digest-worker-no-replica-claim` | low | `pm-backend` | api core digest worker no replica claim | none | in-progress | — |
-| `code-review-api-core-idempotency-tx-across-handler` | low | `pm-backend` | [NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgres — out of rust-backend scope] api core idempotency tx across handler | none | in-progress | — |
-| `code-review-api-handlers-install-empty-cred-default` | low | `pm-backend` | api handlers install empty cred default | - | in-progress | — |
-| `code-review-api-handlers-install-webhook-example-url` | low | `pm-backend` | api handlers install webhook example url | - | in-progress | — |
-| `code-review-api-handlers-summarize-discards-persist-err` | low | `pm-backend` | api handlers summarize discards persist err | none | in-progress | — |
-| `code-review-api-handlers-tenant-config-rls-clear-swallowed` | low | `pm-backend` | api handlers tenant config rls clear swallowed | none | in-progress | — |
-| `code-review-mobile-rn-fault-category-i18n` | low | `pm-backend` | mobile rn fault category i18n | - | in-progress | — |
-| `code-review-mobile-rn-list-search-placeholders-i18n` | low | `pm-backend` | mobile rn list search placeholders i18n | none | in-progress | — |
-| `code-review-mobile-rn-untested-nfc-credentials` | low | `pm-tech-lead` | mobile rn untested nfc credentials | - | in-progress | — |
-| `code-review-ppt-web-core-route-auth-guard-gap` | low | `pm-security` | ppt web core route auth guard gap | - | in-progress | — |
-| `code-review-ppt-web-core-websocket-prod-console` | low | `pm-backend` | ppt web core websocket prod console | - | in-progress | — |
-| `code-review-ppt-web-core-ws-stale-token-on-refresh` | low | `pm-backend` | ppt web core ws stale token on refresh | - | in-progress | — |
-| `code-review-ppt-web-ui-bookfacility-silent-availability` | low | `pm-backend` | ppt web ui bookfacility silent availability | none | in-progress | — |
-| `code-review-ppt-web-ui-financial-feature-no-i18n` | low | `pm-backend` | ppt web ui financial feature no i18n | - | in-progress | — |
-| `code-review-ppt-web-ui-templatelibrary-silent-mutation-fail` | low | `pm-backend` | ppt web ui templatelibrary silent mutation fail | - | in-progress | — |
-| `code-review-reality-server-members-noauth` | low | `pm-security` | reality server members noauth | - | in-progress | — |
-| `code-review-reality-web-layoutsections-dup-key` | low | `pm-backend` | reality web layoutsections dup key | none | in-progress | — |
-| `pm-integration-notification-retention-contract-2026-11-29` | low | `pm-integration` | Verify #3911 nil-id notification-group retention + cohort metric — check for wire-contract changes or backfill needs | none | in-progress | — |
-| `gh-issue-3963` | high | `pm-security` | cargo-deny advisories FAILED on all backend PRs — curve25519-dalek 4.1.3 (RUSTSEC) not on deny.toml ignore list (Closes #3963) | - | open | — |
-| `pm-devops-unblock-mobile-native-cloud-builds` | high | `pm-devops` | Unblock mobile-native/KMP builds in the cloud runner (issue #2652) — still 5+ open backlog items structurally unclaimable in cloud; now compounded by #2966 so claimable=9/72 (buffer-low) | none | open | — |
-| `pm-scrum-master-cloud-runner-kmp-swagger-ui-egress-unblock-2026-11-16` | high | `pm-scrum-master` | Unblock mobile-native/KMP and swagger-ui egress in the cloud runner (#2652, #2966). Claimable work is a small share of the backlog, and backend security PRs cannot compile. | none | open | — |
-| `pm-scrum-master-promote-hotspot-refactor-plans-2026-11-30` | high | `pm-scrum-master` | Promote refactor-listings-rs-hotspot + refactor-notification-rs-hotspot to score ≥3 so Phase 3 writes split plans — both patched iteratively without a decomposition commitment | none | open | — |
-| `pm-scrum-master-unblock-kmp-and-swagger-ui-egress-2652-2966-2026-11-24` | high | `pm-devops` | Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurally unclaimable. | none | open | — |
-| `pm-scrum-master-unblock-kmp-and-swagger-ui-egress-in-the-cloud-runner-2652-2-2026-11-20` | high | `pm-scrum-master` | Unblock KMP and swagger-ui egress in the cloud runner (#2652, #2966) | none | open | — |
-| `pm-scrum-master-unblock-kmp-swagger-ui-egress-2652-2966-2026-11-21` | high | `pm-scrum-master` | Unblock KMP + swagger-ui egress in the cloud runner (#2652, #2966) — claimable still ≈9/72 | none | open | — |
-| `pm-scrum-master-unblock-mobile-native-kmp-swagger-ui-egress-in-the-cloud-run-2026-11-22` | high | `pm-scrum-master` | Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurally unclaimable | none | open | — |
-| `pm-tech-lead-watch-module-graduation-rule-2026-11-30` | high | `pm-tech-lead` | Define watch-module graduation rule (<800 LoC AND characterization tests AND runs_seen resets to 0 for 14d) — ratify or counter never ticks | pm-scrum-master | open | — |
-| `code-review-mobile-native-kmp-create-listing-not-wired` | medium | `pm-backend` | KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded | none | open | — |
-| `code-review-mobile-native-kmp-inquiries-response-contract` | medium | `pm-backend` | mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` — MissingFieldException on every real /inquiries + /realtors/inquiries call | none | open | — |
-| `pm-backend-address-mobile-native-stubs-2026-11-21` | medium | `pm-backend` | Address mobile-native stubs: CreateListingScreen onSubmit NotImplementedError + InquiriesResponse page_size/limit contract mismatch + Ktor HttpTimeout default. Package as one KMP PR per issue once #2652 egress unblocks | none | open | — |
-| `pm-qa-confirm-non-kmp-medium-confidence-2026-11-09` | medium | `pm-qa` | QA audit: non-mobile-native backlog items with confidence=medium need a one-shot verification step before Phase 3 can promote them | none | open | — |
-| `pm-scrum-master-dedupe-action-list-kmp-variants-2026-11-30` | medium | `pm-scrum-master` | Dedupe action-list rows for KMP cloud-runner unblock — 5 pm-scrum-master-* variants saturate top-5 priority slots; collapse to canonical pm-devops row | none | open | — |
-| `pm-security-submit-overwrite-semantics-2026-11-25` | medium | `pm-security` | Fix submit overwrite semantics on person_month_submissions: ON CONFLICT DO UPDATE lets a co-resident overwrite another resident's pending proposal and rewrites submitted_by. Decide: reject or audit trail; cover with test. | pm-product | open | — |
-| `pm-tech-lead-draft-pr-surge-audit-2026-11-30` | medium | `pm-tech-lead` | Draft-PR surge audit — 11 drafts open, 5 in last 2h; confirm these are legitimate dispatcher auto-opens, not a verdict=changes retry loop | dispatcher owner | open | — |
-| `code-review-api-core-accounting-currency-blind-match` | low | `pm-backend` | api core accounting currency blind match | - | open | — |
-| `code-review-api-core-api-call-client-build-panic` | low | `pm-backend` | api core api call client build panic | - | open | — |
-| `code-review-api-core-bg-workers-unsupervised` | low | `pm-backend` | api core bg workers unsupervised | - | open | — |
-| `code-review-api-core-pkce-nonconst-cmp` | low | `pm-backend` | api core pkce nonconst cmp | - | open | — |
-| `code-review-api-core-registry-rebuilt-per-exec` | low | `pm-backend` | api core registry rebuilt per exec | - | open | — |
-| `code-review-api-core-scheduler-burst-ticks` | low | `pm-backend` | api core scheduler burst ticks | - | open | — |
-| `code-review-api-core-scheduler-no-panic-isolation` | low | `pm-backend` | api core scheduler no panic isolation | - | open | — |
-| `code-review-api-core-stmt-upload-no-tx` | low | `pm-backend` | api core stmt upload no tx | - | open | — |
-| `code-review-api-core-syndication-worker-missing` | low | `pm-backend` | api core syndication worker missing | - | open | — |
-| `code-review-api-core-voice-device-err-swallowed` | low | `pm-backend` | api core voice device err swallowed | - | open | — |
-| `code-review-api-core-workflow-email-noop-success` | low | `pm-backend` | api core workflow email noop success | - | open | — |
-| `code-review-api-core-workflow-notify-noop-success` | low | `pm-backend` | api core workflow notify noop success | - | open | — |
-| `code-review-mobile-native-kmp-http-client-no-timeout` | low | `pm-backend` | Shared Ktor HttpClient has no HttpTimeout - mobile API calls can hang indefinitely | none | open | — |
-| `code-review-mobile-native-kmp-my-listings-pagination-cap` | low | `pm-backend` | Reality mobile MyListings + portfolio analytics silently cap at 100 listings (no pagination) | none | open | — |
-| `code-review-mobile-native-kmp-sso-error-body-unguarded` | low | `pm-backend` | KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response | none | open | — |
-| `code-review-mobile-rn-docdetail-alert-i18n` | low | `pm-backend` | mobile rn docdetail alert i18n | - | open | — |
-| `code-review-mobile-rn-feedback-diag-i18n` | low | `pm-backend` | mobile rn feedback diag i18n | - | open | — |
-| `code-review-mobile-rn-helpcenter-content-hardcoded-english` | low | `pm-backend` | HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list | - | open | — |
-| `code-review-mobile-rn-i18n-hardcoded-strings` | low | `pm-tech-lead` | mobile rn i18n hardcoded strings | - | open | — |
-| `code-review-mobile-rn-nfc-explicit-id-no-expiry` | low | `pm-backend` | mobile rn nfc explicit id no expiry | - | open | — |
-| `code-review-mobile-rn-voice-module-unwired` | low | `pm-tech-lead` | mobile rn voice module unwired | - | open | — |
-| `code-review-mobile-rn-widget-silent-error-swallow` | low | `pm-backend` | mobile rn widget silent error swallow | - | open | — |
-| `code-review-mobile-rn-widgetsettings-i18n` | low | `pm-backend` | mobile rn widgetsettings i18n | - | open | — |
-| `code-review-ppt-web-core-api-401-handler-no-trycatch` | low | `pm-backend` | ppt web core api 401 handler no trycatch | - | open | — |
-| `code-review-ppt-web-ui-documents-hardcoded-sk` | low | `pm-tech-lead` | ppt web ui documents hardcoded sk | - | open | — |
-| `code-review-ppt-web-ui-faultlist-no-i18n` | low | `pm-tech-lead` | ppt web ui faultlist no i18n | - | open | — |
-| `code-review-ppt-web-ui-faulttimeline-no-i18n` | low | `pm-tech-lead` | ppt web ui faulttimeline no i18n | - | open | — |
-| `code-review-ppt-web-ui-faulttimeline-rating-repeat-crash` | low | `pm-backend` | ppt web ui faulttimeline rating repeat crash | - | open | — |
-| `code-review-ppt-web-ui-paymentmatch-no-i18n` | low | `pm-tech-lead` | ppt web ui paymentmatch no i18n | - | open | — |
-| `code-review-ppt-web-ui-paymentmatch-silent-err` | low | `pm-backend` | ppt web ui paymentmatch silent err | - | open | — |
-| `code-review-ppt-web-ui-registry-full-page-reload` | low | `pm-backend` | ppt web ui registry full page reload | - | open | — |
-| `code-review-ppt-web-ui-registry-hard-nav-reload` | low | `pm-tech-lead` | ppt web ui registry hard nav reload | - | open | — |
-| `code-review-ppt-web-ui-registry-i18n-hardcoded` | low | `pm-tech-lead` | ppt web ui registry i18n hardcoded | - | open | — |
-| `code-review-ppt-web-ui-registry-silent-mutation-error` | low | `pm-backend` | ppt web ui registry silent mutation error | - | open | — |
-| `code-review-ppt-web-ui-registry-silent-mutation-fail-retry2` | low | `pm-backend` | ppt web ui registry silent mutation fail [retry 2/2 of failed code-review-ppt-web-ui-registry-silent-mutation-fail] | - | open | — |
-| `code-review-ppt-web-ui-vote-create-non-atomic-orphan` | low | `pm-backend` | ppt web ui vote create non atomic orphan | - | open | — |
-| `code-review-reality-server-realtors-err-string-status` | low | `pm-backend` | reality server realtors err string status | - | open | — |
-| `code-review-reality-web-compare-button-i18n-retry1` | low | `pm-backend` | [DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web compare button i18n [retry 1/2 of failed code-review-reality-web-compare-button-i18n] | - | open | — |
-| `code-review-reality-web-compare-url-unvalidated-body` | low | `pm-backend` | reality web compare url unvalidated body | - | open | — |
-| `code-review-reality-web-comparison-tray-i18n-retry1` | low | `pm-backend` | [DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web comparison tray i18n [retry 1/2 of failed code-review-reality-web-comparison-tray-i18n] | - | open | — |
-| `code-review-reality-web-listing-grid-empty-i18n-retry1` | low | `pm-backend` | [DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web listing grid empty i18n [retry 1/2 of failed code-review-reality-web-listing-grid-empty-i18n] | - | open | — |
-| `refactor-listings-rs-hotspot` | low | `pm-tech-lead` | churn: backend/servers/api-server/src/routes/listings.rs (625 lines churned, 2 touches this run) | - | open | — |
-| `refactor-notification-rs-hotspot` | low | `pm-tech-lead` | churn: backend/servers/api-server/src/services/notification.rs (508 lines, 3 touches, runs_seen=2) | - | open | — |
+| ID | Action | Owner | Priority | Status | Dependency |
+|----|--------|-------|----------|--------|------------|
+| `pm-backend-add-a-regression-test-for-3975-covering-the-scheduler-s-skip` | Add a regression test for #3975, covering the scheduler's Skip missed-tick behavior in build_ticker (backend/servers/api-server/src/services/scheduler/mod.rs, around lines 284-287). A tokio paused-time test would do it. Assert that an overrunning tick yields one catch-up tick, not a burst. | pm-backend | high | open | none |
+| `pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec` | Audit every caller of the integrations WorkflowExecutor::execute for the new ActionNotImplemented error from send_email and send_notification (crates/integrations/src/workflow_executor.rs:333-387). Confirm production workflows go through api-server's ActionRegistry/EmailService, and that a failing action does not retry forever, leave a run stuck, or silently drop the workflow. | pm-backend | high | open | none |
+| `pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id` | Resolve the stalled PR #3288 (vote ballot ownership, 26 days idle). Rebase it and review the authz check. Land it together with the vote.rs decomposition (watch-backend-repositories-vote), the largest repository file at about 103K, so the two do not conflict. | pm-backend | high | open | none |
+| `pm-devops-unblock-mobile-native-cloud-builds` | Unblock mobile-native/KMP builds in the cloud runner (issue #2652) — still 5+ open backlog items structurally unclaimable in cloud; now compounded by #2966 so claimable=9/72 (buffer-low) | pm-devops | high | open | none |
+| `pm-scrum-master-cloud-runner-kmp-swagger-ui-egress-unblock-2026-11-16` | Unblock mobile-native/KMP and swagger-ui egress in the cloud runner (#2652, #2966). Claimable work is a small share of the backlog, and backend security PRs cannot compile. | pm-scrum-master | high | open | none |
+| `pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req` | Continue the quarantine burn-down: convert the pm-backend 'requires Postgres' rows to a gated integration lane and delete their rows. Start the 2 pm-security rows, which are ready-for-dev. | pm-scrum-master | high | open | none |
+| `pm-scrum-master-decompose-the-next-watch-module-sequence-per-the-triage-doc` | Decompose the next watch module. Sequence per the triage doc: vote.rs (~103K) first, then sso/financial/lease/llm_document, one module per PR. Churn on workflow_executor.rs (104, first sighting) belongs in the same triage. | pm-scrum-master | high | open | none |
+| `pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote` | Triage and merge or close the stalled security PRs: #3288 (vote ballot ownership), #3276 (manager actions visible to residents) and #3444 (jsonwebtoken bump) | pm-scrum-master | high | open | none |
+| `pm-scrum-master-unblock-kmp-and-swagger-ui-egress-2652-2966-2026-11-24` | Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurally unclaimable. | pm-devops | high | open | none |
+| `pm-scrum-master-unblock-kmp-and-swagger-ui-egress-in-the-cloud-runner-2652-2-2026-11-20` | Unblock KMP and swagger-ui egress in the cloud runner (#2652, #2966) | pm-scrum-master | high | open | none |
+| `pm-scrum-master-unblock-kmp-swagger-ui-egress-2652-2966-2026-11-21` | Unblock KMP + swagger-ui egress in the cloud runner (#2652, #2966) — claimable still ≈9/72 | pm-scrum-master | high | open | none |
+| `pm-scrum-master-unblock-mobile-native-kmp-swagger-ui-egress-in-the-cloud-run-2026-11-22` | Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurally unclaimable | pm-scrum-master | high | open | none |
+| `pm-tech-lead-watch-module-graduation-rule-2026-11-30` | Define watch-module graduation rule (<800 LoC AND characterization tests AND runs_seen resets to 0 for 14d) — ratify or counter never ticks | pm-tech-lead | high | open | pm-scrum-master |
+| `code-review-mobile-native-kmp-create-listing-not-wired` | KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded | pm-backend | medium | open | none |
+| `code-review-mobile-native-kmp-inquiries-response-contract` | mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` — MissingFieldException on every real /inquiries + /realtors/inquiries call | pm-backend | medium | open | none |
+| `code-review-reality-web-report-page-fake-submit-retry1` | reality web report page fake submit [retry 1/2 of failed code-review-reality-web-report-page-fake-submit] | pm-backend | medium | open | none |
+| `code-review-reality-web-sell-page-fake-submit-retry1` | reality web sell page fake submit [retry 1/2 of failed code-review-reality-web-sell-page-fake-submit] | pm-backend | medium | open | none |
+| `pm-backend-address-mobile-native-stubs-2026-11-21` | Address mobile-native stubs: CreateListingScreen onSubmit NotImplementedError + InquiriesResponse page_size/limit contract mismatch + Ktor HttpTimeout default. Package as one KMP PR per issue once #2652 egress unblocks | pm-backend | medium | open | none |
+| `pm-backend-move-the-next-quarantine-burn-down-batch-forward-pick-a-pm-b` | Move the next quarantine burn-down batch forward. Pick a pm-backend batch of #[ignore]d DB-dependent tests and convert it to the gated Postgres integration lane. Delete the registry rows instead of bumping their due dates. | pm-backend | medium | open | none |
+| `pm-backend-triage-dependabot-prs-3443-and-3444-18-days-idle-rebase-them` | Triage dependabot PRs #3443 and #3444 (18 days idle). Rebase them and merge them if backend.yml is green. Check that they do not change the sqlx, axum or tokio versions pinned in the workspace Cargo.toml and CLAUDE.md. | pm-backend | medium | open | none |
+| `pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39` | Update the sprint-status.yaml counters and notes to cover #3971-#3975 and #3981. Say these are hardening PRs, not decompositions, and do not change items_completed. | pm-backend | medium | open | none |
+| `pm-qa-confirm-non-kmp-medium-confidence-2026-11-09` | QA audit: non-mobile-native backlog items with confidence=medium need a one-shot verification step before Phase 3 can promote them | pm-qa | medium | open | none |
+| `pm-scrum-master-dedupe-action-list-kmp-variants-2026-11-30` | Dedupe action-list rows for KMP cloud-runner unblock — 5 pm-scrum-master-* variants saturate top-5 priority slots; collapse to canonical pm-devops row | pm-scrum-master | medium | open | none |
+| `pm-scrum-master-reconcile-sprint-status-yaml-add-a-note-that-the-3980-app-ts` | Reconcile sprint-status.yaml. Add a note that the #3980 App.tsx refactor is outside the 6 tracked modules. Decide whether App.tsx and NavButton.tsx churn (140 and 84, 3rd run seen) needs a follow-up decomposition item. | pm-scrum-master | medium | open | none |
+| `pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded` | Review and land the open PRs #3982 and #3983 (ppt-web hardcoded-string i18n, both draft) and #3962 (epic-14 gap audit round 17, non-draft) | pm-scrum-master | medium | open | none |
+| `pm-scrum-master-unblock-kmp-cloud-builds-2652-2966-or-declare-the-mobile-nat` | Unblock KMP cloud builds (#2652, #2966) or declare the mobile-native track out of cloud scope for this sprint | pm-scrum-master | medium | open | none |
+| `pm-security-submit-overwrite-semantics-2026-11-25` | Fix submit overwrite semantics on person_month_submissions: ON CONFLICT DO UPDATE lets a co-resident overwrite another resident's pending proposal and rewrites submitted_by. Decide: reject or audit trail; cover with test. | pm-security | medium | open | pm-product |
+| `pm-tech-lead-draft-pr-surge-audit-2026-11-30` | Draft-PR surge audit — 11 drafts open, 5 in last 2h; confirm these are legitimate dispatcher auto-opens, not a verdict=changes retry loop | pm-tech-lead | medium | open | dispatcher owner |
+| `code-review-api-handlers-voice-webhook-rls-no-release-on-error` | api handlers voice webhook rls no release on error | pm-backend | low | open | none |
+| `code-review-mobile-native-kmp-http-client-no-timeout` | Shared Ktor HttpClient has no HttpTimeout - mobile API calls can hang indefinitely | pm-backend | low | open | none |
+| `code-review-mobile-native-kmp-my-listings-pagination-cap` | Reality mobile MyListings + portfolio analytics silently cap at 100 listings (no pagination) | pm-backend | low | open | none |
+| `code-review-mobile-native-kmp-sso-error-body-unguarded` | KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response | pm-backend | low | open | none |
+| `code-review-mobile-rn-helpcenter-content-hardcoded-english` | HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list | pm-backend | low | open | none |
+| `code-review-ppt-web-core-api-base-url-env-split` | ppt web core api base url env split | pm-backend | low | open | none |
+| `code-review-ppt-web-core-rentals-query-no-error-state` | ppt web core rentals query no error state | pm-backend | low | open | none |
+| `code-review-ppt-web-core-route-groups-no-auth-guard` | ppt web core route groups no auth guard | pm-backend | low | open | none |
+| `code-review-ppt-web-core-route-toasts-i18n-gap-retry2` | ppt web core route toasts i18n gap [retry 2/2 of failed code-review-ppt-web-core-route-toasts-i18n-gap] | pm-backend | low | open | none |
+| `code-review-ppt-web-ui-accounting-invoice-form-no-i18n-retry1` | ppt web ui accounting invoice form no i18n [retry 1/2 of failed code-review-ppt-web-ui-accounting-invoice-form-no-i18n] | pm-backend | low | open | none |
+| `code-review-ppt-web-ui-building-detail-no-i18n-retry1` | ppt web ui building detail no i18n [retry 1/2 of failed code-review-ppt-web-ui-building-detail-no-i18n] | pm-backend | low | open | none |
+| `code-review-ppt-web-ui-documents-hardcoded-sk` | ppt web ui documents hardcoded sk | pm-tech-lead | low | open | none |
+| `code-review-ppt-web-ui-faulttimeline-no-i18n` | ppt web ui faulttimeline no i18n | pm-tech-lead | low | open | none |
+| `code-review-ppt-web-ui-moderation-native-prompt-flow-retry1` | ppt web ui moderation native prompt flow [retry 1/2 of failed code-review-ppt-web-ui-moderation-native-prompt-flow] | pm-backend | low | open | none |
+| `code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk-retry1` | ppt web ui move folder dialog hardcoded sk [retry 1/2 of failed code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk] | pm-backend | low | open | none |
+| `code-review-ppt-web-ui-paymentmatch-no-i18n` | ppt web ui paymentmatch no i18n | pm-tech-lead | low | open | none |
+| `code-review-ppt-web-ui-registry-hard-nav-reload` | ppt web ui registry hard nav reload | pm-tech-lead | low | open | none |
+| `code-review-ppt-web-ui-registry-i18n-hardcoded` | ppt web ui registry i18n hardcoded | pm-tech-lead | low | open | none |
+| `code-review-ppt-web-ui-registry-silent-mutation-errors-retry1` | ppt web ui registry silent mutation errors [retry 1/2 of failed code-review-ppt-web-ui-registry-silent-mutation-errors] | pm-backend | low | open | none |
+| `code-review-reality-server-alert-workers-fire-forget` | reality server alert workers fire forget | pm-backend | low | open | none |
+| `code-review-reality-server-branding-color-no-validation` | reality server branding color no validation | pm-backend | low | open | none |
+| `code-review-reality-server-import-history-trunc` | reality server import history trunc | pm-backend | low | open | none |
+| `code-review-reality-server-import-jobs-total-pagelen` | reality server import jobs total pagelen | pm-backend | low | open | none |
+| `code-review-reality-server-record-view-no-rate-limit` | reality server record view no rate limit | pm-backend | low | open | none |
+| `code-review-reality-server-smtp-plaintext-no-warn` | reality server smtp plaintext no warn | pm-backend | low | open | none |
+| `code-review-reality-web-crmconn-no-error-state` | reality web crmconn no error state | pm-backend | low | open | none |
+| `code-review-reality-web-feedimport-no-error-state` | reality web feedimport no error state | pm-backend | low | open | none |
+| `refactor-mobile-app-tsx-churn-2026-11-30` | churn: frontend/apps/mobile/src/App.tsx (3 touches, runs_seen will be 3 after this run) | pm-tech-lead | low | open | none |
+| `test-gap-pr-3950-screen-map-drift-ppt` | screen-map drift: PR #3950 touched ppt-web person-months route without updating docs/screens/ppt/*.md | pm-qa | low | open | none |
+| `test-gap-pr-3966-screen-map-drift-ppt` | screen-map drift: PR #3966 touched ppt-web routes without updating docs/screens/ppt/*.md | pm-qa | low | open | none |
+| `pm-data-hardening-burndown-series-2026-11-28` | Add a machine-readable Hardening burn-down series (date, workstream, rows_total, rows_deleted, rows_converted_to_gated_lane, due_bumps) generated from .github/quarantine/registry.toml and appended daily | pm-devops | high | in-progress | none |
+| `pm-data-notification-group-retention-2026-11-28` | Define grouped-notification retention/reset semantics for nil-id event-type groups (#3863 aftermath); record pre/post-#3863 cutoff for notification-group metrics | pm-backend | high | in-progress | none |
+| `pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry1` | Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 1/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22] | pm-frontend | high | in-progress | none |
+| `pm-scrum-master-3612-supersede-check-2026-11-19-retry1` | Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or close as superseded [retry 1/2 of failed pm-scrum-master-3612-supersede-check-2026-11-19] | pm-scrum-master | high | in-progress | none |
+| `pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22` | Land the 2026-12-01 i18n warn→error lint-flip burn-down: merge or close the 10+ open `code-review-*-i18n-retry1` items + drafts #3676/#3677 within 9 days | pm-scrum-master | high | in-progress | none |
+| `pm-scrum-master-listings-rs-merge-sequence-2026-11-19-retry1` | Sequence listings.rs PRs: rebase #3617 (record_view existence + per-IP throttle) and #3628 (suggestions region seed); merge #3617 first (security-flavored) [retry 1/2 of failed pm-scrum-master-listings-rs-merge-sequence-2026-11-19] | pm-scrum-master | high | in-progress | none |
+| `pm-scrum-master-map-hardening-prs-to-counters-2026-11-28` | Map merged hardening PRs to modules-under-watch and quarantine-burndown counters and update sprint-status.yaml | pm-tech-lead | high | in-progress | none |
+| `pm-scrum-master-sweep-postsplit-modules-rls-before-verify-2026-11-21-retry1` | Sweep the new push/ and voice_webhooks/ child modules for the RLS-before-verify ordering bug that survived the split [retry 1/2 of failed pm-scrum-master-sweep-postsplit-modules-rls-before-verify-2026-11-21] | pm-scrum-master | high | in-progress | none |
+| `code-review-ppt-web-core-logout-purge-disputes-leases-iot-retry1` | ppt web core logout purge disputes leases iot [retry 1/2 of failed code-review-ppt-web-core-logout-purge-disputes-leases-iot] | pm-security | medium | in-progress | none |
+| `code-review-ppt-web-ui-community-wired-nonfunctional-retry1` | ppt web ui community wired nonfunctional [retry 1/2 of failed code-review-ppt-web-ui-community-wired-nonfunctional] | pm-backend | medium | in-progress | none |
+| `gh-issue-3834` | Follow-up: guest-report submission dates hardcoded to en-GB despite full i18n (PR #3816) (Closes #3834) | pm-tech-lead | medium | in-progress | none |
+| `gh-issue-3941` | stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (approved PR #3916 — non-mechanical conflict) (Closes #3941) | pm-tech-lead | medium | in-progress | none |
+| `pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22-retry1` | Promote-or-close the 5 draft PRs (#3713 dispatcher dev-truth guard, #3714 ppt-web date/number locale, #3715 ppt-web native confirm dialogs, #3676/#3677 mobile-rn i18n) [retry 1/2 of failed pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22] | pm-scrum-master | medium | in-progress | none |
+| `pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22-retry1` | Triage new issue #3711 (dispatcher signals-promote dev-truth guard follow-up) into the dispatcher-reliability track [retry 1/2 of failed pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22] | pm-scrum-master | medium | in-progress | none |
+| `code-review-ai-ocr-rls-bypass-pattern` | ai ocr rls bypass pattern | pm-tech-lead | low | in-progress | none |
+| `code-review-api-core-authz-require-perm-fail-open` | api core authz require perm fail open | pm-backend | low | in-progress | none |
+| `code-review-api-core-digest-sweep-lock-release-leak-retry1` | release_digest_sweep returns a failed-unlock connection to the pool (advisory-lock leak) [retry 1/2 of failed code-review-api-core-digest-sweep-lock-release-leak] | pm-tech-lead | low | in-progress | none |
+| `code-review-api-core-digest-worker-no-replica-claim` | api core digest worker no replica claim | pm-backend | low | in-progress | none |
+| `code-review-api-core-idempotency-tx-across-handler` | [NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgres — out of rust-backend scope] api core idempotency tx across handler | pm-backend | low | in-progress | none |
+| `code-review-api-handlers-install-empty-cred-default` | api handlers install empty cred default | pm-backend | low | in-progress | none |
+| `code-review-api-handlers-install-webhook-example-url` | api handlers install webhook example url | pm-backend | low | in-progress | none |
+| `code-review-api-handlers-summarize-discards-persist-err` | api handlers summarize discards persist err | pm-backend | low | in-progress | none |
+| `code-review-api-handlers-tenant-config-rls-clear-swallowed` | api handlers tenant config rls clear swallowed | pm-backend | low | in-progress | none |
+| `code-review-mobile-rn-fault-category-i18n` | mobile rn fault category i18n | pm-backend | low | in-progress | none |
+| `code-review-mobile-rn-list-search-placeholders-i18n` | mobile rn list search placeholders i18n | pm-backend | low | in-progress | none |
+| `code-review-mobile-rn-untested-nfc-credentials` | mobile rn untested nfc credentials | pm-tech-lead | low | in-progress | none |
+| `code-review-ppt-web-core-route-auth-guard-gap` | ppt web core route auth guard gap | pm-security | low | in-progress | none |
+| `code-review-ppt-web-core-websocket-prod-console` | ppt web core websocket prod console | pm-backend | low | in-progress | none |
+| `code-review-ppt-web-core-ws-stale-token-on-refresh` | ppt web core ws stale token on refresh | pm-backend | low | in-progress | none |
+| `code-review-ppt-web-ui-bookfacility-silent-availability` | ppt web ui bookfacility silent availability | pm-backend | low | in-progress | none |
+| `code-review-ppt-web-ui-financial-feature-no-i18n` | ppt web ui financial feature no i18n | pm-backend | low | in-progress | none |
+| `code-review-ppt-web-ui-templatelibrary-silent-mutation-fail` | ppt web ui templatelibrary silent mutation fail | pm-backend | low | in-progress | none |
+| `code-review-reality-server-members-noauth` | reality server members noauth | pm-security | low | in-progress | none |
+| `code-review-reality-web-layoutsections-dup-key` | reality web layoutsections dup key | pm-backend | low | in-progress | none |
+| `pm-integration-notification-retention-contract-2026-11-29` | Verify #3911 nil-id notification-group retention + cohort metric — check for wire-contract changes or backfill needs | pm-integration | low | in-progress | none |

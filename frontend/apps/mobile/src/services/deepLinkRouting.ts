@@ -37,6 +37,7 @@ export type Screen =
   | 'MeterDetail'
   | 'Profile'
   | 'TwoFactor'
+  | 'ChangePassword'
   | 'Neighbors'
   | 'Notifications'
   | 'PersonMonths'

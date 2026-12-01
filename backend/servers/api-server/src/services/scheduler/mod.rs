@@ -1630,6 +1630,56 @@ mod tests {
         );
     }
 
+    #[tokio::test(start_paused = true)]
+    async fn test_build_ticker_overrun_yields_single_catchup_not_burst() {
+        // Regression for #3975. The sibling test above pins the *config* flag;
+        // this one pins the *runtime behaviour* on the paused tokio clock: when
+        // a scheduled run overruns the interval, `build_ticker` must deliver
+        // exactly ONE catch-up tick and then resume its cadence — not fire the
+        // whole backlog of missed ticks back-to-back (the `Burst` default),
+        // which would hammer the DB precisely when it is already overloaded.
+        //
+        // These assertions fail if `build_ticker` is reverted to `Burst`: under
+        // Burst the second `tick()` below would ALSO be immediate (firing the
+        // t=120 backlog) instead of waiting for the next aligned boundary.
+        use tokio::time::Instant;
+
+        let period = Duration::from_secs(60);
+        let mut ticker = Scheduler::build_ticker(60);
+
+        // An interval's first tick is always immediate; consume it so the
+        // timeline starts aligned at t=0 (next due tick at t=60s).
+        ticker.tick().await;
+
+        // Simulate a run that overruns by 2.5 periods: the ticks due at t=60,
+        // t=120 and t=180 are all "missed" while the slow job is running.
+        tokio::time::sleep(period * 3 + period / 2).await; // now at t = 210s
+
+        // First tick after the overrun: the single catch-up. It is already due,
+        // so it completes WITHOUT advancing the (paused) clock.
+        let mark = Instant::now();
+        ticker.tick().await;
+        assert_eq!(
+            mark.elapsed(),
+            Duration::ZERO,
+            "the one catch-up tick after an overrun must fire immediately"
+        );
+
+        // The crux: under `Skip` the remaining missed ticks (t=120, t=180) are
+        // dropped and the ticker waits for the next aligned boundary (t=240s),
+        // i.e. 30s from t=210. Under `Burst` this tick would instead be
+        // immediate (elapsed == 0), delivering the backlog as a burst.
+        let mark = Instant::now();
+        ticker.tick().await;
+        assert_eq!(
+            mark.elapsed(),
+            period / 2,
+            "after the single catch-up the ticker must resume its cadence \
+             (wait to the next aligned boundary at t=240s), not burst the \
+             remaining missed ticks"
+        );
+    }
+
     #[test]
     fn test_meter_reminder_dedup_same_unit_one_resident_one_reminder() {
         // #1777: a resident on two unit-linked meters in the same window must

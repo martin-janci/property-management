@@ -5,6 +5,7 @@
  * fragment. Extracted from App.tsx to isolate announcement work.
  */
 import type {
+  AnnouncementTargetType,
   AnnouncementWithDetails,
   CreateAnnouncementRequest,
   ListAnnouncementsParams,
@@ -33,6 +34,7 @@ import { useTranslation } from 'react-i18next';
 import { Route, useNavigate, useParams } from 'react-router-dom';
 import { ProtectedRoute, useToast } from '../../components';
 import { useAuth } from '../../contexts';
+import { useAnnouncementTargetOptions } from '../../features/announcements/hooks/useAnnouncementTargetOptions';
 import {
   AnnouncementsPage,
   CreateAnnouncementPage,
@@ -206,12 +208,15 @@ function CreateAnnouncementPageRoute() {
   const { showToast } = useToast();
   const { t } = useTranslation();
   const createAnnouncement = useCreateAnnouncement();
+  const [targetType, setTargetType] = useState<AnnouncementTargetType>('all');
+  const targetOptions = useAnnouncementTargetOptions(targetType);
 
   return (
     <CreateAnnouncementPage
-      buildings={[]}
-      units={[]}
-      roles={[]}
+      buildings={targetOptions.buildings}
+      units={targetOptions.units}
+      roles={targetOptions.roles}
+      onTargetTypeChange={setTargetType}
       isLoading={createAnnouncement.isPending}
       onSubmit={async (data: CreateAnnouncementRequest) => {
         try {
@@ -560,6 +565,10 @@ function EditAnnouncementPageInner({ announcementId }: { announcementId: string 
 
   const { data, isLoading, error } = useAnnouncement(announcementId);
   const updateAnnouncement = useUpdateAnnouncement(announcementId);
+  const [pickedTargetType, setPickedTargetType] = useState<AnnouncementTargetType>();
+  const targetOptions = useAnnouncementTargetOptions(
+    pickedTargetType ?? data?.announcement?.targetType ?? 'all'
+  );
 
   useEffect(() => {
     if (error) {
@@ -580,9 +589,10 @@ function EditAnnouncementPageInner({ announcementId }: { announcementId: string 
   return (
     <EditAnnouncementPage
       announcement={announcement}
-      buildings={[]}
-      units={[]}
-      roles={[]}
+      buildings={targetOptions.buildings}
+      units={targetOptions.units}
+      roles={targetOptions.roles}
+      onTargetTypeChange={setPickedTargetType}
       isLoading={updateAnnouncement.isPending}
       onSubmit={async (formData: UpdateAnnouncementRequest) => {
         try {

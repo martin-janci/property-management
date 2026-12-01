@@ -21,12 +21,20 @@ interface LoginScreenProps {
 
 export function LoginScreen({ onRegisterPress, onForgotPasswordPress }: LoginScreenProps = {}) {
   const { t } = useTranslation();
-  const { login, authenticateWithBiometric, biometricAvailable, biometricEnabled, isLoading } =
-    useAuth();
+  const { login, authenticateWithBiometric, biometricAvailable, biometricEnabled } = useAuth();
+  // Local in-flight flag: the context's `isLoading` is for session restore and
+  // is no longer toggled by login(), so this screen stays mounted across the
+  // two-factor step.
+  const [isLoading, setIsLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  // Second step of a two-factor login: the password was accepted and the
+  // server now wants the authenticator (or backup) code.
+  const [mfaStep, setMfaStep] = useState(false);
+  const [mfaCode, setMfaCode] = useState('');
+  const [mfaError, setMfaError] = useState<string>();
 
   const validateForm = (): boolean => {
     const newErrors: { email?: string; password?: string } = {};
@@ -52,14 +60,46 @@ export function LoginScreen({ onRegisterPress, onForgotPasswordPress }: LoginScr
       return;
     }
 
+    setIsLoading(true);
     try {
-      await login(email, password);
+      const outcome = await login(email, password);
+      if (outcome.mfaRequired) {
+        setMfaCode('');
+        setMfaError(undefined);
+        setMfaStep(true);
+      }
     } catch (error) {
       Alert.alert(
         t('auth.loginFailed'),
         error instanceof Error ? error.message : t('auth.checkCredentials')
       );
+    } finally {
+      setIsLoading(false);
     }
+  };
+
+  const handleVerifyMfa = async () => {
+    const code = mfaCode.trim();
+    if (!code) {
+      setMfaError(t('auth.mfa.codeRequired', 'Enter your verification code.'));
+      return;
+    }
+    setMfaError(undefined);
+    setIsLoading(true);
+    try {
+      await login(email, password, code);
+    } catch (error) {
+      setMfaError(error instanceof Error ? error.message : t('auth.checkCredentials'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleCancelMfa = () => {
+    setMfaStep(false);
+    setMfaCode('');
+    setMfaError(undefined);
+    setPassword('');
   };
 
   const handleBiometricLogin = async () => {
@@ -85,81 +125,122 @@ export function LoginScreen({ onRegisterPress, onForgotPasswordPress }: LoginScr
           <Text style={styles.subtitle}>{t('auth.signInPrompt')}</Text>
         </View>
 
-        <View style={styles.form}>
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>{t('auth.email')}</Text>
-            <TextInput
-              style={[styles.input, errors.email ? styles.inputError : undefined]}
-              placeholder={t('auth.emailPlaceholder')}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              editable={!isLoading}
-            />
-            {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
-          </View>
-
-          <View style={styles.inputGroup}>
-            <Text style={styles.label}>{t('auth.password')}</Text>
-            <View style={styles.passwordContainer}>
+        {mfaStep ? (
+          <View style={styles.form}>
+            <Text style={styles.title}>{t('auth.mfa.title', 'Two-step verification')}</Text>
+            <Text style={styles.subtitle}>
+              {t(
+                'auth.mfa.loginHelp',
+                'Enter the 6-digit code from your authenticator app or one of your backup codes.'
+              )}
+            </Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>{t('auth.verificationCode', 'Verification code')}</Text>
               <TextInput
-                style={[
-                  styles.input,
-                  styles.passwordInput,
-                  errors.password ? styles.inputError : undefined,
-                ]}
-                placeholder={t('auth.passwordPlaceholder')}
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry={!showPassword}
-                autoComplete="password"
+                style={[styles.input, mfaError ? styles.inputError : undefined]}
+                value={mfaCode}
+                onChangeText={(text) => setMfaCode(text.replace(/[^0-9A-Za-z-]/g, '').slice(0, 16))}
+                autoCapitalize="none"
+                autoComplete="one-time-code"
+                keyboardType="default"
                 editable={!isLoading}
+                autoFocus
               />
-              <Pressable
-                style={styles.showPasswordButton}
-                onPress={() => setShowPassword(!showPassword)}
-              >
-                <Text style={styles.showPasswordText}>
-                  {showPassword ? t('auth.hide') : t('auth.show')}
-                </Text>
-              </Pressable>
+              {mfaError && <Text style={styles.errorText}>{mfaError}</Text>}
             </View>
-            {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
-          </View>
-
-          <Pressable style={styles.forgotPassword} onPress={onForgotPasswordPress}>
-            <Text style={styles.forgotPasswordText}>{t('auth.forgotPassword')}</Text>
-          </Pressable>
-
-          <Pressable
-            style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
-            onPress={handleLogin}
-            disabled={isLoading}
-          >
-            {isLoading ? (
-              <ActivityIndicator color={colors.surface} />
-            ) : (
-              <Text style={styles.loginButtonText}>{t('auth.signIn')}</Text>
-            )}
-          </Pressable>
-
-          {biometricAvailable && biometricEnabled && (
             <Pressable
-              style={styles.biometricButton}
-              onPress={handleBiometricLogin}
+              style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
+              onPress={() => void handleVerifyMfa()}
               disabled={isLoading}
             >
-              <Text style={styles.biometricIcon}>{Platform.OS === 'ios' ? '👤' : '🔒'}</Text>
-              <Text style={styles.biometricText}>
-                {t('auth.signInWith', {
-                  provider: Platform.OS === 'ios' ? t('auth.faceIdTouchId') : t('auth.biometrics'),
-                })}
-              </Text>
+              {isLoading ? (
+                <ActivityIndicator color={colors.surface} />
+              ) : (
+                <Text style={styles.loginButtonText}>{t('auth.mfa.verify', 'Verify')}</Text>
+              )}
             </Pressable>
-          )}
-        </View>
+            <Pressable style={styles.forgotPassword} onPress={handleCancelMfa} disabled={isLoading}>
+              <Text style={styles.forgotPasswordText}>{t('auth.mfa.back', 'Back to sign in')}</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.form}>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>{t('auth.email')}</Text>
+              <TextInput
+                style={[styles.input, errors.email ? styles.inputError : undefined]}
+                placeholder={t('auth.emailPlaceholder')}
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+                editable={!isLoading}
+              />
+              {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>{t('auth.password')}</Text>
+              <View style={styles.passwordContainer}>
+                <TextInput
+                  style={[
+                    styles.input,
+                    styles.passwordInput,
+                    errors.password ? styles.inputError : undefined,
+                  ]}
+                  placeholder={t('auth.passwordPlaceholder')}
+                  value={password}
+                  onChangeText={setPassword}
+                  secureTextEntry={!showPassword}
+                  autoComplete="password"
+                  editable={!isLoading}
+                />
+                <Pressable
+                  style={styles.showPasswordButton}
+                  onPress={() => setShowPassword(!showPassword)}
+                >
+                  <Text style={styles.showPasswordText}>
+                    {showPassword ? t('auth.hide') : t('auth.show')}
+                  </Text>
+                </Pressable>
+              </View>
+              {errors.password && <Text style={styles.errorText}>{errors.password}</Text>}
+            </View>
+
+            <Pressable style={styles.forgotPassword} onPress={onForgotPasswordPress}>
+              <Text style={styles.forgotPasswordText}>{t('auth.forgotPassword')}</Text>
+            </Pressable>
+
+            <Pressable
+              style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
+              onPress={handleLogin}
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <ActivityIndicator color={colors.surface} />
+              ) : (
+                <Text style={styles.loginButtonText}>{t('auth.signIn')}</Text>
+              )}
+            </Pressable>
+
+            {biometricAvailable && biometricEnabled && (
+              <Pressable
+                style={styles.biometricButton}
+                onPress={handleBiometricLogin}
+                disabled={isLoading}
+              >
+                <Text style={styles.biometricIcon}>{Platform.OS === 'ios' ? '👤' : '🔒'}</Text>
+                <Text style={styles.biometricText}>
+                  {t('auth.signInWith', {
+                    provider:
+                      Platform.OS === 'ios' ? t('auth.faceIdTouchId') : t('auth.biometrics'),
+                  })}
+                </Text>
+              </Pressable>
+            )}
+          </View>
+        )}
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>{t('auth.dontHaveAccount')}</Text>

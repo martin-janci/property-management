@@ -239,6 +239,15 @@ impl TwoFactorAuthRepository {
     ) -> Result<bool, SqlxError> {
         let mut tx = conn.begin().await?;
 
+        // Serialise rotations per user: without it two concurrent rotations
+        // each retire only the rows they can see and both new batches survive.
+        sqlx::query(
+            "SELECT pg_advisory_xact_lock(hashtextextended('mfa_recovery_codes:' || $1::text, 0))",
+        )
+        .bind(user_id.to_string())
+        .execute(&mut *tx)
+        .await?;
+
         // Invalidate (not delete) previous codes so the audit trail is kept
         // and so an old, possibly leaked code stops working immediately.
         sqlx::query(

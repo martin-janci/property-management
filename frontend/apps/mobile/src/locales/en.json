@@ -65,6 +65,41 @@
       "cancel": "Cancel",
       "usePasscode": "Use passcode",
       "usePassword": "Use password"
+    },
+    "twoFactor": "Two-factor authentication",
+    "twoFactorSubtitle": "Add an extra layer of security by requiring a code from your authenticator app.",
+    "setUpTwoFactor": "Set up two-factor authentication",
+    "verifyAndEnable": "Verify and enable",
+    "twoFactorEnabled": "Two-factor authentication is enabled.",
+    "enterSixDigitCode": "Enter the 6-digit code from your authenticator app.",
+    "verificationCode": "Verification code",
+    "changePassword": "Change password",
+    "mfa": {
+      "title": "Two-step verification",
+      "loginHelp": "Enter the 6-digit code from your authenticator app or one of your backup codes.",
+      "verify": "Verify",
+      "back": "Back to sign in",
+      "codeRequired": "Enter your verification code.",
+      "disabled": "Two-factor authentication is turned off.",
+      "noAuthenticatorApp": "No authenticator app found. Enter the key manually.",
+      "backupCodesRemaining": "Backup codes left: {{remaining}}",
+      "manageHelp": "Enter a current code from your authenticator app to turn two-factor off or get new backup codes.",
+      "regenerateCodes": "Get new backup codes",
+      "disable": "Turn off two-factor authentication",
+      "addKeyHelp": "Add this key to your authenticator app, then enter the 6-digit code it shows.",
+      "openAuthenticator": "Open authenticator app",
+      "saveCodesHelp": "Save these backup codes somewhere safe. Each one signs you in once if you lose your phone. They are shown only now."
+    },
+    "changePasswordForm": {
+      "required": "Fill in all fields.",
+      "weak": "Use at least 8 characters with an uppercase letter and a number.",
+      "mismatch": "The new passwords do not match.",
+      "sameAsCurrent": "Choose a password different from the current one.",
+      "success": "Password changed. Other devices have been signed out.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "submit": "Change password"
     }
   },
   "dashboard": {

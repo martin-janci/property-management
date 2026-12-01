@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-11-30T04:13:11Z",
+  "generated": "2026-12-01T04:13:46Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1000,6 +1000,116 @@
       "owner_role": "pm-scrum-master",
       "trigger": null,
       "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-stale-non-draft-prs-2559-and-2555-at-123d-3288-3276-3272-326",
+      "risk": "Stale non-draft PRs (#2559 and #2555 at 123d; #3288, #3276, #3272, #3262 at 26-27d) drift further from dev. Security-relevant fixes stay unshipped and rebases get costly.",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Bulk triage: rebase and merge, or close and re-slice",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-scrum-master-quarantine-deadline-2027-02-19-198-rows-remain-with-about-80",
+      "risk": "Quarantine deadline 2027-02-19: 198 rows remain with about 80 days left. The burn-down rate so far is 3 rows in 10 days, and the CI age gate fails once a due date passes.",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Set a weekly row-burn target, batch the Postgres-lane conversion, and decide early whether to bump due",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-scrum-master-workflow-executor-churn-workflow-executor-rs-scored-104-and",
+      "risk": "Workflow executor churn: workflow_executor.rs scored 104 and 4 workflow fixes (#3972-#3974) landed in one day. The stub-actions-report-success pattern may exist in other actions.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Audit the remaining workflow actions for no-op success paths and add regression tests",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-scrum-master-mobile-app-tsx-stays-a-hotspot-for-the-third-run-despite-the",
+      "risk": "Mobile App.tsx stays a hotspot for the third run despite the #3980 extraction.",
+      "probability": "medium",
+      "impact": "low",
+      "mitigation": "Watch next run's churn. If it stays high, add a watch item.",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-scrum-master-mobile-native-track-is-blocked-indefinitely-so-0-of-4-items",
+      "risk": "Mobile-native track is blocked indefinitely, so 0 of 4 items can move.",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "pm-devops owns the egress fix, or the track is parked",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-backend-3975-changed-the-scheduler-tick-behavior-without-a-test-with",
+      "risk": "#3975 changed the scheduler tick behavior without a test. With Skip, a long-running job pass drops ticks. Jobs that assume a fixed daily or per-minute cadence (the daily prune, signature reminders, auto-unpin) can be delayed or missed, and a future revert would go unnoticed.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Add the tick-behavior test. Confirm each job is idempotent and uses its own last-run stamp, as the notified_at comments suggest.",
+      "owner_role": "pm-backend",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-backend-after-3972-and-3973-the-integrations-executor-returns-an-err",
+      "risk": "After #3972 and #3973, the integrations executor returns an error for send_email and send_notification where it used to return a false success. Any path that still uses it now fails workflow runs, or loops on retry, instead of looking successful.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Audit the callers and the retry and dead-letter handling. Confirm the production path is the api-server ActionRegistry, which #3974 now shares across executions.",
+      "owner_role": "pm-backend",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-backend-3974-shares-the-actionregistry-across-executions-if-any-acti",
+      "risk": "#3974 shares the ActionRegistry across executions. If any action executor holds per-run mutable state, it could leak between runs or between tenants.",
+      "probability": "low",
+      "impact": "high",
+      "mitigation": "Confirm the registry and its executors are stateless and Send+Sync, with no tenant or org data cached in them. Add a concurrent-execution test.",
+      "owner_role": "pm-backend",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-backend-3971-blocks-blind-cross-currency-matches-in-accounting-cases",
+      "risk": "#3971 blocks blind cross-currency matches in accounting. Cases that used to auto-match now fall to manual review, which may build up a reconciliation backlog. Only the test diff shows the guard, and I did not read the implementation.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Make sure unmatched cross-currency items are visible in the UI or an API list, and add a metric or log for them.",
+      "owner_role": "pm-backend",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-backend-the-unmerged-vote-ballot-ownership-fix-3288-is-a-possible-au",
+      "risk": "The unmerged vote ballot ownership fix (#3288) is a possible authz or IDOR gap that has been open for 26 days. vote.rs is also a decomposition target, so refactor conflicts are likely.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Prioritize the review and merge the fix before the vote.rs split.",
+      "owner_role": "pm-backend",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-01"
     }
   ]
 }

@@ -17809,19 +17809,21 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3950",
-        "screen-map drift heuristic 2026-11-30"
+        "screen-map drift heuristic 2026-11-30",
+        "PR #3979"
       ],
       "evidence": [
-        "PR #3950 touched frontend/apps/ppt-web/src/routes/groups/person-months.tsx + its colocated route test — check if person-months screen-map needs update"
+        "PR #3950 touched frontend/apps/ppt-web/src/routes/groups/person-months.tsx + its colocated route test — check if person-months screen-map needs update",
+        "resolved: PR #3979 merged 2026-12-01 — reconcile person-months screen-map with PR #3950"
       ],
       "files": [
         "frontend/apps/ppt-web/src/routes/groups/person-months.tsx"
       ],
       "created_at": "2026-11-30",
-      "updated_at": "2026-11-30",
+      "updated_at": "2026-12-01",
       "plan": null
     },
     {
@@ -17830,20 +17832,256 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn 2026-11-30",
         "PR #3964 (voice assistant wire)",
-        "PR #3957 (QR scan wire)"
+        "PR #3957 (QR scan wire)",
+        "PR #3980"
       ],
       "evidence": [
-        "mobile App.tsx 3 touches this run from voice-assistant + QR-scan + i18n sweep landing together; repeated-churn signal fires (prior runs_seen=2)"
+        "mobile App.tsx 3 touches this run from voice-assistant + QR-scan + i18n sweep landing together; repeated-churn signal fires (prior runs_seen=2)",
+        "resolved: PR #3980 merged 2026-12-01 — extract NavButton + MoreMenu from App.tsx"
       ],
       "files": [
         "frontend/apps/mobile/src/App.tsx"
       ],
       "created_at": "2026-11-30",
-      "updated_at": "2026-11-30",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3444",
+      "title": "stalled review: PR #3444 chore(deps) bump jsonwebtoken 10.4.0->11.1.0 (18d idle)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3444",
+        "stalled-review 2026-12-01"
+      ],
+      "evidence": [
+        "PR #3444 chore(deps): bump jsonwebtoken 10.4.0->11.1.0 — 18d since last update, no reviewDecision. Auth-critical dependency bump stalled."
+      ],
+      "files": [],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3443",
+      "title": "stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3443",
+        "stalled-review 2026-12-01"
+      ],
+      "evidence": [
+        "PR #3443 chore(deps): bump utoipa-swagger-ui 9.0.2->10.0.2 — 18d since last update, no reviewDecision."
+      ],
+      "files": [],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3288",
+      "title": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle)",
+      "vector": "security",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3288",
+        "stalled-review 2026-12-01"
+      ],
+      "evidence": [
+        "PR #3288 fix(api-server): bind vote ballots to unit owner, scope reply parents and vote buildings — 26d idle. Security-relevant ownership fix stuck; possible IDOR until merged."
+      ],
+      "files": [],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3276",
+      "title": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle)",
+      "vector": "security",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3276",
+        "stalled-review 2026-12-01"
+      ],
+      "evidence": [
+        "PR #3276 fix(ppt-web): hide manager actions from residents, / redirects to dashboard, live dashboard stats — 26d idle. Role-based UI gap unresolved."
+      ],
+      "files": [],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3272",
+      "title": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle)",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3272",
+        "stalled-review 2026-12-01"
+      ],
+      "evidence": [
+        "PR #3272 feat(epic-19): lease edit/renew/terminate/amend, list filters, full leases+meters i18n — 26d idle."
+      ],
+      "files": [],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3262",
+      "title": "stalled review: PR #3262 feat(ppt-web) wire budgets list/create/detail to api-server (27d idle)",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3262",
+        "stalled-review 2026-12-01"
+      ],
+      "evidence": [
+        "PR #3262 feat(ppt-web): wire budgets list, create and detail to the api-server — 27d idle."
+      ],
+      "files": [],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "code-review-mobile-rn-biome-lint-gate-tripped",
+      "title": "mobile biome lint flip-back deadline passed 2026-12-01 — CI gate test will now fail (#3584)",
+      "vector": "test-gap",
+      "confidence": "high",
+      "score": 3,
+      "status": "ready",
+      "sources": [
+        "rotating-expert-review 2026-12-01 mobile-rn (tester)"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/biome-lint-gate.test.ts:41 — FLIP_BACK_DEADLINE = '2026-12-01' and today IS 2026-12-01; pastDeadline() returns true, enforcement branch (lines 83-108) is now live.",
+        "frontend/apps/mobile/biome.json:7-10 — useHookAtTopLevel and useExhaustiveDependencies still 'warn' (verified); gate test will throw 'Mobile lint flip-back is overdue (deadline 2026-12-01, issue #3584)'.",
+        "frontend/apps/mobile/biome-plugins/no-hardcoded-strings.grit:19,24 — both register_diagnostic sites still severity='warn' (verified).",
+        "Net: pnpm --filter mobile test is now red in CI; the dated self-triggering tripwire fired.",
+        "Fix: flip the 3 'warn' sites to 'error' AND resolve any surfaced lint errors; OR extend FLIP_BACK_DEADLINE with a justification on issue #3584."
+      ],
+      "files": [
+        "frontend/apps/mobile/biome.json",
+        "frontend/apps/mobile/biome-plugins/no-hardcoded-strings.grit",
+        "frontend/apps/mobile/biome-lint-gate.test.ts"
+      ],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": "plans/code-review-mobile-rn-biome-lint-gate-tripped.md"
+    },
+    {
+      "id": "code-review-mobile-rn-sync-components-zero-tests",
+      "title": "mobile sync/* components ship with zero tests; shell tests jest.mock them to null — offline-sync UI untested",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-01 mobile-rn (tester)"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/components/sync/SyncStatusBadge.tsx has four observable branches (count===0 early return, size variants, isSyncing icon, 99+ clamp) but no sibling SyncStatusBadge.test.tsx.",
+        "OfflineBanner.tsx, SyncProgressToast.tsx, PendingSyncIndicator.tsx also ship without sibling .test.tsx files.",
+        "App shell tests (App.detailParams.test.tsx:49-51 et al.) jest.mock('./components/sync') returning () => null, so the sync UI is never exercised at unit or integration level.",
+        "PR #3980's NavButton.test.tsx shape (render + press + 99+ clamp) is the same template SyncStatusBadge needs."
+      ],
+      "files": [
+        "frontend/apps/mobile/src/components/sync/SyncStatusBadge.tsx",
+        "frontend/apps/mobile/src/components/sync/OfflineBanner.tsx",
+        "frontend/apps/mobile/src/components/sync/SyncProgressToast.tsx",
+        "frontend/apps/mobile/src/components/sync/PendingSyncIndicator.tsx"
+      ],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
+      "title": "NavButton badge={0} short-circuits to bare numeric 0 inside <View> — RN 'Text strings' crash",
+      "vector": "bug",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-01 mobile-rn (frontend)",
+        "PR #3980"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/components/NavButton.tsx:28 — `{badge && badge > 0 && (<View …/>)}`; when badge=0 the `badge &&` short-circuits to 0, which React Native tries to render inside the parent <View>, throwing 'Text strings must be rendered within a <Text> component'.",
+        "Guard should be `typeof badge === 'number' && badge > 0 && (...)` so numeric 0 evaluates falsy without leaking into JSX.",
+        "frontend/apps/mobile/src/components/NavButton.test.tsx:36-41 — only badge=120 covered; no badge=0 case, so PR #3980 shipped a latent RN crash the first caller passing unread-count=0 will hit."
+      ],
+      "files": [
+        "frontend/apps/mobile/src/components/NavButton.tsx",
+        "frontend/apps/mobile/src/components/NavButton.test.tsx"
+      ],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "refactor-crates-integrations-workflow-executor-churn-2026-12-01",
+      "title": "churn: backend/crates/integrations/src/workflow_executor.rs — 2 no-op-success fixes in one day (104 lines)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn 2026-12-01",
+        "PR #3972",
+        "PR #3973"
+      ],
+      "evidence": [
+        "backend/crates/integrations/src/workflow_executor.rs churned 104 lines across two code-review PRs in one day: #3972 (send_email noop-success → error), #3973 (send_notification noop-success → error).",
+        "Pattern suggests other workflow actions may also silently report success without doing work. Audit the remaining actions for no-op success paths and add regression tests."
+      ],
+      "files": [
+        "backend/crates/integrations/src/workflow_executor.rs"
+      ],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "refactor-mobile-navbutton-born-artifact-2026-12-01",
+      "title": "churn-watch: NavButton.tsx newly extracted from App.tsx in PR #3980 (84 lines) — monitor stability",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn 2026-12-01",
+        "PR #3980"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/components/NavButton.tsx — newly created in PR #3980 (NavButton + MoreMenu extraction). Flagged as top-3 raw churn (84 add+del lines); new-file artifact of refactor, not instability. Keep an eye on whether subsequent runs show re-churn — expected: flat."
+      ],
+      "files": [
+        "frontend/apps/mobile/src/components/NavButton.tsx"
+      ],
+      "created_at": "2026-12-01",
+      "updated_at": "2026-12-01",
       "plan": null
     }
   ]

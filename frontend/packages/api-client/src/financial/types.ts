@@ -264,6 +264,12 @@ export interface PaymentAllocation {
 export interface ListPaymentsParams {
   organization_id: string;
   status?: PaymentStatus;
+  /** Only payments of units in this building. */
+  building_id?: string;
+  /** Only payments made on or after this date (YYYY-MM-DD). */
+  from_date?: string;
+  /** Only payments made on or before this date (YYYY-MM-DD). */
+  to_date?: string;
   limit?: number;
   offset?: number;
 }
@@ -456,6 +462,8 @@ export interface ListInvoicesParams {
   organization_id: string;
   status?: InvoiceStatus;
   unit_id?: string;
+  /** Only invoices of units in this building. */
+  building_id?: string;
   limit?: number;
   offset?: number;
 }
