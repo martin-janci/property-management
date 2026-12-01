@@ -164,7 +164,7 @@ export function MessagesScreen({ onNavigate }: MessagesScreenProps) {
                   <Text style={s.cardMeta}>{formatRelative(lastAt)}</Text>
                 </View>
                 <Text style={s.cardBody} numberOfLines={2}>
-                  {thread.lastMessage?.content ?? 'No messages yet.'}
+                  {thread.lastMessage?.content ?? t('messages.previewEmpty')}
                 </Text>
                 {thread.unreadCount > 0 && (
                   <View style={s.cardFooter}>

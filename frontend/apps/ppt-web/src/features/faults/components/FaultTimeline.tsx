@@ -39,6 +39,25 @@ interface FaultTimelineProps {
   isLoading?: boolean;
 }
 
+/** Highest rating a fault can receive (5-star scale). */
+const MAX_RATING_STARS = 5;
+
+/**
+ * Safely derive the number of stars to render for a `rated` timeline entry.
+ *
+ * `String.prototype.repeat` throws a `RangeError` for negative counts and for
+ * counts at/above 2^28, so a malformed or out-of-range `newValue` (e.g. from a
+ * repeated / corrected re-rating) would otherwise crash the whole timeline
+ * render. We parse defensively and clamp into `[0, MAX_RATING_STARS]`.
+ */
+export function ratingStarCount(newValue: string | undefined): number {
+  const parsed = Number.parseInt(newValue ?? '', 10);
+  if (!Number.isFinite(parsed) || parsed <= 0) {
+    return 0;
+  }
+  return Math.min(parsed, MAX_RATING_STARS);
+}
+
 const actionIcons: Record<TimelineAction, string> = {
   created: '🆕',
   triaged: '📋',
@@ -127,9 +146,9 @@ export function FaultTimeline({ entries, isLoading }: FaultTimelineProps) {
               )}
 
               {/* Rating */}
-              {entry.action === 'rated' && entry.newValue && (
+              {entry.action === 'rated' && ratingStarCount(entry.newValue) > 0 && (
                 <div className="mt-1 text-sm text-yellow-600">
-                  {'⭐'.repeat(Number.parseInt(entry.newValue, 10))}
+                  {'⭐'.repeat(ratingStarCount(entry.newValue))}
                 </div>
               )}
             </div>

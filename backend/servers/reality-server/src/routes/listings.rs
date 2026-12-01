@@ -848,13 +848,13 @@ pub async fn get_categories(
     headers: HeaderMap,
 ) -> Result<Json<Vec<CategoryCount>>, (axum::http::StatusCode, String)> {
     let locale = resolve_locale(query.locale.as_deref(), &headers);
-    let mut conn = state.acquire_public_conn().await.map_err(|e| {
-        tracing::error!(error = %e, "Failed to acquire db connection");
-        (
-            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-            "Internal server error".to_string(),
-        )
-    })?;
+    // Use the shared public-surface error helper (as the other handlers in this
+    // file already do) rather than re-inlining the generic-500 closure: same
+    // `(500, "Internal server error")` response, full error logged server-side.
+    let mut conn = state
+        .acquire_public_conn()
+        .await
+        .map_err(|e| crate::util::errors::db_error("acquire db connection for categories", e))?;
 
     let rows: Vec<(String, i64)> = sqlx::query_as(
         r#"
@@ -867,13 +867,7 @@ pub async fn get_categories(
     )
     .fetch_all(&mut *conn)
     .await
-    .map_err(|e| {
-        tracing::error!(error = %e, "Failed to count listings by property_type");
-        (
-            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-            "Internal server error".to_string(),
-        )
-    })?;
+    .map_err(|e| crate::util::errors::db_error("count listings by property_type", e))?;
 
     let result = rows
         .into_iter()
@@ -1549,5 +1543,225 @@ mod tests {
         assert_eq!(resolve_suggestions_city(None, "cz"), "Praha");
         assert_eq!(resolve_suggestions_city(Some(""), "sk"), "Bratislava");
         assert_eq!(resolve_suggestions_city(Some("   "), "de"), "Berlin");
+    }
+
+    // ========================================================================
+    // Characterization tests — lock in the current behaviour of the pure
+    // conversion/formatting logic that was previously only exercised
+    // indirectly (RichListingRow -> RichListingSummary, the two `From`
+    // mappings, and the `capitalize` fallback). These make a future structural
+    // refactor of this churn hotspot safe: any change to field mapping,
+    // price-per-sqm maths, photo fallback, or the unknown-type fallback trips a
+    // test instead of silently shipping.
+    // ========================================================================
+
+    // --- capitalize (locale-independent unknown-type fallback) ---
+
+    #[test]
+    fn capitalize_handles_edge_cases() {
+        assert_eq!(capitalize(""), "", "empty input yields empty string");
+        assert_eq!(capitalize("a"), "A");
+        assert_eq!(capitalize("villa"), "Villa");
+        assert_eq!(
+            capitalize("Villa"),
+            "Villa",
+            "already-capitalized is stable"
+        );
+        // Only the first character is upcased; the remainder is verbatim.
+        assert_eq!(capitalize("penthouse suite"), "Penthouse suite");
+        // A multi-byte first char must not panic or split a UTF-8 boundary.
+        assert_eq!(capitalize("žilina"), "Žilina");
+    }
+
+    // --- RichListingRow -> RichListingSummary (the /featured conversion) ---
+
+    /// A fully-populated rich row; individual tests mutate the field under test.
+    fn rich_row(id: Uuid) -> RichListingRow {
+        let now = Utc::now();
+        RichListingRow {
+            id,
+            title: "Beautiful Apartment".to_string(),
+            property_type: "apartment".to_string(),
+            transaction_type: "sale".to_string(),
+            status: "active".to_string(),
+            price: 200_000,
+            currency: "EUR".to_string(),
+            size_sqm: Some(50),
+            rooms: Some(3),
+            bathrooms: Some(1),
+            floor: Some(2),
+            total_floors: Some(5),
+            street: "Main St 1".to_string(),
+            city: "Bratislava".to_string(),
+            postal_code: "81101".to_string(),
+            country: "SK".to_string(),
+            latitude: Some(48.14),
+            longitude: Some(17.11),
+            photo_id: None,
+            photo_url: None,
+            photo_thumbnail_url: None,
+            photo_display_order: None,
+            created_at: now,
+            updated_at: now,
+            published_at: Some(now),
+        }
+    }
+
+    #[test]
+    fn rich_summary_computes_price_per_sqm_from_price_and_area() {
+        let mut row = rich_row(Uuid::new_v4());
+        row.price = 200_000;
+        row.size_sqm = Some(50);
+        let s: RichListingSummary = row.into();
+        assert_eq!(s.area, 50);
+        assert_eq!(s.price_per_sqm, Some(4_000), "200000 / 50 = 4000");
+    }
+
+    #[test]
+    fn rich_summary_price_per_sqm_is_none_for_zero_or_missing_area() {
+        // Explicit zero area must not divide-by-zero: area 0, no price_per_sqm.
+        let mut zero = rich_row(Uuid::new_v4());
+        zero.size_sqm = Some(0);
+        let s0: RichListingSummary = zero.into();
+        assert_eq!(s0.area, 0);
+        assert_eq!(s0.price_per_sqm, None);
+
+        // A NULL size_sqm collapses to area 0 and no price_per_sqm.
+        let mut missing = rich_row(Uuid::new_v4());
+        missing.size_sqm = None;
+        let sm: RichListingSummary = missing.into();
+        assert_eq!(sm.area, 0);
+        assert_eq!(sm.price_per_sqm, None);
+    }
+
+    #[test]
+    fn rich_summary_primary_photo_falls_back_to_url_when_thumbnail_missing() {
+        let photo_id = Uuid::new_v4();
+        let mut row = rich_row(Uuid::new_v4());
+        row.photo_id = Some(photo_id);
+        row.photo_url = Some("https://cdn/full.jpg".to_string());
+        row.photo_thumbnail_url = None; // older import without a resized variant
+        row.photo_display_order = Some(2);
+        let s: RichListingSummary = row.into();
+        let photo = s.primary_photo.expect("photo present when id+url set");
+        assert_eq!(photo.id, photo_id);
+        assert_eq!(photo.url, "https://cdn/full.jpg");
+        assert_eq!(
+            photo.thumbnail_url, "https://cdn/full.jpg",
+            "missing thumbnail must fall back to the full url"
+        );
+        assert!(photo.is_primary);
+        assert_eq!(photo.order, 2);
+    }
+
+    #[test]
+    fn rich_summary_primary_photo_uses_thumbnail_when_present() {
+        let mut row = rich_row(Uuid::new_v4());
+        row.photo_id = Some(Uuid::new_v4());
+        row.photo_url = Some("https://cdn/full.jpg".to_string());
+        row.photo_thumbnail_url = Some("https://cdn/thumb.jpg".to_string());
+        let s: RichListingSummary = row.into();
+        assert_eq!(
+            s.primary_photo.unwrap().thumbnail_url,
+            "https://cdn/thumb.jpg"
+        );
+    }
+
+    #[test]
+    fn rich_summary_has_no_photo_when_photo_id_missing() {
+        let mut row = rich_row(Uuid::new_v4());
+        row.photo_id = None;
+        row.photo_url = Some("https://cdn/full.jpg".to_string());
+        let s: RichListingSummary = row.into();
+        assert!(
+            s.primary_photo.is_none(),
+            "a url without a photo id yields no primary_photo"
+        );
+    }
+
+    #[test]
+    fn rich_summary_defaults_for_columns_without_a_source() {
+        // Characterize the three fields with no backing column: bedrooms,
+        // is_featured (surfaced via /featured ranking), is_favorite (hydrated
+        // client-side). Also pins the flattened address sub-object and slug.
+        let id = Uuid::new_v4();
+        let s: RichListingSummary = rich_row(id).into();
+        assert_eq!(s.bedrooms, None);
+        assert!(!s.is_featured);
+        assert!(!s.is_favorite);
+        assert_eq!(s.address.city, "Bratislava");
+        assert_eq!(s.address.street.as_deref(), Some("Main St 1"));
+        assert_eq!(s.address.postal_code.as_deref(), Some("81101"));
+        assert_eq!(s.address.country, "SK");
+        assert_eq!(s.address.district, None);
+        assert_eq!(
+            s.slug,
+            crate::util::slug::listing_slug("Beautiful Apartment", id)
+        );
+    }
+
+    // --- ListingSummary::from(PublicListingSummary) full field mapping ---
+
+    #[test]
+    fn listing_summary_maps_all_fields_from_public_summary() {
+        let id = Uuid::parse_str("11111111-2222-3333-4444-555555555555").unwrap();
+        let mut ps = public_summary(id, "Beautiful Apartment");
+        ps.description = Some("Sunny".to_string());
+        ps.photo_url = Some("https://cdn/p.jpg".to_string());
+        let published = ps.published_at;
+        let s: ListingSummary = ps.into();
+        assert_eq!(s.id, id);
+        assert_eq!(s.title, "Beautiful Apartment");
+        assert_eq!(s.description.as_deref(), Some("Sunny"));
+        assert_eq!(s.price, 100_000);
+        assert_eq!(s.currency, "EUR");
+        assert_eq!(s.area, Some(60), "area maps from size_sqm");
+        assert_eq!(s.rooms, Some(3));
+        assert_eq!(s.city, "Bratislava");
+        assert_eq!(s.photo_url.as_deref(), Some("https://cdn/p.jpg"));
+        assert_eq!(s.property_type, "apartment");
+        assert_eq!(s.transaction_type, "sale");
+        assert_eq!(
+            s.published_at,
+            published.to_rfc3339(),
+            "published_at is rendered as an RFC3339 string"
+        );
+    }
+
+    // --- PublicListingQuery::from(ListingSearchRequest) full field mapping ---
+
+    #[test]
+    fn public_listing_query_from_request_maps_all_filters() {
+        let req = ListingSearchRequest {
+            q: Some("sunny".to_string()),
+            property_type: Some("house".to_string()),
+            transaction_type: Some("rent".to_string()),
+            price_min: Some(1000),
+            price_max: Some(5000),
+            area_min: Some(40),
+            area_max: Some(120),
+            rooms_min: Some(2),
+            rooms_max: Some(5),
+            city: Some("Košice".to_string()),
+            country: Some("SK".to_string()),
+            page: Some(2),
+            limit: Some(30),
+            sort: Some("price_asc".to_string()),
+        };
+        let q: PublicListingQuery = req.into();
+        assert_eq!(q.q.as_deref(), Some("sunny"));
+        assert_eq!(q.property_type.as_deref(), Some("house"));
+        assert_eq!(q.transaction_type.as_deref(), Some("rent"));
+        assert_eq!(q.price_min, Some(1000));
+        assert_eq!(q.price_max, Some(5000));
+        assert_eq!(q.area_min, Some(40));
+        assert_eq!(q.area_max, Some(120));
+        assert_eq!(q.rooms_min, Some(2));
+        assert_eq!(q.rooms_max, Some(5));
+        assert_eq!(q.city.as_deref(), Some("Košice"));
+        assert_eq!(q.country.as_deref(), Some("SK"));
+        assert_eq!(q.page, Some(2));
+        assert_eq!(q.limit, Some(30));
+        assert_eq!(q.sort.as_deref(), Some("price_asc"));
     }
 }

@@ -1,0 +1,172 @@
+{
+  "date": "2026-11-30",
+  "generated_at": "2026-11-30T04:17:12Z",
+  "signals": [
+    {
+      "id": "screen-map-drift-pr-3966-ppt",
+      "type": "screen-map-drift",
+      "source": "PR #3966",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #3966 touched frontend/apps/ppt-web/src/routes/groups/financial.list-role-gate.route.test.tsx (test file only — heuristic caveat) without updating docs/screens/ppt/*.md"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-3950-ppt",
+      "type": "screen-map-drift",
+      "source": "PR #3950",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #3950 touched frontend/apps/ppt-web/src/routes/groups/person-months.tsx + its route test without updating docs/screens/ppt/*.md"
+      ]
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/App.tsx",
+      "type": "churn-hotspot",
+      "source": "churn 2026-11-30",
+      "score_delta": 0,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "mobile App.tsx 3 touches this run (voice-assistant + QR scan + i18n sweep landing together); cumulative re-emit per G4, score_delta=0"
+      ]
+    },
+    {
+      "id": "repeated-churn-frontend/apps/mobile/src/App.tsx",
+      "type": "repeated-churn",
+      "source": "churn 2026-11-30",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "mobile App.tsx repeated-churn: runs_seen advances to 3 (prior 2, last_seen 2026-06-03). Instability proxy."
+      ]
+    }
+  ],
+  "auto_fix_actions": [],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/2026-11-30.md && head matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq state.json advances vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no double-counted non-cumulative signals",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "score cap",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "0 new plans",
+      "observed": "0",
+      "expected": "0 or each has adversarial pass"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "plan count",
+      "observed": "0",
+      "expected": "<=2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "only .research paths staged",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets in diff",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md self-consistent",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "brief lists Phases that failed: none",
+      "observed": "present",
+      "expected": "present"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior plans still present",
+      "observed": "all accounted for",
+      "expected": "all"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive only grows",
+      "observed": "24 >= 24",
+      "expected": ">=0"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md self-consistent",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix caps",
+      "observed": "0 actions",
+      "expected": "<=1 pr, <=1 issue, <=1 comment"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid",
+      "observed": "all checks pass",
+      "expected": "all pass"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram tokens",
+      "observed": "0",
+      "expected": "0"
+    }
+  ]
+}

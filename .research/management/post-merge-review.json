@@ -1,9 +1,32 @@
 {
-  "generated": "2026-11-29T14:27:23Z",
+  "generated": "2026-11-30T16:38:35Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-11-30T16:38:35Z",
+      "prs_scanned": 15,
+      "clean": [
+        3973,
+        3972,
+        3971,
+        3965,
+        3961,
+        3960,
+        3958,
+        3959,
+        3956,
+        3967,
+        3969,
+        3970,
+        3964,
+        3968,
+        3966
+      ],
+      "with_issues": [],
+      "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1). repo=martin-janci/property-management, window=14d (merged>=2026-11-16), base=dev, max_prs=15, labels=follow-up,from-merged-review. GitHub MCP unavailable + gh porcelain refused in cloud; all reads/writes via `gh api` (REST). No Task fan-out tool available to this reviewer, so all 15 diffs reviewed inline. Scanned the 15 newest in-window dev merges lacking post-merge-reviewed/no-review-needed (merged 2026-11-30 00:45..14:34); the prior run's set (#3926-3943) already carried post-merge-reviewed and was skipped; #3957/#3955/#3954 and older in-window merges fall below the 15-cap and roll to the next run. 15 CLEAN, 0 follow-ups. The set is the usual reviewer-gated auto-impl products, each shipping an IG3-style regression/characterization test: #3973/#3972 integrations WorkflowExecutor send_notification/send_email now return ActionNotImplemented instead of a false {\"sent\":true} (delivery lives in api-server's ActionRegistry/EmailService above this crate) + config-validation preserved; #3971 confirm_match re-asserts same_currency() before mutating paid_amount, 409 on cross-currency, no partial mutation (test proves paid_amount=0 + match stays suggested); #3965 vote create/create_poll wrapped in one tx so a failed audit insert rolls back the votes row (CHECK(false) forced-failure orphan test); #3961 new common::tasks::spawn_supervised primitive (catch panic at child-task boundary, log+counter supervised_worker_panics_total, bounded exponential backoff, max_restarts cap) wired into event_bus subscriber + redis pub/sub forwarders with per-attempt resubscribe/reconnect; thorough tests incl. wired broadcast-forwarder restart; #3960 PKCE S256 now uses voice_oauth::ct_eq_str (subtle) constant-time compare instead of ==, last-byte-flip behavioural test; #3958 voice device last-used best-effort update logs WARN instead of let _ = (tracing-capture test); #3959 reality listings get_categories folded onto shared db_error() helper + capitalize/RichListingRow conversion characterization tests (UTF-8 first-char, price/sqm zero-area, photo thumbnail fallback); #3956 notification as_event_type/push_entity_type/to_push_notification + claim_send_in_cache eviction characterization tests; #3967 reality-web /compare?ids= now UUID-allow-lists each segment (isValidSharedListingId, anchored regex) + encodeURIComponent at the fetch sink \u2014 closes SSRF/open-redirect/path-traversal; #3969 FaultTimeline ratingStarCount clamps to [0,5] guarding String.repeat RangeError; #3970 PaymentMatchingPage confirm/reject/upload mutations get onError console.error (console-spy tests); #3964 mobile useVoiceAssistant hook wires the previously-unwired voice module into App handleNavigate + Siri/App-Action shortcuts (graceful no-op), ref-based callbacks, 9-case wiring test; #3966 ppt-web financial list-route manager-role-gate regression test (resident denied / anon->login / manager allowed). JSON-key-case camelCase check N/A (no snake_case JSON accessors added against camelCase DTOs in the Rust test diffs). Labeled all 15 post-merge-reviewed via `gh api` (MCP + gh pr/push unavailable). DISPATCHER_OWNED_COMMIT single-writer: artifacts written to the working tree, no git add/commit/push (deferred to orchestrator Phase 6)."
+    },
     {
       "run_at": "2026-11-29T14:27:23Z",
       "prs_scanned": 15,
@@ -562,20 +585,6 @@
         }
       ],
       "note": "Phase 2.5 post-merge review (24h cadence), window 14d (merged>=2026-10-27), base=dev. ~28 substantive + 9 dependabot in-window merges were unreviewed (all merges after the 2026-11-09 run through PR #3364). Capped at max_prs=15: prioritized security + correctness + the large gap-audit over pure-i18n string extractions and dependency bumps. 14 CLEAN, 1 with follow-up. CLEAN: #3391 (NFC overnight day-boundary fix - correct evening/morning-half day matching + regression tests), #3385 (RN meter submit endpoint /api/v1/meters/readings + test), #3392 (WS votes->voting live-root invalidation + test), #3390 (NFC characterization tests, midnight regression moved to timeRestrictions.test.ts - no coverage lost), #3384 (SSO cb upstream provider-error sanitize + test), #3383 (legal.rs db_error generic body + test), #3379 (OAuth admin OAuthServiceError::client_message sanitize + tests), #3378 (pw-reset CWE-208 timing fix: move token-issue+SMTP off response path via tokio::spawn, shared lookup only; strong tests), #3377 (price_map mode/property_type validation 400 before cache + tests), #3374 (SSO cb DB-error sanitize + test), #3372 (reality-web realtor-api asArray() boundary coercion + tests), #3371 (imports total = full count_import_jobs not page len + test), #3368 (imports limit.clamp(1,100) + neg/over tests), #3367 (imports source_url SSRF validate_external_url parity on create+update + tests). ISSUE: #3366 -> follow-up #3397 (2 findings, pm-rust). JSON-key-case camelCase check: no snake_case accessors vs camelCase DTOs overlap in reviewed Rust test diffs. Labeled all 15 post-merge-reviewed via MCP (gh pr/push 403'd in cloud). DISPATCHER_OWNED_COMMIT single-writer: artifacts written, no git add/commit/push."
-    },
-    {
-      "run_at": "2026-11-09T14:38:55Z",
-      "prs_scanned": 6,
-      "clean": [
-        3363,
-        3362,
-        3361,
-        3364,
-        3360,
-        3358
-      ],
-      "with_issues": [],
-      "note": "Phase 2.5 post-merge review (24h cadence), window 14d (merged>=2026-10-26), base=dev. 6 unreviewed in-window merges since the 2026-11-07 run; all older in-window PRs already post-merge-reviewed. All 6 CLEAN, 0 follow-ups: #3363 (messaging DB-error sanitize via db_error() helper + source-scan regression guard), #3362 (budgets DB-error leak -> db_error(ctx,e) with to_bytes body test), #3361 (health-alerts page_size.clamp(1,100) matching tenants/audit siblings + IG3 test seeding 101 alerts), #3364 (tenant-export out_dir confined to PPT_EXPORT_ROOT via component-level traversal rejection on RLS-bypassing pool; thorough security fix + 6 unit tests), #3360 (.research dispatcher-self-test T33 quarantined-row recovery; deterministic offline jq fixture), #3358 (docs-only screen-map realtor-detail i18n reland). JSON-key-case camelCase check N/A (no snake_case accessors vs camelCase DTOs). Labeled all 6 post-merge-reviewed via MCP (gh pr/push 403'd in cloud). DISPATCHER_OWNED_COMMIT single-writer: artifacts written, no git add/commit/push."
     }
   ]
 }

@@ -18,6 +18,10 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react-native';
+import cs from '../../locales/cs.json';
+import de from '../../locales/de.json';
+import en from '../../locales/en.json';
+import sk from '../../locales/sk.json';
 import { MessagesScreen } from './MessagesScreen';
 
 // --- Mocks ---
@@ -137,5 +141,55 @@ describe('MessagesScreen camelCase wire contract (#1780)', () => {
     // `t(key) => key`, so the key renders in place of the old '3 new' literal.
     expect(screen.getByText('messages.threadUnread')).toBeTruthy();
     expect(screen.queryByText('3 new')).toBeNull();
+  });
+});
+
+describe('MessagesScreen empty-preview copy is localized (i18n)', () => {
+  const NO_PREVIEW_THREAD = {
+    threads: [
+      {
+        id: 'thread-empty',
+        organizationId: 'org-7f3c',
+        participantIds: ['user-me', 'user-jane'],
+        participants: [
+          { id: 'user-jane', firstName: 'Jane', lastName: 'Doe', email: 'jane.doe@example.com' },
+        ],
+        lastMessage: null,
+        unreadCount: 0,
+        createdAt: '2026-06-01T09:00:00Z',
+        updatedAt: '2026-06-01T09:00:00Z',
+      },
+    ],
+    count: 1,
+    total: 1,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockUseApiQuery.mockReturnValue({
+      data: NO_PREVIEW_THREAD,
+      isLoading: false,
+      error: null,
+      refetch: jest.fn(),
+      isFetching: false,
+    });
+  });
+
+  it('renders the messages.previewEmpty key, not the hardcoded literal', async () => {
+    await renderScreen();
+    // The test setup mocks `t(key) => key`, so the i18n KEY renders. If the
+    // fallback were still the hardcoded 'No messages yet.' literal, the key
+    // assertion would fail and the literal assertion would find it.
+    expect(screen.getByText('messages.previewEmpty')).toBeTruthy();
+    expect(screen.queryByText('No messages yet.')).toBeNull();
+  });
+
+  it('every locale defines previewEmpty and localizes it away from English', () => {
+    expect(en.messages.previewEmpty).toBe('No messages yet.');
+    for (const locale of [sk, cs, de]) {
+      expect(typeof locale.messages.previewEmpty).toBe('string');
+      expect(locale.messages.previewEmpty.length).toBeGreaterThan(0);
+      expect(locale.messages.previewEmpty).not.toBe(en.messages.previewEmpty);
+    }
   });
 });

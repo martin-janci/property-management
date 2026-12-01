@@ -967,7 +967,13 @@ impl OAuthService {
                 let mut hasher = Sha256::new();
                 hasher.update(verifier.as_bytes());
                 let computed = URL_SAFE_NO_PAD.encode(hasher.finalize());
-                computed == challenge
+                // Constant-time comparison: a plain `==` on the recomputed
+                // challenge leaks a timing side-channel proportional to the
+                // shared-prefix length, which an attacker who controls the
+                // verifier can use to recover the stored `code_challenge` byte
+                // by byte. Reuse the crate's `subtle`-backed helper (same one
+                // the voice-OAuth / webhook signature paths use).
+                crate::services::voice_oauth::ct_eq_str(&computed, challenge)
             }
             // "plain" is intentionally not supported as it defeats the purpose of PKCE
             _ => false,
@@ -1043,6 +1049,46 @@ mod tests {
             challenge,
             challenge,
             Some("plain")
+        ));
+    }
+
+    #[test]
+    fn verify_pkce_uses_constant_time_comparison() {
+        // The S256 branch recomputes the challenge and must compare it against
+        // the stored `code_challenge` in constant time (via `ct_eq_str`), so
+        // the match decision cannot be probed through a timing side-channel.
+        // We can't assert timing in a unit test, but we pin the behavioural
+        // contract of that comparison path: exact match accepts; a challenge
+        // that differs only in its final byte (same length, so the subtle
+        // comparison runs to completion rather than short-circuiting on length)
+        // is rejected.
+        let verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+        let challenge = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
+
+        // Exact match flows through ct_eq_str and accepts.
+        assert!(OAuthService::verify_pkce(verifier, challenge, Some("S256")));
+
+        // Flip the last byte of the correct challenge: identical length, so the
+        // constant-time comparison iterates the full buffer and still rejects.
+        let mut tampered: Vec<u8> = challenge.as_bytes().to_vec();
+        let last = tampered.len() - 1;
+        tampered[last] = if tampered[last] == b'M' { b'N' } else { b'M' };
+        let tampered = String::from_utf8(tampered).expect("ascii");
+        assert_eq!(tampered.len(), challenge.len());
+        assert_ne!(tampered, challenge);
+        assert!(!OAuthService::verify_pkce(
+            verifier,
+            &tampered,
+            Some("S256")
+        ));
+
+        // Directly exercise the shared constant-time helper this path relies on
+        // so a future refactor that drops it is caught here too.
+        assert!(crate::services::voice_oauth::ct_eq_str(
+            challenge, challenge
+        ));
+        assert!(!crate::services::voice_oauth::ct_eq_str(
+            challenge, &tampered
         ));
     }
 

@@ -223,7 +223,8 @@
     "filterAll": "Osszes",
     "filterOpen": "Nyitott",
     "filterResolved": "Megoldva",
-    "assignedTo": "Hozzarendelve:"
+    "assignedTo": "Hozzarendelve:",
+    "reporterFallback": "Lakó"
   },
   "news": {
     "backToList": "‹ Hirek",
@@ -864,7 +865,8 @@
     "authorFallback": "Résztvevő",
     "send": "Küldés",
     "title": "Üzenetek",
-    "threadUnread": "{{count}} új"
+    "threadUnread": "{{count}} új",
+    "previewEmpty": "Még nincsenek üzenetek."
   },
   "leases": {
     "loadError": "A bérleti szerződések nem tölthetők be",

@@ -104,6 +104,36 @@ describe('FaultTimeline', () => {
     expect(screen.getByText('⭐⭐⭐⭐')).toBeInTheDocument();
   });
 
+  // Regression: a repeated / corrected re-rating can produce an out-of-range or
+  // malformed `newValue`. The old code did `'⭐'.repeat(Number.parseInt(...))`,
+  // and String.prototype.repeat throws a RangeError for negative counts and for
+  // counts at/above 2^28 — crashing the entire timeline render. These values
+  // must now render safely (clamped to 0..5) instead of throwing.
+  it.each([
+    ['a negative rating', '-1'],
+    ['a huge rating that overflows repeat()', '999999999'],
+    ['a non-numeric rating', 'not-a-number'],
+    ['an empty rating', ''],
+  ])('does not crash on %s from a repeat re-rating', (_label, newValue) => {
+    expect(() =>
+      render(<FaultTimeline entries={[entry({ action: 'rated', newValue })]} />)
+    ).not.toThrow();
+  });
+
+  it('clamps an over-max rating to 5 stars without crashing', () => {
+    render(<FaultTimeline entries={[entry({ action: 'rated', newValue: '42' })]} />);
+    expect(screen.getByText('⭐⭐⭐⭐⭐')).toBeInTheDocument();
+  });
+
+  it('survives many repeated rating entries including a malformed one', () => {
+    // Simulates the "rating repeat crash": a sequence of re-ratings where one
+    // entry carries a bad value. The whole list must still render.
+    const entries: TimelineEntry[] = Array.from({ length: 10 }, (_, i) =>
+      entry({ id: `r${i}`, action: 'rated', newValue: i === 7 ? '-3' : '5' })
+    );
+    expect(() => render(<FaultTimeline entries={entries} />)).not.toThrow();
+  });
+
   it('renders multiple entries in the order provided', () => {
     render(
       <FaultTimeline

@@ -1,49 +1,31 @@
-# pm-scrum-master — 2026-11-29
+# pm-scrum-master
+
+<sub>Last ran: 2026-11-30</sub>
 
 ## Summary
 
-Hardening & Refactor sprint (started 2026-11-21) is in week 2. **33 PRs (#3891–#3925) merged** since the last run, mostly `code-review-*`, `churn-hotspot-*`, `pm-*` and security fixes. Sprint counters have not moved from the 2026-11-28 mapping: modules-under-watch 0/6, quarantine burn-down 3/201 (registry at 198 rows), mobile-native 0/4 (blocked). The delivery sprint closed 2026-11-21 with all 13 epics done.
+31 PRs merged on `dev` since the last routine run (#3926 → #3968 range; #3972 still open in draft). Overwhelmingly dispatcher-driven `code-review-*` and `pm-*` hardening PRs — no story-id or epic-id merged this run. Three issues closed (#3940 readiness-error sanitation, #3941 helpcenter i18n stalled-PR, #3963 cargo-deny advisory ignore). Sprint counters flat: `modules-under-watch` 0/6, `release-248-quarantine-burndown` still 3/201, `mobile-native-backlog` still 0/4 (blocked on #2652/#2966).
 
-## Shipped since last run
+## Next actions
 
-- 33 PRs merged (#3891–#3925), grouped from titles.
-- **#3911** `gh-issue-3909`: nil-id notification-group retention enforced, constant cohort metric fixed.
-- **#3900** `fix(api-server)`: fail-closed `API_BASE_URL` guard for portal webhook URL.
-- **#3891 / #3892 / #3893**: listings.rs db-error leak sanitation + i18n fixes.
-- ~28 remaining code-review-*, churn-hotspot-*, pm-* process/hardening PRs.
-
-## Sprint progress
-
-- **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
-- **Epics done:** 13 / 13
-
-## Blockers
-
-- mobile-native-backlog (0/4) — Cloud-runner KMP builds unavailable (#2652 egress, #2966). Owner: pm-devops.
-- PRs #2555 and #2559 (July 2026 ACC features) — Stalled for months with no owner decision. Owner: pm-product.
-- Dependabot PRs #3443, #3444, #3446–#3449, #3634 — Open and unmerged across multiple runs. Owner: pm-devops.
-
-## Next actions (top 6)
-
-1. **high** — Decompose one watch module per PR, starting with `routes/financial.rs` or `reports/mod.rs`, then `vote.rs`. (pm-tech-lead)
-2. **high** — Split `routes/listings.rs` (625 churn, new hotspot) and `services/notification.rs` (508 churn, runs_seen=2) with regression tests. (pm-backend)
-3. **high** — Burn down quarantine: gated integration lane for `#[ignore]` tests. ~17 rows/week to hit 0 by 2027-02-19. (pm-backend)
-4. **high** — Land machine-readable quarantine burn-down series from `registry.toml`, appended daily. (pm-devops)
-5. **high** — Unblock KMP cloud-runner builds (#2652, #2966); pair each mobile-native stub with a jvmTest contract test. (pm-devops)
-6. **medium** — Stabilize `AuthContext.tsx` in mobile (210 churn, runs_seen=2); triage 22 open PRs. (pm-frontend)
+- **[high]** Split `routes/listings.rs` (625 LoC churn, runs_seen=1 last run) and `services/notification.rs` (508 LoC, runs_seen=2) with regression tests — see backlog items `refactor-listings-rs-hotspot` and `refactor-notification-rs-hotspot`. — dep: none — DoD: each file under ~800 LoC, behavior unchanged, existing tests pass.
+- **[high]** Decompose one `modules-under-watch` candidate (`routes/financial.rs` or `reports/mod.rs`) to tick the counter 0→1/6. — dep: none — DoD: `modules-under-watch` counter increments; characterization tests land before refactor.
+- **[high]** Unblock KMP + swagger-ui cloud-runner egress (#2652, #2966) — unblocks `mobile-native-backlog` 0/4. — dep: pm-devops — DoD: at least one KMP backlog item claimable in cloud.
+- **[medium]** Burn down `release-248-quarantine` — need ~17 rows/week to hit 0 by 2027-02-19; currently 3/201. — dep: pm-backend — DoD: new rows merged + counter advances.
+- **[medium]** Address draft PR surge (11 open drafts, 5 opened in the last 2h by the dispatcher) — ensure the dispatcher is resolving to ready-for-review within the 24h window. — dep: none — DoD: 0 drafts older than 24h with reviewer verdict=changes.
 
 ## Risks
 
-- **high × high** — Dispatcher PR volume mostly reactive review/security; decomposition and burn-down counters stay flat.
-- **medium × high** — Quarantine deadline 2027-02-19 slipping → age gate fails CI for all PRs.
-- **high × medium** — Repeated hotspot churn in listings.rs, notification.rs, AuthContext.tsx indicates review-fix loops on unsplit modules.
-- **high × medium** — Mobile-native backlog stays blocked.
-- **medium × medium** — Sprint-status counters may lag merged PRs; most of #3891–#3925 unverified against modules/registry.
+- **high/high** — Dispatcher pipeline dominates `dev` throughput (29 of 31 merged PRs this run were dispatcher-driven); feature work is starved while review-follow-ups churn. _mitigation:_ reserve explicit sprint capacity for one feature per week and gate against dispatcher-only days.
+- **medium/high** — `routes/listings.rs` and `services/notification.rs` both churning in review-fix loops without being split; next round of edits will fight merge conflicts. _mitigation:_ promote the two `refactor-*-hotspot` backlog rows to plans (both score 1–2 — still below Phase 3 threshold); split preemptively when scored ≥3.
+- **medium/medium** — `release-248-quarantine-burndown` at 3/201 with 81 days to deadline — current pace well below 17 rows/week. _mitigation:_ dedicated burn-down session or reclassify rows.
+
+## Open questions
+
+- Is draft-PR flood (5 drafts in 2h) a dispatcher claim-storm, or a legitimate find rate from the rotating reviewer? Check `.research/management/assignments.json` claim history.
+- Should the two `refactor-*-hotspot` rows score-bump to ≥3 after this run's `repeated-churn` on `App.tsx`? They're currently stuck below the Phase 3 threshold even though the review-fix traffic keeps hitting them.
 
 ## Decisions needed
 
-- Close or revive stalled PRs #2555 and #2559 — owner: pm-product.
-- Decide whether to cap reactive dispatcher PRs so decomposition and quarantine work gets guaranteed throughput — owner: pm-tech-lead.
-- Approve the dated quarantine burn-down series format and location — owner: pm-devops.
-
-_Always-on Scrum Master pass._
+- Adopt a hard file-size ceiling (800 LoC) with a refactor-first rule for hot files before more follow-ups land — owner: tech-lead
+- Dispatcher capacity cap when review-follow-up rate exceeds feature-merge rate — owner: dispatcher owner / pm

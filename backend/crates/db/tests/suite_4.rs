@@ -54,6 +54,8 @@ mod vendor_rls_repo_tests;
 mod violations_cross_org_idor_tests;
 #[path = "suites/vote_cast_regression_tests.rs"]
 mod vote_cast_regression_tests;
+#[path = "suites/vote_create_atomicity_tests.rs"]
+mod vote_create_atomicity_tests;
 #[path = "suites/vote_delegation_eligibility_tests.rs"]
 mod vote_delegation_eligibility_tests;
 #[path = "suites/vote_eligible_snapshot_tests.rs"]

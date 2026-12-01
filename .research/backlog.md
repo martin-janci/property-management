@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-11-29 04:20 UTC by routine</sub>
+<sub>Last regenerated: 2026-11-30 04:16 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -48,13 +48,15 @@
 | 3 | security | IDOR: equipment delete/update + maintenance update mutate any tenant's equipment by ID with no org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-25 (+2) | 2026-05-25 | done | plans/_archive/security-equipment-idor.md |
 | 3 | security | SSRF: signed-document fetch + webhook-test POST issue outbound requests to unvalidated user-controlled URLs | `backend/servers/api-server/src/routes/signatures.rs` (+2) | issue #439 (+3) | 2026-05-25 | done | plans/_archive/security-ssrf-outbound-url-validation.md |
 | 3 | security | IDOR: unlink_voice_device deactivates any device by ID with no owner/org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-23 (+2) | 2026-05-25 | done | plans/_archive/security-voice-device-idor.md |
-| 2 | refactor | churn: frontend/apps/mobile/src/contexts/AuthContext.tsx (210 lines, 2 touches, runs_seen=2) | `frontend/apps/mobile/src/contexts/AuthContext.tsx` | churn 2026-11-28 (+3) | 2026-11-29 | open | — |
+| 2 | bug | HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list | `frontend/apps/mobile/src/onboarding/HelpCenter.ts` (+1) | rotating-expert-review 2026-11-28 mobile-rn (+1) | 2026-11-30 | done | — |
+| 2 | test-gap | screen-map drift: PR #3950 touched ppt-web person-months route without updating docs/screens/ppt/*.md | `frontend/apps/ppt-web/src/routes/groups/person-months.tsx` | PR #3950 (+1) | 2026-11-30 | open | — |
+| 2 | test-gap | screen-map drift: PR #3966 touched ppt-web routes without updating docs/screens/ppt/*.md | `frontend/apps/ppt-web/src/routes/groups/financial.list-role-gate.route.test.tsx` | PR #3966 (+1) | 2026-11-30 | open | — |
+| 2 | refactor | churn: frontend/apps/mobile/src/contexts/AuthContext.tsx (210 lines, 2 touches, runs_seen=2) | `frontend/apps/mobile/src/contexts/AuthContext.tsx` | churn 2026-11-28 (+3) | 2026-11-29 | done | — |
 | 2 | refactor | churn: backend/servers/api-server/src/services/notification.rs (508 lines, 3 touches, runs_seen=2) | `backend/servers/api-server/src/services/notification.rs` | churn 2026-11-28 (+3) | 2026-11-29 | open | — |
-| 2 | test-gap | screen-map-drift (heuristic): PR #3895 touched ppt-web routes/* without updating docs/screens/ppt/* | `frontend/apps/ppt-web/src/routes/groups/disputes.test.tsx` | PR #3895 | 2026-11-29 | open | — |
-| 2 | test-gap | screen-map-drift (heuristic): PR #3899 touched ppt-web routes/* without updating docs/screens/ppt/* | `frontend/apps/ppt-web/src/routes/groups/messaging-community-auth-guard.route.test.tsx` | PR #3899 | 2026-11-29 | open | — |
-| 2 | test-gap | hotfix-no-test: PR #3900 fail-closed API_BASE_URL guard shipped with no regression test | `backend/servers/api-server/src/routes/integrations/install.rs` | PR #3900 | 2026-11-29 | open | — |
+| 2 | test-gap | screen-map-drift (heuristic): PR #3895 touched ppt-web routes/* without updating docs/screens/ppt/* | `frontend/apps/ppt-web/src/routes/groups/disputes.test.tsx` | PR #3895 | 2026-11-29 | done | — |
+| 2 | test-gap | screen-map-drift (heuristic): PR #3899 touched ppt-web routes/* without updating docs/screens/ppt/* | `frontend/apps/ppt-web/src/routes/groups/messaging-community-auth-guard.route.test.tsx` | PR #3899 | 2026-11-29 | done | — |
+| 2 | test-gap | hotfix-no-test: PR #3900 fail-closed API_BASE_URL guard shipped with no regression test | `backend/servers/api-server/src/routes/integrations/install.rs` | PR #3900 | 2026-11-29 | dropped | — |
 | 2 | bug | FeedbackManager getFeedbackTypes() labels hardcoded English (Bug/Feature/Improvement/Question/Other) | `frontend/apps/mobile/src/onboarding/FeedbackManager.ts` (+1) | rotating-expert-review 2026-11-28 mobile-rn | 2026-11-28 | done | — |
-| 2 | bug | HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list | `frontend/apps/mobile/src/onboarding/HelpCenter.ts` (+1) | rotating-expert-review 2026-11-28 mobile-rn | 2026-11-28 | open | — |
 | 2 | test-gap | HelpCenter.ts has zero unit tests — 480 LOC module with vote-reversal, AsyncStorage persistence, search ranking | `frontend/apps/mobile/src/onboarding/HelpCenter.ts` | rotating-expert-review 2026-11-28 mobile-rn | 2026-11-28 | done | — |
 | 2 | test-gap | Hotfix-no-test: PR #3848 fix(api-server) 2FA fail-closed ships without a dedicated test file | `backend/servers/api-server/src/routes/auth/mod.rs` | PR #3848 | 2026-11-27 | done | — |
 | 2 | test-gap | Screen-map drift: PR #3788 touched reality-web /compare page without doc update | `frontend/apps/reality-web/src/app/[locale]/compare/page.tsx` | PR #3788 | 2026-11-27 | done | — |
@@ -127,7 +129,7 @@
 | 2 | bug | ppt-web AccountingInvoiceForm parseFloat on qty/unitPrice yields NaN, bypasses handleSubmit guard → NaN totals persisted | `frontend/apps/ppt-web/src/features/accounting/components/AccountingInvoiceForm.tsx` | rotating-expert-review [ppt-web-ui] 2026-10-28 (dispatcher tier-1d) | 2026-10-28 | done | — |
 | 2 | bug | ppt-web AccountingInvoiceForm persists stale item.vatRate=21 while UI shows country/type-derived rate — financial drift | `frontend/apps/ppt-web/src/features/accounting/components/AccountingInvoiceForm.tsx` | rotating-expert-review [ppt-web-ui] 2026-10-28 (dispatcher tier-1d) | 2026-10-28 | done | — |
 | 2 | bug | reality-server OS-RNG failure panics password-reset + SSO authorize paths (.expect on try_fill_bytes) | `backend/servers/reality-server/src/handlers/users/mod.rs` (+1) | rotating-expert-review [reality-server] 2026-10-28 | 2026-10-28 | done | — |
-| 2 | bug | reality-web listing edit handleSave coerces empty price to 0 via `Number(form.price) \\|\\| 0` — silent price=0 persist | `frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.tsx` | rotating-expert-review [reality-web] 2026-10-28 (dispatcher tier-1d) | 2026-10-28 | done | — |
+| 2 | bug | reality-web listing edit handleSave coerces empty price to 0 via `Number(form.price) // 0` — silent price=0 persist | `frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.tsx` | rotating-expert-review [reality-web] 2026-10-28 (dispatcher tier-1d) | 2026-10-28 | done | — |
 | 2 | bug | useNeighbors + usePrivacySettings bake mount-time token into api (useMemo [] deps) — stale Bearer after refresh | `frontend/apps/ppt-web/src/features/neighbors/hooks/useNeighbors.ts` (+1) | rotating-expert-review [ppt-web-core] 2026-10-27 | 2026-10-27 | done | — |
 | 2 | bug | violations.rs assign_violation: Manager can set assigned_to to a user outside the org (no org-membership check on assignee) | `backend/servers/api-server/src/routes/violations.rs` (+1) | rotating-expert-review [api-handlers] 2026-10-26 | 2026-10-26 | done | — |
 | 2 | test-gap | Screen-map drift: PR #3166 touched reality-web agency page without updating docs/screens/reality/ | `frontend/apps/reality-web/src/app/[locale]/agency/[slug]/page.tsx` (+1) | PR #3166 | 2026-10-26 | done | — |
@@ -308,6 +310,7 @@
 | 2 | test-gap | Screen-map drift: PR #460 touched reality-web listing page without a docs/screens/reality update | `frontend/apps/reality-web/src/app/[locale]/listings/[slug]/page.tsx` | PR #460 | 2026-05-25 | closed | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
+| 1 | refactor | churn: frontend/apps/mobile/src/App.tsx (3 touches, runs_seen will be 3 after this run) | `frontend/apps/mobile/src/App.tsx` | churn 2026-11-30 (+2) | 2026-11-30 | open | — |
 | 1 | refactor | churn: backend/servers/api-server/src/routes/listings.rs (625 lines churned, 2 touches this run) | `backend/servers/api-server/src/routes/listings.rs` | churn 2026-11-29 (+2) | 2026-11-29 | open | — |
 | 1 | refactor | api-server/services/accounting.rs churn — 2 touches (186/48 lines) around cross-currency matcher + decimal literals | `backend/servers/api-server/src/services/accounting.rs` | commit-log 2026-11-27..2026-11-28 (origin/dev) | 2026-11-28 | done | — |
 | 1 | refactor | api-server/services/notification.rs churn — 2 touches (203/24 lines) around deterministic group-key fix | `backend/servers/api-server/src/services/notification.rs` | commit-log 2026-11-27..2026-11-28 (origin/dev) | 2026-11-28 | done | — |

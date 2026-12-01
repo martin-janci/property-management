@@ -321,7 +321,19 @@ function createAxiosInstance(config: ApiClientConfig = {}): AxiosInstance {
         const authConfig = config as RetryableRequestConfig | undefined;
         if (authConfig && !authConfig.__authRetried) {
           authConfig.__authRetried = true;
-          const rotatedToken = await onUnauthorizedCallback();
+          // Per the UnauthorizedHandler contract (see its docstring), a handler
+          // that *throws* means the session could not be recovered — treat it
+          // exactly like a null/undefined return: swallow the thrown error and
+          // fall through to reject with the transformed ApiError below. Letting
+          // the raw thrown error propagate here would bypass
+          // `transformError(error)`, so `isApiError()` would be false and the
+          // `__authRetried` guard / retry loop would be skipped.
+          let rotatedToken: string | null | undefined;
+          try {
+            rotatedToken = await onUnauthorizedCallback();
+          } catch {
+            rotatedToken = null;
+          }
           if (rotatedToken) {
             // Inject the rotated token and replay the original request once.
             // The request interceptor also re-reads the (now refreshed) token
