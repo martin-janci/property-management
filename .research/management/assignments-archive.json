@@ -14238,6 +14238,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-core-route-toasts-i18n-gap-retry2",
+      "branch": "auto-impl/code-review-ppt-web-core-route-toasts-i1-753960fe",
+      "status": "failed",
+      "claimed_at": "2026-12-01T14:34:18Z",
+      "last_updated": "2026-12-01T14:41:41Z",
+      "status_changed_at": "2026-12-01T14:41:41Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=done — no-op: core-route toast i18n already complete on dev (180 static + 5 dynamic keys resolve across 6 bundles, zero hardcoded toast literals under src/routes); gap closed by already-merged work — redundant retry, nothing to ship",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-core-tokens-localstorage-xss",
       "branch": "auto-impl/code-review-ppt-web-core-tokens-localsto-bbccd4d5",
       "status": "failed",
@@ -17472,6 +17494,28 @@
       "merged_at": null,
       "specialist": "react-web",
       "implementer_summary": "pr=none status=done specialist=react-web note=no-op: finding stale — MoveFolderDialog already fully i18n-routed via t() with keys present in all 6 locales",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk-retry1",
+      "branch": "auto-impl/code-review-ppt-web-ui-move-folder-dialo-31bc055a",
+      "status": "failed",
+      "claimed_at": "2026-12-01T14:34:18Z",
+      "last_updated": "2026-12-01T14:40:33Z",
+      "status_changed_at": "2026-12-01T14:40:33Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked — already-resolved on dev (MoveFolderDialog fully i18n by PR #3858, 17 keys across 6 bundles, guard test passes); empty diff vs dev — redundant retry task, nothing to implement",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": false,
@@ -41876,5 +41920,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-01T14:34:43Z"
+  "archived_at": "2026-12-01T14:42:05Z"
 }
