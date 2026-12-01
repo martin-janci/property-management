@@ -2,13 +2,29 @@
   "$schema": "https://biomejs.dev/schemas/2.5.5/schema.json",
   "root": false,
   "extends": "//",
-  "plugins": ["./biome-plugins/no-hardcoded-strings.grit"],
   "linter": {
     "rules": {
       "correctness": {
-        "useHookAtTopLevel": "warn",
-        "useExhaustiveDependencies": "warn"
+        "useHookAtTopLevel": "error",
+        "useExhaustiveDependencies": "error"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**",
+        "!**/*.test.ts",
+        "!**/*.test.tsx",
+        "!**/*.spec.ts",
+        "!**/*.spec.tsx",
+        "!**/__tests__/**",
+        "!**/test/**",
+        "!**/test-utils/**",
+        "!**/*.testutils.ts",
+        "!**/*.testutils.tsx"
+      ],
+      "plugins": ["./biome-plugins/no-hardcoded-strings.grit"]
+    }
+  ]
 }
