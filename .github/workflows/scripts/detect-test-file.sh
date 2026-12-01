@@ -90,6 +90,14 @@ self_test() {
   # Positive cases — each should detect a test.
   run "rust integration test" "true" "backend/servers/api-server/tests/foo.rs"
   run "rust integration deep" "true" "backend/servers/api-server/tests/sub/dir/foo.rs"
+  # Post-split voice_webhooks/* layout: the routes moved from a single
+  # voice_webhooks.rs into a voice_webhooks/ module dir and their tests
+  # now live under tests/suites/. This fixture locks in that the gate
+  # still FIRES on a security PR touching those tests — a silent no-op
+  # here (detector failing to see the suites/ layout) would let a
+  # voice-webhook security fix merge without a regression test.
+  run "rust integration tests/suites (voice_webhooks post-split)" "true" \
+    "backend/servers/api-server/tests/suites/voice_webhook_signature_before_auth_tests.rs"
   run "rust unit _test.rs" "true" "backend/crates/db/src/queries_test.rs"
   run "rust unit _tests.rs" "true" "backend/crates/db/src/queries_tests.rs"
   run "rust unit test_*.rs nested" "true" "backend/crates/db/src/test_queries.rs"
@@ -107,6 +115,11 @@ self_test() {
 
   # Negative cases — none should detect a test.
   run "rust impl only" "false" "backend/servers/api-server/src/handlers/auth.rs"
+  # Post-split source dir only (no test): a security PR that edits the
+  # voice_webhooks/ module without adding a regression test MUST still
+  # read as "no test" so the gate blocks it.
+  run "voice_webhooks src only (no test)" "false" \
+    "$(printf '%s\n' "backend/servers/api-server/src/routes/voice_webhooks/signature.rs" "backend/servers/api-server/src/routes/voice_webhooks/verify.rs")"
   run "ts impl only" "false" "frontend/apps/ppt-web/src/api/client.ts"
   run "rust file with 'test' in path but not name" "false" "backend/crates/contests/src/foo.rs"
   run "kotlin impl only" "false" "mobile-native/shared/src/commonMain/kotlin/Auth.kt"
