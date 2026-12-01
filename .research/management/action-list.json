@@ -1158,18 +1158,6 @@
       "first_open_at": "2026-12-01T04:13:46Z"
     },
     {
-      "id": "pm-scrum-master-reconcile-sprint-status-yaml-add-a-note-that-the-3980-app-ts",
-      "action": "Reconcile sprint-status.yaml. Add a note that the #3980 App.tsx refactor is outside the 6 tracked modules. Decide whether App.tsx and NavButton.tsx churn (140 and 84, 3rd run seen) needs a follow-up decomposition item.",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-01",
-      "first_open_at": "2026-12-01T04:13:46Z"
-    },
-    {
       "id": "pm-scrum-master-unblock-kmp-cloud-builds-2652-2966-or-declare-the-mobile-nat",
       "action": "Unblock KMP cloud builds (#2652, #2966) or declare the mobile-native track out of cloud scope for this sprint",
       "owner_role": "pm-scrum-master",
@@ -1444,20 +1432,6 @@
       "first_open_at": "2026-12-01T12:28:20Z",
       "retry_of": "risky-churn-pr-3524-pl-json",
       "retry_round": 2
-    },
-    {
-      "id": "pm-devops-push-subtree-codeowners-2026-11-24-retry1",
-      "action": "Add a push/* CODEOWNERS entry (pm-backend + pm-qa) so push-subtree PRs (#3771 fcm, #3772 voice-webhook, future apns) get automatic reviewer attachment. [retry 1/2 of failed pm-devops-push-subtree-codeowners-2026-11-24]",
-      "owner_role": "pm-devops",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-01T12:28:20Z (retry_of=pm-devops-push-subtree-codeowners-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T04:43:22Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "retry_of": "pm-devops-push-subtree-codeowners-2026-11-24",
-      "retry_round": 1
     },
     {
       "id": "pm-devops-security-test-gate-path-filter-2026-11-24-retry1",

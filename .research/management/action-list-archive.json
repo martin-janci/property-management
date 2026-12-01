@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-01T12:30:35Z",
+  "archived_at": "2026-12-01T14:34:53Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -37470,6 +37470,27 @@
       }
     },
     {
+      "id": "pm-devops-push-subtree-codeowners-2026-11-24-retry1",
+      "action": "Add a push/* CODEOWNERS entry (pm-backend + pm-qa) so push-subtree PRs (#3771 fcm, #3772 voice-webhook, future apns) get automatic reviewer attachment. [retry 1/2 of failed pm-devops-push-subtree-codeowners-2026-11-24]",
+      "owner_role": "pm-devops",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-01T12:28:20Z (retry_of=pm-devops-push-subtree-codeowners-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T04:43:22Z) | gc1-reconcile 2026-12-01T14:30:15Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "retry_of": "pm-devops-push-subtree-codeowners-2026-11-24",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-01T14:30:15Z"
+      }
+    },
+    {
       "id": "pm-devops-quarantine-burndown-cadence-2026-11-24",
       "action": "Draft a quarantine burn-down cadence (track 2 of active sprint, 201 rows, due 2027-02-19, zero progress in 2 weeks). Weekly dispatcher-visible metric + first-wave batch per owner (193/6/2).",
       "owner_role": "pm-devops",
@@ -39102,6 +39123,25 @@
         "merged_pr": 3177,
         "merged_at": "2026-10-27T02:29:30Z",
         "at": "2026-10-27T06:26:30Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-reconcile-sprint-status-yaml-add-a-note-that-the-3980-app-ts",
+      "action": "Reconcile sprint-status.yaml. Add a note that the #3980 App.tsx refactor is outside the 6 tracked modules. Decide whether App.tsx and NavButton.tsx churn (140 and 84, 3rd run seen) needs a follow-up decomposition item.",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-01T14:30:15Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3986,
+        "merged_at": "2026-12-01T12:41:08Z",
+        "at": "2026-12-01T14:30:15Z"
       }
     },
     {
