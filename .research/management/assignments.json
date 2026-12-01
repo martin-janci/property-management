@@ -115,18 +115,18 @@
     {
       "task_id": "code-review-mobile-rn-biome-lint-gate-tripped",
       "branch": "auto-impl/code-review-mobile-rn-biome-lint-gate-tr-883b0dae",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-01T14:34:18Z",
-      "last_updated": "2026-12-01T14:34:18Z",
-      "status_changed_at": "2026-12-01T14:34:18Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-01T14:48:05Z",
+      "status_changed_at": "2026-12-01T14:48:05Z",
+      "pr_number": 3994,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3994",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=3994 status=done specialist=react-native — flipped mobile biome gate warn->error (#3584); scoped grit plugin to non-test files (7 hits were test fixtures); collateral-fixed parity test broken by #3988 vote.rs split; verify green 1335 tests. Reviewer note: 2 flagged deviations (grit override vs t(); CLAUDE.md severity-table edit beyond status-line)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -179,5 +179,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-01T14:42:05Z"
+  "generated": "2026-12-01T14:48:05Z"
 }
