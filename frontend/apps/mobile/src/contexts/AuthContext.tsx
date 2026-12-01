@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { onSessionExpired } from '../hooks/useApi';
 import { feedbackManager } from '../onboarding/FeedbackManager';
 import { resetLocalData } from '../services/resetLocalData';
 import { isJwtExpired } from '../utils/jwt';
@@ -339,8 +340,9 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
         if (error instanceof TokenRefreshNetworkError) {
           // Offline: the refresh token may still be valid, we just can't reach
           // the server. Keep the stale token so the session survives without a
-          // network — apiRequest refreshes it opportunistically (or the server
-          // 401s and the auth-gate tears it down) once connectivity returns.
+          // network — apiRequest refreshes it on the first 401 once
+          // connectivity returns, and if the server rejects the refresh token
+          // it fires `onSessionExpired`, which logs out (see the effect below).
           return { status: 'usable', accessToken };
         }
         // Server rejected the refresh token — refreshToken() already logged out
@@ -538,6 +540,29 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
   useEffect(() => {
     feedbackManager.setAuthToken(state.accessToken);
   }, [state.accessToken]);
+
+  // Tear the session down when `apiRequest` reports that the server rejected
+  // the refresh token on a 401 (revoked / expired / reused). Without this the
+  // user stayed "signed in" with every call failing until they found the logout
+  // button. Network failures never reach this channel, so offline sessions
+  // survive. Concurrent 401s are deduped by the single-flighted refresh, and
+  // the ref guards against a second expiry landing mid-logout.
+  const sessionExpiryLogoutRef = useRef(false);
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        if (sessionExpiryLogoutRef.current) return;
+        sessionExpiryLogoutRef.current = true;
+        logout()
+          .catch(() => {
+            // logout() already logged the failure.
+          })
+          .finally(() => {
+            sessionExpiryLogoutRef.current = false;
+          });
+      }),
+    [logout]
+  );
 
   const value = useMemo<AuthContextValue>(
     () => ({

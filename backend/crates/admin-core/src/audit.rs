@@ -17,6 +17,38 @@ use uuid::Uuid;
 
 use crate::{AdminError, Capability};
 
+/// Maximum width of `audit_logs.ip_address` (VARCHAR(45)) — covers IPv6.
+pub const AUDIT_IP_MAX_LEN: usize = 45;
+
+/// Truncate `value` to at most [`AUDIT_IP_MAX_LEN`] bytes on a char boundary
+/// so it always fits `audit_logs.ip_address`.
+pub fn truncate_audit_ip(value: &str) -> &str {
+    let end = value
+        .char_indices()
+        .take_while(|(i, c)| i + c.len_utf8() <= AUDIT_IP_MAX_LEN)
+        .last()
+        .map(|(i, c)| i + c.len_utf8())
+        .unwrap_or(0);
+    &value[..end]
+}
+
+/// Extract the client IP for audit logging from the `x-forwarded-for`
+/// header: the first (leftmost) entry, trimmed and truncated to
+/// [`AUDIT_IP_MAX_LEN`]. Writing the raw header would make the audit INSERT
+/// fail ("value too long") for a comma-chained or padded header, silently
+/// dropping the audit row.
+///
+/// Returns `None` when the header is absent, non-ASCII, or empty after
+/// trimming.
+pub fn client_ip_from_headers(headers: &axum::http::HeaderMap) -> Option<&str> {
+    let raw = headers.get("x-forwarded-for")?.to_str().ok()?;
+    let first = raw.split(',').next()?.trim();
+    if first.is_empty() {
+        return None;
+    }
+    Some(truncate_audit_ip(first))
+}
+
 /// Outcome of an audited action.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -133,7 +165,8 @@ impl AuditWriter for PgAuditWriter {
         .bind(target_type)
         .bind(target_id)
         .bind(details)
-        .bind(ip)
+        // Defence in depth: never let an overlong value fail the INSERT.
+        .bind(ip.map(truncate_audit_ip))
         .bind(user_agent)
         .fetch_one(&self.pool)
         .await
@@ -182,6 +215,23 @@ mod tests {
         assert_eq!(h1, h2);
         assert_eq!(h1.len(), 64);
         assert!(h1.chars().all(|c| c.is_ascii_hexdigit()));
+    }
+
+    #[test]
+    fn client_ip_takes_first_hop_and_truncates() {
+        let mut h = axum::http::HeaderMap::new();
+        assert_eq!(client_ip_from_headers(&h), None);
+        h.insert(
+            "x-forwarded-for",
+            "1.1.1.1, 2.2.2.2, 3.3.3.3, 4.4.4.4, 5.5.5.5, 6.6.6.6"
+                .parse()
+                .unwrap(),
+        );
+        assert_eq!(client_ip_from_headers(&h), Some("1.1.1.1"));
+        let long = "a".repeat(80);
+        h.insert("x-forwarded-for", long.parse().unwrap());
+        assert_eq!(client_ip_from_headers(&h).unwrap().len(), AUDIT_IP_MAX_LEN);
+        assert_eq!(truncate_audit_ip("::1"), "::1");
     }
 
     #[test]

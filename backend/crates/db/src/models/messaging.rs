@@ -295,11 +295,43 @@ pub struct CreateBlock {
 // ============================================================================
 
 /// Truncate content for preview display
+///
+/// Truncates on a character boundary (not a byte index) so multi-byte UTF-8
+/// text (sk/cs/de diacritics, emoji) never panics.
 fn truncate_preview(content: &str) -> String {
-    const MAX_PREVIEW_LENGTH: usize = 100;
-    if content.len() <= MAX_PREVIEW_LENGTH {
-        content.to_string()
-    } else {
-        format!("{}...", &content[..MAX_PREVIEW_LENGTH])
+    const MAX_PREVIEW_CHARS: usize = 100;
+    match content.char_indices().nth(MAX_PREVIEW_CHARS) {
+        None => content.to_string(),
+        Some((idx, _)) => format!("{}...", &content[..idx]),
+    }
+}
+
+#[cfg(test)]
+mod truncate_preview_tests {
+    use super::truncate_preview;
+
+    #[test]
+    fn short_content_is_unchanged() {
+        assert_eq!(truncate_preview("Dobrý deň"), "Dobrý deň");
+        assert_eq!(truncate_preview(""), "");
+    }
+
+    #[test]
+    fn exactly_max_chars_is_unchanged() {
+        let s = "á".repeat(100);
+        assert_eq!(truncate_preview(&s), s);
+    }
+
+    #[test]
+    fn multibyte_content_truncates_on_char_boundary() {
+        // 1 ASCII byte then 2-byte chars: byte 100 falls inside a char.
+        let s = format!("x{}", "á".repeat(120));
+        let out = truncate_preview(&s);
+        assert!(out.ends_with("..."));
+        assert_eq!(out.trim_end_matches("...").chars().count(), 100);
+
+        let emoji = "😀".repeat(150);
+        let out = truncate_preview(&emoji);
+        assert_eq!(out, format!("{}...", "😀".repeat(100)));
     }
 }

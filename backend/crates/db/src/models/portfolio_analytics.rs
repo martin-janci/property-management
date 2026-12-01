@@ -34,6 +34,9 @@ pub enum AggregationPeriod {
     Weekly,
     Monthly,
     Quarterly,
+    /// Stored as `'annual'` in the Postgres `aggregation_period` enum
+    /// (00091); the API keeps exposing `"yearly"`.
+    #[sqlx(rename = "annual")]
     Yearly,
 }
 

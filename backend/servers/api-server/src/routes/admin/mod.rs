@@ -38,40 +38,13 @@ use axum::Router;
 
 use crate::state::AppState;
 
-/// Maximum width of `audit_logs.ip_address` (VARCHAR(45)) — covers IPv6.
-/// Defined here so the audit-row construction never silently fails its
-/// INSERT because an upstream proxy passed back a comma-separated chain.
-pub(super) const AUDIT_IP_MAX_LEN: usize = 45;
-
 /// Extract the client IP for audit logging from the `x-forwarded-for`
-/// header.
+/// header (first entry, trimmed, truncated to fit the VARCHAR(45) `audit_logs.ip_address` column).
 ///
-/// `x-forwarded-for` is canonically a comma-separated list (`client, proxy1,
-/// proxy2`). The leftmost entry is the original client; downstream entries
-/// are intermediaries. We take the first entry, trim whitespace, and
-/// truncate at [`AUDIT_IP_MAX_LEN`] (45) so the value always fits the
-/// `audit_logs.ip_address` column. Returning the raw header value risks
-/// silently dropping the audit row when the column rejects an overlong
-/// chain — see PR #300 review.
-///
-/// Returns `None` when the header is absent, non-ASCII, or empty after
-/// trimming, matching the previous `.and_then(|h| h.to_str().ok())`
-/// behaviour at the call sites.
+/// Delegates to [`admin_core::audit::client_ip_from_headers`], which the
+/// `RequireCapability` extractor also uses — see PR #300 review.
 pub(super) fn audit_ip_from_headers(headers: &HeaderMap) -> Option<&str> {
-    let raw = headers.get("x-forwarded-for")?.to_str().ok()?;
-    let first = raw.split(',').next()?.trim();
-    if first.is_empty() {
-        return None;
-    }
-    // Truncate on a char boundary; ASCII IPs are 1-byte chars so this is a
-    // no-op for valid IPs but keeps us safe if a proxy injects garbage.
-    let end = first
-        .char_indices()
-        .take_while(|(i, _)| *i < AUDIT_IP_MAX_LEN)
-        .last()
-        .map(|(i, c)| i + c.len_utf8())
-        .unwrap_or(0);
-    Some(&first[..end])
+    admin_core::audit::client_ip_from_headers(headers)
 }
 
 /// Combined `/api/v1/admin` router. Layered with admin extensions in

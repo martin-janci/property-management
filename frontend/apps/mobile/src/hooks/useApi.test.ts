@@ -26,7 +26,13 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 import * as SecureStore from 'expo-secure-store';
 import { createElement, type ReactNode } from 'react';
 import { makeJwt } from '../test/jwt';
-import { apiRequest, getTenantId, useTenantId } from './useApi';
+import {
+  apiRequest,
+  getTenantId,
+  onSessionExpired,
+  SessionExpiredError,
+  useTenantId,
+} from './useApi';
 
 // Fixed base URL so the relative-path composition is deterministic (the real
 // resolver is env/platform-dependent).
@@ -409,6 +415,111 @@ describe('apiRequest — 401 token refresh', () => {
 
     await expect(apiRequest('/api/v1/me')).rejects.toThrow('still unauthorized');
     expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe('apiRequest — session expiry on a rejected refresh', () => {
+  let fetchMock: jest.Mock;
+  let originalFetch: typeof globalThis.fetch;
+  let expired: jest.Mock;
+  let unsubscribe: () => void;
+
+  const res = (status: number, body: unknown = {}) => ({
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  });
+
+  function primeStore(access: string | null, refresh: string | null) {
+    mockedGetItem.mockImplementation(async (key: string) => {
+      if (key === ACCESS_TOKEN_KEY) return access;
+      if (key === REFRESH_TOKEN_KEY) return refresh;
+      return null;
+    });
+  }
+
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+    fetchMock = jest.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    expired = jest.fn();
+    unsubscribe = onSessionExpired(expired);
+  });
+
+  afterEach(() => {
+    unsubscribe();
+    globalThis.fetch = originalFetch;
+  });
+
+  it('notifies once and throws SessionExpiredError when the server rejects the refresh token', async () => {
+    primeStore(makeJwt({ tenant_id: 'org-42' }), 'refresh-abc');
+    fetchMock
+      .mockResolvedValueOnce(res(401, { message: 'token expired' }))
+      .mockResolvedValueOnce(res(401, { message: 'refresh rejected' }));
+
+    const err = await apiRequest('/api/v1/me').catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(SessionExpiredError);
+    expect((err as Error).message).toBe('token expired');
+    expect(expired).toHaveBeenCalledTimes(1);
+  });
+
+  it('notifies when no refresh token is stored', async () => {
+    primeStore(makeJwt({ tenant_id: 'org-42' }), null);
+    fetchMock.mockResolvedValueOnce(res(401, { message: 'Unauthorized' }));
+
+    await expect(apiRequest('/api/v1/me')).rejects.toBeInstanceOf(SessionExpiredError);
+    expect(expired).toHaveBeenCalledTimes(1);
+  });
+
+  it('notifies only once for concurrent 401s sharing one refresh', async () => {
+    primeStore(makeJwt({ tenant_id: 'org-42' }), 'refresh-abc');
+    fetchMock.mockImplementation(async (url: string) =>
+      url.endsWith('/auth/refresh') ? res(403) : res(401, { message: 'token expired' })
+    );
+
+    await Promise.allSettled([apiRequest('/api/v1/a'), apiRequest('/api/v1/b')]);
+    expect(expired).toHaveBeenCalledTimes(1);
+  });
+
+  it('does NOT end the session when the refresh fails on the network', async () => {
+    primeStore(makeJwt({ tenant_id: 'org-42' }), 'refresh-abc');
+    fetchMock
+      .mockResolvedValueOnce(res(401, { message: 'token expired' }))
+      .mockRejectedValueOnce(new TypeError('Network request failed'));
+
+    const err = await apiRequest('/api/v1/me').catch((e: unknown) => e);
+    expect(err).not.toBeInstanceOf(SessionExpiredError);
+    expect((err as Error).message).toBe('token expired');
+    expect(expired).not.toHaveBeenCalled();
+  });
+
+  it('does NOT end the session when the refresh endpoint 5xxs', async () => {
+    primeStore(makeJwt({ tenant_id: 'org-42' }), 'refresh-abc');
+    fetchMock
+      .mockResolvedValueOnce(res(401, { message: 'token expired' }))
+      .mockResolvedValueOnce(res(503));
+
+    await expect(apiRequest('/api/v1/me')).rejects.toThrow('token expired');
+    expect(expired).not.toHaveBeenCalled();
+  });
+
+  it('does NOT end the session when the refresh token was rotated concurrently', async () => {
+    let refresh = 'refresh-abc';
+    mockedGetItem.mockImplementation(async (key: string) => {
+      if (key === ACCESS_TOKEN_KEY) return makeJwt({ tenant_id: 'org-42' });
+      if (key === REFRESH_TOKEN_KEY) return refresh;
+      return null;
+    });
+    fetchMock
+      .mockResolvedValueOnce(res(401, { message: 'token expired' }))
+      .mockImplementationOnce(async () => {
+        // AuthContext rotated the token while our refresh was in flight.
+        refresh = 'refresh-rotated';
+        return res(401);
+      });
+
+    await expect(apiRequest('/api/v1/me')).rejects.toThrow('token expired');
+    expect(expired).not.toHaveBeenCalled();
   });
 });
 

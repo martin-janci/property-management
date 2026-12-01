@@ -609,6 +609,38 @@ impl OAuthRepository {
         Ok(true)
     }
 
+    /// Revoke every OAuth access and refresh token issued to a user, across
+    /// all clients. Used when the account is suspended (or its credentials
+    /// are reset) so that third-party OAuth grants cannot keep minting
+    /// tokens for it. Returns the total number of tokens revoked.
+    pub async fn revoke_all_user_tokens(&self, user_id: Uuid) -> Result<u64, SqlxError> {
+        let mut tx = self.pool.begin().await?;
+
+        let access = sqlx::query(
+            r#"
+            UPDATE oauth_access_tokens SET revoked_at = NOW()
+            WHERE user_id = $1 AND revoked_at IS NULL
+            "#,
+        )
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?;
+
+        let refresh = sqlx::query(
+            r#"
+            UPDATE oauth_refresh_tokens SET revoked_at = NOW()
+            WHERE user_id = $1 AND revoked_at IS NULL
+            "#,
+        )
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?;
+
+        tx.commit().await?;
+
+        Ok(access.rows_affected() + refresh.rows_affected())
+    }
+
     // ==================== Cleanup ====================
 
     /// Cleanup expired OAuth data.

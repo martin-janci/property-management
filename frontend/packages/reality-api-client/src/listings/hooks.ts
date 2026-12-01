@@ -17,43 +17,25 @@ import type {
   PaginatedListings,
   SearchSuggestion,
 } from './types';
-
-// Helper to build query string
-function buildQueryString(filters: ListingFilters, page = 1, pageSize = 20): string {
-  const params = new URLSearchParams();
-  params.set('page', String(page));
-  params.set('pageSize', String(pageSize));
-
-  if (filters.query) params.set('q', filters.query);
-  if (filters.transactionType) params.set('transactionType', filters.transactionType);
-  if (filters.propertyType?.length) params.set('propertyType', filters.propertyType.join(','));
-  if (filters.priceMin !== undefined) params.set('priceMin', String(filters.priceMin));
-  if (filters.priceMax !== undefined) params.set('priceMax', String(filters.priceMax));
-  if (filters.areaMin !== undefined) params.set('areaMin', String(filters.areaMin));
-  if (filters.areaMax !== undefined) params.set('areaMax', String(filters.areaMax));
-  if (filters.roomsMin !== undefined) params.set('roomsMin', String(filters.roomsMin));
-  if (filters.roomsMax !== undefined) params.set('roomsMax', String(filters.roomsMax));
-  if (filters.bedroomsMin !== undefined) params.set('bedroomsMin', String(filters.bedroomsMin));
-  if (filters.city) params.set('city', filters.city);
-  if (filters.district) params.set('district', filters.district);
-  if (filters.features?.length) params.set('features', filters.features.join(','));
-  if (filters.sortBy) params.set('sortBy', filters.sortBy);
-  if (filters.sortOrder) params.set('sortOrder', filters.sortOrder);
-
-  return params.toString();
-}
+import {
+  buildListingSearchQuery,
+  type ListingSearchResponseWire,
+  mapListingSearchResponse,
+} from './wire';
 
 // Listings Search with Pagination
 export function useListings(filters: ListingFilters = {}, page = 1, pageSize = 20) {
   return useQuery({
     queryKey: ['listings', filters, page],
     queryFn: async (): Promise<PaginatedListings> => {
-      const queryString = buildQueryString(filters, page, pageSize);
+      const queryString = buildListingSearchQuery(filters, page, pageSize);
       const response = await portalFetch(`${getApiBase()}/api/v1/listings?${queryString}`, {
         credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to fetch listings');
-      return response.json();
+      // Server answers `{ listings, total, page, limit }` with snake_case rows.
+      const wire: ListingSearchResponseWire = await response.json();
+      return mapListingSearchResponse(wire, pageSize);
     },
   });
 }
@@ -63,12 +45,14 @@ export function useInfiniteListings(filters: ListingFilters = {}, pageSize = 20)
   return useInfiniteQuery({
     queryKey: ['listings-infinite', filters],
     queryFn: async ({ pageParam = 1 }): Promise<PaginatedListings> => {
-      const queryString = buildQueryString(filters, pageParam, pageSize);
+      const queryString = buildListingSearchQuery(filters, pageParam, pageSize);
       const response = await portalFetch(`${getApiBase()}/api/v1/listings?${queryString}`, {
         credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to fetch listings');
-      return response.json();
+      // Server answers `{ listings, total, page, limit }` with snake_case rows.
+      const wire: ListingSearchResponseWire = await response.json();
+      return mapListingSearchResponse(wire, pageSize);
     },
     getNextPageParam: (lastPage) => {
       if (lastPage.page < lastPage.totalPages) {
@@ -154,10 +138,18 @@ export function useToggleFavorite() {
       listingId: string;
       isFavorite: boolean;
     }): Promise<void> => {
-      const response = await portalFetch(`${getApiBase()}/api/v1/favorites/${listingId}`, {
-        method: isFavorite ? 'DELETE' : 'POST',
-        credentials: 'include',
-      });
+      // reality-server's add handler takes `Json<AddFavorite>`, which axum
+      // rejects with 415 unless the request carries a JSON content type and
+      // body — so POST must send `{}` (DELETE has no body).
+      const init: RequestInit = isFavorite
+        ? { method: 'DELETE', credentials: 'include' }
+        : {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({}),
+          };
+      const response = await portalFetch(`${getApiBase()}/api/v1/favorites/${listingId}`, init);
       if (!response.ok) throw new Error('Failed to toggle favorite');
     },
     onSuccess: () => {

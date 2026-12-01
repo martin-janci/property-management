@@ -431,6 +431,13 @@ pub async fn suspend_user(
         tracing::error!(error = %e, "Failed to revoke user sessions");
     }
 
+    // Revoke third-party OAuth grants' tokens too — otherwise an OAuth
+    // client holding a refresh token keeps minting access tokens for the
+    // suspended account (the token endpoint also rejects non-active users).
+    if let Err(e) = state.oauth_repo.revoke_all_user_tokens(user_id).await {
+        tracing::error!(error = %e, "Failed to revoke user OAuth tokens");
+    }
+
     tracing::info!(
         user_id = %user_id,
         admin_id = %admin_id,

@@ -53,6 +53,7 @@ pub async fn confirm_match(
             tracing::error!("Failed to confirm match: {}", e);
             match e {
                 common::errors::AppError::NotFound(_) => StatusCode::NOT_FOUND,
+                common::errors::AppError::Conflict(_) => StatusCode::CONFLICT,
                 _ => StatusCode::INTERNAL_SERVER_ERROR,
             }
         })?;
@@ -83,6 +84,7 @@ pub async fn reject_match(
             tracing::error!("Failed to reject match: {}", e);
             match e {
                 common::errors::AppError::NotFound(_) => StatusCode::NOT_FOUND,
+                common::errors::AppError::Conflict(_) => StatusCode::CONFLICT,
                 _ => StatusCode::INTERNAL_SERVER_ERROR,
             }
         })?;

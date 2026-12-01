@@ -47,16 +47,16 @@ export function SentimentAlertsPanel({
             <li key={alert.id} className="flex items-center justify-between gap-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-gray-900">
-                  {ALERT_TYPE_KEYS[alert.alertType]
-                    ? t(ALERT_TYPE_KEYS[alert.alertType])
-                    : alert.alertType}
+                  {ALERT_TYPE_KEYS[alert.alert_type]
+                    ? t(ALERT_TYPE_KEYS[alert.alert_type])
+                    : alert.alert_type}
                 </p>
                 <p className="text-xs text-gray-500">
                   {t('sentiment.alertMeta', {
                     defaultValue: 'Score {{score}} · threshold {{threshold}} · {{date}}',
-                    score: alert.currentSentiment.toFixed(2),
-                    threshold: alert.thresholdBreached.toFixed(2),
-                    date: new Date(alert.createdAt).toLocaleDateString(getActiveLocale()),
+                    score: alert.current_sentiment.toFixed(2),
+                    threshold: alert.threshold_breached.toFixed(2),
+                    date: new Date(alert.created_at).toLocaleDateString(getActiveLocale()),
                   })}
                 </p>
               </div>

@@ -226,11 +226,11 @@ async fn register_guest_for_org_returning_decodes_status(pool: PgPool) {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn get_guests_for_booking_decodes_status(pool: PgPool) {
-    let (_org, _unit, booking_id, _guest, _block, _feed, _token) = seed(&pool).await;
+    let (org, _unit, booking_id, _guest, _block, _feed, _token) = seed(&pool).await;
     let repo = RentalRepository::new(pool.clone());
 
     let guests = repo
-        .get_guests_for_booking(booking_id)
+        .get_guests_for_booking(org, booking_id)
         .await
         .expect("get_guests_for_booking must decode the guest_registration_status enum (BIT-118)");
     assert_eq!(guests.len(), 1);

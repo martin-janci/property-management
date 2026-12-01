@@ -27,7 +27,7 @@
 use crate::models::two_factor_auth::{CreateTwoFactorAuth, TwoFactorAuth};
 use crate::DbPool;
 use chrono::Utc;
-use sqlx::{Error as SqlxError, Executor, Postgres};
+use sqlx::{Acquire, Error as SqlxError, Executor, PgConnection, Postgres};
 use uuid::Uuid;
 
 /// Repository for two-factor authentication operations.
@@ -224,6 +224,10 @@ impl TwoFactorAuthRepository {
     }
 
     /// Regenerate backup codes (replaces all existing codes) with RLS context.
+    ///
+    /// Legacy: writes only the JSONB `user_2fa.backup_codes` column and does
+    /// NOT invalidate rows in `mfa_recovery_codes`. Use
+    /// [`Self::replace_recovery_codes_rls`] for user-facing regeneration.
     pub async fn regenerate_backup_codes_rls<'e, E>(
         &self,
         executor: E,
@@ -249,6 +253,198 @@ impl TwoFactorAuthRepository {
         .bind(new_codes.len() as i32)
         .fetch_optional(executor)
         .await
+    }
+
+    // ========================================================================
+    // Per-row recovery codes (`mfa_recovery_codes`, migration 00149)
+    // ========================================================================
+
+    /// List the caller's unused recovery codes as `(id, code_hash)` pairs.
+    pub async fn list_unused_recovery_codes_rls<'e, E>(
+        &self,
+        executor: E,
+        user_id: Uuid,
+    ) -> Result<Vec<(Uuid, String)>, SqlxError>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        sqlx::query_as::<_, (Uuid, String)>(
+            "SELECT id, code_hash FROM mfa_recovery_codes \
+             WHERE user_id = $1 AND used_at IS NULL ORDER BY created_at, id",
+        )
+        .bind(user_id)
+        .fetch_all(executor)
+        .await
+    }
+
+    /// Atomically consume one recovery code and decrement
+    /// `user_2fa.backup_codes_remaining` in a single statement.
+    ///
+    /// Returns `true` only when THIS call flipped the row from unused to used
+    /// (`used_at IS NULL` guard), so two concurrent requests presenting the
+    /// same code cannot both succeed.
+    pub async fn consume_recovery_code_rls<'e, E>(
+        &self,
+        executor: E,
+        user_id: Uuid,
+        code_id: Uuid,
+    ) -> Result<bool, SqlxError>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        let consumed: i64 = sqlx::query_scalar(
+            r#"
+            WITH consumed AS (
+                UPDATE mfa_recovery_codes
+                SET used_at = NOW()
+                WHERE id = $1 AND user_id = $2 AND used_at IS NULL
+                RETURNING user_id
+            ),
+            synced AS (
+                UPDATE user_2fa
+                SET backup_codes_remaining = GREATEST(backup_codes_remaining - 1, 0),
+                    updated_at = NOW()
+                WHERE user_id IN (SELECT user_id FROM consumed)
+            )
+            SELECT COUNT(*) FROM consumed
+            "#,
+        )
+        .bind(code_id)
+        .bind(user_id)
+        .fetch_one(executor)
+        .await?;
+        Ok(consumed == 1)
+    }
+
+    /// Replace a user's recovery codes: invalidate every still-unused code,
+    /// insert the new hashes, clear the legacy JSONB `backup_codes` column and
+    /// set `backup_codes_remaining` — all in one transaction on `conn`
+    /// (pass the request's RLS connection).
+    ///
+    /// Returns `false` (and rolls back) when the user has no `user_2fa` row.
+    pub async fn replace_recovery_codes_rls(
+        &self,
+        conn: &mut PgConnection,
+        user_id: Uuid,
+        new_hashes: &[String],
+    ) -> Result<bool, SqlxError> {
+        let mut tx = conn.begin().await?;
+
+        // Invalidate (not delete) previous codes so the audit trail is kept
+        // and so an old, possibly leaked code stops working immediately.
+        sqlx::query(
+            "UPDATE mfa_recovery_codes SET used_at = NOW() \
+             WHERE user_id = $1 AND used_at IS NULL",
+        )
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?;
+
+        for hash in new_hashes {
+            sqlx::query("INSERT INTO mfa_recovery_codes (user_id, code_hash) VALUES ($1, $2)")
+                .bind(user_id)
+                .bind(hash)
+                .execute(&mut *tx)
+                .await?;
+        }
+
+        let updated = sqlx::query(
+            r#"
+            UPDATE user_2fa
+            SET backup_codes = '[]'::jsonb,
+                backup_codes_remaining = $2,
+                updated_at = NOW()
+            WHERE user_id = $1
+            "#,
+        )
+        .bind(user_id)
+        .bind(new_hashes.len() as i32)
+        .execute(&mut *tx)
+        .await?;
+
+        if updated.rows_affected() == 0 {
+            tx.rollback().await?;
+            return Ok(false);
+        }
+
+        tx.commit().await?;
+        Ok(true)
+    }
+
+    /// Atomically consume a legacy JSONB backup code (compare-and-swap).
+    ///
+    /// The element at `code_index` is cleared only if it still equals
+    /// `expected_hash` (the hash the caller verified against), so concurrent
+    /// requests presenting the same code cannot both consume it. Returns
+    /// `Some` only when this call consumed the code.
+    pub async fn consume_legacy_backup_code_rls<'e, E>(
+        &self,
+        executor: E,
+        user_id: Uuid,
+        code_index: usize,
+        expected_hash: &str,
+    ) -> Result<Option<TwoFactorAuth>, SqlxError>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        if expected_hash.is_empty() {
+            return Ok(None);
+        }
+        let idx = i32::try_from(code_index).map_err(|e| SqlxError::Protocol(e.to_string()))?;
+        sqlx::query_as::<_, TwoFactorAuth>(
+            r#"
+            UPDATE user_2fa
+            SET backup_codes = jsonb_set(backup_codes, ARRAY[($2::int4)::text], '""'::jsonb),
+                backup_codes_remaining = GREATEST(backup_codes_remaining - 1, 0),
+                updated_at = NOW()
+            WHERE user_id = $1
+              AND jsonb_typeof(backup_codes) = 'array'
+              AND backup_codes ->> ($2::int4) = $3
+            RETURNING *
+            "#,
+        )
+        .bind(user_id)
+        .bind(idx)
+        .bind(expected_hash)
+        .fetch_optional(executor)
+        .await
+    }
+
+    /// Pre-auth login path: list unused recovery codes.
+    ///
+    /// Login runs before any RLS context exists (2FA is user-level, not
+    /// tenant-scoped), so this deliberately uses the internal pool — the same
+    /// bypass as the login-path `get_by_user_id`. Scoped by `user_id` of the
+    /// password-verified user.
+    pub async fn list_unused_recovery_codes_for_login(
+        &self,
+        user_id: Uuid,
+    ) -> Result<Vec<(Uuid, String)>, SqlxError> {
+        self.list_unused_recovery_codes_rls(&self.pool, user_id)
+            .await
+    }
+
+    /// Pre-auth login path: atomically consume a recovery code
+    /// (see [`Self::list_unused_recovery_codes_for_login`] for why the pool).
+    pub async fn consume_recovery_code_for_login(
+        &self,
+        user_id: Uuid,
+        code_id: Uuid,
+    ) -> Result<bool, SqlxError> {
+        self.consume_recovery_code_rls(&self.pool, user_id, code_id)
+            .await
+    }
+
+    /// Pre-auth login path: atomically consume a legacy JSONB backup code
+    /// (see [`Self::list_unused_recovery_codes_for_login`] for why the pool).
+    pub async fn consume_legacy_backup_code_for_login(
+        &self,
+        user_id: Uuid,
+        code_index: usize,
+        expected_hash: &str,
+    ) -> Result<Option<TwoFactorAuth>, SqlxError> {
+        self.consume_legacy_backup_code_rls(&self.pool, user_id, code_index, expected_hash)
+            .await
     }
 
     // ========================================================================

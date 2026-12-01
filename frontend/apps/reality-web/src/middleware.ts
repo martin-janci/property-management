@@ -66,8 +66,9 @@ export default async function middleware(request: NextRequest) {
  * duplicated here. Keep them in sync.
  */
 function getApiInternalUrl(): string {
+  // Never NEXT_PUBLIC_API_URL: that is reality-server, which has no /tenant-config.
   const raw =
-    process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
+    process.env.TENANT_CONFIG_API_URL || process.env.API_INTERNAL_URL || 'http://localhost:8080';
   return raw.replace(/\/+$/, '');
 }
 

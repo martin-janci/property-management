@@ -26,16 +26,27 @@ import { useApiQuery } from '../../hooks/useApi';
 import { formatDate } from '../../i18n/format';
 import { colors, screenStyles as s } from '../shared/screenStyles';
 
-interface ApiNewsArticleDetail {
+/**
+ * Wire shape of `GET /api/v1/news/{id}` — the api-server's
+ * `ArticleDetailResponse { article, media, user_reaction, reaction_counts }`.
+ * `article` is `ArticleWithDetails`, which flattens a `NewsArticle` (body in
+ * `content`, image in `cover_image_url`). The server sends no category.
+ */
+interface ApiNewsArticle {
   id: string;
   title: string;
-  summary?: string | null;
+  content?: string | null;
   excerpt?: string | null;
-  body?: string | null;
-  category?: string | null;
+  cover_image_url?: string | null;
   published_at?: string | null;
   created_at: string;
-  image_url?: string | null;
+}
+
+interface ApiArticleDetailResponse {
+  article: ApiNewsArticle;
+  media?: unknown[];
+  user_reaction?: string | null;
+  reaction_counts?: unknown;
 }
 
 export const articleDetailKey = (id: string) => ['news', 'detail', id] as const;
@@ -48,7 +59,7 @@ interface ArticleDetailScreenProps {
 export function ArticleDetailScreen({ articleId, onBack }: ArticleDetailScreenProps) {
   const { t } = useTranslation();
 
-  const { data, isLoading, error } = useApiQuery<ApiNewsArticleDetail>(
+  const { data, isLoading, error } = useApiQuery<ApiArticleDetailResponse>(
     articleDetailKey(articleId ?? ''),
     `/api/v1/news/${articleId}`,
     { staleTime: 60_000, enabled: !!articleId }
@@ -85,7 +96,7 @@ export function ArticleDetailScreen({ articleId, onBack }: ArticleDetailScreenPr
     );
   }
 
-  if (error || !data) {
+  if (error || !data?.article) {
     return (
       <View style={s.container}>
         {back}
@@ -97,28 +108,28 @@ export function ArticleDetailScreen({ articleId, onBack }: ArticleDetailScreenPr
     );
   }
 
-  const body = data.body ?? data.excerpt ?? data.summary ?? '';
+  const article = data.article;
+  const body = article.content || article.excerpt || '';
 
   return (
     <View style={s.container}>
       {back}
       <ScrollView style={s.scrollView}>
         <View style={s.card}>
-          {data.image_url ? <Image source={{ uri: data.image_url }} style={styles.cover} /> : null}
+          {article.cover_image_url ? (
+            <Image
+              testID="article-cover"
+              source={{ uri: article.cover_image_url }}
+              style={styles.cover}
+            />
+          ) : null}
           <View style={s.cardHeader}>
             <Text style={s.cardTitle} numberOfLines={3}>
-              {data.title}
+              {article.title}
             </Text>
-            {data.category ? (
-              <View style={s.badge}>
-                <Text style={s.badgeText}>
-                  {t(`news.categories.${data.category}`, { defaultValue: data.category })}
-                </Text>
-              </View>
-            ) : null}
           </View>
           <Text style={[s.cardMeta, { marginBottom: 8 }]}>
-            {formatDate(data.published_at ?? data.created_at)}
+            {formatDate(article.published_at ?? article.created_at)}
           </Text>
           {body ? <Text style={s.cardBody}>{body}</Text> : null}
         </View>

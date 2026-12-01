@@ -30,6 +30,53 @@ use admin_core::{AuditOutcome, AuditWriter, Capability};
 
 use crate::state::AppState;
 
+// ── Brute-force throttle for admin MFA code checks ──────────────────────────
+//
+// `/verify` (TOTP step-up), `/recovery/use` and `/disable` each accept a
+// guessable code and, on success, open the MFA recency window / remove the
+// second factor. Without a limiter a stolen platform access token could
+// brute-force the 6-digit TOTP space. One per-user counter is shared by all
+// three endpoints so they cannot be combined to multiply the guess budget.
+// Same in-process sliding-window limiter as the user-facing MFA routes.
+const ADMIN_MFA_MAX_ATTEMPTS: u32 = 10;
+const ADMIN_MFA_WINDOW: std::time::Duration = std::time::Duration::from_secs(900);
+const ADMIN_MFA_SWEEP_THRESHOLD: usize = 1024;
+
+static ADMIN_MFA_RATE_LIMITER: std::sync::LazyLock<
+    crate::routes::rate_limit::InProcessRateLimiter<Uuid>,
+> = std::sync::LazyLock::new(|| std::sync::Mutex::new(std::collections::HashMap::new()));
+
+/// Record an admin MFA code attempt for `user_id`; `false` once more than
+/// `ADMIN_MFA_MAX_ATTEMPTS` occur in a rolling `ADMIN_MFA_WINDOW`.
+pub(super) fn admin_mfa_attempt_allowed(user_id: Uuid) -> bool {
+    crate::routes::rate_limit::rate_limit_allowed(
+        &ADMIN_MFA_RATE_LIMITER,
+        user_id,
+        ADMIN_MFA_MAX_ATTEMPTS,
+        ADMIN_MFA_WINDOW,
+        ADMIN_MFA_SWEEP_THRESHOLD,
+    )
+}
+
+/// Clear a user's admin MFA attempt counter after a successful verification
+/// (also used by tests to reset the process-global limiter).
+pub fn admin_mfa_attempts_reset(user_id: Uuid) {
+    if let Ok(mut map) = ADMIN_MFA_RATE_LIMITER.lock() {
+        map.remove(&user_id);
+    }
+}
+
+/// The 429 returned when [`admin_mfa_attempt_allowed`] denies.
+pub(super) fn admin_mfa_rate_limited() -> (axum::http::StatusCode, axum::Json<serde_json::Value>) {
+    (
+        axum::http::StatusCode::TOO_MANY_REQUESTS,
+        axum::Json(serde_json::json!({
+            "error": "rate_limited",
+            "message": "Too many MFA attempts. Please try again later."
+        })),
+    )
+}
+
 /// Sub-router mounted at `/api/v1/admin/mfa`.
 pub fn router() -> Router<AppState> {
     Router::new()

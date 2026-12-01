@@ -898,7 +898,8 @@
     "status": {
       "scheduled": "Geplant",
       "in_progress": "In Bearbeitung",
-      "resolved": "Behoben"
+      "resolved": "Behoben",
+      "cancelled": "Abgesagt"
     }
   },
   "forms": {

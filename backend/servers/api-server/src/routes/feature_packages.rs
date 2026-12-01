@@ -25,26 +25,6 @@ use crate::state::AppState;
 
 // ==================== Authorization Helpers ====================
 
-/// Super admin role names for platform-level operations.
-const SUPER_ADMIN_ROLES: &[&str] = &[
-    "SuperAdministrator",
-    "super_admin",
-    "superadmin",
-    "platform_admin",
-];
-
-/// Check if the user has super admin role.
-fn has_super_admin_role(roles: &Option<Vec<String>>) -> bool {
-    match roles {
-        Some(user_roles) => user_roles.iter().any(|r| {
-            SUPER_ADMIN_ROLES
-                .iter()
-                .any(|admin| r.eq_ignore_ascii_case(admin))
-        }),
-        None => false,
-    }
-}
-
 /// Require super admin role for platform-level operations.
 fn require_super_admin(
     headers: &HeaderMap,
@@ -92,11 +72,17 @@ fn require_super_admin(
         )
     })?;
 
-    if !has_super_admin_role(&claims.roles) {
+    // Real tokens carry `roles: None` and the signed `kind` claim; see
+    // `platform_admin::is_platform_admin_claims`.
+    if !crate::routes::platform_admin::is_platform_admin_claims(
+        &claims.roles,
+        claims.kind.as_deref(),
+    ) {
         tracing::warn!(
             user_id = %user_id,
             email = %claims.email,
             roles = ?claims.roles,
+            kind = ?claims.kind,
             "Unauthorized feature package admin access attempt"
         );
         return Err((

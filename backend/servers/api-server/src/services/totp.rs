@@ -33,6 +33,9 @@ pub enum TotpError {
     MissingEncryptionKey,
 }
 
+/// Alphabet backup codes are drawn from (no ambiguous 0/O, 1/I).
+const BACKUP_CODE_CHARSET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
 /// Service for TOTP operations.
 #[derive(Clone)]
 pub struct TotpService {
@@ -315,7 +318,16 @@ impl TotpService {
         hashed_codes: &[String],
     ) -> Result<Option<usize>, TotpError> {
         // Normalize the code (remove any dashes/spaces, uppercase)
-        let normalized_code = code.replace(['-', ' '], "").to_uppercase();
+        let normalized_code = code.trim().replace(['-', ' '], "").to_uppercase();
+
+        // Cheap pre-filter: a string that cannot be a backup code (wrong
+        // length or outside the backup-code alphabet — e.g. any 6-digit TOTP
+        // code) can never match, so skip the up-to-N Argon2 verifications
+        // entirely. Without this, every mistyped TOTP code at login cost ten
+        // full Argon2 hashes on the request path.
+        if !self.is_plausible_backup_code(&normalized_code) {
+            return Ok(None);
+        }
 
         for (index, hashed) in hashed_codes.iter().enumerate() {
             // Skip empty/used codes
@@ -331,12 +343,62 @@ impl TotpService {
         Ok(None)
     }
 
+    /// Async, non-blocking variant of [`Self::verify_backup_code`].
+    ///
+    /// Each stored hash is an Argon2 verification (~20-40 ms of CPU), so the
+    /// loop runs on Tokio's blocking pool instead of pinning an async worker,
+    /// and shares the process-wide password-hash concurrency cap.
+    pub async fn verify_backup_code_async(
+        &self,
+        code: String,
+        hashed_codes: Vec<String>,
+    ) -> Result<Option<usize>, TotpError> {
+        let normalized_code = code.trim().replace(['-', ' '], "").to_uppercase();
+        if !self.is_plausible_backup_code(&normalized_code) {
+            return Ok(None);
+        }
+        let _permit = crate::services::auth::password_hash_limiter()
+            .acquire()
+            .await
+            .map_err(|e| TotpError::VerifyError(e.to_string()))?;
+        let this = self.clone();
+        tokio::task::spawn_blocking(move || {
+            this.verify_backup_code(&normalized_code, &hashed_codes)
+        })
+        .await
+        .map_err(|e| TotpError::VerifyError(e.to_string()))?
+    }
+
+    /// Async, non-blocking variant of [`Self::generate_backup_codes`]
+    /// (hashes every generated code with Argon2 on the blocking pool).
+    pub async fn generate_backup_codes_async(
+        &self,
+    ) -> Result<(Vec<String>, Vec<String>), TotpError> {
+        let _permit = crate::services::auth::password_hash_limiter()
+            .acquire()
+            .await
+            .map_err(|e| TotpError::HashError(e.to_string()))?;
+        let this = self.clone();
+        tokio::task::spawn_blocking(move || this.generate_backup_codes())
+            .await
+            .map_err(|e| TotpError::HashError(e.to_string()))?
+    }
+
+    /// Whether an already-normalized input has the shape of a backup code
+    /// (exact length, backup-code alphabet only).
+    pub fn is_plausible_backup_code(&self, normalized_code: &str) -> bool {
+        normalized_code.len() == self.backup_code_length
+            && normalized_code
+                .bytes()
+                .all(|b| BACKUP_CODE_CHARSET.contains(&b))
+    }
+
     /// Generate a random backup code.
     ///
     /// Uses OS CSPRNG directly; backup codes are shared secrets used to
     /// recover a TOTP-protected account.
     fn generate_random_code(&self) -> String {
-        const CHARSET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        const CHARSET: &[u8] = BACKUP_CODE_CHARSET;
         let mut rng = rand::rand_core::UnwrapErr(rand::rngs::SysRng);
 
         (0..self.backup_code_length)
@@ -462,6 +524,20 @@ mod tests {
         // Invalid code should return None
         let result = service.verify_backup_code("INVALID1", &hashed).unwrap();
         assert_eq!(result, None);
+    }
+
+    #[test]
+    fn test_verify_backup_code_skips_non_backup_shaped_input() {
+        let service = TotpService::test_default();
+        // A 6-digit TOTP-shaped code, a wrong-length code, and a code with
+        // out-of-alphabet characters can never be backup codes.
+        assert!(!service.is_plausible_backup_code("123456"));
+        assert!(!service.is_plausible_backup_code("ABCDEFG"));
+        assert!(!service.is_plausible_backup_code("ABCDEF01"));
+        assert!(service.is_plausible_backup_code("ABCDEF23"));
+
+        let (_plain, hashed) = service.generate_backup_codes().unwrap();
+        assert_eq!(service.verify_backup_code("123456", &hashed).unwrap(), None);
     }
 
     #[test]

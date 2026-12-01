@@ -101,11 +101,9 @@ where
             .ok_or_else(|| AdminError::Internal("AdminDeps missing from extensions".into()))?;
 
         // Capture request metadata for the audit row before we move on.
-        let ip = parts
-            .headers
-            .get("x-forwarded-for")
-            .and_then(|h| h.to_str().ok())
-            .map(|s| s.to_string());
+        // First XFF hop, truncated to fit `audit_logs.ip_address`
+        // (VARCHAR(45)) so an overlong header cannot drop the audit row.
+        let ip = crate::audit::client_ip_from_headers(&parts.headers).map(str::to_owned);
         let user_agent = parts
             .headers
             .get(axum::http::header::USER_AGENT)
@@ -212,8 +210,9 @@ where
             }
         }
 
-        // Step 5: audit success.
-        let _ = deps
+        // Step 5: audit success. Fail closed: an allowed admin action must
+        // never proceed without its audit row.
+        if let Err(e) = deps
             .audit
             .record(
                 Some(principal.user_id),
@@ -225,7 +224,16 @@ where
                 ip.as_deref(),
                 user_agent.as_deref(),
             )
-            .await;
+            .await
+        {
+            tracing::error!(
+                target: "admin_core",
+                error = %e,
+                capability = required.as_str(),
+                "failed to record allowed-audit event"
+            );
+            return Err(AdminError::Internal("audit write failed".into()));
+        }
 
         // Step 6: inject the satisfied capability into extensions.
         parts.extensions.insert(SatisfiedCapability(required));

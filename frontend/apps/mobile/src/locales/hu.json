@@ -898,7 +898,8 @@
     "status": {
       "scheduled": "Ütemezett",
       "in_progress": "Folyamatban",
-      "resolved": "Megoldott"
+      "resolved": "Megoldott",
+      "cancelled": "Törölve"
     }
   },
   "forms": {

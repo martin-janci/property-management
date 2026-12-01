@@ -343,14 +343,17 @@ impl BuildingRepository {
 
         let where_clause = conditions.join(" AND ");
 
-        // Get count first
+        // Get count first. The count query binds only (organization_id, search),
+        // so the search placeholder must be $2 there (it is $4 in the data query,
+        // after LIMIT/OFFSET).
+        let count_where = where_clause.replace("$4::text", "$2::text");
         let count_query = format!(
             r#"
             SELECT COUNT(*) as count
             FROM buildings b
             WHERE {}
             "#,
-            where_clause
+            count_where
         );
 
         let mut count_q =
@@ -594,7 +597,10 @@ impl BuildingRepository {
 
         let where_clause = conditions.join(" AND ");
 
-        let count_query = format!("SELECT COUNT(*) FROM buildings WHERE {}", where_clause);
+        // The count query binds only (organization_id, search), so the search
+        // placeholder must be $2 there (it is $4 in the data query, after LIMIT/OFFSET).
+        let count_where = where_clause.replace("$4::text", "$2::text");
+        let count_query = format!("SELECT COUNT(*) FROM buildings WHERE {}", count_where);
         let data_query = format!(
             r#"
             SELECT b.id, b.name, b.street, b.city, b.postal_code, b.total_floors, b.status,

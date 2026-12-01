@@ -8,11 +8,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getApiClient } from '../../../lib/api';
 import type {
+  AiSource,
   ChatMessage,
   ChatSession,
   ChatSessionSummary,
   CreateSessionRequest,
   MessageFeedback,
+  MessageRole,
   SendMessageResponse,
   SendMessageVariables,
 } from '../types';
@@ -23,6 +25,82 @@ import type {
 // and transient 5xx/429 retry with backoff. A raw `fetch()` here would bypass
 // the interceptor and go out unauthenticated (401 in prod).
 const API_BASE = '/ai/chat';
+
+/**
+ * Wire → view-model mappers.
+ *
+ * The api-server serializes the AI-chat models (`db::models::ai_chat::*`) and
+ * the send-message envelope in snake_case (`created_at`, `message_count`,
+ * `user_message`, …) — there is no `rename_all` and the shared axios client does
+ * no key-case conversion. The feature's view types are camelCase, so every
+ * response is normalized here. Reading the snake_case key first (falling back
+ * to camelCase) keeps this correct if the backend ever switches casing.
+ */
+type Raw = Record<string, unknown>;
+
+function pick<T>(raw: Raw, snake: string, camel: string): T | undefined {
+  const v = raw[snake] !== undefined ? raw[snake] : raw[camel];
+  return (v ?? undefined) as T | undefined;
+}
+
+function toAiSource(raw: Raw): AiSource {
+  return {
+    sourceType: pick<string>(raw, 'source_type', 'sourceType') ?? '',
+    sourceId: pick<string>(raw, 'source_id', 'sourceId') ?? '',
+    title: (raw.title as string | undefined) ?? '',
+    snippet: (raw.snippet as string | null | undefined) ?? undefined,
+    relevanceScore: pick<number>(raw, 'relevance_score', 'relevanceScore') ?? 0,
+  };
+}
+
+export function toChatMessage(raw: Raw): ChatMessage {
+  const sources = Array.isArray(raw.sources) ? (raw.sources as Raw[]) : [];
+  return {
+    id: raw.id as string,
+    sessionId: pick<string>(raw, 'session_id', 'sessionId') as string,
+    role: raw.role as MessageRole,
+    content: raw.content as string,
+    confidence: (raw.confidence as number | null | undefined) ?? undefined,
+    sources: sources.map(toAiSource),
+    escalated: Boolean(raw.escalated),
+    escalationReason: pick<string>(raw, 'escalation_reason', 'escalationReason'),
+    tokensUsed: pick<number>(raw, 'tokens_used', 'tokensUsed'),
+    latencyMs: pick<number>(raw, 'latency_ms', 'latencyMs'),
+    createdAt: pick<string>(raw, 'created_at', 'createdAt') as string,
+  };
+}
+
+export function toChatSessionSummary(raw: Raw): ChatSessionSummary {
+  return {
+    id: raw.id as string,
+    title: (raw.title as string | null | undefined) ?? undefined,
+    messageCount: pick<number>(raw, 'message_count', 'messageCount') as number,
+    lastMessageAt: pick<string>(raw, 'last_message_at', 'lastMessageAt'),
+    createdAt: pick<string>(raw, 'created_at', 'createdAt') as string,
+  };
+}
+
+export function toChatSession(raw: Raw): ChatSession {
+  return {
+    id: raw.id as string,
+    organizationId: pick<string>(raw, 'organization_id', 'organizationId') as string,
+    userId: pick<string>(raw, 'user_id', 'userId') as string,
+    title: (raw.title as string | null | undefined) ?? undefined,
+    context: (raw.context as Record<string, unknown> | null | undefined) ?? {},
+    createdAt: pick<string>(raw, 'created_at', 'createdAt') as string,
+    updatedAt: pick<string>(raw, 'updated_at', 'updatedAt') as string,
+    lastMessageAt: pick<string>(raw, 'last_message_at', 'lastMessageAt'),
+  };
+}
+
+function toSendMessageResponse(raw: Raw): SendMessageResponse {
+  const user = pick<Raw>(raw, 'user_message', 'userMessage');
+  const assistant = pick<Raw>(raw, 'assistant_message', 'assistantMessage');
+  return {
+    userMessage: user ? toChatMessage(user) : undefined,
+    assistantMessage: assistant ? toChatMessage(assistant) : undefined,
+  };
+}
 
 /**
  * Query keys for AI chat.
@@ -61,11 +139,10 @@ export function useAiChatSessions(limit = 50, offset = 0) {
   return useQuery({
     queryKey: aiChatKeys.sessionsList(limit, offset),
     queryFn: async () => {
-      const res = await getApiClient().get<{ sessions: ChatSessionSummary[] }>(
-        `${API_BASE}/sessions`,
-        { params: { limit, offset } }
-      );
-      return res.data.sessions;
+      const res = await getApiClient().get<{ sessions?: Raw[] }>(`${API_BASE}/sessions`, {
+        params: { limit, offset },
+      });
+      return (res.data.sessions ?? []).map(toChatSessionSummary);
     },
     staleTime: 30 * 1000, // 30 seconds
   });
@@ -77,8 +154,8 @@ export function useAiChatSession(sessionId: string | null) {
     queryKey: aiChatKeys.session(sessionId ?? ''),
     queryFn: async () => {
       if (!sessionId) return null;
-      const res = await getApiClient().get<ChatSession>(`${API_BASE}/sessions/${sessionId}`);
-      return res.data;
+      const res = await getApiClient().get<Raw>(`${API_BASE}/sessions/${sessionId}`);
+      return toChatSession(res.data);
     },
     enabled: !!sessionId,
   });
@@ -90,11 +167,11 @@ export function useAiChatMessages(sessionId: string | null, limit = 100, offset 
     queryKey: aiChatKeys.messagesList(sessionId ?? '', limit, offset),
     queryFn: async () => {
       if (!sessionId) return [];
-      const res = await getApiClient().get<{ messages: ChatMessage[] }>(
+      const res = await getApiClient().get<{ messages?: Raw[] }>(
         `${API_BASE}/sessions/${sessionId}/messages`,
         { params: { limit, offset } }
       );
-      return res.data.messages;
+      return (res.data.messages ?? []).map(toChatMessage);
     },
     enabled: !!sessionId,
     staleTime: 10 * 1000, // 10 seconds
@@ -107,8 +184,8 @@ export function useCreateSession() {
 
   return useMutation({
     mutationFn: async (request: CreateSessionRequest) => {
-      const res = await getApiClient().post<ChatSession>(`${API_BASE}/sessions`, request);
-      return res.data;
+      const res = await getApiClient().post<Raw>(`${API_BASE}/sessions`, request);
+      return toChatSession(res.data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: aiChatKeys.sessions() });
@@ -130,11 +207,13 @@ export function useSendMessage() {
 
   return useMutation({
     mutationFn: async ({ sessionId, content }: SendMessageVariables) => {
-      const res = await getApiClient().post<SendMessageResponse>(
-        `${API_BASE}/sessions/${sessionId}/messages`,
-        { content }
-      );
-      return res.data;
+      // The backend `SendChatMessage` body also carries `session_id` (the path
+      // segment is authoritative); sending it keeps the body deserializable.
+      const res = await getApiClient().post<Raw>(`${API_BASE}/sessions/${sessionId}/messages`, {
+        session_id: sessionId,
+        content,
+      });
+      return toSendMessageResponse(res.data);
     },
     onSuccess: (data, { sessionId }) => {
       // Append the new messages to every cached page of this session. Message
@@ -146,10 +225,17 @@ export function useSendMessage() {
       queryClient.setQueriesData<ChatMessage[]>(
         { queryKey: aiChatKeys.messages(sessionId) },
         (old) => {
-          if (!old) return [data.userMessage, data.assistantMessage];
-          return [...old, data.userMessage, data.assistantMessage];
+          // Never write `undefined` entries into the cache (a missing envelope
+          // key would otherwise crash `messages.map(m => m.id)` on render).
+          const added = [data.userMessage, data.assistantMessage].filter(
+            (m): m is ChatMessage => m != null
+          );
+          if (!old) return added;
+          return [...old, ...added];
         }
       );
+      // Refetch the message pages so the cache converges on server truth.
+      queryClient.invalidateQueries({ queryKey: aiChatKeys.messages(sessionId) });
       // Also invalidate to ensure we have latest
       queryClient.invalidateQueries({ queryKey: aiChatKeys.sessions() });
     },
@@ -192,10 +278,10 @@ export function useEscalatedMessages(limit = 50, offset = 0) {
   return useQuery({
     queryKey: aiChatKeys.escalatedList(limit, offset),
     queryFn: async () => {
-      const res = await getApiClient().get<{ messages: ChatMessage[] }>(`${API_BASE}/escalated`, {
+      const res = await getApiClient().get<{ messages?: Raw[] }>(`${API_BASE}/escalated`, {
         params: { limit, offset },
       });
-      return res.data.messages;
+      return (res.data.messages ?? []).map(toChatMessage);
     },
     staleTime: 60 * 1000, // 1 minute
   });

@@ -3,6 +3,7 @@
  * Meters feature: Self-readings and consumption tracking.
  */
 
+import { isSafeImageUrl } from '@ppt/shared';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getActiveLocale } from '../../../lib/locale';
@@ -29,6 +30,10 @@ export function ReadingValidationCard({
   isProcessing,
 }: ReadingValidationCardProps) {
   const { t, i18n } = useTranslation();
+  // `photo_url` is resident-supplied and stored unvalidated server-side; only
+  // render/open http(s) or same-origin URLs so a `javascript:` URL can never run
+  // in the manager's session.
+  const safePhotoUrl = isSafeImageUrl(reading.photoUrl) ? reading.photoUrl : undefined;
   const [showRejectForm, setShowRejectForm] = useState(false);
   const [showCorrectForm, setShowCorrectForm] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
@@ -119,19 +124,15 @@ export function ReadingValidationCard({
             </div>
           </div>
 
-          {reading.photoUrl && (
+          {safePhotoUrl && (
             <div className="mt-3">
-              <img
-                src={reading.photoUrl}
-                alt={t('meters.readingPhoto')}
-                className="w-24 h-24 object-cover rounded-lg border cursor-pointer hover:opacity-90"
-                onClick={() => window.open(reading.photoUrl, '_blank')}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    window.open(reading.photoUrl, '_blank');
-                  }
-                }}
-              />
+              <a href={safePhotoUrl} target="_blank" rel="noopener noreferrer">
+                <img
+                  src={safePhotoUrl}
+                  alt={t('meters.readingPhoto')}
+                  className="w-24 h-24 object-cover rounded-lg border cursor-pointer hover:opacity-90"
+                />
+              </a>
             </div>
           )}
 

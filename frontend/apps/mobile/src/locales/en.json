@@ -938,7 +938,8 @@
     "status": {
       "scheduled": "Scheduled",
       "in_progress": "In progress",
-      "resolved": "Resolved"
+      "resolved": "Resolved",
+      "cancelled": "Cancelled"
     }
   },
   "forms": {

@@ -62,7 +62,9 @@ export function inferSiteUrlFromHost(host: string | null): string | null {
  * Resolve the reality-server API base URL for an SSR fetch.
  *
  * Order (first match wins):
- *   1. API_INTERNAL_URL      — Docker-network internal URL when set
+ *   1. REALITY_API_INTERNAL_URL — Docker-network internal reality-server URL
+ *                              when set. (Not `API_INTERNAL_URL`, which means
+ *                              the api-server — see `tenant-config.ts`.)
  *   2. host inference        — authoritative for known *.rlt.sk hosts, so a
  *                              baked-in/misconfigured NEXT_PUBLIC_API_URL
  *                              (e.g. `http://localhost:8081`) can't take down
@@ -71,7 +73,7 @@ export function inferSiteUrlFromHost(host: string | null): string | null {
  *   4. http://localhost:8081 — dev-only fallback
  */
 export function resolveApiBase(host: string | null): string {
-  if (process.env.API_INTERNAL_URL) return process.env.API_INTERNAL_URL;
+  if (process.env.REALITY_API_INTERNAL_URL) return process.env.REALITY_API_INTERNAL_URL;
   const inferred = inferApiBaseFromHost(host);
   if (inferred) return inferred;
   return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8081';

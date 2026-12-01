@@ -33,12 +33,33 @@ jobs:
           TAG="${GITHUB_REF#refs/tags/}"
           echo "Waiting for image builds for tag $TAG"
           done=false
+          # gh errors (auth, permissions, repo resolution) are surfaced on stderr
+          # instead of being silently treated as "pending"; after 3 consecutive
+          # failing polls we give up rather than spinning until the timeout.
+          gh_err="$RUNNER_TEMP/gh-run-list.err"
+          gh_failures=0
+          latest_run() {
+            gh run list --workflow="$1" --branch="$TAG" --limit 1 \
+              --json status,conclusion -q '.[0]' 2>"$gh_err"
+          }
           # `_`, not `i`: the counter is unused (shellcheck SC2034).
           for _ in $(seq 1 90); do
-            backend=$(gh run list --workflow="$BACKEND_WORKFLOW" --branch="$TAG" --limit 1 \
-              --json status,conclusion -q '.[0]' 2>/dev/null || echo "{}")
-            frontend=$(gh run list --workflow="$FRONTEND_WORKFLOW" --branch="$TAG" --limit 1 \
-              --json status,conclusion -q '.[0]' 2>/dev/null || echo "{}")
+            poll_ok=true
+            if ! backend=$(latest_run "$BACKEND_WORKFLOW"); then
+              cat "$gh_err" >&2; backend="{}"; poll_ok=false
+            fi
+            if ! frontend=$(latest_run "$FRONTEND_WORKFLOW"); then
+              cat "$gh_err" >&2; frontend="{}"; poll_ok=false
+            fi
+            if [ "$poll_ok" = "true" ]; then
+              gh_failures=0
+            else
+              gh_failures=$((gh_failures + 1))
+              if [ "$gh_failures" -ge 3 ]; then
+                echo "::error::gh run list failed $gh_failures polls in a row — aborting"
+                exit 1
+              fi
+            fi
             backend_status=$(echo "$backend" | jq -r '.status // ""')
             backend_conclusion=$(echo "$backend" | jq -r '.conclusion // ""')
             frontend_status=$(echo "$frontend" | jq -r '.status // ""')
@@ -69,6 +90,8 @@ jobs:
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # No checkout in this job, so gh cannot infer the repo from git remotes.
+          GH_REPO: ${{ github.repository }}
 
       - name: Login to GHCR
         uses: docker/login-action@v4

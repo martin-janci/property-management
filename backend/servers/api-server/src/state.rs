@@ -857,6 +857,14 @@ impl AppState {
         let session_store = SessionStore::new(redis_client.clone());
         let pubsub_service = PubSubService::new(redis_client.clone());
 
+        // The pipeline was built in `new` with `pubsub: None`; rebuild it so
+        // in-app delivery also fans out over the real-time WebSocket channel.
+        self.notification_pipeline = NotificationPipeline::new(
+            self.db.clone(),
+            self.email_service.clone(),
+            Some(pubsub_service.clone()),
+            PipelineConfig::default(),
+        );
         self.redis_client = Some(redis_client);
         self.session_store = Some(session_store);
         self.pubsub_service = Some(pubsub_service);

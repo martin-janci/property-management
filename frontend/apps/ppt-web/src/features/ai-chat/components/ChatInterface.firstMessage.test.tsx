@@ -99,8 +99,9 @@ function routingAdapter(sendStatus = 200): {
       return reply(
         config,
         {
-          userMessage: { id: 'u1', content: 'hi' },
-          assistantMessage: { id: 'a1', content: 'hello' },
+          // Wire shape: the api-server envelope keys are snake_case.
+          user_message: { id: 'u1', content: 'hi' },
+          assistant_message: { id: 'a1', content: 'hello' },
         },
         sendStatus
       );

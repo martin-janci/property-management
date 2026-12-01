@@ -39,6 +39,56 @@ async function getAccessToken(): Promise<string | null> {
 }
 
 /**
+ * Raised (in place of the plain HTTP error) when a 401 could not be recovered
+ * because the server rejected the refresh token — the session is dead. The
+ * message is the original 401's message so screens render it unchanged.
+ */
+export class SessionExpiredError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SessionExpiredError';
+  }
+}
+
+/**
+ * Session-expired channel. `AuthProvider` subscribes and calls `logout()` so an
+ * unrecoverable 401 drops the user to the login screen instead of leaving every
+ * screen stuck on "HTTP 401". Fired at most once per (single-flighted) refresh.
+ */
+const sessionExpiredListeners = new Set<() => void>();
+
+/** Subscribe to session expiry. Returns an unsubscribe function. */
+export function onSessionExpired(listener: () => void): () => void {
+  sessionExpiredListeners.add(listener);
+  return () => {
+    sessionExpiredListeners.delete(listener);
+  };
+}
+
+function notifySessionExpired(): void {
+  for (const listener of sessionExpiredListeners) {
+    try {
+      listener();
+    } catch (error) {
+      console.error('Session-expired listener failed:', error);
+    }
+  }
+}
+
+/**
+ * Outcome of a refresh attempt:
+ * - `ok` — a fresh access token was obtained and persisted.
+ * - `rejected` — the session is dead: no stored refresh token, or the server
+ *   reached a verdict and refused it (4xx / unusable OK body).
+ * - `unavailable` — transport failure, 5xx or keystore error. The refresh
+ *   token may still be valid, so the session is kept (offline survives).
+ */
+type RefreshOutcome =
+  | { status: 'ok'; accessToken: string }
+  | { status: 'rejected' }
+  | { status: 'unavailable' };
+
+/**
  * In-flight refresh, shared across concurrent 401s.
  *
  * Several queries can 401 at once when a short-lived access token lapses;
@@ -47,43 +97,70 @@ async function getAccessToken(): Promise<string | null> {
  * another). Collapsing them onto a single promise means one refresh serves
  * every waiter, then the slot is cleared so the next lapse refreshes again.
  */
-let inFlightRefresh: Promise<string | null> | null = null;
+let inFlightRefresh: Promise<RefreshOutcome> | null = null;
 
 /**
  * Exchange the stored refresh token for a fresh access token on a 401.
  *
- * Returns the new access token (also persisted, together with the rotated
- * refresh token) or `null` when refresh isn't possible — no stored refresh
- * token, a non-OK `/auth/refresh` response, an unparseable body, or a keystore
- * error. On `null` the caller surfaces the original 401; tearing the session
- * down (logout + cache clear) stays `AuthContext`'s responsibility, driven off
- * that surfaced error / the next auth-gate evaluation.
+ * On `rejected` the session-expired listeners are notified (once per
+ * single-flighted refresh) so `AuthProvider` tears the session down (logout +
+ * cache/offline-data clear). Network/5xx failures return `unavailable` and do
+ * NOT end the session.
  */
-async function refreshAccessToken(): Promise<string | null> {
+async function refreshAccessToken(): Promise<RefreshOutcome> {
   if (inFlightRefresh) return inFlightRefresh;
 
-  const run = (async (): Promise<string | null> => {
+  const run = (async (): Promise<RefreshOutcome> => {
+    let storedRefreshToken: string | null;
     try {
-      const storedRefreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
-      if (!storedRefreshToken) return null;
+      storedRefreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+    } catch {
+      return { status: 'unavailable' };
+    }
+    if (!storedRefreshToken) return { status: 'rejected' };
 
-      const response = await fetch(`${getApiBaseUrl()}/api/v1/auth/refresh`, {
+    let response: Response;
+    try {
+      response = await fetch(`${getApiBaseUrl()}/api/v1/auth/refresh`, {
         method: 'POST',
         headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
         body: JSON.stringify({ refreshToken: storedRefreshToken }),
       });
-      if (!response.ok) return null;
+    } catch {
+      // Offline / DNS / timeout — the server reached no verdict.
+      return { status: 'unavailable' };
+    }
 
-      const tokens = readTokenPair(await response.json().catch(() => null));
-      if (!tokens) return null;
+    if (!response.ok) {
+      if (response.status >= 500) return { status: 'unavailable' };
+      // A 4xx verdict. Guard against a concurrent rotation by AuthContext
+      // (cold-start / biometric refresh): if the stored refresh token changed
+      // while we were in flight, ours was merely superseded, not revoked.
+      try {
+        const current = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+        if (current && current !== storedRefreshToken) return { status: 'unavailable' };
+      } catch {
+        return { status: 'unavailable' };
+      }
+      return { status: 'rejected' };
+    }
 
+    const tokens = readTokenPair(await response.json().catch(() => null));
+    // OK but unusable body: the server already consumed the one-time refresh
+    // token, so the session cannot be recovered (mirrors AuthContext).
+    if (!tokens) return { status: 'rejected' };
+
+    try {
       await SecureStore.setItemAsync(ACCESS_TOKEN_KEY, tokens.accessToken);
       await SecureStore.setItemAsync(REFRESH_TOKEN_KEY, tokens.refreshToken);
-      return tokens.accessToken;
     } catch {
-      return null;
+      return { status: 'unavailable' };
     }
-  })();
+    return { status: 'ok', accessToken: tokens.accessToken };
+  })().then((outcome) => {
+    if (outcome.status === 'rejected') notifySessionExpired();
+    return outcome;
+  });
 
   inFlightRefresh = run.finally(() => {
     inFlightRefresh = null;
@@ -112,7 +189,8 @@ interface RequestOptions {
  * (`allowRefresh` guards against a refresh→retry→401 loop), and the refresh
  * itself is single-flighted across concurrent requests (see
  * `refreshAccessToken`). When refresh can't recover the session the original
- * 401 is surfaced unchanged.
+ * 401's message is surfaced; if the server rejected the refresh token it is
+ * thrown as a `SessionExpiredError` and `AuthProvider` is told to log out.
  */
 export async function apiRequest<T>(
   path: string,
@@ -154,11 +232,13 @@ async function requestWithRefresh<T>(
   // Expired/invalid bearer: refresh once and retry with the fresh token. We
   // skip this when the caller sent no token at all (an anonymous request that
   // legitimately 401s has nothing to refresh) and on the already-retried pass.
+  let sessionExpired = false;
   if (response.status === 401 && allowRefresh && accessToken) {
-    const refreshed = await refreshAccessToken();
-    if (refreshed) {
+    const outcome = await refreshAccessToken();
+    if (outcome.status === 'ok') {
       return requestWithRefresh<T>(path, init, options, false);
     }
+    sessionExpired = outcome.status === 'rejected';
   }
 
   if (!response.ok) {
@@ -169,7 +249,7 @@ async function requestWithRefresh<T>(
     } catch {
       // body wasn't JSON — fall back to the status code message
     }
-    throw new Error(message);
+    throw sessionExpired ? new SessionExpiredError(message) : new Error(message);
   }
 
   if (response.status === 204) {

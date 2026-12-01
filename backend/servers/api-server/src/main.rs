@@ -642,6 +642,47 @@ async fn main() -> anyhow::Result<()> {
         }
     };
 
+    // Wire Redis (sessions + pub/sub) so the WebSocket channels
+    // (`/ws`, `/api/v1/iot/sensors/ws`) and every realtime publisher
+    // actually fan out instead of running in heartbeat-only mode. Must run
+    // before the workers below clone `state.pubsub_service`. Fail-soft like
+    // storage: an unreachable Redis logs a warning and leaves Redis unset.
+    let state = match integrations::RedisConfig::from_env() {
+        Ok(redis_config) => {
+            let connect_timeout =
+                std::time::Duration::from_millis(redis_config.connection_timeout_ms);
+            match tokio::time::timeout(
+                connect_timeout,
+                integrations::RedisClient::new(redis_config),
+            )
+            .await
+            {
+                Ok(Ok(client)) => {
+                    tracing::info!("Redis connected — pub/sub + sessions enabled");
+                    state.with_redis(client)
+                }
+                Ok(Err(e)) => {
+                    tracing::warn!(
+                        error = %e,
+                        "Redis unavailable — realtime WebSocket channels heartbeat-only"
+                    );
+                    state
+                }
+                Err(_) => {
+                    tracing::warn!(
+                        "Redis connection timed out — realtime WebSocket channels run in \
+                         heartbeat-only mode"
+                    );
+                    state
+                }
+            }
+        }
+        Err(e) => {
+            tracing::warn!(error = %e, "Redis not configured — realtime disabled");
+            state
+        }
+    };
+
     // Start background scheduler for scheduled announcements
     let scheduler_enabled = std::env::var("SCHEDULER_ENABLED")
         .map(|v| v != "false" && v != "0")

@@ -401,7 +401,56 @@ impl AccountingService {
         Ok(())
     }
 
+    /// Lock a payment match of `tenant_id` (`SELECT ... FOR UPDATE`) so that
+    /// concurrent confirm/reject calls on the same match serialize and the
+    /// state check below cannot be raced.
+    async fn lock_payment_match(
+        conn: &mut PgConnection,
+        tenant_id: Uuid,
+        match_id: Uuid,
+    ) -> Result<PaymentMatch, AppError> {
+        sqlx::query_as::<_, PaymentMatch>(
+            "SELECT * FROM payment_match WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
+        )
+        .bind(match_id)
+        .bind(tenant_id)
+        .fetch_optional(&mut *conn)
+        .await
+        .map_err(|e| AppError::Database(e.to_string()))?
+        .ok_or_else(|| AppError::NotFound(format!("Match {} not found", match_id)))
+    }
+
+    /// Lock a bank statement line of `tenant_id` (`SELECT ... FOR UPDATE`).
+    /// Confirming any match on a line takes this lock, so confirms of sibling
+    /// matches (ties kept by the matcher) on the same line serialize.
+    async fn lock_statement_line(
+        conn: &mut PgConnection,
+        tenant_id: Uuid,
+        line_id: Uuid,
+    ) -> Result<BankStatementLine, AppError> {
+        sqlx::query_as::<_, BankStatementLine>(
+            "SELECT * FROM bank_statement_line WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
+        )
+        .bind(line_id)
+        .bind(tenant_id)
+        .fetch_optional(&mut *conn)
+        .await
+        .map_err(|e| AppError::Database(e.to_string()))?
+        .ok_or_else(|| {
+            // 404, not 500 (#1827): a missing/RLS-excluded statement line is a
+            // stale/cross-tenant id on the match — a client error.
+            AppError::NotFound(format!("Statement line {} not found", line_id))
+        })
+    }
+
     /// Confirm a suggested payment match.
+    ///
+    /// Runs in one transaction with the match and its statement line locked:
+    /// either every write (match state, sibling rejection, line state, invoice
+    /// `paid_amount`) lands, or none does. A statement line's money is applied
+    /// to at most one invoice — confirming a match rejects its still-suggested
+    /// siblings, and confirming when another match on the line is already
+    /// confirmed is a `Conflict`.
     pub async fn confirm_match(
         &self,
         executor: &mut PgConnection,
@@ -409,13 +458,13 @@ impl AccountingService {
         match_id: Uuid,
         user_id: Uuid,
     ) -> Result<(), AppError> {
-        // Explicit tenant predicate: a foreign match id is NotFound (404).
-        let p_match = self
-            .repo
-            .find_payment_match_for_tenant(&mut *executor, tenant_id, match_id)
+        let mut tx = executor
+            .begin()
             .await
-            .map_err(|e| AppError::Database(e.to_string()))?
-            .ok_or_else(|| AppError::NotFound(format!("Match {} not found", match_id)))?;
+            .map_err(|e| AppError::Database(e.to_string()))?;
+
+        // Explicit tenant predicate: a foreign match id is NotFound (404).
+        let p_match = Self::lock_payment_match(&mut tx, tenant_id, match_id).await?;
 
         // PAP-325: enforce legal transitions. Only a `Suggested` match may be
         // confirmed. Re-confirming an already-`Confirmed` match is an idempotent
@@ -431,22 +480,26 @@ impl AccountingService {
             PaymentMatchState::Suggested => {}
         }
 
-        let line = self
+        let line = Self::lock_statement_line(&mut tx, tenant_id, p_match.statement_line_id).await?;
+
+        // One bank line pays at most one invoice: refuse if the line is already
+        // matched or any sibling match on it is already confirmed. Without this,
+        // tied suggestions for one line could each be confirmed and the same
+        // cash would be added to several invoices' `paid_amount`.
+        let siblings = self
             .repo
-            .find_bank_statement_line_rls(&mut *executor, p_match.statement_line_id)
+            .list_payment_matches_by_line_rls(&mut *tx, p_match.statement_line_id)
             .await
-            .map_err(|e| AppError::Database(e.to_string()))?
-            .ok_or_else(|| {
-                // 404, not 500 (#1827): a missing/RLS-excluded statement line is
-                // the same "caller pointed at a row that's gone" condition as the
-                // missing-invoice branch below (which already maps to NotFound).
-                // Both stem from a stale/cross-tenant id on the match, so they
-                // must map symmetrically to a client error, not a server error.
-                AppError::NotFound(format!(
-                    "Statement line {} not found",
-                    p_match.statement_line_id
-                ))
-            })?;
+            .map_err(|e| AppError::Database(e.to_string()))?;
+        let sibling_confirmed = siblings
+            .iter()
+            .any(|m| m.id != p_match.id && m.state == PaymentMatchState::Confirmed);
+        if line.match_state == "matched" || sibling_confirmed {
+            return Err(AppError::Conflict(format!(
+                "Statement line {} is already matched to another invoice",
+                line.id
+            )));
+        }
 
         // Currency guard (cross-currency blind-match defense). A statement line
         // and the invoice it is matched against must share a currency before we
@@ -460,7 +513,7 @@ impl AccountingService {
         // invariant has to be re-asserted here, before any financial mutation.
         let invoice = self
             .repo
-            .find_invoice_for_tenant(&mut *executor, tenant_id, p_match.invoice_id)
+            .find_invoice_for_tenant(&mut *tx, tenant_id, p_match.invoice_id)
             .await
             .map_err(|e| AppError::Database(e.to_string()))?
             .ok_or_else(|| {
@@ -473,21 +526,48 @@ impl AccountingService {
                 line.currency, invoice.currency
             )));
         }
+        // A cancelled invoice cannot take a payment (the paid-amount update
+        // below would refuse it); reject before any write.
+        if invoice.status == InvoiceStatus::Cancelled {
+            return Err(AppError::Conflict(format!(
+                "Invoice {} is cancelled; match {match_id} cannot be confirmed",
+                invoice.id
+            )));
+        }
+
+        let decided_at = Utc::now();
 
         // 1. Update match state
         let mut updated_match = p_match.clone();
         updated_match.state = PaymentMatchState::Confirmed;
         updated_match.decided_by = Some(user_id);
-        updated_match.decided_at = Some(Utc::now());
+        updated_match.decided_at = Some(decided_at);
         self.repo
-            .upsert_payment_match_rls(&mut *executor, updated_match)
+            .upsert_payment_match_rls(&mut *tx, updated_match)
             .await
             .map_err(|e| AppError::Database(e.to_string()))?;
+
+        // 1b. Reject the line's other still-suggested matches: the line's money
+        //     now belongs to this invoice, so the siblings can never be applied.
+        sqlx::query(
+            r#"
+            UPDATE payment_match
+            SET state = 'rejected', decided_by = $3, decided_at = $4
+            WHERE statement_line_id = $1 AND id <> $2 AND state = 'suggested'
+            "#,
+        )
+        .bind(p_match.statement_line_id)
+        .bind(p_match.id)
+        .bind(user_id)
+        .bind(decided_at)
+        .execute(&mut *tx)
+        .await
+        .map_err(|e| AppError::Database(e.to_string()))?;
 
         // 2. Update statement line state
         self.repo
             .update_bank_statement_line_match_state_rls(
-                &mut *executor,
+                &mut *tx,
                 p_match.statement_line_id,
                 "matched".to_string(),
             )
@@ -496,17 +576,27 @@ impl AccountingService {
 
         // 3. Update invoice paid_amount and status
         self.repo
-            .update_invoice_payment_status_rls(&mut *executor, p_match.invoice_id, line.amount)
+            .update_invoice_payment_status_rls(&mut *tx, p_match.invoice_id, line.amount)
             .await
             .map_err(|e| AppError::Database(e.to_string()))?
             .ok_or_else(|| {
                 AppError::NotFound(format!("Invoice {} not found", p_match.invoice_id))
             })?;
 
+        // Commit only once every write succeeded; any `?` above drops `tx` and
+        // rolls back.
+        tx.commit()
+            .await
+            .map_err(|e| AppError::Database(e.to_string()))?;
+
         Ok(())
     }
 
     /// Reject a suggested payment match.
+    ///
+    /// Runs in one transaction with the match and its statement line locked,
+    /// so a failure part-way (e.g. the invoice was cancelled) leaves nothing
+    /// half-applied.
     pub async fn reject_match(
         &self,
         executor: &mut PgConnection,
@@ -514,13 +604,13 @@ impl AccountingService {
         match_id: Uuid,
         user_id: Uuid,
     ) -> Result<(), AppError> {
-        // Explicit tenant predicate: a foreign match id is NotFound (404).
-        let p_match = self
-            .repo
-            .find_payment_match_for_tenant(&mut *executor, tenant_id, match_id)
+        let mut tx = executor
+            .begin()
             .await
-            .map_err(|e| AppError::Database(e.to_string()))?
-            .ok_or_else(|| AppError::NotFound(format!("Match {} not found", match_id)))?;
+            .map_err(|e| AppError::Database(e.to_string()))?;
+
+        // Explicit tenant predicate: a foreign match id is NotFound (404).
+        let p_match = Self::lock_payment_match(&mut tx, tenant_id, match_id).await?;
 
         // PAP-325: enforce legal transitions. Rejecting an already-`Rejected`
         // match is an idempotent no-op. Rejecting a `Confirmed` match is an
@@ -532,59 +622,70 @@ impl AccountingService {
             PaymentMatchState::Suggested => false,
         };
 
+        // Lock the line in the same order as `confirm_match` (match, then line).
+        let line = Self::lock_statement_line(&mut tx, tenant_id, p_match.statement_line_id).await?;
+
         // 1. Update match state
         let mut updated_match = p_match.clone();
         updated_match.state = PaymentMatchState::Rejected;
         updated_match.decided_by = Some(user_id);
         updated_match.decided_at = Some(Utc::now());
         self.repo
-            .upsert_payment_match_rls(&mut *executor, updated_match)
+            .upsert_payment_match_rls(&mut *tx, updated_match)
             .await
             .map_err(|e| AppError::Database(e.to_string()))?;
 
         // 2. Unapply a previously-confirmed payment: subtract the line amount
         //    delta and recompute invoice status so paid totals revert.
         if was_confirmed {
-            let line = self
-                .repo
-                .find_bank_statement_line_rls(&mut *executor, p_match.statement_line_id)
-                .await
-                .map_err(|e| AppError::Database(e.to_string()))?
-                .ok_or_else(|| {
-                    AppError::Internal(format!(
-                        "Statement line {} not found",
-                        p_match.statement_line_id
-                    ))
-                })?;
             self.repo
-                .update_invoice_payment_status_rls(&mut *executor, p_match.invoice_id, -line.amount)
+                .update_invoice_payment_status_rls(&mut *tx, p_match.invoice_id, -line.amount)
                 .await
                 .map_err(|e| AppError::Database(e.to_string()))?
                 .ok_or_else(|| {
-                    AppError::NotFound(format!("Invoice {} not found", p_match.invoice_id))
+                    AppError::Conflict(format!(
+                        "Invoice {} not found or cancelled; match {match_id} cannot be unapplied",
+                        p_match.invoice_id
+                    ))
                 })?;
         }
 
-        // 3. Update statement line state if no other suggested matches remain
+        // 3. Recompute the statement line state from the remaining matches:
+        //    still `matched` if another match is confirmed, `suggested` if any
+        //    suggestion remains, otherwise `unmatched`.
         let other_matches = self
             .repo
-            .list_payment_matches_by_line_rls(&mut *executor, p_match.statement_line_id)
+            .list_payment_matches_by_line_rls(&mut *tx, p_match.statement_line_id)
             .await
             .map_err(|e| AppError::Database(e.to_string()))?;
-
-        let has_suggested = other_matches
-            .iter()
-            .any(|m| m.state == PaymentMatchState::Suggested);
-        if !has_suggested {
+        let others = other_matches.iter().filter(|m| m.id != p_match.id);
+        let new_state = if others
+            .clone()
+            .any(|m| m.state == PaymentMatchState::Confirmed)
+        {
+            "matched"
+        } else if others
+            .clone()
+            .any(|m| m.state == PaymentMatchState::Suggested)
+        {
+            "suggested"
+        } else {
+            "unmatched"
+        };
+        if line.match_state != new_state {
             self.repo
                 .update_bank_statement_line_match_state_rls(
-                    &mut *executor,
+                    &mut *tx,
                     p_match.statement_line_id,
-                    "unmatched".to_string(),
+                    new_state.to_string(),
                 )
                 .await
                 .map_err(|e| AppError::Database(e.to_string()))?;
         }
+
+        tx.commit()
+            .await
+            .map_err(|e| AppError::Database(e.to_string()))?;
 
         Ok(())
     }

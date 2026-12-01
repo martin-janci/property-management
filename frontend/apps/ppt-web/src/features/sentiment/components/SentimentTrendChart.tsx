@@ -27,7 +27,7 @@ function SentimentLine({ trends }: { trends: SentimentTrend[] }): JSX.Element {
   const PAD = 8;
 
   const sorted = [...trends].sort((a, b) => a.date.localeCompare(b.date));
-  const scores = sorted.map((t) => t.avgSentiment);
+  const scores = sorted.map((t) => t.avg_sentiment);
   const minScore = Math.min(...scores);
   const maxScore = Math.max(...scores);
   const range = maxScore - minScore || 1;
@@ -37,13 +37,13 @@ function SentimentLine({ trends }: { trends: SentimentTrend[] }): JSX.Element {
   const toY = (v: number) => H - PAD - ((v - minScore) / range) * (H - PAD * 2);
 
   const d = sorted
-    .map((t, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(t.avgSentiment).toFixed(1)}`)
+    .map((t, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${toY(t.avg_sentiment).toFixed(1)}`)
     .join(' ');
 
   // Highlight spikes (drops > 0.2)
   const spikes = sorted
     .slice(1)
-    .map((t, i) => ({ t, i: i + 1, delta: t.avgSentiment - sorted[i].avgSentiment }))
+    .map((t, i) => ({ t, i: i + 1, delta: t.avg_sentiment - sorted[i].avg_sentiment }))
     .filter((s) => s.delta < -0.2);
 
   return (
@@ -63,7 +63,7 @@ function SentimentLine({ trends }: { trends: SentimentTrend[] }): JSX.Element {
         <circle
           key={s.i}
           cx={toX(s.i).toFixed(1)}
-          cy={toY(s.t.avgSentiment).toFixed(1)}
+          cy={toY(s.t.avg_sentiment).toFixed(1)}
           r="4"
           fill="#ef4444"
           aria-label={t('aria.sentimentSpike', { date: s.t.date })}

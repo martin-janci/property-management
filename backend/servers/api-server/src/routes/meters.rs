@@ -13,6 +13,7 @@ use axum::{
 use chrono::{DateTime, NaiveDate, Utc};
 use common::errors::ErrorResponse;
 use common::TenantRole;
+use db::models::meter::ReadingSource;
 use db::models::{
     CreateSubmissionWindow, CreateUtilityBill, DistributeUtilityBill, RegisterMeter, ReplaceMeter,
     SubmitReading, ValidateReading,
@@ -238,6 +239,17 @@ fn forbidden_error(msg: &str) -> (StatusCode, Json<ErrorResponse>) {
         StatusCode::FORBIDDEN,
         Json(ErrorResponse::new("FORBIDDEN", msg)),
     )
+}
+
+/// Whether a client may submit a reading with `source` on the user-facing
+/// endpoint. `Automatic` (stored pre-approved) is reserved for smart-meter
+/// ingestion; `Estimated` is manager-only.
+fn reading_source_allowed(source: ReadingSource, is_manager: bool) -> bool {
+    match source {
+        ReadingSource::Manual | ReadingSource::Photo => true,
+        ReadingSource::Estimated => is_manager,
+        ReadingSource::Automatic => false,
+    }
 }
 
 // ==================== Tenant-isolation helpers ====================
@@ -618,7 +630,53 @@ async fn submit_reading(
     auth: AuthUser,
     Json(payload): Json<SubmitReading>,
 ) -> ApiResult<(StatusCode, Json<db::models::MeterReading>)> {
-    verify_meter_access(&state, auth.user_id, payload.meter_id).await?;
+    let meter = verify_meter_access(&state, auth.user_id, payload.meter_id).await?;
+
+    let is_manager = state
+        .org_member_repo
+        .get_user_role_type(meter.organization_id, auth.user_id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, "Failed to load membership role");
+            internal_error("Database error")
+        })?
+        .as_deref()
+        .and_then(TenantRole::from_role_type)
+        .is_some_and(|r| r.is_manager());
+
+    // SECURITY: `source` is client-controlled and `automatic` readings are
+    // stored pre-approved (skipping manager validation). Automatic readings
+    // arrive only via smart-meter ingestion, never this user endpoint.
+    if !reading_source_allowed(payload.source, is_manager) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "INVALID_SOURCE",
+                "This reading source cannot be submitted through this endpoint",
+            )),
+        ));
+    }
+
+    // SECURITY: parity with the OCR path — non-managers may only submit
+    // readings for meters of a unit they own or occupy.
+    if !is_manager {
+        let linked = match meter.unit_id {
+            Some(unit_id) => state
+                .unit_repo
+                .is_user_linked_to_unit_in_org_pooled(meter.organization_id, unit_id, auth.user_id)
+                .await
+                .map_err(|e| {
+                    tracing::error!(error = ?e, "Failed to check unit link");
+                    internal_error("Database error")
+                })?,
+            None => false,
+        };
+        if !linked {
+            return Err(forbidden_error(
+                "You can only submit readings for meters of your own unit",
+            ));
+        }
+    }
 
     let repo = &state.meter_repo;
 
@@ -1237,5 +1295,28 @@ async fn resolve_alert(
             tracing::error!("Failed to resolve alert: {:?}", e);
             Err(internal_error("Failed to resolve alert"))
         }
+    }
+}
+
+#[cfg(test)]
+mod reading_source_tests {
+    use super::*;
+
+    #[test]
+    fn automatic_source_is_never_allowed_on_user_endpoint() {
+        assert!(!reading_source_allowed(ReadingSource::Automatic, false));
+        assert!(!reading_source_allowed(ReadingSource::Automatic, true));
+    }
+
+    #[test]
+    fn estimated_source_is_manager_only() {
+        assert!(!reading_source_allowed(ReadingSource::Estimated, false));
+        assert!(reading_source_allowed(ReadingSource::Estimated, true));
+    }
+
+    #[test]
+    fn manual_and_photo_sources_are_allowed() {
+        assert!(reading_source_allowed(ReadingSource::Manual, false));
+        assert!(reading_source_allowed(ReadingSource::Photo, false));
     }
 }

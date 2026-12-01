@@ -126,6 +126,100 @@ impl MembershipRepository {
         Ok(revoked_roles)
     }
 
+    /// Bring a user's `user_memberships` rows for one org in line with their
+    /// `organization_members` state, atomically.
+    ///
+    /// - `new_role = None` (member removed): revoke every active row.
+    /// - `new_role = Some(r)` (role changed): revoke every active row whose
+    ///   role is not `r`, then (re)grant `r`.
+    ///
+    /// SECURITY: gates such as `is_active` / `is_manager_in_org` read only
+    /// `user_memberships`, so a demoted or removed member must lose their
+    /// stale grant here. Writes one audit_logs row per revocation/grant.
+    pub async fn sync_org_role(
+        &self,
+        user_id: Uuid,
+        organization_id: Uuid,
+        new_role: Option<&str>,
+        actor: Option<Uuid>,
+    ) -> Result<(), SqlxError> {
+        let mut tx = self.pool.begin().await?;
+
+        let revoked_roles: Vec<String> = sqlx::query_scalar(
+            r#"
+            UPDATE user_memberships
+               SET revoked_at = NOW()
+             WHERE user_id = $1
+               AND organization_id = $2
+               AND revoked_at IS NULL
+               AND ($3::text IS NULL OR role <> $3::text)
+             RETURNING role
+            "#,
+        )
+        .bind(user_id)
+        .bind(organization_id)
+        .bind(new_role)
+        .fetch_all(&mut *tx)
+        .await?;
+
+        for role in &revoked_roles {
+            sqlx::query(
+                r#"
+                INSERT INTO audit_logs (
+                    user_id, action, resource_type, resource_id, org_id, details
+                )
+                VALUES ($1, 'org_member_removed'::audit_action, 'user_memberships', $2, $3, $4)
+                "#,
+            )
+            .bind(actor)
+            .bind(user_id)
+            .bind(organization_id)
+            .bind(serde_json::json!({ "role": role, "user_id": user_id }))
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        if let Some(role) = new_role {
+            sqlx::query(
+                r#"
+                INSERT INTO user_memberships (
+                    user_id, organization_id, role, granted_by, granted_at, expires_at, revoked_at
+                )
+                VALUES ($1, $2, $3, $4, NOW(), NULL, NULL)
+                ON CONFLICT (user_id, organization_id, role) DO UPDATE
+                    SET granted_by = EXCLUDED.granted_by,
+                        granted_at = NOW(),
+                        expires_at = NULL,
+                        revoked_at = NULL
+                "#,
+            )
+            .bind(user_id)
+            .bind(organization_id)
+            .bind(role)
+            .bind(actor)
+            .execute(&mut *tx)
+            .await?;
+
+            sqlx::query(
+                r#"
+                INSERT INTO audit_logs (
+                    user_id, action, resource_type, resource_id, org_id, details
+                )
+                VALUES ($1, 'org_member_added'::audit_action, 'user_memberships', $2, $3, $4)
+                "#,
+            )
+            .bind(actor)
+            .bind(user_id)
+            .bind(organization_id)
+            .bind(serde_json::json!({ "role": role, "user_id": user_id }))
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        tx.commit().await?;
+        Ok(())
+    }
+
     /// All ACTIVE rows for a user, across orgs.
     ///
     /// Rows are returned in a deterministic order (`granted_at ASC,

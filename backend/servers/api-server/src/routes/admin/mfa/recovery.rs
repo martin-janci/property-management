@@ -55,6 +55,21 @@ pub async fn use_recovery(
         ));
     }
 
+    // Brute-force throttle (shared admin MFA counter), before any DB / crypto
+    // work: a 6-digit code must not be guessable by looping this endpoint.
+    if !super::admin_mfa_attempt_allowed(user_id) {
+        audit_mfa_event(
+            &audit,
+            user_id,
+            AuditOutcome::Denied,
+            "mfa_recovery_rate_limited",
+            user_id,
+            None,
+        )
+        .await;
+        return Err(super::admin_mfa_rate_limited());
+    }
+
     // Verify MFA is enrolled.
     let enrolled: Option<bool> =
         sqlx::query_scalar("SELECT enabled FROM user_2fa WHERE user_id = $1")
@@ -112,7 +127,8 @@ pub async fn use_recovery(
     let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
     let matched_idx = state
         .totp_service
-        .verify_backup_code(&normalized, &hashes)
+        .verify_backup_code_async(normalized, hashes)
+        .await
         .map_err(|e| {
             tracing::error!(error = %e, "recovery/use: verify_backup_code failed");
             internal()
@@ -220,6 +236,7 @@ pub async fn use_recovery(
     )
     .await;
 
+    super::admin_mfa_attempts_reset(user_id);
     tracing::info!(user_id = %user_id, remaining, "admin mfa recovery code consumed");
     Ok(Json(UseRecoveryResponse {
         message: "Recovery code accepted. MFA verification window is now open (15 minutes).".into(),

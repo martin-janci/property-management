@@ -265,6 +265,79 @@ fn mfa_gate_for(lookup: Result<Option<db::models::TwoFactorAuth>, sqlx::Error>) 
     }
 }
 
+/// Verify and atomically consume a recovery code presented at login.
+///
+/// Returns `Ok(Some(audit_details))` only when THIS request consumed a
+/// matching, previously-unused code; `Ok(None)` when the code does not match
+/// (or a concurrent request consumed it first); `Err` on an internal failure,
+/// which the caller must treat as a failed (not passed) MFA check.
+///
+/// Codes issued by enrolment / regeneration live in `mfa_recovery_codes`; the
+/// legacy JSONB `user_2fa.backup_codes` column is only consulted when the user
+/// has no unused table rows (users enrolled before migration 00149) — the same
+/// precedence `/auth/mfa/disable` uses.
+async fn consume_login_recovery_code(
+    state: &AppState,
+    user_id: uuid::Uuid,
+    code: &str,
+    mfa_record: &db::models::TwoFactorAuth,
+) -> Result<Option<serde_json::Value>, String> {
+    let normalized = code.trim().replace(['-', ' '], "").to_uppercase();
+    // A TOTP-shaped (or otherwise malformed) input can never be a recovery
+    // code: skip the DB round-trip and the Argon2 work entirely.
+    if !state.totp_service.is_plausible_backup_code(&normalized) {
+        return Ok(None);
+    }
+
+    let rows = state
+        .two_factor_repo
+        .list_unused_recovery_codes_for_login(user_id)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    if !rows.is_empty() {
+        let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
+        let Some(idx) = state
+            .totp_service
+            .verify_backup_code_async(normalized, hashes)
+            .await
+            .map_err(|e| e.to_string())?
+        else {
+            return Ok(None);
+        };
+        let code_id = rows[idx].0;
+        let consumed = state
+            .two_factor_repo
+            .consume_recovery_code_for_login(user_id, code_id)
+            .await
+            .map_err(|e| e.to_string())?;
+        return Ok(consumed.then(
+            || serde_json::json!({ "source": "mfa_recovery_codes", "recovery_code_id": code_id }),
+        ));
+    }
+
+    // Legacy JSONB fallback.
+    let backup_codes: Vec<String> =
+        serde_json::from_value(mfa_record.backup_codes.clone()).unwrap_or_default();
+    if backup_codes.iter().all(|c| c.is_empty()) {
+        return Ok(None);
+    }
+    let Some(code_index) = state
+        .totp_service
+        .verify_backup_code_async(normalized, backup_codes.clone())
+        .await
+        .map_err(|e| e.to_string())?
+    else {
+        return Ok(None);
+    };
+    let consumed = state
+        .two_factor_repo
+        .consume_legacy_backup_code_for_login(user_id, code_index, &backup_codes[code_index])
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(consumed.map(|_| serde_json::json!({ "source": "backup_codes", "code_index": code_index })))
+}
+
 /// Login endpoint.
 #[utoipa::path(
     post,
@@ -361,7 +434,8 @@ pub async fn login(
     // Verify password
     let password_valid = match state
         .auth_service
-        .verify_password(&req.password, &user.password_hash)
+        .verify_password_async(req.password.clone(), user.password_hash.clone())
+        .await
     {
         Ok(valid) => valid,
         Err(e) => {
@@ -463,20 +537,34 @@ pub async fn login(
                         .verify_code(&decrypted_secret, code)
                         .unwrap_or(false);
 
-                    // If TOTP failed, try backup codes
-                    let backup_codes: Vec<String> =
-                        serde_json::from_value(mfa_record.backup_codes.clone()).unwrap_or_default();
-                    let backup_result = if !is_valid {
-                        state
-                            .totp_service
-                            .verify_backup_code(code, &backup_codes)
-                            .ok()
-                            .flatten()
-                    } else {
+                    // If TOTP failed, try a recovery code. Codes issued at
+                    // enrolment / regeneration live in `mfa_recovery_codes`;
+                    // the legacy JSONB `backup_codes` column is only consulted
+                    // when the user has no unused table rows. Verification is
+                    // off the async runtime and consumption is atomic
+                    // (single-use under concurrency).
+                    let recovery_details = if is_valid {
                         None
+                    } else {
+                        match consume_login_recovery_code(&state, user.id, code, &mfa_record).await
+                        {
+                            Ok(details) => details,
+                            Err(e) => {
+                                tracing::error!(
+                                    error = %e,
+                                    user_id = %user.id,
+                                    "Recovery-code check failed at login"
+                                );
+                                return Err(err_response(
+                                    StatusCode::INTERNAL_SERVER_ERROR,
+                                    "MFA_CHECK_ERROR",
+                                    "Could not verify MFA code, please try again",
+                                ));
+                            }
+                        }
                     };
 
-                    if !is_valid && backup_result.is_none() {
+                    if !is_valid && recovery_details.is_none() {
                         let _ = state
                             .session_repo
                             .record_login_attempt(&req.email, &ip_address, false)
@@ -488,18 +576,11 @@ pub async fn login(
                         ));
                     }
 
-                    // MFA factor verified (TOTP or backup code).
+                    // MFA factor verified (TOTP or recovery code).
                     mfa_presented = true;
 
-                    // If backup code was used, consume it and log it
-                    if let Some(code_index) = backup_result {
-                        // Note: Login happens before RLS context is established.
-                        #[allow(deprecated)]
-                        let _ = state
-                            .two_factor_repo
-                            .use_backup_code(user.id, code_index)
-                            .await;
-
+                    // If a recovery code was consumed, audit it.
+                    if let Some(details) = recovery_details {
                         // Log backup code usage (Story 9.6 - Audit logging)
                         if let Err(e) = state
                             .audit_log_repo
@@ -509,7 +590,7 @@ pub async fn login(
                                 resource_type: Some("two_factor_auth".to_string()),
                                 resource_id: Some(user.id),
                                 org_id: None,
-                                details: Some(serde_json::json!({ "code_index": code_index })),
+                                details: Some(details),
                                 old_values: None,
                                 new_values: None,
                                 ip_address: Some(ip_address.clone()),
@@ -653,24 +734,7 @@ pub async fn login(
     // /api/v1/auth so it isn't sent on unrelated API calls.
     // Issue #438: build_refresh_cookie now returns Result; a malformed
     // token character would previously panic the login handler.
-    let mut headers = axum::http::HeaderMap::new();
-    match build_refresh_cookie(
-        &refresh_token,
-        /*max_age_seconds=*/ 7 * 24 * 60 * 60,
-        std::env::var("PPT_AUTH_COOKIE_SAMESITE").ok().as_deref(),
-    )
-    .and_then(|c| axum::http::HeaderValue::from_str(&c).map_err(|_| "non-ASCII cookie"))
-    {
-        Ok(hv) => {
-            headers.append(axum::http::header::SET_COOKIE, hv);
-        }
-        Err(e) => {
-            tracing::error!(
-                error = e,
-                "Skipping refresh-token Set-Cookie header (malformed value)"
-            );
-        }
-    }
+    let headers = refresh_cookie_headers(&refresh_token);
 
     // Issue #676: populate `tenants` with a fresh DB read so the frontend
     // can persist an accurate membership list. Login and refresh share the
@@ -690,6 +754,40 @@ pub async fn login(
         }),
     )
         .into_response())
+}
+
+/// Max-age of the `refresh_token` cookie (matches the 7-day refresh-token
+/// lifetime). Shared by login and refresh so the two cannot drift.
+const REFRESH_COOKIE_MAX_AGE_SECONDS: i64 = 7 * 24 * 60 * 60;
+
+/// Response headers carrying the `Set-Cookie` for a freshly issued refresh
+/// token. Used by both `login()` and `refresh_token()`: refresh MUST re-issue
+/// the cookie after rotating, otherwise the browser keeps the old (now
+/// revoked) token, which wins over the body on the next refresh and trips the
+/// replay detector — revoking every session of the user.
+///
+/// A malformed value is logged and the header skipped (issue #438), never a
+/// panic.
+fn refresh_cookie_headers(refresh_token: &str) -> axum::http::HeaderMap {
+    let mut headers = axum::http::HeaderMap::new();
+    match build_refresh_cookie(
+        refresh_token,
+        REFRESH_COOKIE_MAX_AGE_SECONDS,
+        std::env::var("PPT_AUTH_COOKIE_SAMESITE").ok().as_deref(),
+    )
+    .and_then(|c| axum::http::HeaderValue::from_str(&c).map_err(|_| "non-ASCII cookie"))
+    {
+        Ok(hv) => {
+            headers.append(axum::http::header::SET_COOKIE, hv);
+        }
+        Err(e) => {
+            tracing::error!(
+                error = e,
+                "Skipping refresh-token Set-Cookie header (malformed value)"
+            );
+        }
+    }
+    headers
 }
 
 /// Build the standard `refresh_token` cookie attributes. Centralized so
@@ -906,7 +1004,7 @@ pub async fn refresh_token(
     State(state): State<AppState>,
     headers: axum::http::HeaderMap,
     Json(req): Json<RefreshTokenRequest>,
-) -> Result<Json<LoginResponse>, AuthError> {
+) -> Result<axum::response::Response, AuthError> {
     // P0-12 (additive): prefer the HttpOnly cookie over the JSON body
     // when present. localStorage-based clients still send the token
     // in the body; cookie-based clients send only the cookie and an
@@ -1184,15 +1282,25 @@ pub async fn refresh_token(
     // `login()` keeps the two paths in lockstep.
     let tenants = load_tenant_memberships(&state, user.id).await;
 
-    Ok(Json(LoginResponse {
-        access_token,
-        refresh_token: new_refresh_token,
-        expires_in: state.jwt_service.access_token_lifetime(),
-        token_type: "Bearer".to_string(),
-        mfa_required: None,
-        mfa_token: None,
-        tenants,
-    }))
+    // Re-issue the HttpOnly refresh cookie with the ROTATED token. The cookie
+    // takes precedence over the body in `resolve_refresh_token`, so leaving
+    // the old (now revoked) cookie in place would make the next refresh look
+    // like a replay and revoke every session of the user.
+    let response_headers = refresh_cookie_headers(&new_refresh_token);
+
+    Ok((
+        response_headers,
+        Json(LoginResponse {
+            access_token,
+            refresh_token: new_refresh_token,
+            expires_in: state.jwt_service.access_token_lifetime(),
+            token_type: "Bearer".to_string(),
+            mfa_required: None,
+            mfa_token: None,
+            tenants,
+        }),
+    )
+        .into_response())
 }
 
 // ==================== Logout (Story 1.3) ====================

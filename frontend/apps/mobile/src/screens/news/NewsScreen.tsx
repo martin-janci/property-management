@@ -31,7 +31,8 @@ interface ApiNewsArticle {
   category?: string | null;
   published_at?: string | null;
   created_at: string;
-  image_url?: string | null;
+  /** api-server `ArticleSummary` sends the image as `cover_image_url`. */
+  cover_image_url?: string | null;
   read?: boolean;
 }
 
@@ -48,7 +49,7 @@ function toUiArticle(a: ApiNewsArticle): NewsArticle {
     excerpt: a.excerpt ?? a.summary ?? a.body?.slice(0, 200) ?? '',
     category: cat === 'building' || cat === 'district' || cat === 'partner' ? cat : 'building',
     publishedAt: a.published_at ?? a.created_at,
-    imageUrl: a.image_url ?? undefined,
+    imageUrl: a.cover_image_url ?? undefined,
     read: a.read ?? false,
   };
 }

@@ -1,6 +1,7 @@
 use super::{
-    document_access_allowed, scope_membership_allows, validate_document_org_scope,
-    validate_file_key_org_scope, validate_upload_url_request,
+    document_access_allowed, is_own_direct_upload_key, scope_direct_upload_key,
+    scope_membership_allows, validate_document_org_scope, validate_file_key_org_scope,
+    validate_upload_url_request,
 };
 use axum::http::StatusCode;
 use chrono::Utc;
@@ -357,4 +358,41 @@ fn file_key_empty_and_bare_prefix_variants_rejected() {
     // Prefix-substring trick: `{org_id}abc/...` must not match `{org_id}/`.
     let tricky = format!("{org_id}abc/2026/07/file.pdf");
     assert!(validate_file_key_org_scope(&tricky, org_id).is_err());
+}
+
+#[test]
+fn direct_upload_key_is_scoped_to_org_and_uploader() {
+    let org_id = Uuid::new_v4();
+    let user_id = Uuid::new_v4();
+    let raw = format!("{org_id}/2026/07/{}_report.pdf", Uuid::new_v4());
+    let key = scope_direct_upload_key(org_id, user_id, &raw);
+    assert!(key.starts_with(&format!("{org_id}/uploads/{user_id}/2026/07/")));
+    // Still passes the generic org-namespace guard used by consumers.
+    assert!(validate_file_key_org_scope(&key, org_id).is_ok());
+    assert!(is_own_direct_upload_key(&key, org_id, user_id));
+}
+
+#[test]
+fn direct_upload_key_ownership_rejects_other_keys() {
+    let org_id = Uuid::new_v4();
+    let user_id = Uuid::new_v4();
+    let other_user = Uuid::new_v4();
+    // Legacy / other-feature key without an uploader segment.
+    assert!(!is_own_direct_upload_key(
+        &format!("{org_id}/2026/07/evidence.jpg"),
+        org_id,
+        user_id
+    ));
+    // Another member's upload.
+    assert!(!is_own_direct_upload_key(
+        &format!("{org_id}/uploads/{other_user}/2026/07/a.pdf"),
+        org_id,
+        user_id
+    ));
+    // Traversal out of the caller's namespace.
+    assert!(!is_own_direct_upload_key(
+        &format!("{org_id}/uploads/{user_id}/../{other_user}/a.pdf"),
+        org_id,
+        user_id
+    ));
 }

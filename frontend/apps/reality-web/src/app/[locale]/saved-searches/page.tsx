@@ -341,7 +341,7 @@ function SavedSearchesContent() {
     );
   }
 
-  if (!searches || searches.length === 0) {
+  if (!Array.isArray(searches) || searches.length === 0) {
     return (
       <div className="empty-state">
         <svg

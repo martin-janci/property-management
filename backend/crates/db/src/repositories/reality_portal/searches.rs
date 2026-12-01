@@ -440,7 +440,11 @@ impl RealityPortalRepository {
                 user_id, listing_id, notes, original_price, last_seen_listing_status
             )
             SELECT $1, $2, $3, l.price, l.status
-            FROM listings l WHERE l.id = $2
+            FROM listings l
+            -- SECURITY: only publicly visible listings can be favorited
+            -- (mirrors compare.rs H4). A draft/withdrawn UUID yields
+            -- RowNotFound, which the route maps to 404.
+            WHERE l.id = $2 AND l.status = 'active'
             RETURNING *
             "#,
         )
@@ -485,7 +489,11 @@ impl RealityPortalRepository {
                 user_id, listing_id, notes, original_price, last_seen_listing_status
             )
             SELECT $1, $2, $3, l.price, l.status
-            FROM listings l WHERE l.id = $2
+            FROM listings l
+            -- SECURITY: only publicly visible listings can be favorited
+            -- (mirrors compare.rs H4). A draft/withdrawn UUID yields
+            -- RowNotFound, which the route maps to 404.
+            WHERE l.id = $2 AND l.status = 'active'
             RETURNING *
             "#,
         )
@@ -509,19 +517,28 @@ impl RealityPortalRepository {
                 pf.id,
                 pf.listing_id,
                 l.title,
-                l.price as current_price,
+                -- SECURITY: once a listing leaves the public surface, stop
+                -- exposing its live price/photo (mirrors compare.rs H4). The
+                -- row is kept so the user still sees it was sold/withdrawn,
+                -- with the price frozen at the value captured on add.
+                CASE WHEN l.status = 'active' THEN l.price
+                     ELSE COALESCE(pf.original_price, l.price) END as current_price,
                 pf.original_price,
                 l.currency,
                 l.city,
                 l.property_type,
                 l.transaction_type,
-                (SELECT url FROM listing_photos lp WHERE lp.listing_id = l.id ORDER BY display_order LIMIT 1) as photo_url,
+                CASE WHEN l.status = 'active' THEN
+                    (SELECT url FROM listing_photos lp WHERE lp.listing_id = l.id ORDER BY display_order LIMIT 1)
+                END as photo_url,
                 l.status,
                 pf.price_alert_enabled,
                 pf.created_at
             FROM portal_favorites pf
             JOIN listings l ON l.id = pf.listing_id
             WHERE pf.user_id = $1
+              -- Drafts were never (or are no longer) public: never surface them.
+              AND l.status <> 'draft'
             ORDER BY pf.created_at DESC
             "#,
         )

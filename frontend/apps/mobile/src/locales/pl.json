@@ -904,7 +904,8 @@
     "status": {
       "scheduled": "Zaplanowane",
       "in_progress": "W toku",
-      "resolved": "Rozwiązane"
+      "resolved": "Rozwiązane",
+      "cancelled": "Odwołane"
     }
   },
   "forms": {

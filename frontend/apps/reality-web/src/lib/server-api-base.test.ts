@@ -4,7 +4,7 @@
  * These pin the exact host-inference + resolve behavior that was previously
  * copied into three SSR call sites (listings/[slug]/page.tsx, lib/layout.ts,
  * app/env.js/route.ts) and is now centralized here. The precedence
- * (API_INTERNAL_URL > host inference > NEXT_PUBLIC_API_URL > localhost) is
+ * (REALITY_API_INTERNAL_URL > host inference > NEXT_PUBLIC_API_URL > localhost) is
  * load-bearing: inference must win over a misconfigured public env so a
  * baked-in `localhost:8081` can't take down SSR on staging/prod.
  */
@@ -51,6 +51,7 @@ describe('resolveApiBase', () => {
   const originalEnv = { ...process.env };
 
   beforeEach(() => {
+    delete process.env.REALITY_API_INTERNAL_URL;
     delete process.env.API_INTERNAL_URL;
     delete process.env.NEXT_PUBLIC_API_URL;
   });
@@ -59,10 +60,15 @@ describe('resolveApiBase', () => {
     process.env = { ...originalEnv };
   });
 
-  it('prefers API_INTERNAL_URL above everything', () => {
-    process.env.API_INTERNAL_URL = 'http://api-server:8081';
+  it('prefers REALITY_API_INTERNAL_URL above everything', () => {
+    process.env.REALITY_API_INTERNAL_URL = 'http://reality-server:8081';
     process.env.NEXT_PUBLIC_API_URL = 'https://ignored.example';
-    expect(resolveApiBase('example.rlt.sk')).toBe('http://api-server:8081');
+    expect(resolveApiBase('example.rlt.sk')).toBe('http://reality-server:8081');
+  });
+
+  it('ignores API_INTERNAL_URL (that is the api-server, used only for /tenant-config)', () => {
+    process.env.API_INTERNAL_URL = 'http://api-server:8080';
+    expect(resolveApiBase('unknown.example')).toBe('http://localhost:8081');
   });
 
   it('uses host inference ahead of NEXT_PUBLIC_API_URL for known hosts', () => {

@@ -867,6 +867,27 @@ pub async fn update_organization_member(
         }
     }
 
+    // SECURITY: keep `user_memberships` (read by RequestPrincipal and the
+    // manager gates) in sync so a demotion drops any stale manager grant.
+    if let Err(e) = db::repositories::MembershipRepository::new(state.db.clone())
+        .sync_org_role(
+            target_user_id,
+            org_id,
+            Some(role_type.as_str()),
+            Some(admin_user_id),
+        )
+        .await
+    {
+        tracing::error!(error = %e, "Failed to sync user membership after role change");
+        return Err((
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new(
+                "DATABASE_ERROR",
+                "Failed to update member",
+            )),
+        ));
+    }
+
     tracing::info!(
         org_id = %org_id,
         user_id = %target_user_id,
@@ -1050,6 +1071,22 @@ pub async fn remove_organization_member(
                 )),
             ));
         }
+    }
+
+    // SECURITY: revoke the matching `user_memberships` grants so the removed
+    // user no longer passes RequestPrincipal / manager gates for this org.
+    if let Err(e) = db::repositories::MembershipRepository::new(state.db.clone())
+        .sync_org_role(target_user_id, org_id, None, Some(admin_user_id))
+        .await
+    {
+        tracing::error!(error = %e, "Failed to revoke user membership after removal");
+        return Err((
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new(
+                "DATABASE_ERROR",
+                "Failed to remove member",
+            )),
+        ));
     }
 
     tracing::info!(

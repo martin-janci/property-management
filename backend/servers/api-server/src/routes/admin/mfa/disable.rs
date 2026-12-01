@@ -49,6 +49,21 @@ pub async fn disable_mfa(
         ));
     }
 
+    // Brute-force throttle (shared admin MFA counter), before any DB / crypto
+    // work: a 6-digit code must not be guessable by looping this endpoint.
+    if !super::admin_mfa_attempt_allowed(user_id) {
+        audit_mfa_event(
+            &audit,
+            user_id,
+            AuditOutcome::Denied,
+            "mfa_disable_rate_limited",
+            user_id,
+            None,
+        )
+        .await;
+        return Err(super::admin_mfa_rate_limited());
+    }
+
     // Fetch current enrollment state.
     let row: Option<(String, bool)> =
         sqlx::query_as("SELECT secret, enabled FROM user_2fa WHERE user_id = $1")
@@ -120,7 +135,8 @@ pub async fn disable_mfa(
             let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
             state
                 .totp_service
-                .verify_backup_code(&normalized, &hashes)
+                .verify_backup_code_async(normalized, hashes)
+                .await
                 .map_err(|e| {
                     tracing::error!(error = %e, "mfa/disable: verify_backup_code failed");
                     internal()
@@ -222,6 +238,7 @@ pub async fn disable_mfa(
     )
     .await;
 
+    super::admin_mfa_attempts_reset(user_id);
     tracing::info!(user_id = %user_id, "admin mfa disabled");
     Ok(Json(DisableResponse {
         message: "MFA has been disabled. All capability-gated actions will now be refused until you re-enroll.".into(),

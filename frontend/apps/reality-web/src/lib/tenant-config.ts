@@ -82,20 +82,25 @@ const PLATFORM_DEFAULT: TenantConfig = {
 };
 
 /**
- * Resolve the api-server URL the SSR layer should call.
+ * Resolve the **api-server** URL for `/tenant-config` (only api-server serves
+ * that route; reality-server does not).
  *
  * Priority:
- * 1. `API_INTERNAL_URL` — explicit. In docker-compose this is the
- *    cluster-internal name, e.g. `http://api-server:8080`. This avoids
- *    the SSR layer making a public-internet round-trip back to itself.
- * 2. `NEXT_PUBLIC_API_URL` — fall back if the operator only set the
- *    public URL. Works at the cost of a public hop.
+ * 1. `TENANT_CONFIG_API_URL` — dedicated api-server URL for reality-web, e.g.
+ *    `http://api-server:8080` in docker-compose.
+ * 2. `API_INTERNAL_URL` — the api-server service URL as defined by the
+ *    multitenancy design / infra/caddy.
  * 3. `http://localhost:8080` — local dev default.
+ *
+ * Deliberately NOT `NEXT_PUBLIC_API_URL`: in reality-web that points at
+ * reality-server, which 404s `/tenant-config` and silently disables tenant
+ * branding and the kill switch. reality-server SSR fetches use
+ * `REALITY_API_INTERNAL_URL` instead (see `server-api-base.ts`).
  */
 function getApiInternalUrl(): string {
   return (
+    process.env.TENANT_CONFIG_API_URL ||
     process.env.API_INTERNAL_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
     'http://localhost:8080'
   ).replace(/\/+$/, '');
 }
