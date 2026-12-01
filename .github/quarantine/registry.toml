@@ -29,24 +29,6 @@ due = "2027-02-19"
 reason = "requires Postgres test database (test_pool); run with --ignored"
 
 [[quarantine]]
-test = "backend/crates/db/src/repositories/reality_portal/tests.rs::list_inquiry_messages_returns_persisted_message"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database (test_pool); run with --ignored"
-
-[[quarantine]]
-test = "backend/crates/db/src/repositories/reality_portal/tests.rs::realtor_a_can_respond_to_own_inquiry"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database (test_pool); run with --ignored"
-
-[[quarantine]]
-test = "backend/crates/db/src/repositories/reality_portal/tests.rs::realtor_b_cannot_respond_to_realtor_a_inquiry"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database (test_pool); run with --ignored"
-
-[[quarantine]]
 test = "backend/crates/db/tests/rls_penetration_tests.rs::test_cross_tenant_org_isolation"
 owner = "pm-backend"
 due = "2027-02-19"
