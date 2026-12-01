@@ -159,18 +159,18 @@
     {
       "task_id": "code-review-reality-server-alert-workers-fire-forget",
       "branch": "auto-impl/code-review-reality-server-alert-workers-3f662d47",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-01T14:34:18Z",
-      "last_updated": "2026-12-01T14:34:18Z",
-      "status_changed_at": "2026-12-01T14:34:18Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-01T15:05:38Z",
+      "status_changed_at": "2026-12-01T15:05:38Z",
+      "pr_number": 3995,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3995",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=3995 status=done specialist=rust-backend — routed 3 reality-server alert workers through common::tasks::spawn_supervised (new services::spawn_alert_worker adapter; reused blessed helper); panics now caught+logged+counted+restarted. IG3 two-commit split, DB-free regression test green; fmt+clippy green. Full DB suites deferred to CI (no Postgres in cloud).",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -179,5 +179,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-01T14:48:05Z"
+  "generated": "2026-12-01T15:05:38Z"
 }
