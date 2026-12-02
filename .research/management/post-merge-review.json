@@ -1,9 +1,38 @@
 {
-  "generated": "2026-11-30T16:38:35Z",
+  "generated": "2026-12-02T14:32:28Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-12-02T14:32:28Z",
+      "prs_scanned": 15,
+      "clean": [
+        3985,
+        3994,
+        3995,
+        3993,
+        3992,
+        3991,
+        3990,
+        3989,
+        3988,
+        3986,
+        3962,
+        3984,
+        3983,
+        3982
+      ],
+      "with_issues": [
+        {
+          "pr": 3794,
+          "issue": 3996,
+          "findings": 2,
+          "specialist": "rust-backend",
+          "note": "dup migration 00252 collides w/#3985 (sqlx::migrate! compile break) + new report/automation workers are fire-and-forget tokio::spawn (panic kills loop, cf #3995)"
+        }
+      ]
+    },
     {
       "run_at": "2026-11-30T16:38:35Z",
       "prs_scanned": 15,
@@ -555,36 +584,6 @@
         }
       ],
       "note": "Dispatcher post-merge review (Phase 2.5, DISPATCHER_OWNED_COMMIT=1 semantics). repo=martin-janci/property-management, window=14d (merged>=2026-10-28), base=dev, max_prs=15, labels=follow-up,from-merged-review. Scanned the 15 most-recently-merged in-window dev merges lacking post-merge-reviewed/no-review-needed: #3418,#3417,#3416,#3415,#3414,#3413,#3412,#3411,#3410 (2026-11-11 16:29-16:31Z) + #3407,#3408,#3409 (2026-11-10 22:39Z) + #3406,#3405,#3404 (2026-11-10 20:32Z). All 15 are tightly-scoped code-review auto-impl products (branch auto-impl/code-review-* / gh-issue-3397) and uniformly high-quality + well-tested. 14 CLEAN, 1 follow-up. CLEAN highlights: #3418 (RN meter photo now actually uploaded via presign->PUT returning storage key for SubmitReading.photo_url; warns instead of silently dropping on offline/upload-fail; mirrors faultAttachments; strong jest suite); #3417 (i18next plural keys for mobile unread/forms counts \u2014 correct _few/_many for cs/sk/pl, _one/_other for de/hu; note: adjacent headerTitle 'Forms'/'Messages' remain hardcoded EN but that is a separate pre-existing gap, out of this PR's narrow pluralization scope \u2014 not filed); #3416 (push-fanout now requeues transient failures (PushFailed/Database/RateLimitExceeded) with a bounded MAX_PUSH_DELIVERY_ATTEMPTS=3 via a backward-compatible #[serde(flatten)] QueuedPushJob envelope + a pure, unit-tested decide_disposition; previously EVERY failed job was dropped, silently losing the push); #3415 (delete dead stubbed tenant_filter middleware + tenant_logging); #3414 (AuthCallbackPage maps AuthError codes / network shape to translated messages via getSsoErrorMessage, never echoes raw err.message on the SSO surface; strong tests); #3412 (ConfirmationDialog focus-trap: holds focus on tabIndex=-1 dialog when every control is disabled mid-flight, effect re-keyed on isLoading, WCAG 2.1.2/2.4.3; a11y tests); #3411 (reality-web auth-api parseJsonBody guards malformed 2xx -> typed AuthApiError MALFORMED_RESPONSE, mirrors realtor-api); #3410 (api-server CORS: localhost dev origins only in RUST_ENV=development; prod default = HTTPS prod domains only, never localhost under allow_credentials(true); unit tests both ways); #3407 (centralize reality-web SSR api-base/site-url resolver into lib/server-api-base.ts, DRY across listings page + layout + env.js; precedence API_INTERNAL_URL > host-inference > NEXT_PUBLIC_API_URL > localhost preserved; characterization tests); #3408 (PortfolioDashboard dead buttons: wire Calculate Metrics mutation w/ success+error toasts, disable not-yet-available Export/View-All, PropertyCard non-interactive without onClick; typed CalculateMetricsRequest/PortfolioFinancialMetrics client; tests); #3409 (delete dead DEPRECATED rls_context middleware \u2014 self-documented as must-not-use; RlsConnection extractor is the correct path); #3406 (reality-server resolved-layout endpoint now in-process cached 1h, mirroring price_map's tokio::sync::RwLock BoundedCache w/ TTL reclamation + MAX 10k size cap (OOM-DoS bound); 5 cache-mechanics tests); #3405 (last-admin guard: derive admin role_type set from common::TenantRole::admin_role_types() [OrgAdmin+ via level()] instead of the hand-rolled SQL LOWER IN-list \u2014 THIS resolves prior-run follow-up #3397 on PR #3366; ALL const + as_role_type/serde-parity + coverage tests. Note: new query matches exact canonical snake_case via =ANY($3), dropping the old squashed 'superadmin'/'orgadmin' spellings \u2014 fail-safe (fewer-counted-admins => block removal, never over-permit), PR asserts all write paths persist canonical snake_case via seed::canonical_role_type); #3404 (IoT sensor WS JWT moved off ?token= query param to bearer.<jwt> Sec-WebSocket-Protocol subprotocol reusing ws_notifications::extract_token_from_subprotocols; query param kept as migration fallback; no credential in access logs/history; backend + ppt-web tests). ISSUE: #3413 -> follow-up #3425 (1 finding, pm-frontend). JSON-key-case camelCase check: reviewed Rust test diffs (#3416,#3410,#3406,#3405,#3404) use no snake_case json[...] accessors against camelCase DTOs \u2014 no overlap. Dedup: #3425 is a net-new theme (portfolio-dashboard raw error.message); not covered by prior open from-merged-review issues. No Task fan-out tool available to this subagent, so all 15 diffs reviewed inline (<=5 concurrency honoured conceptually). GitHub I/O MCP-primary (gh/git push proxy-unreliable): enumeration via list_pull_requests(state=closed, base=dev, sort=updated desc), merged detected by non-null merged_at; diffs via pull_request_read get_diff; issue + breadcrumb + labels via issue_write/add_issue_comment. All 15 PRs labeled post-merge-reviewed (none carried prior labels, so label-set writes clobbered nothing) + breadcrumb on #3413. DISPATCHER_OWNED_COMMIT single-writer: wrote post-merge-review.json + last-merged-review.txt only; no git add/commit/push, no branch checkout, did NOT touch assignments.json/action-list.json/archives \u2014 deferred commit to orchestrator Phase 6."
-    },
-    {
-      "run_at": "2026-11-10T16:43:34Z",
-      "prs_scanned": 15,
-      "clean": [
-        3391,
-        3385,
-        3392,
-        3390,
-        3384,
-        3383,
-        3379,
-        3378,
-        3377,
-        3374,
-        3372,
-        3371,
-        3368,
-        3367
-      ],
-      "with_issues": [
-        {
-          "pr": 3366,
-          "issue": 3397,
-          "findings": 2,
-          "specialist": "pm-rust",
-          "note": "Gap audit R7 (tenant purge/GDPR erasure/lease expiry/notification inbox/action queue/fault photos/member guards). High-quality PR; two LOW/MED constructive follow-ups. (1) MED correctness: last-admin guard parallel source of truth - ensure_not_last_admin applicability uses role_type_level() (TenantRole) but count_other_active_admins hardcodes a 6-variant admin role_type IN-list; drift risk, fail-closed (spurious 409 LAST_ADMIN), propose deriving admin set from TenantRole. (2) LOW verify: expire_ended_leases does cross-tenant UPDATE with NO RLS elevation while sibling GDPR anonymize_user elevates for FORCE-RLS tables; green-in-test/no-op-in-prod trap if leases is FORCE RLS for the scheduler role - confirm overdue-invoice precedent or elevate."
-        }
-      ],
-      "note": "Phase 2.5 post-merge review (24h cadence), window 14d (merged>=2026-10-27), base=dev. ~28 substantive + 9 dependabot in-window merges were unreviewed (all merges after the 2026-11-09 run through PR #3364). Capped at max_prs=15: prioritized security + correctness + the large gap-audit over pure-i18n string extractions and dependency bumps. 14 CLEAN, 1 with follow-up. CLEAN: #3391 (NFC overnight day-boundary fix - correct evening/morning-half day matching + regression tests), #3385 (RN meter submit endpoint /api/v1/meters/readings + test), #3392 (WS votes->voting live-root invalidation + test), #3390 (NFC characterization tests, midnight regression moved to timeRestrictions.test.ts - no coverage lost), #3384 (SSO cb upstream provider-error sanitize + test), #3383 (legal.rs db_error generic body + test), #3379 (OAuth admin OAuthServiceError::client_message sanitize + tests), #3378 (pw-reset CWE-208 timing fix: move token-issue+SMTP off response path via tokio::spawn, shared lookup only; strong tests), #3377 (price_map mode/property_type validation 400 before cache + tests), #3374 (SSO cb DB-error sanitize + test), #3372 (reality-web realtor-api asArray() boundary coercion + tests), #3371 (imports total = full count_import_jobs not page len + test), #3368 (imports limit.clamp(1,100) + neg/over tests), #3367 (imports source_url SSRF validate_external_url parity on create+update + tests). ISSUE: #3366 -> follow-up #3397 (2 findings, pm-rust). JSON-key-case camelCase check: no snake_case accessors vs camelCase DTOs overlap in reviewed Rust test diffs. Labeled all 15 post-merge-reviewed via MCP (gh pr/push 403'd in cloud). DISPATCHER_OWNED_COMMIT single-writer: artifacts written, no git add/commit/push."
     }
   ]
 }

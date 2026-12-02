@@ -14148,6 +14148,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-ppt-web-core-route-groups-no-auth-guard",
+      "branch": "auto-impl/code-review-ppt-web-core-route-groups-no-ee3bc770",
+      "status": "failed",
+      "claimed_at": "2026-12-02T14:30:22Z",
+      "last_updated": "2026-12-02T14:37:45Z",
+      "status_changed_at": "2026-12-02T14:37:45Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=already resolved on dev — all 22 group routes wrapped in ProtectedRoute (content #3606, reports #3794); no gap to fix",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-core-route-groups-no-protectedroute",
       "branch": "auto-impl/code-review-ppt-web-core-route-groups-no-75523ed9",
       "status": "merged",
@@ -37551,6 +37573,28 @@
       "merge_attempted_at": "2026-11-29T08:32:00Z"
     },
     {
+      "task_id": "pm-scrum-master-split-or-review-3985-batch-2026-12-02",
+      "branch": "auto-impl/pm-scrum-master-split-or-review-3985-bat-9a68e614",
+      "status": "failed",
+      "claimed_at": "2026-12-02T14:30:22Z",
+      "last_updated": "2026-12-02T14:37:45Z",
+      "status_changed_at": "2026-12-02T14:37:45Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=pm-security note=PR#3985 already merged; #3288/#3276 landed via #3290; only stale-issue closing remains (classifier-blocked) — no independent code to author",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-stalled-accounting-pay-by-square-2559",
       "branch": "auto-impl/pm-scrum-master-stalled-accounting-pay-b-58e3d4a1",
       "status": "failed",
@@ -42052,5 +42096,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-02T08:38:07Z"
+  "archived_at": "2026-12-02T14:38:03Z"
 }
