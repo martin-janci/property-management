@@ -17788,7 +17788,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3966",
         "screen-map drift heuristic 2026-11-30"
@@ -17801,7 +17801,12 @@
       ],
       "created_at": "2026-11-30",
       "updated_at": "2026-11-30",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-02T08:32:30Z",
+        "assignment_status": "merged",
+        "pr_number": 3993
+      }
     },
     {
       "id": "test-gap-pr-3950-screen-map-drift-ppt",
@@ -17970,7 +17975,7 @@
       "vector": "test-gap",
       "confidence": "high",
       "score": 3,
-      "status": "ready",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-01 mobile-rn (tester)"
       ],
@@ -17988,7 +17993,12 @@
       ],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-01",
-      "plan": "plans/code-review-mobile-rn-biome-lint-gate-tripped.md"
+      "plan": "plans/code-review-mobile-rn-biome-lint-gate-tripped.md",
+      "reconciled": {
+        "at": "2026-12-02T08:32:30Z",
+        "assignment_status": "merged",
+        "pr_number": 3994
+      }
     },
     {
       "id": "code-review-mobile-rn-sync-components-zero-tests",

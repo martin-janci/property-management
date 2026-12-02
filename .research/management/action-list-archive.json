@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-01T16:28:42Z",
+  "archived_at": "2026-12-02T08:38:07Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -9415,6 +9415,29 @@
         "commit": "660ce7a087bee04d34507d9769255be8f83284a7",
         "subject": "code-review-mobile-rn-auth-unvalidated-token-body: narrow embedded user in mobile token response (#3787)",
         "at": "2026-11-25T10:38:40Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-biome-lint-gate-tripped",
+      "action": "mobile biome lint flip-back deadline passed 2026-12-01 — CI gate test will now fail (#3584)",
+      "owner_role": "pm-qa",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=3 conf=high vector=test-gap) | dev-reconcile 2026-12-02T08:32:29Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": "plans/code-review-mobile-rn-biome-lint-gate-tripped.md",
+        "score": 3,
+        "vector": "test-gap"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "b95f67ed399f8d29289fb81107b428490f4a0efb",
+        "subject": "code-review-mobile-rn-biome-lint-gate-tripped: flip mobile biome lint gate back to error (#3584) (#3994)",
+        "at": "2026-12-02T08:32:29Z"
       }
     },
     {
@@ -19673,6 +19696,30 @@
         "merged_pr": 2896,
         "merged_at": "2026-08-30T18:32:11Z",
         "at": "2026-08-30T18:54:59Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-alert-workers-fire-forget",
+      "action": "reality server alert workers fire forget",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-server score=2 vector=bug) | dev-reconcile 2026-12-02T08:32:29Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-12"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "a1052a2ea4289c28a9d32097aa0bc512f97b8de7",
+        "subject": "code-review-reality-server-alert-workers-fire-forget: supervise reality-server alert workers (no fire-and-forget) (#3995)",
+        "at": "2026-12-02T08:32:29Z"
       }
     },
     {
@@ -39507,6 +39554,30 @@
       "depends_on": []
     },
     {
+      "id": "pm-scrum-master-review-merge-3990-3995-3994-2026-12-02",
+      "action": "Review & merge #3990 (jsonwebtoken 10→11 rebased #3444), #3995 (reality-server alert worker supervision), #3994 (mobile biome lint gate back to error). Close stale #3444",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z",
+      "dispatcher_closed": {
+        "merged_prs": [
+          "#3990",
+          "#3994",
+          "#3995"
+        ],
+        "stale_closed": [
+          "#3444"
+        ],
+        "at": "2026-12-02T08:38:01Z",
+        "by": "dispatcher-2026-12-02"
+      }
+    },
+    {
       "id": "pm-scrum-master-review-story-6-1",
       "action": "Review and merge story 6.1 (announcement creation/targeting)",
       "owner_role": "pm-scrum-master",
@@ -43492,6 +43563,29 @@
         "merged_pr": 3979,
         "merged_at": "2026-12-01T02:32:04Z",
         "at": "2026-12-01T04:27:05Z"
+      }
+    },
+    {
+      "id": "test-gap-pr-3966-screen-map-drift-ppt",
+      "action": "screen-map drift: PR #3966 touched ppt-web routes without updating docs/screens/ppt/*.md",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-11-30T10:26:52Z (score=2 conf=medium vector=test-gap) | dev-reconcile 2026-12-02T08:32:29Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T10:26:52Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "9bdbf15113607d77e4caa8294a0ba746983b50bd",
+        "subject": "test-gap-pr-3966-screen-map-drift-ppt: reconcile ppt financial screen-maps with PR #3966 role-gate lock-in (#3993)",
+        "at": "2026-12-02T08:32:29Z"
       }
     },
     {
