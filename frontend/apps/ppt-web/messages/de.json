@@ -7861,7 +7861,8 @@
         "loadFailed": "Die Verbindungseinstellungen konnten nicht geladen werden.",
         "saveFailed": "Die Einstellungen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut.",
         "saved": "Verbindungseinstellungen gespeichert"
-      }
+      },
+      "loadFailed": "Plattformverbindungen konnten nicht geladen werden"
     },
     "guest": {
       "personalInfo": "Persönliche Daten",
@@ -7957,7 +7958,8 @@
       "registerFailed": "Gast konnte nicht gemeldet werden",
       "updateFailed": "Gast konnte nicht aktualisiert werden",
       "createFailed": "Gast konnte nicht hinzugefügt werden",
-      "deleteFailed": "Gast konnte nicht gelöscht werden"
+      "deleteFailed": "Gast konnte nicht gelöscht werden",
+      "loadFailed": "Gästeregistrierungen konnten nicht geladen werden"
     },
     "guestRegistration": {
       "title": "Gästemeldung",

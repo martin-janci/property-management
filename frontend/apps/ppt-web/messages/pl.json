@@ -8027,7 +8027,8 @@
         "loadFailed": "Nie udało się wczytać ustawień połączenia.",
         "saveFailed": "Nie udało się zapisać ustawień. Spróbuj ponownie.",
         "saved": "Ustawienia połączenia zostały zapisane"
-      }
+      },
+      "loadFailed": "Nie udało się załadować połączeń platform"
     },
     "guest": {
       "personalInfo": "Dane osobowe",
@@ -8123,7 +8124,8 @@
       "registerFailed": "Nie udało się zgłosić gościa",
       "updateFailed": "Nie udało się zaktualizować gościa",
       "createFailed": "Nie udało się dodać gościa",
-      "deleteFailed": "Nie udało się usunąć gościa"
+      "deleteFailed": "Nie udało się usunąć gościa",
+      "loadFailed": "Nie udało się załadować rejestracji gości"
     },
     "guestRegistration": {
       "title": "Zgłaszanie gości",

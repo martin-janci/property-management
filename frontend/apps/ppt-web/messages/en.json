@@ -4799,7 +4799,8 @@
         "loadFailed": "The connection settings could not be loaded.",
         "saveFailed": "The settings could not be saved. Please try again.",
         "saved": "Connection settings saved"
-      }
+      },
+      "loadFailed": "Failed to load platform connections"
     },
     "guest": {
       "personalInfo": "Personal Information",
@@ -4895,7 +4896,8 @@
       "registerFailed": "Failed to register guest",
       "updateFailed": "Failed to update guest",
       "createFailed": "Failed to add guest",
-      "deleteFailed": "Failed to delete guest"
+      "deleteFailed": "Failed to delete guest",
+      "loadFailed": "Failed to load guest registrations"
     },
     "guestRegistration": {
       "title": "Guest Registration",
