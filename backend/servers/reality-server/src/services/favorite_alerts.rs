@@ -60,27 +60,32 @@ impl FavoriteAlertWorker {
 
     pub fn start(self) -> tokio::task::JoinHandle<()> {
         let poll_secs = self.config.poll_interval_secs;
-        tokio::spawn(
+        // Supervised, not a bare `tokio::spawn`: `main.rs` drops this handle, so
+        // a panic in the poll loop would otherwise silently kill the worker for
+        // the process lifetime. `spawn_alert_worker` catches + logs + restarts.
+        let worker = std::sync::Arc::new(self);
+        super::spawn_alert_worker("bg.favorite_alerts", move || {
+            let worker = std::sync::Arc::clone(&worker);
             async move {
-                if !self.config.enabled {
+                if !worker.config.enabled {
                     tracing::info!("[BIT-138] FavoriteAlertWorker disabled — not starting");
                     return;
                 }
                 tracing::info!(
-                    poll_interval_secs = self.config.poll_interval_secs,
+                    poll_interval_secs = worker.config.poll_interval_secs,
                     "[BIT-138] FavoriteAlertWorker started"
                 );
-                let mut ticker = interval(Duration::from_secs(self.config.poll_interval_secs));
+                let mut ticker = interval(Duration::from_secs(worker.config.poll_interval_secs));
                 loop {
                     ticker.tick().await;
-                    self.run_once().await;
+                    worker.run_once().await;
                 }
             }
             .instrument(tracing::info_span!(
                 "bg.favorite_alerts",
                 poll_secs = poll_secs
-            )),
-        )
+            ))
+        })
     }
 
     /// One pass over all listing-owning organizations.
