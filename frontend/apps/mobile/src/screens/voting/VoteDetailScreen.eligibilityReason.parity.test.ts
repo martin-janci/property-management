@@ -5,8 +5,10 @@
  * `StatusBanner` localizes the backend's eligibility `reason` by mapping its
  * English free-text to a stable i18n key suffix via `ELIGIBILITY_REASON_KEYS`
  * (VoteDetailScreen.tsx). The source of truth for those sentences is the Rust
- * backend — `backend/crates/db/src/repositories/vote.rs`, the `let reason = …`
- * block of `check_eligibility`. Because the client passes the raw string as
+ * backend — `backend/crates/db/src/repositories/vote/voting.rs`, the
+ * `let reason = …` block of `check_eligibility` (the repository was split from
+ * a single `vote.rs` into the `vote/` submodule in PR #3988). Because the
+ * client passes the raw string as
  * `t(…, { defaultValue })`, a backend copy-edit (e.g. "User is not eligible to
  * vote in this building" → "You are not eligible …") would NOT crash, fail
  * typecheck, or fail any other test: the mapping would silently fall through to
@@ -37,7 +39,7 @@ const { join } = require('node:path');
 
 // voting/ → screens → src → mobile → apps → frontend → repo root
 const REPO_ROOT = join(__dirname, '../../../../../..');
-const VOTE_RS = join(REPO_ROOT, 'backend/crates/db/src/repositories/vote.rs');
+const VOTE_RS = join(REPO_ROOT, 'backend/crates/db/src/repositories/vote/voting.rs');
 
 /**
  * Extract the eligibility reason sentences from the `let reason = if … };`

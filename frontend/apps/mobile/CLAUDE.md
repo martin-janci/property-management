@@ -1,6 +1,6 @@
 # mobile — React Native Mobile App
 
-## Lint gates (React Native) — warn-only rollout
+## Lint gates (React Native) — error-enforced
 
 `biome.json` (nested, `extends: "//"`) adopts the rules that close the
 chronic mobile-rn lint-gap risk (stale-closure "ranked-ballot" bugs +
@@ -9,30 +9,34 @@ the workspace's Biome gate:
 
 | Intent (ESLint)              | Biome rule / plugin                         | Severity |
 | ---------------------------- | ------------------------------------------- | -------- |
-| `react-hooks/rules-of-hooks` | `correctness.useHookAtTopLevel`             | `warn`   |
-| `react-hooks/exhaustive-deps`| `correctness.useExhaustiveDependencies`     | `warn`   |
-| `i18next/no-literal-string`  | `biome-plugins/no-hardcoded-strings.grit`   | `warn`   |
+| `react-hooks/rules-of-hooks` | `correctness.useHookAtTopLevel`             | `error`  |
+| `react-hooks/exhaustive-deps`| `correctness.useExhaustiveDependencies`     | `error`  |
+| `i18next/no-literal-string`  | `biome-plugins/no-hardcoded-strings.grit`   | `error`  |
 
 All three are **blocking** (they run inside the mandatory `pnpm check`
-lint job — mobile `src/` is in the workspace Biome scope) but **warn-only
-for one sprint**: warnings surface in CI/local output without failing the
-gate, giving a sprint to migrate the existing backlog.
+lint job — mobile `src/` is in the workspace Biome scope). The warn-only
+migration sprint (PR #3566) closed on **2026-12-01** with the production
+backlog cleared, so all three are now `error`: a rules-of-hooks violation,
+a stale-closure dep, or a hardcoded user-facing string fails the gate.
 
-### Flip-back: tracked, not a prose TODO (issue #3584)
+The i18n grit plugin is applied via an `overrides` entry that **excludes
+test files** (`*.test.{ts,tsx}`, `*.spec.*`, `__tests__/`, `test/`,
+`test-utils/`). Test fixtures (mock screens, a11y labels used by RTL
+queries) legitimately hardcode strings and never ship to users, so they
+are out of scope for the production i18n rule. The hooks rules stay on
+everywhere, tests included.
 
-The warn-only window is **dated and gated**, not a "remember next sprint"
-note. Promote all three severities back to `error` by **2026-12-01**
-(`useHookAtTopLevel` / `useExhaustiveDependencies` in `biome.json`, and
-`severity="error"` in `biome-plugins/no-hardcoded-strings.grit`) once the
-backlog is clear. Do not weaken test gates to get green — fix the flagged
-code instead.
+### Flip-back history (issue #3584) — done
 
-Enforcement lives in `biome-lint-gate.test.ts` (runs in `pnpm --filter
-mobile test`): it pins the rules/plugin as present today and, **once the
-`2026-12-01` deadline passes, fails CI until the severities are back at
-`error`** — so the flip-back cannot be silently forgotten. If more time is
-genuinely needed, bump `FLIP_BACK_DEADLINE` in that test *with a justification
-recorded on [issue #3584](https://github.com/martin-janci/property-management/issues/3584)*
+The warn-only window was **dated and gated**, not a prose TODO. It was
+promoted back to `error` on the `2026-12-01` deadline once the production
+backlog was clear (this change). Enforcement lives in
+`biome-lint-gate.test.ts` (runs in `pnpm --filter mobile test`): it pins
+the rules/plugin as present and, now that the deadline has passed, asserts
+the severities are `error` — so a future accidental relaxation re-fails CI.
+If a warn-only window is ever genuinely needed again, bump
+`FLIP_BACK_DEADLINE` in that test *with a justification recorded on
+[issue #3584](https://github.com/martin-janci/property-management/issues/3584)*
 rather than deleting the guard.
 
 ## Env config — single source of truth
