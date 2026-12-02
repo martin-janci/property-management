@@ -1380,7 +1380,83 @@
       "first_open_at": "2026-12-01T12:28:20Z",
       "retry_of": "risky-churn-pr-3524-pl-json",
       "retry_round": 2
+    },
+    {
+      "id": "pm-scrum-master-review-merge-3990-3995-3994-2026-12-02",
+      "action": "Review & merge #3990 (jsonwebtoken 10→11 rebased #3444), #3995 (reality-server alert worker supervision), #3994 (mobile biome lint gate back to error). Close stale #3444",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z"
+    },
+    {
+      "id": "pm-scrum-master-split-or-review-3985-batch-2026-12-02",
+      "action": "Split or review #3985 (30 expert reviews, 54 security/correctness fixes) in chunks; resolve #3288 and #3276 in the same pass",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z"
+    },
+    {
+      "id": "pm-scrum-master-next-watch-module-decompose-2026-12-02",
+      "action": "Continue watch-module decomposition — sso / financial / lease / llm_document, one module per PR; include workflow_executor.rs churn triage",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z"
+    },
+    {
+      "id": "pm-scrum-master-record-3988-counter-reconcile-2026-12-02",
+      "action": "Reconcile sprint-status.yaml: record #3988 vote.rs split against modules-under-watch; merge doc PRs #3987 / #3992 / #3993; decide batch/close policy for Expo 58 + vitest 5 bumps",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z"
+    },
+    {
+      "id": "pm-frontend-triage-vitest-5-major-bump-2026-12-02",
+      "action": "Triage dependabot #3447 vitest 4→5 against the ^4.1.11 pins in ppt-web / admin-web / reality-web / accounting-web: run on CI, verify vitest.config + coverage + jsdom/RTL peer compat, then merge or defer with a note",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "dependency": "pm-devops",
+      "depends_on": [
+        "UNRESOLVED:CI workflow availability / cloud-runner readiness for frontend test suite"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z"
+    },
+    {
+      "id": "pm-frontend-review-3985-fe-slice-2026-12-02",
+      "action": "Review #3985 frontend slice; request split or FE-only checklist (i18n key parity + screen-map impact). Merge #3994 and #3993 once CI green; batch-merge Expo patch bumps #3446/#3448/#3449 after mobile typecheck + jest",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "pm-tech-lead",
+      "depends_on": [
+        "UNRESOLVED:pm-tech-lead decision on #3985 split/review policy"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z"
     }
   ],
-  "generated": "2026-12-01T04:13:46Z"
+  "generated": "2026-12-02T04:15:01Z"
 }

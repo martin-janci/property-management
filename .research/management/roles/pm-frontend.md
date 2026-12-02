@@ -1,38 +1,38 @@
-# pm-frontend — 2026-11-22
-
-_Phase 1.6 — static, read-only. Cloud routine run._
+# pm-frontend — 2026-12-02
 
 ## Summary
 
-Frontend delivery caught up hard this run: 12 of the 26 merged PRs are frontend/mobile — including the 25-day-stale carried ppt-web logout cache-leak (#3706), the WS token-in-URL leak (#3696), two accounting-invoice UX fixes (#3697 wire format + empty-items, #3703 detail), two i18n burn-downs (#3699 WidgetSettings, #3705 list/search), and three empty-state wires (#3700 Create Lease pickers, #3707 bookfacility availability, #3695 /report attachments). But the 2026-12-01 mobile i18n lint-flip (warn→error) is 9 days out with 10+ open `code-review-*-i18n-retry1` items plus 2 open drafts (#3676/#3677) — the burn-down is on-track but not safe.
+Frontend is in a maintenance and hygiene phase: the delivery sprint is closed and the hardening sprint has no frontend workstream, so frontend work is small i18n and lint fixes (#3982, #3983, #3994, #3993). The open pm-frontend action (promote drafts #3714 and #3715) is on retry 1 after a failed first attempt, #3985 is a very large unreviewed batch, and the stalled vitest 4→5 dependabot PR #3447 touches all four web apps.
+
+State per app:
+- **ppt-web** — only i18n + JSDoc fixes merged (#3982, #3983).
+- **admin-web, reality-web** — no recent activity in this run's data; treat as unknown this cycle.
+- **mobile RN** — #3994 open to flip biome lint gate back to error; four dependabot Expo bumps (#3446, #3447 vitest, #3448, #3449) idle 19 days.
+
+GraphQL was blocked in this subagent, so PR states for #3714 / #3715 are unverified.
 
 ## Next actions
 
-| Priority | Action | Dependency | Definition of done |
-|---|---|---|---|
-| high | Burn down the frontend-i18n slice (10+ `code-review-*-i18n-retry1` items + drafts #3676/#3677) before 2026-12-01 CI gate flip | none | `pnpm --filter mobile lint --no-warn` and reality-web / ppt-web lints exit 0 on dev for 48h before the flip |
-| high | Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight | none | both PRs non-draft, reviewed, merged |
-| high | Verify the `AUTHED_QUERY_KEY_ROOTS` logout-purge pattern from #3706 is comprehensive — audit every feature-group root query key, add a unit test that asserts the allow-list matches `useQuery({queryKey: [X, ...]})` call sites | none | unit test exists; root-key allow-list = root-key call-site set |
-| medium | Close out the carried 'wire-the-button-but-not-the-POST' pattern: audit `ReportFaultScreen.tsx` (RN), reality-web `/sell` wizard Publish, and `VoteDetailPage` ranked-ballot submit — the 2026-10-28 run flagged 3; #3700 and #3707 are the pattern but only for ppt-web empty-states | pm-qa | MSW/Mirage e2e-smoke tests exist for each named form; CI asserts the POST payload |
-| medium | Characterize the two high-churn frontend files this week (AccountingInvoiceDetail.tsx, reality-web report/page.tsx, leases.tsx) — if each is >800 lines and touched by >3 different PRs in-window, flag as a watch-* module for the hardening sprint | pm-tech-lead | either a split plan exists or the file is marked sized-OK |
-| medium | Confirm the WS token-in-URL strip from #3696 covers every WebSocket opener on ppt-web (not just notifications) — search for `new WebSocket(` call sites and assert no `?token=` | pm-security | grep for `new WebSocket(` returns no URL carrying a bearer token |
+- [high] Promote or close drafts #3714 (ppt-web date/number locale formatters) and #3715 (native confirm dialogs); close the retry-1 action — dependency: none
+- [high] Triage dependabot #3447 (vitest 4→5) against ^4.1.11 pins across ppt-web / admin-web / reality-web / accounting-web: CI, vitest.config, coverage + jsdom/RTL peer compat; merge or defer with a note — dependency: pm-devops
+- [medium] Review #3985 (54 fixes across 30 reviews) frontend slice; request split or FE-only checklist (i18n parity + screen-map impact). Merge #3994 and #3993 once CI green; batch-merge Expo patch bumps #3446/#3448/#3449 after mobile typecheck + jest — dependency: pm-tech-lead
 
 ## Risks
 
-| Prob | Impact | Risk | Mitigation |
-|---|---|---|---|
-| high | high | 2026-12-01 mobile i18n lint flip with 10+ open `code-review-*-i18n-retry1` items + 2 open drafts — a slip breaks CI for everyone on day 1 | Daily burn-down count on the i18n action-list slice; promote drafts; 48h pre-flip gate on dev |
-| medium | high | The 'wire-the-button-but-not-the-POST' pattern remains undetected — three instances called out on 2026-10-28 are still unverified (ReportFault setTimeout, /sell wizard Publish, VoteDetail ranked ballot); #3700 + #3707 show the pattern keeps recurring | Per-screen MSW/Mirage e2e-smoke: assert the POST payload for every form with a Submit button; block merge otherwise |
-| medium | medium | AccountingInvoiceDetail.tsx + leases.tsx are both ppt-web churn hotspots this run (3 PRs each touched them in window) — a single high-churn file crossing a multi-PR merge gate is where regressions live | Tag the two files in the `modules-under-watch` sprint track if either exceeds 800 LOC; otherwise set a `.codeowners`-style reviewer rotation |
-| low | high | Admin-web (#3710 landed console contract) is under-tested relative to its risk — it's the ops console; a contract drift reaches real managers immediately | Add admin-web to the per-PR reviewer rotation; require contract-test coverage on every admin endpoint |
+- **vitest 4→5 major bump** untested across 4 apps. Breaks config/mocks/coverage/jsdom; CI gates every PR; bad merge blocks all FE work (medium / high) — mitigation: dedicated PR with 4-app CI matrix; keep pin until migration notes checked; do not auto-merge.
+- **i18n drift** — the Czech toast fix (#3983) shows Slovak/English strings leaking into cs.json. #3985 may add new keys without cs/de/en parity (medium / medium) — mitigation: generalize registryRulesToastI18n.test.ts into a per-locale key-parity test; audit #3985.
+- **Screen-map drift** — #3993 reconciles financial maps with #3966 role-gate change; #3985 may change routes/roles again without map updates (medium / medium) — mitigation: merge #3993; run /screens validate in CI gate; require map updates in PRs touching route or role gates.
+- **#3985 size** — 54 fixes in one batch is hard to review; regressions in frontend flows (error/loading states) could go unnoticed (medium / high) — mitigation: split by area or assign per-area reviewers; FE CI + manual smoke on touched screens.
+- **Stale drafts #3714 / #3715** — failed first attempt + retry suggest they may conflict with newer ppt-web changes; locale formatters and confirm dialogs affect many screens (medium / medium) — mitigation: rebase on dev, close if superseded.
 
 ## Open questions
 
-- Does the AUTHED_QUERY_KEY_ROOTS allow-list from #3706 ship with a unit test, or only runtime coverage?
-- For the 2026-12-01 i18n flip — is there an auto-generated list of hardcoded-string offenders we can diff against `last_run` to prove burn-down progress?
-- Are the three 2026-10-28 'wire-the-button' findings (ReportFault/sell-wizard/VoteDetail) in action-list.json today, or were they dropped when the rotation went 83 days stale?
+- Are #3714 and #3715 still open drafts or superseded? GraphQL blocked — unverified.
+- Does vitest 5 fit Vite 7 + jsdom setup? Migration notes + PR CI result not checked.
+- Which frontend files does #3985 touch? Does it add i18n keys or change role gates?
+- Is there any frontend or mobile RN item in the hardening sprint, or is frontend purely reactive this sprint?
 
 ## Decisions needed
 
-- Whether to defer the 2026-12-01 mobile i18n lint flip by one sprint if burn-down is incomplete on 2026-11-29 — owner: pm-frontend + pm-qa
-- Whether every form Submit handler needs an MSW e2e-smoke assertion before merge (carried from 2026-10-28, still unresolved) — owner: pm-qa + pm-tech-lead
+- Merge, defer, or pin vitest 4→5 major bump (#3447) given 4-app blast radius — owner: pm-tech-lead
+- Whether to require #3985 split into smaller PRs before frontend review — owner: pm-tech-lead

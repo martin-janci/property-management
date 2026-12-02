@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-01T04:13:46Z",
+  "generated": "2026-12-02T04:14:14Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -386,7 +386,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-79",
-      "last_checked": "2026-11-16",
+      "last_checked": "2026-12-02",
       "screen_refs": []
     },
     {
@@ -407,7 +407,7 @@
       ],
       "gaps": [],
       "epic": "epic-79",
-      "last_checked": "2026-11-16",
+      "last_checked": "2026-12-02",
       "screen_refs": [
         {
           "screen_id": "ppt/login",
@@ -446,7 +446,7 @@
       ],
       "gaps": [],
       "epic": "epic-79",
-      "last_checked": "2026-11-16",
+      "last_checked": "2026-12-02",
       "screen_refs": [
         {
           "screen_id": "ppt/accessibility-settings",
@@ -473,7 +473,7 @@
       ],
       "gaps": [],
       "epic": "epic-79",
-      "last_checked": "2026-11-16",
+      "last_checked": "2026-12-02",
       "screen_refs": [
         {
           "screen_id": "ppt/privacy-settings",
@@ -1354,5 +1354,5 @@
       "screen_refs": []
     }
   ],
-  "last_upkeep_note": "upkeep run — advanced coverage_cursor; epic-10a re-checked (all stories still status=done); no story status changed by merged PRs #3891-#3925 (hardening+review batch)"
+  "last_upkeep_note": "upkeep 2026-12-02: epic-79 (idx 3) refreshed; all 4 stories still done; no new gap signals this cycle"
 }

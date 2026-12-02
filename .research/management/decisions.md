@@ -222,3 +222,11 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - **2026-12-01** (pm-backend): Do we fail closed on SMTP without TLS in production (#3981 currently only warns)? — owner: pm-security
 - **2026-12-01** (pm-backend): Should the integrations WorkflowExecutor keep its send_email and send_notification actions at all, or should it be restricted to actions it can really perform? — owner: pm-architect
 - **2026-12-01** (pm-backend): Do we merge #3288 first or decompose vote.rs first? — owner: pm-tech-lead
+
+## 2026-12-02 — new decisions needed
+
+- **2026-12-02** (pm-scrum-master): Accept, split, or reject the large batch #3985 (30 expert reviews, 54 fixes) — owner: pm-security
+- **2026-12-02** (pm-scrum-master): Adopt policy of batching Expo 58 bumps with SDK upgrade, or close them and let dependabot reopen — owner: pm-tech-lead
+- **2026-12-02** (pm-scrum-master): Decide whether the cloud runner gets KMP build capability, or mobile-native items move to a non-cloud track — owner: pm-devops
+- **2026-12-02** (pm-frontend): Merge, defer, or pin the vitest 4→5 major bump (#3447) given 4-app blast radius — owner: pm-tech-lead
+- **2026-12-02** (pm-frontend): Whether to require #3985 split into smaller PRs before frontend review — owner: pm-tech-lead

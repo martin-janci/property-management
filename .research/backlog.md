@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-01 04:13 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-02 04:14 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -637,15 +637,20 @@
 | 1 | refactor | api-server/services/accounting.rs churn — 2 touches (186/48 lines) around cross-currency matcher + decimal literals | `backend/servers/api-server/src/services/accounting.rs` | commit-log 2026-11-27..2026-11-28 (origin/dev) | 2026-11-28 | done | — |
 | 1 | refactor | churn: backend/servers/api-server/src/routes/listings.rs (625 lines churned, 2 touches this run) | `backend/servers/api-server/src/routes/listings.rs` | churn 2026-11-29 (+2) | 2026-11-29 | done | — |
 | 1 | refactor | churn: frontend/apps/mobile/src/App.tsx (3 touches, runs_seen will be 3 after this run) | `frontend/apps/mobile/src/App.tsx` | churn 2026-11-30 (+3) | 2026-12-01 | done | — |
-| 1 | dep-update | stalled review: PR #3444 chore(deps) bump jsonwebtoken 10.4.0->11.1.0 (18d idle) | — | PR #3444 (+1) | 2026-12-01 | open | — |
-| 1 | dep-update | stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle) | — | PR #3443 (+1) | 2026-12-01 | open | — |
-| 1 | security | stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle) | — | PR #3288 (+1) | 2026-12-01 | open | — |
-| 1 | security | stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle) | — | PR #3276 (+1) | 2026-12-01 | open | — |
-| 1 | dx | stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle) | — | PR #3272 (+1) | 2026-12-01 | open | — |
-| 1 | dx | stalled review: PR #3262 feat(ppt-web) wire budgets list/create/detail to api-server (27d idle) | — | PR #3262 (+1) | 2026-12-01 | open | — |
 | 1 | bug | NavButton badge={0} short-circuits to bare numeric 0 inside <View> — RN 'Text strings' crash | `frontend/apps/mobile/src/components/NavButton.tsx` (+1) | rotating-expert-review 2026-12-01 mobile-rn (frontend) (+1) | 2026-12-01 | open | — |
 | 1 | refactor | churn: backend/crates/integrations/src/workflow_executor.rs — 2 no-op-success fixes in one day (104 lines) | `backend/crates/integrations/src/workflow_executor.rs` | churn 2026-12-01 (+2) | 2026-12-01 | open | — |
 | 1 | refactor | churn-watch: NavButton.tsx newly extracted from App.tsx in PR #3980 (84 lines) — monitor stability | `frontend/apps/mobile/src/components/NavButton.tsx` | churn 2026-12-01 (+1) | 2026-12-01 | open | — |
+| 1 | dep-update | stalled review: PR #3444 chore(deps) bump jsonwebtoken 10.4.0->11.1.0 (18d idle) | — | PR #3444 (+1) | 2026-12-02 | open | — |
+| 1 | dep-update | stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle) | — | PR #3443 (+1) | 2026-12-02 | open | — |
+| 1 | security | stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle) | — | PR #3288 (+1) | 2026-12-02 | open | — |
+| 1 | security | stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle) | — | PR #3276 (+1) | 2026-12-02 | open | — |
+| 1 | dx | stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle) | — | PR #3272 (+1) | 2026-12-02 | open | — |
+| 1 | dx | stalled review: PR #3262 feat(ppt-web) wire budgets list/create/detail to api-server (27d idle) | — | PR #3262 (+1) | 2026-12-02 | open | — |
+| 1 | dep-update | stalled review: PR #3446 chore(deps) bump expo-secure-store 57.0.3->58.0.3 (19d idle) | — | PR #3446 | 2026-12-02 | open | — |
+| 1 | dep-update | stalled review: PR #3447 chore(deps-dev) bump vitest 4.1.11->5.1.2 (19d idle, major) | — | PR #3447 | 2026-12-02 | open | — |
+| 1 | dep-update | stalled review: PR #3448 chore(deps) bump expo-device 57.0.2->58.0.5 (19d idle) | — | PR #3448 | 2026-12-02 | open | — |
+| 1 | dep-update | stalled review: PR #3449 chore(deps) bump expo-status-bar 57.0.1->58.0.5 (19d idle) | — | PR #3449 | 2026-12-02 | open | — |
+| 1 | dep-update | stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle) | — | PR #3634 | 2026-12-02 | open | — |
 | 0 | dx | Portfolio dashboard: alert mark-read/resolve mutations + property-card click navigation are no-op stubs | `frontend/apps/ppt-web/src/features/portfolio-performance/pages/PortfolioDashboardPage.tsx` | PR #328 (+1) | 2026-06-04 | dropped | — |
 | 0 | bug | Announcer: untracked clear-then-set timeouts can resurrect a stale screen-reader message | `frontend/apps/ppt-web/src/components/Announcer.tsx` | code-review ppt-web-ui 2026-05-24 (+1) | 2026-06-07 | dropped | — |
 | 0 | triage | Issue #779 (no labels, OPEN): Current dev review: consolidated priority rollup (origin/dev snapshot) | — | #779 | 2026-06-13 | dropped | — |

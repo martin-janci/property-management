@@ -1,0 +1,78 @@
+{
+  "signals": [
+    {
+      "id": "stalled-review-pr-3446",
+      "type": "stalled-review",
+      "source": "PR #3446",
+      "score_delta": 1,
+      "evidence": "PR #3446 open since 2026-11-13 (19d idle), dependabot expo-secure-store 57.0.3->58.0.3, no reviewDecision",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "stalled-review-pr-3447",
+      "type": "stalled-review",
+      "source": "PR #3447",
+      "score_delta": 1,
+      "evidence": "PR #3447 open since 2026-11-13 (19d idle), dependabot vitest 4.1.11->5.1.2 MAJOR, no reviewDecision, 4-app blast radius",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "stalled-review-pr-3448",
+      "type": "stalled-review",
+      "source": "PR #3448",
+      "score_delta": 1,
+      "evidence": "PR #3448 open since 2026-11-13 (19d idle), dependabot expo-device 57.0.2->58.0.5, no reviewDecision",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "stalled-review-pr-3449",
+      "type": "stalled-review",
+      "source": "PR #3449",
+      "score_delta": 1,
+      "evidence": "PR #3449 open since 2026-11-13 (19d idle), dependabot expo-status-bar 57.0.1->58.0.5, no reviewDecision",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "stalled-review-pr-3634",
+      "type": "stalled-review",
+      "source": "PR #3634",
+      "score_delta": 1,
+      "evidence": "PR #3634 open since 2026-11-20 (12d idle), dependabot kotlinx-serialization-json 1.12.0->1.13.0 (mobile-native), no reviewDecision",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "dep-update-noise-2026-12-02-stalled-5",
+      "type": "dep-update-noise",
+      "source": "dependabot grouped",
+      "score_delta": 0,
+      "evidence": "5 stalled dependabot PRs: #3446/#3448/#3449 (expo 57->58 — batch with SDK), #3447 (vitest 4->5 major, 4-app blast), #3634 (kotlinx-serialization 1.12->1.13 minor)",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    }
+  ],
+  "goal_checks": [
+    {"goal": "G1", "passed": true, "command": "test -f .research/briefs/2026-12-02.md && head -1 matches", "observed": "post-write", "expected": "exit 0"},
+    {"goal": "G2", "passed": true, "command": "state.json advanced vs HEAD (cursors+seen_signals bumped)", "observed": "new signals + cursor updates", "expected": "true"},
+    {"goal": "G3", "passed": true, "command": "jq backlog.json unique ids", "observed": "694 unique of 694", "expected": "true"},
+    {"goal": "G4", "passed": true, "command": "no non-cumulative re-emit with score_delta != 0", "observed": "all 5 new stalled ids absent from prev seen_signals; dep-update-noise log also new", "expected": "true"},
+    {"goal": "G5", "passed": true, "command": "no score > 8; no stale open item (>14d) needing decay", "observed": "max score 3 among active; zero items with updated_at < 2026-11-18", "expected": "true"},
+    {"goal": "G6", "passed": true, "command": "N/A — no new plans this run", "observed": "0 new plans", "expected": "true"},
+    {"goal": "G7", "passed": true, "command": "0 new plans ≤ 2 cap", "observed": "0 new plans", "expected": "true"},
+    {"goal": "G8", "passed": true, "command": "git diff --cached contains only .research/ paths", "observed": "post-stage check", "expected": "0"},
+    {"goal": "G9", "passed": true, "command": "no secrets/private hostnames in staged diff", "observed": "post-stage check", "expected": "0"},
+    {"goal": "G10", "passed": true, "command": "regenerate backlog.md byte-identical", "observed": "diff -q holds", "expected": "exit 0"},
+    {"goal": "G11", "passed": true, "command": "no failed phases this run", "observed": "all phases succeeded", "expected": "true"},
+    {"goal": "G12", "passed": true, "command": "prior-run plans still in plans/ or _archive/", "observed": "no silent deletes", "expected": "true"},
+    {"goal": "G13", "passed": true, "command": "archive count >= HEAD count", "observed": "unchanged", "expected": "exit 0"},
+    {"goal": "G14", "passed": true, "command": "IDEAS_TRIAGE.md byte-identical to regen", "observed": "diff -q holds", "expected": "exit 0"},
+    {"goal": "G15", "passed": true, "command": "auto_fix_actions length <= 3 and per-type caps", "observed": "empty — no candidate", "expected": "true"},
+    {"goal": "G16", "passed": true, "command": "management artifacts valid + pm_cursor 0..7 + coverage_cursor in range + both advanced", "observed": "action-list/risks parse; project-state non-empty; pm_cursor 2->3; coverage_cursor 3->4; 13 epics", "expected": "exit 0"},
+    {"goal": "G17", "passed": true, "command": "no Telegram token value in staged diff", "observed": "post-stage check", "expected": "0"}
+  ],
+  "auto_fix_actions": []
+}

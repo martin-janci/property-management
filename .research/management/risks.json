@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-01T04:13:46Z",
+  "generated": "2026-12-02T04:14:00Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1110,6 +1110,39 @@
       "trigger": null,
       "status": "open",
       "source": "pm-analysis 2026-12-01"
+    },
+    {
+      "id": "pm-scrum-master-3985-batch-conflict-risk-2026-12-02",
+      "risk": "#3985 (30 expert reviews / 54 security+correctness fixes batched) may regress or conflict with the #3988 vote.rs split and other in-flight fixes",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Rebase onto dev after #3988, review in chunks, require CI green per layer. Split by area (rust / frontend / mobile) and assign per-area reviewers",
+      "owner_role": "pm-security",
+      "trigger": "Attempt to merge #3985 without split, OR merge-conflict reported on #3988 artifacts",
+      "status": "open",
+      "source": "pm-scrum-master 2026-12-02"
+    },
+    {
+      "id": "pm-frontend-vitest-5-major-blast-radius-2026-12-02",
+      "risk": "vitest 4→5 major bump (#3447) is untested across 4 apps (ppt-web / admin-web / reality-web / accounting-web). Breaks test config, mocks, coverage thresholds, jsdom setup — CI gates every PR so a bad merge blocks all FE work",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Take as dedicated PR with all 4 apps on CI; keep vitest pin until migration notes checked; do not auto-merge",
+      "owner_role": "pm-frontend",
+      "trigger": "Attempt to merge #3447 without 4-app CI matrix proof",
+      "status": "open",
+      "source": "pm-frontend 2026-12-02"
+    },
+    {
+      "id": "pm-scrum-master-quarantine-cliff-2027-02-19-2026-12-02",
+      "risk": "release-248 quarantine registry (198 rows) will not burn down by the 2027-02-19 deadline at current pace (3 rows / 11 days ≈ 17 per month vs required ≈45/month)",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Convert the Postgres-required rows to a gated integration lane in bulk (#3991 is the template)",
+      "owner_role": "pm-backend",
+      "trigger": "burn-down pace < 17/week for 2 consecutive weeks",
+      "status": "open",
+      "source": "pm-scrum-master 2026-12-02"
     }
   ]
 }

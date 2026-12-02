@@ -17866,7 +17866,7 @@
       ],
       "files": [],
       "created_at": "2026-12-01",
-      "updated_at": "2026-12-01",
+      "updated_at": "2026-12-02",
       "plan": null
     },
     {
@@ -17885,7 +17885,7 @@
       ],
       "files": [],
       "created_at": "2026-12-01",
-      "updated_at": "2026-12-01",
+      "updated_at": "2026-12-02",
       "plan": null
     },
     {
@@ -17904,7 +17904,7 @@
       ],
       "files": [],
       "created_at": "2026-12-01",
-      "updated_at": "2026-12-01",
+      "updated_at": "2026-12-02",
       "plan": null
     },
     {
@@ -17923,7 +17923,7 @@
       ],
       "files": [],
       "created_at": "2026-12-01",
-      "updated_at": "2026-12-01",
+      "updated_at": "2026-12-02",
       "plan": null
     },
     {
@@ -17942,7 +17942,7 @@
       ],
       "files": [],
       "created_at": "2026-12-01",
-      "updated_at": "2026-12-01",
+      "updated_at": "2026-12-02",
       "plan": null
     },
     {
@@ -17961,7 +17961,7 @@
       ],
       "files": [],
       "created_at": "2026-12-01",
-      "updated_at": "2026-12-01",
+      "updated_at": "2026-12-02",
       "plan": null
     },
     {
@@ -18082,6 +18082,96 @@
       ],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-01",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3446",
+      "title": "stalled review: PR #3446 chore(deps) bump expo-secure-store 57.0.3->58.0.3 (19d idle)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3446"
+      ],
+      "evidence": [
+        "PR #3446 open since 2026-11-13 (19d idle) with no reviewDecision; dependabot bump, needs batch with Expo SDK 58"
+      ],
+      "files": [],
+      "created_at": "2026-12-02",
+      "updated_at": "2026-12-02",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3447",
+      "title": "stalled review: PR #3447 chore(deps-dev) bump vitest 4.1.11->5.1.2 (19d idle, major)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3447"
+      ],
+      "evidence": [
+        "PR #3447 open since 2026-11-13 (19d idle) with no reviewDecision; vitest MAJOR bump spans 4 web apps (ppt-web/admin-web/reality-web/accounting-web) — needs dedicated CI matrix PR"
+      ],
+      "files": [],
+      "created_at": "2026-12-02",
+      "updated_at": "2026-12-02",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3448",
+      "title": "stalled review: PR #3448 chore(deps) bump expo-device 57.0.2->58.0.5 (19d idle)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3448"
+      ],
+      "evidence": [
+        "PR #3448 open since 2026-11-13 (19d idle) with no reviewDecision; dependabot bump, needs batch with Expo SDK 58"
+      ],
+      "files": [],
+      "created_at": "2026-12-02",
+      "updated_at": "2026-12-02",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3449",
+      "title": "stalled review: PR #3449 chore(deps) bump expo-status-bar 57.0.1->58.0.5 (19d idle)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3449"
+      ],
+      "evidence": [
+        "PR #3449 open since 2026-11-13 (19d idle) with no reviewDecision; dependabot bump, needs batch with Expo SDK 58"
+      ],
+      "files": [],
+      "created_at": "2026-12-02",
+      "updated_at": "2026-12-02",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3634",
+      "title": "stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3634"
+      ],
+      "evidence": [
+        "PR #3634 open since 2026-11-20 (12d idle) with no reviewDecision; mobile-native kotlinx-serialization minor bump, dependabot kotlin group"
+      ],
+      "files": [],
+      "created_at": "2026-12-02",
+      "updated_at": "2026-12-02",
       "plan": null
     }
   ]

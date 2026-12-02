@@ -1,44 +1,44 @@
-# Project state — 2026-12-01
+# Project state — 2026-12-02
 
 ## Exec summary
 
-Active sprint is the Hardening & Refactor track (started 2026-11-21): the delivery sprint and all 49 coverage.json stories are done, so there are no coverage gaps to rank. Today's 13 merged PRs are code-review/test-gap hardening and one refactor. None of them decomposes a watch module or burns down a quarantine row, so the sprint counters don't move (modules 1/6, quarantine 3/201). The mobile-native track is still blocked.
+The Hardening & Refactor sprint (started 2026-11-21) saw its first real watch-module decomposition today: #3988 split `vote.rs` into submodules — the first `modules-under-watch` movement this sprint (counter 1/6 pending reconciliation). The other 5 merged PRs are hardening, i18n, test-gap, and CI-script work. 8 open PRs await review or merge; 5 dependabot bumps have stalled 12-19 days (new to tracking this run). The mobile-native track remains structurally blocked by #2652/#2966 (cloud-runner KMP).
 
 ## Sprint progress
 
-- Sprint: Hardening & Refactor - Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
-- Epics: 1/3 done
+- Sprint: Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
+- Workstreams: modules-under-watch in-progress (1/6 before #3988; #3988 is the first completed decomposition); quarantine burn-down in-progress (3/201, due 2027-02-19); mobile-native blocked (0/4)
+- Epics: 1/3 done (pm-scrum-master reading)
 
 ## Shipped since last run
 
-- #3969 FaultTimeline rating render guard (ppt-web)
-- #3970 payment-match failures logged (ppt-web)
-- #3971 confirm_match cross-currency guard (api-core accounting)
-- #3972 workflow send_email no false success
-- #3973 workflow send_notification no false success
-- #3974 ActionRegistry shared across workflow executions
-- #3975 scheduler skips missed ticks instead of bursting
-- #3976 mobile NFC rejects expired/revoked credentials
-- #3977 ppt-web 401 interceptor rejects with ApiError
-- #3978 mobile faults reporter and messages empty-preview localized
-- #3979 person-months screen-map reconciled with PR #3950
-- #3980 mobile App.tsx refactor: NavButton and MoreMenu extracted
-- #3981 reality-server warns on SMTP without TLS
+- #3982 anglicize residual Slovak JSDoc example in documents UI (ppt-web)
+- #3983 Czech translation of registry rules save toasts, with regression guard (ppt-web i18n)
+- #3984 scheduler Skip missed-tick regression test (api-server)
+- #3986 sprint-status note: #3980 mobile App.tsx refactor is outside the 6 watch modules
+- #3988 split `vote.rs` repository into submodules (backend/crates/db) — first watch-module decomposition this sprint
+- #3989 lock in `voice_webhooks` post-split test detection (CI script)
 
 ## What's next (top 5)
 
-- [high] Triage and merge or close the stalled security PRs: #3288 (vote ballot ownership), #3276 (manager actions visible to residents) and #3444 (jsonwebtoken bump) — owner: pm-security
-- [high] Decompose the next watch module. Sequence per the triage doc: vote.rs (~103K) first, then sso/financial/lease/llm_document, one module per PR. Churn on workflow_executor.rs (104, first sighting) belongs in the same triage. — owner: pm-backend
-- [high] Continue the quarantine burn-down: convert the pm-backend 'requires Postgres' rows to a gated integration lane and delete their rows. Start the 2 pm-security rows, which are ready-for-dev. — owner: pm-backend
-- [medium] Review and land the open PRs #3982 and #3983 (ppt-web hardcoded-string i18n, both draft) and #3962 (epic-14 gap audit round 17, non-draft) — owner: pm-frontend
-- [medium] Reconcile sprint-status.yaml. Add a note that the #3980 App.tsx refactor is outside the 6 tracked modules. Decide whether App.tsx and NavButton.tsx churn (140 and 84, 3rd run seen) needs a follow-up decomposition item. — owner: pm-tech-lead
+- [high] Review & merge #3990 (jsonwebtoken 10→11, rebased #3444), #3995 (reality-server alert worker supervision), #3994 (mobile biome lint gate back to error) — owner: pm-security
+- [high] Split or review #3985 (30 expert reviews, 54 fixes) in chunks; resolve #3288 and #3276 in the same pass — owner: pm-security
+- [high] Continue watch-module decomposition (sso / financial / lease / llm_document — one module per PR); treat `workflow_executor.rs` churn in the same triage — owner: pm-backend
+- [medium] Merge #3991 (reality-portal inquiry IDOR tests → gated Po lane); continue quarantine burn-down from the 2 ready-for-dev pm-security rows — owner: pm-backend
+- [medium] Reconcile sprint-status.yaml: record #3988 against `modules-under-watch`; merge doc PRs #3987 / #3992 / #3993; decide batch/close policy for Expo 58 + vitest 5 bumps — owner: pm-tech-lead
 
 ## Blockers
 
-- **workstream mobile-native-backlog (4 items: CreateListingScreen stub, InquiriesResponse contract, Ktor HttpTimeout, SSO error body)** (owner: pm-devops) — Cloud-runner KMP builds are egress-blocked (#2652, #2966). Nothing is claimable until that is fixed.
-- **Stalled non-draft PRs: #3288 vote ballots ownership, #3276 manager actions hidden from residents, #3272 lease edit/renew/terminate, #3262 budgets wire (all 26-27d); #2559 and #2555 (123d); #3444 and #3443 dependabot (18d)** (owner: pm-tech-lead) — No review or merge movement for more than 7 days. #3288 is a security-relevant ownership fix. #3444 is a jsonwebtoken auth dependency bump.
+- **workstream mobile-native-backlog (4 items: CreateListingScreen stub, InquiriesResponse contract, Ktor HttpTimeout, SSO error body)** (owner: pm-devops) — Cloud-runner KMP builds unavailable (#2652, #2966). Nothing claimable until that is fixed.
+- **PR #3985 batch (54 fixes across 30 reviews)** (owner: pm-security) — Too large for a single review pass; risks conflicts with #3988 and other open PRs. Needs split or dedicated security review.
+- **Stalled dependabot PRs #3446, #3447, #3448, #3449, #3634** (owner: pm-tech-lead) — Idle 12-19 days. #3446/#3448/#3449 are expo 57→58 bumps that should batch with the SDK upgrade; #3447 is vitest 4→5 major; #3634 is kotlinx-serialization minor. New to tracking this run.
+- **Stalled security PRs #3288 (vote ballot ownership), #3276 (manager actions hidden from residents)** (owner: pm-security) — No movement since 2026-12-01. #3444 superseded by rebased #3990.
 
 ## Role focus today
 
-- pm-scrum-master (always-on)
-- pm-backend (rotation index 1)
+- pm-scrum-master (always): delivery synthesis
+- pm-frontend (rotating, idx 2): FE health + vitest 5 risk + #3714/#3715 draft promotion
+
+## Per-role one-liners
+
+- **pm-frontend:** maintenance/hygiene phase — i18n parity (#3983 pattern), screen-map drift (#3993), vitest 4→5 major bump (#3447) spans 4 apps and needs dedicated PR. Open action: promote/close drafts #3714 + #3715 (retry 1 after prior failure).
