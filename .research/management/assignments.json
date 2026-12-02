@@ -29,7 +29,7 @@
       "branch": "auto-impl/pm-backend-update-the-sprint-status-yaml-da263842",
       "status": "review",
       "claimed_at": "2026-12-01T10:31:59Z",
-      "last_updated": "2026-12-02T08:31:22Z",
+      "last_updated": "2026-12-02T10:31:38Z",
       "status_changed_at": "2026-12-01T12:26:50Z",
       "pr_number": 3987,
       "pr_url": "https://github.com/martin-janci/property-management/pull/3987",
@@ -41,11 +41,11 @@
       "scope_drift": null,
       "code_reuse_warn": null,
       "empty_branch": null,
-      "rebase_attempts": 1,
+      "rebase_attempts": 2,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-12-01T12:40:24Z"
     }
   ],
-  "generated": "2026-12-02T08:39:04Z"
+  "generated": "2026-12-02T10:31:38Z"
 }

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-02T08:38:07Z",
+  "archived_at": "2026-12-02T10:31:49Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -37251,6 +37251,25 @@
       }
     },
     {
+      "id": "pm-backend-move-the-next-quarantine-burn-down-batch-forward-pick-a-pm-b",
+      "action": "Move the next quarantine burn-down batch forward. Pick a pm-backend batch of #[ignore]d DB-dependent tests and convert it to the gated Postgres integration lane. Delete the registry rows instead of bumping their due dates.",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-02T10:30:12Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3991,
+        "merged_at": "2026-12-02T08:28:29Z",
+        "at": "2026-12-02T10:30:12Z"
+      }
+    },
+    {
       "id": "pm-backend-regression-coverage-3669-reality-surface-2026-11-21",
       "action": "Add regression coverage for #3669 reality-server portal auth fix + buyer inquiry threads + notification settings + agency dashboard so the broad surface does not regress on the next push_fanout touch",
       "owner_role": "pm-backend",
@@ -37319,6 +37338,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-21T06:25:04Z"
+      }
+    },
+    {
+      "id": "pm-backend-triage-dependabot-prs-3443-and-3444-18-days-idle-rebase-them",
+      "action": "Triage dependabot PRs #3443 and #3444 (18 days idle). Rebase them and merge them if backend.yml is green. Check that they do not change the sqlx, axum or tokio versions pinned in the workspace Cargo.toml and CLAUDE.md.",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-02T10:30:12Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3990,
+        "merged_at": "2026-12-02T08:27:44Z",
+        "at": "2026-12-02T10:30:12Z"
       }
     },
     {
@@ -40066,6 +40104,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-24T00:39:24Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-triage-stalled-reviews-2555-2559-2026-11-16-retry2",
+      "action": "Triage the stalled reviews #2555 and #2559 (110 days). Merge them, close them, or explicitly defer them. [retry 2/2 of failed pm-scrum-master-triage-stalled-reviews-2555-2559-2026-11-16]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-01T12:28:20Z (retry_of=pm-scrum-master-triage-stalled-reviews-2555-2559-2026-11-16 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T00:31:12Z) | gc1-reconcile 2026-12-02T10:30:12Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "retry_of": "pm-scrum-master-triage-stalled-reviews-2555-2559-2026-11-16",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3992,
+        "merged_at": "2026-12-02T08:28:34Z",
+        "at": "2026-12-02T10:30:12Z"
       }
     },
     {
