@@ -1406,6 +1406,9 @@
       "createError": "Verbindung konnte nicht erstellt werden. Bitte versuchen Sie es erneut.",
       "removeError": "Verbindung konnte nicht entfernt werden. Bitte versuchen Sie es erneut.",
       "syncError": "Synchronisierung konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
+      "loadErrorTitle": "Verbindungen konnten nicht geladen werden",
+      "loadErrorText": "Beim Laden Ihrer CRM-Verbindungen ist ein Fehler aufgetreten. Bitte versuchen Sie es erneut.",
+      "retry": "Erneut versuchen",
       "connectionFailed": "Verbindung fehlgeschlagen",
       "connectionSuffix": "Verbindung",
       "status": {
