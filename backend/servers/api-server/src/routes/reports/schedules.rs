@@ -479,8 +479,31 @@ pub async fn get_execution_download_url(
         )
     })?;
 
-    let url = format!("/api/v1/reports/files/{}", file_key);
-    let expires_at = chrono::Utc::now() + chrono::Duration::hours(1);
+    // Mint a short-lived presigned S3 URL for the stored report file.
+    let storage = state.storage_service.as_ref().ok_or_else(|| {
+        (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(ErrorResponse::new(
+                "STORAGE_NOT_CONFIGURED",
+                "File storage is not configured",
+            )),
+        )
+    })?;
+    let presigned = storage
+        .generate_presigned_download_url(&file_key, None)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, execution_id = %id, "Failed to presign report download");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "STORAGE_ERROR",
+                    "Failed to create download link",
+                )),
+            )
+        })?;
+    let url = presigned.url;
+    let expires_at = presigned.expires_at;
 
     Ok(Json(ExecutionDownloadUrl {
         url,
@@ -1247,5 +1270,119 @@ mod tests {
             assert!(VALID_EXECUTION_STATUSES.contains(&s), "missing status: {s}");
         }
         assert!(!VALID_EXECUTION_STATUSES.contains(&"bogus"));
+    }
+}
+
+// ============================================================================
+// Gap audit 3.1: delete schedule / run now
+// ============================================================================
+
+fn require_manager_role(rls: &RlsConnection) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    if rls.role().is_manager() {
+        Ok(())
+    } else {
+        Err((
+            StatusCode::FORBIDDEN,
+            Json(ErrorResponse::new(
+                "FORBIDDEN",
+                "Manager role or above required to manage report schedules",
+            )),
+        ))
+    }
+}
+
+/// Delete a report schedule and its execution history.
+#[utoipa::path(
+    delete,
+    path = "/api/v1/reports/schedules/{id}",
+    tag = "reports",
+    params(("id" = Uuid, Path, description = "Schedule ID")),
+    responses(
+        (status = 204, description = "Schedule deleted"),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden - manager role required", body = ErrorResponse),
+        (status = 404, description = "Schedule not found", body = ErrorResponse),
+    )
+)]
+pub async fn delete_schedule(
+    State(state): State<AppState>,
+    mut rls: RlsConnection,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, (StatusCode, Json<ErrorResponse>)> {
+    if let Err(e) = require_manager_role(&rls) {
+        rls.release().await;
+        return Err(e);
+    }
+    let org_id = rls.tenant_id();
+    let result = state
+        .report_schedule_repo
+        .delete_scoped(&mut **rls.conn(), id, org_id)
+        .await;
+    rls.release().await;
+    match result {
+        Ok(true) => Ok(StatusCode::NO_CONTENT),
+        Ok(false) => Err((
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::new(
+                "SCHEDULE_NOT_FOUND",
+                "Schedule not found",
+            )),
+        )),
+        Err(e) => {
+            tracing::error!(error = %e, schedule_id = %id, "Failed to delete report schedule");
+            Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new("DB_ERROR", "Failed to delete schedule")),
+            ))
+        }
+    }
+}
+
+/// Queue an immediate run of a report schedule. The report worker generates
+/// the file and e-mails the recipients; the new execution appears in the
+/// schedule's history as `pending` until then.
+#[utoipa::path(
+    post,
+    path = "/api/v1/reports/schedules/{id}/run",
+    tag = "reports",
+    params(("id" = Uuid, Path, description = "Schedule ID")),
+    responses(
+        (status = 202, description = "Run queued", body = ReportExecution),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden - manager role required", body = ErrorResponse),
+        (status = 404, description = "Schedule not found", body = ErrorResponse),
+    )
+)]
+pub async fn run_schedule_now(
+    State(state): State<AppState>,
+    mut rls: RlsConnection,
+    Path(id): Path<Uuid>,
+) -> Result<(StatusCode, Json<ReportExecution>), (StatusCode, Json<ErrorResponse>)> {
+    if let Err(e) = require_manager_role(&rls) {
+        rls.release().await;
+        return Err(e);
+    }
+    let org_id = rls.tenant_id();
+    let result = state
+        .report_schedule_repo
+        .queue_run_scoped(&mut **rls.conn(), id, org_id)
+        .await;
+    rls.release().await;
+    match result {
+        Ok(Some(execution)) => Ok((StatusCode::ACCEPTED, Json(execution))),
+        Ok(None) => Err((
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::new(
+                "SCHEDULE_NOT_FOUND",
+                "Schedule not found",
+            )),
+        )),
+        Err(e) => {
+            tracing::error!(error = %e, schedule_id = %id, "Failed to queue report run");
+            Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new("DB_ERROR", "Failed to queue run")),
+            ))
+        }
     }
 }
