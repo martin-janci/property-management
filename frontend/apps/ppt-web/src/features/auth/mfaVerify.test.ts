@@ -35,7 +35,9 @@ describe('verifyMfaCode hits the configured API base, not the web origin', () =>
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const calledUrl = String(fetchMock.mock.calls[0]?.[0]);
-    expect(calledUrl).toBe('https://api.example.test/api/v1/auth/mfa/verify');
+    // Step-up endpoint, not the setup-completion route (`/auth/mfa/verify`
+    // 409s for already-enrolled users and never opens the recency window).
+    expect(calledUrl).toBe('https://api.example.test/api/v1/admin/mfa/verify');
   });
 
   it('resolves true on a 2xx response and false on a non-2xx response', async () => {

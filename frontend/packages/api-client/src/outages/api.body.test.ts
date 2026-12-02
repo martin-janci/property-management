@@ -50,7 +50,7 @@ describe('toOutageWriteBody', () => {
       toOutageWriteBody({
         title: 'Water',
         commodity: 'water',
-        severity: 'major',
+        severity: 'high',
         buildingIds: ['b1'],
         scheduledStart: '2026-01-01T08:00:00Z',
         scheduledEnd: '2026-01-01T12:00:00Z',
@@ -60,7 +60,7 @@ describe('toOutageWriteBody', () => {
     ).toEqual({
       title: 'Water',
       commodity: 'water',
-      severity: 'major',
+      severity: 'high',
       building_ids: ['b1'],
       scheduled_start: '2026-01-01T08:00:00Z',
       scheduled_end: '2026-01-01T12:00:00Z',
@@ -108,7 +108,7 @@ describe('outage client requests', () => {
     await createOutage({
       title: 'Gas',
       commodity: 'gas',
-      severity: 'minor',
+      severity: 'medium',
       scheduledStart: '2026-05-01T09:30',
     });
     expect(lastCall().body.scheduled_start).toBe(new Date(2026, 4, 1, 9, 30).toISOString());

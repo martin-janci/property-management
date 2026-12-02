@@ -17,7 +17,7 @@ use std::sync::{LazyLock, Mutex};
 use std::time::Duration;
 use utoipa::ToSchema;
 
-use crate::routes::rate_limit::{rate_limit_allowed, InProcessRateLimiter};
+use crate::routes::rate_limit::{rate_limit_allowed, rate_limit_reset, InProcessRateLimiter};
 use crate::state::AppState;
 
 // ── Generic per-user in-process brute-force throttle ────────────────────────
@@ -61,9 +61,7 @@ fn recovery_attempt_allowed(user_id: uuid::Uuid) -> bool {
 /// legitimate user is never penalised by earlier mistyped codes. Also used by
 /// tests to reset the process-global limiter for a given user (GH #1583).
 pub fn recovery_attempts_reset(user_id: uuid::Uuid) {
-    if let Ok(mut map) = MFA_RECOVERY_RATE_LIMITER.lock() {
-        map.remove(&user_id);
-    }
+    rate_limit_reset(&MFA_RECOVERY_RATE_LIMITER, &user_id);
 }
 
 // ── Brute-force throttle for MFA setup-verification (issue #2159) ───────────
@@ -97,9 +95,50 @@ fn setup_verify_attempt_allowed(user_id: uuid::Uuid) -> bool {
 /// Clear a user's setup-verify counter (on successful enable, and for tests to
 /// reset the process-global limiter).
 pub fn setup_verify_attempts_reset(user_id: uuid::Uuid) {
-    if let Ok(mut map) = MFA_SETUP_VERIFY_RATE_LIMITER.lock() {
-        map.remove(&user_id);
-    }
+    rate_limit_reset(&MFA_SETUP_VERIFY_RATE_LIMITER, &user_id);
+}
+
+// ── Brute-force throttle for MFA-sensitive mutations ────────────────────────
+//
+// `POST /auth/mfa/disable` and `POST /auth/mfa/backup-codes/regenerate` each
+// verify a 6-digit TOTP (disable also accepts a recovery code) and, on
+// success, remove the second factor / mint attacker-usable recovery codes.
+// Without a limiter a stolen bearer token could brute-force the 10^6 code
+// space. Tighter than the recovery-verify limit so `/disable` (which also
+// accepts recovery codes) cannot be used to sidestep that limiter.
+const MFA_SENSITIVE_MAX_ATTEMPTS: u32 = 5;
+const MFA_SENSITIVE_WINDOW: Duration = Duration::from_secs(900);
+const MFA_SENSITIVE_SWEEP_THRESHOLD: usize = 1024;
+
+static MFA_SENSITIVE_RATE_LIMITER: LazyLock<UserRateLimiter> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
+
+/// Record a disable/regenerate attempt for `user_id`; `false` once more than
+/// `MFA_SENSITIVE_MAX_ATTEMPTS` occur in a rolling `MFA_SENSITIVE_WINDOW`.
+fn sensitive_attempt_allowed(user_id: uuid::Uuid) -> bool {
+    rate_limit_allowed(
+        &MFA_SENSITIVE_RATE_LIMITER,
+        user_id,
+        MFA_SENSITIVE_MAX_ATTEMPTS,
+        MFA_SENSITIVE_WINDOW,
+        MFA_SENSITIVE_SWEEP_THRESHOLD,
+    )
+}
+
+/// Clear a user's disable/regenerate counter (on success, and for tests).
+pub fn sensitive_attempts_reset(user_id: uuid::Uuid) {
+    rate_limit_reset(&MFA_SENSITIVE_RATE_LIMITER, &user_id);
+}
+
+/// The 429 returned when an MFA verification limiter denies.
+fn sensitive_rate_limited() -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::TOO_MANY_REQUESTS,
+        Json(ErrorResponse::new(
+            "RATE_LIMITED",
+            "Too many verification attempts. Please try again later.",
+        )),
+    )
 }
 
 /// Create MFA router (mounted at `/api/v1/auth/mfa`).
@@ -328,13 +367,7 @@ pub async fn verify_mfa_setup(
     // access so a flood cannot amplify into load.
     if !setup_verify_attempt_allowed(user_id) {
         tracing::warn!(%user_id, "mfa/verify: setup-verification rate limited");
-        return Err((
-            StatusCode::TOO_MANY_REQUESTS,
-            Json(ErrorResponse::new(
-                "RATE_LIMITED",
-                "Too many verification attempts. Please try again later.",
-            )),
-        ));
+        return Err(sensitive_rate_limited());
     }
 
     // Get pending MFA setup
@@ -415,16 +448,20 @@ pub async fn verify_mfa_setup(
     }
 
     // Generate 10 single-use recovery codes.
-    let (plain_codes, hashed_codes) = state.totp_service.generate_backup_codes().map_err(|e| {
-        tracing::error!(error = %e, "Failed to generate recovery codes");
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::new(
-                "RECOVERY_CODES_ERROR",
-                "Failed to generate recovery codes",
-            )),
-        )
-    })?;
+    let (plain_codes, hashed_codes) = state
+        .totp_service
+        .generate_backup_codes_async()
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to generate recovery codes");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "RECOVERY_CODES_ERROR",
+                    "Failed to generate recovery codes",
+                )),
+            )
+        })?;
 
     // Enable MFA and issue recovery codes in a single transaction so a crash
     // between the two steps cannot leave MFA enabled with zero recovery codes.
@@ -605,6 +642,12 @@ pub async fn disable_mfa(
         )
     })?;
 
+    // Brute-force throttle: checked before any DB / crypto work.
+    if !sensitive_attempt_allowed(user_id) {
+        rls.release().await;
+        return Err(sensitive_rate_limited());
+    }
+
     // Get MFA record
     let mfa_record = state
         .two_factor_repo
@@ -669,13 +712,11 @@ pub async fn disable_mfa(
         true
     } else {
         // Load unused recovery codes for this user.
-        let rows: Vec<(uuid::Uuid, String)> = sqlx::query_as(
-            "SELECT id, code_hash FROM mfa_recovery_codes WHERE user_id = $1 AND used_at IS NULL",
-        )
-        .bind(user_id)
-        .fetch_all(&mut **rls.conn())
-        .await
-        .unwrap_or_default();
+        let rows = state
+            .two_factor_repo
+            .list_unused_recovery_codes_rls(&mut **rls.conn(), user_id)
+            .await
+            .unwrap_or_default();
 
         if rows.is_empty() {
             // Fall back to legacy JSONB backup_codes for users enrolled before the migration.
@@ -683,15 +724,15 @@ pub async fn disable_mfa(
                 serde_json::from_value(mfa_record.backup_codes.clone()).unwrap_or_default();
             state
                 .totp_service
-                .verify_backup_code(&req.code, &backup_codes)
+                .verify_backup_code_async(req.code.clone(), backup_codes)
+                .await
                 .map(|result| result.is_some())
                 .unwrap_or(false)
         } else {
-            let normalized = req.code.trim().replace(['-', ' '], "").to_uppercase();
-            let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
             state
                 .totp_service
-                .verify_backup_code(&normalized, &hashes)
+                .match_recovery_row(&req.code, &rows)
+                .await
                 .map(|result| result.is_some())
                 .unwrap_or(false)
         }
@@ -794,6 +835,7 @@ pub async fn disable_mfa(
     }
 
     tracing::info!(user_id = %user_id, "MFA disabled; recovery codes invalidated");
+    sensitive_attempts_reset(user_id);
 
     rls.release().await;
 
@@ -926,6 +968,12 @@ pub async fn regenerate_backup_codes(
         )
     })?;
 
+    // Brute-force throttle: checked before any DB / crypto work.
+    if !sensitive_attempt_allowed(user_id) {
+        rls.release().await;
+        return Err(sensitive_rate_limited());
+    }
+
     // Get MFA record
     let mfa_record = state
         .two_factor_repo
@@ -1004,21 +1052,27 @@ pub async fn regenerate_backup_codes(
     }
 
     // Generate new backup codes
-    let (plain_codes, hashed_codes) = state.totp_service.generate_backup_codes().map_err(|e| {
-        tracing::error!(error = %e, "Failed to generate backup codes");
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::new(
-                "BACKUP_CODES_ERROR",
-                "Failed to generate backup codes",
-            )),
-        )
-    })?;
+    let (plain_codes, hashed_codes) = state
+        .totp_service
+        .generate_backup_codes_async()
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to generate backup codes");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "BACKUP_CODES_ERROR",
+                    "Failed to generate backup codes",
+                )),
+            )
+        })?;
 
-    // Replace the per-row recovery codes that enrollment issued (and that
-    // recovery / disable / login check), and clear the legacy JSON codes, in
-    // one transaction. Writing only the legacy field left every old code valid.
-    state
+    // Replace the recovery codes in `mfa_recovery_codes` (the store every
+    // verification path reads): invalidate all previous unused codes, insert
+    // the new hashes, clear the legacy JSONB column and resync the remaining
+    // count — one transaction on the request's RLS connection. Previously this
+    // only rewrote the JSONB column, leaving the enrolment codes live.
+    let replaced = state
         .two_factor_repo
         .replace_recovery_codes_rls(rls.conn(), user_id, &hashed_codes)
         .await
@@ -1032,6 +1086,16 @@ pub async fn regenerate_backup_codes(
                 )),
             )
         })?;
+    if !replaced {
+        rls.release().await;
+        return Err((
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::new(
+                "MFA_NOT_ENABLED",
+                "Two-factor authentication is not enabled",
+            )),
+        ));
+    }
 
     // Log backup codes regenerated (Story 9.6 - Audit logging)
     if let Err(e) = state
@@ -1054,6 +1118,7 @@ pub async fn regenerate_backup_codes(
     }
 
     tracing::info!(user_id = %user_id, "Backup codes regenerated");
+    sensitive_attempts_reset(user_id);
 
     rls.release().await;
 
@@ -1194,22 +1259,20 @@ pub async fn verify_recovery_code(
     }
 
     // Load unused recovery codes for this user.
-    let rows: Vec<(uuid::Uuid, String)> = sqlx::query_as(
-        "SELECT id, code_hash FROM mfa_recovery_codes WHERE user_id = $1 AND used_at IS NULL",
-    )
-    .bind(user_id)
-    .fetch_all(&mut **rls.conn())
-    .await
-    .map_err(|e| {
-        tracing::error!(error = %e, "recovery/verify: fetch codes failed");
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::new(
-                "DATABASE_ERROR",
-                "Failed to fetch recovery codes",
-            )),
-        )
-    })?;
+    let rows = state
+        .two_factor_repo
+        .list_unused_recovery_codes_rls(&mut **rls.conn(), user_id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "recovery/verify: fetch codes failed");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DATABASE_ERROR",
+                    "Failed to fetch recovery codes",
+                )),
+            )
+        })?;
 
     if rows.is_empty() {
         if let Err(e) = state
@@ -1243,11 +1306,10 @@ pub async fn verify_recovery_code(
     }
 
     // Constant-time Argon2 comparison against each unused hash.
-    let normalized = req.code.trim().replace(['-', ' '], "").to_uppercase();
-    let hashes: Vec<String> = rows.iter().map(|(_, h)| h.clone()).collect();
-    let matched_idx = state
+    let matched_id = state
         .totp_service
-        .verify_backup_code(&normalized, &hashes)
+        .match_recovery_row(&req.code, &rows)
+        .await
         .map_err(|e| {
             tracing::error!(error = %e, "recovery/verify: hash comparison failed");
             (
@@ -1259,7 +1321,7 @@ pub async fn verify_recovery_code(
             )
         })?;
 
-    let Some(idx) = matched_idx else {
+    let Some(matched_id) = matched_id else {
         if let Err(e) = state
             .audit_log_repo
             .create(CreateAuditLog {
@@ -1287,8 +1349,6 @@ pub async fn verify_recovery_code(
             )),
         ));
     };
-
-    let matched_id = rows[idx].0;
 
     // Mark as used atomically. The `AND used_at IS NULL` guard + rows_affected
     // check prevents replay under concurrent requests.
@@ -1409,4 +1469,26 @@ fn validate_access_token(
             )),
         )
     })
+}
+
+#[cfg(test)]
+mod sensitive_limiter_tests {
+    use super::*;
+
+    #[test]
+    fn sensitive_limiter_blocks_after_max_attempts_and_resets() {
+        let user = uuid::Uuid::new_v4();
+        for _ in 0..MFA_SENSITIVE_MAX_ATTEMPTS {
+            assert!(sensitive_attempt_allowed(user));
+        }
+        assert!(
+            !sensitive_attempt_allowed(user),
+            "attempt beyond the limit must be denied"
+        );
+        // Another user is unaffected.
+        assert!(sensitive_attempt_allowed(uuid::Uuid::new_v4()));
+        // A success clears the window.
+        sensitive_attempts_reset(user);
+        assert!(sensitive_attempt_allowed(user));
+    }
 }

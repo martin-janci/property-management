@@ -10,11 +10,11 @@
 //!
 //!   * loads the caller's `user_2fa` row via `get_by_user_id_rls(&mut
 //!     **rls.conn(), user_id)`, and
-//!   * writes the fresh hashed backup codes via
-//!     `regenerate_backup_codes_rls(&mut **rls.conn(), user_id, …)`, whose
-//!     statement is `UPDATE user_2fa SET backup_codes = $2,
-//!     backup_codes_remaining = $3 … WHERE user_id = $1` — running on a
-//!     connection whose `app.current_user_id` GUC is set for the caller.
+//!   * writes the fresh hashed recovery codes via
+//!     `replace_recovery_codes_rls(&mut **rls.conn(), user_id, …)`, which
+//!     invalidates the old `mfa_recovery_codes` rows, inserts the new hashes and
+//!     updates `user_2fa … WHERE user_id = $1` — running on a connection whose
+//!     `app.current_user_id` GUC is set for the caller.
 //!
 //! The whole RLS conversion of mfa.rs shipped without a regression test, and it
 //! also landed broken and had to be hotfixed (PR #1287). The sibling
@@ -190,7 +190,7 @@ async fn test_regenerate_backup_codes_rewrites_only_callers_row(pool: PgPool) {
 
     // ── A regenerates their own backup codes with a valid TOTP code. The
     // handler verifies the code against A's decrypted secret, generates 10 fresh
-    // hashed codes, and writes them via `regenerate_backup_codes_rls` on the
+    // hashed codes, and writes them via `replace_recovery_codes_rls` on the
     // per-user RLS connection (#1292).
     let (status, body) =
         post_regenerate(&app, &token_a, org_a, &current_totp_code(&secret_a)).await;

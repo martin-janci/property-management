@@ -15,36 +15,18 @@
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useApiQuery } from '../../hooks/useApi';
-import { formatDate, formatTime } from '../../i18n/format';
 import { colors, screenStyles as s } from '../shared/screenStyles';
+import { type ApiOutage, formatRange, toUiOutage } from './OutagesScreen';
 
-interface ApiOutageDetail {
-  id: string;
-  commodity: string;
-  title: string;
-  description?: string | null;
-  status: string;
-  severity?: string | null;
-  starts_at: string;
-  ends_at: string;
+/**
+ * `GET /api/v1/outages/{id}` returns `OutageDetailResponse { outage }`, where
+ * `outage` is `OutageWithDetails` (a flattened `Outage` plus creator/read info).
+ */
+interface ApiOutageDetailResponse {
+  outage: ApiOutage;
 }
 
 export const outageDetailKey = (id: string) => ['outages', 'detail', id] as const;
-
-function formatRange(startsAt: string, endsAt: string): string {
-  const start = new Date(startsAt);
-  const end = new Date(endsAt);
-  const sameDay = start.toDateString() === end.toDateString();
-  const dateOpts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
-  const timeOpts: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
-  if (sameDay) {
-    return `${formatDate(start, dateOpts)} · ${formatTime(start, timeOpts)} – ${formatTime(
-      end,
-      timeOpts
-    )}`;
-  }
-  return `${formatDate(start, dateOpts)} – ${formatDate(end, dateOpts)}`;
-}
 
 interface OutageDetailScreenProps {
   outageId?: string;
@@ -54,7 +36,7 @@ interface OutageDetailScreenProps {
 export function OutageDetailScreen({ outageId, onBack }: OutageDetailScreenProps) {
   const { t } = useTranslation();
 
-  const { data, isLoading, error } = useApiQuery<ApiOutageDetail>(
+  const { data, isLoading, error } = useApiQuery<ApiOutageDetailResponse>(
     outageDetailKey(outageId ?? ''),
     `/api/v1/outages/${outageId}`,
     { staleTime: 30_000, enabled: !!outageId }
@@ -91,7 +73,7 @@ export function OutageDetailScreen({ outageId, onBack }: OutageDetailScreenProps
     );
   }
 
-  if (error || !data) {
+  if (error || !data?.outage) {
     return (
       <View style={s.container}>
         {back}
@@ -103,19 +85,21 @@ export function OutageDetailScreen({ outageId, onBack }: OutageDetailScreenProps
     );
   }
 
+  const outage = toUiOutage(data.outage);
+
   return (
     <View style={s.container}>
       {back}
       <ScrollView style={s.scrollView}>
         <View style={s.card}>
-          <Text style={s.cardTitle}>{data.title}</Text>
+          <Text style={s.cardTitle}>{outage.title}</Text>
           <View style={s.cardFooter}>
-            <Text style={s.cardMeta}>{formatRange(data.starts_at, data.ends_at)}</Text>
+            <Text style={s.cardMeta}>{formatRange(outage.startsAt, outage.endsAt)}</Text>
             <View style={s.badge}>
-              <Text style={s.badgeText}>{t(`outages.status.${data.status}`)}</Text>
+              <Text style={s.badgeText}>{t(`outages.status.${outage.status}`)}</Text>
             </View>
           </View>
-          {data.description ? <Text style={s.cardBody}>{data.description}</Text> : null}
+          {outage.description ? <Text style={s.cardBody}>{outage.description}</Text> : null}
         </View>
         <View style={s.bottomSpacer} />
       </ScrollView>

@@ -21,6 +21,23 @@ pub enum FavoriteAlertReadOutcome {
     NotFound,
 }
 
+/// Insert a favorite (`$1` user, `$2` listing, `$3` notes), capturing the
+/// listing's current price/status. Shared by `add_favorite` and
+/// `add_favorite_capped`.
+///
+/// SECURITY: only publicly visible listings can be favorited (mirrors
+/// compare.rs H4). A draft/withdrawn UUID yields `RowNotFound`, which the
+/// route maps to 404.
+const INSERT_FAVORITE_SQL: &str = r#"
+    INSERT INTO portal_favorites (
+        user_id, listing_id, notes, original_price, last_seen_listing_status
+    )
+    SELECT $1, $2, $3, l.price, l.status
+    FROM listings l
+    WHERE l.id = $2 AND l.status = 'active'
+    RETURNING *
+"#;
+
 /// Typed failure of [`RealityPortalRepository::add_favorite_capped`].
 #[derive(Debug, thiserror::Error)]
 pub enum FavoriteError {
@@ -434,21 +451,12 @@ impl RealityPortalRepository {
         listing_id: Uuid,
         notes: Option<String>,
     ) -> Result<PortalFavorite, SqlxError> {
-        sqlx::query_as::<_, PortalFavorite>(
-            r#"
-            INSERT INTO portal_favorites (
-                user_id, listing_id, notes, original_price, last_seen_listing_status
-            )
-            SELECT $1, $2, $3, l.price, l.status
-            FROM listings l WHERE l.id = $2
-            RETURNING *
-            "#,
-        )
-        .bind(user_id)
-        .bind(listing_id)
-        .bind(&notes)
-        .fetch_one(&self.pool)
-        .await
+        sqlx::query_as::<_, PortalFavorite>(INSERT_FAVORITE_SQL)
+            .bind(user_id)
+            .bind(listing_id)
+            .bind(&notes)
+            .fetch_one(&self.pool)
+            .await
     }
 
     /// Add a listing to favorites, enforcing a per-user cap of `max` atomically.
@@ -479,21 +487,12 @@ impl RealityPortalRepository {
             return Err(FavoriteError::LimitReached { max });
         }
 
-        let favorite = sqlx::query_as::<_, PortalFavorite>(
-            r#"
-            INSERT INTO portal_favorites (
-                user_id, listing_id, notes, original_price, last_seen_listing_status
-            )
-            SELECT $1, $2, $3, l.price, l.status
-            FROM listings l WHERE l.id = $2
-            RETURNING *
-            "#,
-        )
-        .bind(user_id)
-        .bind(listing_id)
-        .bind(&notes)
-        .fetch_one(&mut *tx)
-        .await?;
+        let favorite = sqlx::query_as::<_, PortalFavorite>(INSERT_FAVORITE_SQL)
+            .bind(user_id)
+            .bind(listing_id)
+            .bind(&notes)
+            .fetch_one(&mut *tx)
+            .await?;
         tx.commit().await?;
         Ok(favorite)
     }
@@ -509,19 +508,28 @@ impl RealityPortalRepository {
                 pf.id,
                 pf.listing_id,
                 l.title,
-                l.price as current_price,
+                -- SECURITY: once a listing leaves the public surface, stop
+                -- exposing its live price/photo (mirrors compare.rs H4). The
+                -- row is kept so the user still sees it was sold/withdrawn,
+                -- with the price frozen at the value captured on add.
+                CASE WHEN l.status = 'active' THEN l.price
+                     ELSE COALESCE(pf.original_price, l.price) END as current_price,
                 pf.original_price,
                 l.currency,
                 l.city,
                 l.property_type,
                 l.transaction_type,
-                (SELECT url FROM listing_photos lp WHERE lp.listing_id = l.id ORDER BY display_order LIMIT 1) as photo_url,
+                CASE WHEN l.status = 'active' THEN
+                    (SELECT url FROM listing_photos lp WHERE lp.listing_id = l.id ORDER BY display_order LIMIT 1)
+                END as photo_url,
                 l.status,
                 pf.price_alert_enabled,
                 pf.created_at
             FROM portal_favorites pf
             JOIN listings l ON l.id = pf.listing_id
             WHERE pf.user_id = $1
+              -- Drafts were never (or are no longer) public: never surface them.
+              AND l.status <> 'draft'
             ORDER BY pf.created_at DESC
             "#,
         )

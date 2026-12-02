@@ -1,10 +1,16 @@
 /**
  * MFA challenge verification (N9).
  *
- * POSTs the user-supplied TOTP `code` to the api-server MFA verify endpoint
- * (`routes/mfa.rs`). On a 2xx the user is MFA-verified for the
+ * POSTs the user-supplied TOTP `code` to the api-server MFA *step-up*
+ * endpoint (`POST /api/v1/admin/mfa/verify`, `routes/admin/mfa/verify.rs`) —
+ * the same endpoint admin-web's `MfaWrapper` uses. On a 2xx the server records
+ * a `two_factor_auth_verifications` row, the user is MFA-verified for the
  * RECENT_MFA_WINDOW (15 min) and the api-client retries the original mutation
  * transparently.
+ *
+ * It must NOT target `POST /api/v1/auth/mfa/verify`: that is MFA *setup
+ * completion*, which 409s `MFA_ALREADY_ENABLED` for enrolled users (the only
+ * users who can receive `mfa_required`) and never opens a recency window.
  *
  * Routes through the shared `authenticatedFetch` from `@ppt/api-client` — the
  * same authenticated client the generated SDK and the other core requests
@@ -19,11 +25,11 @@
 
 import { authenticatedFetch } from '@ppt/api-client';
 
-/** api-server MFA verify endpoint (routes/mfa.rs). */
-const MFA_VERIFY_PATH = '/api/v1/auth/mfa/verify';
+/** api-server MFA step-up endpoint (routes/admin/mfa/verify.rs). */
+const MFA_VERIFY_PATH = '/api/v1/admin/mfa/verify';
 
 /**
- * POST the TOTP `code` to the MFA verify endpoint. Resolves `true` when the
+ * POST the TOTP `code` to the MFA step-up endpoint. Resolves `true` when the
  * server accepts the code (2xx), `false` on any non-2xx response or a network
  * error.
  */

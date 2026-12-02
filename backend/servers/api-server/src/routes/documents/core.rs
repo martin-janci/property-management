@@ -1585,6 +1585,31 @@ pub(crate) fn validate_file_key_org_scope(
     Ok(())
 }
 
+/// Namespace for keys minted by `POST /documents/upload-url`:
+/// `{org_id}/uploads/{user_id}/`.
+///
+/// SECURITY: embedding the uploader lets `delete_by_file_key` reap only the
+/// caller's own direct uploads. Other features (fault attachments, violation
+/// evidence, leases, meter photos, …) store keys in the same `{org_id}/`
+/// namespace without a `documents` row, so an org-prefix + documents-only
+/// in-use check would let any member delete those objects.
+pub(crate) fn direct_upload_key_prefix(org_id: Uuid, user_id: Uuid) -> String {
+    format!("{org_id}/uploads/{user_id}/")
+}
+
+/// Build a direct-upload key for `user_id` from a key produced by
+/// `integrations::generate_storage_key` (`{org_id}/{yyyy}/{mm}/{uuid}_{name}`).
+pub(crate) fn scope_direct_upload_key(org_id: Uuid, user_id: Uuid, storage_key: &str) -> String {
+    let org_prefix = format!("{org_id}/");
+    let rest = storage_key.strip_prefix(&org_prefix).unwrap_or(storage_key);
+    format!("{}{rest}", direct_upload_key_prefix(org_id, user_id))
+}
+
+/// Whether `file_key` lies inside the caller's own direct-upload namespace.
+pub(crate) fn is_own_direct_upload_key(file_key: &str, org_id: Uuid, user_id: Uuid) -> bool {
+    file_key.starts_with(&direct_upload_key_prefix(org_id, user_id)) && !file_key.contains("..")
+}
+
 /// Application-layer org guard for a single fetched document (#2422).
 ///
 /// `get_document` reads via `find_by_id_with_details_rls`, whose SQL scopes
@@ -1702,7 +1727,7 @@ fn validate_upload_url_request(
 )]
 async fn create_upload_url(
     State(state): State<AppState>,
-    _auth: AuthUser,
+    auth: AuthUser,
     tenant: ValidatedTenantExtractor,
     Json(req): Json<CreateUploadUrlRequest>,
 ) -> Result<Json<CreateUploadUrlResponse>, (StatusCode, Json<ErrorResponse>)> {
@@ -1742,8 +1767,15 @@ async fn create_upload_url(
         ));
     }
 
-    // Tenant-scoped storage key ({org_id}/{year}/{month}/{uuid}_{filename}).
-    let file_key = integrations::generate_storage_key(org_id, &req.file_name);
+    // Tenant- and uploader-scoped storage key
+    // ({org_id}/uploads/{user_id}/{year}/{month}/{uuid}_{filename}). The
+    // uploader segment is what lets `delete_by_file_key` reap only the
+    // caller's own orphans.
+    let file_key = scope_direct_upload_key(
+        org_id,
+        auth.user_id,
+        &integrations::generate_storage_key(org_id, &req.file_name),
+    );
 
     // Default TTL (5 min) is applied by generate_upload_url when None is passed.
     // size_bytes is signed into the URL as Content-Length (GH #2320) so S3
@@ -1826,7 +1858,7 @@ async fn create_upload_url(
 )]
 async fn delete_by_file_key(
     State(state): State<AppState>,
-    _auth: AuthUser,
+    auth: AuthUser,
     tenant: ValidatedTenantExtractor,
     mut rls: RlsConnection,
     Query(query): Query<DeleteByFileKeyQuery>,
@@ -1837,6 +1869,21 @@ async fn delete_by_file_key(
     // `{org_id}/` prefix. Rejects cross-org keys, message attachments, and `..`
     // traversal (400) — same guard create_document applies (#2320).
     validate_file_key_org_scope(&query.file_key, org_id)?;
+
+    // Uploader guard: only keys minted for the caller by `create_upload_url`
+    // may be reaped. Keys used by other features (fault attachments, violation
+    // evidence, leases, …) or minted for another member are refused, so this
+    // route cannot be used to destroy objects the caller could not otherwise
+    // delete.
+    if !is_own_direct_upload_key(&query.file_key, org_id, auth.user_id) {
+        return Err((
+            StatusCode::FORBIDDEN,
+            Json(ErrorResponse::new(
+                "FILE_KEY_NOT_OWNED",
+                "file_key must reference an object you uploaded via the upload-url flow",
+            )),
+        ));
+    }
 
     // Referenced-object guard (#2573): this route reaps *orphaned* keys only.
     // Refuse to delete an object whose bytes are still referenced by a live

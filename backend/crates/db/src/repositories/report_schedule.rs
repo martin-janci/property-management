@@ -13,7 +13,7 @@ use crate::models::report_schedule::{
 use crate::DbPool;
 use chrono::{DateTime, Duration, Utc};
 use common::errors::AppError;
-use sqlx::{Executor, Postgres};
+use sqlx::{Executor, PgConnection, Postgres};
 use uuid::Uuid;
 
 /// Canonical projection for `report_schedules` rows.
@@ -41,6 +41,16 @@ macro_rules! report_schedule_columns {
 const REPORT_SCHEDULE_COLUMNS: &str = report_schedule_columns!();
 
 /// Repository for report schedule and execution operations.
+///
+/// # RLS
+///
+/// `report_schedules` / `report_executions` have FORCE ROW LEVEL SECURITY
+/// (migrations 00162 / 00218) and production connects as the non-BYPASSRLS
+/// table owner, so a query on the bare pool (no `app.current_org_id` GUC) sees
+/// no rows and every INSERT fails its WITH CHECK. The tenant-facing methods
+/// therefore take a `&mut PgConnection` that already carries the caller's
+/// tenant context — in handlers, `&mut **rls.conn()` from `RlsConnection`.
+/// The explicit `organization_id` filters are kept as defence in depth.
 #[derive(Clone)]
 pub struct ReportScheduleRepository {
     pool: DbPool,
@@ -83,6 +93,7 @@ impl ReportScheduleRepository {
     /// org" to avoid leaking cross-tenant existence information.
     pub async fn get_by_id_scoped(
         &self,
+        conn: &mut PgConnection,
         id: Uuid,
         caller_org_id: Uuid,
     ) -> Result<Option<ReportSchedule>, AppError> {
@@ -93,7 +104,7 @@ impl ReportScheduleRepository {
         ))
         .bind(id)
         .bind(caller_org_id)
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(
@@ -113,7 +124,12 @@ impl ReportScheduleRepository {
     /// Sets `is_active = false`, `status = 'paused'`.
     /// Returns `NotFound` when the `id` does not exist **or** belongs to a
     /// different organisation, giving the same opaque response in both cases.
-    pub async fn pause(&self, id: Uuid, caller_org_id: Uuid) -> Result<ReportSchedule, AppError> {
+    pub async fn pause(
+        &self,
+        conn: &mut PgConnection,
+        id: Uuid,
+        caller_org_id: Uuid,
+    ) -> Result<ReportSchedule, AppError> {
         let row = sqlx::query_as::<_, ReportScheduleRow>(concat!(
             "UPDATE report_schedules \
              SET is_active = false, status = $1, updated_at = NOW() \
@@ -124,7 +140,7 @@ impl ReportScheduleRepository {
         .bind(report_schedule_status::PAUSED)
         .bind(id)
         .bind(caller_org_id)
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(
@@ -145,7 +161,12 @@ impl ReportScheduleRepository {
     /// Sets `is_active = true`, `status = 'active'`.
     /// Returns `NotFound` when the `id` does not exist **or** belongs to a
     /// different organisation, giving the same opaque response in both cases.
-    pub async fn resume(&self, id: Uuid, caller_org_id: Uuid) -> Result<ReportSchedule, AppError> {
+    pub async fn resume(
+        &self,
+        conn: &mut PgConnection,
+        id: Uuid,
+        caller_org_id: Uuid,
+    ) -> Result<ReportSchedule, AppError> {
         let row = sqlx::query_as::<_, ReportScheduleRow>(concat!(
             "UPDATE report_schedules \
              SET is_active = true, status = $1, updated_at = NOW() \
@@ -156,7 +177,7 @@ impl ReportScheduleRepository {
         .bind(report_schedule_status::ACTIVE)
         .bind(id)
         .bind(caller_org_id)
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(
@@ -186,7 +207,11 @@ impl ReportScheduleRepository {
     /// derives from the authenticated tenant (`RlsConnection::tenant_id()`) —
     /// never from the request body — so a caller cannot create a schedule inside
     /// another organisation.
-    pub async fn create(&self, input: NewReportSchedule) -> Result<ReportSchedule, AppError> {
+    pub async fn create(
+        &self,
+        conn: &mut PgConnection,
+        input: NewReportSchedule,
+    ) -> Result<ReportSchedule, AppError> {
         // Serialise the recipients Vec<String> into a JSON array for JSONB storage.
         let recipients_json = serde_json::Value::Array(
             input
@@ -218,7 +243,7 @@ impl ReportScheduleRepository {
         .bind(report_schedule_status::ACTIVE)
         .bind(input.next_run_at)
         .bind(input.cron_expression)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(
@@ -242,6 +267,7 @@ impl ReportScheduleRepository {
     /// `created_at DESC` (newest schedule first).
     pub async fn list_by_org(
         &self,
+        conn: &mut PgConnection,
         caller_org_id: Uuid,
         report_id: Option<Uuid>,
         is_active: Option<bool>,
@@ -258,7 +284,7 @@ impl ReportScheduleRepository {
         .bind(caller_org_id)
         .bind(report_id)
         .bind(is_active)
-        .fetch_all(&self.pool)
+        .fetch_all(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(
@@ -282,6 +308,7 @@ impl ReportScheduleRepository {
     /// (newest execution first).
     pub async fn list_executions(
         &self,
+        conn: &mut PgConnection,
         query: ExecutionHistoryQuery,
     ) -> Result<ExecutionHistoryResponse, AppError> {
         // Count total matching rows for pagination metadata.
@@ -299,7 +326,7 @@ impl ReportScheduleRepository {
         .bind(&query.status)
         .bind(query.date_from)
         .bind(query.date_to)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, schedule_id = %query.schedule_id, "Failed to count executions");
@@ -328,7 +355,7 @@ impl ReportScheduleRepository {
         .bind(query.date_to)
         .bind(query.limit)
         .bind(query.offset)
-        .fetch_all(&self.pool)
+        .fetch_all(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, schedule_id = %query.schedule_id, "Failed to list executions");
@@ -378,6 +405,7 @@ impl ReportScheduleRepository {
     /// cross-tenant existence information.
     pub async fn get_execution_scoped(
         &self,
+        conn: &mut PgConnection,
         id: Uuid,
         caller_org_id: Uuid,
     ) -> Result<Option<ReportExecution>, AppError> {
@@ -396,7 +424,7 @@ impl ReportScheduleRepository {
         )
         .bind(id)
         .bind(caller_org_id)
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(
@@ -417,12 +445,13 @@ impl ReportScheduleRepository {
     /// or belongs to a different organisation.
     pub async fn retry_execution_scoped(
         &self,
+        conn: &mut PgConnection,
         id: Uuid,
         caller_org_id: Uuid,
     ) -> Result<ReportExecution, AppError> {
         // First verify the execution exists and belongs to the caller's org.
         let execution = self
-            .get_execution_scoped(id, caller_org_id)
+            .get_execution_scoped(&mut *conn, id, caller_org_id)
             .await?
             .ok_or_else(|| AppError::NotFound(format!("Execution {} not found", id)))?;
 
@@ -461,7 +490,7 @@ impl ReportScheduleRepository {
         .bind(id)
         .bind(report_execution_status::FAILED)
         .bind(caller_org_id)
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(
@@ -591,8 +620,10 @@ impl ReportScheduleRepository {
     /// if they know the schedule's UUID. The UPDATE returns no row (→ 404) when
     /// the `id` exists but the `organization_id` does not match, giving the same
     /// opaque response as "not found" to avoid leaking existence information.
+    #[allow(clippy::too_many_arguments)]
     pub async fn update_schedule(
         &self,
+        conn: &mut PgConnection,
         id: Uuid,
         caller_org_id: Uuid,
         cron_expression: Option<String>,
@@ -633,7 +664,7 @@ impl ReportScheduleRepository {
         .bind(enabled)
         .bind(new_status.as_deref())
         .bind(next_run_at)
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *conn)
         .await
         .map_err(|e| {
             tracing::error!(

@@ -56,7 +56,7 @@ async fn regenerate_replaces_enrollment_codes(pool: PgPool) {
         .unwrap();
 
     let mut hashes: Vec<String> = repo
-        .list_unused_recovery_codes(user)
+        .list_unused_recovery_codes_for_login(user)
         .await
         .unwrap()
         .into_iter()
@@ -76,12 +76,22 @@ async fn recovery_code_is_consumed_once(pool: PgPool) {
     repo.replace_recovery_codes_rls(&mut conn, user, &["only".into()])
         .await
         .unwrap();
-    let (id, _) = repo.list_unused_recovery_codes(user).await.unwrap()[0].clone();
+    let (id, _) = repo
+        .list_unused_recovery_codes_for_login(user)
+        .await
+        .unwrap()[0]
+        .clone();
 
-    assert!(repo.consume_recovery_code(user, id).await.unwrap());
-    assert!(!repo.consume_recovery_code(user, id).await.unwrap());
     assert!(repo
-        .list_unused_recovery_codes(user)
+        .consume_recovery_code_for_login(user, id)
+        .await
+        .unwrap());
+    assert!(!repo
+        .consume_recovery_code_for_login(user, id)
+        .await
+        .unwrap());
+    assert!(repo
+        .list_unused_recovery_codes_for_login(user)
         .await
         .unwrap()
         .is_empty());
@@ -131,7 +141,7 @@ async fn rotation_under_rls_retires_old_codes(pool: PgPool) {
     drop(conn);
 
     let hashes: Vec<String> = repo
-        .list_unused_recovery_codes(user)
+        .list_unused_recovery_codes_for_login(user)
         .await
         .unwrap()
         .into_iter()
@@ -158,7 +168,10 @@ async fn concurrent_rotations_leave_one_batch(pool: PgPool) {
         r1.unwrap();
         r2.unwrap();
 
-        let unused = repo.list_unused_recovery_codes(user).await.unwrap();
+        let unused = repo
+            .list_unused_recovery_codes_for_login(user)
+            .await
+            .unwrap();
         assert_eq!(unused.len(), 10, "both batches stayed valid");
         let prefix = &unused[0].1[..2];
         assert!(unused.iter().all(|(_, h)| h.starts_with(prefix)));

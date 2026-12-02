@@ -13,8 +13,9 @@ use axum::{
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use crate::extractors::auth::{extract_session_cookie, extract_session_token};
+use crate::extractors::auth::{extract_cookie, extract_session_cookie, extract_session_token};
 use crate::state::AppState;
+use subtle::ConstantTimeEq;
 
 /// Maximum lifetime of a pending PKCE SSO login session, in minutes.
 ///
@@ -66,7 +67,11 @@ pub fn router() -> Router<AppState> {
 /// SECURITY (H1, round-9 audit): the `state` parameter is intentionally
 /// absent. CSRF protection uses the server-generated PKCE session id (stored
 /// server-side, threaded through the OAuth `state` query param to the
-/// authorization endpoint, and verified on callback). A user-supplied
+/// authorization endpoint) **bound to the initiating browser** via the
+/// short-lived `sso_state` cookie set by `sso_login`; `sso_callback` requires
+/// that cookie to match `state` (a server-side id alone would not stop login
+/// CSRF — anyone holding a fresh code+state URL could complete it in another
+/// browser). A user-supplied
 /// `state` value was previously accepted, stored, and silently dropped —
 /// which advertised a CSRF surface that did not actually exist. If a future
 /// client needs round-trip state, add it as a separate `client_state` cookie
@@ -94,7 +99,7 @@ pub struct SsoLoginQuery {
 pub async fn sso_login(
     State(state): State<AppState>,
     Query(params): Query<SsoLoginQuery>,
-) -> Result<Redirect, (StatusCode, Json<SsoError>)> {
+) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
     // SECURITY (H1, round-9 audit): validate redirect_uri against allowlist
     // BEFORE storing it. Without this, /api/v1/sso/login?redirect_uri=https://evil.com
     // would persist an attacker-controlled URL to be served by the callback.
@@ -160,7 +165,15 @@ pub async fn sso_login(
         urlencoding::encode(&code_challenge),
     );
 
-    Ok(Redirect::temporary(&oauth_authorize_url))
+    // Bind the pending session to this browser (login-CSRF defence): the
+    // callback only accepts `state` when it matches this cookie.
+    Ok((
+        [(
+            axum::http::header::SET_COOKIE,
+            build_sso_state_cookie(&session_id, PENDING_SSO_SESSION_TTL_MINUTES * 60),
+        )],
+        Redirect::temporary(&oauth_authorize_url),
+    ))
 }
 
 /// Validate a user-supplied `redirect_uri` against
@@ -440,6 +453,7 @@ fn pm_call_failed_unreachable(err: &anyhow::Error) -> bool {
 )]
 pub async fn sso_callback(
     State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
     Query(params): Query<SsoCallbackQuery>,
 ) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
     // Check for OAuth errors
@@ -467,6 +481,21 @@ pub async fn sso_callback(
             Json(SsoError::new("missing_state", "State parameter required")),
         )
     })?;
+
+    // Login-CSRF defence: the callback must come from the browser that
+    // started the flow, i.e. carry the `sso_state` cookie set by `sso_login`
+    // with the same value as `state`. Checked BEFORE consuming the pending
+    // session so a forged callback cannot burn the legitimate one.
+    let cookie_state = extract_sso_state_cookie(&headers).unwrap_or_default();
+    if !sso_state_matches(&cookie_state, &session_id) {
+        tracing::warn!(
+            "SSO callback state does not match the initiating browser's sso_state cookie"
+        );
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(SsoError::new("invalid_state", "Invalid or expired session")),
+        ));
+    }
 
     // Retrieve and remove pending session
     let pending_session = state
@@ -598,7 +627,14 @@ pub async fn sso_callback(
             )
         })?;
     Ok((
-        [(axum::http::header::SET_COOKIE, session_cookie)],
+        axum::response::AppendHeaders([
+            (axum::http::header::SET_COOKIE, session_cookie),
+            // One-shot: clear the browser-binding cookie now that it's used.
+            (
+                axum::http::header::SET_COOKIE,
+                build_sso_state_cookie("", 0),
+            ),
+        ]),
         Redirect::temporary(&redirect_uri),
     ))
 }
@@ -1633,6 +1669,34 @@ fn build_portal_session_cookie(value: &str, max_age_seconds: i64) -> Result<Stri
     ))
 }
 
+/// Name of the short-lived cookie binding a pending SSO login to the browser
+/// that initiated it (login-CSRF defence, see `sso_login` / `sso_callback`).
+const SSO_STATE_COOKIE: &str = "sso_state";
+
+/// Build the `Set-Cookie` value for the `sso_state` browser-binding cookie.
+///
+/// `SameSite=Lax` (not `Strict`) is required: the cookie must be sent on the
+/// cross-site top-level redirect back from the PM authorize page to the
+/// callback. Path is scoped to the callback only. `value` is always a
+/// server-generated UUID (or empty to clear), so no escaping is needed.
+fn build_sso_state_cookie(value: &str, max_age_seconds: i64) -> String {
+    format!(
+        "{SSO_STATE_COOKIE}={value}; Path=/api/v1/sso/callback; HttpOnly; Secure; SameSite=Lax; Max-Age={max_age_seconds}"
+    )
+}
+
+/// Read the `sso_state` cookie from the request headers, if present.
+fn extract_sso_state_cookie(headers: &axum::http::HeaderMap) -> Option<String> {
+    extract_cookie(headers, SSO_STATE_COOKIE)
+}
+
+/// Constant-time comparison of the `sso_state` cookie against the callback
+/// `state`. An empty cookie never matches.
+fn sso_state_matches(cookie_value: &str, state: &str) -> bool {
+    // `ct_eq` returns false on a length mismatch without comparing bytes.
+    !cookie_value.is_empty() && bool::from(cookie_value.as_bytes().ct_eq(state.as_bytes()))
+}
+
 /// Extract roles from OAuth scope string.
 fn extract_roles_from_scope(scope: Option<&str>) -> Option<Vec<String>> {
     scope.map(|s| {
@@ -2297,6 +2361,56 @@ mod pm_unreachable_classify_tests {
 #[cfg(test)]
 mod cookie_security_tests {
     use super::build_portal_session_cookie;
+    use super::{build_sso_state_cookie, extract_sso_state_cookie, sso_state_matches};
+
+    #[test]
+    fn sso_state_cookie_is_lax_httponly_secure_and_callback_scoped() {
+        let c = build_sso_state_cookie("abc", 600);
+        assert!(c.starts_with("sso_state=abc;"), "{c}");
+        assert!(c.contains("SameSite=Lax"), "{c}");
+        assert!(c.contains("HttpOnly"), "{c}");
+        assert!(c.contains("Secure"), "{c}");
+        assert!(c.contains("Path=/api/v1/sso/callback;"), "{c}");
+        assert!(c.contains("Max-Age=600"), "{c}");
+    }
+
+    #[test]
+    fn extract_sso_state_cookie_finds_value_among_others() {
+        let mut h = axum::http::HeaderMap::new();
+        h.insert(
+            axum::http::header::COOKIE,
+            "portal_session=x; sso_state=s-123; other=y"
+                .parse()
+                .unwrap(),
+        );
+        assert_eq!(extract_sso_state_cookie(&h).as_deref(), Some("s-123"));
+        assert_eq!(
+            extract_sso_state_cookie(&axum::http::HeaderMap::new()),
+            None
+        );
+    }
+
+    #[test]
+    fn extract_cookie_matches_whole_name_across_cookie_headers() {
+        let mut h = axum::http::HeaderMap::new();
+        h.append(
+            axum::http::header::COOKIE,
+            "sso_state_x=no".parse().unwrap(),
+        );
+        h.append(
+            axum::http::header::COOKIE,
+            "a=b; sso_state=yes".parse().unwrap(),
+        );
+        assert_eq!(extract_sso_state_cookie(&h).as_deref(), Some("yes"));
+    }
+
+    #[test]
+    fn sso_state_matches_requires_exact_non_empty_match() {
+        assert!(sso_state_matches("s-123", "s-123"));
+        assert!(!sso_state_matches("s-124", "s-123"));
+        assert!(!sso_state_matches("s-12", "s-123"));
+        assert!(!sso_state_matches("", ""));
+    }
 
     /// P0-12 / gap-security-435-cookie-scope: portal_session cookie must carry
     /// SameSite=Strict (not Lax) and be scoped to /api/v1/sso (not /).

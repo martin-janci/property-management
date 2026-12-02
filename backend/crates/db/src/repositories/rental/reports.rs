@@ -38,7 +38,7 @@ impl RentalRepository {
             r#"
             SELECT COUNT(g.id), g.nationality
             FROM rental_guests g
-            JOIN rental_bookings b ON b.id = g.booking_id
+            JOIN rental_bookings b ON b.id = g.booking_id AND b.organization_id = g.organization_id
             JOIN units u ON u.id = b.unit_id
             WHERE b.organization_id = $1
                 AND u.building_id = $2
@@ -229,9 +229,11 @@ impl RentalRepository {
                     JOIN units u ON u.id = b.unit_id
                     JOIN rental_guest_reports r ON r.building_id = u.building_id
                     WHERE r.id = $1
+                        AND b.organization_id = r.organization_id
                         AND b.check_in >= r.period_start
                         AND b.check_out <= r.period_end
                 )
+                AND organization_id = (SELECT organization_id FROM rental_guest_reports WHERE id = $1)
                 AND status = 'registered'
                 "#,
             )

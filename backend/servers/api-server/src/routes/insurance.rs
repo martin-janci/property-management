@@ -65,6 +65,67 @@ fn not_found(msg: &'static str) -> (StatusCode, Json<ErrorResponse>) {
     )
 }
 
+/// Build a `403` response.
+fn forbidden(msg: &'static str) -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::FORBIDDEN,
+        Json(ErrorResponse::new("FORBIDDEN", msg)),
+    )
+}
+
+/// Whether an update payload touches manager-only review/payout fields.
+fn touches_privileged_claim_fields(data: &UpdateInsuranceClaim) -> bool {
+    data.status.is_some()
+        || data.approved_amount.is_some()
+        || data.deductible_applied.is_some()
+        || data.denial_reason.is_some()
+        || data.resolution_notes.is_some()
+}
+
+/// Authorize a write to a claim.
+///
+/// SECURITY: the claim must belong to the caller's org. Managers may write any
+/// claim; other members may only write their own draft claims, and never the
+/// manager-only review fields (`privileged`). On rejection the RLS connection
+/// is released.
+async fn authorize_claim_write(
+    state: &AppState,
+    rls: &mut RlsConnection,
+    claim_id: Uuid,
+    privileged: bool,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    // Manager-only review fields: reject non-managers before any lookup.
+    if privileged {
+        crate::routes::rls_authz::require_manager_rls(rls).await?;
+    }
+    let org_id = rls.tenant_id();
+    let user_id = rls.user_id();
+    let is_manager = rls.role().is_manager();
+    let claim = match state
+        .insurance_repo
+        .find_claim_by_id(&mut **rls.conn(), org_id, claim_id)
+        .await
+    {
+        Ok(Some(c)) => c,
+        Ok(None) => {
+            rls.release().await;
+            return Err(not_found("Claim not found"));
+        }
+        Err(e) => {
+            rls.release().await;
+            return Err(db_error("Failed to get claim", e));
+        }
+    };
+    if is_manager {
+        return Ok(());
+    }
+    if claim.submitted_by != Some(user_id) || claim.status != "draft" {
+        rls.release().await;
+        return Err(forbidden("You can only modify your own draft claims"));
+    }
+    Ok(())
+}
+
 // ============================================
 // Request/Response Types
 // ============================================
@@ -584,6 +645,8 @@ async fn update_claim(
     Path(claim_id): Path<Uuid>,
     Json(payload): Json<UpdateClaimRequest>,
 ) -> Result<Json<InsuranceClaim>, (StatusCode, Json<ErrorResponse>)> {
+    let privileged = touches_privileged_claim_fields(&payload.data);
+    authorize_claim_write(&state, &mut rls, claim_id, privileged).await?;
     let org_id = rls.tenant_id();
     let out = state
         .insurance_repo
@@ -670,6 +733,7 @@ async fn delete_claim(
     mut rls: RlsConnection,
     Path(claim_id): Path<Uuid>,
 ) -> Result<Json<DeleteResponse>, (StatusCode, Json<ErrorResponse>)> {
+    authorize_claim_write(&state, &mut rls, claim_id, false).await?;
     let org_id = rls.tenant_id();
     let out = state
         .insurance_repo
@@ -724,6 +788,7 @@ async fn add_claim_document(
     Path(claim_id): Path<Uuid>,
     Json(payload): Json<AddClaimDocument>,
 ) -> Result<Json<InsuranceClaimDocument>, (StatusCode, Json<ErrorResponse>)> {
+    authorize_claim_write(&state, &mut rls, claim_id, false).await?;
     let out = state
         .insurance_repo
         .add_claim_document(&mut **rls.conn(), claim_id, payload)
@@ -740,6 +805,7 @@ async fn remove_claim_document(
     mut rls: RlsConnection,
     Path((claim_id, document_id)): Path<(Uuid, Uuid)>,
 ) -> Result<Json<DeleteResponse>, (StatusCode, Json<ErrorResponse>)> {
+    authorize_claim_write(&state, &mut rls, claim_id, false).await?;
     let out = state
         .insurance_repo
         .remove_claim_document(&mut **rls.conn(), claim_id, document_id)
@@ -798,4 +864,31 @@ async fn get_statistics(
 #[derive(Debug, Deserialize, IntoParams)]
 pub struct ExpiringQuery {
     pub days_ahead: Option<i32>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn privileged_claim_fields_are_detected() {
+        assert!(!touches_privileged_claim_fields(
+            &UpdateInsuranceClaim::default()
+        ));
+        let benign = UpdateInsuranceClaim {
+            incident_description: Some("water leak".into()),
+            ..Default::default()
+        };
+        assert!(!touches_privileged_claim_fields(&benign));
+        let status = UpdateInsuranceClaim {
+            status: Some("approved".into()),
+            ..Default::default()
+        };
+        assert!(touches_privileged_claim_fields(&status));
+        let amount = UpdateInsuranceClaim {
+            approved_amount: Some(rust_decimal::Decimal::new(50000, 0)),
+            ..Default::default()
+        };
+        assert!(touches_privileged_claim_fields(&amount));
+    }
 }

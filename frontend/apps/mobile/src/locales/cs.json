@@ -979,7 +979,8 @@
     "status": {
       "scheduled": "Naplánované",
       "in_progress": "Probíhá",
-      "resolved": "Vyřešené"
+      "resolved": "Vyřešené",
+      "cancelled": "Zrušené"
     }
   },
   "forms": {

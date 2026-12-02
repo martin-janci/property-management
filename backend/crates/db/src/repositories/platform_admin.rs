@@ -103,29 +103,34 @@ impl PlatformAdminRepository {
         status_filter: Option<&str>,
         search: Option<&str>,
     ) -> Result<(Vec<OrganizationMetrics>, i64), SqlxError> {
-        // Build dynamic WHERE clause
-        let mut conditions = vec!["status != 'deleted'".to_string()];
-        let mut param_idx = 2; // $1 and $2 are limit and offset
+        // Build dynamic WHERE clause. Placeholder numbering starts after `base`:
+        // the count query binds only the filters (base 0), while the data query
+        // binds limit/offset as $1/$2 first (base 2).
+        let build_where = |base: usize| -> String {
+            let mut conditions = vec!["status != 'deleted'".to_string()];
+            let mut param_idx = base;
 
-        if status_filter.is_some() {
-            param_idx += 1;
-            conditions.push(format!("status = ${}", param_idx));
-        }
+            if status_filter.is_some() {
+                param_idx += 1;
+                conditions.push(format!("status = ${}", param_idx));
+            }
 
-        if search.is_some() {
-            param_idx += 1;
-            conditions.push(format!(
-                "(LOWER(name) LIKE '%' || LOWER(${}::text) || '%' OR LOWER(slug) LIKE '%' || LOWER(${}::text) || '%')",
-                param_idx, param_idx
-            ));
-        }
+            if search.is_some() {
+                param_idx += 1;
+                conditions.push(format!(
+                    "(LOWER(name) LIKE '%' || LOWER(${}::text) || '%' OR LOWER(slug) LIKE '%' || LOWER(${}::text) || '%')",
+                    param_idx, param_idx
+                ));
+            }
 
-        let where_clause = conditions.join(" AND ");
+            conditions.join(" AND ")
+        };
 
         let count_query = format!(
             "SELECT COUNT(*) FROM organization_metrics WHERE {}",
-            where_clause
+            build_where(0)
         );
+        let where_clause = build_where(2);
         let data_query = format!(
             r#"
             SELECT
@@ -350,32 +355,37 @@ impl PlatformAdminRepository {
         limit: i64,
         offset: i64,
     ) -> Result<(Vec<SupportUserInfo>, i64), SqlxError> {
-        // Build dynamic WHERE clause with proper parameter binding
-        let mut conditions = Vec::new();
-        let mut param_idx = 2; // $1 and $2 are limit and offset
+        // Build dynamic WHERE clause with proper parameter binding. Placeholder
+        // numbering starts after `base`: the count query binds only the filters
+        // (base 0), while the data query binds limit/offset as $1/$2 first (base 2).
+        let build_where = |base: usize| -> String {
+            let mut conditions = Vec::new();
+            let mut param_idx = base;
 
-        if status.is_some() {
-            param_idx += 1;
-            conditions.push(format!("u.status = ${}", param_idx));
-        }
+            if status.is_some() {
+                param_idx += 1;
+                conditions.push(format!("u.status = ${}", param_idx));
+            }
 
-        if query.is_some() {
-            param_idx += 1;
-            // Issue #1008: `users` has a single `name` column (no
-            // display_name/first_name/last_name); search email + name.
-            conditions.push(format!(
-                "(LOWER(u.email) LIKE '%' || LOWER(${}::text) || '%' OR LOWER(u.name) LIKE '%' || LOWER(${}::text) || '%')",
-                param_idx, param_idx
-            ));
-        }
+            if query.is_some() {
+                param_idx += 1;
+                // Issue #1008: `users` has a single `name` column (no
+                // display_name/first_name/last_name); search email + name.
+                conditions.push(format!(
+                    "(LOWER(u.email) LIKE '%' || LOWER(${}::text) || '%' OR LOWER(u.name) LIKE '%' || LOWER(${}::text) || '%')",
+                    param_idx, param_idx
+                ));
+            }
 
-        let where_clause = if conditions.is_empty() {
-            "1=1".to_string()
-        } else {
-            conditions.join(" AND ")
+            if conditions.is_empty() {
+                "1=1".to_string()
+            } else {
+                conditions.join(" AND ")
+            }
         };
 
-        let count_query = format!("SELECT COUNT(*) FROM users u WHERE {}", where_clause);
+        let count_query = format!("SELECT COUNT(*) FROM users u WHERE {}", build_where(0));
+        let where_clause = build_where(2);
 
         let data_query = format!(
             r#"

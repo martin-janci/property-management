@@ -8,6 +8,20 @@ use crate::models::{
 use sqlx::{Executor, PgConnection, Postgres, Row};
 use uuid::Uuid;
 
+/// Nullable-parameter filter shared by the `list_submissions` count and page
+/// queries (`$1` = org, `$2`..`$8` = optional filters), so the total always
+/// matches the filtered rows.
+const LIST_SUBMISSIONS_FILTER: &str = r#"
+            WHERE s.organization_id = $1
+                AND ($2::uuid IS NULL OR s.form_id = $2)
+                AND ($3::text IS NULL OR s.status::text = $3)
+                AND ($4::uuid IS NULL OR s.building_id = $4)
+                AND ($5::uuid IS NULL OR s.unit_id = $5)
+                AND ($6::uuid IS NULL OR s.submitted_by = $6)
+                AND ($7::timestamptz IS NULL OR s.submitted_at >= $7)
+                AND ($8::timestamptz IS NULL OR s.submitted_at <= $8)
+"#;
+
 impl FormRepository {
     /// Submits a form.
     pub async fn submit<'e, E>(
@@ -140,34 +154,24 @@ impl FormRepository {
         let per_page = query.per_page.unwrap_or(20).clamp(1, 100);
         let offset = (page - 1) * per_page;
 
-        // Count query
-        let mut count_conditions = vec!["s.organization_id = $1"];
-        if query.form_id.is_some() {
-            count_conditions.push("s.form_id = $2");
-        }
-        if query.status.is_some() {
-            count_conditions.push("s.status::text = $3");
-        }
-
-        let count_where = count_conditions.join(" AND ");
-        let count_sql = format!(
-            "SELECT COUNT(*) FROM form_submissions s WHERE {}",
-            count_where
-        );
-
-        let mut count_query =
-            sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(count_sql)).bind(org_id);
-        if let Some(ref form_id) = query.form_id {
-            count_query = count_query.bind(form_id);
-        }
-        if let Some(ref status) = query.status {
-            count_query = count_query.bind(status);
-        }
-
-        let total = count_query.fetch_one(&mut *conn).await?;
+        // Count query: same nullable-parameter filters as the main query so the
+        // total matches the filtered rows.
+        let count_sql =
+            format!("SELECT COUNT(*) FROM form_submissions s {LIST_SUBMISSIONS_FILTER}");
+        let total = sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(count_sql))
+            .bind(org_id)
+            .bind(query.form_id)
+            .bind(&query.status)
+            .bind(query.building_id)
+            .bind(query.unit_id)
+            .bind(query.submitted_by)
+            .bind(query.from_date)
+            .bind(query.to_date)
+            .fetch_one(&mut *conn)
+            .await?;
 
         // Main query
-        let rows = sqlx::query(
+        let list_sql = format!(
             r#"
             SELECT
                 s.id,
@@ -185,30 +189,24 @@ impl FormRepository {
             JOIN users u ON u.id = s.submitted_by
             LEFT JOIN units un ON un.id = s.unit_id
             LEFT JOIN buildings b ON b.id = s.building_id
-            WHERE s.organization_id = $1
-                AND ($2::uuid IS NULL OR s.form_id = $2)
-                AND ($3::text IS NULL OR s.status::text = $3)
-                AND ($4::uuid IS NULL OR s.building_id = $4)
-                AND ($5::uuid IS NULL OR s.unit_id = $5)
-                AND ($6::uuid IS NULL OR s.submitted_by = $6)
-                AND ($7::timestamptz IS NULL OR s.submitted_at >= $7)
-                AND ($8::timestamptz IS NULL OR s.submitted_at <= $8)
+            {LIST_SUBMISSIONS_FILTER}
             ORDER BY s.submitted_at DESC
             LIMIT $9 OFFSET $10
-            "#,
-        )
-        .bind(org_id)
-        .bind(query.form_id)
-        .bind(&query.status)
-        .bind(query.building_id)
-        .bind(query.unit_id)
-        .bind(query.submitted_by)
-        .bind(query.from_date)
-        .bind(query.to_date)
-        .bind(per_page)
-        .bind(offset)
-        .fetch_all(&mut *conn)
-        .await?;
+            "#
+        );
+        let rows = sqlx::query(sqlx::AssertSqlSafe(list_sql))
+            .bind(org_id)
+            .bind(query.form_id)
+            .bind(&query.status)
+            .bind(query.building_id)
+            .bind(query.unit_id)
+            .bind(query.submitted_by)
+            .bind(query.from_date)
+            .bind(query.to_date)
+            .bind(per_page)
+            .bind(offset)
+            .fetch_all(&mut *conn)
+            .await?;
 
         let submissions: Vec<FormSubmissionSummary> = rows
             .into_iter()

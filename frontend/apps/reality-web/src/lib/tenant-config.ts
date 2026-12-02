@@ -31,6 +31,7 @@ import type React from 'react';
 import { cache } from 'react';
 import { isSafeCssVarName, sanitizeCssValue } from './sanitize-css';
 import { sanitizeHref } from './sanitize-url';
+import { resolveTenantConfigApiBase } from './server-api-base';
 
 // Re-exported so existing callers can keep importing these pure helpers from
 // `tenant-config`. Their real home is the client-safe `./sanitize-css` module
@@ -82,25 +83,6 @@ const PLATFORM_DEFAULT: TenantConfig = {
 };
 
 /**
- * Resolve the api-server URL the SSR layer should call.
- *
- * Priority:
- * 1. `API_INTERNAL_URL` — explicit. In docker-compose this is the
- *    cluster-internal name, e.g. `http://api-server:8080`. This avoids
- *    the SSR layer making a public-internet round-trip back to itself.
- * 2. `NEXT_PUBLIC_API_URL` — fall back if the operator only set the
- *    public URL. Works at the cost of a public hop.
- * 3. `http://localhost:8080` — local dev default.
- */
-function getApiInternalUrl(): string {
-  return (
-    process.env.API_INTERNAL_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    'http://localhost:8080'
-  ).replace(/\/+$/, '');
-}
-
-/**
  * Fetch the tenant config for the inbound request's host.
  *
  * Memoized per-request via React's `cache()`. The `Host` header is
@@ -120,7 +102,7 @@ export const getTenantConfig = cache(async (): Promise<TenantConfig> => {
     // safe in that branch — those pages render the global portal shell.
   }
 
-  const apiUrl = `${getApiInternalUrl()}/tenant-config`;
+  const apiUrl = `${resolveTenantConfigApiBase()}/tenant-config`;
 
   try {
     const response = await fetch(apiUrl, {

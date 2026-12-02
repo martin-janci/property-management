@@ -499,6 +499,21 @@ impl OAuthService {
             .await?
             .ok_or_else(|| OAuthServiceError::InvalidGrant)?;
 
+        // RFC 6749 §4.1.3: the code must have been issued to the client that
+        // is redeeming it. The route authenticates `request.client_id` (and
+        // only demands a secret when *that* client is confidential), so
+        // without this binding a confidential client's code could be redeemed
+        // by naming any public client and skipping the secret check. The code
+        // is already consumed at this point, which is the desired outcome for
+        // a mis-bound redemption attempt.
+        if request.client_id.as_deref() != Some(auth_code.client_id.as_str()) {
+            tracing::warn!(
+                code_client_id = %auth_code.client_id,
+                "Authorization code redeemed by a different client; rejecting"
+            );
+            return Err(OAuthServiceError::InvalidGrant);
+        }
+
         // Validate redirect URI matches.
         // RFC 6749 §5.2: redirect_uri mismatch at the token endpoint is invalid_grant,
         // not invalid_request (invalid_request applies at the authorize stage only).
@@ -617,8 +632,16 @@ impl OAuthService {
         self.check_principal_kind_allowed(refresh_token.user_id, client_id, &client)
             .await?;
 
-        // Revoke old refresh token
-        self.repo.revoke_refresh_token(refresh_token.id).await?;
+        // Revoke old refresh token. The UPDATE is a compare-and-swap
+        // (`revoked_at IS NULL`); if it affected no row, a concurrent request
+        // already rotated this token, so this is a replay — treat it as reuse
+        // and kill the family instead of minting a second live token chain.
+        if !self.repo.revoke_refresh_token(refresh_token.id).await? {
+            self.repo
+                .revoke_token_family(refresh_token.family_id)
+                .await?;
+            return Err(OAuthServiceError::TokenReuseDetected);
+        }
 
         // Issue new tokens (with same family for rotation detection)
         let family_id = if client.rotate_refresh_tokens {
@@ -911,6 +934,19 @@ impl OAuthService {
             .find_by_id(user_id)
             .await?
             .ok_or_else(|| OAuthServiceError::InvalidGrant)?;
+
+        // A suspended (or otherwise non-active) account must not be able to
+        // obtain new tokens through an existing OAuth grant. Mirrors the
+        // first-party /auth/refresh ACCOUNT_INACTIVE check.
+        if user.status != "active" {
+            tracing::warn!(
+                user_id = %user_id,
+                status = %user.status,
+                client_id = %client_id,
+                "Token grant denied: user account is not active"
+            );
+            return Err(OAuthServiceError::InvalidGrant);
+        }
 
         if !client.is_principal_kind_allowed(&user.principal_kind) {
             tracing::warn!(

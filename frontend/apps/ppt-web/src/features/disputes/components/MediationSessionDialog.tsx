@@ -14,6 +14,7 @@ import type {
   SessionType,
   UpdateSessionRequest,
 } from '@ppt/api-client';
+import { formatDateTimeLocalInput } from '@ppt/shared';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFocusTrap } from '../../../hooks/useFocusTrap';
@@ -26,21 +27,6 @@ const sessionTypeLabelKeys: Record<SessionType, string> = {
   phone: 'disputes.mediation.sessions.typePhone',
   written: 'disputes.mediation.sessions.typeWritten',
 };
-
-/**
- * Split an ISO timestamp into the `value` strings an <input type="datetime-local">
- * expects (local time, no timezone suffix). Returns '' for an absent date.
- */
-function toLocalInputValue(iso?: string | null): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
-  // datetime-local wants YYYY-MM-DDTHH:mm in local time.
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
-    d.getHours()
-  )}:${pad(d.getMinutes())}`;
-}
 
 export interface MediationSessionDialogProps {
   /** When present, the dialog is in reschedule mode and pre-fills the form. */
@@ -67,7 +53,7 @@ export function MediationSessionDialog({
   const [sessionType, setSessionType] = useState<SessionType>(
     session?.session_type ?? 'video_call'
   );
-  const [scheduledAt, setScheduledAt] = useState(toLocalInputValue(session?.scheduled_at));
+  const [scheduledAt, setScheduledAt] = useState(formatDateTimeLocalInput(session?.scheduled_at));
   const [durationMinutes, setDurationMinutes] = useState(
     session?.duration_minutes != null ? String(session.duration_minutes) : '60'
   );

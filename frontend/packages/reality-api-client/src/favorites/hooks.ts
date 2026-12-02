@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getApiBase, portalFetch } from '../config';
 import type { ListingSummary } from '../listings/types';
+import { criteriaToFilters, filtersToCriteria, primaryPhotoFromUrl } from '../listings/wire';
 import type {
   CreateSavedSearchRequest,
   FavoriteAlertsResponse,
@@ -19,7 +20,9 @@ import type {
   MarkAllFavoriteAlertsReadResponse,
   PaginatedFavorites,
   PortalFavoriteWire,
+  PortalSavedSearchWire,
   SavedSearch,
+  SavedSearchesWireResponse,
   UpdateFavoriteRequest,
   UpdateSavedSearchRequest,
 } from './types';
@@ -48,15 +51,7 @@ function mapWireFavorite(w: PortalFavoriteWire): FavoriteListing {
     // Not carried by the favorites list DTO.
     area: 0,
     address: { city: w.city, country: '' },
-    primaryPhoto: w.photo_url
-      ? {
-          id: w.listing_id,
-          url: w.photo_url,
-          thumbnailUrl: w.photo_url,
-          isPrimary: true,
-          order: 0,
-        }
-      : undefined,
+    primaryPhoto: primaryPhotoFromUrl(w.listing_id, w.photo_url),
     isFeatured: false,
     createdAt: w.created_at,
     updatedAt: w.created_at,
@@ -121,10 +116,12 @@ export function useAddFavorite() {
       listingId: string;
       notes?: string;
     }): Promise<void> => {
-      const response = await portalFetch(`${getApiBase()}/api/v1/favorites`, {
+      // reality-server routes adds to `POST /api/v1/favorites/{listing_id}`
+      // with an `AddFavorite { notes }` JSON body (`/api/v1/favorites` is GET-only).
+      const response = await portalFetch(`${getApiBase()}/api/v1/favorites/${listingId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ listingId, notes }),
+        body: JSON.stringify({ notes: notes ?? null }),
         credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to add favorite');
@@ -331,6 +328,42 @@ export function useMarkAllFavoriteAlertsRead() {
 
 // Saved Searches Hooks
 
+const ALERT_FREQUENCIES = ['daily', 'weekly', 'instant'] as const;
+
+/**
+ * Map a wire saved search (reality-server `PortalSavedSearch`: snake_case,
+ * `criteria` as snake_case `PublicListingQuery` JSON) into the client
+ * {@link SavedSearch} view-model.
+ */
+export function mapWireSavedSearch(w: PortalSavedSearchWire): SavedSearch {
+  const frequency = ALERT_FREQUENCIES.find((f) => f === w.alert_frequency);
+  return {
+    id: w.id,
+    name: w.name,
+    filters: criteriaToFilters(w.criteria),
+    alertsEnabled: w.alerts_enabled,
+    alertFrequency: frequency,
+    lastAlertAt: w.last_alert_sent_at ?? undefined,
+    createdAt: w.created_at,
+    updatedAt: w.updated_at,
+  };
+}
+
+/**
+ * Build the snake_case saved-search body. Used for both `UpdatePortalSavedSearch`
+ * (all fields optional) and `CreatePortalSavedSearch` (name + criteria required).
+ */
+function toWireUpdate(
+  data: UpdateSavedSearchRequest | CreateSavedSearchRequest
+): Record<string, unknown> {
+  const body: Record<string, unknown> = {};
+  if (data.name !== undefined) body.name = data.name;
+  if (data.filters !== undefined) body.criteria = filtersToCriteria(data.filters);
+  if (data.alertsEnabled !== undefined) body.alerts_enabled = data.alertsEnabled;
+  if (data.alertFrequency !== undefined) body.alert_frequency = data.alertFrequency;
+  return body;
+}
+
 export function useSavedSearches() {
   return useQuery({
     queryKey: ['saved-searches'],
@@ -339,7 +372,9 @@ export function useSavedSearches() {
         credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to fetch saved searches');
-      return response.json();
+      // Server answers the `{ searches: [...] }` envelope, not a bare array.
+      const wire: SavedSearchesWireResponse = await response.json();
+      return (wire.searches ?? []).map(mapWireSavedSearch);
     },
   });
 }
@@ -352,7 +387,7 @@ export function useSavedSearch(id: string) {
         credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to fetch saved search');
-      return response.json();
+      return mapWireSavedSearch(await response.json());
     },
     enabled: !!id,
   });
@@ -363,14 +398,17 @@ export function useCreateSavedSearch() {
 
   return useMutation({
     mutationFn: async (data: CreateSavedSearchRequest): Promise<SavedSearch> => {
+      // `CreatePortalSavedSearch` is snake_case with `criteria`; omitted
+      // alert fields take the server defaults (enabled, daily).
+      const body = toWireUpdate(data);
       const response = await portalFetch(`${getApiBase()}/api/v1/saved-searches`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify(body),
         credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to create saved search');
-      return response.json();
+      return mapWireSavedSearch(await response.json());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['saved-searches'] });
@@ -389,14 +427,15 @@ export function useUpdateSavedSearch() {
       id: string;
       data: UpdateSavedSearchRequest;
     }): Promise<SavedSearch> => {
+      // reality-server only registers `PUT /{id}` (COALESCE partial merge).
       const response = await portalFetch(`${getApiBase()}/api/v1/saved-searches/${id}`, {
-        method: 'PATCH',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
+        body: JSON.stringify(toWireUpdate(data)),
         credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to update saved search');
-      return response.json();
+      return mapWireSavedSearch(await response.json());
     },
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['saved-searches'] });
@@ -427,10 +466,11 @@ export function useToggleSearchAlert() {
 
   return useMutation({
     mutationFn: async ({ id, enabled }: { id: string; enabled: boolean }): Promise<void> => {
-      const response = await portalFetch(`${getApiBase()}/api/v1/saved-searches/${id}/alerts`, {
-        method: 'PATCH',
+      // There is no `/{id}/alerts` route: the toggle is a partial `PUT /{id}`.
+      const response = await portalFetch(`${getApiBase()}/api/v1/saved-searches/${id}`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled }),
+        body: JSON.stringify({ alerts_enabled: enabled }),
         credentials: 'include',
       });
       if (!response.ok) throw new Error('Failed to toggle search alert');

@@ -65,6 +65,31 @@ export interface FavoriteListing {
   price_alert_enabled?: boolean;
 }
 
+/**
+ * A saved search exactly as it arrives on the wire — reality-server
+ * `PortalSavedSearch` (snake_case, no `rename_all`). `criteria` is the
+ * snake_case `PublicListingQuery` JSON. `useSavedSearches` & co. map this into
+ * {@link SavedSearch}; do not consume it directly in components.
+ */
+export interface PortalSavedSearchWire {
+  id: string;
+  user_id?: string;
+  name: string;
+  criteria: unknown;
+  alerts_enabled: boolean;
+  alert_frequency?: string | null;
+  last_matched_at?: string | null;
+  match_count?: number;
+  last_alert_sent_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Raw response of `GET /api/v1/saved-searches` (`SavedSearchesResponse`). */
+export interface SavedSearchesWireResponse {
+  searches: PortalSavedSearchWire[];
+}
+
 // Saved Search
 export interface SavedSearch {
   id: string;

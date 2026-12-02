@@ -77,10 +77,14 @@ export interface SendMessageVariables extends SendMessageRequest {
   sessionId: string;
 }
 
-/** Response from send message */
+/**
+ * Response from send message, normalized from the snake_case wire envelope
+ * (`user_message` / `assistant_message`). Either side may be absent if the
+ * server omits it, so consumers must not assume both are present.
+ */
 export interface SendMessageResponse {
-  userMessage: ChatMessage;
-  assistantMessage: ChatMessage;
+  userMessage?: ChatMessage;
+  assistantMessage?: ChatMessage;
 }
 
 /** Feedback on an AI message */

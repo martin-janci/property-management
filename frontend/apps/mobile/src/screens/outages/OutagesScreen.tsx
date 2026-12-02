@@ -11,9 +11,9 @@ import { useApiQuery } from '../../hooks/useApi';
 import { formatDate, formatTime } from '../../i18n/format';
 import { colors, screenStyles as s } from '../shared/screenStyles';
 
-export type OutageCommodity = 'water' | 'electricity' | 'gas' | 'heat' | 'internet';
-export type OutageStatus = 'scheduled' | 'in_progress' | 'resolved';
-export type OutageSeverity = 'low' | 'medium' | 'high';
+export type OutageCommodity = 'water' | 'electricity' | 'gas' | 'heating' | 'internet' | 'other';
+export type OutageStatus = 'scheduled' | 'in_progress' | 'resolved' | 'cancelled';
+export type OutageSeverity = 'low' | 'medium' | 'high' | 'critical';
 
 export interface Outage {
   id: string;
@@ -23,9 +23,15 @@ export interface Outage {
   status: OutageStatus;
   severity: OutageSeverity;
   startsAt: string;
-  endsAt: string;
+  /** `null` for an open-ended outage (no scheduled/actual end yet). */
+  endsAt: string | null;
 }
 
+/**
+ * Wire shape of the api-server `OutageSummary` (list) and the flattened
+ * `Outage` inside `OutageWithDetails` (detail). Field names are snake_case
+ * (no serde rename on the server). `description` is only present on detail.
+ */
 export interface ApiOutage {
   id: string;
   commodity: string;
@@ -33,12 +39,15 @@ export interface ApiOutage {
   description?: string | null;
   status: string;
   severity?: string | null;
-  starts_at: string;
-  ends_at: string;
+  scheduled_start: string;
+  scheduled_end?: string | null;
+  actual_start?: string | null;
+  actual_end?: string | null;
 }
 
 interface ApiOutageListResponse {
   outages: ApiOutage[];
+  count?: number;
   total?: number;
 }
 
@@ -46,11 +55,26 @@ const OUTAGE_COMMODITIES: readonly OutageCommodity[] = [
   'water',
   'electricity',
   'gas',
-  'heat',
+  'heating',
   'internet',
+  'other',
 ];
-const OUTAGE_STATUSES: readonly OutageStatus[] = ['scheduled', 'in_progress', 'resolved'];
-const OUTAGE_SEVERITIES: readonly OutageSeverity[] = ['low', 'medium', 'high'];
+const OUTAGE_SEVERITIES: readonly OutageSeverity[] = ['low', 'medium', 'high', 'critical'];
+
+/**
+ * Server status vocabulary (`outage_status` in backend/crates/db/src/models/outage.rs)
+ * -> UI status. Unknown values fall back to 'scheduled'.
+ */
+const SERVER_STATUS_TO_UI: Readonly<Record<string, OutageStatus>> = {
+  planned: 'scheduled',
+  ongoing: 'in_progress',
+  resolved: 'resolved',
+  cancelled: 'cancelled',
+};
+
+export function toUiStatus(status: string | null | undefined): OutageStatus {
+  return (status && SERVER_STATUS_TO_UI[status]) || 'scheduled';
+}
 
 // `as Foo ?? default` doesn't actually guard at runtime — an unknown value
 // flows through and then blows up `commodityIcon` / `severityColor` /
@@ -64,13 +88,13 @@ export const narrow = <T extends string>(
 export function toUiOutage(o: ApiOutage): Outage {
   return {
     id: o.id,
-    commodity: narrow(o.commodity, OUTAGE_COMMODITIES, 'water'),
+    commodity: narrow(o.commodity, OUTAGE_COMMODITIES, 'other'),
     title: o.title,
     description: o.description ?? '',
-    status: narrow(o.status, OUTAGE_STATUSES, 'scheduled'),
+    status: toUiStatus(o.status),
     severity: narrow(o.severity, OUTAGE_SEVERITIES, 'low'),
-    startsAt: o.starts_at,
-    endsAt: o.ends_at,
+    startsAt: o.actual_start ?? o.scheduled_start,
+    endsAt: o.actual_end ?? o.scheduled_end ?? null,
   };
 }
 
@@ -82,27 +106,33 @@ function commodityIcon(commodity: OutageCommodity): string {
       return '⚡';
     case 'gas':
       return '🟦';
-    case 'heat':
+    case 'heating':
       return '🌡️';
     case 'internet':
       return '🛰️';
+    case 'other':
+      return '⚠️';
   }
 }
 
 function severityColor(severity: OutageSeverity): string {
-  return severity === 'high'
+  return severity === 'high' || severity === 'critical'
     ? colors.danger
     : severity === 'medium'
       ? colors.warning
       : colors.success;
 }
 
-export function formatRange(startsAt: string, endsAt: string): string {
+export function formatRange(startsAt: string, endsAt: string | null | undefined): string {
   const start = new Date(startsAt);
-  const end = new Date(endsAt);
-  const sameDay = start.toDateString() === end.toDateString();
   const dateOpts: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric' };
   const timeOpts: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit' };
+  // Open-ended outage (no scheduled end yet): show the start only.
+  if (!endsAt) {
+    return `${formatDate(start, dateOpts)} · ${formatTime(start, timeOpts)} – …`;
+  }
+  const end = new Date(endsAt);
+  const sameDay = start.toDateString() === end.toDateString();
   if (sameDay) {
     return `${formatDate(start, dateOpts)} · ${formatTime(start, timeOpts)} – ${formatTime(
       end,

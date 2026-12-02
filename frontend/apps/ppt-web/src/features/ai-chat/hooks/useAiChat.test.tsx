@@ -28,6 +28,7 @@ import {
   useAiChatSessions,
   useCreateSession,
   useDeleteSession,
+  useSendMessage,
 } from './useAiChat';
 
 const ACCESS_TOKEN = 'ai-chat-access-token-abc';
@@ -254,12 +255,12 @@ describe('useAiChat — paginated query keys include limit/offset', () => {
 
     const first = renderHook(() => useAiChatMessages('s1', 1, 0), { wrapper });
     await waitFor(() => expect(first.result.current.isSuccess).toBe(true));
-    expect(first.result.current.data).toEqual([{ id: 'm-page0' }]);
+    expect(first.result.current.data?.map((m) => m.id)).toEqual(['m-page0']);
 
     const second = renderHook(() => useAiChatMessages('s1', 1, 1), { wrapper });
     await waitFor(() => expect(second.result.current.isSuccess).toBe(true));
     // Pre-fix this returned page 0's cached rows; now each page has its own key.
-    expect(second.result.current.data).toEqual([{ id: 'm-page1' }]);
+    expect(second.result.current.data?.map((m) => m.id)).toEqual(['m-page1']);
 
     // A second, distinct request was actually issued (pre-fix: only one).
     expect(requests().map((r) => r.params)).toEqual([
@@ -280,5 +281,97 @@ describe('useAiChat — paginated query keys include limit/offset', () => {
     const sessionsPage = aiChatKeys.sessionsList(10, 20);
     expect(sessionsPage.slice(0, sessionsScope.length)).toEqual([...sessionsScope]);
     expect(sessionsPage[sessionsPage.length - 1]).toEqual({ limit: 10, offset: 20 });
+  });
+});
+
+/**
+ * Regression: the api-server serializes AI-chat payloads in snake_case
+ * (`user_message`, `created_at`, `message_count`, …). The hooks previously read
+ * camelCase keys straight off the wire, so `useSendMessage` appended
+ * `undefined, undefined` to the cached message pages (crashing the chat on
+ * `message.id`) and session rows lost their count/dates.
+ */
+describe('useAiChat — normalizes the snake_case wire shape', () => {
+  beforeEach(() => {
+    resetApiClient();
+  });
+
+  afterEach(() => {
+    resetApiClient();
+  });
+
+  it('maps session summaries to camelCase', async () => {
+    const instance = configureApiClient({ getToken: () => ACCESS_TOKEN });
+    const { adapter } = recordingAdapter({
+      sessions: [
+        {
+          id: 's1',
+          title: null,
+          message_count: 4,
+          last_message_at: '2026-12-01T10:00:00Z',
+          created_at: '2026-11-30T10:00:00Z',
+        },
+      ],
+    });
+    instance.defaults.adapter = adapter;
+
+    const { result } = renderHook(() => useAiChatSessions(), { wrapper: createWrapper() });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(result.current.data?.[0]).toMatchObject({
+      id: 's1',
+      messageCount: 4,
+      lastMessageAt: '2026-12-01T10:00:00Z',
+      createdAt: '2026-11-30T10:00:00Z',
+    });
+  });
+
+  it('appends real messages (not undefined) to the cached page after a send', async () => {
+    const instance = configureApiClient({ getToken: () => ACCESS_TOKEN });
+    const wire = (id: string, role: string) => ({
+      id,
+      session_id: 's1',
+      role,
+      content: role,
+      confidence: null,
+      sources: [{ source_id: 'doc-1', title: 'Doc', relevance_score: 0.9 }],
+      escalated: false,
+      escalation_reason: null,
+      tokens_used: null,
+      latency_ms: 12,
+      created_at: '2026-12-01T10:00:00Z',
+    });
+    const { adapter, requests } = recordingAdapter({
+      user_message: wire('u1', 'user'),
+      assistant_message: wire('a1', 'assistant'),
+      latency_ms: 12,
+    });
+    instance.defaults.adapter = adapter;
+
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+    });
+    queryClient.setQueryData(aiChatKeys.messagesList('s1', 100, 0), []);
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
+
+    const { result } = renderHook(() => useSendMessage(), { wrapper });
+    result.current.mutate({ sessionId: 's1', content: 'hello' });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const [req] = requests();
+    expect(JSON.parse(req.data as string)).toEqual({ session_id: 's1', content: 'hello' });
+
+    const cached = queryClient.getQueryData<{ id: string }[]>(
+      aiChatKeys.messagesList('s1', 100, 0)
+    );
+    expect(cached?.map((m) => m.id)).toEqual(['u1', 'a1']);
+    expect(result.current.data?.assistantMessage).toMatchObject({
+      sessionId: 's1',
+      createdAt: '2026-12-01T10:00:00Z',
+      latencyMs: 12,
+      sources: [{ sourceId: 'doc-1', title: 'Doc', relevanceScore: 0.9 }],
+    });
   });
 });

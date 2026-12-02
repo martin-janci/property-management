@@ -11,8 +11,7 @@
  * `useApiQuery` is mocked so the branches can be driven directly, and
  * react-i18next is mocked in `src/test/setup.ts`
  * (`t(key, opts) => opts?.defaultValue ?? key`), so the assertions check for
- * the i18n keys, except where the screen passes a `defaultValue` (the category
- * badge), which resolves to that fallback rather than translated copy.
+ * the i18n keys.
  */
 
 import { render, screen } from '@testing-library/react-native';
@@ -90,66 +89,59 @@ describe('ArticleDetailScreen', () => {
       expect(screen.getByText('news.loadError')).toBeTruthy();
     });
 
-    it('renders the article title, category badge and body on success', async () => {
+    it('reads the article from the `{ article }` envelope (title, content, cover image)', async () => {
       mockQuery({
         data: {
-          id: 'a-1',
-          title: 'Lift maintenance scheduled',
-          category: 'building',
-          body: 'The lift will be out of service on Tuesday.',
-          created_at: '2026-01-02T10:00:00Z',
+          article: {
+            id: 'a-1',
+            title: 'Lift maintenance scheduled',
+            content: 'The lift will be out of service on Tuesday.',
+            cover_image_url: 'https://example.test/cover.jpg',
+            created_at: '2026-01-02T10:00:00Z',
+          },
+          media: [],
+          user_reaction: null,
+          reaction_counts: [],
         },
       });
       await render(<ArticleDetailScreen articleId="a-1" onBack={jest.fn()} />);
       expect(screen.getByText('Lift maintenance scheduled')).toBeTruthy();
-      // The badge renders `t('news.categories.building', { defaultValue: 'building' })`
-      // (PR #3110). The raw i18n key must NOT leak as the label: with a `t()` that
-      // honours `defaultValue`, the badge resolves to the category value. Mirrors
-      // NewsScreen.i18n.test.tsx, which asserts the key-only (no-defaultValue) path.
-      expect(screen.getByText('building')).toBeTruthy();
-      expect(screen.queryByText('news.categories.building')).toBeNull();
       expect(screen.getByText('The lift will be out of service on Tuesday.')).toBeTruthy();
+      expect(screen.getByTestId('article-cover').props.source).toEqual({
+        uri: 'https://example.test/cover.jpg',
+      });
     });
 
-    it('falls back excerpt -> summary when body is absent', async () => {
+    it('falls back to the excerpt when content is empty', async () => {
       mockQuery({
         data: {
-          id: 'a-2',
-          title: 'No body here',
-          body: null,
-          excerpt: 'Short excerpt stands in for the body.',
-          summary: 'A summary that should be ignored when an excerpt exists.',
-          created_at: '2026-01-02T10:00:00Z',
+          article: {
+            id: 'a-2',
+            title: 'No body here',
+            content: '',
+            excerpt: 'Short excerpt stands in for the body.',
+            created_at: '2026-01-02T10:00:00Z',
+          },
         },
       });
       await render(<ArticleDetailScreen articleId="a-2" onBack={jest.fn()} />);
       expect(screen.getByText('Short excerpt stands in for the body.')).toBeTruthy();
-      expect(
-        screen.queryByText('A summary that should be ignored when an excerpt exists.')
-      ).toBeNull();
     });
 
-    it('falls back to summary when both body and excerpt are absent', async () => {
-      mockQuery({
-        data: {
-          id: 'a-3',
-          title: 'Summary only',
-          body: null,
-          excerpt: null,
-          summary: 'Only the summary is available.',
-          created_at: '2026-01-02T10:00:00Z',
-        },
-      });
+    it('shows the error state for a flat (un-enveloped) body', async () => {
+      mockQuery({ data: { id: 'a-3', title: 'Flat', created_at: '2026-01-02T10:00:00Z' } });
       await render(<ArticleDetailScreen articleId="a-3" onBack={jest.fn()} />);
-      expect(screen.getByText('Only the summary is available.')).toBeTruthy();
+      expect(screen.getByText('news.loadError')).toBeTruthy();
     });
 
-    it('renders without a category badge or body when the article is minimal', async () => {
+    it('renders without a body when the article is minimal', async () => {
       mockQuery({
         data: {
-          id: 'a-4',
-          title: 'Bare article',
-          created_at: '2026-01-02T10:00:00Z',
+          article: {
+            id: 'a-4',
+            title: 'Bare article',
+            created_at: '2026-01-02T10:00:00Z',
+          },
         },
       });
       await render(<ArticleDetailScreen articleId="a-4" onBack={jest.fn()} />);

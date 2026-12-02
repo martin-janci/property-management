@@ -279,6 +279,22 @@ fn has_super_admin_role(roles: &Option<Vec<String>>) -> bool {
     }
 }
 
+/// Decide whether validated access-token claims identify a platform admin.
+///
+/// Login and refresh issue access tokens with `roles: None` and embed the
+/// user's DB-derived `principal_kind` as the signed `kind` claim, so the
+/// `kind == "platform"` leg is what real tokens satisfy. The legacy `roles`
+/// leg is kept for tokens minted with an explicit super-admin role. A token
+/// that carries an explicit, non-super-admin `roles` list is still rejected
+/// even when its kind is platform. Checking `roles` alone rejected every
+/// production token (all platform-admin handlers answered 403 even after
+/// `RequireCapability` allowed the call).
+pub(crate) fn is_platform_admin_claims(roles: &Option<Vec<String>>, kind: Option<&str>) -> bool {
+    let platform = db::models::PrincipalKind::Platform.as_str();
+    has_super_admin_role(roles)
+        || (roles.is_none() && kind.is_some_and(|k| k.eq_ignore_ascii_case(platform)))
+}
+
 /// Extract and validate super admin access token.
 ///
 /// `pub(crate)` so sibling route modules (e.g. `agency_provisioning`) that are
@@ -329,12 +345,14 @@ pub(crate) fn extract_super_admin_token(
         )
     })?;
 
-    // Check if user has super admin role
-    if !has_super_admin_role(&claims.roles) {
+    // Check that the caller is a platform principal (signed `kind` claim) or
+    // carries a legacy super-admin role.
+    if !is_platform_admin_claims(&claims.roles, claims.kind.as_deref()) {
         tracing::warn!(
             user_id = %user_id,
             email = %claims.email,
             roles = ?claims.roles,
+            kind = ?claims.kind,
             "Unauthorized platform admin access attempt"
         );
         return Err((
@@ -347,4 +365,41 @@ pub(crate) fn extract_super_admin_token(
     }
 
     Ok((user_id, claims.email))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::is_platform_admin_claims;
+
+    #[test]
+    fn platform_kind_claim_is_admin_without_roles() {
+        assert!(is_platform_admin_claims(&None, Some("platform")));
+    }
+
+    #[test]
+    fn legacy_super_admin_role_still_accepted() {
+        assert!(is_platform_admin_claims(
+            &Some(vec!["super_admin".to_string()]),
+            None
+        ));
+    }
+
+    #[test]
+    fn non_platform_kinds_rejected() {
+        assert!(!is_platform_admin_claims(&None, None));
+        assert!(!is_platform_admin_claims(&None, Some("staff")));
+        assert!(!is_platform_admin_claims(&None, Some("public")));
+        assert!(!is_platform_admin_claims(
+            &Some(vec!["manager".to_string()]),
+            Some("staff")
+        ));
+    }
+
+    #[test]
+    fn platform_kind_with_explicit_non_admin_roles_rejected() {
+        assert!(!is_platform_admin_claims(
+            &Some(vec!["member".to_string()]),
+            Some("platform")
+        ));
+    }
 }

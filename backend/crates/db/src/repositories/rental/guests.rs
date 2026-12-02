@@ -29,7 +29,11 @@ impl RentalRepository {
                 address_street, address_city, address_postal_code, address_country,
                 is_primary, status
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18::guest_registration_status)
+            -- SECURITY: only insert when the booking belongs to the caller's
+            -- org, so a foreign booking_id inserts nothing (RowNotFound).
+            SELECT $1, b.id, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18::guest_registration_status
+            FROM rental_bookings b
+            WHERE b.id = $2 AND b.organization_id = $1
             RETURNING {GUEST_COLUMNS}
             "#
         )))
@@ -161,19 +165,21 @@ impl RentalRepository {
         Ok(guest)
     }
 
-    /// Get guests for booking.
+    /// Get guests for booking, scoped to an organization.
     pub async fn get_guests_for_booking(
         &self,
+        org_id: Uuid,
         booking_id: Uuid,
     ) -> Result<Vec<RentalGuest>, SqlxError> {
         let guests = sqlx::query_as::<_, RentalGuest>(sqlx::AssertSqlSafe(format!(
             r#"
             SELECT {GUEST_COLUMNS} FROM rental_guests
-            WHERE booking_id = $1
+            WHERE booking_id = $1 AND organization_id = $2
             ORDER BY is_primary DESC, created_at
             "#
         )))
         .bind(booking_id)
+        .bind(org_id)
         .fetch_all(&self.pool)
         .await?;
 
@@ -243,7 +249,7 @@ impl RentalRepository {
             None => return Ok(None),
         };
 
-        let guests = self.get_guests_for_booking(booking_id).await?;
+        let guests = self.get_guests_for_booking(org_id, booking_id).await?;
 
         let registration_complete = !guests.is_empty()
             && guests.iter().all(|g| {

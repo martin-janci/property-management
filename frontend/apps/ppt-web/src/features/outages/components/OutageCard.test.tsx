@@ -20,9 +20,9 @@ vi.mock('react-i18next', () => ({
     t: (key: string) => {
       const translations: Record<string, string> = {
         'outages.severity.critical': 'Critical',
-        'outages.severity.major': 'Major',
-        'outages.severity.minor': 'Minor',
-        'outages.severity.informational': 'Informational',
+        'outages.severity.high': 'High',
+        'outages.severity.medium': 'Medium',
+        'outages.severity.low': 'Low',
         'outages.status.planned': 'Planned',
         'outages.status.ongoing': 'Ongoing',
         'outages.status.resolved': 'Resolved',
@@ -43,7 +43,7 @@ const createOutage = (overrides: Partial<OutageSummary> = {}): OutageSummary => 
   id: 'outage-1',
   title: 'Test Outage',
   commodity: 'electricity',
-  severity: 'minor',
+  severity: 'medium',
   status: 'planned',
   affectedBuildingsCount: 3,
   scheduledStart: '2026-01-15T09:00:00Z',
@@ -183,21 +183,21 @@ describe('OutageCard Component', () => {
       expect(severityText).toHaveClass('text-red-600');
     });
 
-    it('applies major severity style', () => {
-      render(<OutageCard outage={createOutage({ severity: 'major' })} />);
-      const severityText = screen.getByText('Major');
+    it('applies high severity style', () => {
+      render(<OutageCard outage={createOutage({ severity: 'high' })} />);
+      const severityText = screen.getByText('High');
       expect(severityText).toHaveClass('text-orange-500');
     });
 
-    it('applies minor severity style', () => {
-      render(<OutageCard outage={createOutage({ severity: 'minor' })} />);
-      const severityText = screen.getByText('Minor');
+    it('applies medium severity style', () => {
+      render(<OutageCard outage={createOutage({ severity: 'medium' })} />);
+      const severityText = screen.getByText('Medium');
       expect(severityText).toHaveClass('text-blue-500');
     });
 
-    it('applies informational severity style', () => {
-      render(<OutageCard outage={createOutage({ severity: 'informational' })} />);
-      const severityText = screen.getByText('Informational');
+    it('applies low severity style', () => {
+      render(<OutageCard outage={createOutage({ severity: 'low' })} />);
+      const severityText = screen.getByText('Low');
       expect(severityText).toHaveClass('text-gray-500');
     });
   });

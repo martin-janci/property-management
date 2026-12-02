@@ -127,7 +127,11 @@ pub async fn register(
     }
 
     // Hash password
-    let password_hash = match state.auth_service.hash_password(&req.password) {
+    let password_hash = match state
+        .auth_service
+        .hash_password_async(req.password.clone())
+        .await
+    {
         Ok(hash) => hash,
         Err(e) => {
             tracing::error!(error = %e, "Failed to hash password");

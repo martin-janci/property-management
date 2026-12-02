@@ -720,8 +720,9 @@ impl AccountingRepository {
         Ok(res.rows_affected() > 0)
     }
 
-    /// Find a payment match by id, only within `tenant_id`.
-    pub async fn find_payment_match_for_tenant<'e, E>(
+    /// Find and lock (`SELECT ... FOR UPDATE`) a payment match by id, only
+    /// within `tenant_id`. Must run inside a transaction for the lock to hold.
+    pub async fn lock_payment_match_for_tenant<'e, E>(
         &self,
         executor: E,
         tenant_id: Uuid,
@@ -731,7 +732,28 @@ impl AccountingRepository {
         E: Executor<'e, Database = Postgres>,
     {
         sqlx::query_as::<_, PaymentMatch>(
-            "SELECT * FROM payment_match WHERE id = $1 AND tenant_id = $2",
+            "SELECT * FROM payment_match WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
+        )
+        .bind(id)
+        .bind(tenant_id)
+        .fetch_optional(executor)
+        .await
+    }
+
+    /// Find and lock (`SELECT ... FOR UPDATE`) a bank statement line by id,
+    /// only within `tenant_id`. Must run inside a transaction for the lock to
+    /// hold.
+    pub async fn lock_statement_line_for_tenant<'e, E>(
+        &self,
+        executor: E,
+        tenant_id: Uuid,
+        id: Uuid,
+    ) -> Result<Option<BankStatementLine>, sqlx::Error>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        sqlx::query_as::<_, BankStatementLine>(
+            "SELECT * FROM bank_statement_line WHERE id = $1 AND tenant_id = $2 FOR UPDATE",
         )
         .bind(id)
         .bind(tenant_id)

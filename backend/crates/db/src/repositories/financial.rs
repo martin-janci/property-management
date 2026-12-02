@@ -15,6 +15,7 @@ use crate::DbPool;
 use chrono::{NaiveDate, Utc};
 use rust_decimal::Decimal;
 use sqlx::Error as SqlxError;
+use sqlx::PgConnection;
 use uuid::Uuid;
 
 /// Optional filters for the org-wide payments list (`GET /payments`).
@@ -813,6 +814,11 @@ impl FinancialRepository {
     ) -> Result<PaymentResponse, SqlxError> {
         let payment_date = data.payment_date.unwrap_or_else(|| Utc::now().date_naive());
 
+        // Atomicity: the payment row, its allocations and the credit-balance
+        // upsert land together or not at all — a failure part-way must not leave
+        // a committed payment behind (a client retry would record it twice).
+        let mut tx = self.pool.begin().await?;
+
         // Create payment
         let payment = sqlx::query_as::<_, Payment>(
             r#"
@@ -833,7 +839,7 @@ impl FinancialRepository {
         .bind(payment_date)
         .bind(&data.notes)
         .bind(user_id)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await?;
 
         // Allocate to invoices
@@ -847,11 +853,12 @@ impl FinancialRepository {
                 SELECT * FROM invoices
                 WHERE unit_id = $1 AND organization_id = $2 AND balance_due > 0
                 ORDER BY due_date ASC
+                FOR UPDATE
                 "#,
             )
             .bind(data.unit_id)
             .bind(org_id)
-            .fetch_all(&self.pool)
+            .fetch_all(&mut *tx)
             .await?;
 
             for invoice in unpaid_invoices {
@@ -862,34 +869,44 @@ impl FinancialRepository {
                 let allocation_amount = remaining.min(invoice.balance_due);
                 remaining -= allocation_amount;
 
-                let allocation = self
-                    .allocate_payment(payment.id, invoice.id, allocation_amount)
-                    .await?;
+                let allocation =
+                    Self::allocate_payment(&mut tx, payment.id, invoice.id, allocation_amount)
+                        .await?;
                 allocations.push(allocation);
             }
         } else {
-            // Allocate to specified invoices
+            // Allocate to specified invoices. Duplicate ids are skipped (order
+            // preserved): a second allocation for the same (payment, invoice)
+            // pair would violate UNIQUE(payment_id, invoice_id).
+            let mut seen = std::collections::HashSet::new();
             for invoice_id in data.invoice_ids {
                 if remaining <= Decimal::ZERO {
                     break;
+                }
+                if !seen.insert(invoice_id) {
+                    continue;
                 }
 
                 // Only invoices of the payment's own organization can be
                 // settled by it; foreign ids are skipped.
                 let invoice = sqlx::query_as::<_, Invoice>(
-                    "SELECT * FROM invoices WHERE id = $1 AND organization_id = $2",
+                    "SELECT * FROM invoices WHERE id = $1 AND organization_id = $2 FOR UPDATE",
                 )
                 .bind(invoice_id)
                 .bind(org_id)
-                .fetch_optional(&self.pool)
+                .fetch_optional(&mut *tx)
                 .await?;
                 if let Some(invoice) = invoice {
+                    // Nothing is owed: skip rather than insert a zero allocation.
+                    if invoice.balance_due <= Decimal::ZERO {
+                        continue;
+                    }
                     let allocation_amount = remaining.min(invoice.balance_due);
                     remaining -= allocation_amount;
 
-                    let allocation = self
-                        .allocate_payment(payment.id, invoice_id, allocation_amount)
-                        .await?;
+                    let allocation =
+                        Self::allocate_payment(&mut tx, payment.id, invoice_id, allocation_amount)
+                            .await?;
                     allocations.push(allocation);
                 }
             }
@@ -897,9 +914,10 @@ impl FinancialRepository {
 
         // If there's remaining amount, add to credit balance
         if remaining > Decimal::ZERO {
-            self.add_credit_balance(data.unit_id, remaining, &data.currency)
-                .await?;
+            Self::add_credit_balance(&mut tx, data.unit_id, remaining, &data.currency).await?;
         }
+
+        tx.commit().await?;
 
         Ok(PaymentResponse {
             payment,
@@ -909,7 +927,7 @@ impl FinancialRepository {
 
     /// Allocate payment to invoice.
     async fn allocate_payment(
-        &self,
+        conn: &mut PgConnection,
         payment_id: Uuid,
         invoice_id: Uuid,
         amount: Decimal,
@@ -925,7 +943,7 @@ impl FinancialRepository {
         .bind(payment_id)
         .bind(invoice_id)
         .bind(amount)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *conn)
         .await?;
 
         // The invoice's amount_paid / balance_due / status are recomputed from the
@@ -937,7 +955,7 @@ impl FinancialRepository {
 
     /// Add credit balance to unit.
     async fn add_credit_balance(
-        &self,
+        conn: &mut PgConnection,
         unit_id: Uuid,
         amount: Decimal,
         currency: &str,
@@ -955,7 +973,59 @@ impl FinancialRepository {
         .bind(unit_id)
         .bind(amount)
         .bind(currency)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *conn)
+        .await
+    }
+
+    /// Consume unit credit: a payment's unallocated remainder is exactly what
+    /// `record_payment` parked on `unit_credit_balances`, so when that remainder
+    /// is later allocated to an invoice (manual match / auto-match) the credit
+    /// must be reduced by the same amount, or the overpayment is counted twice
+    /// (once as credit, once as an invoice settlement). Clamped at zero.
+    async fn consume_credit_balance(
+        conn: &mut PgConnection,
+        unit_id: Uuid,
+        amount: Decimal,
+    ) -> Result<(), SqlxError> {
+        sqlx::query(
+            r#"
+            UPDATE unit_credit_balances
+            SET balance = GREATEST(balance - $2, 0),
+                updated_at = NOW()
+            WHERE unit_id = $1
+            "#,
+        )
+        .bind(unit_id)
+        .bind(amount)
+        .execute(&mut *conn)
+        .await?;
+        Ok(())
+    }
+
+    /// Upsert an allocation for a (payment, invoice) pair. A pair may already
+    /// hold a partial allocation (UNIQUE(payment_id, invoice_id)); allocating
+    /// to it again adds to the existing row instead of failing with a unique
+    /// violation. The `update_invoice_on_allocation` trigger fires on INSERT
+    /// and UPDATE and recomputes the invoice from SUM(amount).
+    async fn upsert_allocation(
+        conn: &mut PgConnection,
+        payment_id: Uuid,
+        invoice_id: Uuid,
+        amount: Decimal,
+    ) -> Result<PaymentAllocation, SqlxError> {
+        sqlx::query_as::<_, PaymentAllocation>(
+            r#"
+            INSERT INTO payment_allocations (payment_id, invoice_id, amount)
+            VALUES ($1, $2, $3)
+            ON CONFLICT (payment_id, invoice_id) DO UPDATE
+            SET amount = payment_allocations.amount + EXCLUDED.amount
+            RETURNING *
+            "#,
+        )
+        .bind(payment_id)
+        .bind(invoice_id)
+        .bind(amount)
+        .fetch_one(&mut *conn)
         .await
     }
 
@@ -1123,8 +1193,10 @@ impl FinancialRepository {
     ) -> Result<Option<PaymentAllocation>, SqlxError> {
         let mut tx = self.pool.begin().await?;
 
+        // Lock the payment (and invoice) so concurrent allocations serialize
+        // and cannot over-allocate the payment's remaining balance.
         let payment = sqlx::query_as::<_, Payment>(
-            "SELECT * FROM payments WHERE id = $1 AND organization_id = $2",
+            "SELECT * FROM payments WHERE id = $1 AND organization_id = $2 FOR UPDATE",
         )
         .bind(payment_id)
         .bind(organization_id)
@@ -1135,7 +1207,7 @@ impl FinancialRepository {
         };
 
         let invoice = sqlx::query_as::<_, Invoice>(
-            "SELECT * FROM invoices WHERE id = $1 AND organization_id = $2",
+            "SELECT * FROM invoices WHERE id = $1 AND organization_id = $2 FOR UPDATE",
         )
         .bind(invoice_id)
         .bind(organization_id)
@@ -1162,19 +1234,12 @@ impl FinancialRepository {
         // Inserting the allocation is sufficient: the `update_invoice_on_allocation`
         // trigger recomputes the invoice's amount_paid / balance_due / status from
         // the sum of allocations. Do NOT also update the invoice here or the
-        // balance is decremented twice.
-        let allocation = sqlx::query_as::<_, PaymentAllocation>(
-            r#"
-            INSERT INTO payment_allocations (payment_id, invoice_id, amount)
-            VALUES ($1, $2, $3)
-            RETURNING *
-            "#,
-        )
-        .bind(payment_id)
-        .bind(invoice_id)
-        .bind(to_allocate)
-        .fetch_one(&mut *tx)
-        .await?;
+        // balance is decremented twice. Upsert: the pair may already hold a
+        // partial allocation (UNIQUE(payment_id, invoice_id)).
+        let allocation =
+            Self::upsert_allocation(&mut tx, payment_id, invoice_id, to_allocate).await?;
+        // The allocated remainder was parked as unit credit by record_payment.
+        Self::consume_credit_balance(&mut tx, payment.unit_id, to_allocate).await?;
 
         tx.commit().await?;
         Ok(Some(allocation))
@@ -1204,6 +1269,13 @@ impl FinancialRepository {
 
         let mut created: u64 = 0;
         for payment in payments {
+            // Lock the payment row (FOR UPDATE cannot be combined with the
+            // GROUP BY above) before recomputing its remainder, so concurrent
+            // allocations cannot over-allocate it.
+            sqlx::query("SELECT id FROM payments WHERE id = $1 FOR UPDATE")
+                .bind(payment.id)
+                .execute(&mut *tx)
+                .await?;
             let allocated: Decimal = sqlx::query_scalar(
                 "SELECT COALESCE(SUM(amount), 0) FROM payment_allocations WHERE payment_id = $1",
             )
@@ -1220,6 +1292,7 @@ impl FinancialRepository {
                 SELECT * FROM invoices
                 WHERE unit_id = $1 AND organization_id = $2 AND balance_due > 0
                 ORDER BY due_date ASC, created_at ASC
+                FOR UPDATE
                 "#,
             )
             .bind(payment.unit_id)
@@ -1236,15 +1309,12 @@ impl FinancialRepository {
                     continue;
                 }
                 // The `update_invoice_on_allocation` trigger updates the invoice
-                // balance/status; inserting the allocation is all that's needed.
-                sqlx::query(
-                    "INSERT INTO payment_allocations (payment_id, invoice_id, amount) VALUES ($1, $2, $3)",
-                )
-                .bind(payment.id)
-                .bind(invoice.id)
-                .bind(to_allocate)
-                .execute(&mut *tx)
-                .await?;
+                // balance/status; upserting the allocation is all that's needed
+                // (the pair may already hold a partial manual allocation).
+                Self::upsert_allocation(&mut tx, payment.id, invoice.id, to_allocate).await?;
+                // The allocated remainder was parked as unit credit by
+                // record_payment; consume it so it is not counted twice.
+                Self::consume_credit_balance(&mut tx, payment.unit_id, to_allocate).await?;
                 remaining -= to_allocate;
                 created += 1;
             }

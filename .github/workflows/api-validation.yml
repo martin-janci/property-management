@@ -53,10 +53,19 @@ jobs:
 
       - name: Check Breaking Changes
         if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          git fetch origin ${{ github.base_ref }}
-          if [ -f "origin/${{ github.base_ref }}:docs/api/generated/openapi.yaml" ]; then
-            oasdiff breaking origin/${{ github.base_ref }}:docs/api/generated/openapi.yaml docs/api/generated/openapi.yaml
+          set -euo pipefail
+          # `git show` the base spec into a temp file: `rev:path` is git syntax,
+          # not a filesystem path, so neither `test -f` nor oasdiff can read it.
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          if git cat-file -e FETCH_HEAD:docs/api/generated/openapi.yaml 2>/dev/null; then
+            git show FETCH_HEAD:docs/api/generated/openapi.yaml > "$RUNNER_TEMP/base-openapi.yaml"
+            # --fail-on ERR: without it `oasdiff breaking` only reports and exits 0.
+            oasdiff breaking "$RUNNER_TEMP/base-openapi.yaml" docs/api/generated/openapi.yaml --fail-on ERR
+          else
+            echo "::notice::No base openapi.yaml on $BASE_REF; skipping breaking-change check"
           fi
 
       - name: Upload OpenAPI Spec

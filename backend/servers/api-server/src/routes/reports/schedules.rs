@@ -8,6 +8,10 @@
 //! Behavior-preserving move: the public handler/type names are re-exported from
 //! `reports` (see `pub use schedules::*` in `mod.rs`) so `router()`, the OpenAPI
 //! path registration, and every caller resolve exactly as before.
+//!
+//! Every handler runs its queries on the tenant-scoped `RlsConnection` and
+//! releases it on all paths: the tables have FORCE RLS, so the bare pool (no
+//! org GUC) would see no rows.
 
 use api_core::extractors::RlsConnection;
 use axum::{
@@ -70,26 +74,26 @@ pub async fn pause_schedule(
         ));
     }
     let caller_org_id = rls.tenant_id();
+
+    let result = state
+        .report_schedule_repo
+        .pause(rls.conn(), id, caller_org_id)
+        .await;
     rls.release().await;
 
-    state
-        .report_schedule_repo
-        .pause(id, caller_org_id)
-        .await
-        .map(Json)
-        .map_err(|e| match e {
-            common::errors::AppError::NotFound(_) => (
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new(
-                    "SCHEDULE_NOT_FOUND",
-                    "Report schedule not found",
-                )),
-            ),
-            _ => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Failed to pause schedule")),
-            ),
-        })
+    result.map(Json).map_err(|e| match e {
+        common::errors::AppError::NotFound(_) => (
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::new(
+                "SCHEDULE_NOT_FOUND",
+                "Report schedule not found",
+            )),
+        ),
+        _ => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new("DB_ERROR", "Failed to pause schedule")),
+        ),
+    })
 }
 
 /// Resume a paused report schedule (Story 81.1).
@@ -130,26 +134,26 @@ pub async fn resume_schedule(
         ));
     }
     let caller_org_id = rls.tenant_id();
+
+    let result = state
+        .report_schedule_repo
+        .resume(rls.conn(), id, caller_org_id)
+        .await;
     rls.release().await;
 
-    state
-        .report_schedule_repo
-        .resume(id, caller_org_id)
-        .await
-        .map(Json)
-        .map_err(|e| match e {
-            common::errors::AppError::NotFound(_) => (
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new(
-                    "SCHEDULE_NOT_FOUND",
-                    "Report schedule not found",
-                )),
-            ),
-            _ => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Failed to resume schedule")),
-            ),
-        })
+    result.map(Json).map_err(|e| match e {
+        common::errors::AppError::NotFound(_) => (
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::new(
+                "SCHEDULE_NOT_FOUND",
+                "Report schedule not found",
+            )),
+        ),
+        _ => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new("DB_ERROR", "Failed to resume schedule")),
+        ),
+    })
 }
 
 /// Query parameters for listing execution history (Story 81.2).
@@ -278,57 +282,62 @@ pub async fn list_schedule_executions(
         }
     }
 
-    // Capture the caller's org and release the RLS connection before the
-    // schedule lookup (which uses the pool directly, not the RLS connection).
     let caller_org_id = rls.tenant_id();
-    rls.release().await;
 
-    // Verify the schedule exists AND belongs to the caller's org before
-    // querying executions.  This prevents cross-tenant IDOR (#647): a principal
-    // in org B cannot enumerate executions for org A's schedule even if they
-    // know the UUID.  Returns the same 404 for "not found" and "wrong org".
-    let schedule = state
-        .report_schedule_repo
-        .get_by_id_scoped(id, caller_org_id)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = %e, schedule_id = %id, "Failed to look up report schedule");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Failed to look up schedule")),
-            )
-        })?;
+    // Both lookups run on the tenant-scoped RLS connection (the tables have
+    // FORCE RLS, so the bare pool would see no rows); the connection is
+    // released on every path once the block completes.
+    let result: Result<ExecutionHistoryResponse, (StatusCode, Json<ErrorResponse>)> = async {
+        // Verify the schedule exists AND belongs to the caller's org before
+        // querying executions.  This prevents cross-tenant IDOR (#647): a principal
+        // in org B cannot enumerate executions for org A's schedule even if they
+        // know the UUID.  Returns the same 404 for "not found" and "wrong org".
+        let schedule = state
+            .report_schedule_repo
+            .get_by_id_scoped(rls.conn(), id, caller_org_id)
+            .await
+            .map_err(|e| {
+                tracing::error!(error = %e, schedule_id = %id, "Failed to look up report schedule");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new("DB_ERROR", "Failed to look up schedule")),
+                )
+            })?;
 
-    if schedule.is_none() {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new(
-                "SCHEDULE_NOT_FOUND",
-                "Report schedule not found",
-            )),
-        ));
+        if schedule.is_none() {
+            return Err((
+                StatusCode::NOT_FOUND,
+                Json(ErrorResponse::new(
+                    "SCHEDULE_NOT_FOUND",
+                    "Report schedule not found",
+                )),
+            ));
+        }
+
+        let query = ExecutionHistoryQuery {
+            schedule_id: id,
+            status: params.status.map(|s| s.to_lowercase()),
+            date_from: params.date_from,
+            date_to: params.date_to,
+            limit: params.limit,
+            offset: params.offset,
+        };
+
+        state
+            .report_schedule_repo
+            .list_executions(rls.conn(), query)
+            .await
+            .map_err(|e| {
+                tracing::error!(error = %e, schedule_id = %id, "Failed to list execution history");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new("DB_ERROR", "Failed to list executions")),
+                )
+            })
     }
-
-    let query = ExecutionHistoryQuery {
-        schedule_id: id,
-        status: params.status.map(|s| s.to_lowercase()),
-        date_from: params.date_from,
-        date_to: params.date_to,
-        limit: params.limit,
-        offset: params.offset,
-    };
-
-    let mut response = state
-        .report_schedule_repo
-        .list_executions(query)
-        .await
-        .map_err(|e| {
-            tracing::error!(error = %e, schedule_id = %id, "Failed to list execution history");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Failed to list executions")),
-            )
-        })?;
+    .await;
+    rls.release().await;
+    let mut response = result?;
 
     // Populate download_url for each execution that produced a file.
     for exec in &mut response.executions {
@@ -363,12 +372,14 @@ pub async fn get_execution(
     Path(id): Path<Uuid>,
 ) -> Result<Json<ReportExecution>, (StatusCode, Json<ErrorResponse>)> {
     let caller_org_id = rls.tenant_id();
+
+    let result = state
+        .report_schedule_repo
+        .get_execution_scoped(rls.conn(), id, caller_org_id)
+        .await;
     rls.release().await;
 
-    state
-        .report_schedule_repo
-        .get_execution_scoped(id, caller_org_id)
-        .await
+    result
         .map_err(|e| {
             tracing::error!(error = %e, execution_id = %id, "Failed to get execution");
             (
@@ -413,13 +424,15 @@ pub async fn get_execution_download_url(
     Path(id): Path<Uuid>,
 ) -> Result<Json<ExecutionDownloadUrl>, (StatusCode, Json<ErrorResponse>)> {
     let caller_org_id = rls.tenant_id();
-    rls.release().await;
 
     // Verify the execution belongs to the caller's org before generating a URL.
-    let execution = state
+    let result = state
         .report_schedule_repo
-        .get_execution_scoped(id, caller_org_id)
-        .await
+        .get_execution_scoped(rls.conn(), id, caller_org_id)
+        .await;
+    rls.release().await;
+
+    let execution = result
         .map_err(|e| {
             tracing::error!(
                 error = %e,
@@ -515,30 +528,30 @@ pub async fn retry_execution(
         ));
     }
     let caller_org_id = rls.tenant_id();
+
+    let result = state
+        .report_schedule_repo
+        .retry_execution_scoped(rls.conn(), id, caller_org_id)
+        .await;
     rls.release().await;
 
-    state
-        .report_schedule_repo
-        .retry_execution_scoped(id, caller_org_id)
-        .await
-        .map(Json)
-        .map_err(|e| match e {
-            common::errors::AppError::NotFound(_) => (
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new(
-                    "EXECUTION_NOT_FOUND",
-                    "Report execution not found",
-                )),
-            ),
-            common::errors::AppError::BadRequest(msg) => (
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new("INVALID_STATE", msg.as_str())),
-            ),
-            _ => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Failed to retry execution")),
-            ),
-        })
+    result.map(Json).map_err(|e| match e {
+        common::errors::AppError::NotFound(_) => (
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::new(
+                "EXECUTION_NOT_FOUND",
+                "Report execution not found",
+            )),
+        ),
+        common::errors::AppError::BadRequest(msg) => (
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new("INVALID_STATE", msg.as_str())),
+        ),
+        _ => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new("DB_ERROR", "Failed to retry execution")),
+        ),
+    })
 }
 
 // ============================================================================
@@ -599,26 +612,27 @@ pub async fn list_schedules(
 ) -> Result<Json<ListSchedulesResponse>, (StatusCode, Json<ErrorResponse>)> {
     // Tenant scoping comes from the authenticated context, not the query string.
     let caller_org_id = rls.tenant_id();
+
+    let result = state
+        .report_schedule_repo
+        .list_by_org(rls.conn(), caller_org_id, query.report_id, query.is_active)
+        .await;
     rls.release().await;
 
-    let schedules = state
-        .report_schedule_repo
-        .list_by_org(caller_org_id, query.report_id, query.is_active)
-        .await
-        .map_err(|e| {
-            tracing::error!(
-                error = %e,
-                org_id = %caller_org_id,
-                "Failed to list report schedules"
-            );
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "DB_ERROR",
-                    "Failed to list report schedules",
-                )),
-            )
-        })?;
+    let schedules = result.map_err(|e| {
+        tracing::error!(
+            error = %e,
+            org_id = %caller_org_id,
+            "Failed to list report schedules"
+        );
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new(
+                "DB_ERROR",
+                "Failed to list report schedules",
+            )),
+        )
+    })?;
 
     let total = schedules.len();
     Ok(Json(ListSchedulesResponse { schedules, total }))
@@ -711,9 +725,69 @@ pub async fn create_schedule(
     }
     // Tenant for the new schedule comes from the authenticated context.
     let caller_org_id = rls.tenant_id();
+
+    // Validation is CPU-only, so it runs before touching the connection.
+    let validated = match validate_create_request(&req) {
+        Ok(v) => v,
+        Err(e) => {
+            rls.release().await;
+            return Err(e);
+        }
+    };
+
+    let result = state
+        .report_schedule_repo
+        .create(
+            rls.conn(),
+            db::models::report_schedule::NewReportSchedule {
+                organization_id: caller_org_id,
+                report_id: req.report_id,
+                name: validated.name,
+                frequency: validated.frequency,
+                day_of_week: req.day_of_week,
+                day_of_month: req.day_of_month,
+                time: validated.time,
+                timezone: validated.timezone,
+                format: validated.format,
+                recipients: req.recipients,
+                next_run_at: validated.next_run_at,
+                cron_expression: validated.cron_expression,
+            },
+        )
+        .await;
     rls.release().await;
 
-    // --- Validation --------------------------------------------------------
+    let schedule = result.map_err(|e| {
+        tracing::error!(
+            error = %e,
+            org_id = %caller_org_id,
+            report_id = %req.report_id,
+            "Failed to create report schedule"
+        );
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new("DB_ERROR", "Failed to create schedule")),
+        )
+    })?;
+
+    Ok((StatusCode::CREATED, Json(schedule)))
+}
+
+/// Normalised, validated fields of a [`CreateScheduleRequest`].
+struct ValidatedCreateSchedule {
+    name: String,
+    frequency: String,
+    time: String,
+    timezone: String,
+    format: String,
+    cron_expression: Option<String>,
+    next_run_at: Option<chrono::DateTime<Utc>>,
+}
+
+/// Validate and normalise a create request (pure — no DB access).
+fn validate_create_request(
+    req: &CreateScheduleRequest,
+) -> Result<ValidatedCreateSchedule, (StatusCode, Json<ErrorResponse>)> {
     // `report_id` is opaque (no report-definitions table / no FK — see the
     // CreateScheduleRequest doc, issue #2198). Reject only the obviously-bogus
     // nil UUID; any other value is persisted as-is.
@@ -848,7 +922,7 @@ pub async fn create_schedule(
                 return Err(bad_request(
                     "INVALID_CRON_EXPRESSION",
                     "cron_expression must be a valid 5-field UNIX cron expression \
-                     (e.g. \"0 8 * * 1\")",
+             (e.g. \"0 8 * * 1\")",
                 ));
             }
             Some(cron.to_string())
@@ -872,38 +946,15 @@ pub async fn create_schedule(
         ),
     };
 
-    // --- Persist -----------------------------------------------------------
-    let schedule = state
-        .report_schedule_repo
-        .create(db::models::report_schedule::NewReportSchedule {
-            organization_id: caller_org_id,
-            report_id: req.report_id,
-            name: name.to_string(),
-            frequency,
-            day_of_week: req.day_of_week,
-            day_of_month: req.day_of_month,
-            time,
-            timezone,
-            format,
-            recipients: req.recipients,
-            next_run_at,
-            cron_expression,
-        })
-        .await
-        .map_err(|e| {
-            tracing::error!(
-                error = %e,
-                org_id = %caller_org_id,
-                report_id = %req.report_id,
-                "Failed to create report schedule"
-            );
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Failed to create schedule")),
-            )
-        })?;
-
-    Ok((StatusCode::CREATED, Json(schedule)))
+    Ok(ValidatedCreateSchedule {
+        name: name.to_string(),
+        frequency,
+        time,
+        timezone,
+        format,
+        cron_expression,
+        next_run_at,
+    })
 }
 
 /// Small helper to build a `400 Bad Request` error tuple.
@@ -985,10 +1036,101 @@ pub async fn update_schedule(
     // Capture the caller's tenant_id for cross-tenant WHERE scoping (closes #624).
     let caller_org_id = rls.tenant_id();
 
-    // We no longer need the DB connection for further lookups in this handler —
-    // the UPDATE in update_schedule() uses the pool directly.
-    rls.release().await;
+    // Validation is CPU-only, so it runs before touching the connection.
+    if let Err(e) = validate_update_request(&req) {
+        rls.release().await;
+        return Err(e);
+    }
 
+    // The connection is released on every path once the lookup + UPDATE block completes.
+    let result: Result<Json<ReportSchedule>, (StatusCode, Json<ErrorResponse>)> = async {
+        // When the cron expression changes, recompute the next fire time from the
+        // NEW expression so the schedule fires at the edited cadence instead of the
+        // stale time carried over from the previous expression (issue #2242). The
+        // cron is evaluated in the schedule's stored timezone, so load the existing
+        // row to read it; an unknown/missing row surfaces as the same 404 the
+        // UPDATE would return.
+        let next_run_at = if let Some(ref cron) = req.cron_expression {
+            let existing = state
+                .report_schedule_repo
+                .get_by_id_scoped(rls.conn(), id, caller_org_id)
+                .await
+                .map_err(|e| {
+                    tracing::error!(
+                        error = %e,
+                        schedule_id = %id,
+                        org_id = %caller_org_id,
+                        "Failed to load schedule for next_run_at recompute"
+                    );
+                    (
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        Json(ErrorResponse::new("DB_ERROR", "Failed to update schedule")),
+                    )
+                })?
+                .ok_or_else(|| {
+                    (
+                        StatusCode::NOT_FOUND,
+                        Json(ErrorResponse::new(
+                            "SCHEDULE_NOT_FOUND",
+                            "Report schedule not found",
+                        )),
+                    )
+                })?;
+            // A stored timezone always validates (create-time rejects bad ones),
+            // but fall back to UTC rather than fail an edit if it somehow doesn't.
+            let tz: Tz = existing.timezone.parse().unwrap_or(chrono_tz::UTC);
+            compute_next_run_from_cron(Utc::now().with_timezone(&tz), cron)
+        } else {
+            None
+        };
+
+        // Apply updates and persist.
+        // The repository enforces `AND organization_id = caller_org_id` in the
+        // UPDATE WHERE clause so a cross-tenant attempt silently returns 404.
+        let updated = state
+            .report_schedule_repo
+            .update_schedule(
+                rls.conn(),
+                id,
+                caller_org_id,
+                req.cron_expression,
+                req.recipients,
+                req.enabled,
+                next_run_at,
+            )
+            .await
+            .map_err(|e| {
+                tracing::error!(
+                    error = %e,
+                    schedule_id = %id,
+                    org_id = %caller_org_id,
+                    "Failed to update schedule"
+                );
+                match e {
+                    common::errors::AppError::NotFound(_) => (
+                        StatusCode::NOT_FOUND,
+                        Json(ErrorResponse::new(
+                            "SCHEDULE_NOT_FOUND",
+                            "Report schedule not found",
+                        )),
+                    ),
+                    _ => (
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        Json(ErrorResponse::new("DB_ERROR", "Failed to update schedule")),
+                    ),
+                }
+            })?;
+        Ok(Json(updated))
+    }
+    .await;
+    rls.release().await;
+    result
+}
+
+/// Validate an update request (pure — no DB access).
+fn validate_update_request(
+    req: &UpdateScheduleRequest,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
     // At least one field must be supplied.
     if req.cron_expression.is_none() && req.recipients.is_none() && req.enabled.is_none() {
         return Err((
@@ -1007,7 +1149,7 @@ pub async fn update_schedule(
                 Json(ErrorResponse::new(
                     "INVALID_CRON_EXPRESSION",
                     "cron_expression must be a valid 5-field UNIX cron expression \
-                     (e.g. \"0 8 * * 1\")",
+                 (e.g. \"0 8 * * 1\")",
                 )),
             ));
         }
@@ -1035,82 +1177,7 @@ pub async fn update_schedule(
             }
         }
     }
-    // When the cron expression changes, recompute the next fire time from the
-    // NEW expression so the schedule fires at the edited cadence instead of the
-    // stale time carried over from the previous expression (issue #2242). The
-    // cron is evaluated in the schedule's stored timezone, so load the existing
-    // row to read it; an unknown/missing row surfaces as the same 404 the
-    // UPDATE would return.
-    let next_run_at = if let Some(ref cron) = req.cron_expression {
-        let existing = state
-            .report_schedule_repo
-            .get_by_id_scoped(id, caller_org_id)
-            .await
-            .map_err(|e| {
-                tracing::error!(
-                    error = %e,
-                    schedule_id = %id,
-                    org_id = %caller_org_id,
-                    "Failed to load schedule for next_run_at recompute"
-                );
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(ErrorResponse::new("DB_ERROR", "Failed to update schedule")),
-                )
-            })?
-            .ok_or_else(|| {
-                (
-                    StatusCode::NOT_FOUND,
-                    Json(ErrorResponse::new(
-                        "SCHEDULE_NOT_FOUND",
-                        "Report schedule not found",
-                    )),
-                )
-            })?;
-        // A stored timezone always validates (create-time rejects bad ones),
-        // but fall back to UTC rather than fail an edit if it somehow doesn't.
-        let tz: Tz = existing.timezone.parse().unwrap_or(chrono_tz::UTC);
-        compute_next_run_from_cron(Utc::now().with_timezone(&tz), cron)
-    } else {
-        None
-    };
-
-    // Apply updates and persist.
-    // The repository enforces `AND organization_id = caller_org_id` in the
-    // UPDATE WHERE clause so a cross-tenant attempt silently returns 404.
-    let updated = state
-        .report_schedule_repo
-        .update_schedule(
-            id,
-            caller_org_id,
-            req.cron_expression,
-            req.recipients,
-            req.enabled,
-            next_run_at,
-        )
-        .await
-        .map_err(|e| {
-            tracing::error!(
-                error = %e,
-                schedule_id = %id,
-                org_id = %caller_org_id,
-                "Failed to update schedule"
-            );
-            match e {
-                common::errors::AppError::NotFound(_) => (
-                    StatusCode::NOT_FOUND,
-                    Json(ErrorResponse::new(
-                        "SCHEDULE_NOT_FOUND",
-                        "Report schedule not found",
-                    )),
-                ),
-                _ => (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(ErrorResponse::new("DB_ERROR", "Failed to update schedule")),
-                ),
-            }
-        })?;
-    Ok(Json(updated))
+    Ok(())
 }
 
 // ============================================================================

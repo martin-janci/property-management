@@ -109,14 +109,19 @@ describe('OutagesScreen status badge i18n', () => {
     description: '',
     status,
     severity: 'low',
-    starts_at: '2026-01-01T08:00:00Z',
-    ends_at: '2026-01-01T10:00:00Z',
+    scheduled_start: '2026-01-01T08:00:00Z',
+    scheduled_end: '2026-01-01T10:00:00Z',
   });
 
   it('renders each status badge via t(outages.status.*), not raw enum text', async () => {
     mockUseApiQuery.mockReturnValue({
       data: {
-        outages: [mk('1', 'scheduled'), mk('2', 'in_progress'), mk('3', 'resolved')],
+        outages: [
+          mk('1', 'planned'),
+          mk('2', 'ongoing'),
+          mk('3', 'resolved'),
+          mk('4', 'cancelled'),
+        ],
       },
       isLoading: false,
       error: null,
@@ -127,12 +132,13 @@ describe('OutagesScreen status badge i18n', () => {
     expect(screen.getByText('outages.status.scheduled')).toBeTruthy();
     expect(screen.getByText('outages.status.in_progress')).toBeTruthy();
     expect(screen.getByText('outages.status.resolved')).toBeTruthy();
+    expect(screen.getByText('outages.status.cancelled')).toBeTruthy();
     expect(screen.queryByText('in progress')).toBeNull();
   });
 
   it('every locale defines translated status labels', () => {
     for (const locale of [en, sk, cs, de, pl, hu]) {
-      for (const key of ['scheduled', 'in_progress', 'resolved'] as const) {
+      for (const key of ['scheduled', 'in_progress', 'resolved', 'cancelled'] as const) {
         expect(locale.outages.status[key].length).toBeGreaterThan(0);
       }
     }

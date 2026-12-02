@@ -142,7 +142,11 @@ export function Modal({
   }
 
   return (
-    <div className="ppt-modal__backdrop" onClick={handleBackdropClick} aria-hidden="true">
+    // The backdrop is an ANCESTOR of the dialog, so it must not be
+    // aria-hidden (that would remove the whole dialog subtree from the
+    // accessibility tree). role="presentation" keeps it semantically inert;
+    // Escape-to-close is handled on the document, not here.
+    <div className="ppt-modal__backdrop" onClick={handleBackdropClick} role="presentation">
       <div
         ref={dialogRef}
         className={`ppt-modal ppt-modal--${size}`}

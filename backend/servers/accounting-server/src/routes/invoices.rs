@@ -27,7 +27,7 @@ use axum::{
 use chrono::Datelike;
 use db::models::acc_invoicing_ext::{AccDocumentLink, AccInvoiceExt};
 use db::models::accounting::{
-    CreateInvoice, CreateInvoiceItem, Invoice, InvoiceItem, UpdateInvoice,
+    CreateInvoice, CreateInvoiceItem, Invoice, InvoiceItem, InvoiceStatus, UpdateInvoice,
 };
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
@@ -110,6 +110,38 @@ fn validate_create_invoice(data: &CreateInvoice) -> Result<(), StatusCode> {
         if item.qty < Decimal::ZERO || item.unit_price < Decimal::ZERO {
             return Err(StatusCode::BAD_REQUEST);
         }
+    }
+    Ok(())
+}
+
+/// Validate a draft edit (UC-ACC-05.1) against the stored draft.
+///
+/// `status`, `number` and `paid_amount` are owned by the issue / send / cancel /
+/// payment flows (gapless numbering, FX precondition, issue audit), so a PATCH
+/// may not set them; `status: "draft"` is tolerated as a no-op and stripped.
+/// Applies the same currency whitelist and `due_date >= issue_date` rule as
+/// [`validate_create_invoice`], using the stored value for any omitted date.
+fn validate_draft_update(
+    data: &mut UpdateInvoice,
+    existing_issue_date: chrono::NaiveDate,
+    existing_due_date: chrono::NaiveDate,
+) -> Result<(), StatusCode> {
+    match data.status.take() {
+        None | Some(InvoiceStatus::Draft) => {}
+        Some(_) => return Err(StatusCode::BAD_REQUEST),
+    }
+    if data.number.is_some() || data.paid_amount.is_some() {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    if let Some(currency) = &data.currency {
+        if !VALID_CURRENCIES.contains(&currency.as_str()) {
+            return Err(StatusCode::BAD_REQUEST);
+        }
+    }
+    let issue = data.issue_date.unwrap_or(existing_issue_date);
+    let due = data.due_date.unwrap_or(existing_due_date);
+    if due < issue {
+        return Err(StatusCode::BAD_REQUEST);
     }
     Ok(())
 }
@@ -324,7 +356,7 @@ pub async fn update_invoice(
     State(state): State<AppState>,
     mut rls: RlsConnection,
     auth: AuthUser,
-    Json(data): Json<UpdateInvoice>,
+    Json(mut data): Json<UpdateInvoice>,
 ) -> Result<Json<Invoice>, StatusCode> {
     authz::require_role(rls.role(), authz::MUTATE_MIN_ROLE).map_err(|_| StatusCode::FORBIDDEN)?;
 
@@ -348,6 +380,25 @@ pub async fn update_invoice(
         .ok_or(StatusCode::NOT_FOUND)?;
     if existing.status != "draft" {
         return Err(StatusCode::FORBIDDEN);
+    }
+
+    // Only draft fields are editable; status/number/paid_amount go through the
+    // issue/payment flows. Same currency/date rules as create.
+    validate_draft_update(&mut data, existing.issue_date, existing.due_date)?;
+
+    // Validate contact ownership (RLS already scopes to tenant).
+    if let Some(contact_id) = data.contact_id {
+        let contact = state
+            .accounting_repo
+            .find_contact_rls(&mut *tx, contact_id)
+            .await
+            .map_err(|e| {
+                tracing::error!("Failed to find contact: {e}");
+                StatusCode::INTERNAL_SERVER_ERROR
+            })?;
+        if contact.is_none() {
+            return Err(StatusCode::BAD_REQUEST);
+        }
     }
 
     let invoice = state
@@ -1640,6 +1691,81 @@ mod tests {
         // Unknown / absent → arithmetic default.
         assert_eq!(rounding_mode_for(None), RoundingMode::Arithmetic);
         assert_eq!(rounding_mode_for(Some("weird")), RoundingMode::Arithmetic);
+    }
+
+    fn empty_update() -> UpdateInvoice {
+        UpdateInvoice {
+            contact_id: None,
+            number: None,
+            issue_date: None,
+            due_date: None,
+            taxable_supply_date: None,
+            currency: None,
+            variable_symbol: None,
+            status: None,
+            paid_amount: None,
+        }
+    }
+
+    fn ymd(y: i32, m: u32, day: u32) -> chrono::NaiveDate {
+        chrono::NaiveDate::from_ymd_opt(y, m, day).unwrap()
+    }
+
+    #[test]
+    fn draft_update_rejects_status_number_and_paid_amount() {
+        let (issue, due) = (ymd(2026, 6, 1), ymd(2026, 6, 15));
+
+        let mut data = empty_update();
+        data.status = Some(InvoiceStatus::Issued);
+        assert_eq!(
+            validate_draft_update(&mut data, issue, due),
+            Err(StatusCode::BAD_REQUEST)
+        );
+
+        let mut data = empty_update();
+        data.number = Some("FA20260001".to_string());
+        assert_eq!(
+            validate_draft_update(&mut data, issue, due),
+            Err(StatusCode::BAD_REQUEST)
+        );
+
+        let mut data = empty_update();
+        data.paid_amount = Some(d("999"));
+        assert_eq!(
+            validate_draft_update(&mut data, issue, due),
+            Err(StatusCode::BAD_REQUEST)
+        );
+
+        // status=draft is a tolerated no-op and is stripped.
+        let mut data = empty_update();
+        data.status = Some(InvoiceStatus::Draft);
+        assert_eq!(validate_draft_update(&mut data, issue, due), Ok(()));
+        assert!(data.status.is_none());
+    }
+
+    #[test]
+    fn draft_update_checks_currency_and_merged_dates() {
+        let (issue, due) = (ymd(2026, 6, 1), ymd(2026, 6, 15));
+
+        let mut data = empty_update();
+        data.currency = Some("USD".to_string());
+        assert_eq!(
+            validate_draft_update(&mut data, issue, due),
+            Err(StatusCode::BAD_REQUEST)
+        );
+
+        // Moving only issue_date past the stored due_date is rejected.
+        let mut data = empty_update();
+        data.issue_date = Some(ymd(2026, 6, 20));
+        assert_eq!(
+            validate_draft_update(&mut data, issue, due),
+            Err(StatusCode::BAD_REQUEST)
+        );
+
+        let mut data = empty_update();
+        data.currency = Some("CZK".to_string());
+        data.due_date = Some(ymd(2026, 7, 1));
+        assert_eq!(validate_draft_update(&mut data, issue, due), Ok(()));
     }
 
     #[test]

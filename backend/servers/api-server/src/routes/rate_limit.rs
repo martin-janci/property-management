@@ -88,6 +88,14 @@ pub fn rate_limit_allowed<K: Eq + Hash>(
     entry.count <= max_attempts
 }
 
+/// Clear `key`'s attempt counter in `limiter` (e.g. after a successful
+/// verification, or to reset a process-global limiter in tests).
+pub fn rate_limit_reset<K: Eq + Hash>(limiter: &InProcessRateLimiter<K>, key: &K) {
+    if let Ok(mut map) = limiter.lock() {
+        map.remove(key);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -27,6 +27,7 @@ import * as LocalAuthentication from 'expo-local-authentication';
 import * as SecureStore from 'expo-secure-store';
 import type { ReactNode } from 'react';
 
+import { apiRequest } from '../hooks/useApi';
 import { resetLocalData } from '../services/resetLocalData';
 import { AuthProvider, useAuth } from './AuthContext';
 
@@ -246,6 +247,33 @@ describe('AuthContext → logout()', () => {
     expect(result.current.isAuthenticated).toBe(false);
     expect(result.current.user).toBeNull();
     expect(result.current.accessToken).toBeNull();
+  });
+});
+
+describe('AuthContext → session expiry from apiRequest', () => {
+  it('logs out when a 401 cannot be recovered because the refresh token is gone/rejected', async () => {
+    getItemAsync.mockImplementation(async (key: string) => {
+      if (key === ACCESS_TOKEN_KEY) return 'restored-access-token';
+      if (key === USER_KEY) return JSON.stringify(storedUser);
+      return null; // no refresh token -> unrecoverable
+    });
+    globalThis.fetch = jest.fn(async () => ({
+      ok: false,
+      status: 401,
+      json: async () => ({ message: 'Unauthorized' }),
+    })) as unknown as typeof fetch;
+
+    const { result } = await renderHook(() => useAuth(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.isAuthenticated).toBe(true);
+
+    await act(async () => {
+      await apiRequest('/api/v1/me').catch(() => undefined);
+    });
+
+    await waitFor(() => expect(result.current.isAuthenticated).toBe(false));
+    expect(deleteItemAsync).toHaveBeenCalledWith(ACCESS_TOKEN_KEY);
+    expect(resetLocalDataMock).toHaveBeenCalled();
   });
 });
 

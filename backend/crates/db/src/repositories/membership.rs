@@ -29,52 +29,21 @@ impl MembershipRepository {
     /// Writes an audit_logs row tagged `org_member_added` with the actor.
     pub async fn grant(&self, data: GrantMembership) -> Result<UserMembership, SqlxError> {
         let mut tx = self.pool.begin().await?;
-
-        // ON CONFLICT DO UPDATE — re-arm any previously-revoked grant by clearing
-        // revoked_at and refreshing granted_at/granted_by. This is the explicit
-        // "re-grant" semantic the admin endpoints depend on.
-        let row = sqlx::query_as::<_, UserMembership>(
-            r#"
-            INSERT INTO user_memberships (
-                user_id, organization_id, role, granted_by, granted_at, expires_at, revoked_at
-            )
-            VALUES ($1, $2, $3, $4, NOW(), $5, NULL)
-            ON CONFLICT (user_id, organization_id, role) DO UPDATE
-                SET granted_by = EXCLUDED.granted_by,
-                    granted_at = NOW(),
-                    expires_at = EXCLUDED.expires_at,
-                    revoked_at = NULL
-            RETURNING *
-            "#,
-        )
-        .bind(data.user_id)
-        .bind(data.organization_id)
-        .bind(&data.role)
-        .bind(data.granted_by)
-        .bind(data.expires_at)
-        .fetch_one(&mut *tx)
-        .await?;
-
-        // Audit row — same `audit_logs` table the platform_admin support flow uses.
-        sqlx::query(
-            r#"
-            INSERT INTO audit_logs (
-                user_id, action, resource_type, resource_id, org_id, details
-            )
-            VALUES ($1, 'org_member_added'::audit_action, 'user_memberships', $2, $3, $4)
-            "#,
-        )
-        .bind(data.granted_by)
-        .bind(data.user_id)
-        .bind(data.organization_id)
-        .bind(serde_json::json!({
+        let details = serde_json::json!({
             "role":       data.role,
             "user_id":    data.user_id,
             "expires_at": data.expires_at,
-        }))
-        .execute(&mut *tx)
+        });
+        let row = Self::grant_in_tx(
+            &mut tx,
+            data.user_id,
+            data.organization_id,
+            &data.role,
+            data.granted_by,
+            data.expires_at,
+            details,
+        )
         .await?;
-
         tx.commit().await?;
         Ok(row)
     }
@@ -89,7 +58,62 @@ impl MembershipRepository {
         revoked_by: Option<Uuid>,
     ) -> Result<Vec<String>, SqlxError> {
         let mut tx = self.pool.begin().await?;
+        let revoked_roles =
+            Self::revoke_in_tx(&mut tx, user_id, organization_id, None, revoked_by).await?;
+        tx.commit().await?;
+        Ok(revoked_roles)
+    }
 
+    /// Bring a user's `user_memberships` rows for one org in line with their
+    /// `organization_members` state, atomically.
+    ///
+    /// - `new_role = None` (member removed): revoke every active row.
+    /// - `new_role = Some(r)` (role changed): revoke every active row whose
+    ///   role is not `r`, then (re)grant `r`.
+    ///
+    /// SECURITY: gates such as `is_active` / `is_manager_in_org` read only
+    /// `user_memberships`, so a demoted or removed member must lose their
+    /// stale grant here. Writes one audit_logs row per revocation/grant.
+    pub async fn sync_org_role(
+        &self,
+        user_id: Uuid,
+        organization_id: Uuid,
+        new_role: Option<&str>,
+        actor: Option<Uuid>,
+    ) -> Result<(), SqlxError> {
+        let mut tx = self.pool.begin().await?;
+
+        Self::revoke_in_tx(&mut tx, user_id, organization_id, new_role, actor).await?;
+
+        if let Some(role) = new_role {
+            let details = serde_json::json!({ "role": role, "user_id": user_id });
+            Self::grant_in_tx(
+                &mut tx,
+                user_id,
+                organization_id,
+                role,
+                actor,
+                None,
+                details,
+            )
+            .await?;
+        }
+
+        tx.commit().await?;
+        Ok(())
+    }
+
+    /// Revoke every active row of `(user_id, organization_id)` — except the
+    /// one with role `keep_role`, when given — and write one
+    /// `org_member_removed` audit row per revoked role. Returns the revoked
+    /// roles.
+    async fn revoke_in_tx(
+        conn: &mut sqlx::PgConnection,
+        user_id: Uuid,
+        organization_id: Uuid,
+        keep_role: Option<&str>,
+        actor: Option<Uuid>,
+    ) -> Result<Vec<String>, SqlxError> {
         let revoked_roles: Vec<String> = sqlx::query_scalar(
             r#"
             UPDATE user_memberships
@@ -97,12 +121,14 @@ impl MembershipRepository {
              WHERE user_id = $1
                AND organization_id = $2
                AND revoked_at IS NULL
+               AND ($3::text IS NULL OR role <> $3::text)
              RETURNING role
             "#,
         )
         .bind(user_id)
         .bind(organization_id)
-        .fetch_all(&mut *tx)
+        .bind(keep_role)
+        .fetch_all(&mut *conn)
         .await?;
 
         for role in &revoked_roles {
@@ -114,16 +140,71 @@ impl MembershipRepository {
                 VALUES ($1, 'org_member_removed'::audit_action, 'user_memberships', $2, $3, $4)
                 "#,
             )
-            .bind(revoked_by)
+            .bind(actor)
             .bind(user_id)
             .bind(organization_id)
             .bind(serde_json::json!({ "role": role, "user_id": user_id }))
-            .execute(&mut *tx)
+            .execute(&mut *conn)
             .await?;
         }
 
-        tx.commit().await?;
         Ok(revoked_roles)
+    }
+
+    /// Upsert an active grant and write an `org_member_added` audit row with
+    /// `details`.
+    ///
+    /// ON CONFLICT DO UPDATE re-arms any previously-revoked grant by clearing
+    /// revoked_at and refreshing granted_at/granted_by. This is the explicit
+    /// "re-grant" semantic the admin endpoints depend on.
+    async fn grant_in_tx(
+        conn: &mut sqlx::PgConnection,
+        user_id: Uuid,
+        organization_id: Uuid,
+        role: &str,
+        granted_by: Option<Uuid>,
+        expires_at: Option<chrono::DateTime<chrono::Utc>>,
+        details: serde_json::Value,
+    ) -> Result<UserMembership, SqlxError> {
+        let row = sqlx::query_as::<_, UserMembership>(
+            r#"
+            INSERT INTO user_memberships (
+                user_id, organization_id, role, granted_by, granted_at, expires_at, revoked_at
+            )
+            VALUES ($1, $2, $3, $4, NOW(), $5, NULL)
+            ON CONFLICT (user_id, organization_id, role) DO UPDATE
+                SET granted_by = EXCLUDED.granted_by,
+                    granted_at = NOW(),
+                    expires_at = EXCLUDED.expires_at,
+                    revoked_at = NULL
+            RETURNING *
+            "#,
+        )
+        .bind(user_id)
+        .bind(organization_id)
+        .bind(role)
+        .bind(granted_by)
+        .bind(expires_at)
+        .fetch_one(&mut *conn)
+        .await?;
+
+        // Audit row — same `audit_logs` table the platform_admin support flow uses.
+        sqlx::query(
+            r#"
+            INSERT INTO audit_logs (
+                user_id, action, resource_type, resource_id, org_id, details
+            )
+            VALUES ($1, 'org_member_added'::audit_action, 'user_memberships', $2, $3, $4)
+            "#,
+        )
+        .bind(granted_by)
+        .bind(user_id)
+        .bind(organization_id)
+        .bind(details)
+        .execute(&mut *conn)
+        .await?;
+
+        Ok(row)
     }
 
     /// All ACTIVE rows for a user, across orgs.

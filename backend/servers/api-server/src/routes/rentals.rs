@@ -919,11 +919,22 @@ pub async fn create_guest(
     Json(data): Json<CreateGuest>,
 ) -> Result<Json<RentalGuest>, (axum::http::StatusCode, String)> {
     require_rental_manager(&state, &tenant).await?;
+
+    // SECURITY: the body-supplied booking must belong to the caller's org,
+    // otherwise a manager could inject guests into another org's booking.
+    // `create_guest` inserts only when the booking is in the caller's org; a
+    // foreign/missing booking inserts nothing and yields `RowNotFound`.
     let guest = state
         .rental_repo
         .create_guest(tenant.tenant_id, data)
         .await
-        .map_err(|e| db_err("Failed to create guest", e))?;
+        .map_err(|e| match e {
+            sqlx::Error::RowNotFound => (
+                axum::http::StatusCode::NOT_FOUND,
+                "Booking not found".to_string(),
+            ),
+            e => db_err("Failed to create guest", e),
+        })?;
 
     Ok(Json(guest))
 }

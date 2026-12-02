@@ -39,7 +39,7 @@ const commodityOptions: OutageCommodity[] = [
   'internet',
   'other',
 ];
-const severityOptions: OutageSeverity[] = ['informational', 'minor', 'major', 'critical'];
+const severityOptions: OutageSeverity[] = ['low', 'medium', 'high', 'critical'];
 
 export function OutageForm({
   initialData,
@@ -53,7 +53,7 @@ export function OutageForm({
     title: initialData?.title ?? '',
     description: initialData?.description ?? '',
     commodity: initialData?.commodity ?? 'electricity',
-    severity: initialData?.severity ?? 'minor',
+    severity: initialData?.severity ?? 'medium',
     buildingIds: initialData?.buildingIds ?? [],
     scheduledStart: initialData?.scheduledStart ?? '',
     scheduledEnd: initialData?.scheduledEnd ?? '',

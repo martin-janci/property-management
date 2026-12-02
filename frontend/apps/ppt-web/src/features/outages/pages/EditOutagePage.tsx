@@ -3,6 +3,7 @@
  * UC-12: Utility Outages
  */
 
+import { formatDateTimeLocalInput } from '@ppt/shared';
 import { useTranslation } from 'react-i18next';
 import { OutageForm, type OutageFormData } from '../components';
 import type { OutageDetail } from './ViewOutagePage';
@@ -37,12 +38,8 @@ export function EditOutagePage({
     commodity: outage.commodity,
     severity: outage.severity,
     buildingIds: outage.buildingIds,
-    scheduledStart: outage.scheduledStart
-      ? new Date(outage.scheduledStart).toISOString().slice(0, 16)
-      : '',
-    scheduledEnd: outage.scheduledEnd
-      ? new Date(outage.scheduledEnd).toISOString().slice(0, 16)
-      : '',
+    scheduledStart: formatDateTimeLocalInput(outage.scheduledStart),
+    scheduledEnd: formatDateTimeLocalInput(outage.scheduledEnd),
   };
 
   return (

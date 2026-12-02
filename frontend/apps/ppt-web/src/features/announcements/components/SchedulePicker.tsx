@@ -1,3 +1,4 @@
+import { formatDateTimeLocalInput } from '@ppt/shared';
 import { useTranslation } from 'react-i18next';
 
 interface SchedulePickerProps {
@@ -20,18 +21,6 @@ export function SchedulePicker({ scheduledAt, onScheduleChange }: SchedulePicker
     onScheduleChange(date.toISOString());
   };
 
-  const formatForInput = (isoString?: string) => {
-    if (!isoString) return '';
-    const date = new Date(isoString);
-    // Format as YYYY-MM-DDTHH:mm for datetime-local input
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
-  };
-
   const formatMinDate = () => {
     const year = minDate.getFullYear();
     const month = String(minDate.getMonth() + 1).padStart(2, '0');
@@ -50,7 +39,7 @@ export function SchedulePicker({ scheduledAt, onScheduleChange }: SchedulePicker
         <input
           id="schedule-picker"
           type="datetime-local"
-          value={formatForInput(scheduledAt)}
+          value={formatDateTimeLocalInput(scheduledAt)}
           onChange={(e) => handleDateChange(e.target.value)}
           min={formatMinDate()}
           className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"

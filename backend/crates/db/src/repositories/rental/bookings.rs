@@ -351,7 +351,8 @@ impl RentalRepository {
                 b.check_in, b.check_out, b.total_amount, b.currency,
                 b.status::text,
                 (SELECT g.status::text FROM rental_guests g
-                 WHERE g.booking_id = b.id AND g.is_primary = true LIMIT 1)
+                 WHERE g.booking_id = b.id AND g.organization_id = b.organization_id
+                   AND g.is_primary = true LIMIT 1)
             FROM rental_bookings b
             JOIN units u ON u.id = b.unit_id
             JOIN buildings bld ON bld.id = u.building_id
@@ -467,13 +468,13 @@ impl RentalRepository {
             r#"
             SELECT
                 b.id, u.designation, b.guest_name, b.check_in,
-                (SELECT COUNT(*) FROM rental_guests WHERE booking_id = b.id AND status = 'pending')
+                (SELECT COUNT(*) FROM rental_guests WHERE booking_id = b.id AND organization_id = b.organization_id AND status = 'pending')
             FROM rental_bookings b
             JOIN units u ON u.id = b.unit_id
             WHERE b.organization_id = $1
                 AND b.status IN ('pending', 'confirmed')
                 AND b.check_in BETWEEN $2 AND $3
-                AND EXISTS (SELECT 1 FROM rental_guests WHERE booking_id = b.id AND status = 'pending')
+                AND EXISTS (SELECT 1 FROM rental_guests WHERE booking_id = b.id AND organization_id = b.organization_id AND status = 'pending')
             ORDER BY b.check_in
             "#,
         )

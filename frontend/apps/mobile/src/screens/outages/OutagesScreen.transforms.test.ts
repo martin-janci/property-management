@@ -12,7 +12,7 @@
  * in `formatRange` are stable across CI runners.
  */
 
-import { type ApiOutage, formatRange, narrow, toUiOutage } from './OutagesScreen';
+import { type ApiOutage, formatRange, narrow, toUiOutage, toUiStatus } from './OutagesScreen';
 
 describe('narrow', () => {
   const allowed = ['a', 'b', 'c'] as const;
@@ -61,10 +61,10 @@ describe('toUiOutage', () => {
     commodity: 'electricity',
     title: 'Power maintenance',
     description: 'Scheduled grid upgrade',
-    status: 'in_progress',
+    status: 'ongoing',
     severity: 'high',
-    starts_at: '2026-03-15T09:00:00Z',
-    ends_at: '2026-03-15T11:00:00Z',
+    scheduled_start: '2026-03-15T09:00:00Z',
+    scheduled_end: '2026-03-15T11:00:00Z',
   };
 
   it('maps a fully-populated payload (snake_case -> camelCase, fields preserved)', () => {
@@ -80,12 +80,44 @@ describe('toUiOutage', () => {
     });
   });
 
-  it('narrows an unknown commodity to the safe fallback (water)', () => {
-    expect(toUiOutage({ ...full, commodity: 'plasma' }).commodity).toBe('water');
+  it('narrows an unknown commodity to the safe fallback (other)', () => {
+    expect(toUiOutage({ ...full, commodity: 'plasma' }).commodity).toBe('other');
+  });
+
+  it('accepts every server commodity and severity value', () => {
+    for (const c of ['water', 'electricity', 'gas', 'heating', 'internet', 'other']) {
+      expect(toUiOutage({ ...full, commodity: c }).commodity).toBe(c);
+    }
+    for (const sev of ['low', 'medium', 'high', 'critical']) {
+      expect(toUiOutage({ ...full, severity: sev }).severity).toBe(sev);
+    }
+  });
+
+  it('maps server statuses (planned/ongoing/resolved/cancelled) to UI statuses', () => {
+    expect(toUiStatus('planned')).toBe('scheduled');
+    expect(toUiStatus('ongoing')).toBe('in_progress');
+    expect(toUiStatus('resolved')).toBe('resolved');
+    expect(toUiStatus('cancelled')).toBe('cancelled');
   });
 
   it('narrows an unknown status to the safe fallback (scheduled)', () => {
-    expect(toUiOutage({ ...full, status: 'cancelled' }).status).toBe('scheduled');
+    expect(toUiOutage({ ...full, status: 'exploded' }).status).toBe('scheduled');
+  });
+
+  it('prefers actual_start/actual_end over the scheduled window', () => {
+    const ui = toUiOutage({
+      ...full,
+      actual_start: '2026-03-15T09:30:00Z',
+      actual_end: '2026-03-15T12:00:00Z',
+    });
+    expect(ui.startsAt).toBe('2026-03-15T09:30:00Z');
+    expect(ui.endsAt).toBe('2026-03-15T12:00:00Z');
+  });
+
+  it('maps a missing scheduled_end to a null (open-ended) endsAt', () => {
+    expect(toUiOutage({ ...full, scheduled_end: null }).endsAt).toBeNull();
+    const { scheduled_end, ...rest } = full;
+    expect(toUiOutage(rest).endsAt).toBeNull();
   });
 
   it('narrows an unknown severity to the safe fallback (low)', () => {
@@ -110,10 +142,10 @@ describe('toUiOutage', () => {
     expect(toUiOutage(rest).severity).toBe('low');
   });
 
-  it('narrows an empty-string commodity to the safe fallback (water)', () => {
+  it('narrows an empty-string commodity to the safe fallback (other)', () => {
     // Empty string is a falsy, non-member value: the `value && …` guard in
     // `narrow` must route it to the fallback rather than the renderers.
-    expect(toUiOutage({ ...full, commodity: '' }).commodity).toBe('water');
+    expect(toUiOutage({ ...full, commodity: '' }).commodity).toBe('other');
   });
 
   it('narrows an empty-string status to the safe fallback (scheduled)', () => {
@@ -140,9 +172,9 @@ describe('toUiOutage', () => {
       status: '???',
       severity: '???',
     });
-    expect(['water', 'electricity', 'gas', 'heat', 'internet']).toContain(ui.commodity);
-    expect(['scheduled', 'in_progress', 'resolved']).toContain(ui.status);
-    expect(['low', 'medium', 'high']).toContain(ui.severity);
+    expect(['water', 'electricity', 'gas', 'heating', 'internet', 'other']).toContain(ui.commodity);
+    expect(['scheduled', 'in_progress', 'resolved', 'cancelled']).toContain(ui.status);
+    expect(['low', 'medium', 'high', 'critical']).toContain(ui.severity);
   });
 });
 
@@ -182,6 +214,12 @@ describe('formatRange', () => {
   it('does not throw when only one endpoint is an invalid date', () => {
     expect(() => formatRange('2026-03-15T09:00:00Z', 'not-a-date')).not.toThrow();
     expect(() => formatRange('not-a-date', '2026-03-15T09:00:00Z')).not.toThrow();
+  });
+
+  it('renders an open-ended range (null end) without "Invalid Date"', () => {
+    const out = formatRange('2026-03-15T09:00:00Z', null);
+    expect(out).toMatch(/^Mar 15 · /);
+    expect(out).not.toContain('Invalid');
   });
 
   it('does not throw on an inverted range (end before start)', () => {

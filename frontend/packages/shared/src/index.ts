@@ -85,6 +85,7 @@ export {
   // Date/Time
   formatDate,
   formatDateTime,
+  formatDateTimeLocalInput,
   formatDetailedDate,
   // File Size
   formatFileSize,

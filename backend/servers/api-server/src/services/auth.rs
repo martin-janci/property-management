@@ -24,6 +24,22 @@ pub enum AuthError {
     TokenGenerationFailed,
 }
 
+/// Process-global cap on concurrently running Argon2 password hashes.
+///
+/// Sized to the available CPU parallelism: more concurrent hashes than cores
+/// cannot finish any faster, they only multiply the transient Argon2 memory
+/// (64 MiB each at the default parameters).
+pub(crate) fn password_hash_limiter() -> &'static tokio::sync::Semaphore {
+    static LIMITER: std::sync::LazyLock<tokio::sync::Semaphore> = std::sync::LazyLock::new(|| {
+        let permits = std::thread::available_parallelism()
+            .map(|n| n.get())
+            .unwrap_or(4)
+            .max(1);
+        tokio::sync::Semaphore::new(permits)
+    });
+    &LIMITER
+}
+
 /// Authentication service for password hashing and token generation.
 #[derive(Clone)]
 pub struct AuthService {
@@ -117,6 +133,42 @@ impl AuthService {
             .argon2
             .verify_password(password.as_bytes(), &parsed_hash)
             .is_ok())
+    }
+
+    /// Async, non-blocking variant of [`Self::hash_password`].
+    ///
+    /// Argon2id at the P1-08 parameters (64 MiB, t=3 by default) is CPU- and
+    /// memory-bound for ~100-300 ms. Running it inline in an async handler
+    /// pins a Tokio worker for that whole time, so a handful of concurrent
+    /// logins/registrations can stall every other request on the runtime.
+    /// This runs the hash on the blocking pool, and caps concurrent hashes
+    /// (and thus peak transient Argon2 memory) via [`password_hash_limiter`].
+    pub async fn hash_password_async(&self, password: String) -> Result<String, AuthError> {
+        let _permit = password_hash_limiter()
+            .acquire()
+            .await
+            .map_err(|_| AuthError::HashingFailed)?;
+        let this = self.clone();
+        tokio::task::spawn_blocking(move || this.hash_password(&password))
+            .await
+            .map_err(|_| AuthError::HashingFailed)?
+    }
+
+    /// Async, non-blocking variant of [`Self::verify_password`]
+    /// (see [`Self::hash_password_async`] for the rationale).
+    pub async fn verify_password_async(
+        &self,
+        password: String,
+        hash: String,
+    ) -> Result<bool, AuthError> {
+        let _permit = password_hash_limiter()
+            .acquire()
+            .await
+            .map_err(|_| AuthError::VerificationFailed)?;
+        let this = self.clone();
+        tokio::task::spawn_blocking(move || this.verify_password(&password, &hash))
+            .await
+            .map_err(|_| AuthError::VerificationFailed)?
     }
 
     /// Generate a secure random token (for email verification, password reset).

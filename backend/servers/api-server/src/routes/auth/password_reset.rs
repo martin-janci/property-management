@@ -307,7 +307,11 @@ pub async fn reset_password(
     }
 
     // Hash new password
-    let password_hash = match state.auth_service.hash_password(&req.new_password) {
+    let password_hash = match state
+        .auth_service
+        .hash_password_async(req.new_password.clone())
+        .await
+    {
         Ok(hash) => hash,
         Err(e) => {
             tracing::error!(error = %e, "Failed to hash new password");
@@ -431,7 +435,8 @@ pub async fn change_password(
     // returned so the page maps it to "current password is wrong".
     match state
         .auth_service
-        .verify_password(&req.current_password, &user.password_hash)
+        .verify_password_async(req.current_password.clone(), user.password_hash.clone())
+        .await
     {
         Ok(true) => {}
         Ok(false) => {
@@ -507,7 +512,11 @@ pub async fn change_password(
         }
     }
 
-    let password_hash = match state.auth_service.hash_password(&req.new_password) {
+    let password_hash = match state
+        .auth_service
+        .hash_password_async(req.new_password.clone())
+        .await
+    {
         Ok(hash) => hash,
         Err(e) => {
             tracing::error!(error = %e, "Failed to hash new password");

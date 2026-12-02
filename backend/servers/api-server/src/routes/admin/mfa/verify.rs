@@ -69,6 +69,10 @@ pub async fn verify_step_up(
         ));
     }
 
+    // Brute-force throttle (shared admin MFA counter), before any DB / crypto
+    // work: a 6-digit code must not be guessable by looping this endpoint.
+    super::admin_mfa_throttle(&audit, user_id, "mfa_step_up_rate_limited").await?;
+
     // Load the enrollment + encrypted secret. Must be enabled — an
     // un-enrolled user has no secret to verify against and must enroll first.
     let row: Option<(String, bool)> =
@@ -155,6 +159,7 @@ pub async fn verify_step_up(
     )
     .await;
 
+    super::admin_mfa_attempts_reset(user_id);
     tracing::info!(user_id = %user_id, "admin mfa step-up verified");
     Ok(Json(VerifyStepUpResponse {
         message: "MFA verified. The 15-minute verification window is now open.".into(),

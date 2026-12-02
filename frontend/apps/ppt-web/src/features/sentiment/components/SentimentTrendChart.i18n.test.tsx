@@ -19,18 +19,19 @@ import type { SentimentTrend } from '../types';
 import { SentimentTrendChart } from './SentimentTrendChart';
 
 function trend(date: string, avgSentiment: number): SentimentTrend {
+  // Wire shape: the backend serializes SentimentTrend in snake_case.
   return {
     id: `trend-${date}`,
-    organizationId: 'org-1',
-    buildingId: null,
+    organization_id: 'org-1',
+    building_id: null,
     date,
-    avgSentiment,
-    messageCount: 10,
-    negativeCount: 0,
-    neutralCount: 0,
-    positiveCount: 0,
-    createdAt: `${date}T00:00:00Z`,
-    updatedAt: `${date}T00:00:00Z`,
+    avg_sentiment: avgSentiment,
+    message_count: 10,
+    negative_count: 0,
+    neutral_count: 0,
+    positive_count: 0,
+    created_at: `${date}T00:00:00Z`,
+    updated_at: `${date}T00:00:00Z`,
   };
 }
 

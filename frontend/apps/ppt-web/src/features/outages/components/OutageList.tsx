@@ -44,7 +44,7 @@ const commodityOptions: OutageCommodity[] = [
   'internet',
   'other',
 ];
-const severityOptions: OutageSeverity[] = ['informational', 'minor', 'major', 'critical'];
+const severityOptions: OutageSeverity[] = ['low', 'medium', 'high', 'critical'];
 
 export function OutageList({
   outages,

@@ -239,7 +239,7 @@ async fn delete_by_file_key_rejects_referenced_key(pool: PgPool) {
     let (token, org_id) = create_authenticated_user_with_org(&app, &user, "doc-reap-inuse").await;
     let user_id = user_id_for(&pool, &user.email).await;
 
-    let file_key = format!("{org_id}/2026/07/registered_report.pdf");
+    let file_key = format!("{org_id}/uploads/{user_id}/2026/07/registered_report.pdf");
     let doc_id = seed_document_with_file_key(&pool, org_id, user_id, &file_key).await;
 
     let resp = app
@@ -288,9 +288,11 @@ async fn delete_by_file_key_allows_unreferenced_key(pool: PgPool) {
     let app = TestApp::new(pool.clone()).await;
     let user = TestUser::new();
     let (token, org_id) = create_authenticated_user_with_org(&app, &user, "doc-reap-orphan").await;
+    let user_id = user_id_for(&pool, &user.email).await;
 
-    // No documents row references this key — it is a genuine orphan.
-    let file_key = format!("{org_id}/2026/07/orphan_never_registered.pdf");
+    // No documents row references this key — it is a genuine orphan, minted
+    // in the caller's own direct-upload namespace.
+    let file_key = format!("{org_id}/uploads/{user_id}/2026/07/orphan_never_registered.pdf");
 
     let resp = app
         .execute(
@@ -315,6 +317,42 @@ async fn delete_by_file_key_allows_unreferenced_key(pool: PgPool) {
         "guard passed; storage is unconfigured in tests so the storage stage returns 503; body: {}",
         resp.text()
     );
+}
+
+/// A key outside the caller's own direct-upload namespace (e.g. a fault
+/// attachment or violation-evidence key, which has no `documents` row) must be
+/// refused with 403 before reaching storage.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn delete_by_file_key_rejects_key_not_uploaded_by_caller(pool: PgPool) {
+    let app = TestApp::new(pool.clone()).await;
+    let user = TestUser::new();
+    let (token, org_id) = create_authenticated_user_with_org(&app, &user, "doc-reap-foreign").await;
+
+    for file_key in [
+        format!("{org_id}/2026/07/violation_evidence.jpg"),
+        format!(
+            "{org_id}/uploads/{}/2026/07/other_member.pdf",
+            uuid::Uuid::new_v4()
+        ),
+    ] {
+        let resp = app
+            .execute(
+                app.session(token.clone(), org_id)
+                    .delete(&format!(
+                        "/api/v1/documents/by-file-key?file_key={}",
+                        urlencoding::encode(&file_key)
+                    ))
+                    .build(),
+            )
+            .await;
+
+        assert_eq!(
+            resp.status,
+            StatusCode::FORBIDDEN,
+            "key not minted for the caller must not be reapable ({file_key}); body: {}",
+            resp.text()
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------
