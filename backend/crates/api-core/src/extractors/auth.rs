@@ -84,20 +84,25 @@ fn jwt_verifier() -> Result<&'static JwtVerifier, &'static str> {
         if secret.len() < 32 {
             return Err("JWT_SECRET must be at least 32 characters".to_string());
         }
-        let mut validation = Validation::default();
         // Validation::default() already requires `exp` and checks signature.
         // We accept the JwtService's default HS256 alg.
-        validation.leeway = 30; // 30s clock skew tolerance
-                                // Bind the first-party iss/aud claims (GH #3427). jsonwebtoken
-                                // v10 treats both leniently when configured this way: a token
-                                // whose `iss`/`aud` is PRESENT must match, while a token that
-                                // OMITS the claim is still accepted (`set_audience`/`set_issuer`
-                                // do not add the claim to `required_spec_claims`). So already-
-                                // issued tokens and sibling services that have not adopted the
-                                // claims keep working, and a token stamped for a different
-                                // context is rejected. NB in v10 a token carrying an `aud` that
-                                // no validator expects is rejected outright, so this binding is
-                                // what lets the aud-stamped tokens through here at all.
+        // jsonwebtoken 11 makes `Validation`'s fields publicly constructible, so
+        // clippy's `field_reassign_with_default` now fires on a post-default field
+        // write; initialise `leeway` via struct-update form instead.
+        let mut validation = Validation {
+            leeway: 30, // 30s clock skew tolerance
+            ..Default::default()
+        };
+        // Bind the first-party iss/aud claims (GH #3427). jsonwebtoken
+        // v10 treats both leniently when configured this way: a token
+        // whose `iss`/`aud` is PRESENT must match, while a token that
+        // OMITS the claim is still accepted (`set_audience`/`set_issuer`
+        // do not add the claim to `required_spec_claims`). So already-
+        // issued tokens and sibling services that have not adopted the
+        // claims keep working, and a token stamped for a different
+        // context is rejected. NB in v10 a token carrying an `aud` that
+        // no validator expects is rejected outright, so this binding is
+        // what lets the aud-stamped tokens through here at all.
         validation.set_issuer(&[JWT_ISSUER]);
         validation.set_audience(&[JWT_AUDIENCE]);
         Ok(JwtVerifier {
