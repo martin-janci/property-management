@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-02T16:31:33Z",
+  "archived_at": "2026-12-02T16:42:21Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -19822,6 +19822,29 @@
       }
     },
     {
+      "id": "code-review-reality-server-branding-color-no-validation",
+      "action": "reality server branding color no validation",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-12"
+      },
+      "dev_reconciled": {
+        "landing_pr": "#3852",
+        "note": "branding-color validation already on dev (validate_hex_color)",
+        "at": "2026-12-02T16:41:40Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-branding-color-unvalidated",
       "action": "reality server branding color unvalidated",
       "owner_role": "pm-backend",
@@ -20287,6 +20310,29 @@
         "merged_pr": 3612,
         "merged_at": "2026-11-20T00:37:22Z",
         "at": "2026-11-20T02:23:34Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-import-history-trunc",
+      "action": "reality server import history trunc",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-12"
+      },
+      "dev_reconciled": {
+        "landing_pr": "#3610/#3612",
+        "note": "already fixed on dev; stale signal-promote item",
+        "at": "2026-12-02T16:42:21Z"
       }
     },
     {
@@ -21313,6 +21359,29 @@
         "merged_pr": 3617,
         "merged_at": "2026-11-19T22:49:51Z",
         "at": "2026-11-20T02:23:34Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-record-view-no-rate-limit",
+      "action": "reality server record view no rate limit",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-12"
+      },
+      "dev_reconciled": {
+        "landing_pr": "#3617",
+        "note": "already fixed on dev; stale signal-promote item",
+        "at": "2026-12-02T16:42:21Z"
       }
     },
     {

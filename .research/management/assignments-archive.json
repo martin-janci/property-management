@@ -19506,6 +19506,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-server-branding-color-no-validation",
+      "branch": "auto-impl/code-review-reality-server-branding-colo-3fd3b13a",
+      "status": "failed",
+      "claimed_at": "2026-12-02T16:30:49Z",
+      "last_updated": "2026-12-02T16:41:40Z",
+      "status_changed_at": "2026-12-02T16:41:40Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend scope_drift=false code_reuse_warn=none note=duplicate; already implemented on dev by #3852 (validate_hex_color) [no-op]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-server-branding-color-unvalidated",
       "branch": "auto-impl/code-review-reality-server-branding-colo-2c625624",
       "status": "merged",
@@ -19950,6 +19972,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 1,
       "merge_attempted_at": "2026-11-19T10:41:05Z"
+    },
+    {
+      "task_id": "code-review-reality-server-import-history-trunc",
+      "branch": "auto-impl/code-review-reality-server-import-histor-f43cff83",
+      "status": "failed",
+      "claimed_at": "2026-12-02T16:30:49Z",
+      "last_updated": "2026-12-02T16:42:21Z",
+      "status_changed_at": "2026-12-02T16:42:21Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=reality-server-rust scope_drift=false code_reuse_warn=none note=no-defect-found; import-history already paginates (clamp_list_limit) landed #3610/#3612 [no-op]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-reality-server-import-jobs-limit-unclamped",
@@ -20933,6 +20977,28 @@
       "merge_attempted_at": "2026-11-19T22:42:38Z",
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "code-review-reality-server-record-view-no-rate-limit",
+      "branch": "auto-impl/code-review-reality-server-record-view-n-19747593",
+      "status": "failed",
+      "claimed_at": "2026-12-02T16:30:49Z",
+      "last_updated": "2026-12-02T16:42:21Z",
+      "status_changed_at": "2026-12-02T16:42:21Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend scope_drift=false code_reuse_warn=none note=already-fixed-on-dev by PR #3617 (per-IP TenantRateLimiterSet 429 + regression test) [no-op]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-reality-server-redirect-backslash-bypass",
@@ -42096,5 +42162,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-02T14:38:03Z"
+  "archived_at": "2026-12-02T16:42:21Z"
 }
