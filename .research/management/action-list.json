@@ -1291,20 +1291,6 @@
       }
     },
     {
-      "id": "pm-scrum-master-i18n-flip-countdown-7d-2026-11-24-retry1",
-      "action": "i18n warn→error flip countdown T-7d (2026-12-01). Promote-or-close the two remaining mobile-RN drafts #3676 (raw status) + #3677 (hardcoded button labels) by 2026-11-29 (5 days). [retry 1/2 of failed pm-scrum-master-i18n-flip-countdown-7d-2026-11-24]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=pm-scrum-master-i18n-flip-countdown-7d-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T14:42:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "retry_of": "pm-scrum-master-i18n-flip-countdown-7d-2026-11-24",
-      "retry_round": 1
-    },
-    {
       "id": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24-retry1",
       "action": "Resolve dispatcher stall #3357 non-mechanical remainder — #3718 landed the mechanical key-union resolver; reviewer-approved PRs across two merge waves (82+) still blocked. [retry 1/2 of failed pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24]",
       "owner_role": "pm-tech-lead",

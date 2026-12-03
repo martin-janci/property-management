@@ -97,23 +97,23 @@
       "branch": "auto-impl/pm-scrum-master-resolve-dispatcher-stall-14d7c16f",
       "status": "review",
       "claimed_at": "2026-12-03T00:31:12Z",
-      "last_updated": "2026-12-03T02:41:38Z",
+      "last_updated": "2026-12-03T10:32:02Z",
       "status_changed_at": "2026-12-03T02:41:38Z",
       "pr_number": 4005,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4005",
       "merged_at": null,
       "specialist": "pm-tech-lead",
       "implementer_summary": "pr=4005 status=done specialist=pm-tech-lead scope_drift=false note=orphaned-base (git rebase --onto) driver + 7-case smoke test + ppt-pr-merge SKILL/rebaser-prompt updates for #3357 non-mechanical remainder [fix_round1: set-e footgun fixed, 8c87ef49 pushed, re-review pending]",
-      "reviewer_summary": "verdict=changes head_oid=abe1e2acf78e3b9a7fc6bd5cc69b936925184126 note=errexit-footgun-in-conflict-loop(set-e-breaks-multi-commit-continue);safe-injection-forcepush-clean;tests-real-7of7;review-post-blocked-422-own-pr",
-      "last_reviewed_oid": "abe1e2acf78e3b9a7fc6bd5cc69b936925184126",
+      "reviewer_summary": "verdict=approve head_oid=8c87ef4912564ec08ca7ae65d5cf3cf628300364 note=set-e-footgun-fixed(set+e-scoped-with-documented-rationale);conflict-loop-bounded-MAX_STEPS=200;research-take-base(--ours)-else-exit2-hands-back;ci-green;scripts+prompts-only-no-prod-code",
+      "last_reviewed_oid": "8c87ef4912564ec08ca7ae65d5cf3cf628300364",
       "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 1,
-      "merge_attempted_at": null
+      "merge_attempted_at": "2026-12-03T10:32:02Z"
     }
   ],
-  "generated": "2026-12-03T08:33:37Z"
+  "generated": "2026-12-03T10:32:02Z"
 }

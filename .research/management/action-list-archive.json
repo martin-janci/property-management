@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-03T08:33:47Z",
+  "archived_at": "2026-12-03T10:32:46Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -39181,6 +39181,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-24T16:26:35Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-i18n-flip-countdown-7d-2026-11-24-retry1",
+      "action": "i18n warn→error flip countdown T-7d (2026-12-01). Promote-or-close the two remaining mobile-RN drafts #3676 (raw status) + #3677 (hardcoded button labels) by 2026-11-29 (5 days). [retry 1/2 of failed pm-scrum-master-i18n-flip-countdown-7d-2026-11-24]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=pm-scrum-master-i18n-flip-countdown-7d-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T14:42:00Z) | gc1-reconcile 2026-12-03T10:27:04Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "pm-scrum-master-i18n-flip-countdown-7d-2026-11-24",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4003,
+        "merged_at": "2026-12-03T08:29:16Z",
+        "at": "2026-12-03T10:27:04Z"
       }
     },
     {
