@@ -853,24 +853,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-feedimport-no-error-state",
-      "action": "reality web feedimport no error state",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T16:27:17Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-11"
-      }
-    },
-    {
       "id": "code-review-ppt-web-core-api-base-url-env-split",
       "action": "ppt web core api base url env split",
       "owner_role": "pm-backend",
@@ -1391,6 +1373,47 @@
       "first_open_at": "2026-12-03T00:27:08Z",
       "retry_of": "code-review-api-handlers-webhook-ssrf-loopback-failopen",
       "retry_round": 1
+    },
+    {
+      "id": "gh-issue-3996",
+      "action": "Follow-up: duplicate migration 00252 (build-breaking) + fire-and-forget report/automation workers (PR #3794) (Closes #3996)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-03T08:33:25Z (#3996)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T08:33:25Z",
+      "issue_ref": {
+        "number": 3996,
+        "url": "https://github.com/martin-janci/property-management/issues/3996",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4001",
+      "action": "stalled-pr: pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39 (approved PR #3987 — non-mechanical conflict) (Closes #4001)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-03T08:33:25Z (#4001)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T08:33:25Z",
+      "issue_ref": {
+        "number": 4001,
+        "url": "https://github.com/martin-janci/property-management/issues/4001",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      }
     }
   ],
   "generated": "2026-12-02T04:15:01Z"

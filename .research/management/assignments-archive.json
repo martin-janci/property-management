@@ -22973,6 +22973,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-reality-web-feedimport-no-error-state",
+      "branch": "auto-impl/code-review-reality-web-feedimport-no-er-be8495fc",
+      "status": "merged",
+      "claimed_at": "2026-12-03T00:31:12Z",
+      "last_updated": "2026-12-03T08:33:37Z",
+      "status_changed_at": "2026-12-03T08:33:37Z",
+      "pr_number": 4004,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4004",
+      "merged_at": "2026-12-03T08:27:58Z",
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4004 status=done specialist=nextjs-web scope_drift=true note=FeedImport error state (role=alert+retry) mirroring #3998; 6 locales + 3 regression tests; IG3 two-commit split; verify green",
+      "reviewer_summary": "verdict=approve head_oid=92ed75a47be22cd424f6751b193ef2cdc696d45b note=error-state-correct;scopedrift=false-positive;i18n-6-locales-complete;test-real-IG3;review-post-blocked-422-own-pr",
+      "last_reviewed_oid": "92ed75a47be22cd424f6751b193ef2cdc696d45b",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-formatprice-hardcoded-locale",
       "branch": "auto-impl/code-review-reality-web-formatprice-hard-b9baf631",
       "status": "merged",
@@ -36815,6 +36837,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-i18n-flip-countdown-7d-2026-11-24-retry1",
+      "branch": "auto-impl/pm-scrum-master-i18n-flip-countdown-7d-2-3ea64c35",
+      "status": "merged",
+      "claimed_at": "2026-12-03T00:31:12Z",
+      "last_updated": "2026-12-03T08:33:37Z",
+      "status_changed_at": "2026-12-03T08:33:37Z",
+      "pr_number": 4003,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4003",
+      "merged_at": "2026-12-03T08:29:16Z",
+      "specialist": "pm-scrum-master",
+      "implementer_summary": "pr=4003 status=done specialist=pm-scrum-master scope_drift=false note=both target drafts already dispositioned (#3677 merged, #3676 closed→superseded by #3803); warn→error flip already landed (#3994); docs coordination note",
+      "reviewer_summary": "verdict=approve head_oid=aece6870bdedbf5c449c1189cdf93816fbe02e7d note=docs-disposition-clean;review-post-blocked-422-own-pr",
+      "last_reviewed_oid": "aece6870bdedbf5c449c1189cdf93816fbe02e7d",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
       "branch": "auto-impl/pm-scrum-master-land-the-2026-12-01-i18n-a53c07cc",
       "status": "failed",
@@ -42228,5 +42272,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-03T00:34:53Z"
+  "archived_at": "2026-12-03T08:33:42Z"
 }

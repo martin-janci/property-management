@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-03T02:32:44Z",
+  "archived_at": "2026-12-03T08:33:47Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -23410,6 +23410,30 @@
         "generated": "2026-08-27T00:00:00Z"
       },
       "gc1_closed": "no-op: already resolved on origin/dev (implementer nextjs-web confirmed, no diff) 2026-11-20"
+    },
+    {
+      "id": "code-review-reality-web-feedimport-no-error-state",
+      "action": "reality web feedimport no error state",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-web score=2 vector=bug) | dev-reconcile 2026-12-03T08:32:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-11"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "6e3f35cf4316d91bec67ced884dd48dc4f26eea1",
+        "subject": "code-review-reality-web-feedimport-no-error-state: surface error state for feed-import list (#4004)",
+        "at": "2026-12-03T08:32:57Z"
+      }
     },
     {
       "id": "code-review-reality-web-formatprice-hardcoded-locale",
