@@ -889,20 +889,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-accounting-invoice-form-no-i18n-retry1",
-      "action": "ppt web ui accounting invoice form no i18n [retry 1/2 of failed code-review-ppt-web-ui-accounting-invoice-form-no-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-30T22:27:53Z (retry_of=code-review-ppt-web-ui-accounting-invoice-form-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T17:10:08Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T22:27:53Z",
-      "retry_of": "code-review-ppt-web-ui-accounting-invoice-form-no-i18n",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-ppt-web-ui-building-detail-no-i18n-retry1",
       "action": "ppt web ui building detail no i18n [retry 1/2 of failed code-review-ppt-web-ui-building-detail-no-i18n]",
       "owner_role": "pm-backend",
@@ -914,20 +900,6 @@
       "depends_on": [],
       "first_open_at": "2026-11-30T22:27:53Z",
       "retry_of": "code-review-ppt-web-ui-building-detail-no-i18n",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-ppt-web-ui-moderation-native-prompt-flow-retry1",
-      "action": "ppt web ui moderation native prompt flow [retry 1/2 of failed code-review-ppt-web-ui-moderation-native-prompt-flow]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-30T22:27:53Z (retry_of=code-review-ppt-web-ui-moderation-native-prompt-flow reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T19:29:55Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T22:27:53Z",
-      "retry_of": "code-review-ppt-web-ui-moderation-native-prompt-flow",
       "retry_round": 1
     },
     {

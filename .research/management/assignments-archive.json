@@ -14863,6 +14863,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-accounting-invoice-form-no-i18n-retry1",
+      "branch": "auto-impl/code-review-ppt-web-ui-accounting-invoic-a1b01abf",
+      "status": "failed",
+      "claimed_at": "2026-12-03T12:33:12Z",
+      "last_updated": "2026-12-03T12:40:47Z",
+      "status_changed_at": "2026-12-03T12:40:47Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web scope_drift=false code_reuse_warn=none note=stale duplicate: AccountingInvoiceForm already fully i18n'd + regression-tested by PR #3211; nothing to externalize",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-accounting-invoice-silent-fail",
       "branch": "auto-impl/code-review-ppt-web-ui-accounting-invoic-c06a08f8",
       "status": "merged",
@@ -17499,6 +17521,28 @@
       "scope_drift": null,
       "code_reuse_warn": null,
       "empty_branch": true,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-moderation-native-prompt-flow-retry1",
+      "branch": "auto-impl/code-review-ppt-web-ui-moderation-native-23acea0a",
+      "status": "failed",
+      "claimed_at": "2026-12-03T12:33:12Z",
+      "last_updated": "2026-12-03T12:40:18Z",
+      "status_changed_at": "2026-12-03T12:40:18Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web scope_drift=false code_reuse_warn=none note=already-resolved on dev; moderation flow uses in-app dialogs (TakeModerationActionDialog + EDD/review/appeal), zero native prompt/confirm/alert; guard tests assert never uses window.prompt/alert",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
@@ -42272,5 +42316,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-03T08:33:42Z"
+  "archived_at": "2026-12-03T12:40:47Z"
 }
