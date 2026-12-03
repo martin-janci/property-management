@@ -40,13 +40,36 @@ You are a PR rebaser for a stale approved PR. Inputs: `pr_number=<n>`,
    fi
    git fetch origin dev
    ```
-3. `git rebase origin/dev`
-   - If conflicts ONLY in mechanical paths (sqlx, Cargo.lock, generated
-     openapi/api-client, pnpm-lock.yaml, VERSION) → resolve per
-     `ppt-pr-merge` Step 2 table, `git rebase --continue`.
-   - Any other conflict → `git rebase --abort` and
+3. **Rebase — orphaned-base aware (issue #3357 non-mechanical remainder).**
+   Do NOT run a bare `git rebase origin/dev` and classify the fallout by hand.
+   `dev`'s history is periodically rewritten after a branch is cut (#3301,
+   #3333, #3676, #3677); the branch's fork point then stops being an ancestor of
+   `origin/dev`, so a plain rebase has *no merge base* and replays the whole
+   tree as 100+ add/add conflicts that look like a "real code conflict" but are
+   not. Use the driver, which detects that case and replays only the PR's own
+   commits with `git rebase --onto`, and also takes `dev`'s version of any
+   stale `.research/**` the branch carried (#3528, dispatcher-owned on `dev`):
+   ```bash
+   # Fork point = parent of the PR's first commit (robust across dev rewrites):
+   FP=$(gh pr view <n> --repo martin-janci/property-management \
+          --json commits -q '.commits[0].oid' | xargs -I{} git rev-parse {}^ 2>/dev/null)
+   .claude/skills/ppt-pr-merge/scripts/rebase-pr-onto-base.sh \
+     --branch <head_ref> --base origin/dev ${FP:+--fork-point "$FP"}
+   rc=$?
+   ```
+   - `rc=0` → rebase is clean (plain or `--onto`); proceed to push (step 4).
+   - `rc=2` → genuine non-`.research` conflict; the driver leaves the rebase
+     stopped and prints `conflict-in:<paths>`. If every path is a **mechanical**
+     path (sqlx, Cargo.lock, generated openapi/api-client, pnpm-lock.yaml,
+     VERSION) or an **i18n locale JSON**, resolve it per the `ppt-pr-merge`
+     Step 2 table (locale paths via `scripts/merge-locale-json.py --git <p>`),
+     `git rebase --continue`, then push. Otherwise `git rebase --abort` and
      `gh pr comment <n> --body "Auto-rebase aborted: real code conflict in
      <paths>. Manual rebase required."`, return
      `rebased=false note=conflict-in:<paths>`.
+   - `rc=3` → orphaned history and the fork point could not be determined; pass
+     an explicit `--fork-point` (the `FP` above). If `FP` is also empty, return
+     `rebased=false note=no-fork-point` for operator attention.
+   Run `scripts/test-rebase-pr-onto-base.sh` after touching the driver.
 4. `git push --force-with-lease origin <branch>`
 5. Return EXACTLY: `rebased=<true|false> pr=<n> note=<short>`
