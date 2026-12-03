@@ -194,6 +194,7 @@ async fn link_voice_device_under_rls(
             access_hash,
         )
         .await;
+    guard.release().await;
 
     outcome.map_err(|e| {
         tracing::error!("Failed to upsert voice device: {}", e);
@@ -245,6 +246,7 @@ async fn rotate_voice_device_tokens_under_rls(
             new_access_hash,
         )
         .await;
+    guard.release().await;
 
     outcome.map(|_| ()).map_err(|e| {
         tracing::error!("Failed to update tokens: {}", e);
