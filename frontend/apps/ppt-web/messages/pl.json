@@ -1356,6 +1356,7 @@
     },
     "detail": {
       "personMonths": "Osobomiesiące",
+      "areaValue": "{{value}} m²",
       "type": "Typ",
       "totalArea": "Powierzchnia całkowita",
       "floorFallback": "Piętro {{number}}",

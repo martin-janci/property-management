@@ -1356,6 +1356,7 @@
     },
     "detail": {
       "personMonths": "Osobaměsíce",
+      "areaValue": "{{value}} m²",
       "type": "Typ",
       "totalArea": "Celková plocha",
       "floorFallback": "{{number}}. patro",
