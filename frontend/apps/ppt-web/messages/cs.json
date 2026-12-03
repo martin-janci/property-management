@@ -8664,7 +8664,8 @@
         "loadFailed": "Nastavení propojení se nepodařilo načíst.",
         "saveFailed": "Nastavení se nepodařilo uložit. Zkuste to znovu.",
         "saved": "Nastavení propojení bylo uloženo"
-      }
+      },
+      "loadFailed": "Nepodařilo se načíst propojení platforem"
     },
     "guest": {
       "personalInfo": "Osobní údaje",
@@ -8890,7 +8891,8 @@
       "registerFailed": "Hosta se nepodařilo zaregistrovat",
       "updateFailed": "Hosta se nepodařilo upravit",
       "createFailed": "Hosta se nepodařilo přidat",
-      "deleteFailed": "Hosta se nepodařilo odstranit"
+      "deleteFailed": "Hosta se nepodařilo odstranit",
+      "loadFailed": "Nepodařilo se načíst registrace hostů"
     }
   },
   "onboarding": {
