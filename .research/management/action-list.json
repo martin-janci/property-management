@@ -853,24 +853,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-core-api-base-url-env-split",
-      "action": "ppt web core api base url env split",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T16:27:17Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-05"
-      }
-    },
-    {
       "id": "code-review-api-handlers-voice-webhook-rls-no-release-on-error",
       "action": "api handlers voice webhook rls no release on error",
       "owner_role": "pm-backend",
@@ -887,20 +869,6 @@
         "vector": "bug",
         "generated": "2026-10-05"
       }
-    },
-    {
-      "id": "code-review-ppt-web-ui-building-detail-no-i18n-retry1",
-      "action": "ppt web ui building detail no i18n [retry 1/2 of failed code-review-ppt-web-ui-building-detail-no-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-11-30T22:27:53Z (retry_of=code-review-ppt-web-ui-building-detail-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T17:10:08Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T22:27:53Z",
-      "retry_of": "code-review-ppt-web-ui-building-detail-no-i18n",
-      "retry_round": 1
     },
     {
       "id": "code-review-ppt-web-ui-registry-silent-mutation-errors-retry1",

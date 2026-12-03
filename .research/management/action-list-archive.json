@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-03T18:31:56Z",
+  "archived_at": "2026-12-03T20:32:44Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -12158,6 +12158,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-api-base-url-env-split",
+      "action": "ppt web core api base url env split",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-03T20:27:25Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-05"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4008,
+        "merged_at": "2026-12-03T18:27:52Z",
+        "at": "2026-12-03T20:27:25Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-api-default-export-eager-instance",
       "action": "ppt web core api default export eager instance",
       "owner_role": "pm-tech-lead",
@@ -15614,6 +15639,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-23T18:27:53Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-building-detail-no-i18n-retry1",
+      "action": "ppt web ui building detail no i18n [retry 1/2 of failed code-review-ppt-web-ui-building-detail-no-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-30T22:27:53Z (retry_of=code-review-ppt-web-ui-building-detail-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T17:10:08Z) | gc1-reconcile 2026-12-03T20:27:25Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T22:27:53Z",
+      "retry_of": "code-review-ppt-web-ui-building-detail-no-i18n",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4009,
+        "merged_at": "2026-12-03T18:28:46Z",
+        "at": "2026-12-03T20:27:25Z"
       }
     },
     {
