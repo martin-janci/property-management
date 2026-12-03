@@ -22,13 +22,12 @@ import type {
 } from '@ppt/api-client';
 import { createNeighborHooks, createNeighborsApi, getToken } from '@ppt/api-client';
 import { useMemo } from 'react';
+import { API_BASE_URL } from '../../../lib/apiBaseUrl';
 import type { NeighborView, PrivacySettings } from '../types';
 
 // ---------------------------------------------------------------------------
 // API client factory
 // ---------------------------------------------------------------------------
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
 // NOTE: `createNeighborsApi` bakes the `Authorization: Bearer <token>` header
 // into the returned client at construction time. Callers must re-create the
