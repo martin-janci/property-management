@@ -93,28 +93,6 @@
       "merge_attempted_at": null
     },
     {
-      "task_id": "code-review-ppt-web-core-api-base-url-env-split",
-      "branch": "auto-impl/code-review-ppt-web-core-api-base-url-en-b67313fd",
-      "status": "review",
-      "claimed_at": "2026-12-03T12:33:12Z",
-      "last_updated": "2026-12-03T14:31:26Z",
-      "status_changed_at": "2026-12-03T12:52:03Z",
-      "pr_number": 4008,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4008",
-      "merged_at": null,
-      "specialist": "react-web",
-      "implementer_summary": "pr=4008 status=done specialist=react-web scope_drift=true code_reuse_warn=none note=unified ppt-web core API base URL (VITE_API_URL canonical); new lib/apiBaseUrl.ts single source + inventory guard test (red->green two-commit proof); verify OK (biome/typecheck clean, 16896 tests pass); scope_drift is false-positive wrong-owner hint — all 12 paths in frontend/apps/ppt-web",
-      "reviewer_summary": "verdict=approve head_oid=ddc0537c4d9e786ab8cd229f3745637e7c971245 note=unify core API base URL onto single VITE_API_URL via shared helper + inventory guard test; correct, scoped",
-      "last_reviewed_oid": "ddc0537c4d9e786ab8cd229f3745637e7c971245",
-      "scope_drift": true,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
-    },
-    {
       "task_id": "code-review-api-handlers-voice-webhook-rls-no-release-on-error",
       "branch": "auto-impl/code-review-api-handlers-voice-webhook-r-3f1f3f45",
       "status": "review",
@@ -135,29 +113,7 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
-    },
-    {
-      "task_id": "code-review-ppt-web-ui-building-detail-no-i18n-retry1",
-      "branch": "auto-impl/code-review-ppt-web-ui-building-detail-n-45026c41",
-      "status": "review",
-      "claimed_at": "2026-12-03T12:33:12Z",
-      "last_updated": "2026-12-03T14:31:26Z",
-      "status_changed_at": "2026-12-03T13:04:35Z",
-      "pr_number": 4009,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4009",
-      "merged_at": null,
-      "specialist": "react-web",
-      "implementer_summary": "pr=4009 status=done specialist=react-web scope_drift=false code_reuse_warn=none note=externalized m² area unit -> buildings.detail.areaValue in all 6 locales + t() in BuildingDetailPage; verify green (fd3f042); IG3 2-commit TDD (1398/1398) + locale-parity pass",
-      "reviewer_summary": "verdict=approve head_oid=e74cdda913713c4c4a404639c29bab1a844a122a note=route building-detail m2 through i18n areaValue key across 6 locales + token test; correct",
-      "last_reviewed_oid": "e74cdda913713c4c4a404639c29bab1a844a122a",
-      "scope_drift": false,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-03T14:36:02Z"
+  "generated": "2026-12-03T18:32:04Z"
 }

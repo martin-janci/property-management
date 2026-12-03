@@ -1263,20 +1263,6 @@
       }
     },
     {
-      "id": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24-retry1",
-      "action": "Resolve dispatcher stall #3357 non-mechanical remainder — #3718 landed the mechanical key-union resolver; reviewer-approved PRs across two merge waves (82+) still blocked. [retry 1/2 of failed pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24]",
-      "owner_role": "pm-tech-lead",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T14:52:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "retry_of": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-reality-web-pricemap-hardcoded-locale-retry1",
       "action": "reality web pricemap hardcoded locale [retry 1/2 of failed code-review-reality-web-pricemap-hardcoded-locale]",
       "owner_role": "pm-backend",

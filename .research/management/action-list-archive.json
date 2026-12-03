@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-03T12:40:47Z",
+  "archived_at": "2026-12-03T18:31:56Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -39631,6 +39631,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-24T16:26:35Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24-retry1",
+      "action": "Resolve dispatcher stall #3357 non-mechanical remainder — #3718 landed the mechanical key-union resolver; reviewer-approved PRs across two merge waves (82+) still blocked. [retry 1/2 of failed pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24]",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T14:52:00Z) | gc1-reconcile 2026-12-03T18:30:39Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4005,
+        "merged_at": "2026-12-03T14:32:01Z",
+        "at": "2026-12-03T18:30:39Z"
       }
     },
     {
