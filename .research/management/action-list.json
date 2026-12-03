@@ -1270,6 +1270,175 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-02",
       "first_open_at": "2026-12-02T04:15:01Z"
+    },
+    {
+      "id": "stalled-review-pr-3446",
+      "action": "stalled review: PR #3446 chore(deps) bump expo-secure-store 57.0.3->58.0.3 (19d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3447",
+      "action": "stalled review: PR #3447 chore(deps-dev) bump vitest 4.1.11->5.1.2 (19d idle, major)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3448",
+      "action": "stalled review: PR #3448 chore(deps) bump expo-device 57.0.2->58.0.5 (19d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3449",
+      "action": "stalled review: PR #3449 chore(deps) bump expo-status-bar 57.0.1->58.0.5 (19d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3634",
+      "action": "stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      }
+    },
+    {
+      "id": "pm-scrum-master-i18n-flip-countdown-7d-2026-11-24-retry1",
+      "action": "i18n warn→error flip countdown T-7d (2026-12-01). Promote-or-close the two remaining mobile-RN drafts #3676 (raw status) + #3677 (hardcoded button labels) by 2026-11-29 (5 days). [retry 1/2 of failed pm-scrum-master-i18n-flip-countdown-7d-2026-11-24]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=pm-scrum-master-i18n-flip-countdown-7d-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T14:42:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "pm-scrum-master-i18n-flip-countdown-7d-2026-11-24",
+      "retry_round": 1
+    },
+    {
+      "id": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24-retry1",
+      "action": "Resolve dispatcher stall #3357 non-mechanical remainder — #3718 landed the mechanical key-union resolver; reviewer-approved PRs across two merge waves (82+) still blocked. [retry 1/2 of failed pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24]",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T14:52:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-pricemap-hardcoded-locale-retry1",
+      "action": "reality web pricemap hardcoded locale [retry 1/2 of failed code-review-reality-web-pricemap-hardcoded-locale]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-reality-web-pricemap-hardcoded-locale reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T16:38:27Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "code-review-reality-web-pricemap-hardcoded-locale",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-server-dup-url-validators-retry1",
+      "action": "reality server dup url validators [retry 1/2 of failed code-review-reality-server-dup-url-validators]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-reality-server-dup-url-validators reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T18:45:34Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "code-review-reality-server-dup-url-validators",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-realtormgmt-i18n-gap-retry1",
+      "action": "reality web realtormgmt i18n gap [retry 1/2 of failed code-review-reality-web-realtormgmt-i18n-gap]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-reality-web-realtormgmt-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T08:39:14Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "code-review-reality-web-realtormgmt-i18n-gap",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-api-handlers-webhook-ssrf-loopback-failopen-retry1",
+      "action": "api handlers webhook ssrf loopback failopen [retry 1/2 of failed code-review-api-handlers-webhook-ssrf-loopback-failopen]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-api-handlers-webhook-ssrf-loopback-failopen reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T15:36:28Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "code-review-api-handlers-webhook-ssrf-loopback-failopen",
+      "retry_round": 1
     }
   ],
   "generated": "2026-12-02T04:15:01Z"
