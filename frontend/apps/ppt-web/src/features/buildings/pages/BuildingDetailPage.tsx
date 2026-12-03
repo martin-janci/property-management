@@ -195,7 +195,9 @@ export function BuildingDetailPage({ buildingId }: BuildingDetailPageProps) {
               <div className="bg-gray-50 rounded-lg p-4">
                 <p className="text-sm text-gray-500">{t('buildings.detail.totalArea')}</p>
                 <p className="text-lg font-semibold text-gray-900">
-                  {building.totalAreaM2.toLocaleString(getActiveLocale())} m²
+                  {t('buildings.detail.areaValue', {
+                    value: building.totalAreaM2.toLocaleString(getActiveLocale()),
+                  })}
                 </p>
               </div>
             )}
@@ -263,7 +265,11 @@ export function BuildingDetailPage({ buildingId }: BuildingDetailPageProps) {
                   {area.description && (
                     <p className="text-sm text-gray-600 mt-1">{area.description}</p>
                   )}
-                  {area.areaM2 && <p className="text-sm text-gray-500 mt-1">{area.areaM2} m²</p>}
+                  {area.areaM2 && (
+                    <p className="text-sm text-gray-500 mt-1">
+                      {t('buildings.detail.areaValue', { value: area.areaM2 })}
+                    </p>
+                  )}
                 </div>
               ))}
             </div>

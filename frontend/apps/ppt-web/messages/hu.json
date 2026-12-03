@@ -1346,6 +1346,7 @@
     },
     "detail": {
       "personMonths": "Személyhónapok",
+      "areaValue": "{{value}} m²",
       "type": "Típus",
       "totalArea": "Teljes alapterület",
       "floorFallback": "{{number}}. emelet",

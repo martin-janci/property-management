@@ -1346,6 +1346,7 @@
     },
     "detail": {
       "personMonths": "Person-months",
+      "areaValue": "{{value}} m²",
       "type": "Type",
       "totalArea": "Total Area",
       "floorFallback": "Floor {{number}}",
