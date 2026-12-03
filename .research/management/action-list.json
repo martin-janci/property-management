@@ -853,24 +853,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-crmconn-no-error-state",
-      "action": "reality web crmconn no error state",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T16:27:17Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-11"
-      }
-    },
-    {
       "id": "code-review-reality-web-feedimport-no-error-state",
       "action": "reality web feedimport no error state",
       "owner_role": "pm-backend",
@@ -891,24 +873,6 @@
     {
       "id": "code-review-ppt-web-core-api-base-url-env-split",
       "action": "ppt web core api base url env split",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T16:27:17Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-10-05"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-rentals-query-no-error-state",
-      "action": "ppt web core rentals query no error state",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",
@@ -1224,18 +1188,6 @@
       "action": "Continue watch-module decomposition — sso / financial / lease / llm_document, one module per PR; include workflow_executor.rs churn triage",
       "owner_role": "pm-backend",
       "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-02",
-      "first_open_at": "2026-12-02T04:15:01Z"
-    },
-    {
-      "id": "pm-scrum-master-record-3988-counter-reconcile-2026-12-02",
-      "action": "Reconcile sprint-status.yaml: record #3988 vote.rs split against modules-under-watch; merge doc PRs #3987 / #3992 / #3993; decide batch/close policy for Expo 58 + vitest 5 bumps",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
       "dependency": "none",
       "depends_on": [],
       "status": "open",

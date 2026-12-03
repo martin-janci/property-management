@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-02T16:42:21Z",
+  "archived_at": "2026-12-03T02:32:44Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -14240,6 +14240,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-rentals-query-no-error-state",
+      "action": "ppt web core rentals query no error state",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-03T02:27:08Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-05"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3999,
+        "merged_at": "2026-12-03T00:30:26Z",
+        "at": "2026-12-03T02:27:08Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-reports-route-stub-analytics",
       "action": "ppt web core reports route stub analytics",
       "owner_role": "pm-backend",
@@ -23135,6 +23160,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-20T02:23:34Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-crmconn-no-error-state",
+      "action": "reality web crmconn no error state",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-12-03T02:27:08Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-11"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3998,
+        "merged_at": "2026-12-03T00:30:21Z",
+        "at": "2026-12-03T02:27:08Z"
       }
     },
     {
@@ -39403,6 +39453,25 @@
         "merged_pr": 3986,
         "merged_at": "2026-12-01T12:41:08Z",
         "at": "2026-12-01T14:30:15Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-record-3988-counter-reconcile-2026-12-02",
+      "action": "Reconcile sprint-status.yaml: record #3988 vote.rs split against modules-under-watch; merge doc PRs #3987 / #3992 / #3993; decide batch/close policy for Expo 58 + vitest 5 bumps",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02 | gc1-reconcile 2026-12-03T02:27:08Z",
+      "first_open_at": "2026-12-02T04:15:01Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3997,
+        "merged_at": "2026-12-03T00:30:00Z",
+        "at": "2026-12-03T02:27:08Z"
       }
     },
     {

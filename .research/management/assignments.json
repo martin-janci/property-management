@@ -22,7 +22,7 @@
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-29T08:32:00Z",
       "quarantined_at": "2026-11-29T10:39:31Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict \u2014 needs manual rebase"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
     },
     {
       "task_id": "pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39",
@@ -46,7 +46,7 @@
       "fix_rounds": 0,
       "merge_attempted_at": "2026-12-01T12:40:24Z",
       "quarantined_at": "2026-12-02T16:26:32Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict \u2014 needs manual rebase"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
     },
     {
       "task_id": "pm-scrum-master-next-watch-module-decompose-2026-12-02",
@@ -59,7 +59,7 @@
       "pr_url": "https://github.com/martin-janci/property-management/pull/4000",
       "merged_at": null,
       "specialist": null,
-      "implementer_summary": "[ci-fail: 7 checks red (test/shards/check/cargo-deny); respawn round=1 to fix build] [re-disposition: sso refactor is clean; CI red is dev-wide dup-migration-00252 #3996, not this PR \u2014 back to review/approved pending #4006 merge+rerun]",
+      "implementer_summary": "[ci-fail: 7 checks red (test/shards/check/cargo-deny); respawn round=1 to fix build] [re-disposition: sso refactor is clean; CI red is dev-wide dup-migration-00252 #3996, not this PR — back to review/approved pending #4006 merge+rerun]",
       "reviewer_summary": "verdict=approve head_oid=c134e1b8533342808351d97b772344ecfe5fd336 note=clean-test-module-extraction-sso-no-prod-change",
       "last_reviewed_oid": "c134e1b8533342808351d97b772344ecfe5fd336",
       "scope_drift": null,
@@ -97,15 +97,15 @@
       "branch": "auto-impl/pm-scrum-master-i18n-flip-countdown-7d-2-3ea64c35",
       "status": "review",
       "claimed_at": "2026-12-03T00:31:12Z",
-      "last_updated": "2026-12-03T00:56:26Z",
+      "last_updated": "2026-12-03T02:35:24Z",
       "status_changed_at": "2026-12-03T00:56:26Z",
       "pr_number": 4003,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4003",
       "merged_at": null,
       "specialist": "pm-scrum-master",
-      "implementer_summary": "pr=4003 status=done specialist=pm-scrum-master scope_drift=false note=both target drafts already dispositioned (#3677 merged, #3676 closed\u2192superseded by #3803); warn\u2192error flip already landed (#3994); docs coordination note",
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
+      "implementer_summary": "pr=4003 status=done specialist=pm-scrum-master scope_drift=false note=both target drafts already dispositioned (#3677 merged, #3676 closed→superseded by #3803); warn→error flip already landed (#3994); docs coordination note",
+      "reviewer_summary": "verdict=approve head_oid=aece6870bdedbf5c449c1189cdf93816fbe02e7d note=docs-disposition-clean;review-post-blocked-422-own-pr",
+      "last_reviewed_oid": "aece6870bdedbf5c449c1189cdf93816fbe02e7d",
       "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -117,23 +117,23 @@
     {
       "task_id": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24-retry1",
       "branch": "auto-impl/pm-scrum-master-resolve-dispatcher-stall-14d7c16f",
-      "status": "review",
+      "status": "in-progress",
       "claimed_at": "2026-12-03T00:31:12Z",
-      "last_updated": "2026-12-03T00:56:26Z",
-      "status_changed_at": "2026-12-03T00:56:26Z",
+      "last_updated": "2026-12-03T02:36:55Z",
+      "status_changed_at": "2026-12-03T02:36:55Z",
       "pr_number": 4005,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4005",
       "merged_at": null,
       "specialist": "pm-tech-lead",
       "implementer_summary": "pr=4005 status=done specialist=pm-tech-lead scope_drift=false note=orphaned-base (git rebase --onto) driver + 7-case smoke test + ppt-pr-merge SKILL/rebaser-prompt updates for #3357 non-mechanical remainder",
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
+      "reviewer_summary": "verdict=changes head_oid=abe1e2acf78e3b9a7fc6bd5cc69b936925184126 note=errexit-footgun-in-conflict-loop(set-e-breaks-multi-commit-continue);safe-injection-forcepush-clean;tests-real-7of7;review-post-blocked-422-own-pr",
+      "last_reviewed_oid": "abe1e2acf78e3b9a7fc6bd5cc69b936925184126",
       "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
-      "fix_rounds": 0,
+      "fix_rounds": 1,
       "merge_attempted_at": null
     },
     {
@@ -141,15 +141,15 @@
       "branch": "auto-impl/code-review-reality-web-feedimport-no-er-be8495fc",
       "status": "review",
       "claimed_at": "2026-12-03T00:31:12Z",
-      "last_updated": "2026-12-03T00:56:26Z",
+      "last_updated": "2026-12-03T02:35:24Z",
       "status_changed_at": "2026-12-03T00:56:26Z",
       "pr_number": 4004,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4004",
       "merged_at": null,
       "specialist": "nextjs-web",
       "implementer_summary": "pr=4004 status=done specialist=nextjs-web scope_drift=true note=FeedImport error state (role=alert+retry) mirroring #3998; 6 locales + 3 regression tests; IG3 two-commit split; verify green",
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
+      "reviewer_summary": "verdict=approve head_oid=92ed75a47be22cd424f6751b193ef2cdc696d45b note=error-state-correct;scopedrift=false-positive;i18n-6-locales-complete;test-real-IG3;review-post-blocked-422-own-pr",
+      "last_reviewed_oid": "92ed75a47be22cd424f6751b193ef2cdc696d45b",
       "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -159,5 +159,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-03T00:56:26Z"
+  "generated": "2026-12-03T02:36:55Z"
 }
