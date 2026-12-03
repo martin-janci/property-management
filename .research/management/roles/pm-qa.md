@@ -1,26 +1,38 @@
-# pm-qa — 2026-11-23
+# pm-qa — 2026-12-03
+
+Produced by the research routine's Phase 1.6 (rotating role: pm-qa).
 
 ## Summary
 
-24 PRs merged in-window, but **12/24 (50%) shipped with zero test files in the diff** — a sharp uptick from the 7/7-tested baseline on 2026-11-09. Three of them are source-only fixes to the newly-split push stack: #3725 (FCM 2xx body-parse → delivered, 1 file), #3726 (worker Redis-requeue drop → bounded retry, 1 file), #3731 (push db-error leak → mapped type, 3 files). The push service now has three untested behavioral changes in flight. Some 0-test PRs are legitimately test-less (#3728 screen-map doc, #3714 30-file locale JSON, #3730 SSO capacity cap — one-line struct change), but the push cluster + #3735 (email action dispatch), #3737 (voice OAuth 503), #3722 ("test(api-server): cover voice oauth refresh rate limiter" but diff shows source-only) need per-PR classification before this becomes a trend. 2026-12-01 mobile i18n lint flip is 8 days out with 7 draft PRs still open.
+Release readiness is **AMBER and trending RED**: dev has two migrations numbered 00252 (build-breaking, #3996), and the big-bang #3794 engine has thin unit coverage — ~13 tests for 2137 lines of `automation_engine.rs`, 7 for `report_generator.rs`, 2 for `routes/reports/schedules.rs`. Sprint test hygiene is otherwise improving: #3991 moved reality-portal inquiry IDOR tests to the gated Postgres suite, #3993 locked in role-gate screen-maps, #3994 flipped mobile biome back to error. Not verified: #3994 CI aftermath; deferred ACC-05 stories (#2555/#2559 in #3992).
 
 ## Next actions
 
-1. **[medium]** Add regression tests covering #3725/#3726/#3731 — three single-file push-stack fixes shipped without test diffs. Dep: pm-backend.
-2. **[low]** Audit this window's 12 no-test-diff PRs — classify each as docs-only, inline-#[cfg(test)], or real test-gap; publish the classification as a prerequisite for a per-crate test-ratio gate. Dep: pm-backend.
-3. **[medium]** Carried from 2026-11-09 — adopt eslint-plugin-react-hooks + i18next/no-literal-string in frontend/apps/mobile, now 90 days unresolved. The 2026-12-01 lint flip is 8 days out and 7 drafts are still in flight. Dep: pm-frontend.
+1. **Fix the duplicate migration 00252** — renumber the automation-engine or portfolio-trends migration (next free is 00254; 00253 taken). Decide which keeps 00252 by checking which has already applied in deployed DBs. Block any release cut until done. — high, pm-backend / pm-tech-lead.
+2. **Add migration-prefix uniqueness check to CI** (`backend.yml` or a script) and a migration-order test that applies all migrations to an empty Postgres. — high, pm-devops.
+3. **Write a risk-based test plan for #3794 services** — (a) `automation_engine`: trigger/condition/action evaluation, loop/recursion guards, RLS/tenant isolation, failure+retry; (b) `report_generator`: output format, empty/large datasets; (c) `reports/schedules.rs`: cron validation, RBAC, sibling scope. RBAC/RLS tests exist; gaps are engine internals and the routes' unhappy paths. — high, pm-backend.
+4. **Add worker-supervision tests** for report + automation workers (#3996 fire-and-forget). Reuse the #3995 reality-server pattern and the scheduler skip-tick test from #3984. — medium, pm-backend.
+5. **Verify the mobile lint-gate flip** (#3994). Confirm `frontend.yml` runs biome for `apps/mobile`, the mobile job is green on dev, no `biome-ignore`/suppression escape hatches; check interaction with the i18n warn→error flip in draft #4003. — medium, pm-frontend.
+6. **Decide ACC-05 deferred stories** (#2555/#2559). Either write explicit acceptance criteria with a dated re-entry trigger, or close them; record the untested-AC gaps so the deferral isn't silent. — low, pm-scrum-master.
 
 ## Risks
 
-- **FCM/worker/push untested fixes cluster (medium/medium)** — three single-file source-only PRs changed push service behavior in one window; next regression here will likely be a real production incident before any test catches it. Mitigation: QA-owned test-shadow burn-down within one sprint-week, plus a #[cfg(test)] requirement on push/* PRs going forward.
-- **i18n flip T-8d burn-down stalled (high/high)** — 7 of 8 open PRs are drafts targeting the 2026-12-01 lint flip, all updated in the last 4 hours. Dispatcher is pushing drafts faster than they land. Mitigation: hard promote-or-close by 2026-11-29 to leave a weekend of drainage.
+- Duplicate 00252 breaks `sqlx migrate` / CI (migrator rejects duplicate versions). A rename-only fix risks inconsistent envs if one 00252 was already applied. **Mitigation:** check `_sqlx_migrations` in staging/dev; renumber the unapplied file; add the prefix-uniqueness guard. — high/high.
+- #3794 engine is untested at its core. Regressions likely to surface only in production. **Mitigation:** follow the risk-based test plan above before enabling for customers. — medium/high.
+- Fire-and-forget report/automation workers (#3996) — silent death stops scheduled reports/workflows with no signal. **Mitigation:** supervise like #3995; add a health or metric signal with a test. — medium/high.
+- Mobile lint-gate flip (#3994) can block unrelated mobile PRs; draft #4003 i18n flip could compound; Expo dependabot #3446-#3449 may hit new lint errors. — medium/medium.
+- Several open drafts (#4002 import-history page-length cap, #4004 feed-import error state) + merged #3998/#3999 change user-visible states. Without loading/error/empty-state tests, new error states can regress; #3987 non-mechanical conflict could drop test changes on hurried resolve. — medium/medium.
 
 ## Open questions
 
-- Is PR #3722's "test(api-server): cover voice oauth refresh rate limiter" misleadingly titled, or are tests embedded inline in `oauth.rs`? The commit message claims coverage but the file list is source-only.
-- Does the push-service test-shadow debt justify a one-shot "push/* changes require matching *_tests.rs diff" lint, or is the inline #[cfg(test)] convention sufficient?
+- Which 00252 migration has already been applied in any deployed environment?
+- Do the #3794 services have tests in `crates/db/tests` or `servers/api-server/tests` beyond the RBAC/RLS/create suites?
+- Is the #3794 engine feature-flagged or live for all tenants?
+- Did #3994 add any biome suppressions? Is the mobile lint job a required check?
+- What are the original acceptance criteria of #2555 and #2559?
 
 ## Decisions needed
 
-- Mandate a #[cfg(test)] block (or paired *_tests.rs diff) for every PR touching push/apns.rs, push/fcm.rs, or push/worker.rs — three single-file source-only fixes landed this window. Owner: pm-qa + pm-backend.
-- Investigate the 50% no-test-diff rate on this window's merged PRs — classify each PR as legitimately test-less or test-gap and publish the taxonomy before a corrective gate. Owner: pm-qa.
+- Which migration keeps 00252, and is renumbering safe given deployed state? — owner: pm-tech-lead
+- Block the next dev→main release until #3996 is resolved, or ship with the workers explicitly flagged off? — owner: pm-tech-lead
+- Keep or close the deferred ACC-05 stories? — owner: pm-scrum-master

@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-02T04:14:00Z",
-  "last_run_ms": 180000,
-  "last_pr_seen": 3989,
-  "last_issue_seen": 3963,
-  "last_commit_sha": "782ff8cf7ba4ce0f2d51449072ed66e6859cb4bf",
+  "last_run_iso": "2026-12-03T04:23:52Z",
+  "last_run_ms": 1,
+  "last_pr_seen": 3999,
+  "last_issue_seen": 4001,
+  "last_commit_sha": "0a6e20f8faef3c5de46f9ce3f433ba8fceebe76e",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -846,6 +846,21 @@
       "runs_seen": 1,
       "last_seen": "2026-12-01",
       "recent_churn": 84
+    },
+    "backend/servers/api-server/src/services/automation_engine.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-03",
+      "recent_churn": 2137
+    },
+    "backend/servers/api-server/src/services/report_generator.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-03",
+      "recent_churn": 695
+    },
+    "backend/servers/api-server/src/routes/reports/schedules.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-03",
+      "recent_churn": 694
     }
   },
   "seen_signals": [
@@ -893,6 +908,7 @@
     "churn-hotspot-backend/crates/db/src/repositories/rental.rs",
     "churn-hotspot-backend/crates/db/tests/suite_4.rs",
     "churn-hotspot-backend/crates/integrations/src/booking/mod.rs",
+    "churn-hotspot-backend/crates/integrations/src/workflow_executor.rs",
     "churn-hotspot-backend/deny.toml",
     "churn-hotspot-backend/servers/api-server/src/main.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/ai.rs",
@@ -914,12 +930,14 @@
     "churn-hotspot-backend/servers/api-server/src/routes/platform_admin.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/registry.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/reports.rs",
+    "churn-hotspot-backend/servers/api-server/src/routes/reports/schedules.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/suspend_cascade.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/violations.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/voice_webhooks.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/voice_webhooks/oauth.rs",
     "churn-hotspot-backend/servers/api-server/src/services/actions/api_call.rs",
     "churn-hotspot-backend/servers/api-server/src/services/auth_policy.rs",
+    "churn-hotspot-backend/servers/api-server/src/services/automation_engine.rs",
     "churn-hotspot-backend/servers/api-server/src/services/notification.rs",
     "churn-hotspot-backend/servers/api-server/src/services/notification_digest.rs",
     "churn-hotspot-backend/servers/api-server/src/services/oauth.rs",
@@ -927,6 +945,7 @@
     "churn-hotspot-backend/servers/api-server/src/services/push/fcm.rs",
     "churn-hotspot-backend/servers/api-server/src/services/push_fanout.rs",
     "churn-hotspot-backend/servers/api-server/src/services/quiet_hours_drain.rs",
+    "churn-hotspot-backend/servers/api-server/src/services/report_generator.rs",
     "churn-hotspot-backend/servers/api-server/src/services/voice_oauth.rs",
     "churn-hotspot-backend/servers/api-server/src/services/workflow_executor.rs",
     "churn-hotspot-backend/servers/api-server/tests/auth_tests.rs",
@@ -974,6 +993,7 @@
     "churn-hotspot-frontend/apps/mobile/package.json",
     "churn-hotspot-frontend/apps/mobile/src/App.outageNewsDetail.test.tsx",
     "churn-hotspot-frontend/apps/mobile/src/App.tsx",
+    "churn-hotspot-frontend/apps/mobile/src/components/NavButton.tsx",
     "churn-hotspot-frontend/apps/mobile/src/contexts/AuthContext.tsx",
     "churn-hotspot-frontend/apps/mobile/src/hooks/useOfflineSupport.ts",
     "churn-hotspot-frontend/apps/mobile/src/screens/announcements/AnnouncementsScreen.test.ts",
@@ -1050,6 +1070,8 @@
     "code-review-api-core-api-call-client-build-expect",
     "code-review-api-core-apns-410-body-parse-stale-missed",
     "code-review-api-core-apns-jwt-per-send-mint",
+    "code-review-api-core-automation-f64-amount-loss",
+    "code-review-api-core-automation-f64-epsilon-eq",
     "code-review-api-core-client-ip-cf-spoof",
     "code-review-api-core-digest-abandoned-no-terminal-state",
     "code-review-api-core-digest-candidates-inner-join-refresh-tokens",
@@ -1140,6 +1162,7 @@
     "code-review-mobile-native-kmp-sso-error-body-unguarded",
     "code-review-mobile-native-kmp-viewings-load-silent-empty",
     "code-review-mobile-rn-auth-restore-stale-token",
+    "code-review-mobile-rn-biome-lint-gate-tripped",
     "code-review-mobile-rn-biometric-prompt-i18n",
     "code-review-mobile-rn-deeplink-init-unhandled",
     "code-review-mobile-rn-deeplink-pending-cross-user",
@@ -1153,6 +1176,7 @@
     "code-review-mobile-rn-helpcenter-content-hardcoded-english",
     "code-review-mobile-rn-helpcenter-untested",
     "code-review-mobile-rn-meter-reading-no-numeric-validation",
+    "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
     "code-review-mobile-rn-news-personmonths-badge-untranslated",
     "code-review-mobile-rn-offline-permanent-4xx-silent-drop",
     "code-review-mobile-rn-offline-sync-false-complete",
@@ -1165,6 +1189,7 @@
     "code-review-mobile-rn-report-fault-category-chips-english",
     "code-review-mobile-rn-report-fault-fake-submit",
     "code-review-mobile-rn-screens-mock-data",
+    "code-review-mobile-rn-sync-components-zero-tests",
     "code-review-mobile-rn-thread-send-silent-fail",
     "code-review-mobile-rn-vote-list-cast",
     "code-review-mobile-rn-vote-xform-untested",
@@ -1329,6 +1354,7 @@
     "dep-update-noise-2026-11-01-grouped",
     "dep-update-noise-2026-11-04-grouped",
     "dep-update-noise-2026-11-24-grouped",
+    "dep-update-noise-2026-12-02-stalled-5",
     "dep-update-noise-pr-1333",
     "dep-update-noise-pr-1390",
     "dep-update-noise-pr-1414",
@@ -1384,6 +1410,7 @@
     "dep-update-noise-pr-3442",
     "dep-update-noise-pr-3443",
     "dep-update-noise-pr-3444",
+    "dep-update-noise-pr-3444-closed",
     "dep-update-noise-pr-3445",
     "dep-update-noise-pr-3446",
     "dep-update-noise-pr-3447",
@@ -1564,6 +1591,7 @@
     "screen-map-drift-pr-3899-ppt",
     "screen-map-drift-pr-3950-ppt",
     "screen-map-drift-pr-3966-ppt",
+    "screen-map-drift-pr-3999-ppt",
     "screen-map-drift-pr-460-reality",
     "screen-map-drift-pr-464-ppt",
     "screen-map-drift-pr-547-ppt",
@@ -1583,7 +1611,18 @@
     "stalled-review-pr-3075",
     "stalled-review-pr-3108",
     "stalled-review-pr-3119",
+    "stalled-review-pr-3262",
+    "stalled-review-pr-3272",
+    "stalled-review-pr-3276",
+    "stalled-review-pr-3288",
     "stalled-review-pr-3380",
+    "stalled-review-pr-3443",
+    "stalled-review-pr-3444",
+    "stalled-review-pr-3446",
+    "stalled-review-pr-3447",
+    "stalled-review-pr-3448",
+    "stalled-review-pr-3449",
+    "stalled-review-pr-3634",
     "stalled-review-pr-988",
     "standing-scan-admin-web-noop-save-paths",
     "standing-scan-aml-review-decision-cast",
@@ -1651,29 +1690,12 @@
     "untriaged-issue-920",
     "untriaged-issue-950",
     "untriaged-issue-951",
-    "untriaged-issue-952",
-    "churn-hotspot-backend/crates/integrations/src/workflow_executor.rs",
-    "churn-hotspot-frontend/apps/mobile/src/components/NavButton.tsx",
-    "stalled-review-pr-3444",
-    "stalled-review-pr-3443",
-    "stalled-review-pr-3288",
-    "stalled-review-pr-3276",
-    "stalled-review-pr-3272",
-    "stalled-review-pr-3262",
-    "code-review-mobile-rn-biome-lint-gate-tripped",
-    "code-review-mobile-rn-sync-components-zero-tests",
-    "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
-    "stalled-review-pr-3446",
-    "stalled-review-pr-3447",
-    "stalled-review-pr-3448",
-    "stalled-review-pr-3449",
-    "stalled-review-pr-3634",
-    "dep-update-noise-2026-12-02-stalled-5"
+    "untriaged-issue-952"
   ],
   "auto_fix_history": {},
   "review_cursor": {
     "api-handlers": "2026-11-29",
-    "api-core": "2026-11-27",
+    "api-core": "2026-12-03",
     "reality-server": "2026-12-02",
     "ppt-web-ui": "2026-11-24",
     "ppt-web-core": "2026-11-30",
@@ -1682,8 +1704,8 @@
     "mobile-native-kmp": "2026-11-04"
   },
   "stats": {
-    "runs": 135,
-    "vectors_created": 624,
+    "runs": 136,
+    "vectors_created": 630,
     "plans_created": 39,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1699,20 +1721,20 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 3,
+    "next_index": 4,
     "role_last_run": {
       "pm-tech-lead": "2026-11-30",
       "pm-backend": "2026-12-01",
       "pm-frontend": "2026-12-02",
-      "pm-qa": "2026-11-23",
+      "pm-qa": "2026-12-03",
       "pm-devops": "2026-11-24",
       "pm-security": "2026-11-25",
       "pm-data": "2026-11-28",
       "pm-integration": "2026-11-29",
-      "pm-scrum-master": "2026-12-02"
+      "pm-scrum-master": "2026-12-03"
     }
   },
   "coverage_cursor": {
-    "next_index": 4
+    "next_index": 5
   }
 }

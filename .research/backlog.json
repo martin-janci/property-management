@@ -14775,20 +14775,21 @@
       "title": "KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response",
       "vector": "bug",
       "confidence": "medium",
-      "score": 1,
-      "status": "open",
+      "score": 0,
+      "status": "dropped",
       "sources": [
         "rotating-expert-review 2026-11-03 mobile-native-kmp (dispatcher Tier-1d)"
       ],
       "evidence": [
         "See .research/signals/2026-11-03-mobile-native-kmp-tier1d.json for full finding. Catch-up for 2026-11-03 skipped run.",
-        "decayed: no new signals in 14 days — score 2 → 1"
+        "decayed: no new signals in 14 days — score 2 → 1",
+        "decayed: no new signals in 14 days (2026-12-03 — >14d since updated_at 2026-11-18); score 1→0 → dropped"
       ],
       "files": [
         "mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/"
       ],
       "created_at": "2026-11-04",
-      "updated_at": "2026-11-18",
+      "updated_at": "2026-12-03",
       "plan": null
     },
     {
@@ -17861,17 +17862,19 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3444",
+        "PR #3990",
         "stalled-review 2026-12-01"
       ],
       "evidence": [
-        "PR #3444 chore(deps): bump jsonwebtoken 10.4.0->11.1.0 — 18d since last update, no reviewDecision. Auth-critical dependency bump stalled."
+        "PR #3444 chore(deps): bump jsonwebtoken 10.4.0->11.1.0 — 18d since last update, no reviewDecision. Auth-critical dependency bump stalled.",
+        "resolved: PR #3444 closed unmerged 2026-12-02; superseded by #3990 (jsonwebtoken 10→11 rebased + merged)"
       ],
       "files": [],
       "created_at": "2026-12-01",
-      "updated_at": "2026-12-02",
+      "updated_at": "2026-12-03",
       "plan": null
     },
     {
@@ -18182,6 +18185,130 @@
       "files": [],
       "created_at": "2026-12-02",
       "updated_at": "2026-12-02",
+      "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-3999-ppt",
+      "title": "screen-map drift: PR #3999 touched rentals route without updating docs/screens/ppt/",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3999"
+      ],
+      "evidence": [
+        "PR #3999 touched frontend/apps/ppt-web/src/routes/groups/rentals.tsx without updating docs/screens/ppt/rentals-dashboard.md"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/rentals.tsx",
+        "docs/screens/ppt/rentals-dashboard.md"
+      ],
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "plan": null
+    },
+    {
+      "id": "churn-hotspot-backend-servers-api-server-src-services-automation-engine-rs",
+      "title": "churn: backend/servers/api-server/src/services/automation_engine.rs — 2137 lines this run (PR #3794)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "commits 2026-12-02..2026-12-03",
+        "PR #3794"
+      ],
+      "evidence": [
+        "Top-1 churn this run: 2137 add+del lines in services/automation_engine.rs — new workflow-automation engine from PR #3794"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/automation_engine.rs"
+      ],
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "plan": null
+    },
+    {
+      "id": "churn-hotspot-backend-servers-api-server-src-services-report-generator-rs",
+      "title": "churn: backend/servers/api-server/src/services/report_generator.rs — 695 lines this run (PR #3794)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "commits 2026-12-02..2026-12-03",
+        "PR #3794"
+      ],
+      "evidence": [
+        "Top-2 churn this run: 695 add+del lines in services/report_generator.rs — new report-generator service from PR #3794"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/report_generator.rs"
+      ],
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "plan": null
+    },
+    {
+      "id": "churn-hotspot-backend-servers-api-server-src-routes-reports-schedules-rs",
+      "title": "churn: backend/servers/api-server/src/routes/reports/schedules.rs — 694 lines this run (PR #3794)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "commits 2026-12-02..2026-12-03",
+        "PR #3794"
+      ],
+      "evidence": [
+        "Top-3 churn this run: 694 add+del lines in routes/reports/schedules.rs — new report-schedule routes from PR #3794"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/reports/schedules.rs"
+      ],
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "plan": null
+    },
+    {
+      "id": "code-review-api-core-automation-f64-amount-loss",
+      "title": "automation_engine.rs:1504 — invoice total Decimal→f64 conversion for payment.amount is lossy",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-03 api-core"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/services/automation_engine.rs:1504 — invoice total (rust_decimal::Decimal) → total.to_string().parse::<f64>().unwrap_or(0.0) when building payment.amount for condition rule data; lossy on non-f64-roundtrip values and falls back to 0.0 on parse failure. balanceDue on the next line correctly uses .to_string(). Reached from AutomationEngine::run_condition_rules → condition_candidates; value is templated into automation emails/webhooks."
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/automation_engine.rs"
+      ],
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
+      "plan": null
+    },
+    {
+      "id": "code-review-api-core-automation-f64-epsilon-eq",
+      "title": "automation_engine.rs:192 — equals/not_equals uses f64::EPSILON (too tight for decimals)",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-03 api-core"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/services/automation_engine.rs:192,196 — condition_matches uses (a - b).abs() < f64::EPSILON (~2.2e-16) for equals/not_equals on user-supplied JSON numbers; tighter than normal decimal arithmetic (0.1+0.2-0.3 fails), so a rule like 'payment.amount equals 100.50' can evaluate false for semantically-equal data. Use rust_decimal or a relative/absolute tolerance."
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/automation_engine.rs"
+      ],
+      "created_at": "2026-12-03",
+      "updated_at": "2026-12-03",
       "plan": null
     }
   ]

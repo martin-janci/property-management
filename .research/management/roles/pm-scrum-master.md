@@ -1,57 +1,58 @@
-# pm-scrum-master — 2026-12-02
+# pm-scrum-master — 2026-12-03
 
-## Summary
+Produced by the research routine's Phase 1.6 (rotating role analysis).
 
-The Hardening & Refactor sprint (started 2026-11-21) is still blocked on the mobile-native track. #3988 (vote.rs split) is the first real watch-module decomposition since the 2026-12-01 project-state, which had modules at 1/6. The other merges are hardening or test-only changes. 8 open PRs await review or merge, and 5 dependabot bumps have stalled.
+## Exec summary
 
-## Shipped since last run
-
-- #3982 anglicize residual Slovak JSDoc example in documents UI (ppt-web)
-- #3983 Czech translation of registry rules save toasts, with regression guard (ppt-web i18n)
-- #3984 scheduler Skip missed-tick regression test (api-server)
-- #3986 sprint-status note: #3980 mobile App.tsx refactor is outside the 6 watch modules
-- #3988 split `vote.rs` repository into submodules (backend/crates/db) — first completed watch-module decomposition this sprint; counter update pending
-- #3989 lock in voice_webhooks post-split test detection (CI script)
+Nine PRs merged since the last run: error-state fixes, alert-worker supervision, the mobile lint gate, the jsonwebtoken 11 bump and a quarantine batch. All 6 delivery epics are done, and the hardening sprint stands at modules-under-watch 2/6 with the quarantine burn-down well short of target. The top priorities today are the build-breaking duplicate migration fix #4006 and the stalled sprint-status PR #3987/#4001.
 
 ## Sprint progress
 
-- Sprint: Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
-- Workstreams: modules-under-watch in-progress (1/6 before #3988); quarantine burn-down in-progress (3/201, registry 198 rows, due 2027-02-19); mobile-native blocked (0/4)
-- Epics: 1/3 done
+- **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
+- **Epics:** 6/6 done (delivery epics closed)
+- **Workstreams:** modules-under-watch 2/6 (in-progress); release-248 quarantine 3/201 on the sprint-status counter, with #3991 pending reconciliation (in-progress); mobile-native-backlog 0/4 (blocked)
 
-## Blockers
+## Shipped since last run
 
-- mobile-native backlog (4 items) and pm-devops-unblock-mobile-native-cloud-builds — owner: pm-devops — Cloud-runner KMP builds unavailable (#2652, #2966); claimable ≈9/72.
-- PR #3985 (30 expert reviews, 54 security/correctness fixes + simplify) — owner: pm-security — Batch too large for one review pass; risks conflict with #3988 and others; needs splitting or dedicated security review.
-- Stalled dependabot PRs #3446, #3447 (vitest 4→5 major), #3448, #3449, #3634 — owner: pm-tech-lead — Idle 12-19 days with no triage. #3446/#3448/#3449 are expo 57→58 (batch with SDK). #3447 major version bump.
-- Stalled security PRs #3288 (vote ballot ownership), #3276 (manager actions visible to residents) — owner: pm-security — Carried from 2026-12-01 with no movement. #3444 superseded by rebased #3990 (still open).
+- #3999 ppt-web rentals connections/guests query error state
+- #3998 reality-web CRM connections list error state
+- #3997 epic-reconcile: record #3988 vote.rs split against modules-under-watch
+- #3995 reality-server alert workers supervised (no fire-and-forget)
+- #3994 mobile biome lint gate flipped back to error (#3584)
+- #3993 ppt financial screen-maps reconciled with #3966 role-gate lock-in
+- #3992 stalled ACC-05 reviews (#2555-#2559) deferred
+- #3991 quarantine burn-down batch: reality-portal inquiry IDOR tests moved to gated Postgres suite
+- #3990 jsonwebtoken 10→11 bump
 
 ## Next actions
 
-- [high] Review & merge #3990, #3995, #3994; close stale #3444 — owner: pm-security
-- [high] Split or review #3985 in chunks; resolve #3288 and #3276 in the same pass — owner: pm-security
-- [high] Continue watch-module decomposition (sso / financial / lease / llm_document, one per PR); include workflow_executor.rs churn triage — owner: pm-backend
-- [medium] Merge #3991 (reality-portal inquiry IDOR → gated Po); continue quarantine burn-down from the 2 ready-for-dev pm-security rows — owner: pm-backend
-- [medium] Reconcile sprint-status: record #3988 against modules-under-watch; merge doc PRs #3987 / #3992 / #3993; decide batch/close for Expo 58 + vitest 5 — owner: pm-tech-lead
+1. **Merge #4006** (fix duplicate migration 00252 + yanked pin-project-lite) — pm-backend, high. Build-breaking; closes #3996 once the fire-and-forget part is confirmed covered by #3995.
+2. **Unblock #3987/#4001** sprint-status conflict — pm-scrum-master, high. Re-derive the counters against current dev; fold in #3988, #3991, #3997.
+3. **Reconcile #4000** watch-module decomposition record with #3997's modules-under-watch counter — pm-tech-lead, medium. Pick the next module: sso, financial, lease or llm_document.
+4. **Review drafts #4002/#4003/#4004 and land #4005** (orphaned-base rebase driver, addresses dispatcher stall #3357) — pm-backend, medium.
+5. **Triage dependabot #3832/#3831** (cargo-minor-patch 8 updates / sqlx 0.9.1) — pm-devops, low. Both stale since 12-02; sqlx rebase on #4006 and #3990.
+
+## Blockers
+
+- mobile-native-backlog (0/4) — cloud-runner KMP builds are unavailable (#2652, #2966) — pm-devops
+- #3987 sprint-status update (stalled, #4001) — non-mechanical conflict — pm-scrum-master
+- #4006 / #3996 duplicate migration 00252 — build-breaking until merged — pm-backend
 
 ## Risks
 
-- #3985 batch may regress or conflict with the vote.rs split and other fixes (medium / high) — mitigation: rebase onto dev after #3988, review in chunks, CI green per layer.
-- Sprint counters drift because hardening PRs land without moving them (high / low) — mitigation: run map-hardening-prs-to-counters each cycle and record #3988 now.
-- Quarantine registry (198 rows) will not burn down by 2027-02-19 at 3 rows / 11 days (high / medium) — mitigation: convert Postgres-required rows to a gated integration lane in bulk.
-- Expo 57→58 bumps + vitest 5 major age further and conflict with lockfile (medium / medium) — mitigation: take 3 Expo bumps as one batch with SDK upgrade; verify vitest 5 in a separate PR.
-- Mobile-native track stays structurally unclaimable while #2652/#2966 are unresolved (high / medium) — mitigation: escalate to pm-devops.
-
-## Open questions
-
-- Does #3988 vote.rs split move modules-under-watch from 1/6 to 2/6? Verify module list in workstream notes before updating counter.
-- Are #3288 and #3276 still open and unreviewed? 2026-12-02 PR data does not mention them.
-- Are #3987 / #3992 / #3993 doc-only and safe to merge as a batch?
-- Does #3962 (mobile 2FA/password + announcement targets + financial) still need review? Dominates 14-day feature churn.
-- Is there an owner or decision on the Expo SDK 58 upgrade that gates #3446 / #3448 / #3449?
+- Churn in `automation_engine.rs`, `report_generator.rs`, `routes/reports/schedules.rs` — hot files; fire-and-forget worker concern from #3996 may not be fully closed by #3995 (which covered only reality-server alert workers).
+- Quarantine burn-down is slow: 198/201 remain at the last counter update (3 burned); #3991 may be one more batch. Deadline 2027-02-19.
+- Sprint-status counter drift from stalled #3987 + concurrent counter edits (#3997, #4000).
 
 ## Decisions needed
 
-- Accept, split, or reject the large batch #3985 — owner: pm-security
-- Adopt policy of batching Expo 58 bumps with SDK upgrade, or close them and let dependabot reopen — owner: pm-tech-lead
-- Decide whether the cloud runner gets KMP build capability, or mobile-native items move to a non-cloud track — owner: pm-devops
+- Do we treat #3995 as fully closing the fire-and-forget part of #3996, or keep it open for api-server report/automation workers? — owner: pm-tech-lead
+- Should #3987 be superseded by a fresh counters PR rather than rebased? — owner: pm-scrum-master
+
+## Role focus today
+
+- **pm-backend:** Land #4006; continue the quarantine batch
+- **pm-scrum-master:** Resolve the #3987/#4001 conflict
+- **pm-tech-lead:** Pick the next watch module and reconcile #4000
+- **pm-devops:** KMP runner (#2652/#2966); dependabot triage
+- **pm-security:** Confirm IDOR tests moved in #3991 still run in the gated suite

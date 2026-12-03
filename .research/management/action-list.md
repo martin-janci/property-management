@@ -1,6 +1,6 @@
-# Action list — 2026-12-02
+# Action list — 2026-12-03
 
-<sub>Generated: 2026-12-02T04:14:00Z. Canonical: `action-list.json`.</sub>
+<sub>Generated: 2026-12-03T04:22:12Z. Canonical: `action-list.json`.</sub>
 
 | ID | Action | Owner | Priority | Status | Dependency |
 |----|--------|-------|----------|--------|------------|
@@ -97,3 +97,13 @@
 | pm-scrum-master-cloud-runner-kmp-swagger-ui-egress-unblock-2026-11-16 | Unblock mobile-native/KMP and swagger-ui egress in the cloud runner (#2652, #2966). Claimable work is a small share of the backlog, and backend security PRs cannot compile. | pm-scrum-master | high | open | none |
 | pm-scrum-master-unblock-kmp-and-swagger-ui-egress-in-the-cloud-runner-2652-2-2026-11-20 | Unblock KMP and swagger-ui egress in the cloud runner (#2652, #2966) | pm-scrum-master | high | open | none |
 | pm-devops-unblock-mobile-native-cloud-builds | Unblock mobile-native/KMP builds in the cloud runner (issue #2652) — still 5+ open backlog items structurally unclaimable in cloud; now compounded by #2966 so claimable=9/72 (buffer-low) | pm-devops | high | open | none |
+| pm-scrum-master-land-4006-fix-dup-migration-2026-12-03 | Merge #4006 — fix duplicate migration 00252 + yanked pin-project-lite bump. Build-breaking; closes #3996 once fire-and-forget part confirmed covered by #3995. | pm-backend | high | open | none |
+| pm-scrum-master-unblock-3987-sprint-status-2026-12-03 | Unblock #3987/#4001 (stalled sprint-status PR with non-mechanical conflict). Re-derive the counters against current dev; fold in #3988, #3991, #3997. | pm-scrum-master | high | open | none |
+| pm-scrum-master-reconcile-4000-watch-modules-2026-12-03 | Review ready (non-draft) #4000 (watch-module decomposition record); reconcile with #3997's modules-under-watch counter (2/6) so the counter isn't double-counted; pick the next module: sso, financial, lease or llm_document. | pm-tech-lead | medium | open | none |
+| pm-scrum-master-triage-drafts-4002-4005-2026-12-03 | Review drafts #4002/#4003/#4004 (mark ready or close); land #4005 orphaned-base rebase driver (addresses dispatcher stall #3357). | pm-backend | medium | open | none |
+| pm-scrum-master-triage-dependabot-3831-3832-2026-12-03 | Triage dependabot #3832 (cargo-minor-patch, 8 updates) and #3831 (sqlx 0.9.1); sqlx bump must be rebased on top of #4006 and #3990. | pm-devops | low | open | #4006 |
+| pm-qa-add-migration-prefix-ci-guard-2026-12-03 | Add a migration-prefix uniqueness check to CI (backend.yml or script) + a migration-order test that applies all migrations to an empty Postgres. A deliberately duplicated prefix must make CI fail. | pm-devops | high | open | none |
+| pm-qa-risk-based-test-plan-3794-2026-12-03 | Write a risk-based test plan for PR #3794 services (automation_engine: triggers/conditions/actions, loop/recursion guards, RLS isolation, failure+retry; report_generator: output format, empty/large datasets; reports/schedules.rs: cron validation, RBAC, sibling scope). Each module gets ≥1 sqlx::test integration test for an unhappy path. | pm-backend | high | open | none |
+| pm-qa-worker-supervision-tests-2026-12-03 | Add worker-supervision tests for report + automation workers (#3996 fire-and-forget). Reuse the #3995 reality-server alert-worker pattern + the scheduler skip-tick test from #3984. No bare tokio::spawn without a handle remains. | pm-backend | medium | open | none |
+| pm-qa-verify-3994-mobile-lint-gate-2026-12-03 | Verify the mobile biome lint-gate flip (#3994). Confirm frontend.yml runs biome for apps/mobile, the mobile job is green on dev, no biome-ignore / suppression escape hatches added. Then check interaction with the i18n warn→error flip in draft #4003. | pm-frontend | medium | open | none |
+| pm-qa-decide-acc-05-deferred-2555-2559-2026-12-03 | Decide the ACC-05 deferred stories (#2555/#2559). Either write explicit acceptance criteria with a dated re-entry trigger, or close them; record the untested-AC gaps so the deferral is not silent. | pm-scrum-master | low | open | none |

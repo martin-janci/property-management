@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-02T04:14:00Z",
+  "generated": "2026-12-03T04:21:52Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1143,6 +1143,86 @@
       "trigger": "burn-down pace < 17/week for 2 consecutive weeks",
       "status": "open",
       "source": "pm-scrum-master 2026-12-02"
+    },
+    {
+      "id": "pm-scrum-master-churn-3794-workers-fire-forget-2026-12-03",
+      "risk": "Churn in automation_engine.rs, report_generator.rs and routes/reports/schedules.rs shows these are hot files, and the fire-and-forget report/automation worker concern from #3996 may not be fully closed by #3995, which covered the reality-server alert workers only.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Confirm worker supervision for the api-server report and automation workers, or file a separate item.",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-quarantine-burndown-slow-2026-12-03",
+      "risk": "Quarantine burn-down is slow: 198 of 201 rows remained at the last counter update (3 burned), and #3991 may be one more batch. Shared deadline is 2027-02-19.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Set a weekly batch cadence and prefer fix-and-delete over bumping the due date.",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-sprint-status-counter-drift-2026-12-03",
+      "risk": "Sprint-status counters are drifting because #3987 is stalled and multiple PRs (#3997, #4000) edit the same counters.",
+      "probability": "high",
+      "impact": "low",
+      "mitigation": "Serialize counter edits through one PR.",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-duplicate-migration-00252-2026-12-03",
+      "risk": "The duplicate 00252 migration breaks sqlx migrate or CI builds (migrator rejects duplicate versions). A rename-only fix risks leaving environments in an inconsistent state if one 00252 was already applied.",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Check _sqlx_migrations in staging and dev to see which 00252 was applied. Renumber the unapplied file and add a prefix-uniqueness CI guard.",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-3794-engine-undertested-2026-12-03",
+      "risk": "The #3794 engine is untested at its core (~13 unit tests for 2137 lines of automation_engine.rs, 7 for report_generator.rs, 2 for schedules.rs). Regressions likely to surface only in production.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Follow the risk-based test plan (pm-qa-risk-based-test-plan-3794) and add tenant-isolation + failure-path tests before the engine is enabled for customers.",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-report-automation-workers-fire-forget-2026-12-03",
+      "risk": "The report and automation workers are fire-and-forget (#3996). Silent worker death means scheduled reports and workflows stop with no signal.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Supervise the workers as #3995 does and add a health or metric signal with a test.",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-mobile-lint-gate-flip-risk-2026-12-03",
+      "risk": "The mobile lint gate flipped back to error (#3994) can block unrelated mobile PRs, and the open i18n warn-to-error flip (#4003) could add more failures. The Expo dependabot PRs (#3446-#3449) may also hit new lint errors.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Run mobile lint on a rebased dev before merging more mobile PRs, and sequence #4003 after #3994 is confirmed stable.",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-error-state-regression-risk-2026-12-03",
+      "risk": "Several open drafts (#4002 import-history page-length cap, #4004 feed-import error state) and merged error-state PRs (#3998, #3999) change user-visible states. Without tests for loading/error/empty states the new error states can regress. #3987 (#4001) is approved but conflicts non-mechanically; a hurried resolve could drop test changes.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Require error-state and boundary tests in each PR (page cap at max, max+1 and 0). Re-run the full suites on #3987 after the conflict resolve.",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
     }
   ]
 }

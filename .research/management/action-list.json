@@ -1391,7 +1391,119 @@
       "first_open_at": "2026-12-03T00:27:08Z",
       "retry_of": "code-review-api-handlers-webhook-ssrf-loopback-failopen",
       "retry_round": 1
+    },
+    {
+      "id": "pm-scrum-master-land-4006-fix-dup-migration-2026-12-03",
+      "action": "Merge #4006 — fix duplicate migration 00252 + yanked pin-project-lite bump. Build-breaking; closes #3996 once fire-and-forget part confirmed covered by #3995.",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
+    },
+    {
+      "id": "pm-scrum-master-unblock-3987-sprint-status-2026-12-03",
+      "action": "Unblock #3987/#4001 (stalled sprint-status PR with non-mechanical conflict). Re-derive the counters against current dev; fold in #3988, #3991, #3997.",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
+    },
+    {
+      "id": "pm-scrum-master-reconcile-4000-watch-modules-2026-12-03",
+      "action": "Review ready (non-draft) #4000 (watch-module decomposition record); reconcile with #3997's modules-under-watch counter (2/6) so the counter isn't double-counted; pick the next module: sso, financial, lease or llm_document.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
+    },
+    {
+      "id": "pm-scrum-master-triage-drafts-4002-4005-2026-12-03",
+      "action": "Review drafts #4002/#4003/#4004 (mark ready or close); land #4005 orphaned-base rebase driver (addresses dispatcher stall #3357).",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
+    },
+    {
+      "id": "pm-scrum-master-triage-dependabot-3831-3832-2026-12-03",
+      "action": "Triage dependabot #3832 (cargo-minor-patch, 8 updates) and #3831 (sqlx 0.9.1); sqlx bump must be rebased on top of #4006 and #3990.",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "dependency": "#4006",
+      "depends_on": [
+        "UNRESOLVED:#4006"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
+    },
+    {
+      "id": "pm-qa-add-migration-prefix-ci-guard-2026-12-03",
+      "action": "Add a migration-prefix uniqueness check to CI (backend.yml or script) + a migration-order test that applies all migrations to an empty Postgres. A deliberately duplicated prefix must make CI fail.",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
+    },
+    {
+      "id": "pm-qa-risk-based-test-plan-3794-2026-12-03",
+      "action": "Write a risk-based test plan for PR #3794 services (automation_engine: triggers/conditions/actions, loop/recursion guards, RLS isolation, failure+retry; report_generator: output format, empty/large datasets; reports/schedules.rs: cron validation, RBAC, sibling scope). Each module gets ≥1 sqlx::test integration test for an unhappy path.",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
+    },
+    {
+      "id": "pm-qa-worker-supervision-tests-2026-12-03",
+      "action": "Add worker-supervision tests for report + automation workers (#3996 fire-and-forget). Reuse the #3995 reality-server alert-worker pattern + the scheduler skip-tick test from #3984. No bare tokio::spawn without a handle remains.",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
+    },
+    {
+      "id": "pm-qa-verify-3994-mobile-lint-gate-2026-12-03",
+      "action": "Verify the mobile biome lint-gate flip (#3994). Confirm frontend.yml runs biome for apps/mobile, the mobile job is green on dev, no biome-ignore / suppression escape hatches added. Then check interaction with the i18n warn→error flip in draft #4003.",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
+    },
+    {
+      "id": "pm-qa-decide-acc-05-deferred-2555-2559-2026-12-03",
+      "action": "Decide the ACC-05 deferred stories (#2555/#2559). Either write explicit acceptance criteria with a dated re-entry trigger, or close them; record the untested-AC gaps so the deferral is not silent.",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-03"
     }
   ],
-  "generated": "2026-12-02T04:15:01Z"
+  "generated": "2026-12-03T04:21:52Z"
 }

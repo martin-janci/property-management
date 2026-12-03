@@ -1,0 +1,230 @@
+{
+  "signals": [
+    {
+      "id": "screen-map-drift-pr-3999-ppt",
+      "type": "screen-map-drift",
+      "source": "PR #3999",
+      "score_delta": 2,
+      "evidence": [
+        "PR #3999 touched frontend/apps/ppt-web/src/routes/groups/rentals.tsx without updating docs/screens/ppt/* (rentals-dashboard.md exists, not updated)"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/rentals.tsx",
+        "docs/screens/ppt/rentals-dashboard.md"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/services/automation_engine.rs",
+      "type": "churn-hotspot",
+      "source": "commits since 2026-12-02T04:14:00Z",
+      "score_delta": 1,
+      "evidence": [
+        "Top-1 churn this run: 2137 add+del lines in backend/servers/api-server/src/services/automation_engine.rs (from PR #3794 — new workflow-automation engine)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/servers/api-server/src/services/automation_engine.rs"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/services/report_generator.rs",
+      "type": "churn-hotspot",
+      "source": "commits since 2026-12-02T04:14:00Z",
+      "score_delta": 1,
+      "evidence": [
+        "Top-2 churn this run: 695 add+del lines in backend/servers/api-server/src/services/report_generator.rs (from PR #3794 — new report-generator service)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/servers/api-server/src/services/report_generator.rs"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/reports/schedules.rs",
+      "type": "churn-hotspot",
+      "source": "commits since 2026-12-02T04:14:00Z",
+      "score_delta": 1,
+      "evidence": [
+        "Top-3 churn this run: 694 add+del lines in backend/servers/api-server/src/routes/reports/schedules.rs (from PR #3794 — report-schedule routes)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/servers/api-server/src/routes/reports/schedules.rs"
+      ]
+    },
+    {
+      "id": "dep-update-noise-pr-3444-closed",
+      "type": "dep-update-noise",
+      "source": "PR #3444 closed 2026-12-02T08:31:19Z",
+      "score_delta": 0,
+      "evidence": [
+        "Dependabot PR #3444 (jsonwebtoken 10→11) closed unmerged, superseded by #3990 (rebased). Log-only; no backlog item."
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "files": []
+    },
+    {
+      "id": "code-review-api-core-automation-f64-amount-loss",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-core",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "backend/servers/api-server/src/services/automation_engine.rs:1504 — invoice total (rust_decimal::Decimal) is converted via total.to_string().parse::<f64>().unwrap_or(0.0) when building payment.amount for condition rule data; lossy on non-f64-roundtrip values and falls back to 0.0 on parse failure. balanceDue on the next line correctly uses .to_string(). Reached from AutomationEngine::run_condition_rules → condition_candidates for any payment-condition automation rule; the value is templated into emails/webhooks."
+      ],
+      "expert": "rust",
+      "files": [
+        "backend/servers/api-server/src/services/automation_engine.rs"
+      ]
+    },
+    {
+      "id": "code-review-api-core-automation-f64-epsilon-eq",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-core",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "backend/servers/api-server/src/services/automation_engine.rs:192,196 — condition_matches uses (a - b).abs() < f64::EPSILON (~2.2e-16) for equals/not_equals on user-supplied JSON numbers; that tolerance is tighter than normal decimal arithmetic (0.1+0.2-0.3 fails), so rules like `payment.amount equals 100.50` can evaluate false for data that is semantically equal. Should use rust_decimal or a relative/absolute tolerance."
+      ],
+      "expert": "rust",
+      "files": [
+        "backend/servers/api-server/src/services/automation_engine.rs"
+      ]
+    }
+  ],
+  "generated": "2026-12-03T04:23:34Z",
+  "run_date": "2026-12-03",
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate — no signal met certainty bar (confidence=high + score>=3 + allowlist)",
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/<today>.md && head -1 matches '# 2026-12-03'",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state advanced vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq '[.items[].id] | (length == (unique | length))'",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no non-cumulative signal double-counted",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "score cap + decay",
+      "observed": "no violations, 1 eligible decayed→dropped",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "no new plans this run → vacuous",
+      "observed": "0 new plans",
+      "expected": "true"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "≤2 new plans",
+      "observed": "0 new plans",
+      "expected": "true"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only | grep -v '^.research/'",
+      "observed": "0 non-.research files",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "secret grep",
+      "observed": "0 matches",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "regen backlog.md vs staged",
+      "observed": "diff empty",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "brief lists failed phases + cursor not advanced",
+      "observed": "'Phases that failed: none'",
+      "expected": "present"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "every prior plan slug still present",
+      "observed": "0 missing",
+      "expected": "0"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive-count cur ≥ HEAD",
+      "observed": "24 ≥ 24",
+      "expected": "true"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "regen IDEAS_TRIAGE.md vs staged",
+      "observed": "diff empty",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix caps + idempotency",
+      "observed": "0 actions, kill-switch unset",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid + pm_cursor in 0..7 + coverage cursor liveness (GC7)",
+      "observed": "action-list/risks parse, pm_cursor=4 ∈ [0,7], coverage_cursor=5 advanced from 4",
+      "expected": "true"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram token value",
+      "observed": "0 matches",
+      "expected": "0"
+    }
+  ]
+}

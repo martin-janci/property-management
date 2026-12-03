@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-02 04:14 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-03 04:19 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -48,7 +48,7 @@
 | 3 | bug | KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded | `mobile-native/androidApp/src/main/java/three/two/bit/ppt/reality/navigation/Navigation.kt` (+3) | rotating-expert-review (dispatcher Tier-1d 2026-08-31 mobile-native-kmp create-listing nav wiring) (+2) | 2026-11-04 | ready | plans/code-review-mobile-native-kmp-create-listing-not-wired.md |
 | 3 | security | api-server budgets.rs leaks raw sqlx errors to clients — 26 handler error branches send e.to_string() as DB_ERROR | `backend/servers/api-server/src/routes/budgets.rs` | PR #3362 (+1) | 2026-11-09 | done | plans/_archive/code-review-api-handlers-budgets-db-error-leak.md |
 | 3 | security | mobile-rn FeedbackManager singleton is constructed without ever receiving an auth token — every /api/v1/feedback POST ships unauthenticated | `frontend/apps/mobile/src/onboarding/FeedbackManager.ts` (+2) | Phase 1.5 rotating expert review 2026-11-15 mobile-rn | 2026-11-15 | done | plans/code-review-mobile-rn-feedback-manager-no-auth-token.md |
-| 3 | test-gap | mobile biome lint flip-back deadline passed 2026-12-01 — CI gate test will now fail (#3584) | `frontend/apps/mobile/biome.json` (+2) | rotating-expert-review 2026-12-01 mobile-rn (tester) | 2026-12-01 | ready | plans/code-review-mobile-rn-biome-lint-gate-tripped.md |
+| 3 | test-gap | mobile biome lint flip-back deadline passed 2026-12-01 — CI gate test will now fail (#3584) | `frontend/apps/mobile/biome.json` (+2) | rotating-expert-review 2026-12-01 mobile-rn (tester) | 2026-12-01 | done | plans/code-review-mobile-rn-biome-lint-gate-tripped.md |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | refactor | documents.rs churn-hot — 10,659 lines over 14d | `backend/servers/api-server/src/routes/documents.rs` | git log origin/main since 2026-05-06 (+2) | 2026-05-25 | done | — |
@@ -309,9 +309,11 @@
 | 2 | test-gap | screen-map-drift (heuristic): PR #3895 touched ppt-web routes/* without updating docs/screens/ppt/* | `frontend/apps/ppt-web/src/routes/groups/disputes.test.tsx` | PR #3895 | 2026-11-29 | done | — |
 | 2 | test-gap | screen-map-drift (heuristic): PR #3899 touched ppt-web routes/* without updating docs/screens/ppt/* | `frontend/apps/ppt-web/src/routes/groups/messaging-community-auth-guard.route.test.tsx` | PR #3899 | 2026-11-29 | done | — |
 | 2 | bug | HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list | `frontend/apps/mobile/src/onboarding/HelpCenter.ts` (+1) | rotating-expert-review 2026-11-28 mobile-rn (+1) | 2026-11-30 | done | — |
-| 2 | test-gap | screen-map drift: PR #3966 touched ppt-web routes without updating docs/screens/ppt/*.md | `frontend/apps/ppt-web/src/routes/groups/financial.list-role-gate.route.test.tsx` | PR #3966 (+1) | 2026-11-30 | open | — |
+| 2 | test-gap | screen-map drift: PR #3966 touched ppt-web routes without updating docs/screens/ppt/*.md | `frontend/apps/ppt-web/src/routes/groups/financial.list-role-gate.route.test.tsx` | PR #3966 (+1) | 2026-11-30 | done | — |
 | 2 | test-gap | screen-map drift: PR #3950 touched ppt-web person-months route without updating docs/screens/ppt/*.md | `frontend/apps/ppt-web/src/routes/groups/person-months.tsx` | PR #3950 (+2) | 2026-12-01 | done | — |
 | 2 | test-gap | mobile sync/* components ship with zero tests; shell tests jest.mock them to null — offline-sync UI untested | `frontend/apps/mobile/src/components/sync/SyncStatusBadge.tsx` (+3) | rotating-expert-review 2026-12-01 mobile-rn (tester) | 2026-12-01 | open | — |
+| 2 | test-gap | screen-map drift: PR #3999 touched rentals route without updating docs/screens/ppt/ | `frontend/apps/ppt-web/src/routes/groups/rentals.tsx` (+1) | PR #3999 | 2026-12-03 | open | — |
+| 2 | bug | automation_engine.rs:1504 — invoice total Decimal→f64 conversion for payment.amount is lossy | `backend/servers/api-server/src/services/automation_engine.rs` | rotating-expert-review 2026-12-03 api-core | 2026-12-03 | open | — |
 | 1 | triage | Issue #836 (no labels, OPEN): Code review: Epic 2B-C — Mobile push & device registration (origin/dev) | — | #836 (+1) | 2026-05-31 | done | — |
 | 1 | triage | Issue #845 (no labels, OPEN): Code review: Epic 14 — IoT alerts, correlations, thresholds (origin/dev) | — | #845 (+1) | 2026-05-31 | done | — |
 | 1 | triage | Issue #849 (no labels, OPEN): Code review: Epic 10B+143 — Admin impersonation, Help, Board meetings auth (origin/dev) | — | #849 (+1) | 2026-05-31 | done | — |
@@ -609,7 +611,6 @@
 | 1 | refactor | Churn hotspot: ppt-web features/reports/AnalyticsChart.tsx (reports feature rollout) | `frontend/apps/ppt-web/src/features/reports/components/AnalyticsChart.tsx` | churn | 2026-11-16 | dropped | — |
 | 1 | test-gap | reality-server ListingSummary (/listings search) emits bare UUID; SEO slug only on /featured | `backend/servers/reality-server/src/routes/listings.rs` (+1) | rotating-expert-review 2026-11-16 | 2026-11-16 | done | — |
 | 1 | bug | reality-server record_view: comment claims existence check but handler does not verify + no per-IP throttle | `backend/servers/reality-server/src/routes/listings.rs` (+1) | rotating-expert-review 2026-11-16 | 2026-11-16 | done | — |
-| 1 | bug | KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/` | rotating-expert-review 2026-11-03 mobile-native-kmp (dispatcher Tier-1d) | 2026-11-18 | open | — |
 | 1 | refactor | release_digest_sweep returns a failed-unlock connection to the pool (advisory-lock leak) | `backend/servers/api-server/src/services/notification_digest.rs` | PR #3591 (+1) | 2026-11-18 | done | — |
 | 1 | refactor | Churn hotspot: api-server routes/compliance.rs (compliance wave churn) | `backend/servers/api-server/src/routes/compliance.rs` | commit log 2026-11-18 | 2026-11-18 | done | — |
 | 1 | refactor | Churn hotspot: reality-server routes/listings.rs (slug + category i18n sweeps) | `backend/servers/reality-server/src/routes/listings.rs` | churn (+1) | 2026-11-19 | done | — |
@@ -640,7 +641,6 @@
 | 1 | bug | NavButton badge={0} short-circuits to bare numeric 0 inside <View> — RN 'Text strings' crash | `frontend/apps/mobile/src/components/NavButton.tsx` (+1) | rotating-expert-review 2026-12-01 mobile-rn (frontend) (+1) | 2026-12-01 | open | — |
 | 1 | refactor | churn: backend/crates/integrations/src/workflow_executor.rs — 2 no-op-success fixes in one day (104 lines) | `backend/crates/integrations/src/workflow_executor.rs` | churn 2026-12-01 (+2) | 2026-12-01 | open | — |
 | 1 | refactor | churn-watch: NavButton.tsx newly extracted from App.tsx in PR #3980 (84 lines) — monitor stability | `frontend/apps/mobile/src/components/NavButton.tsx` | churn 2026-12-01 (+1) | 2026-12-01 | open | — |
-| 1 | dep-update | stalled review: PR #3444 chore(deps) bump jsonwebtoken 10.4.0->11.1.0 (18d idle) | — | PR #3444 (+1) | 2026-12-02 | open | — |
 | 1 | dep-update | stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle) | — | PR #3443 (+1) | 2026-12-02 | open | — |
 | 1 | security | stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle) | — | PR #3288 (+1) | 2026-12-02 | open | — |
 | 1 | security | stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle) | — | PR #3276 (+1) | 2026-12-02 | open | — |
@@ -651,6 +651,11 @@
 | 1 | dep-update | stalled review: PR #3448 chore(deps) bump expo-device 57.0.2->58.0.5 (19d idle) | — | PR #3448 | 2026-12-02 | open | — |
 | 1 | dep-update | stalled review: PR #3449 chore(deps) bump expo-status-bar 57.0.1->58.0.5 (19d idle) | — | PR #3449 | 2026-12-02 | open | — |
 | 1 | dep-update | stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle) | — | PR #3634 | 2026-12-02 | open | — |
+| 1 | dep-update | stalled review: PR #3444 chore(deps) bump jsonwebtoken 10.4.0->11.1.0 (18d idle) | — | PR #3444 (+2) | 2026-12-03 | done | — |
+| 1 | refactor | churn: backend/servers/api-server/src/services/automation_engine.rs — 2137 lines this run (PR #3794) | `backend/servers/api-server/src/services/automation_engine.rs` | commits 2026-12-02..2026-12-03 (+1) | 2026-12-03 | open | — |
+| 1 | refactor | churn: backend/servers/api-server/src/services/report_generator.rs — 695 lines this run (PR #3794) | `backend/servers/api-server/src/services/report_generator.rs` | commits 2026-12-02..2026-12-03 (+1) | 2026-12-03 | open | — |
+| 1 | refactor | churn: backend/servers/api-server/src/routes/reports/schedules.rs — 694 lines this run (PR #3794) | `backend/servers/api-server/src/routes/reports/schedules.rs` | commits 2026-12-02..2026-12-03 (+1) | 2026-12-03 | open | — |
+| 1 | bug | automation_engine.rs:192 — equals/not_equals uses f64::EPSILON (too tight for decimals) | `backend/servers/api-server/src/services/automation_engine.rs` | rotating-expert-review 2026-12-03 api-core | 2026-12-03 | open | — |
 | 0 | dx | Portfolio dashboard: alert mark-read/resolve mutations + property-card click navigation are no-op stubs | `frontend/apps/ppt-web/src/features/portfolio-performance/pages/PortfolioDashboardPage.tsx` | PR #328 (+1) | 2026-06-04 | dropped | — |
 | 0 | bug | Announcer: untracked clear-then-set timeouts can resurrect a stale screen-reader message | `frontend/apps/ppt-web/src/components/Announcer.tsx` | code-review ppt-web-ui 2026-05-24 (+1) | 2026-06-07 | dropped | — |
 | 0 | triage | Issue #779 (no labels, OPEN): Current dev review: consolidated priority rollup (origin/dev snapshot) | — | #779 | 2026-06-13 | dropped | — |
@@ -698,3 +703,4 @@
 | 0 | test-gap | ppt-web route refactor (PR #2994) landed without touching docs/screens/ppt | `frontend/apps/ppt-web/src/routes/groups/core.tsx` | PR #2994 | 2026-10-16 | dropped | — |
 | 0 | bug | Reality mobile MyListings + portfolio analytics silently cap at 100 listings (no pagination) | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/realtor/PortalListingsRepository.kt` (+1) | rotating-expert-review [mobile-native-kmp] | 2026-11-09 | dropped | — |
 | 0 | bug | Shared Ktor HttpClient has no HttpTimeout - mobile API calls can hang indefinitely | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/api/HttpClientProvider.kt` | rotating-expert-review [mobile-native-kmp] | 2026-11-23 | dropped | — |
+| 0 | bug | KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/` | rotating-expert-review 2026-11-03 mobile-native-kmp (dispatcher Tier-1d) | 2026-12-03 | dropped | — |
