@@ -1406,6 +1406,9 @@
       "createError": "Nepodařilo se vytvořit připojení. Zkuste to znovu.",
       "removeError": "Nepodařilo se odstranit připojení. Zkuste to znovu.",
       "syncError": "Nepodařilo se spustit synchronizaci. Zkuste to znovu.",
+      "loadErrorTitle": "Připojení se nepodařilo načíst",
+      "loadErrorText": "Při načítání vašich CRM připojení došlo k chybě. Zkuste to znovu.",
+      "retry": "Zkusit znovu",
       "connectionFailed": "Připojení selhalo",
       "connectionSuffix": "připojení",
       "status": {

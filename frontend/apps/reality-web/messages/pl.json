@@ -1399,6 +1399,9 @@
       "createError": "Nie udało się utworzyć połączenia. Spróbuj ponownie.",
       "removeError": "Nie udało się usunąć połączenia. Spróbuj ponownie.",
       "syncError": "Nie udało się uruchomić synchronizacji. Spróbuj ponownie.",
+      "loadErrorTitle": "Nie udało się załadować połączeń",
+      "loadErrorText": "Podczas ładowania połączeń CRM wystąpił błąd. Spróbuj ponownie.",
+      "retry": "Spróbuj ponownie",
       "connectionFailed": "Połączenie nie powiodło się",
       "connectionSuffix": "Połączenie",
       "status": {
