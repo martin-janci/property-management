@@ -22,7 +22,7 @@
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-29T08:32:00Z",
       "quarantined_at": "2026-11-29T10:39:31Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict \u2014 needs manual rebase"
     },
     {
       "task_id": "pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39",
@@ -46,7 +46,7 @@
       "fix_rounds": 0,
       "merge_attempted_at": "2026-12-01T12:40:24Z",
       "quarantined_at": "2026-12-02T16:26:32Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict \u2014 needs manual rebase"
     },
     {
       "task_id": "pm-scrum-master-next-watch-module-decompose-2026-12-02",
@@ -59,7 +59,7 @@
       "pr_url": "https://github.com/martin-janci/property-management/pull/4000",
       "merged_at": null,
       "specialist": null,
-      "implementer_summary": "[ci-fail: 7 checks red (test/shards/check/cargo-deny); respawn round=1 to fix build] [re-disposition: sso refactor is clean; CI red is dev-wide dup-migration-00252 #3996, not this PR — back to review/approved pending #4006 merge+rerun]",
+      "implementer_summary": "[ci-fail: 7 checks red (test/shards/check/cargo-deny); respawn round=1 to fix build] [re-disposition: sso refactor is clean; CI red is dev-wide dup-migration-00252 #3996, not this PR \u2014 back to review/approved pending #4006 merge+rerun]",
       "reviewer_summary": "verdict=approve head_oid=c134e1b8533342808351d97b772344ecfe5fd336 note=clean-test-module-extraction-sso-no-prod-change",
       "last_reviewed_oid": "c134e1b8533342808351d97b772344ecfe5fd336",
       "scope_drift": null,
@@ -117,18 +117,18 @@
     {
       "task_id": "code-review-ppt-web-core-api-base-url-env-split",
       "branch": "auto-impl/code-review-ppt-web-core-api-base-url-en-b67313fd",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-03T12:33:12Z",
-      "last_updated": "2026-12-03T12:33:12Z",
-      "status_changed_at": "2026-12-03T12:33:12Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-03T12:52:03Z",
+      "status_changed_at": "2026-12-03T12:52:03Z",
+      "pr_number": 4008,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4008",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=4008 status=done specialist=react-web scope_drift=true code_reuse_warn=none note=unified ppt-web core API base URL (VITE_API_URL canonical); new lib/apiBaseUrl.ts single source + inventory guard test (red->green two-commit proof); verify OK (biome/typecheck clean, 16896 tests pass); scope_drift is false-positive wrong-owner hint \u2014 all 12 paths in frontend/apps/ppt-web",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
