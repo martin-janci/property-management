@@ -180,6 +180,34 @@ if [ "$rc" -eq 0 ] && echo "$out" | grep -q "strategy=onto rebased=pending" && [
   ok "case7 dry-run no-mutation"
 else bad "case7 (rc=$rc out=$out head-changed?)"; fi
 
+# ---- Case 8: multi-commit `.research` conflicts -> loop must --continue twice -
+# Regression guard for the set -e footgun in the conflict-continue loop: TWO
+# feature commits each conflict on `.research/**`, so the first
+# `git rebase --continue` stops again at the second commit (returns non-zero).
+# Under errexit that non-zero would abort the script mid-rebase; the loop must
+# instead iterate and drive the rebase to completion (research_resolved=2).
+new_repo c8
+BASE0="$(head_sha)"
+git_q checkout -b feature
+printf 'a\n' > app/a.txt                         # novel -> commit A not empty
+printf 'state-STALE-A\n' > .research/state.json  # conflicts with dev
+git_q add -A; git_q commit -m "feat A + stale research"
+printf 'b\n' > app/b.txt                         # novel -> commit B not empty
+printf 'state-STALE-B\n' > .research/state.json  # conflicts again
+git_q add -A; git_q commit -m "feat B + stale research"
+git_q checkout -B dev "$BASE0"
+printf 'state-DEV-current\n' > .research/state.json
+git_q add -A; git_q commit -m "dev updates research state"
+DEVTIP="$(head_sha)"
+git_q checkout feature
+run --branch feature --base "$DEVTIP"
+if [ "$rc" -eq 0 ] && echo "$out" | grep -q "rebased=true" && echo "$out" | grep -q "research_resolved=2"; then
+  if grep -q "state-DEV-current" .research/state.json && [ -f app/a.txt ] && [ -f app/b.txt ] \
+     && git merge-base --is-ancestor "$DEVTIP" HEAD; then
+    ok "case8 multi-commit-continue loop"
+  else bad "case8 wrong result tree"; fi
+else bad "case8 (rc=$rc out=$out)"; sed 's/^/     /' "$WORK/err"; git rebase --abort >/dev/null 2>&1 || true; fi
+
 # ---- Summary ---------------------------------------------------------------
 cd /
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"

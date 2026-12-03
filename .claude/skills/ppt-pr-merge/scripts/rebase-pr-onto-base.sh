@@ -152,7 +152,14 @@ else
   git rebase "$BASE_SHA" >/dev/null 2>&1
 fi
 rc=$?
-set -e 2>/dev/null || true
+# NOTE: errexit (set -e) is deliberately left OFF here — it is NOT part of the
+# top-level shell opts (`set -uo pipefail`), and the conflict-continue loop below
+# relies on the `rc=$?` capture idiom after `git rebase --continue`, which
+# legitimately returns non-zero while more commits remain to replay (and so do
+# the `git diff --quiet` / checkout probes). Under errexit that expected
+# non-zero would abort the whole script mid-rebase instead of iterating to the
+# next commit. Genuine failures are still caught by the explicit `|| die`,
+# `rc=$?` and exit-code checks used throughout this script.
 
 RESEARCH_RESOLVED=0
 
