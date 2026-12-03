@@ -14,9 +14,7 @@ import {
   type ListUnitsParams,
 } from '@ppt/api-client';
 import { useMemo } from 'react';
-
-// API base URL from environment
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
+import { API_BASE_URL } from '../../../lib/apiBaseUrl';
 
 /**
  * Creates a buildings API client with current auth token.

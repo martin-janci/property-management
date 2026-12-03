@@ -16,6 +16,8 @@ export {
   resetApiClient,
   type TokenGetter,
 } from './api';
+// Core API base URL — single source of truth (resolves from VITE_API_URL)
+export { API_BASE_URL } from './apiBaseUrl';
 // Error Handler (Story 79.3)
 export { type DescribedError, describeError, errorStatusCode } from './describeError';
 export {

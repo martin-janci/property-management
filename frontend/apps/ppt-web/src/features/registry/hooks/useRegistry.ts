@@ -14,9 +14,7 @@
 
 import { createRegistryApi, createRegistryHooks, getToken } from '@ppt/api-client';
 import { useMemo } from 'react';
-
-// API base URL from environment
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
+import { API_BASE_URL } from '../../../lib/apiBaseUrl';
 
 /**
  * Creates a registry API client with the current auth token.
