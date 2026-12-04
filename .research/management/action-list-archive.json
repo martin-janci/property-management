@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-03T20:32:44Z",
+  "archived_at": "2026-12-04T04:35:54Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -38210,6 +38210,23 @@
       }
     },
     {
+      "id": "pm-frontend-review-3985-fe-slice-2026-12-02",
+      "action": "Review #3985 frontend slice; request split or FE-only checklist (i18n key parity + screen-map impact). Merge #3994 and #3993 once CI green; batch-merge Expo patch bumps #3446/#3448/#3449 after mobile typecheck + jest",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "pm-tech-lead",
+      "depends_on": [
+        "UNRESOLVED:pm-tech-lead decision on #3985 split/review policy"
+      ],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z",
+      "resolution_notes": [
+        "2026-12-04T04:14:00Z: PR #3985 merged 2026-12-03"
+      ]
+    },
+    {
       "id": "pm-frontend-schedule-followup-test-batch",
       "action": "Slot post-merge follow-up issues #480-#487 (test gaps + minor security/UX follow-ups on messaging realtime, document share-flow, OAuth UI, MFA) into the sprint as a single test-hardening batch; do not promote dependent stories to done until each follow-up is closed or deferred",
       "owner_role": "pm-frontend",
@@ -39288,6 +39305,22 @@
       "status": "done",
       "deadline": "2026-12-01",
       "source": "2026-11-23 pm-analysis"
+    },
+    {
+      "id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
+      "action": "Land the 2026-12-01 i18n warn→error lint-flip burn-down: merge or close the 10+ open `code-review-*-i18n-retry1` items + drafts #3676/#3677 within 9 days",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-22",
+      "first_open_at": "2026-11-22T04:28:21Z",
+      "last_updated": "2026-11-22T06:36:28Z",
+      "resolution_notes": [
+        "2026-12-04T04:14:00Z: PR #4003 recorded disposition, #3676/#3677 closed"
+      ]
     },
     {
       "id": "pm-scrum-master-land-voice-device-idor",
@@ -43530,6 +43563,26 @@
       "first_open_at": "2026-11-27T06:25:40Z",
       "retry_of": "stalled-review-pr-3380",
       "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-3444",
+      "action": "stalled review: PR #3444 chore(deps) bump jsonwebtoken 10.4.0->11.1.0 (18d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dep-update)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      },
+      "resolution_notes": [
+        "2026-12-04T04:14:00Z: PR #3990 rebased + merged 2026-12-03"
+      ]
     },
     {
       "id": "test-gap-81-2-report-exec-history-download-e2e",
