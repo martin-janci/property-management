@@ -53,7 +53,7 @@
       "branch": "auto-impl/pm-scrum-master-next-watch-module-decomp-c89d6605",
       "status": "review",
       "claimed_at": "2026-12-02T14:30:22Z",
-      "last_updated": "2026-12-03T14:31:26Z",
+      "last_updated": "2026-12-04T00:30:17Z",
       "status_changed_at": "2026-12-03T00:56:26Z",
       "pr_number": 4000,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4000",
@@ -68,14 +68,14 @@
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
-      "merge_attempted_at": "2026-12-03T00:34:43Z"
+      "merge_attempted_at": "2026-12-04T00:30:17Z"
     },
     {
       "task_id": "code-review-reality-server-import-jobs-total-pagelen",
       "branch": "auto-impl/code-review-reality-server-import-jobs-t-d9b1fe74",
       "status": "review",
       "claimed_at": "2026-12-02T16:30:49Z",
-      "last_updated": "2026-12-03T20:32:32Z",
+      "last_updated": "2026-12-04T00:30:17Z",
       "status_changed_at": "2026-12-02T16:58:32Z",
       "pr_number": 4002,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4002",
@@ -90,14 +90,14 @@
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
-      "merge_attempted_at": "2026-12-03T20:32:32Z"
+      "merge_attempted_at": "2026-12-04T00:30:17Z"
     },
     {
       "task_id": "code-review-api-handlers-voice-webhook-rls-no-release-on-error",
       "branch": "auto-impl/code-review-api-handlers-voice-webhook-r-3f1f3f45",
       "status": "review",
       "claimed_at": "2026-12-03T12:33:12Z",
-      "last_updated": "2026-12-03T14:31:26Z",
+      "last_updated": "2026-12-04T00:30:17Z",
       "status_changed_at": "2026-12-03T13:14:09Z",
       "pr_number": 4010,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4010",
@@ -112,8 +112,8 @@
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
-      "merge_attempted_at": null
+      "merge_attempted_at": "2026-12-04T00:30:17Z"
     }
   ],
-  "generated": "2026-12-03T20:32:32Z"
+  "generated": "2026-12-04T00:30:17Z"
 }
