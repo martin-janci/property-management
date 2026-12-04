@@ -230,3 +230,9 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - **2026-12-02** (pm-scrum-master): Decide whether the cloud runner gets KMP build capability, or mobile-native items move to a non-cloud track — owner: pm-devops
 - **2026-12-02** (pm-frontend): Merge, defer, or pin the vitest 4→5 major bump (#3447) given 4-app blast radius — owner: pm-tech-lead
 - **2026-12-02** (pm-frontend): Whether to require #3985 split into smaller PRs before frontend review — owner: pm-tech-lead
+
+## Decisions needed (surfaced 2026-12-04)
+
+- **DN-2026-12-04-a** — Approve the supervisor model for the #3794 report-generation and workflow-automation workers (fire-and-forget → JoinSet + log-on-abort + health counter + restart policy) and require it as a merge-gate for every new background worker. Owner: pm-tech-lead. Context: #3996 flagged the fire-and-forget workers; pm-qa opened a worker-supervision contract test.
+- **DN-2026-12-04-b** — Disposition for ACC-05 stalled reviews deferred by #3992: reassign to a fresh reviewer, close the PRs and re-open the backlog items, or escalate to dedicated security review. Owner: pm-scrum-master.
+- **DN-2026-12-04-c** — Adopt a CI migration-uniqueness lint (grep `backend/migrations/` for duplicate four-digit prefixes) as a required check — accept the modest CI budget bump to prevent the #3996 dup 00252 class of defect. Owner: pm-devops.

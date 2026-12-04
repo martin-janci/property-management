@@ -1,26 +1,33 @@
-# pm-qa — 2026-11-23
+# pm-qa — 2026-12-04
 
 ## Summary
 
-24 PRs merged in-window, but **12/24 (50%) shipped with zero test files in the diff** — a sharp uptick from the 7/7-tested baseline on 2026-11-09. Three of them are source-only fixes to the newly-split push stack: #3725 (FCM 2xx body-parse → delivered, 1 file), #3726 (worker Redis-requeue drop → bounded retry, 1 file), #3731 (push db-error leak → mapped type, 3 files). The push service now has three untested behavioral changes in flight. Some 0-test PRs are legitimately test-less (#3728 screen-map doc, #3714 30-file locale JSON, #3730 SSO capacity cap — one-line struct change), but the push cluster + #3735 (email action dispatch), #3737 (voice OAuth 503), #3722 ("test(api-server): cover voice oauth refresh rate limiter" but diff shows source-only) need per-PR classification before this becomes a trend. 2026-12-01 mobile i18n lint flip is 8 days out with 7 draft PRs still open.
+The 16-PR merge window exposed two QA gaps that reached main: PR #3985 shipped 54 security/correctness fixes with only 19 new tests (≈0.35 tests/fix) across 100 files, and PR #3794 landed with a duplicate migration version 00252 plus fire-and-forget report/automation workers (follow-up #3996). Both point at missing pre-merge CI lints, and both are addressable with low-cost gates.
 
 ## Next actions
 
-1. **[medium]** Add regression tests covering #3725/#3726/#3731 — three single-file push-stack fixes shipped without test diffs. Dep: pm-backend.
-2. **[low]** Audit this window's 12 no-test-diff PRs — classify each as docs-only, inline-#[cfg(test)], or real test-gap; publish the classification as a prerequisite for a per-crate test-ratio gate. Dep: pm-backend.
-3. **[medium]** Carried from 2026-11-09 — adopt eslint-plugin-react-hooks + i18next/no-literal-string in frontend/apps/mobile, now 90 days unresolved. The 2026-12-01 lint flip is 8 days out and 7 drafts are still in flight. Dep: pm-frontend.
+- [high] Add a CI migration-version uniqueness lint — grep `backend/migrations/` for duplicate four-digit version prefixes and fail backend.yml. Prevents the #3996 dup 00252 class from reaching main again — owner: pm-qa (dep: pm-devops) — DoD: backend.yml fails on a deliberate collision in a test branch; existing migrations audited for lurking collisions.
+- [high] Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route — opened against the #3794 report/automation workers first — owner: pm-qa — DoD: template committed under `backend/tests/supervisor_contract.rs`; #3794 workers pass the test.
+- [medium] Publish a weekly quarantine burn-down slice plan (target ≈17 rows/wk) for pm-backend 190 / pm-devops 6 / pm-security 2 rows ahead of the 2027-02-19 deadline — owner: pm-qa — DoD: slice plan committed to `.research/management/` with per-week batch + owner.
+- [medium] Produce a fix-to-test map for PR #3985 (54 fixes / 19 tests across 100 files): list each fix's regression test or justify its absence — owner: pm-qa — DoD: map lands in `.research/management/`; future multi-fix batch PRs gated on a per-fix test checklist.
+- [low] Add a mobile-rn parity test for the #3994 biome lint gate — introduce a deliberate warn in a CI fixture and assert the pipeline fails — owner: pm-qa — DoD: fixture PR shows red CI; gate verified.
+- [low] Verify the RLS release-on-error test shipped with #4010 (voice webhook) covers the panic path, not only Err returns — add a `#[should_panic]` variant if missing — owner: pm-qa — DoD: test asserts RLS is released on both panic and Err.
 
 ## Risks
 
-- **FCM/worker/push untested fixes cluster (medium/medium)** — three single-file source-only PRs changed push service behavior in one window; next regression here will likely be a real production incident before any test catches it. Mitigation: QA-owned test-shadow burn-down within one sprint-week, plus a #[cfg(test)] requirement on push/* PRs going forward.
-- **i18n flip T-8d burn-down stalled (high/high)** — 7 of 8 open PRs are drafts targeting the 2026-12-01 lint flip, all updated in the last 4 hours. Dispatcher is pushing drafts faster than they land. Mitigation: hard promote-or-close by 2026-11-29 to leave a weekend of drainage.
+- #3985 fix-to-test ratio ≈0.35 — 35 fixes shipped without a regression test; next refactor of the same hotspots could silently re-regress (high / medium) — mitigation: fix-to-test map + per-fix checklist on future multi-fix batches.
+- Duplicate migration version 00252 reached main (#3996) — no pre-merge check catches migration version collisions (medium / high) — mitigation: ship the CI uniqueness lint as a required check.
+- #3994 biome lint flip to error has no acceptance test — a silent regress to warn-only would bypass the gate (medium / medium) — mitigation: mobile-rn parity test.
+- Quarantine registry 198 rows with 77 days left — required pace ≈17 rows/wk vs current ≈1.9/wk (high / medium) — mitigation: weekly slice plan + bulk-conversion of the 190 pm-backend Postgres-required rows to a gated integration lane.
 
 ## Open questions
 
-- Is PR #3722's "test(api-server): cover voice oauth refresh rate limiter" misleadingly titled, or are tests embedded inline in `oauth.rs`? The commit message claims coverage but the file list is source-only.
-- Does the push-service test-shadow debt justify a one-shot "push/* changes require matching *_tests.rs diff" lint, or is the inline #[cfg(test)] convention sufficient?
+- Does PR #4006 include the migration-uniqueness lint or only fix the duplicate? If only the fix, the lint is still pending.
+- Which of the 54 #3985 fixes have no regression test? Need an area-level breakdown before producing the fix-to-test map.
+- Are the 190 pm-backend quarantine rows all `requires Postgres test DB` or is there a sub-batch of "flaky time/network" that needs a different lane?
+- Did any of the 16 merged PRs this window introduce new background workers that still need the supervisor contract retrofit?
 
 ## Decisions needed
 
-- Mandate a #[cfg(test)] block (or paired *_tests.rs diff) for every PR touching push/apns.rs, push/fcm.rs, or push/worker.rs — three single-file source-only fixes landed this window. Owner: pm-qa + pm-backend.
-- Investigate the 50% no-test-diff rate on this window's merged PRs — classify each PR as legitimately test-less or test-gap and publish the taxonomy before a corrective gate. Owner: pm-qa.
+- Adopt the CI migration-uniqueness lint as a required check — owner: pm-devops
+- Make worker supervision a merge-gate for any new background worker route — owner: pm-tech-lead

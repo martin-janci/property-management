@@ -14775,20 +14775,21 @@
       "title": "KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response",
       "vector": "bug",
       "confidence": "medium",
-      "score": 1,
-      "status": "open",
+      "score": 0,
+      "status": "dropped",
       "sources": [
         "rotating-expert-review 2026-11-03 mobile-native-kmp (dispatcher Tier-1d)"
       ],
       "evidence": [
         "See .research/signals/2026-11-03-mobile-native-kmp-tier1d.json for full finding. Catch-up for 2026-11-03 skipped run.",
-        "decayed: no new signals in 14 days — score 2 → 1"
+        "decayed: no new signals in 14 days — score 2 → 1",
+        "decayed: no new signals in 14 days — score 1 → 0, dropped"
       ],
       "files": [
         "mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/"
       ],
       "created_at": "2026-11-04",
-      "updated_at": "2026-11-18",
+      "updated_at": "2026-12-04",
       "plan": null
     },
     {
@@ -17861,17 +17862,19 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3444",
+        "PR #3990",
         "stalled-review 2026-12-01"
       ],
       "evidence": [
-        "PR #3444 chore(deps): bump jsonwebtoken 10.4.0->11.1.0 — 18d since last update, no reviewDecision. Auth-critical dependency bump stalled."
+        "PR #3444 chore(deps): bump jsonwebtoken 10.4.0->11.1.0 — 18d since last update, no reviewDecision. Auth-critical dependency bump stalled.",
+        "resolved: PR #3990 (chore(backend): bump jsonwebtoken 10->11) merged 2026-12-02 rebases #3444; dependabot #3444 closed-not-merged on 2026-12-02"
       ],
       "files": [],
       "created_at": "2026-12-01",
-      "updated_at": "2026-12-02",
+      "updated_at": "2026-12-04",
       "plan": null
     },
     {
@@ -18182,6 +18185,223 @@
       "files": [],
       "created_at": "2026-12-02",
       "updated_at": "2026-12-02",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-3985-screen-map-drift-reality",
+      "title": "screen-map drift: PR #3985 touched reality-web saved-searches route without updating docs/screens/reality",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3985",
+        "signal screen-map-drift-pr-3985-reality 2026-12-04"
+      ],
+      "evidence": [
+        "PR #3985 touched frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx (route) with no matching docs/screens/reality/*.md update",
+        "Heuristic (best-effort): the saved-searches page is the reality-web canonical surface for alert configuration — missing screen-map leaves build/apiStatus untracked"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-3999-screen-map-drift-ppt",
+      "title": "screen-map drift: PR #3999 touched ppt-web rentals route without updating docs/screens/ppt",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #3999",
+        "signal screen-map-drift-pr-3999-ppt 2026-12-04"
+      ],
+      "evidence": [
+        "PR #3999 touched frontend/apps/ppt-web/src/routes/groups/rentals.tsx (route) with no matching docs/screens/ppt/*.md update",
+        "Heuristic (best-effort): the rentals route change surfaces new error state in Guests/Connections — docs/screens/ppt/rentals*.md needs a build-status note"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/rentals.tsx"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "test-gap-pr-4008-screen-map-drift-ppt",
+      "title": "screen-map drift: PR #4008 touched ppt-web financial-detail route without updating docs/screens/ppt",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4008",
+        "signal screen-map-drift-pr-4008-ppt 2026-12-04"
+      ],
+      "evidence": [
+        "PR #4008 touched frontend/apps/ppt-web/src/routes/groups/financial-detail.tsx (route) during API-base-URL unification with no matching docs/screens/ppt/*.md update",
+        "Heuristic (best-effort): financial-detail is already covered by docs/screens/ppt/financial*.md — the drift here is a VITE_API_URL rewire, likely a stub-worthy note"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/financial-detail.tsx"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "refactor-schedules-rs-churn-2026-12-04",
+      "title": "Churn hotspot: backend/servers/api-server/src/routes/reports/schedules.rs — 2 touches this run",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "signal churn-hotspot-backend/servers/api-server/src/routes/reports/schedules.rs 2026-12-04"
+      ],
+      "evidence": [
+        "schedules.rs touched in 2 commits since 2026-12-02 — new to hotspot_history. Related to PR #3794 (report schedules + automation engine)",
+        "Watch: Phase 1.5 review of this file found NO issues (schedules.rs is clean; no unwraps, RLS releases correctly, errors logged + mapped). Churn here is feature growth, not instability."
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/reports/schedules.rs"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "refactor-documents-core-rs-churn-2026-12-04",
+      "title": "Churn hotspot: backend/servers/api-server/src/routes/documents/core.rs — 2 touches this run",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "signal churn-hotspot-backend/servers/api-server/src/routes/documents/core.rs 2026-12-04"
+      ],
+      "evidence": [
+        "documents/core.rs touched in 2 commits since 2026-12-02 — new to hotspot_history. Related to PR #3794 (automation engine docs path) + report generation routing.",
+        "Correlated with Phase 1.5 bug finding code-review-api-handlers-docs-list-swallows-db-err — the churn reflects active evolution of silent-error paths."
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/documents/core.rs"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3830",
+      "title": "Stalled review: PR #3830 chore(deps) gradle-minor-patch bump (8d, no reviewDecision)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3830"
+      ],
+      "evidence": [
+        "PR #3830 opened 2026-11-26, now 8 days idle with no reviewDecision",
+        "dependabot gradle-minor-patch group across 1 directory with 5 updates — mobile-native"
+      ],
+      "files": [
+        "mobile-native/gradle/libs.versions.toml"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3831",
+      "title": "Stalled review: PR #3831 chore(deps) sqlx 0.9.0→0.9.1 (8d, no reviewDecision)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3831"
+      ],
+      "evidence": [
+        "PR #3831 opened 2026-11-26, now 8 days idle with no reviewDecision",
+        "dependabot sqlx bump — touches backend/Cargo.toml; sqlx is a workspace-pinned dep (see backend/CLAUDE.md)"
+      ],
+      "files": [
+        "backend/Cargo.toml"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3832",
+      "title": "Stalled review: PR #3832 chore(deps) cargo-minor-patch group (8d, no reviewDecision)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3832"
+      ],
+      "evidence": [
+        "PR #3832 opened 2026-11-26, now 8 days idle with no reviewDecision",
+        "dependabot cargo-minor-patch group across 1 directory with 8 updates"
+      ],
+      "files": [
+        "backend/Cargo.toml"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "code-review-api-handlers-docs-list-swallows-db-err",
+      "title": "api-handlers: list_documents + list_accessible silently swallow DB errors (200 OK on failure)",
+      "vector": "bug",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-04 api-handlers (rust + security)"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/routes/documents/core.rs:717 — list_documents: list_rls() DB error converted to empty list via .unwrap_or_default(), no tracing::error!, handler returns 200 OK with 0 docs on backend failure",
+        "backend/servers/api-server/src/routes/documents/core.rs:722 — count_rls() DB error silently returns 0; total count misreported on DB failure, breaking pagination/UI",
+        "backend/servers/api-server/src/routes/documents/core.rs:754,767 — non-manager list_accessible_rls()/count_accessible_rls() share the same silent-swallow pattern",
+        "Reachability confirmed: `pub mod documents;` → `pub mod core;` → router `.route(\"/\", get(list_documents))`"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/documents/core.rs"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "code-review-api-handlers-reports-silent-db-swallow",
+      "title": "api-handlers: reports/mod.rs — fault/vote/occupancy/consumption/anomalies reports silently return empty on DB error",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-04 api-handlers (rust + security)"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/routes/reports/mod.rs:380,387 — fault statistics monthly_counts/resolution_time_trend use .unwrap_or_default() on DB error with no tracing::error!",
+        "backend/servers/api-server/src/routes/reports/mod.rs:476 — voting participation report swallows DB error; summary metrics (total_votes, quorum, participation_rate) computed from empty vec silently",
+        "backend/servers/api-server/src/routes/reports/mod.rs:602,619,738,751 — occupancy, YoY-comparison, consumption, anomalies branches all use the same undocumented .unwrap_or_default() pattern",
+        "Reachable via `pub mod reports;` in routes/mod.rs"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/reports/mod.rs"
+      ],
+      "created_at": "2026-12-04",
+      "updated_at": "2026-12-04",
       "plan": null
     }
   ]

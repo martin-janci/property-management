@@ -1,44 +1,58 @@
-# Project state — 2026-12-02
+# Project state — 2026-12-04
 
 ## Exec summary
 
-The Hardening & Refactor sprint (started 2026-11-21) saw its first real watch-module decomposition today: #3988 split `vote.rs` into submodules — the first `modules-under-watch` movement this sprint (counter 1/6 pending reconciliation). The other 5 merged PRs are hardening, i18n, test-gap, and CI-script work. 8 open PRs await review or merge; 5 dependabot bumps have stalled 12-19 days (new to tracking this run). The mobile-native track remains structurally blocked by #2652/#2966 (cloud-runner KMP).
+16 PRs merged since the last run (two days). The headline landings: #3794 shipped the full report-generation + workflow-automation engine end-to-end, and #3985 cleared 54 security/correctness fixes across 100 files from the 30-expert-review backlog. #3990 rebased + merged the long-stalled jsonwebtoken 10→11 bump, retiring #3444. A watch-module acknowledgement landed via #3997 (vote.rs split recorded against `modules-under-watch` → 2/6). The main new risk surface is #3996 — a build-breaking duplicate migration version 00252 plus fire-and-forget report/automation workers — and the already-open #4006 PR that fixes the migration half must land first.
 
 ## Sprint progress
 
 - Sprint: Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
-- Workstreams: modules-under-watch in-progress (1/6 before #3988; #3988 is the first completed decomposition); quarantine burn-down in-progress (3/201, due 2027-02-19); mobile-native blocked (0/4)
-- Epics: 1/3 done (pm-scrum-master reading)
+- Workstreams:
+  - modules-under-watch in-progress — **2/6** (#3988 vote.rs decomposition recorded via #3997; 4 modules remain: sso / financial / lease / llm_document)
+  - quarantine burn-down in-progress — 3/201 (registry 198 rows, due 2027-02-19)
+  - mobile-native blocked — 0/4 (cloud-runner KMP builds, #2652 / #2966)
+- Epics: 1/3 done (same as previous run; Hardening is multi-sprint)
 
-## Shipped since last run
+## Shipped since last run (16)
 
-- #3982 anglicize residual Slovak JSDoc example in documents UI (ppt-web)
-- #3983 Czech translation of registry rules save toasts, with regression guard (ppt-web i18n)
-- #3984 scheduler Skip missed-tick regression test (api-server)
-- #3986 sprint-status note: #3980 mobile App.tsx refactor is outside the 6 watch modules
-- #3988 split `vote.rs` repository into submodules (backend/crates/db) — first watch-module decomposition this sprint
-- #3989 lock in `voice_webhooks` post-split test detection (CI script)
+- #3794 feat(api-server): report generation + workflow automation engine (end-to-end)
+- #3985 fix: 30 expert reviews — 54 security/correctness fixes + simplify (100 files, 19 tests)
+- #3990 chore(backend): jsonwebtoken 10→11 (rebased dependabot #3444)
+- #3991 move reality-portal inquiry IDOR tests to gated pool
+- #3992 defer stalled ACC-05 reviews (#2555/#2559)
+- #3993 reconcile ppt financial screen-maps with #3966
+- #3994 flip mobile biome lint gate back to error (#3584)
+- #3995 supervise reality-server alert workers
+- #3997 record #3988 vote.rs split against `modules-under-watch`
+- #3998 surface error state for CRM connections list
+- #3999 surface error for rentals connections & guests
+- #4003 record mobile i18n warn→error flip disposition + close #3676/#3677
+- #4004 surface error state for feed-import list
+- #4005 orphaned-base-aware rebase driver (dispatcher stall #3357 remainder)
+- #4008 unify ppt-web core API base URL onto a single VITE_API_URL
+- #4009 route building-detail m² unit through i18n
 
 ## What's next (top 5)
 
-- [high] Review & merge #3990 (jsonwebtoken 10→11, rebased #3444), #3995 (reality-server alert worker supervision), #3994 (mobile biome lint gate back to error) — owner: pm-security
-- [high] Split or review #3985 (30 expert reviews, 54 fixes) in chunks; resolve #3288 and #3276 in the same pass — owner: pm-security
-- [high] Continue watch-module decomposition (sso / financial / lease / llm_document — one module per PR); treat `workflow_executor.rs` churn in the same triage — owner: pm-backend
-- [medium] Merge #3991 (reality-portal inquiry IDOR tests → gated Po lane); continue quarantine burn-down from the 2 ready-for-dev pm-security rows — owner: pm-backend
-- [medium] Reconcile sprint-status.yaml: record #3988 against `modules-under-watch`; merge doc PRs #3987 / #3992 / #3993; decide batch/close policy for Expo 58 + vitest 5 bumps — owner: pm-tech-lead
+- [high] Merge PR #4006 to clear the build-breaking duplicate migration version 00252 and the yanked pin-project-lite pin (#3996) — owner: pm-scrum-master
+- [high] Address #3996 follow-up: supervise the fire-and-forget report/automation workers from #3794 (JoinSet + log-on-abort + health counter + restart policy) — owner: pm-scrum-master
+- [high] Add a CI migration-version uniqueness lint (grep `backend/migrations/` for duplicate four-digit prefixes) — prevents the #3996 dup 00252 class — owner: pm-qa (dep: pm-devops)
+- [high] Author a worker-supervision contract test template for background tasks and require it for every new worker route — opened against #3794 workers first — owner: pm-qa
+- [medium] Continue watch-module decomposition — sso / financial / lease / llm_document, one module per PR (template: #3988 vote.rs split) — owner: pm-backend (carried from 2026-12-02)
 
 ## Blockers
 
-- **workstream mobile-native-backlog (4 items: CreateListingScreen stub, InquiriesResponse contract, Ktor HttpTimeout, SSO error body)** (owner: pm-devops) — Cloud-runner KMP builds unavailable (#2652, #2966). Nothing claimable until that is fixed.
-- **PR #3985 batch (54 fixes across 30 reviews)** (owner: pm-security) — Too large for a single review pass; risks conflicts with #3988 and other open PRs. Needs split or dedicated security review.
-- **Stalled dependabot PRs #3446, #3447, #3448, #3449, #3634** (owner: pm-tech-lead) — Idle 12-19 days. #3446/#3448/#3449 are expo 57→58 bumps that should batch with the SDK upgrade; #3447 is vitest 4→5 major; #3634 is kotlinx-serialization minor. New to tracking this run.
-- **Stalled security PRs #3288 (vote ballot ownership), #3276 (manager actions hidden from residents)** (owner: pm-security) — No movement since 2026-12-01. #3444 superseded by rebased #3990.
+- **Mobile-native backlog (4 items)** (owner: pm-devops) — Cloud-runner KMP + swagger-ui egress unavailable (#2652, #2966). Nothing claimable until unblocked.
+- **PR #4006 unmerged** (owner: pm-scrum-master) — Duplicate migration version 00252 is on main; `sqlx migrate` fails for local onboarding until this lands.
+- **Stalled dependabot queue (6 PRs)** (owner: pm-scrum-master) — #3945 npm-minor (5d), #3832 cargo-minor (8d), #3830 gradle-minor (8d), #3831 sqlx (8d), #3634 kotlinx-serialization (15d), #4007 ktor (1d). Lockfile conflicts stack on top of each other.
+- **Issue #4001 — stalled-pr #3987** (owner: pm-tech-lead) — The sprint-status counters/notes update PR has gone cold; no author movement.
 
 ## Role focus today
 
-- pm-scrum-master (always): delivery synthesis
-- pm-frontend (rotating, idx 2): FE health + vitest 5 risk + #3714/#3715 draft promotion
+- pm-scrum-master (always): delivery synthesis + merge sequencing for #4006 and the #3996 follow-up
+- pm-qa (rotating, idx 3): post-batch test coverage, CI pre-merge lints, quarantine burn-down cadence
 
 ## Per-role one-liners
 
-- **pm-frontend:** maintenance/hygiene phase — i18n parity (#3983 pattern), screen-map drift (#3993), vitest 4→5 major bump (#3447) spans 4 apps and needs dedicated PR. Open action: promote/close drafts #3714 + #3715 (retry 1 after prior failure).
+- **pm-scrum-master:** post-merge wave (16 PRs / 2 days) cleared a lot of the review backlog but exposed a build-breaking migration duplicate (#3996) and a fire-and-forget worker pattern in #3794; sequence #4006 to merge, open supervisor work, then return to watch-module decomposition cadence.
+- **pm-qa:** #3985 (54 fixes / 19 tests ≈ 0.35 tests/fix) and #3996 (dup 00252 reached main) both point at missing pre-merge CI checks; focus this run is a migration-uniqueness lint, a worker-supervision contract test, and a weekly quarantine burn-down slice plan.

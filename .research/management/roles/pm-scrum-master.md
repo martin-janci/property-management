@@ -1,57 +1,66 @@
-# pm-scrum-master — 2026-12-02
+# pm-scrum-master — 2026-12-04
 
 ## Summary
 
-The Hardening & Refactor sprint (started 2026-11-21) is still blocked on the mobile-native track. #3988 (vote.rs split) is the first real watch-module decomposition since the 2026-12-01 project-state, which had modules at 1/6. The other merges are hardening or test-only changes. 8 open PRs await review or merge, and 5 dependabot bumps have stalled.
+16 PRs merged in the 2-day window cleared a lot of the review backlog (headline: #3794 reports + automation engine, #3985 54-fix review-batch, #3990 jsonwebtoken bump). But the window also added two sharp risks: #3996 (build-breaking duplicate migration 00252 + fire-and-forget report/automation workers) and the open #4006 that fixes the migration half must land immediately.
 
 ## Shipped since last run
 
-- #3982 anglicize residual Slovak JSDoc example in documents UI (ppt-web)
-- #3983 Czech translation of registry rules save toasts, with regression guard (ppt-web i18n)
-- #3984 scheduler Skip missed-tick regression test (api-server)
-- #3986 sprint-status note: #3980 mobile App.tsx refactor is outside the 6 watch modules
-- #3988 split `vote.rs` repository into submodules (backend/crates/db) — first completed watch-module decomposition this sprint; counter update pending
-- #3989 lock in voice_webhooks post-split test detection (CI script)
+- #3794 feat(api-server): report generation + workflow automation engine (end-to-end)
+- #3985 fix: 30 expert reviews — 54 security/correctness fixes + simplify (100 files, 19 tests)
+- #3990 chore(backend): jsonwebtoken 10→11 (rebased dependabot #3444)
+- #3991 move reality-portal inquiry IDOR tests to gated pool
+- #3992 defer stalled ACC-05 reviews (#2555/#2559)
+- #3993 reconcile ppt financial screen-maps with #3966
+- #3994 mobile biome lint gate back to error (#3584)
+- #3995 supervise reality-server alert workers
+- #3997 record #3988 vote.rs split against `modules-under-watch`
+- #3998 surface error state for CRM connections list
+- #3999 surface error for rentals connections & guests
+- #4003 record mobile i18n warn→error flip disposition + close #3676/#3677
+- #4004 surface error state for feed-import list
+- #4005 orphaned-base-aware rebase driver (dispatcher stall #3357 remainder)
+- #4008 unify ppt-web core API base URL onto a single VITE_API_URL
+- #4009 route building-detail m² unit through i18n
 
 ## Sprint progress
 
 - Sprint: Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
-- Workstreams: modules-under-watch in-progress (1/6 before #3988); quarantine burn-down in-progress (3/201, registry 198 rows, due 2027-02-19); mobile-native blocked (0/4)
+- Workstreams: modules-under-watch in-progress 2/6 (vote.rs decomposition recorded via #3997); quarantine burn-down in-progress 3/201 (198 rows remain, due 2027-02-19); mobile-native blocked 0/4
 - Epics: 1/3 done
 
 ## Blockers
 
-- mobile-native backlog (4 items) and pm-devops-unblock-mobile-native-cloud-builds — owner: pm-devops — Cloud-runner KMP builds unavailable (#2652, #2966); claimable ≈9/72.
-- PR #3985 (30 expert reviews, 54 security/correctness fixes + simplify) — owner: pm-security — Batch too large for one review pass; risks conflict with #3988 and others; needs splitting or dedicated security review.
-- Stalled dependabot PRs #3446, #3447 (vitest 4→5 major), #3448, #3449, #3634 — owner: pm-tech-lead — Idle 12-19 days with no triage. #3446/#3448/#3449 are expo 57→58 (batch with SDK). #3447 major version bump.
-- Stalled security PRs #3288 (vote ballot ownership), #3276 (manager actions visible to residents) — owner: pm-security — Carried from 2026-12-01 with no movement. #3444 superseded by rebased #3990 (still open).
+- mobile-native backlog (4 items) — owner: pm-devops — cloud-runner KMP + swagger-ui egress unavailable (#2652, #2966); 0/4 remains structurally unclaimable.
+- PR #4006 — owner: pm-scrum-master — duplicate migration version 00252 is on main (#3996); `sqlx migrate` fails for local onboarding until this lands.
+- stalled dependabot queue — owner: pm-scrum-master — #3945 npm-minor (5d), #3832 cargo-minor (8d), #3830 gradle-minor (8d), #3831 sqlx (8d), #3634 kotlinx-serialization (15d), #4007 ktor (1d); lockfile conflicts stack.
+- gh-issue-4001 — owner: pm-tech-lead — stalled-pr #3987 (sprint-status counters/notes); no author movement.
 
 ## Next actions
 
-- [high] Review & merge #3990, #3995, #3994; close stale #3444 — owner: pm-security
-- [high] Split or review #3985 in chunks; resolve #3288 and #3276 in the same pass — owner: pm-security
-- [high] Continue watch-module decomposition (sso / financial / lease / llm_document, one per PR); include workflow_executor.rs churn triage — owner: pm-backend
-- [medium] Merge #3991 (reality-portal inquiry IDOR → gated Po); continue quarantine burn-down from the 2 ready-for-dev pm-security rows — owner: pm-backend
-- [medium] Reconcile sprint-status: record #3988 against modules-under-watch; merge doc PRs #3987 / #3992 / #3993; decide batch/close for Expo 58 + vitest 5 — owner: pm-tech-lead
+- [high] Merge PR #4006 to clear the build-breaking duplicate migration 00252 and the yanked pin-project-lite pin (#3996) — owner: pm-scrum-master — DoD: #4006 merged, backend.yml green on main, #3996 referenced as closed.
+- [high] Supervise the fire-and-forget report/automation workers from #3794 (JoinSet + log-on-abort + health counter + restart policy) — owner: pm-scrum-master — DoD: supervisor wrapper landed; contract test from pm-qa passing; #3996 workers half closed.
+- [medium] Triage issue #4001 (stalled PR #3987) — owner: pm-scrum-master — DoD: author revived / reassigned / closed with a reopen-on-fresh-branch task.
+- [medium] Batch-triage the 6 stalled dependabot PRs (merge, defer with note, or close) — owner: pm-scrum-master — DoD: each PR has an explicit disposition recorded in the PR body.
+- [low] Verify sprint-status modules-under-watch counter reads 2/6 post-#3997 and watch-backend-repositories-vote is `done` — owner: pm-scrum-master — DoD: sprint-status.yaml inspected.
 
 ## Risks
 
-- #3985 batch may regress or conflict with the vote.rs split and other fixes (medium / high) — mitigation: rebase onto dev after #3988, review in chunks, CI green per layer.
-- Sprint counters drift because hardening PRs land without moving them (high / low) — mitigation: run map-hardening-prs-to-counters each cycle and record #3988 now.
-- Quarantine registry (198 rows) will not burn down by 2027-02-19 at 3 rows / 11 days (high / medium) — mitigation: convert Postgres-required rows to a gated integration lane in bulk.
-- Expo 57→58 bumps + vitest 5 major age further and conflict with lockfile (medium / medium) — mitigation: take 3 Expo bumps as one batch with SDK upgrade; verify vitest 5 in a separate PR.
-- Mobile-native track stays structurally unclaimable while #2652/#2966 are unresolved (high / medium) — mitigation: escalate to pm-devops.
+- PR #4006 open while dup migration 00252 is on main — any dev-stack `sqlx migrate` fails (high / high) — mitigation: fast-track merge + ship migration-uniqueness lint.
+- Report/automation workers from #3794 are fire-and-forget (#3996) — silent degradation (medium / high) — mitigation: supervisor contract required for every new worker route.
+- Dependabot queue overflow — six bumps 1–15 days stalled, lockfile conflicts stack (medium / medium) — mitigation: scheduled batch triage day.
+- Watch-module cadence — 2/6 at sprint day 13 of ~29 (medium / medium) — mitigation: fan the next 4 decompositions out to parallel owners.
+- action-list in-progress backlog (36 rows) may be masking stalled dispatcher claims (low / medium) — mitigation: add a daily staleness scan for in-progress > 7 days.
 
 ## Open questions
 
-- Does #3988 vote.rs split move modules-under-watch from 1/6 to 2/6? Verify module list in workstream notes before updating counter.
-- Are #3288 and #3276 still open and unreviewed? 2026-12-02 PR data does not mention them.
-- Are #3987 / #3992 / #3993 doc-only and safe to merge as a batch?
-- Does #3962 (mobile 2FA/password + announcement targets + financial) still need review? Dominates 14-day feature churn.
-- Is there an owner or decision on the Expo SDK 58 upgrade that gates #3446 / #3448 / #3449?
+- Does #4006 include the CI migration-uniqueness lint or only the fix? If only the fix, the pm-qa action to add the lint is still the merge-gate for closing #3996.
+- Does the orphaned-base rebase driver from #4005 retire the earlier dispatcher-stall-3357 risk or just the last leg?
+- Which sso/financial/lease/llm_document module gets the next decomposition PR — any parallelization planned or still strictly one-at-a-time?
+- Are the four ACC-05 reviews deferred by #3992 going to a fresh reviewer or being descoped?
 
 ## Decisions needed
 
-- Accept, split, or reject the large batch #3985 — owner: pm-security
-- Adopt policy of batching Expo 58 bumps with SDK upgrade, or close them and let dependabot reopen — owner: pm-tech-lead
-- Decide whether the cloud runner gets KMP build capability, or mobile-native items move to a non-cloud track — owner: pm-devops
+- Approve the supervisor model for #3794 workers as a merge-gate for every new background worker — owner: pm-tech-lead
+- Disposition for ACC-05 stalled reviews deferred by #3992 (reassign / close / escalate) — owner: pm-scrum-master
+- Adopt the CI migration-uniqueness lint as a required check — owner: pm-devops
