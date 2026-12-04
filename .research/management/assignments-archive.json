@@ -35005,6 +35005,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "gh-issue-3996",
+      "branch": "auto-impl/gh-issue-3996-2a69d390",
+      "status": "failed",
+      "claimed_at": "2026-12-04T04:33:13Z",
+      "last_updated": "2026-12-04T04:48:21Z",
+      "status_changed_at": "2026-12-04T04:48:21Z",
+      "pr_number": 4011,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4011",
+      "merged_at": null,
+      "specialist": "db-migration",
+      "implementer_summary": "pr=4011 status=done→closed-duplicate specialist=db-migration scope_drift=true [duplicate of pre-existing green PR #4006 for the same fix; closed draft #4011 to avoid redundant PRs — #3996 is handled by #4006 which only needs a human approval to merge (#3215 self-approve wedge)]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "hotfix-no-test-pr-3497",
       "branch": "auto-impl/hotfix-no-test-pr-3497-ecc94f46",
       "status": "done",
@@ -42382,5 +42404,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-03T18:31:56Z"
+  "archived_at": "2026-12-04T04:48:51Z"
 }
