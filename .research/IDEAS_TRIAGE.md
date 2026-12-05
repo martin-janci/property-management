@@ -1,6 +1,6 @@
 # Triage queue
 
-<sub>Last regenerated: 2026-12-04 04:23 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-05 04:16 UTC by routine</sub>
 
 > **Canonical source:** `backlog.json` rows where `vector == "triage"`. This file is **regenerated** from it each run — do not edit by hand. To drop, defer, or re-score a triage row, edit `backlog.json` and let the next routine run rebuild this view.
 

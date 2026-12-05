@@ -1341,7 +1341,43 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-04",
       "first_open_at": "2026-12-04T04:14:00Z"
+    },
+    {
+      "id": "pm-devops-mobile-native-disposition-decide-2026-12-05",
+      "action": "Resolve mobile-native disposition drift: #2652 + #2966 are CLOSED on GitHub but sprint-status Track 3 still reads `blocked 0/4`. Either claim one KMP backlog item (CreateListingScreen / InquiriesResponse / Ktor HttpTimeout / SSO error body) in the cloud dispatcher as a smoke, or reopen #2652/#2966 with evidence and amend sprint-status.yaml",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "pm-tech-lead",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-05",
+      "first_open_at": "2026-12-05T04:10:59Z"
+    },
+    {
+      "id": "pm-devops-quarantine-burn-pm-devops-rows-2026-12-05",
+      "action": "Burn down the 6 pm-devops-owned rows in .github/quarantine/registry.toml (74 days to 2027-02-19 shared deadline). Convert the flaky/infra-gated tests to a gated integration-test lane and delete their rows. Prefer FIX+DELETE over bumping `due`",
+      "owner_role": "pm-devops",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": "2027-02-19",
+      "source": "pm-analysis 2026-12-05",
+      "first_open_at": "2026-12-05T04:10:59Z"
+    },
+    {
+      "id": "pm-devops-monitor-research-land-replay-2026-12-05",
+      "action": "Monitor research-land.yml replay — every `claude/*` session-branch push must replay the .research/ commit onto `dev`. Track the last-routine-commit SHA per day and alert on a missing-day gap. DoD: 7 consecutive routine commits on `dev` with no silent-drop (risk pm-devops-research-land-workflow-silent-break stays dormant)",
+      "owner_role": "pm-devops",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-05",
+      "first_open_at": "2026-12-05T04:10:59Z"
     }
   ],
-  "generated": "2026-12-04T04:14:00Z"
+  "generated": "2026-12-05T04:10:59Z"
 }

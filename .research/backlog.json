@@ -9884,12 +9884,13 @@
       "title": "KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded",
       "vector": "bug",
       "confidence": "high",
-      "score": 3,
+      "score": 6,
       "status": "ready",
       "sources": [
         "rotating-expert-review (dispatcher Tier-1d 2026-08-31 mobile-native-kmp create-listing nav wiring)",
         "rotating-expert-review 2026-08-30 (dispatcher Tier-1d mobile-native-kmp)",
-        "rotating-expert-review 2026-11-03 mobile-native-kmp (dispatcher Tier-1d, signal: code-review-mobile-native-kmp-create-listing-stub)"
+        "rotating-expert-review 2026-11-03 mobile-native-kmp (dispatcher Tier-1d, signal: code-review-mobile-native-kmp-create-listing-stub)",
+        "rotating-expert-review 2026-12-05 mobile-native-kmp (Phase 1.5 kotlin+tester, signal: code-review-mobile-native-kmp-create-listing-notimplemented)"
       ],
       "evidence": [
         "Navigation.kt:493 wires CreateListingScreen with `onSubmit = { _ -> Result.failure(NotImplementedError(\"Wire to listing API\")) }` — reachable from AgencyHubScreen (:415) and MyListingsScreen (:484); users see `realtor_create_validation_publish_failed` and the entered listing is never created",
@@ -9898,7 +9899,8 @@
         "Corroborated by dispatcher Tier-1d 2026-08-31 mobile-native-kmp review: CreateListingScreen composable's onSubmit still a NotImplementedError stub (high-confidence, +2). Item score 2→4.",
         "decayed 2026-09-20: no new signals in 14d (routine-lag: 19d) (score 4 → 3)",
         "promoted 2026-09-20: routine catch-up run (19d lag); backend endpoint verified live at portal_listings.rs:207",
-        "2026-11-04: dispatcher Tier-1d mobile-native-kmp re-surfaced this (signal id code-review-mobile-native-kmp-create-listing-stub) — still stubbed. No new score (existing row is already ready with a plan)."
+        "2026-11-04: dispatcher Tier-1d mobile-native-kmp re-surfaced this (signal id code-review-mobile-native-kmp-create-listing-stub) — still stubbed. No new score (existing row is already ready with a plan).",
+        "2026-12-05: Phase 1.5 rotating expert review (kotlin + tester, high confidence) re-confirmed Navigation.kt:493 still hardwires onSubmit to Result.failure(NotImplementedError(\"Wire to listing API\")) — composable at Screen.CreateListing.route reachable from AgencyHubScreen (:415) and MyListingsScreen (:484); UC-51.4 remains unshippable. Score 3→6."
       ],
       "files": [
         "mobile-native/androidApp/src/main/java/three/two/bit/ppt/reality/navigation/Navigation.kt",
@@ -9907,7 +9909,7 @@
         "backend/servers/reality-server/src/routes/portal_listings.rs"
       ],
       "created_at": "2026-08-30",
-      "updated_at": "2026-11-04",
+      "updated_at": "2026-12-05",
       "plan": "plans/code-review-mobile-native-kmp-create-listing-not-wired.md"
     },
     {
@@ -18402,6 +18404,29 @@
       ],
       "created_at": "2026-12-04",
       "updated_at": "2026-12-04",
+      "plan": null
+    },
+    {
+      "id": "closed-not-merged-pr-4011",
+      "title": "PR #4011 closed unmerged — superseded by open PR #4006 (same migration-00252-dup + yanked pin-project-lite fix)",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4011"
+      ],
+      "evidence": [
+        "PR #4011 opened and closed on 2026-12-04 (martin-janci) — second attempt at the backend pipeline unblock covering duplicate 00252 migration renumber to 00254 and pin-project-lite 0.2.17→0.2.19 bump.",
+        "PR #4006 (opened 2026-12-03, still open as of 2026-12-05) already carries the same fix on a different branch; #4011 was closed as superseded. Watch #4006 — if it stalls, the backend pipeline on dev stays red.",
+        "Scoped guidance: no code change needed here; monitor #4006 landing or re-open follow-up if it drags past 7 days."
+      ],
+      "files": [
+        "backend/crates/db/migrations/00252_automation_engine.sql",
+        "backend/Cargo.lock"
+      ],
+      "created_at": "2026-12-05",
+      "updated_at": "2026-12-05",
       "plan": null
     }
   ]

@@ -1,16 +1,16 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-04 04:23 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-05 04:16 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
+| 6 | bug | KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded | `mobile-native/androidApp/src/main/java/three/two/bit/ppt/reality/navigation/Navigation.kt` (+3) | rotating-expert-review (dispatcher Tier-1d 2026-08-31 mobile-native-kmp create-listing nav wiring) (+3) | 2026-12-05 | ready | plans/code-review-mobile-native-kmp-create-listing-not-wired.md |
 | 6 | test-gap | Add regression tests for inquiry mark_as_read cross-tenant IDOR fix (PR #497) | `backend/servers/reality-server/src/routes/inquiries.rs` (+1) | PR #497 (+2) | 2026-05-26 | done | plans/_archive/test-gap-inquiry-idor-regression.md |
 | 5 | security | SECURITY: Alexa voice webhook accepts forged requests — verify_alexa_signature never checks the signature | `backend/servers/api-server/src/routes/voice_webhooks.rs` (+1) | standing-scan-2026-07-28 | 2026-07-28 | dropped | — |
 | 4 | bug | reality-server add_to_compare TOCTOU on MAX_COMPARE_LISTINGS — two concurrent POSTs can exceed the 4-item cap | `backend/servers/reality-server/src/routes/compare.rs` | rotating-expert-review reality-server 2026-10-03 (+2) | 2026-10-25 | done | — |
 | 3 | test-gap | mobile biome lint flip-back deadline passed 2026-12-01 — CI gate test will now fail (#3584) | `frontend/apps/mobile/biome.json` (+2) | rotating-expert-review 2026-12-01 mobile-rn (tester) | 2026-12-01 | done | plans/code-review-mobile-rn-biome-lint-gate-tripped.md |
 | 3 | security | mobile-rn FeedbackManager singleton is constructed without ever receiving an auth token — every /api/v1/feedback POST ships unauthenticated | `frontend/apps/mobile/src/onboarding/FeedbackManager.ts` (+2) | Phase 1.5 rotating expert review 2026-11-15 mobile-rn | 2026-11-15 | done | plans/code-review-mobile-rn-feedback-manager-no-auth-token.md |
 | 3 | security | api-server budgets.rs leaks raw sqlx errors to clients — 26 handler error branches send e.to_string() as DB_ERROR | `backend/servers/api-server/src/routes/budgets.rs` | PR #3362 (+1) | 2026-11-09 | done | plans/_archive/code-review-api-handlers-budgets-db-error-leak.md |
-| 3 | bug | KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded | `mobile-native/androidApp/src/main/java/three/two/bit/ppt/reality/navigation/Navigation.kt` (+3) | rotating-expert-review (dispatcher Tier-1d 2026-08-31 mobile-native-kmp create-listing nav wiring) (+2) | 2026-11-04 | ready | plans/code-review-mobile-native-kmp-create-listing-not-wired.md |
 | 3 | bug | api-server /migration/import/upload: silent dead-store drops uploaded bytes (data loss on Epic 66 bulk-import) | `backend/servers/api-server/src/routes/migration.rs` | rotating-expert-review 2026-10-19 api-handlers | 2026-10-19 | done | plans/code-review-api-handlers-migration-upload-drops-file.md |
 | 3 | bug | SECURITY: violations router gates every privileged mutation on tenant membership only (no role check) — any org member can issue fines and approve their own appeal | `backend/servers/api-server/src/routes/violations.rs` (+1) | rotating-expert-review [api-handlers] (+1) | 2026-10-17 | done | — |
 | 3 | bug | SECURITY: reality-server PRICE_MAP_CACHE unbounded on anonymous GET /price-map — attacker-controlled city rotates distinct keys past the 1h TTL → OOM DoS | `backend/servers/reality-server/src/routes/price_map.rs` | rotating-expert-review (dispatcher Tier-1d 2026-10-15 reality-server price-map) | 2026-10-15 | done | plans/code-review-reality-server-price-map-cache-unbounded.md |
@@ -317,6 +317,7 @@
 | 2 | refactor | documents.rs churn-hot — 10,659 lines over 14d | `backend/servers/api-server/src/routes/documents.rs` | git log origin/main since 2026-05-06 (+2) | 2026-05-25 | done | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
+| 1 | dx | PR #4011 closed unmerged — superseded by open PR #4006 (same migration-00252-dup + yanked pin-project-lite fix) | `backend/crates/db/migrations/00252_automation_engine.sql` (+1) | PR #4011 | 2026-12-05 | open | — |
 | 1 | dep-update | Stalled review: PR #3832 chore(deps) cargo-minor-patch group (8d, no reviewDecision) | `backend/Cargo.toml` | PR #3832 | 2026-12-04 | open | — |
 | 1 | dep-update | Stalled review: PR #3831 chore(deps) sqlx 0.9.0→0.9.1 (8d, no reviewDecision) | `backend/Cargo.toml` | PR #3831 | 2026-12-04 | open | — |
 | 1 | dep-update | Stalled review: PR #3830 chore(deps) gradle-minor-patch bump (8d, no reviewDecision) | `mobile-native/gradle/libs.versions.toml` | PR #3830 | 2026-12-04 | open | — |
