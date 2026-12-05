@@ -913,23 +913,6 @@
       }
     },
     {
-      "id": "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
-      "action": "NavButton badge={0} short-circuits to bare numeric 0 inside <View> — RN 'Text strings' crash",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "refactor-crates-integrations-workflow-executor-churn-2026-12-01",
       "action": "churn: backend/crates/integrations/src/workflow_executor.rs — 2 no-op-success fixes in one day (104 lines)",
       "owner_role": "pm-tech-lead",
@@ -1365,18 +1348,6 @@
       "depends_on": [],
       "status": "open",
       "deadline": "2027-02-19",
-      "source": "pm-analysis 2026-12-05",
-      "first_open_at": "2026-12-05T04:10:59Z"
-    },
-    {
-      "id": "pm-devops-monitor-research-land-replay-2026-12-05",
-      "action": "Monitor research-land.yml replay — every `claude/*` session-branch push must replay the .research/ commit onto `dev`. Track the last-routine-commit SHA per day and alert on a missing-day gap. DoD: 7 consecutive routine commits on `dev` with no silent-drop (risk pm-devops-research-land-workflow-silent-break stays dormant)",
-      "owner_role": "pm-devops",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
       "source": "pm-analysis 2026-12-05",
       "first_open_at": "2026-12-05T04:10:59Z"
     }

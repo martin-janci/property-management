@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-05T02:35:54Z",
+  "archived_at": "2026-12-05T16:34:42Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -10267,6 +10267,30 @@
         "merged_pr": 3417,
         "merged_at": "2026-11-11T16:34:59Z",
         "at": "2026-11-11T18:24:58Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
+      "action": "NavButton badge={0} short-circuits to bare numeric 0 inside <View> — RN 'Text strings' crash",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=bug) | gc1-reconcile 2026-12-05T16:34:29Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4014,
+        "merged_at": "2026-12-05T16:33:50Z",
+        "at": "2026-12-05T16:34:29Z"
       }
     },
     {
@@ -37864,6 +37888,25 @@
       "deadline": null,
       "source": "pm-analysis 2026-06-16",
       "depends_on": []
+    },
+    {
+      "id": "pm-devops-monitor-research-land-replay-2026-12-05",
+      "action": "Monitor research-land.yml replay — every `claude/*` session-branch push must replay the .research/ commit onto `dev`. Track the last-routine-commit SHA per day and alert on a missing-day gap. DoD: 7 consecutive routine commits on `dev` with no silent-drop (risk pm-devops-research-land-workflow-silent-break stays dormant)",
+      "owner_role": "pm-devops",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-05 | gc1-reconcile 2026-12-05T16:34:29Z",
+      "first_open_at": "2026-12-05T04:10:59Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4012,
+        "merged_at": "2026-12-05T16:29:46Z",
+        "at": "2026-12-05T16:34:29Z"
+      }
     },
     {
       "id": "pm-devops-pre-push-fmt-gate-scope",
