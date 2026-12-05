@@ -1346,6 +1346,7 @@
     },
     "detail": {
       "personMonths": "Személyhónapok",
+      "areaValue": "{{value}} m²",
       "type": "Típus",
       "totalArea": "Teljes alapterület",
       "floorFallback": "{{number}}. emelet",
@@ -7861,7 +7862,8 @@
         "loadFailed": "A kapcsolat beállításait nem sikerült betölteni.",
         "saveFailed": "A beállításokat nem sikerült menteni. Kérjük, próbálja újra.",
         "saved": "Kapcsolatbeállítások mentve"
-      }
+      },
+      "loadFailed": "A platformkapcsolatok betöltése sikertelen"
     },
     "guest": {
       "personalInfo": "Személyes adatok",
@@ -7957,7 +7959,8 @@
       "registerFailed": "A vendéget nem sikerült bejelenteni",
       "updateFailed": "A vendéget nem sikerült frissíteni",
       "createFailed": "A vendéget nem sikerült hozzáadni",
-      "deleteFailed": "A vendéget nem sikerült törölni"
+      "deleteFailed": "A vendéget nem sikerült törölni",
+      "loadFailed": "A vendégregisztrációk betöltése sikertelen"
     },
     "guestRegistration": {
       "title": "Vendégbejelentés",

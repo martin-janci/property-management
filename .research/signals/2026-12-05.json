@@ -1,0 +1,185 @@
+{
+  "date": "2026-12-05",
+  "signals": [
+    {
+      "id": "closed-not-merged-pr-4011",
+      "type": "closed-not-merged-pr",
+      "source": "PR #4011",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "dx",
+      "evidence": [
+        "PR #4011 opened and closed on 2026-12-04 by martin-janci — second attempt at the backend pipeline unblock (duplicate 00252 migration + yanked pin-project-lite 0.2.17).",
+        "Closed as superseded by PR #4006 (opened 2026-12-03, still open) which carries the same renumber-to-00254 + 0.2.17→0.2.19 bump.",
+        "Observational signal — no code change required here; watch #4006 for landing."
+      ]
+    },
+    {
+      "id": "code-review-mobile-native-kmp-create-listing-notimplemented",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-native-kmp",
+      "score_delta": 3,
+      "confidence": "high",
+      "candidate_vector": "bug",
+      "evidence": [
+        "mobile-native/androidApp/src/main/java/three/two/bit/ppt/reality/navigation/Navigation.kt:493 — `onSubmit = { _ -> Result.failure(NotImplementedError(\"Wire to listing API\")) }` is the ONLY submit handler wired into the composable(Screen.CreateListing.route) block",
+        "Reachable from two production nav entry points: Navigation.kt:415 (realtor dashboard) and Navigation.kt:484 (MyListings screen 'Create' button) — tapping Publish on CreateListingScreen always fails with NotImplementedError",
+        "CreateListingScreen.kt header comment explicitly binds this flow to UC-51.4 (Realtor: publish a new listing) — the UC is unshippable until the handler is wired to PortalListingsRepository (which already exposes success paths at lines 54/87)"
+      ],
+      "expert": "kotlin",
+      "file": "mobile-native/androidApp/src/main/java/three/two/bit/ppt/reality/navigation/Navigation.kt",
+      "line": 493,
+      "title": "CreateListing submit handler hardwired to NotImplementedError — UC-51.4 unshippable"
+    }
+  ],
+  "phase_1_5": {
+    "segment_reviewed": "mobile-native-kmp",
+    "reason": "oldest-unreviewed (cursor=2026-11-04; no churn-aligned candidates — all this-run churn is .research/)",
+    "experts": [
+      "kotlin",
+      "tester"
+    ],
+    "saturation_skip": false,
+    "findings_emitted": 1,
+    "next_segment_hint": "reality-web (2026-11-19 oldest after this run)"
+  },
+  "phase_1_6": {
+    "role_run": "pm-devops",
+    "pm_cursor_next_index": 5,
+    "coverage_cursor_next_index": 6,
+    "quiet": false,
+    "artifacts_written": [
+      ".research/management/roles/pm-devops.md",
+      ".research/management/roles/pm-scrum-master.md",
+      ".research/management/action-list.{json,md}",
+      ".research/management/risks.{json,md}",
+      ".research/management/coverage.json",
+      ".research/management/roadmap.md",
+      ".research/management/project-state.md"
+    ]
+  },
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no eligible signal — code-review-finding and closed-not-merged-pr are not on the Phase 5 allowlist",
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/<today>.md && head -1 matches '# <today>'",
+      "observed": "match",
+      "expected": "match"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state advanced vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "unique backlog ids",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no re-emitted non-cumulative signals with score_delta>0",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "no score>8, no open >14d missed decay",
+      "observed": "cap: no violations; decay: 0 candidates",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "no new plans this run (0)",
+      "observed": "0 new",
+      "expected": "N/A — 0 new"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "new plans ≤ 2 AND each has 15 sections",
+      "observed": "0 new",
+      "expected": "≤ 2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "only .research/ staged",
+      "observed": "0 non-research files",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets/private-hostname patterns",
+      "observed": "0 hits",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md byte-identical to regen",
+      "observed": "diff -q: match",
+      "expected": "match"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "no failed phases → no stale cursors",
+      "observed": "no failed phases",
+      "expected": "match"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "every prior plan still in plans/ or _archive/",
+      "observed": "all present",
+      "expected": "all present"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "_archive/ count this run ≥ prev",
+      "observed": "now=24 prev=24",
+      "expected": "now≥prev"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md byte-identical to regen",
+      "observed": "diff -q: match",
+      "expected": "match"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix caps + idempotency",
+      "observed": "0 actions (allowlist missed)",
+      "expected": "cap+idem true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts + pm_cursor + coverage_cursor",
+      "observed": "pm 4→5, cc 5→6, 13 epics, artifacts parse",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram bot-token added lines",
+      "observed": "0 hits",
+      "expected": "0"
+    }
+  ]
+}

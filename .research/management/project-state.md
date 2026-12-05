@@ -1,44 +1,78 @@
-# Project state — 2026-12-02
+# Project state — 2026-12-05
 
 ## Exec summary
 
-The Hardening & Refactor sprint (started 2026-11-21) saw its first real watch-module decomposition today: #3988 split `vote.rs` into submodules — the first `modules-under-watch` movement this sprint (counter 1/6 pending reconciliation). The other 5 merged PRs are hardening, i18n, test-gap, and CI-script work. 8 open PRs await review or merge; 5 dependabot bumps have stalled 12-19 days (new to tracking this run). The mobile-native track remains structurally blocked by #2652/#2966 (cloud-runner KMP).
+Quiet 24-h window — **zero application-code PRs merged** on `dev`; only
+`.research/` dispatcher chore commits landed. One build-break fix is live and
+urgent: **PR #4006** (`fix(db): resolve duplicate migration version 00252 +
+bump yanked pin-project-lite`) must land to turn `backend.yml` green on
+`dev`. Its predecessor **PR #4011** closed-not-merged (superseded). **Open
+issue #3996** tracks both halves — the migration dup (fixed by #4006) and the
+fire-and-forget `tokio::spawn` report/automation workers from PR #3794
+(explicitly deferred). Separately, mobile-native Track 3 has a disposition
+drift this run: tracking issues #2652 + #2966 are CLOSED on GitHub but
+`sprint-status` still reads `blocked 0/4` — pm-devops decides this run.
 
 ## Sprint progress
 
-- Sprint: Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
-- Workstreams: modules-under-watch in-progress (1/6 before #3988; #3988 is the first completed decomposition); quarantine burn-down in-progress (3/201, due 2027-02-19); mobile-native blocked (0/4)
-- Epics: 1/3 done (pm-scrum-master reading)
+- Sprint: **Hardening & Refactor — Modules Under Watch, release-248
+  Quarantine Burn-down, Mobile-native Backlog** (day 15)
+- Workstreams:
+  - **modules-under-watch** in-progress — 2/6 (vote + reports decomposed;
+    sso / financial / lease / llm_document remain)
+  - **quarantine-burn-down** in-progress — 3/201 recorded → registry **195**
+    rows (3 more burned since last sprint-status edit); **74 days** to
+    2027-02-19
+  - **mobile-native-backlog** nominally **blocked 0/4** — disposition drift
+    this run (#2652 + #2966 closed on GitHub; sprint-status still `blocked`)
+- Epics: 1/3 workstreams `done`
 
 ## Shipped since last run
 
-- #3982 anglicize residual Slovak JSDoc example in documents UI (ppt-web)
-- #3983 Czech translation of registry rules save toasts, with regression guard (ppt-web i18n)
-- #3984 scheduler Skip missed-tick regression test (api-server)
-- #3986 sprint-status note: #3980 mobile App.tsx refactor is outside the 6 watch modules
-- #3988 split `vote.rs` repository into submodules (backend/crates/db) — first watch-module decomposition this sprint
-- #3989 lock in `voice_webhooks` post-split test detection (CI script)
+- _(none)_ — 14 commits on `dev` in the last 24 h are all `chore(research):
+  dispatcher …` on `.research/` paths; no application-code PRs merged.
 
 ## What's next (top 5)
 
-- [high] Review & merge #3990 (jsonwebtoken 10→11, rebased #3444), #3995 (reality-server alert worker supervision), #3994 (mobile biome lint gate back to error) — owner: pm-security
-- [high] Split or review #3985 (30 expert reviews, 54 fixes) in chunks; resolve #3288 and #3276 in the same pass — owner: pm-security
-- [high] Continue watch-module decomposition (sso / financial / lease / llm_document — one module per PR); treat `workflow_executor.rs` churn in the same triage — owner: pm-backend
-- [medium] Merge #3991 (reality-portal inquiry IDOR tests → gated Po lane); continue quarantine burn-down from the 2 ready-for-dev pm-security rows — owner: pm-backend
-- [medium] Reconcile sprint-status.yaml: record #3988 against `modules-under-watch`; merge doc PRs #3987 / #3992 / #3993; decide batch/close policy for Expo 58 + vitest 5 bumps — owner: pm-tech-lead
+- [high] Merge PR #4006 to clear the duplicate migration 00252 + yanked
+  `pin-project-lite` pin (#3996) — owner: pm-scrum-master
+- [high] Address #3996 follow-up: supervise the fire-and-forget
+  report/automation workers from #3794 — owner: pm-scrum-master
+- [high] Resolve mobile-native disposition drift (claim-smoke vs reopen
+  #2652/#2966) — owner: pm-devops (dep: pm-tech-lead)
+- [high] Add a CI migration-version uniqueness lint — owner: pm-qa (dep:
+  pm-devops)
+- [high] Continue watch-module decomposition — sso / financial / lease /
+  llm_document, one per PR — owner: pm-backend
 
 ## Blockers
 
-- **workstream mobile-native-backlog (4 items: CreateListingScreen stub, InquiriesResponse contract, Ktor HttpTimeout, SSO error body)** (owner: pm-devops) — Cloud-runner KMP builds unavailable (#2652, #2966). Nothing claimable until that is fixed.
-- **PR #3985 batch (54 fixes across 30 reviews)** (owner: pm-security) — Too large for a single review pass; risks conflicts with #3988 and other open PRs. Needs split or dedicated security review.
-- **Stalled dependabot PRs #3446, #3447, #3448, #3449, #3634** (owner: pm-tech-lead) — Idle 12-19 days. #3446/#3448/#3449 are expo 57→58 bumps that should batch with the SDK upgrade; #3447 is vitest 4→5 major; #3634 is kotlinx-serialization minor. New to tracking this run.
-- **Stalled security PRs #3288 (vote ballot ownership), #3276 (manager actions hidden from residents)** (owner: pm-security) — No movement since 2026-12-01. #3444 superseded by rebased #3990.
+- **`backend.yml` red on `dev` until #4006 merges** — every backend PR
+  inherits the failure (owner: pm-backend)
+- **Mobile-native KMP track** — nominal `blocked`; disposition decision
+  owed before any KMP backlog item can move (owner: pm-devops)
 
 ## Role focus today
 
-- pm-scrum-master (always): delivery synthesis
-- pm-frontend (rotating, idx 2): FE health + vitest 5 risk + #3714/#3715 draft promotion
+- **pm-scrum-master** — run every rotation; today's synthesis above
+- **pm-devops** — infra read: mobile-native disposition drift, quarantine
+  burn-down slice for the 6 pm-devops-owned rows, research-land.yml replay
+  watch
+- **pm-backend** — last run 2026-12-01 (3d ago)
+- **pm-frontend** — last run 2026-12-02 (3d ago)
+- **pm-qa** — last run 2026-12-04 (1d ago)
+- **pm-tech-lead** — last run 2026-11-30 (5d ago)
+- **pm-security** — last run 2026-11-25 (10d ago)
+- **pm-data** — last run 2026-11-28 (7d ago)
+- **pm-integration** — last run 2026-11-29 (6d ago)
 
-## Per-role one-liners
+## Per-role summary (this run)
 
-- **pm-frontend:** maintenance/hygiene phase — i18n parity (#3983 pattern), screen-map drift (#3993), vitest 4→5 major bump (#3447) spans 4 apps and needs dedicated PR. Open action: promote/close drafts #3714 + #3715 (retry 1 after prior failure).
+- **pm-scrum-master:** Quiet 24-h window; zero app-code merges. PR #4006 is
+  the critical live item; worker supervision follow-up (#3996) is the
+  deferred half. Hardening sprint on track: modules-under-watch 2/6,
+  quarantine 3/201 (195 rows left; 74 days).
+- **pm-devops:** CI green across the pipeline except `backend.yml`-red on
+  `dev` (unblocks on #4006). 195 quarantine rows; pm-devops owns 6 directly.
+  Mobile-native disposition drift surfaced as a new novel risk and action
+  this run.

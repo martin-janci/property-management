@@ -235,6 +235,7 @@ If merge fails, inspect `git diff --name-only --diff-filter=U`. **Auto-resolve o
 | Any `*.lock` / `*.lockfile` we know how to regenerate | Take base, regenerate |
 | `mobile-native/gradle.properties` (version line only) | Take base |
 | i18n locale JSON — `frontend/apps/*/src/locales/*.json`, `frontend/apps/*/messages/*.json`, `**/i18n/**/*.json` | **Key-union three-way merge** — run `scripts/merge-locale-json.py --git <path>` (see below). Resolves the recurring "two PRs add different keys to the same bundle" conflict (#3357); refuses (exit 2) only on a genuine same-key-divergent change. |
+| `.research/**` (dispatcher-owned state carried on a stale branch) | **Always take base.** `.research/**` is owned by the dispatcher on `dev`; a branch that carried an older copy would regress dispatcher state on squash-merge (#3528). `git checkout --ours -- <path> && git add <path>` (or `git rm` if base deleted it). The orphaned-base driver below does this automatically. |
 
 ### i18n locale-JSON key-union resolver (`merge-locale-json.py`)
 
@@ -260,6 +261,31 @@ preserves non-ASCII (sk/cs/de) verbatim, and **never silently picks a winner**:
 a key both sides changed to different values, or an object-vs-scalar mismatch,
 exits `2` and is handled exactly like any other real code conflict (abort). Run
 `scripts/test-merge-locale-json.sh` after touching the resolver.
+
+### Orphaned-base rebase driver (`rebase-pr-onto-base.sh`)
+
+The other non-mechanical dead-end (#3357 remainder) is not a *content* conflict
+at all — it is a **wrong-base** conflict. `dev` history is periodically rewritten
+after an `auto-impl/*` branch is cut (#3301/#3333/#3676/#3677), so the branch's
+fork point stops being an ancestor of `origin/dev`. A plain `git rebase origin/dev`
+then has no merge base and replays the whole tree as 100+ add/add conflicts that
+look like real code conflicts but are not. The fix is `git rebase --onto`,
+replaying only the PR's own commits. Instead of hand-driving that, use the driver
+(it also auto-takes base for stale `.research/**`, the row above):
+
+```bash
+# Fork point = parent of the PR's first commit (survives dev rewrites):
+FP=$(gh pr view "$PR" --repo "$REPO" --json commits \
+       -q '.commits[0].oid' | xargs -I{} git rev-parse {}^ 2>/dev/null)
+.claude/skills/ppt-pr-merge/scripts/rebase-pr-onto-base.sh \
+  --branch "$HEAD_REF" --base origin/dev ${FP:+--fork-point "$FP"}
+```
+
+Exit `0` = rebased clean (plain or `--onto`), ready to verify + push. Exit `2` =
+genuine non-`.research` conflict left stopped for the Step 2 table above (prints
+`conflict-in:<paths>`). Exit `3` = orphaned history with no determinable fork
+point — pass an explicit `--fork-point`. It never resolves a source conflict and
+never pushes. Run `scripts/test-rebase-pr-onto-base.sh` after touching it.
 
 **Anything else (real code conflicts)** → abort:
 

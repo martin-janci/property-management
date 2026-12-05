@@ -1356,6 +1356,7 @@
     },
     "detail": {
       "personMonths": "Osobomesiace",
+      "areaValue": "{{value}} m²",
       "type": "Typ",
       "totalArea": "Celková plocha",
       "floorFallback": "{{number}}. poschodie",
@@ -8664,7 +8665,8 @@
         "loadFailed": "Nastavenia prepojenia sa nepodarilo načítať.",
         "saveFailed": "Nastavenia sa nepodarilo uložiť. Skúste to znova.",
         "saved": "Nastavenia prepojenia boli uložené"
-      }
+      },
+      "loadFailed": "Nepodarilo sa načítať prepojenia platforiem"
     },
     "guest": {
       "personalInfo": "Osobné údaje",
@@ -8890,7 +8892,8 @@
       "registerFailed": "Hosťa sa nepodarilo zaregistrovať",
       "updateFailed": "Hosťa sa nepodarilo upraviť",
       "createFailed": "Hosťa sa nepodarilo pridať",
-      "deleteFailed": "Hosťa sa nepodarilo odstrániť"
+      "deleteFailed": "Hosťa sa nepodarilo odstrániť",
+      "loadFailed": "Nepodarilo sa načítať registrácie hostí"
     }
   },
   "onboarding": {

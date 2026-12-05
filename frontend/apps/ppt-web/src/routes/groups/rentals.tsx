@@ -520,7 +520,7 @@ function PlatformConnectionsPageRoute() {
   const { showToast } = useToast();
   const { t } = useTranslation();
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['rentals', 'connections', auth?.xTenantId],
     queryFn: () => listRentalConnections(requireRentalsAuthHeaders(auth)),
     enabled: !!auth,
@@ -644,6 +644,8 @@ function PlatformConnectionsPageRoute() {
       connections={connections}
       units={properties.data?.units ?? []}
       isLoading={isLoading}
+      isError={isError}
+      onRetry={() => refetch()}
       syncingConnectionId={syncingConnectionId}
       onConnect={(connectionId) => {
         const conn = connections.find((c) => c.id === connectionId);
@@ -1086,7 +1088,7 @@ function GuestRegistrationPageRoute() {
   const auth = useRentalsAuth();
   const guestMutations = useGuestMutations(auth);
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ['rentals', 'guests', auth?.xTenantId],
     queryFn: () => listRentalGuests({}, requireRentalsAuthHeaders(auth)),
     enabled: !!auth,
@@ -1098,6 +1100,8 @@ function GuestRegistrationPageRoute() {
     <GuestRegistrationPage
       bookingsWithPendingGuests={bookingsWithPendingGuests}
       isLoading={isLoading}
+      isError={isError}
+      onRetry={() => refetch()}
       onRegisterGuest={(guestId) => guestMutations.register.mutate([guestId])}
       onRegisterAllGuests={(bookingId) => {
         const booking = bookingsWithPendingGuests.find((b) => b.id === bookingId);

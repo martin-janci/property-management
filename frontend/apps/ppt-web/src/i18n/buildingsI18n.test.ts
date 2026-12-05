@@ -248,6 +248,7 @@ const PLAIN_PAGE_KEYS: string[] = [
 /** Keys read with interpolation values, and the tokens they must keep. */
 const INTERPOLATED: Record<string, { values: Record<string, unknown>; tokens: string[] }> = {
   'buildings.detail.floorFallback': { values: { number: 3 }, tokens: ['{{number}}'] },
+  'buildings.detail.areaValue': { values: { value: '1,250' }, tokens: ['{{value}}'] },
   'buildings.map.iframeTitle': { values: { name: 'Hviezdna 7' }, tokens: ['{{name}}'] },
   'buildings.unitForm.errors.designationTooLong': { values: { max: 50 }, tokens: ['{{max}}'] },
   'buildings.unitsSection.floorBasement': { values: { level: 2 }, tokens: ['{{level}}'] },
