@@ -996,12 +996,6 @@ ticket = "#487"
 reason = "Awaiting rate-limit middleware on /auth/mfa/verify — issue #487"
 
 [[quarantine]]
-test = "backend/servers/api-server/tests/suites/notification_preference_realtime_sync_tests.rs::preference_update_publishes_realtime_event"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires live Redis — set REDIS_URL and run with --include-ignored"
-
-[[quarantine]]
 test = "backend/servers/api-server/tests/suites/notification_prefs_granular_tests.rs::update_event_preference_returns_ok"
 owner = "pm-backend"
 due = "2027-02-19"
@@ -1206,32 +1200,3 @@ owner = "pm-backend"
 due = "2027-02-19"
 reason = "needs TestApp to wire host_tenant_middleware for positive-path tenant derivation"
 
-[[quarantine]]
-test = "backend/servers/api-server/tests/ws_integration_tests.rs::ws_pubsub_fanout_delivers_to_correct_subscriber"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires live Redis — set REDIS_URL and run with --include-ignored"
-
-[[quarantine]]
-test = "backend/servers/deploy-server/src/infra/docker.rs::run_frontend_dev_against_local_docker"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires local docker daemon; run manually with --ignored"
-
-[[quarantine]]
-test = "backend/servers/deploy-server/tests/smoke.rs::dedicated_open_close_with_dump"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires postgres + GH API + docker daemon + branch images"
-
-[[quarantine]]
-test = "backend/servers/deploy-server/tests/smoke.rs::open_status_close_flow"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires docker daemon + ppt-frontend-dev:local image"
-
-[[quarantine]]
-test = "backend/servers/deploy-server/tests/smoke.rs::promote_and_rollback_flow"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires docker daemon to actually deploy; tests auth + parse paths without it"

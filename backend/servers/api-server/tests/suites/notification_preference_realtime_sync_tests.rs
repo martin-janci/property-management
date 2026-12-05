@@ -12,7 +12,7 @@
 //! | S1 | no  | A preference update succeeds (200) when Redis is **not** configured — the realtime publish is best-effort and MUST NOT couple to the DB write (the `if let Some(pubsub)` guard in the handler). |
 //! | S2 | no  | Disabling a channel persists and the response carries the channel state — the DB leg is independent of the sync leg. |
 //! | S3 | no  | The 409 "would disable all" guard fires **before** any publish, so a rejected update never emits a spurious `preference.updated`. |
-//! | S4 | yes (`#[ignore]`) | A real PATCH publishes `preference.updated` to `notifications:{user_id}` on Redis with `{channel, enabled}` payload; a different user's channel receives nothing (isolation). |
+//! | S4 | yes (Redis lane) | A real PATCH publishes `preference.updated` to `notifications:{user_id}` on Redis with `{channel, enabled}` payload; a different user's channel receives nothing (isolation). Self-gates on `REDIS_URL` (no-op without it); CI runs it in the dedicated Redis integration lane. |
 //!
 //! Coverage 8a-3 (idempotent apply) — additive no-Redis cases that lock down the
 //! *idempotency* half of the realtime-sync contract (S1–S4 covered the publish
@@ -42,8 +42,8 @@
 //!
 //! Coverage 8a-3 (publish contract, CI-executable) — the publish/delivery leg
 //! is the actual point of the #480–#487 / 8a-3 cluster, but the only test that
-//! asserted an event was published (S4) is `#[ignore]`d and Redis-gated, so it
-//! never ran in CI: a regression that silently dropped the `if let Some(pubsub)`
+//! asserted an event was published over real Redis (S4) is Redis-gated, so it
+//! runs only in the dedicated integration lane: a regression that silently dropped the `if let Some(pubsub)`
 //! publish (or changed the channel name / `{channel, enabled}` payload shape)
 //! would pass every CI-executed test (issue #1376). S12–S13 close that gap by
 //! installing a `PreferenceEventRecorder` (via `TestApp::with_recording_pubsub`)
@@ -56,12 +56,14 @@
 //! | S14 | no | A *replayed* identical disable PATCH records **one event per apply** with identical payloads (issue #1308) — the publish leg has no dedup, so the idempotency contract S5–S7 prove for DB state is now pinned for the realtime leg too: a client replaying a PATCH receives a redundant-but-identical `preference.updated` and converges regardless. |
 //!
 //! The no-Redis cases run in CI (the default `AppState` has `pubsub_service =
-//! None`). The Redis case mirrors the `#[ignore]` style of the fanout test in
-//! `ws_integration_tests.rs` — run locally with:
+//! None`). The Redis case (S4) self-gates on `REDIS_URL` — like the fanout test
+//! in `ws_integration_tests.rs`, it is no longer `#[ignore]`d but returns early
+//! as a no-op when `REDIS_URL` is unset. CI runs it with a live Redis in the
+//! dedicated integration lane (`backend.yml`). Run locally with:
 //!
 //! ```sh
 //! REDIS_URL=redis://localhost:6379 \
-//!   cargo test -p api-server -- preference_update_publishes_realtime_event --include-ignored
+//!   cargo test -p api-server -- preference_update_publishes_realtime_event
 //! ```
 
 #![allow(dead_code)]
@@ -840,25 +842,29 @@ async fn replayed_disable_republishes_identical_event(pool: PgPool) {
 }
 
 // ============================================================================
-// S4 (ignored — requires live Redis): PATCH publishes preference.updated
+// S4 (Redis integration lane): PATCH publishes preference.updated
 // ============================================================================
 
 /// End-to-end realtime-sync proof: a real PATCH publishes `preference.updated`
 /// to `notifications:{user_id}` on Redis, with the `{channel, enabled}` payload
 /// the WS handler forwards verbatim. A second user's channel receives nothing.
 ///
-/// Skipped in CI (no Redis). Run locally:
+/// This test is **not** `#[ignore]`d (it was burned down from the quarantine
+/// registry — see `.github/quarantine/registry.toml`). Instead it self-gates on
+/// `REDIS_URL`: with no `REDIS_URL` set it returns early as a harmless no-op, so
+/// it passes in the default test run; with `REDIS_URL` set it exercises the real
+/// publish path. CI runs it with a live Redis in the dedicated integration lane
+/// (`backend.yml`, the "Redis integration-test lane" step). Run locally:
 ///
 /// ```sh
 /// REDIS_URL=redis://localhost:6379 \
-///   cargo test -p api-server -- preference_update_publishes_realtime_event --include-ignored
+///   cargo test -p api-server -- preference_update_publishes_realtime_event
 /// ```
 ///
 /// We subscribe via an **independent** `PubSubService` (distinct `instance_id`)
 /// because `subscribe()` filters out messages originating from the same
 /// instance — this mirrors the realistic cross-instance sync path (one server
 /// publishes, another server's WS subscriber observes).
-#[ignore = "requires live Redis — set REDIS_URL and run with --include-ignored"]
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn preference_update_publishes_realtime_event(pool: PgPool) {
     use integrations::{PubSubService, RedisClient, RedisConfig};
