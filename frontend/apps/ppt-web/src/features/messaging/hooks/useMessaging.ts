@@ -22,6 +22,7 @@ import {
 } from '@ppt/api-client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { API_BASE_URL } from '../../../lib/apiBaseUrl';
 import type {
   Message,
   MessageThread,
@@ -34,8 +35,6 @@ import type {
 // ---------------------------------------------------------------------------
 // API client factories
 // ---------------------------------------------------------------------------
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 
 // NOTE: `createMessagingApi` / `createNeighborsApi` bake the
 // `Authorization: Bearer <token>` header into the returned client at

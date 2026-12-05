@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-02T04:14:00Z",
-  "last_run_ms": 180000,
-  "last_pr_seen": 3989,
-  "last_issue_seen": 3963,
-  "last_commit_sha": "782ff8cf7ba4ce0f2d51449072ed66e6859cb4bf",
+  "last_run_iso": "2026-12-05T04:17:35Z",
+  "last_run_ms": 0,
+  "last_pr_seen": 4011,
+  "last_issue_seen": 4001,
+  "last_commit_sha": "97737c312d44a27a7fd035561d2af0ddf5bb208b",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -168,9 +168,9 @@
       "recent_churn": 186
     },
     "backend/servers/api-server/src/main.rs": {
-      "runs_seen": 1,
-      "last_seen": "2026-06-03",
-      "recent_churn": 10
+      "runs_seen": 2,
+      "last_seen": "2026-12-04",
+      "recent_churn": 61
     },
     "docker/nginx/admin-web.nginx.conf.template": {
       "runs_seen": 1,
@@ -846,6 +846,16 @@
       "runs_seen": 1,
       "last_seen": "2026-12-01",
       "recent_churn": 84
+    },
+    "backend/servers/api-server/src/routes/reports/schedules.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-04",
+      "recent_churn": 694
+    },
+    "backend/servers/api-server/src/routes/documents/core.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-04",
+      "recent_churn": 72
     }
   },
   "seen_signals": [
@@ -1668,22 +1678,37 @@
     "stalled-review-pr-3448",
     "stalled-review-pr-3449",
     "stalled-review-pr-3634",
-    "dep-update-noise-2026-12-02-stalled-5"
+    "dep-update-noise-2026-12-02-stalled-5",
+    "lag-warning-2026-12-04",
+    "screen-map-drift-pr-3985-reality",
+    "screen-map-drift-pr-3999-ppt",
+    "screen-map-drift-pr-4008-ppt",
+    "churn-hotspot-backend/servers/api-server/src/routes/reports/schedules.rs",
+    "churn-hotspot-backend/servers/api-server/src/routes/documents/core.rs",
+    "stalled-review-pr-3830",
+    "stalled-review-pr-3831",
+    "stalled-review-pr-3832",
+    "dep-update-noise-pr-3945",
+    "dep-update-noise-pr-4007",
+    "code-review-api-handlers-docs-list-swallows-db-err",
+    "code-review-api-handlers-reports-silent-db-swallow",
+    "closed-not-merged-pr-4011",
+    "code-review-mobile-native-kmp-create-listing-notimplemented"
   ],
   "auto_fix_history": {},
   "review_cursor": {
-    "api-handlers": "2026-11-29",
+    "api-handlers": "2026-12-04",
     "api-core": "2026-11-27",
     "reality-server": "2026-12-02",
     "ppt-web-ui": "2026-11-24",
     "ppt-web-core": "2026-11-30",
     "reality-web": "2026-11-19",
     "mobile-rn": "2026-12-01",
-    "mobile-native-kmp": "2026-11-04"
+    "mobile-native-kmp": "2026-12-05"
   },
   "stats": {
-    "runs": 135,
-    "vectors_created": 624,
+    "runs": 137,
+    "vectors_created": 635,
     "plans_created": 39,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1699,20 +1724,20 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 3,
+    "next_index": 5,
     "role_last_run": {
       "pm-tech-lead": "2026-11-30",
       "pm-backend": "2026-12-01",
       "pm-frontend": "2026-12-02",
-      "pm-qa": "2026-11-23",
-      "pm-devops": "2026-11-24",
+      "pm-qa": "2026-12-04",
+      "pm-devops": "2026-12-05",
       "pm-security": "2026-11-25",
       "pm-data": "2026-11-28",
       "pm-integration": "2026-11-29",
-      "pm-scrum-master": "2026-12-02"
+      "pm-scrum-master": "2026-12-05"
     }
   },
   "coverage_cursor": {
-    "next_index": 4
+    "next_index": 6
   }
 }

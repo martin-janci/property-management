@@ -64,6 +64,7 @@ import type {
   BudgetFormValues,
   NewBudgetItemValues,
 } from '../../features/financial';
+import { API_BASE_URL } from '../../lib/apiBaseUrl';
 import { MANAGER_ROLES } from '../shared';
 
 const InvoiceForm = lazy(() =>
@@ -106,7 +107,7 @@ function useOrgUnitOptions() {
       queryKey: ['financial', 'building-units', building.id],
       queryFn: () =>
         createBuildingsApi({
-          baseUrl: import.meta.env.VITE_API_BASE_URL ?? '',
+          baseUrl: API_BASE_URL,
           accessToken: getToken() ?? undefined,
           tenantId: getOrg() ?? undefined,
         }).listUnits(building.id, { limit: UNITS_PAGE_LIMIT }),

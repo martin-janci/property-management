@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-02T04:14:00Z",
+  "generated": "2026-12-05T04:11:08Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1143,6 +1143,106 @@
       "trigger": "burn-down pace < 17/week for 2 consecutive weeks",
       "status": "open",
       "source": "pm-scrum-master 2026-12-02"
+    },
+    {
+      "id": "pm-scrum-master-4006-dup-migration-blocks-main-2026-12-04",
+      "risk": "PR #4006 open while duplicate migration version 00252 is on main — any dev-stack `sqlx migrate` run fails and blocks local onboarding until merged",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Fast-track #4006 to merge today; add the CI migration-uniqueness lint (pm-qa-ci-migration-uniqueness-lint-2026-12-04) as a merge gate before closing #3996",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-3794-fire-and-forget-workers-silent-crash-2026-12-04",
+      "risk": "Report-generation and workflow-automation workers from #3794 are spawned fire-and-forget: a panic in a task yields no log, no metric, no restart — silent degradation of both features (#3996)",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Add supervisor (JoinSet + log-on-abort + health counter) per worker; block any new background-worker PR until the supervision contract test (pm-qa-worker-supervision-contract-test-2026-12-04) exists",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-dependabot-queue-overflow-2026-12-04",
+      "risk": "Six dependabot bumps now stalled 1–15 days (#3945 npm-minor, #3832 cargo, #3830 gradle, #3831 sqlx, #3634 kotlinx, #4007 ktor) — lockfile conflicts stack and block each next bump",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Schedule a batch triage day; decide per PR (merge / defer with note / close); make dependabot close-on-stale explicit for majors",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-watch-module-cadence-2026-12-04",
+      "risk": "Modules-under-watch is 2/6 at sprint day 13 (of ≈29); at the current ~1 module/week cadence the remaining 4 modules (sso/financial/lease/llm_document) will not land before the sprint closes",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Fan the next 4 decompositions out to parallel owners now, one PR each; use the #3988 vote.rs split as the template",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-action-list-mixing-open-across-days-2026-12-04",
+      "risk": "action-list.json has 56 open rows and 36 in-progress — dispatcher throughput is 3 concurrent / 12 runs per day ≈ 36 slots/day; buffer is healthy but in-progress backlog may mask stalled rows",
+      "probability": "low",
+      "impact": "medium",
+      "mitigation": "Add a staleness scan (in-progress > 7 days) to the daily pm-scrum-master run and auto-revert stalled rows to open",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-3985-fix-to-test-ratio-0-35-2026-12-04",
+      "risk": "PR #3985 landed 54 security/correctness fixes with only 19 new tests across 100 files (≈0.35 tests/fix) — untested fixes may silently regress on the next refactor of the same hotspot",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Produce a fix-to-test map (pm-qa-3985-fix-to-test-map-2026-12-04); backfill tests on the 35 untested fixes and gate future multi-fix batch PRs on a per-fix test checklist",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-dup-migration-reached-main-2026-12-04",
+      "risk": "Duplicate migration version 00252 landed on main (#3996) — a build-breaking defect reached dev, meaning no pre-merge check catches migration version collisions",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Ship the CI migration-uniqueness lint (pm-qa-ci-migration-uniqueness-lint-2026-12-04) and audit all existing migrations/* folders for collisions once; require migration-touching PRs to include version provenance in body",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-biome-lint-flip-no-parity-test-2026-12-04",
+      "risk": "#3994 flipped mobile biome lint back to error but there is no CI-side acceptance test proving the gate fails on a warn; a silent regress to warn-only would bypass the gate",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Add a mobile-rn parity test (pm-qa-mobile-biome-lint-gate-parity-test-2026-12-04) — introduce a deliberate warn in a CI fixture and assert pipeline fails",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-quarantine-pace-77-day-deadline-2026-12-04",
+      "risk": "Quarantine registry is at 198 rows with 77 days to the 2027-02-19 deadline (pace required ≈17 rows/wk; current pace is 3 rows / 11 days ≈ 1.9/wk) — gate will fire CI red at deadline",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Publish weekly slice plan (pm-qa-quarantine-weekly-slice-plan-2026-12-04); convert the 190 pm-backend `requires Postgres test DB` rows to a gated integration lane in one bulk PR",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-devops-mobile-native-disposition-drift-2026-12-05",
+      "risk": "Mobile-native disposition drift: tracking issues #2652 (KMP egress) and #2966 (utoipa-swagger-ui egress) are CLOSED on GitHub, but sprint-status Track 3 still carries mobile-native-backlog as blocked 0/4. The ambiguity makes the track uncheckable — either the KMP work is actually unclaimable (and the issue closures were premature) or the track is unblocked (and the backlog is silently aging).",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "pm-devops to pick one in the next run — (a) claim one KMP backlog item as a cloud-build smoke, or (b) reopen #2652/#2966 and amend sprint-status.yaml. Record the decision in the next pm-scrum-master synthesis.",
+      "owner_role": "pm-devops",
+      "trigger": "Any further pm-* run that carries `mobile-native-backlog: blocked` against an action-list item touching #2652 or #2966.",
+      "status": "open"
     }
   ]
 }

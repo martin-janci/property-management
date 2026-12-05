@@ -1,0 +1,262 @@
+{
+  "run_iso": "2026-12-04T04:05:35Z",
+  "trigger": "scheduled (incremental)",
+  "signals": [
+    {
+      "id": "lag-warning-2026-12-04",
+      "type": "lag_warning",
+      "source": "routine self-observation",
+      "score_delta": 0,
+      "evidence": "last_run_iso=2026-12-02T04:14:00Z; current=2026-12-04T04:05:35Z; 47h since last successful routine run (>36h threshold)",
+      "confidence": "high",
+      "candidate_vector": null
+    },
+    {
+      "id": "screen-map-drift-pr-3985-reality",
+      "type": "screen-map-drift",
+      "source": "PR #3985",
+      "score_delta": 2,
+      "evidence": "PR #3985 (30-expert review batch) touched frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx with no matching docs/screens/reality/*.md update",
+      "confidence": "medium",
+      "candidate_vector": "test-gap"
+    },
+    {
+      "id": "screen-map-drift-pr-3999-ppt",
+      "type": "screen-map-drift",
+      "source": "PR #3999",
+      "score_delta": 2,
+      "evidence": "PR #3999 (rentals error-state hardening) touched frontend/apps/ppt-web/src/routes/groups/rentals.tsx with no matching docs/screens/ppt/*.md update",
+      "confidence": "medium",
+      "candidate_vector": "test-gap"
+    },
+    {
+      "id": "screen-map-drift-pr-4008-ppt",
+      "type": "screen-map-drift",
+      "source": "PR #4008",
+      "score_delta": 2,
+      "evidence": "PR #4008 (api-base-url unification) touched frontend/apps/ppt-web/src/routes/groups/financial-detail.tsx with no matching docs/screens/ppt/*.md update",
+      "confidence": "medium",
+      "candidate_vector": "test-gap"
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/reports/schedules.rs",
+      "type": "churn-hotspot",
+      "source": "14d churn analysis",
+      "score_delta": 1,
+      "evidence": "schedules.rs — 2 commit touches, ~694 lines churn (new to hotspot_history). Dominated by PR #3794 (reports+automation engine).",
+      "confidence": "medium",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/documents/core.rs",
+      "type": "churn-hotspot",
+      "source": "14d churn analysis",
+      "score_delta": 1,
+      "evidence": "documents/core.rs — 2 commit touches, ~72 lines churn (new to hotspot_history). Related to #3794 + silent-swallow pattern (see code-review finding).",
+      "confidence": "medium",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/main.rs",
+      "type": "churn-hotspot",
+      "source": "14d churn analysis",
+      "score_delta": 0,
+      "evidence": "main.rs — 2 commit touches, ~61 lines churn. Cumulative re-emit (seen 2026-06-03); runs_seen 1 → 2. No score applied (cumulative-type rule).",
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "cumulative_reemit": true
+    },
+    {
+      "id": "stalled-review-pr-3830",
+      "type": "stalled-review",
+      "source": "PR #3830",
+      "score_delta": 1,
+      "evidence": "PR #3830 (dependabot gradle-minor-patch bump, mobile-native) opened 2026-11-26; 8 days idle with no reviewDecision",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "stalled-review-pr-3831",
+      "type": "stalled-review",
+      "source": "PR #3831",
+      "score_delta": 1,
+      "evidence": "PR #3831 (dependabot sqlx 0.9.0→0.9.1) opened 2026-11-26; 8 days idle with no reviewDecision",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "stalled-review-pr-3832",
+      "type": "stalled-review",
+      "source": "PR #3832",
+      "score_delta": 1,
+      "evidence": "PR #3832 (dependabot cargo-minor-patch group) opened 2026-11-26; 8 days idle with no reviewDecision",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "dep-update-noise-pr-3945",
+      "type": "dep-update-noise",
+      "source": "PR #3945",
+      "score_delta": 0,
+      "evidence": "dependabot npm-minor-patch group (29 updates) opened 2026-11-29; still open, 5 days old (below stalled threshold)",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "dep-update-noise-pr-4007",
+      "type": "dep-update-noise",
+      "source": "PR #4007",
+      "score_delta": 0,
+      "evidence": "dependabot ktor group (7 updates) opened 2026-12-03; fresh dependabot PR, logged for visibility",
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "code-review-api-handlers-docs-list-swallows-db-err",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review 2026-12-04 api-handlers",
+      "segment": "api-handlers",
+      "score_delta": 2,
+      "evidence": "documents/core.rs:717 — list_documents: list_rls() DB error silently converted to empty list via .unwrap_or_default(), handler returns 200 OK with 0 docs on backend failure. :722 count_rls() same silent-zero. :754,767 non-manager accessible paths share the pattern. Reachability confirmed via routes/documents/mod.rs:11 and routes/mod.rs:23.",
+      "confidence": "high",
+      "candidate_vector": "bug",
+      "expert": "rust",
+      "severity": "medium"
+    },
+    {
+      "id": "code-review-api-handlers-reports-silent-db-swallow",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review 2026-12-04 api-handlers",
+      "segment": "api-handlers",
+      "score_delta": 2,
+      "evidence": "reports/mod.rs:380,387 fault stats monthly_counts/resolution_time_trend .unwrap_or_default() on DB error. :476 voting participation same. :602,619,738,751 occupancy/YoY/consumption/anomalies share undocumented silent-swallow pattern. Reachable via `pub mod reports;` in routes/mod.rs.",
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "rust",
+      "severity": "medium"
+    }
+  ],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "head -1 .research/briefs/2026-12-04.md",
+      "observed": "# 2026-12-04",
+      "expected": "# 2026-12-04"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq compare state.json",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq unique ids",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "jq re-emit scan",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "score cap + decay",
+      "observed": "max=6, 1 item decayed to dropped",
+      "expected": "all <=8, decay applied"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "new plans count",
+      "observed": "0",
+      "expected": "0 or each with adversarial pass line"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "new plan count",
+      "observed": "0",
+      "expected": "<=2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "non-.research staged files",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "secrets scan",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md regen vs staged",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "brief mentions failed phases",
+      "observed": "Phases that failed: none",
+      "expected": "consistent"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "plan slug persistence",
+      "observed": "no prior-run plans mutated",
+      "expected": "all prior slugs present"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count",
+      "observed": "staged=24 HEAD=24",
+      "expected": "staged >= HEAD"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md regen vs staged",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix caps",
+      "observed": "0 actions",
+      "expected": "<=3"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts + GC7",
+      "observed": "EPICS=13 CC_NOW=5 PM_NOW=4 CC_HEAD=4 PM_HEAD=3",
+      "expected": "CC_NOW advanced vs HEAD"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "Telegram secret scan",
+      "observed": "0",
+      "expected": "0"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate — no signal met confidence=high + score≥3 + allowlist this run"
+}

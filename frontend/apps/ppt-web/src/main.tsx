@@ -8,15 +8,18 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import './i18n'; // Initialize i18n
+import { API_BASE_URL } from './lib/apiBaseUrl';
 
 // MSW is intentionally NOT imported at the top — it's loaded via dynamic import only
 // when bootstrap detects mode === 'mock' AND DEV. Keeps the production bundle MSW-free.
 
 // Override the generated client's hardcoded BASE with the configured API URL.
-// VITE_API_URL is set in .env.* files; falls back to empty string so that
-// Vite's dev-server proxy handles /api/* requests without a host prefix.
+// `API_BASE_URL` resolves from VITE_API_URL (the single base-URL source of
+// truth — see lib/apiBaseUrl.ts), the same value every per-feature client
+// factory uses. Falls back to empty string so Vite's dev-server proxy handles
+// /api/* requests without a host prefix.
 client.setConfig({
-  baseUrl: import.meta.env.VITE_API_URL || '',
+  baseUrl: API_BASE_URL,
 });
 
 // Centralize auth on the generated client (#1522): inject Authorization +
