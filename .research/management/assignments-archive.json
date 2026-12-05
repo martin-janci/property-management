@@ -18750,6 +18750,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-registry-silent-mutation-errors-retry1",
+      "branch": "auto-impl/code-review-ppt-web-ui-registry-silent-m-f876bc44",
+      "status": "failed",
+      "claimed_at": "2026-12-05T02:30:31Z",
+      "last_updated": "2026-12-05T02:34:11Z",
+      "status_changed_at": "2026-12-05T02:34:11Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "frontend",
+      "implementer_summary": "pr=none status=blocked specialist=frontend scope_drift=false code_reuse_warn=none note=defect-not-found-already-fixed (already shipped in origin/dev via PR #3359 RegistryPage toast + #3009 RegistryRulesPage; regression test RegistryPage.toast.test.tsx locks it in)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-registry-silent-mutation-fail",
       "branch": "auto-impl/code-review-ppt-web-ui-registry-silent-m-6ad14a5b",
       "status": "failed",
@@ -23978,6 +24000,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-web-pricemap-hardcoded-locale-retry1",
+      "branch": "auto-impl/code-review-reality-web-pricemap-hardcod-4b18dd24",
+      "status": "failed",
+      "claimed_at": "2026-12-05T02:30:31Z",
+      "last_updated": "2026-12-05T02:34:24Z",
+      "status_changed_at": "2026-12-05T02:34:24Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "frontend",
+      "implementer_summary": "pr=none status=blocked specialist=frontend scope_drift=false code_reuse_warn=none note=defect-not-found-already-fixed (price-map page threads useLocale() into locale-aware format helpers; fixed by commit 2ae92bc96 / PR #3179 / gh-issue-3175)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-profile-mock-data",
       "branch": "auto-impl/code-review-reality-web-profile-mock-dat-95e2a582",
       "status": "merged",
@@ -24554,6 +24598,28 @@
       "empty_branch": null,
       "rebase_attempts": 0,
       "reclaim_attempts": 1,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-realtormgmt-i18n-gap-retry1",
+      "branch": "auto-impl/code-review-reality-web-realtormgmt-i18n-df34d375",
+      "status": "failed",
+      "claimed_at": "2026-12-05T02:30:31Z",
+      "last_updated": "2026-12-05T02:35:54Z",
+      "status_changed_at": "2026-12-05T02:35:54Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=blocked specialist=nextjs-web scope_drift=false code_reuse_warn=none note=defect-not-found-already-fixed (realtor-mgmt i18n gap remediated by PR #2777 + #1678; full 6-locale parity en/sk/cs/de/pl/hu verified programmatically)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
     },
@@ -36411,6 +36477,28 @@
       "merge_attempted_at": "2026-08-25T06:33:42Z"
     },
     {
+      "task_id": "pm-qa-ci-migration-uniqueness-lint-2026-12-04",
+      "branch": "auto-impl/pm-qa-ci-migration-uniqueness-lint-2026-37ee3896",
+      "status": "failed",
+      "claimed_at": "2026-12-05T02:30:31Z",
+      "last_updated": "2026-12-05T02:35:12Z",
+      "status_changed_at": "2026-12-05T02:35:12Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "db-migration",
+      "implementer_summary": "pr=none status=done specialist=db-migration scope_drift=false code_reuse_warn=check-migration-versions.sh note=already-implemented (backend/scripts/check-migration-versions.sh wired into required `check` job in backend.yml, self-tested; added PR #1755, hardened #1969/#1904; already detects the current 00252 dup — a new lint would duplicate it)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": "check-migration-versions.sh",
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-qa-csv-export-crlf-sanitizer-fuzz",
       "branch": "auto-impl/pm-qa-csv-export-crlf-sanitizer-fuzz-483cfd55",
       "status": "merged",
@@ -42404,5 +42492,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-04T04:48:51Z"
+  "archived_at": "2026-12-05T02:35:54Z"
 }
