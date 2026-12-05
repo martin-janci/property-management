@@ -98,6 +98,29 @@ RUST_LOG=debug
 CORS_ALLOWED_ORIGINS=https://example.com,https://api.example.com
 ```
 
+### Background Worker Supervision (contract)
+
+Every long-running background worker (report worker, automation worker, push
+fanout, quiet-hours/digest/syndication drains, …) runs a detached poll loop
+whose `JoinHandle` `main.rs` drops. A bare `tokio::spawn(loop { … })` is
+**unsupervised**: a panic inside one poll iteration silently kills the worker
+for the rest of the process — no log, no metric, no restart — so a single bad
+row can take a whole subsystem offline until the next deploy.
+
+Rules for every **new worker route**:
+
+1. Spawn through `services::spawn_supervised_worker(name, make_future)` (a thin
+   adapter over `common::tasks::spawn_supervised`), never a bare
+   `tokio::spawn(loop { … })`. The factory is re-invoked per attempt, so capture
+   `Arc` / cloneable state and rebuild the loop future each call. A panic is then
+   caught, logged at `error`, counted via `supervised_worker_panics_total`, and
+   the loop restarted after a bounded backoff.
+2. Ship a supervision contract test: add one
+   `worker_supervision_contract!(…)` line in
+   `servers/api-server/tests/worker_supervision_contract_tests.rs` for the
+   worker's spawn adapter. This is required — it is the regression guard that a
+   worker's panics surface instead of being swallowed.
+
 ### CORS Configuration
 
 Both servers support configurable CORS origins via the `CORS_ALLOWED_ORIGINS` environment variable.
