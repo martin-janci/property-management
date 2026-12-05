@@ -1348,7 +1348,9 @@
       "owner_role": "pm-devops",
       "priority": "high",
       "dependency": "pm-tech-lead",
-      "depends_on": [],
+      "depends_on": [
+        "UNRESOLVED:pm-tech-lead"
+      ],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-05",
