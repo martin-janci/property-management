@@ -40,6 +40,17 @@ describe('NavButton', () => {
     expect(screen.getByText('99+')).toBeOnTheScreen();
   });
 
+  it('suppresses the badge for a zero count without rendering a bare "0"', async () => {
+    // Regression: `badge && badge > 0` short-circuits on badge={0} to the
+    // numeric 0, which React Native renders as a bare text node inside a
+    // <View> → "Text strings must be rendered within a <Text> component".
+    await render(
+      <NavButton icon="🔔" label={ALERTS} isActive={false} onPress={jest.fn()} badge={0} />
+    );
+    expect(screen.queryByText('0')).toBeNull();
+    expect(JSON.stringify(screen.toJSON())).not.toContain('>0<');
+  });
+
   it('renders a supplied syncBadge node', async () => {
     await render(
       <NavButton
