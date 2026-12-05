@@ -156,23 +156,35 @@ impl ReportWorker {
         }
     }
 
-    /// Spawn the polling loop.
+    /// Spawn the polling loop under panic supervision.
+    ///
+    /// The loop runs via [`services::spawn_background_worker`](super::spawn_background_worker)
+    /// rather than a bare `tokio::spawn`, so a panic inside a tick is caught,
+    /// logged + counted (`supervised_worker_panics_total`) and the loop
+    /// restarted instead of silently killing the worker for the rest of the
+    /// process (#3996 follow-up). `ReportWorker` is cheap to clone, so the
+    /// supervisor's per-attempt factory rebuilds the loop from a fresh clone.
     pub fn start(self, config: ReportWorkerConfig) -> tokio::task::JoinHandle<()> {
-        tokio::spawn(async move {
-            if !config.enabled {
-                tracing::info!("Report worker disabled - not starting");
-                return;
-            }
-            tracing::info!(
-                poll_interval_secs = config.poll_interval_secs,
-                storage = self.storage.is_some(),
-                "Report worker started"
-            );
-            let mut ticker =
-                tokio::time::interval(std::time::Duration::from_secs(config.poll_interval_secs));
-            loop {
-                ticker.tick().await;
-                self.tick(config.batch_limit).await;
+        if !config.enabled {
+            tracing::info!("Report worker disabled - not starting");
+            return tokio::spawn(async {});
+        }
+        tracing::info!(
+            poll_interval_secs = config.poll_interval_secs,
+            storage = self.storage.is_some(),
+            "Report worker started"
+        );
+        super::spawn_background_worker("api-server.report-worker", move || {
+            let worker = self.clone();
+            let batch_limit = config.batch_limit;
+            let poll_interval_secs = config.poll_interval_secs;
+            async move {
+                let mut ticker =
+                    tokio::time::interval(std::time::Duration::from_secs(poll_interval_secs));
+                loop {
+                    ticker.tick().await;
+                    worker.tick(batch_limit).await;
+                }
             }
         })
     }
