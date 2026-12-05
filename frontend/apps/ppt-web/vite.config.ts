@@ -31,8 +31,9 @@ export default defineConfig({
     // don't run a server.
     allowedHosts: ['.ppt.rlt.sk'],
     // Proxy /api/* to the api-server in local dev so relative-path fetches
-    // (OpenAPI.BASE = '' and VITE_API_BASE_URL = '') resolve correctly without
-    // setting VITE_API_URL. In production VITE_API_URL must be set explicitly.
+    // (OpenAPI.BASE = '' and an unset VITE_API_URL) resolve correctly without
+    // setting VITE_API_URL. In production VITE_API_URL must be set explicitly —
+    // it is the single base-URL source of truth (see src/lib/apiBaseUrl.ts).
     proxy: {
       '/api': {
         target: 'http://localhost:8080',

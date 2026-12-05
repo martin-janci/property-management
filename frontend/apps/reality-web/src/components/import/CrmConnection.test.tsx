@@ -172,6 +172,68 @@ describe('AddConnectionModal — create error handling', () => {
 // rejection and left the user with no feedback (code-review finding
 // "reality web import delete toggle unhandled"). The handler must now catch the
 // rejection and surface it inline via role="alert".
+// Regression: the top-level CrmConnection only read `data` + `isLoading` from
+// useCrmConnections, so a failed connections fetch (data === undefined) fell
+// through to the grid branch and rendered an empty area with no feedback
+// (code-review finding "reality web crmconn no error state"). The component
+// must now surface a load-error state with a retry affordance.
+describe('CrmConnection — list load error handling', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUseCreateCrmConnection.mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useCreateCrmConnection>);
+    mockUseTestCrmConnection.mockReturnValue({
+      mutateAsync: vi.fn(),
+      isPending: false,
+    } as unknown as ReturnType<typeof useTestCrmConnection>);
+  });
+
+  it('shows a load error with a retry button when the connections fetch fails', () => {
+    mockUseCrmConnections.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useCrmConnections>);
+
+    render(<CrmConnection />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('loadErrorTitle');
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
+  });
+
+  it('calls refetch when the retry button is clicked', () => {
+    const refetch = vi.fn();
+    mockUseCrmConnections.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch,
+    } as unknown as ReturnType<typeof useCrmConnections>);
+
+    render(<CrmConnection />);
+
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it('does not show the empty state when the fetch errors', () => {
+    mockUseCrmConnections.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useCrmConnections>);
+
+    render(<CrmConnection />);
+
+    // The "add your first connection" empty-state CTA must not render on error.
+    expect(screen.queryByRole('button', { name: /addFirst/i })).not.toBeInTheDocument();
+  });
+});
+
 describe('ConnectionCard — delete error handling', () => {
   const connection = {
     id: 'conn-1',

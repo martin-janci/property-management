@@ -49,7 +49,7 @@ export function CrmConnection() {
   const [selectedProvider, setSelectedProvider] = useState<CrmProvider | null>(null);
 
   const { data: agency } = useMyAgency();
-  const { data: connections, isLoading } = useCrmConnections(agency?.id || '');
+  const { data: connections, isLoading, isError, refetch } = useCrmConnections(agency?.id || '');
 
   return (
     <div className="crm-connection">
@@ -77,6 +77,12 @@ export function CrmConnection() {
 
       {isLoading ? (
         <ConnectionsSkeleton />
+      ) : isError ? (
+        // A failed connections fetch previously fell through to the grid branch
+        // (connections === undefined, so `=== 0` is false) and rendered an empty
+        // area with no feedback. Surface the failure with a retry affordance,
+        // consistent with the agency routes' load-error state.
+        <LoadError onRetry={() => refetch()} />
       ) : connections?.length === 0 ? (
         <EmptyState onAdd={() => setShowModal(true)} />
       ) : (
@@ -886,6 +892,65 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
           border-radius: 8px;
           font-weight: 500;
           cursor: pointer;
+        }
+      `}</style>
+    </div>
+  );
+}
+
+function LoadError({ onRetry }: { onRetry: () => void }) {
+  const t = useTranslations('import.crm');
+  return (
+    <div className="load-error" role="alert">
+      <svg
+        width="48"
+        height="48"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="var(--ppt-color-danger)"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <h3>{t('loadErrorTitle')}</h3>
+      <p>{t('loadErrorText')}</p>
+      <button type="button" onClick={onRetry}>
+        {t('retry')}
+      </button>
+      <style jsx>{`
+        .load-error {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 64px 24px;
+          text-align: center;
+          background: var(--ppt-bg-surface);
+          border: 1px solid var(--ppt-border-default);
+          border-radius: 12px;
+        }
+        h3 {
+          font-size: 1.25rem;
+          color: var(--ppt-fg-primary);
+          margin: 24px 0 8px;
+        }
+        p {
+          color: var(--ppt-fg-muted);
+          margin: 0 0 24px;
+        }
+        button {
+          padding: 12px 24px;
+          background: var(--ppt-color-primary);
+          color: var(--ppt-fg-on-accent);
+          border: none;
+          border-radius: 8px;
+          font-weight: 500;
+          cursor: pointer;
+        }
+        button:hover {
+          background: var(--ppt-color-primary-hover);
         }
       `}</style>
     </div>

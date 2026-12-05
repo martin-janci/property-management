@@ -96,6 +96,60 @@ function setMutations({
   } as unknown as ReturnType<typeof useSyncFeedSource>);
 }
 
+// Regression: the top-level FeedImport only read `data` + `isLoading` from
+// useFeedSources, so a failed feed-sources fetch (data === undefined) fell
+// through to the list branch and rendered an empty area with no feedback
+// (code-review finding "reality web feedimport no error state"). The component
+// must now surface a load-error state with a retry affordance.
+describe('FeedImport — list load error handling', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('shows a load error with a retry button when the feed-sources fetch fails', () => {
+    mockUseFeedSources.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useFeedSources>);
+
+    render(<FeedImport />);
+
+    expect(screen.getByRole('alert')).toHaveTextContent('loadErrorTitle');
+    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
+  });
+
+  it('calls refetch when the retry button is clicked', () => {
+    const refetch = vi.fn();
+    mockUseFeedSources.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch,
+    } as unknown as ReturnType<typeof useFeedSources>);
+
+    render(<FeedImport />);
+
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it('does not show the empty state when the fetch errors', () => {
+    mockUseFeedSources.mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      isError: true,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useFeedSources>);
+
+    render(<FeedImport />);
+
+    // The "add your first feed" empty-state CTA must not render on error.
+    expect(screen.queryByRole('button', { name: /addFirst/i })).not.toBeInTheDocument();
+  });
+});
+
 describe('FeedCard — mutation error handling', () => {
   beforeEach(() => {
     vi.clearAllMocks();

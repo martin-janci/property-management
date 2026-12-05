@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T04:14:14Z",
+  "generated": "2026-12-05T04:11:37Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -770,13 +770,14 @@
         "PR #2447 BIT-268 (2026-07-22): document authz backfill — cross-tenant regression tests",
         "PR #2453 (2026-07-22): import + cert-doc authz cases added",
         "PR #2571 (2026-07-29) — DELETE-by-file_key orphan cleanup complements upload/metadata lifecycle",
-        "2026-10-01 upkeep: PR #3001 (mobile fault photos via presigned S3 URLs) reuses the same presigned-URL upload pattern this story ships; no changes to document surface — pattern parity on another vertical."
+        "2026-10-01 upkeep: PR #3001 (mobile fault photos via presigned S3 URLs) reuses the same presigned-URL upload pattern this story ships; no changes to document surface — pattern parity on another vertical.",
+        "2026-12-04 upkeep (cursor idx 4 → epic-7a): routes/documents/core.rs churn (2 touches, new to history; see CHURN_FILES) is in-sprint hardening, not a 7a regression — sprint-status, screen-maps and tests unchanged."
       ],
       "gaps": [
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-7a",
-      "last_checked": "2026-11-17",
+      "last_checked": "2026-12-04",
       "screen_refs": []
     },
     {
@@ -794,13 +795,14 @@
         "sprint-status done (verified 2026-07-07 via PR #2156)",
         "backend.yml run 28866124336 test job success: document_folder_tests 27 passed",
         "routes/documents/folders.rs 6 endpoints shipped",
-        "frontend FolderTreePage shipped; screen-map buildStatus=shipped"
+        "frontend FolderTreePage shipped; screen-map buildStatus=shipped",
+        "2026-12-04 upkeep (cursor idx 4 → epic-7a): routes/documents/core.rs churn (2 touches, new to history; see CHURN_FILES) is in-sprint hardening, not a 7a regression — sprint-status, screen-maps and tests unchanged."
       ],
       "gaps": [
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-7a",
-      "last_checked": "2026-11-17",
+      "last_checked": "2026-12-04",
       "screen_refs": []
     },
     {
@@ -820,14 +822,15 @@
         "all five access scopes implemented",
         "document_access_test.rs (217 lines)",
         "PR #2438 (2026-07-21): get_document org-scoping fix (closes #2422) — cross-org read prevented at handler layer",
-        "PR #2447 BIT-268 (2026-07-22): document authz backfill wave"
+        "PR #2447 BIT-268 (2026-07-22): document authz backfill wave",
+        "2026-12-04 upkeep (cursor idx 4 → epic-7a): routes/documents/core.rs churn (2 touches, new to history; see CHURN_FILES) is in-sprint hardening, not a 7a regression — sprint-status, screen-maps and tests unchanged."
       ],
       "gaps": [
         "frontend permission authoring UI (AccessScopeSelector/RoleSelector/UserSelector) not shipped - tracked separately",
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-7a",
-      "last_checked": "2026-11-17",
+      "last_checked": "2026-12-04",
       "screen_refs": []
     },
     {
@@ -845,13 +848,14 @@
         "sprint-status done (verified 2026-07-04)",
         "download + preview endpoints with presigned S3 URLs (15min/1hr TTL)",
         "document_download_preview_tests.rs (15 tests)",
-        "DocumentDetail.tsx + DocumentPreviewModal shipped"
+        "DocumentDetail.tsx + DocumentPreviewModal shipped",
+        "2026-12-04 upkeep (cursor idx 4 → epic-7a): routes/documents/core.rs churn (2 touches, new to history; see CHURN_FILES) is in-sprint hardening, not a 7a regression — sprint-status, screen-maps and tests unchanged."
       ],
       "gaps": [
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-7a",
-      "last_checked": "2026-11-17",
+      "last_checked": "2026-12-04",
       "screen_refs": []
     },
     {
@@ -870,13 +874,14 @@
         "sprint-status done (verified 2026-07-07 via PR #2154)",
         "routes/documents/shares.rs share CRUD + document_share_access_tests.rs",
         "web DocumentSharePanel.tsx with ConfirmationDialog + UUID validation",
-        "mobile DocumentShareSheet via PR #2003; story gate #485 cleared"
+        "mobile DocumentShareSheet via PR #2003; story gate #485 cleared",
+        "2026-12-04 upkeep (cursor idx 4 → epic-7a): routes/documents/core.rs churn (2 touches, new to history; see CHURN_FILES) is in-sprint hardening, not a 7a regression — sprint-status, screen-maps and tests unchanged."
       ],
       "gaps": [
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-7a",
-      "last_checked": "2026-11-17",
+      "last_checked": "2026-12-04",
       "screen_refs": []
     },
     {
@@ -995,7 +1000,7 @@
       ],
       "gaps": [],
       "epic": "epic-80",
-      "last_checked": "2026-11-19",
+      "last_checked": "2026-12-05",
       "screen_refs": [
         {
           "screen_id": "ppt/disputes",
@@ -1035,7 +1040,7 @@
       ],
       "gaps": [],
       "epic": "epic-80",
-      "last_checked": "2026-11-19",
+      "last_checked": "2026-12-05",
       "screen_refs": [
         {
           "screen_id": "ppt/file-dispute",
@@ -1064,7 +1069,7 @@
       ],
       "gaps": [],
       "epic": "epic-80",
-      "last_checked": "2026-11-19",
+      "last_checked": "2026-12-05",
       "screen_refs": [
         {
           "screen_id": "ppt/dispute-detail",
@@ -1354,5 +1359,5 @@
       "screen_refs": []
     }
   ],
-  "last_upkeep_note": "upkeep 2026-12-02: epic-79 (idx 3) refreshed; all 4 stories still done; no new gap signals this cycle"
+  "last_upkeep_note": "2026-12-04: cursor idx 4 → epic-7a re-checked (documents routes churned, no story regression). Advance to idx 5 (= epic-8a) next."
 }

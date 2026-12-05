@@ -25,6 +25,9 @@ interface PlatformConnectionsPageProps {
   connections: PlatformConnection[];
   units: Unit[];
   isLoading?: boolean;
+  /** The connections query failed; show an error (not the empty state). */
+  isError?: boolean;
+  onRetry?: () => void;
   syncingConnectionId?: string;
   /** Reactivate a disconnected connection, or start authorizing a pending one. */
   onConnect: (connectionId: string) => void;
@@ -46,6 +49,8 @@ export function PlatformConnectionsPage({
   connections,
   units,
   isLoading,
+  isError,
+  onRetry,
   syncingConnectionId,
   onConnect,
   onDisconnect,
@@ -254,6 +259,19 @@ export function PlatformConnectionsPage({
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+          </div>
+        ) : isError ? (
+          <div className="bg-white rounded-lg shadow p-8 text-center" role="alert">
+            <p className="text-gray-900 font-medium">{t('rentals.connections.loadFailed')}</p>
+            {onRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
+              >
+                {t('common.retry')}
+              </button>
+            )}
           </div>
         ) : filteredConnections.length === 0 ? (
           <div className="bg-white rounded-lg shadow p-12 text-center">

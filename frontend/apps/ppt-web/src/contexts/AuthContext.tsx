@@ -40,6 +40,7 @@ import {
 } from 'react';
 import { trackSignupLoggedIn } from '../features/auth/analytics';
 import { configureApiClient, resetApiClient } from '../lib/api';
+import { API_BASE_URL } from '../lib/apiBaseUrl';
 import { AUTHED_QUERY_KEY_ROOTS } from '../lib/queryKeys';
 import { purgeAuthedLocalStorage } from '../lib/storage';
 
@@ -97,8 +98,6 @@ export interface AuthContextValue extends AuthState {
 // Constants
 // ============================================================================
 
-// API base URL - prefer environment configuration for different environments (dev/staging/prod)
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? '';
 const ACCESS_TOKEN_KEY = 'ppt_access_token';
 /**
  * Legacy localStorage key the refresh token used to live under. It is NO LONGER

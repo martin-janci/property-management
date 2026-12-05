@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-02T16:31:33Z",
+  "archived_at": "2026-12-05T02:35:54Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -12158,6 +12158,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-api-base-url-env-split",
+      "action": "ppt web core api base url env split",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-03T20:27:25Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-05"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4008,
+        "merged_at": "2026-12-03T18:27:52Z",
+        "at": "2026-12-03T20:27:25Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-api-default-export-eager-instance",
       "action": "ppt web core api default export eager instance",
       "owner_role": "pm-tech-lead",
@@ -14240,6 +14265,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-rentals-query-no-error-state",
+      "action": "ppt web core rentals query no error state",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-03T02:27:08Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-05"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3999,
+        "merged_at": "2026-12-03T00:30:26Z",
+        "at": "2026-12-03T02:27:08Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-reports-route-stub-analytics",
       "action": "ppt web core reports route stub analytics",
       "owner_role": "pm-backend",
@@ -15024,6 +15074,20 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-accounting-invoice-form-no-i18n-retry1",
+      "action": "[RESOLVED-ON-DEV: AccountingInvoiceForm already fully i18n+tested by PR #3211; stale duplicate finding — dropped, do not retry] ppt web ui accounting invoice form no i18n [retry 1/2 of failed code-review-ppt-web-ui-accounting-invoice-form-no-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-30T22:27:53Z (retry_of=code-review-ppt-web-ui-accounting-invoice-form-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T17:10:08Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T22:27:53Z",
+      "retry_of": "code-review-ppt-web-ui-accounting-invoice-form-no-i18n",
+      "retry_round": 1
+    },
+    {
       "id": "code-review-ppt-web-ui-accounting-invoice-silent-fail",
       "action": "AccountingInvoiceManagementPage: create/delete mutations have no onError — silent invoice failures",
       "owner_role": "pm-backend",
@@ -15575,6 +15639,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-23T18:27:53Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-building-detail-no-i18n-retry1",
+      "action": "ppt web ui building detail no i18n [retry 1/2 of failed code-review-ppt-web-ui-building-detail-no-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-30T22:27:53Z (retry_of=code-review-ppt-web-ui-building-detail-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T17:10:08Z) | gc1-reconcile 2026-12-03T20:27:25Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T22:27:53Z",
+      "retry_of": "code-review-ppt-web-ui-building-detail-no-i18n",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4009,
+        "merged_at": "2026-12-03T18:28:46Z",
+        "at": "2026-12-03T20:27:25Z"
       }
     },
     {
@@ -17754,6 +17839,20 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-moderation-native-prompt-flow-retry1",
+      "action": "[RESOLVED-ON-DEV: moderation flow already migrated off native prompts under Epic 90; guard tests assert it. Implementer found nothing to fix — dropped, do not retry] ppt web ui moderation native prompt flow [retry 1/2 of failed code-review-ppt-web-ui-moderation-native-prompt-flow]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-30T22:27:53Z (retry_of=code-review-ppt-web-ui-moderation-native-prompt-flow reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T19:29:55Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T22:27:53Z",
+      "retry_of": "code-review-ppt-web-ui-moderation-native-prompt-flow",
+      "retry_round": 1
+    },
+    {
       "id": "code-review-ppt-web-ui-moderation-no-i18n",
       "action": "ppt-web moderation page renders hardcoded English strings — no i18n on user-facing surface",
       "owner_role": "pm-backend",
@@ -18950,6 +19049,20 @@
       "dev_reconciled": "already-resolved on origin/dev by #3359 (RegistryPage.tsx showToast in 4 catch blocks + RegistryPage.toast.test.tsx verified); dev-reconcile missed it (fix landed under id registry-mutation-reland)"
     },
     {
+      "id": "code-review-ppt-web-ui-registry-silent-mutation-errors-retry1",
+      "action": "[ALREADY-SHIPPED on dev (PR #3359/#3009; regression test present) — retry found defect resolved] ppt web ui registry silent mutation errors [retry 1/2 of failed code-review-ppt-web-ui-registry-silent-mutation-errors]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-30T22:27:53Z (retry_of=code-review-ppt-web-ui-registry-silent-mutation-errors reason=failed-no-pr cooldown_ok newest_failure=2026-11-23T20:39:32Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T22:27:53Z",
+      "retry_of": "code-review-ppt-web-ui-registry-silent-mutation-errors",
+      "retry_round": 1
+    },
+    {
       "id": "code-review-ppt-web-ui-registry-silent-mutation-fail",
       "action": "ppt web ui registry silent mutation fail",
       "owner_role": "pm-backend",
@@ -19822,6 +19935,29 @@
       }
     },
     {
+      "id": "code-review-reality-server-branding-color-no-validation",
+      "action": "reality server branding color no validation",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-12"
+      },
+      "dev_reconciled": {
+        "landing_pr": "#3852",
+        "note": "branding-color validation already on dev (validate_hex_color)",
+        "at": "2026-12-02T16:41:40Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-branding-color-unvalidated",
       "action": "reality server branding color unvalidated",
       "owner_role": "pm-backend",
@@ -20287,6 +20423,29 @@
         "merged_pr": 3612,
         "merged_at": "2026-11-20T00:37:22Z",
         "at": "2026-11-20T02:23:34Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-import-history-trunc",
+      "action": "reality server import history trunc",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-12"
+      },
+      "dev_reconciled": {
+        "landing_pr": "#3610/#3612",
+        "note": "already fixed on dev; stale signal-promote item",
+        "at": "2026-12-02T16:42:21Z"
       }
     },
     {
@@ -21313,6 +21472,29 @@
         "merged_pr": 3617,
         "merged_at": "2026-11-19T22:49:51Z",
         "at": "2026-11-20T02:23:34Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-record-view-no-rate-limit",
+      "action": "reality server record view no rate limit",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-12"
+      },
+      "dev_reconciled": {
+        "landing_pr": "#3617",
+        "note": "already fixed on dev; stale signal-promote item",
+        "at": "2026-12-02T16:42:21Z"
       }
     },
     {
@@ -23069,6 +23251,31 @@
       }
     },
     {
+      "id": "code-review-reality-web-crmconn-no-error-state",
+      "action": "reality web crmconn no error state",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-12-03T02:27:08Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-11"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3998,
+        "merged_at": "2026-12-03T00:30:21Z",
+        "at": "2026-12-03T02:27:08Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-csv-import-filepick-no-type-guard",
       "action": "reality web csv import filepick no type guard",
       "owner_role": "pm-backend",
@@ -23291,6 +23498,30 @@
         "generated": "2026-08-27T00:00:00Z"
       },
       "gc1_closed": "no-op: already resolved on origin/dev (implementer nextjs-web confirmed, no diff) 2026-11-20"
+    },
+    {
+      "id": "code-review-reality-web-feedimport-no-error-state",
+      "action": "reality web feedimport no error state",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-web score=2 vector=bug) | dev-reconcile 2026-12-03T08:32:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-11"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "6e3f35cf4316d91bec67ced884dd48dc4f26eea1",
+        "subject": "code-review-reality-web-feedimport-no-error-state: surface error state for feed-import list (#4004)",
+        "at": "2026-12-03T08:32:57Z"
+      }
     },
     {
       "id": "code-review-reality-web-formatprice-hardcoded-locale",
@@ -24148,6 +24379,20 @@
       }
     },
     {
+      "id": "code-review-reality-web-pricemap-hardcoded-locale-retry1",
+      "action": "[ALREADY-SHIPPED on dev (commit 2ae92bc96 / PR #3179) — retry found defect resolved] reality web pricemap hardcoded locale [retry 1/2 of failed code-review-reality-web-pricemap-hardcoded-locale]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-reality-web-pricemap-hardcoded-locale reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T16:38:27Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "code-review-reality-web-pricemap-hardcoded-locale",
+      "retry_round": 1
+    },
+    {
       "id": "code-review-reality-web-profile-mock-data",
       "action": "reality-web /profile route renders MOCK_* fixtures — every signed-in user sees the same fabricated identity, listings, activity, reviews",
       "owner_role": "pm-backend",
@@ -24757,6 +25002,20 @@
         "merged_at": null,
         "at": "2026-11-25T10:38:25Z"
       }
+    },
+    {
+      "id": "code-review-reality-web-realtormgmt-i18n-gap-retry1",
+      "action": "[ALREADY-SHIPPED on dev (PR #2777 + #1678, 6-locale parity) — retry found defect resolved] reality web realtormgmt i18n gap [retry 1/2 of failed code-review-reality-web-realtormgmt-i18n-gap]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-reality-web-realtormgmt-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T08:39:14Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "code-review-reality-web-realtormgmt-i18n-gap",
+      "retry_round": 1
     },
     {
       "id": "code-review-reality-web-report-attachments-disabled-3017",
@@ -37108,6 +37367,26 @@
       }
     },
     {
+      "id": "gh-issue-3996",
+      "action": "[withdrawn: duplicate of pre-existing green PR #4006; see issue #3996] Follow-up: duplicate migration 00252 (build-breaking) + fire-and-forget report/automation workers (PR #3794) (Closes #3996)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-issue-ingest 2026-12-03T08:33:25Z (#3996)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T08:33:25Z",
+      "issue_ref": {
+        "number": 3996,
+        "url": "https://github.com/martin-janci/property-management/issues/3996",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
       "id": "hotfix-no-test-pr-3497",
       "action": "PR #3497 fix(api-server) voice book-facility false-success — shipped without regression test",
       "owner_role": "pm-qa",
@@ -37993,6 +38272,23 @@
       }
     },
     {
+      "id": "pm-frontend-review-3985-fe-slice-2026-12-02",
+      "action": "Review #3985 frontend slice; request split or FE-only checklist (i18n key parity + screen-map impact). Merge #3994 and #3993 once CI green; batch-merge Expo patch bumps #3446/#3448/#3449 after mobile typecheck + jest",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "pm-tech-lead",
+      "depends_on": [
+        "UNRESOLVED:pm-tech-lead decision on #3985 split/review policy"
+      ],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z",
+      "resolution_notes": [
+        "2026-12-04T04:14:00Z: PR #3985 merged 2026-12-03"
+      ]
+    },
+    {
       "id": "pm-frontend-schedule-followup-test-batch",
       "action": "Slot post-merge follow-up issues #480-#487 (test gaps + minor security/UX follow-ups on messaging realtime, document share-flow, OAuth UI, MFA) into the sprint as a single test-hardening batch; do not promote dependent stories to done until each follow-up is closed or deferred",
       "owner_role": "pm-frontend",
@@ -38380,6 +38676,18 @@
         "by": "dispatcher-exact-id-reconcile",
         "evidence": "PR #1517 merged 2026-06-17T14:38:28Z"
       }
+    },
+    {
+      "id": "pm-qa-ci-migration-uniqueness-lint-2026-12-04",
+      "action": "[ALREADY-IMPLEMENTED on dev: backend/scripts/check-migration-versions.sh in required check job (PR #1755); the real 00252 fix is PR #4006] Add a CI lint that greps backend/migrations/ for duplicate four-digit version prefixes and fails backend.yml — prevents #3996 dup 00252 class from reaching main again",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-04",
+      "first_open_at": "2026-12-04T04:14:00Z"
     },
     {
       "id": "pm-qa-close-issue-1332-if-ci-green",
@@ -39041,6 +39349,27 @@
       }
     },
     {
+      "id": "pm-scrum-master-i18n-flip-countdown-7d-2026-11-24-retry1",
+      "action": "i18n warn→error flip countdown T-7d (2026-12-01). Promote-or-close the two remaining mobile-RN drafts #3676 (raw status) + #3677 (hardcoded button labels) by 2026-11-29 (5 days). [retry 1/2 of failed pm-scrum-master-i18n-flip-countdown-7d-2026-11-24]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=pm-scrum-master-i18n-flip-countdown-7d-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T14:42:00Z) | gc1-reconcile 2026-12-03T10:27:04Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "pm-scrum-master-i18n-flip-countdown-7d-2026-11-24",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4003,
+        "merged_at": "2026-12-03T08:29:16Z",
+        "at": "2026-12-03T10:27:04Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-i18n-flip-countdown-8d-2026-11-23",
       "action": "i18n warn→error flip is 2026-12-01 (8 days). Promote-or-close drafts #3740/#3741 (reality-web locale), #3739 (realtor/[id] parity), #3742 (ppt-web Registry Rules i18n), #3676 (mobile-rn raw status). Any slip past 2026-11-29 forces a formal defer.",
       "owner_role": "pm-scrum-master",
@@ -39050,6 +39379,22 @@
       "status": "done",
       "deadline": "2026-12-01",
       "source": "2026-11-23 pm-analysis"
+    },
+    {
+      "id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
+      "action": "Land the 2026-12-01 i18n warn→error lint-flip burn-down: merge or close the 10+ open `code-review-*-i18n-retry1` items + drafts #3676/#3677 within 9 days",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-22",
+      "first_open_at": "2026-11-22T04:28:21Z",
+      "last_updated": "2026-11-22T06:36:28Z",
+      "resolution_notes": [
+        "2026-12-04T04:14:00Z: PR #4003 recorded disposition, #3676/#3677 closed"
+      ]
     },
     {
       "id": "pm-scrum-master-land-voice-device-idor",
@@ -39337,6 +39682,25 @@
       }
     },
     {
+      "id": "pm-scrum-master-record-3988-counter-reconcile-2026-12-02",
+      "action": "Reconcile sprint-status.yaml: record #3988 vote.rs split against modules-under-watch; merge doc PRs #3987 / #3992 / #3993; decide batch/close policy for Expo 58 + vitest 5 bumps",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02 | gc1-reconcile 2026-12-03T02:27:08Z",
+      "first_open_at": "2026-12-02T04:15:01Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 3997,
+        "merged_at": "2026-12-03T00:30:00Z",
+        "at": "2026-12-03T02:27:08Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-refill-non-kmp-buffer-2026-11-09",
       "action": "Promote a non-mobile-native code-review vector from the next Phase 1.5 segment (ppt-web-core / reality-server oldest = 2026-11-04) to refill the planner buffer",
       "owner_role": "pm-scrum-master",
@@ -39420,6 +39784,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-24T16:26:35Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24-retry1",
+      "action": "Resolve dispatcher stall #3357 non-mechanical remainder — #3718 landed the mechanical key-union resolver; reviewer-approved PRs across two merge waves (82+) still blocked. [retry 1/2 of failed pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24]",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T14:52:00Z) | gc1-reconcile 2026-12-03T18:30:39Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "pm-scrum-master-resolve-dispatcher-stall-3357-nonmechanical-2026-11-24",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4005,
+        "merged_at": "2026-12-03T14:32:01Z",
+        "at": "2026-12-03T18:30:39Z"
       }
     },
     {
@@ -43252,6 +43637,26 @@
       "first_open_at": "2026-11-27T06:25:40Z",
       "retry_of": "stalled-review-pr-3380",
       "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-3444",
+      "action": "stalled review: PR #3444 chore(deps) bump jsonwebtoken 10.4.0->11.1.0 (18d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dep-update)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      },
+      "resolution_notes": [
+        "2026-12-04T04:14:00Z: PR #3990 rebased + merged 2026-12-03"
+      ]
     },
     {
       "id": "test-gap-81-2-report-exec-history-download-e2e",
