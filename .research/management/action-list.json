@@ -636,23 +636,6 @@
       "first_open_at": "2026-11-28T04:15:00Z"
     },
     {
-      "id": "code-review-mobile-rn-helpcenter-content-hardcoded-english",
-      "action": "HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=2 conf=medium vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T08:25:33Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "pm-scrum-master-3612-supersede-check-2026-11-19-retry1",
       "action": "Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or close as superseded [retry 1/2 of failed pm-scrum-master-3612-supersede-check-2026-11-19]",
       "owner_role": "pm-scrum-master",
@@ -1418,6 +1401,66 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-06",
       "first_open_at": "2026-12-06T12:00:00Z"
+    },
+    {
+      "id": "gh-issue-4020",
+      "action": "Follow-up: reuse shared reality-web ErrorState instead of duplicated private LoadError (PRs #4004, #3998) (Closes #4020)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4020)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-06T20:26:46Z",
+      "issue_ref": {
+        "number": 4020,
+        "url": "https://github.com/martin-janci/property-management/issues/4020",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4021",
+      "action": "Follow-up: localize MoreMenu overflow-nav labels + header in mobile app shell (PR #3980) (Closes #4021)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4021)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-06T20:26:46Z",
+      "issue_ref": {
+        "number": 4021,
+        "url": "https://github.com/martin-janci/property-management/issues/4021",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4022",
+      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (quarantine SLA — was PR #3916) (Closes #4022)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4022)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-06T20:26:46Z",
+      "issue_ref": {
+        "number": 4022,
+        "url": "https://github.com/martin-janci/property-management/issues/4022",
+        "labels": [
+          "follow-up",
+          "from-stalled-pr"
+        ]
+      }
     }
   ],
   "generated": "2026-12-06T12:00:00Z"

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-05T16:34:42Z",
+  "archived_at": "2026-12-06T20:26:47Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -9995,6 +9995,30 @@
         "merged_pr": 3828,
         "merged_at": "2026-11-26T12:32:32Z",
         "at": "2026-11-26T14:23:51Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-helpcenter-content-hardcoded-english",
+      "action": "HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=2 conf=medium vector=bug) | gc1-reconcile 2026-12-06T20:26:45Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T08:25:33Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": 3916,
+        "merged_at": null,
+        "at": "2026-12-06T20:26:45Z"
       }
     },
     {
