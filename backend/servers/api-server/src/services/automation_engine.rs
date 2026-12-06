@@ -1623,33 +1623,47 @@ impl AutomationWorker {
         Self { engine, config }
     }
 
+    /// Spawn the polling loop under panic supervision.
+    ///
+    /// Routed through [`services::spawn_background_worker`](crate::services::spawn_background_worker)
+    /// rather than a bare `tokio::spawn`, so a panic inside a pass is caught,
+    /// logged + counted (`supervised_worker_panics_total`) and the loop
+    /// restarted instead of silently killing the worker for the rest of the
+    /// process (#3996 follow-up). The [`AutomationEngine`] is cheap to clone, so
+    /// the supervisor's per-attempt factory rebuilds the loop from a fresh
+    /// clone of the engine + config.
     pub fn start(self) -> tokio::task::JoinHandle<()> {
-        tokio::spawn(async move {
-            if !self.config.enabled {
-                tracing::info!("Automation worker disabled - not starting");
-                return;
-            }
-            tracing::info!(
-                poll_interval_secs = self.config.poll_interval_secs,
-                condition_interval_secs = self.config.condition_interval_secs,
-                "Automation worker started"
-            );
-            let mut ticker =
-                tokio::time::interval(Duration::from_secs(self.config.poll_interval_secs));
-            let condition_every = Duration::from_secs(self.config.condition_interval_secs);
-            let mut last_condition_pass: Option<Instant> = None;
-            loop {
-                ticker.tick().await;
-                if let Err(e) = self.engine.run_due_schedules().await {
-                    tracing::error!(error = %e, "Automation schedule pass failed");
-                }
-                if let Err(e) = self.engine.run_continuations(50).await {
-                    tracing::error!(error = %e, "Automation continuation pass failed");
-                }
-                if last_condition_pass.is_none_or(|t| t.elapsed() >= condition_every) {
-                    last_condition_pass = Some(Instant::now());
-                    if let Err(e) = self.engine.run_condition_rules().await {
-                        tracing::error!(error = %e, "Automation condition pass failed");
+        if !self.config.enabled {
+            tracing::info!("Automation worker disabled - not starting");
+            return tokio::spawn(async {});
+        }
+        tracing::info!(
+            poll_interval_secs = self.config.poll_interval_secs,
+            condition_interval_secs = self.config.condition_interval_secs,
+            "Automation worker started"
+        );
+        let Self { engine, config } = self;
+        crate::services::spawn_background_worker("api-server.automation-worker", move || {
+            let engine = engine.clone();
+            let config = config.clone();
+            async move {
+                let mut ticker =
+                    tokio::time::interval(Duration::from_secs(config.poll_interval_secs));
+                let condition_every = Duration::from_secs(config.condition_interval_secs);
+                let mut last_condition_pass: Option<Instant> = None;
+                loop {
+                    ticker.tick().await;
+                    if let Err(e) = engine.run_due_schedules().await {
+                        tracing::error!(error = %e, "Automation schedule pass failed");
+                    }
+                    if let Err(e) = engine.run_continuations(50).await {
+                        tracing::error!(error = %e, "Automation continuation pass failed");
+                    }
+                    if last_condition_pass.is_none_or(|t| t.elapsed() >= condition_every) {
+                        last_condition_pass = Some(Instant::now());
+                        if let Err(e) = engine.run_condition_rules().await {
+                            tracing::error!(error = %e, "Automation condition pass failed");
+                        }
                     }
                 }
             }
