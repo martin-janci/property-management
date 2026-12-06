@@ -27,6 +27,25 @@ path = "src/main.rs"
 name = "pmctl"
 path = "src/bin/pmctl.rs"
 
+[features]
+# Opt-in integration lane for infra-gated tests (real docker daemon, and for
+# the dedicated path a real Postgres + GH API + branch-tagged GHCR images).
+# These tests were burned down from the quarantine registry
+# (.github/quarantine/registry.toml): instead of `#[ignore]` they are compiled
+# out of the default `cargo test` and only built/run when this feature is on,
+# so they carry no quarantine row yet never bitrot. The gated lane
+# compile-checks them on every PR (`cargo test --features docker-integration
+# --no-run`, see .github/workflows/deploy-server.yml); run them against real
+# infra with `cargo test --features docker-integration -- --nocapture`.
+docker-integration = []
+
+# `tests/smoke.rs` holds only infra-gated end-to-end tests, so the whole binary
+# is gated via `required-features` — the default `cargo test` skips building it.
+[[test]]
+name = "smoke"
+path = "tests/smoke.rs"
+required-features = ["docker-integration"]
+
 [dependencies]
 tokio = { version = "1.35", features = ["full"] }
 axum = { version = "0.8", features = ["macros", "ws"] }

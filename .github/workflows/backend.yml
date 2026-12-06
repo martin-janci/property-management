@@ -412,10 +412,10 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-      # Redis service for the WebSocket pub/sub fanout integration test
-      # (issue #681). The test is marked #[ignore] because it needs a live
-      # Redis; the dedicated step below (shard 0 only) opts it in via
-      # --include-ignored with REDIS_URL pointing here.
+      # Redis service for the Redis integration-test lane (issue #681). The two
+      # Redis-dependent tests self-gate on REDIS_URL (no-op when unset); the
+      # dedicated step below (shard 1 only) sets REDIS_URL to this service so
+      # they exercise the real publish/fanout path.
       redis:
         image: redis:7-alpine
         ports:
@@ -517,20 +517,27 @@ jobs:
           --partition 'hash:${{ matrix.shard }}/4'
           || { echo "::error::Backend test partition ${{ matrix.shard }}/4 failed (exit $?)"; exit 1; }
 
-      # WS pub/sub fanout — closes issue #681. `ws_pubsub_fanout_delivers_to_
-      # correct_subscriber` (api-server/tests/ws_integration_tests.rs) is
-      # `#[ignore]` because it needs a live Redis. Run it once, on partition 1,
-      # against the Redis service above (local runs without REDIS_URL still
-      # skip it).
-      # --test-threads=1: conservative serialization for this small (8-test,
-      # ~1 min) step — the tests bind real TCP ports via axum-test's
-      # http_transport and share one Redis, so parallelism buys nothing.
+      # Redis integration-test lane — closes issue #681 and the pm-devops
+      # quarantine burn-down (.github/quarantine/registry.toml). Two Redis-
+      # dependent tests used to be `#[ignore]`d + registry-tracked:
+      #   - ws_pubsub_fanout_delivers_to_correct_subscriber
+      #       (api-server/tests/ws_integration_tests.rs)
+      #   - preference_update_publishes_realtime_event
+      #       (api-server/tests/suites/notification_preference_realtime_sync_tests.rs)
+      # They now self-gate on REDIS_URL (early no-op return when unset), so they
+      # pass trivially in the main partition run above and do real work only
+      # here, where REDIS_URL points at the Redis service. Because they are no
+      # longer `#[ignore]`d we select them by (anchored) name rather than
+      # --run-ignored. Run once, on partition 1.
+      # --test-threads=1: conservative serialization for this small step — the
+      # tests bind real TCP ports via axum-test's http_transport and share one
+      # Redis, so parallelism buys nothing.
       # (The first #2459 red here turned out to be a latent order-dependent
       # test, not a concurrency race: the pubsub test never initialized
       # TestApp's env Once guards and only passed when a sibling in the same
       # process had — fixed in the test itself; single-test repro failed
       # under old-style `cargo test --exact` too.)
-      - name: Run ignored WS+Redis integration tests
+      - name: Run Redis integration-test lane (WS fanout + preference sync)
         if: matrix.shard == 1
         working-directory: backend
         env:
@@ -541,9 +548,8 @@ jobs:
           cargo nextest run --archive-file nextest-archive.tar.zst
           --workspace-remap .
           --profile ci
-          --run-ignored ignored-only
           --test-threads=1
-          -E 'binary_id(=api-server::ws_integration_tests)'
+          -E 'test(/ws_pubsub_fanout_delivers_to_correct_subscriber$/) + test(/preference_update_publishes_realtime_event$/)'
 
   # REQUIRED context `test`. Produced by EXACTLY ONE job (#1672). It is a thin
   # aggregator over `test-build` (archive + doctests) and the `test-shard`

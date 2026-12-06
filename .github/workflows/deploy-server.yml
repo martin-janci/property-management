@@ -65,8 +65,12 @@ jobs:
       - name: Format check
         run: cargo fmt --all -- --check
 
+      # `--all-features` enables `docker-integration` so the infra integration
+      # lane (tests/smoke.rs + the docker.rs daemon smoke test) is type-checked
+      # and linted here too — without it the feature-gated code would bitrot
+      # silently (it is excluded from the default `cargo test` below).
       - name: Clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: cargo clippy --all-targets --all-features -- -D warnings
 
       - name: Install cargo-deny
         uses: taiki-e/install-action@v2
@@ -80,3 +84,11 @@ jobs:
 
       - name: Test
         run: cargo test
+
+      # Infra-gated integration lane (docker-integration feature). These tests
+      # need a real docker daemon / Postgres / GHCR images that the hosted
+      # runner can't fully provision, so we compile-check them here (so they
+      # never bitrot) and run them manually against real infra. They were burned
+      # down from the quarantine registry — the feature gate replaces #[ignore].
+      - name: Compile infra integration lane (docker-integration)
+        run: cargo test --features docker-integration --no-run

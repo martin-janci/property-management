@@ -86,6 +86,34 @@ deadline only with a fresh reason for why it still cannot land, and keep the new
 deadline within 90 days. Repeated bumps on the same test are a signal to escalate
 to the owner role rather than to quietly extend.
 
+## Resolving infra-gated tests: the gated integration-test lane
+
+A test that is quarantined only because it needs infrastructure the default
+test run doesn't provide (a live Redis, a docker daemon, a real Postgres) is
+**not** a candidate for an indefinite `due` bump. The resolution is to move it
+into a *gated integration-test lane* and delete its row — the test keeps running
+where the infra exists, and stops counting as a quarantine where it doesn't.
+Two mechanisms, both of which drop the `#[ignore]` (so the test leaves the
+registry entirely):
+
+1. **Runtime env self-gate** — the test reads the infra endpoint from the
+   environment and returns early as a harmless no-op when it is unset
+   (e.g. `let url = match std::env::var("REDIS_URL") { Ok(u) => u, Err(_) => return }`).
+   It then passes trivially in the default run and does real work only in the
+   CI job that sets the variable. Used for the Redis-dependent api-server tests;
+   the lane is `backend.yml`'s "Redis integration-test lane" step.
+
+2. **Cargo feature gate** — the test (or its whole binary, via
+   `required-features` on a `[[test]]`) is gated behind a feature such as
+   `docker-integration`, so it is compiled out of the default `cargo test` and
+   only built/run when the feature is enabled. CI compile-checks the feature on
+   every PR (so it never bitrots) and the lane runs it against real infra. Used
+   for the `deploy-server` docker/smoke tests.
+
+Prefer a self-gate when the test can cheaply short-circuit without the infra,
+and a feature gate when it cannot (it would panic/hang) or when a whole binary
+is infra-only.
+
 ## Rollout note (2026-11-21)
 
 The 201 tests quarantined at the time this policy landed were grandfathered into
