@@ -1,30 +1,6 @@
 {
   "assignments": [
     {
-      "task_id": "code-review-mobile-rn-helpcenter-content-hardcoded-english",
-      "branch": "auto-impl/code-review-mobile-rn-helpcenter-content-18d24195",
-      "status": "quarantined",
-      "claimed_at": "2026-11-28T18:28:32Z",
-      "last_updated": "2026-12-06T02:31:26Z",
-      "status_changed_at": "2026-11-29T10:39:31Z",
-      "pr_number": 3916,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/3916",
-      "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": "verdict=approve head_oid=5e8d96b154f001c1cb008aa8877c1f5da99dbbe8 note=clean-rn-i18n-all-6-locales-complete-ci-green-comment-review-selfapprove-blocked",
-      "last_reviewed_oid": "5e8d96b154f001c1cb008aa8877c1f5da99dbbe8",
-      "scope_drift": null,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 3,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": "2026-11-29T08:32:00Z",
-      "quarantined_at": "2026-11-29T10:39:31Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
-    },
-    {
       "task_id": "pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39",
       "branch": "auto-impl/pm-backend-update-the-sprint-status-yaml-da263842",
       "status": "quarantined",
@@ -183,5 +159,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-06T10:36:43Z"
+  "generated": "2026-12-06T18:34:03Z"
 }
