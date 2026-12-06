@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-05T04:17:35Z",
-  "last_run_ms": 0,
-  "last_pr_seen": 4011,
-  "last_issue_seen": 4001,
-  "last_commit_sha": "97737c312d44a27a7fd035561d2af0ddf5bb208b",
+  "last_run_iso": "2026-12-06T04:14:45Z",
+  "last_run_ms": 285000,
+  "last_pr_seen": 4014,
+  "last_issue_seen": 4017,
+  "last_commit_sha": "7b9a11c7acf78dd97d3102ecd547713f253bcc7e",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -843,9 +843,9 @@
       "recent_churn": 104
     },
     "frontend/apps/mobile/src/components/NavButton.tsx": {
-      "runs_seen": 1,
-      "last_seen": "2026-12-01",
-      "recent_churn": 84
+      "runs_seen": 2,
+      "last_seen": "2026-12-06",
+      "recent_churn": 12
     },
     "backend/servers/api-server/src/routes/reports/schedules.rs": {
       "runs_seen": 1,
@@ -1693,7 +1693,9 @@
     "code-review-api-handlers-docs-list-swallows-db-err",
     "code-review-api-handlers-reports-silent-db-swallow",
     "closed-not-merged-pr-4011",
-    "code-review-mobile-native-kmp-create-listing-notimplemented"
+    "code-review-mobile-native-kmp-create-listing-notimplemented",
+    "code-review-reality-web-oauth-error-description-phishing",
+    "code-review-reality-web-auth-error-message-bypass"
   ],
   "auto_fix_history": {},
   "review_cursor": {
@@ -1702,14 +1704,14 @@
     "reality-server": "2026-12-02",
     "ppt-web-ui": "2026-11-24",
     "ppt-web-core": "2026-11-30",
-    "reality-web": "2026-11-19",
+    "reality-web": "2026-12-06",
     "mobile-rn": "2026-12-01",
     "mobile-native-kmp": "2026-12-05"
   },
   "stats": {
-    "runs": 137,
-    "vectors_created": 635,
-    "plans_created": 39,
+    "runs": 138,
+    "vectors_created": 637,
+    "plans_created": 40,
     "quiet_days": 8,
     "auto_fix_count": 0
   },
@@ -1724,20 +1726,20 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 5,
+    "next_index": 6,
     "role_last_run": {
       "pm-tech-lead": "2026-11-30",
       "pm-backend": "2026-12-01",
       "pm-frontend": "2026-12-02",
       "pm-qa": "2026-12-04",
       "pm-devops": "2026-12-05",
-      "pm-security": "2026-11-25",
+      "pm-security": "2026-12-06",
       "pm-data": "2026-11-28",
       "pm-integration": "2026-11-29",
-      "pm-scrum-master": "2026-12-05"
+      "pm-scrum-master": "2026-12-06"
     }
   },
   "coverage_cursor": {
-    "next_index": 6
+    "next_index": 7
   }
 }

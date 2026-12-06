@@ -18433,6 +18433,55 @@
       "created_at": "2026-12-05",
       "updated_at": "2026-12-05",
       "plan": null
+    },
+    {
+      "id": "code-review-reality-web-oauth-error-description-phishing",
+      "title": "reality-web SSO callback renders attacker-controlled error_description under the trusted domain — text phishing on /auth/callback",
+      "vector": "security",
+      "confidence": "high",
+      "score": 2,
+      "status": "ready",
+      "sources": [
+        "rotating-expert-review 2026-12-06 reality-web (frontend)"
+      ],
+      "evidence": [
+        "page.tsx:99 — setError(errorDescription || errorParam) passes URL param straight into state",
+        "page.tsx:136 — <p>{error}</p> renders the attacker-controlled text on the trusted origin",
+        "RFC 6749 §4.1.2.1 — error_description is developer-facing only, never user-facing copy",
+        "Phase 1.5 reality-web segment review (frontend expert) 2026-12-06 — confidence high"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/auth/callback/page.tsx"
+      ],
+      "created_at": "2026-12-06",
+      "updated_at": "2026-12-06",
+      "plan": "plans/code-review-reality-web-oauth-error-description-phishing.md"
+    },
+    {
+      "id": "code-review-reality-web-auth-error-message-bypass",
+      "title": "reality-web 4 auth pages render raw AuthApiError.message instead of useAuthErrorMessage — English-only developer text leaks to users",
+      "vector": "bug",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-06 reality-web (frontend)"
+      ],
+      "evidence": [
+        "login/page.tsx, register/page.tsx, forgot-password/page.tsx, reset-password/page.tsx render raw AuthApiError.message (English developer-facing text like `Request failed with status 500`)",
+        "account/profile and account/password already use the useAuthErrorMessage helper (correct pattern)",
+        "auth-api.ts:22-28 documents raw .message as the wrong pattern",
+        "Phase 1.5 reality-web segment review (frontend expert) 2026-12-06 — confidence high"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/auth/login/page.tsx",
+        "frontend/apps/reality-web/src/app/[locale]/auth/register/page.tsx",
+        "frontend/apps/reality-web/src/app/[locale]/auth/forgot-password/page.tsx",
+        "frontend/apps/reality-web/src/app/[locale]/auth/reset-password/page.tsx"
+      ],
+      "created_at": "2026-12-06",
+      "updated_at": "2026-12-06",
+      "plan": null
     }
   ]
 }
