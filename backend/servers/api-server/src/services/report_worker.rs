@@ -156,23 +156,36 @@ impl ReportWorker {
         }
     }
 
-    /// Spawn the polling loop.
+    /// Spawn the polling loop under panic supervision.
+    ///
+    /// A panic inside a poll iteration is caught, logged + counted, and the loop
+    /// restarted by [`crate::services::spawn_supervised_worker`] rather than
+    /// silently killing the worker (see that adapter + the supervision contract
+    /// test). The worker is wrapped in an [`Arc`](std::sync::Arc) so the
+    /// supervisor can rebuild the loop future on each restart.
     pub fn start(self, config: ReportWorkerConfig) -> tokio::task::JoinHandle<()> {
-        tokio::spawn(async move {
-            if !config.enabled {
+        if !config.enabled {
+            return tokio::spawn(async {
                 tracing::info!("Report worker disabled - not starting");
-                return;
-            }
-            tracing::info!(
-                poll_interval_secs = config.poll_interval_secs,
-                storage = self.storage.is_some(),
-                "Report worker started"
-            );
-            let mut ticker =
-                tokio::time::interval(std::time::Duration::from_secs(config.poll_interval_secs));
-            loop {
-                ticker.tick().await;
-                self.tick(config.batch_limit).await;
+            });
+        }
+        tracing::info!(
+            poll_interval_secs = config.poll_interval_secs,
+            storage = self.storage.is_some(),
+            "Report worker started"
+        );
+        let worker = std::sync::Arc::new(self);
+        crate::services::spawn_supervised_worker("bg.report_worker", move || {
+            let worker = std::sync::Arc::clone(&worker);
+            let poll_interval_secs = config.poll_interval_secs;
+            let batch_limit = config.batch_limit;
+            async move {
+                let mut ticker =
+                    tokio::time::interval(std::time::Duration::from_secs(poll_interval_secs));
+                loop {
+                    ticker.tick().await;
+                    worker.tick(batch_limit).await;
+                }
             }
         })
     }
