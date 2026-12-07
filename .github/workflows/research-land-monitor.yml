@@ -1,0 +1,86 @@
+name: Monitor research-land replay cadence
+
+# Why this exists
+# ---------------
+# research-land.yml replays the research routine's daily `.research/` brief from
+# each claude/* session-branch push onto dev. EVERY guard in that workflow fails
+# SOFT (exit 0 + ::notice::, never a force-push), which is correct per-run but
+# means it can silently stop landing the daily brief for a whole day with no
+# visible signal — the gap just gets folded into a later, wider catch-up brief.
+# (Observed: dev carried a `research:` brief every day 2026-11-27..2026-12-05
+# except 2026-12-03, absorbed into the 2026-12-04 brief.)
+#
+# This scheduled job turns that silent break into a LOUD, red CI failure: it
+# runs scripts/research-land-monitor.sh over the last 7 days and fails (exit 1)
+# on any missing-day gap. The per-day last-routine-commit SHA ledger is written
+# to the job summary on every run, so the cadence is recorded even when green.
+#
+# It is read-only: contents: read, no push, no repo-state writes.
+
+on:
+  schedule:
+    # 09:00 UTC daily — after the overnight routine runs have had time to land.
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Number of consecutive days to gap-check'
+        required: false
+        default: '7'
+
+concurrency:
+  group: research-land-monitor
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-cadence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+          # Full history so the monitor can walk the last N days of dev.
+          fetch-depth: 0
+
+      - name: Check per-day routine-commit cadence on dev
+        env:
+          DAYS: ${{ github.event.inputs.days || '7' }}
+        run: |
+          set -euo pipefail
+          # origin/dev is the ref the monitor scans; checkout gives us dev at HEAD.
+          git fetch origin dev --quiet
+
+          # Capture JSON for the summary; let the human/banner output flow to the log.
+          set +e
+          JSON="$(REF=origin/dev DAYS="$DAYS" \
+            bash scripts/research-land-monitor.sh --json 2>monitor.log)"
+          RC=$?
+          set -e
+
+          cat monitor.log
+
+          {
+            echo "## research-land replay cadence"
+            echo ""
+            echo "Window: \`$(jq -r '.windowStart' <<<"$JSON")\` .. \`$(jq -r '.windowEnd' <<<"$JSON")\` ($DAYS day(s), ref \`origin/dev\`)"
+            echo ""
+            echo "| Day | Last routine-commit SHA | Commits | Status |"
+            echo "|-----|-------------------------|:-------:|--------|"
+            jq -r '.ledger[] | "| \(.day) | \(.lastRoutineSha // "—") | \(.count) | \(if .missing then "**MISSING**" else "ok" end) |"' <<<"$JSON"
+            echo ""
+            if [ "$RC" -ne 0 ]; then
+              echo "> ❌ **Silent break suspected** — missing-day gap(s): $(jq -r '.missingDays | join(", ")' <<<"$JSON")"
+              echo ">"
+              echo "> Investigate: \`gh run list --workflow research-land.yml\` for the missing day(s) — look for a \`::notice::\` skip or no run at all."
+            else
+              echo "> ✅ No silent drop — every checked day landed a routine commit."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$RC" -ne 0 ]; then
+            echo "::error::research-land replay has a missing-day gap: $(jq -r '.missingDays | join(", ")' <<<"$JSON")"
+          fi
+          exit "$RC"

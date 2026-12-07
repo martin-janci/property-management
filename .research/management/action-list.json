@@ -636,23 +636,6 @@
       "first_open_at": "2026-11-28T04:15:00Z"
     },
     {
-      "id": "code-review-mobile-rn-helpcenter-content-hardcoded-english",
-      "action": "HelpCenter.ts FAQ content + category labels hardcoded English — sk/cs/de/pl/hu users see localized nav around an English FAQ list",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-11-28T08:25:33Z (score=2 conf=medium vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-28T08:25:33Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "pm-scrum-master-3612-supersede-check-2026-11-19-retry1",
       "action": "Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or close as superseded [retry 1/2 of failed pm-scrum-master-3612-supersede-check-2026-11-19]",
       "owner_role": "pm-scrum-master",
@@ -910,23 +893,6 @@
         "plan": null,
         "score": 2,
         "vector": "test-gap"
-      }
-    },
-    {
-      "id": "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
-      "action": "NavButton badge={0} short-circuits to bare numeric 0 inside <View> — RN 'Text strings' crash",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "bug"
       }
     },
     {
@@ -1223,18 +1189,6 @@
       }
     },
     {
-      "id": "pm-scrum-master-merge-4006-dup-migration-00252-2026-12-04",
-      "action": "Merge PR #4006 to clear the build-breaking duplicate migration version 00252 (#3996) and the yanked pin-project-lite pin",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
       "id": "pm-scrum-master-supervise-report-automation-workers-3794-2026-12-04",
       "action": "Address #3996 follow-up: supervise the fire-and-forget report/automation workers from #3794 (join-set wrapper, panic logging, restart policy)",
       "owner_role": "pm-scrum-master",
@@ -1369,17 +1323,221 @@
       "first_open_at": "2026-12-05T04:10:59Z"
     },
     {
-      "id": "pm-devops-monitor-research-land-replay-2026-12-05",
-      "action": "Monitor research-land.yml replay — every `claude/*` session-branch push must replay the .research/ commit onto `dev`. Track the last-routine-commit SHA per day and alert on a missing-day gap. DoD: 7 consecutive routine commits on `dev` with no silent-drop (risk pm-devops-research-land-workflow-silent-break stays dormant)",
+      "id": "pm-security-shepherd-4010-voice-webhook-rls-release-2026-12-06",
+      "action": "Shepherd PR #4010 (api-handlers voice-webhook RLS no release on error) through merge — security gate: RLS connection must be released on panic AND Err paths so tenant context does not leak to the next pooled borrower. Pair review with pm-qa's panic-path assertion (pm-qa-4010-voice-webhook-rls-release-test-2026-12-04).",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "pm-qa",
+      "depends_on": [
+        "UNRESOLVED:pm-qa"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-06",
+      "first_open_at": "2026-12-06T12:00:00Z"
+    },
+    {
+      "id": "pm-security-audit-3794-worker-tenant-context-2026-12-06",
+      "action": "Audit the fire-and-forget tokio::spawn report/automation workers from PR #3794 (tracked by #3996) for tenant-context propagation. Confirm every spawned future opens its own RLS-scoped connection (set_local app.current_tenant / app.current_user) and NEVER inherits the parent request's handle. Any worker that skips RLS-set-local is a cross-tenant leak surface.",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "pm-scrum-master",
+      "depends_on": [
+        "UNRESOLVED:pm-scrum-master"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-06",
+      "first_open_at": "2026-12-06T12:00:00Z"
+    },
+    {
+      "id": "pm-security-quarantine-burn-rls-penetration-2026-12-06",
+      "action": "Plan the 2 pm-security-owned rows in .github/quarantine/registry.toml (RLS/penetration coverage) burn-down ahead of the 2027-02-19 shared deadline (74 days). Prefer FIX+DELETE over bumping `due`; coordinate with pm-qa-quarantine-weekly-slice-plan.",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "pm-qa",
+      "depends_on": [
+        "UNRESOLVED:pm-qa"
+      ],
+      "status": "open",
+      "deadline": "2027-02-19",
+      "source": "pm-analysis 2026-12-06",
+      "first_open_at": "2026-12-06T12:00:00Z"
+    },
+    {
+      "id": "pm-scrum-master-decompose-watch-sso-financial-lease-llm-2026-12-06",
+      "action": "Continue Track-1 watch-module decomposition — sso / financial / lease / llm_document, one per PR, behavior-preserving. 2/6 done (reports, vote); 4 modules remain.",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "pm-backend",
+      "depends_on": [
+        "UNRESOLVED:pm-backend"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-06",
+      "first_open_at": "2026-12-06T12:00:00Z"
+    },
+    {
+      "id": "gh-issue-4020",
+      "action": "Follow-up: reuse shared reality-web ErrorState instead of duplicated private LoadError (PRs #4004, #3998) (Closes #4020)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4020)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-06T20:26:46Z",
+      "issue_ref": {
+        "number": 4020,
+        "url": "https://github.com/martin-janci/property-management/issues/4020",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4021",
+      "action": "Follow-up: localize MoreMenu overflow-nav labels + header in mobile app shell (PR #3980) (Closes #4021)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4021)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-06T20:26:46Z",
+      "issue_ref": {
+        "number": 4021,
+        "url": "https://github.com/martin-janci/property-management/issues/4021",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4022",
+      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (quarantine SLA — was PR #3916) (Closes #4022)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4022)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-06T20:26:46Z",
+      "issue_ref": {
+        "number": 4022,
+        "url": "https://github.com/martin-janci/property-management/issues/4022",
+        "labels": [
+          "follow-up",
+          "from-stalled-pr"
+        ]
+      }
+    },
+    {
+      "id": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "action": "Merge PR #4024 (mergeable_state=clean) which renames 00252_automation_engine → 00254 and bumps pin-project-lite 0.2.17→0.2.19 — the only viable unblocker for backend CI on every open PR",
       "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-scrum-master-close-dup-hotfix-prs-2026-12-07",
+      "action": "After #4024 merges, close the stale hotfix PRs #4018 and #4019 as superseded; verify #4006 and #4017 are already closed",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "depends_on": [
+        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-backend-verify-sqlx-migrations-state-2026-12-07",
+      "action": "Verify dev/staging DB _sqlx_migrations state before merging #4024 — if 00252 was already applied anywhere under either filename, document a repair path (reset checksum OR idempotent forward migration) so the renumber does not fail on existing environments",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-scrum-master-dispatcher-sweep-after-ci-green-2026-12-07",
+      "action": "After #4024 merges and CI is green, trigger a dispatcher rebase+merge sweep across the 6 review-state PRs; re-run reviewer on #4010 (voice-webhook RLS no-release-on-error) as the first security-critical merge",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "depends_on": [
+        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07",
+      "action": "Manually rebase quarantined PR #3987 (sprint-status counters) — 3 auto-rebase attempts exhausted on a non-mechanical conflict; reviewer verdict was approve, so a hand merge is viable",
+      "owner_role": "pm-scrum-master",
       "priority": "medium",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
       "deadline": null,
-      "source": "pm-analysis 2026-12-05",
-      "first_open_at": "2026-12-05T04:10:59Z"
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-data-migration-prefix-lint-ci-gate-2026-12-07",
+      "action": "Add a CI lint that fails on duplicate numeric migration prefixes in backend/crates/db/migrations/ — mirrors #3996 class of defect; verify by seeding a deliberate duplicate in a test PR",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-data-portfolio-trends-backfill-semantics-2026-12-07",
+      "action": "Review the 00252 portfolio-trends reconcile backfill (COALESCE(value, end_value, 0)). Decide whether legacy NULL end_value rows should be NULL or excluded rather than reported as real 0; add a sqlx test showing org-level trend upserts update the existing row rather than insert a duplicate (UNIQUE NULLS NOT DISTINCT requires PG15+, PPT stack is PG16+)",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-data-portfolio-metric-catalog-2026-12-07",
+      "action": "Define the KPI/metric catalog for portfolio analytics (metric_name values, units, period_type, currency handling) since portfolio_trends.metric_name is free-form today; add currency NOT NULL or default policy for monetary metrics",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
     }
   ],
-  "generated": "2026-12-05T04:10:59Z"
+  "generated": "2026-12-07T04:15:36Z"
 }

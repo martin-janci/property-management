@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T04:11:37Z",
+  "generated": "2026-12-07T04:15:36Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -503,7 +503,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-11-21",
+      "last_checked": "2026-12-07",
       "screen_refs": []
     },
     {
@@ -526,7 +526,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-11-21",
+      "last_checked": "2026-12-07",
       "screen_refs": []
     },
     {
@@ -549,7 +549,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-11-21",
+      "last_checked": "2026-12-07",
       "screen_refs": []
     },
     {
@@ -572,7 +572,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-11-21",
+      "last_checked": "2026-12-07",
       "screen_refs": []
     },
     {
@@ -598,7 +598,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-11-21",
+      "last_checked": "2026-12-07",
       "screen_refs": []
     },
     {
@@ -1099,7 +1099,7 @@
       ],
       "gaps": [],
       "epic": "epic-81",
-      "last_checked": "2026-11-20",
+      "last_checked": "2026-12-06",
       "screen_refs": [
         {
           "screen_id": "ppt/reports",
@@ -1127,7 +1127,7 @@
       ],
       "gaps": [],
       "epic": "epic-81",
-      "last_checked": "2026-11-20",
+      "last_checked": "2026-12-06",
       "screen_refs": [
         {
           "screen_id": "ppt/reports",
@@ -1359,5 +1359,5 @@
       "screen_refs": []
     }
   ],
-  "last_upkeep_note": "2026-12-04: cursor idx 4 → epic-7a re-checked (documents routes churned, no story regression). Advance to idx 5 (= epic-8a) next."
+  "last_upkeep_note": "2026-12-07: coverage_cursor idx 7→8; re-checked epic-82 (5/5 done, status unchanged); no merged PRs this run."
 }

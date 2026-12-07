@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-05 04:16 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-07 04:15 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -49,6 +49,7 @@
 | 3 | security | IDOR: unlink_voice_device deactivates any device by ID with no owner/org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-23 (+2) | 2026-05-25 | done | plans/_archive/security-voice-device-idor.md |
 | 3 | security | SSRF: signed-document fetch + webhook-test POST issue outbound requests to unvalidated user-controlled URLs | `backend/servers/api-server/src/routes/signatures.rs` (+2) | issue #439 (+3) | 2026-05-25 | done | plans/_archive/security-ssrf-outbound-url-validation.md |
 | 3 | security | IDOR: equipment delete/update + maintenance update mutate any tenant's equipment by ID with no org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-25 (+2) | 2026-05-25 | done | plans/_archive/security-equipment-idor.md |
+| 2 | security | reality-web SSO callback renders attacker-controlled error_description under the trusted domain — text phishing on /auth/callback | `frontend/apps/reality-web/src/app/[locale]/auth/callback/page.tsx` | rotating-expert-review 2026-12-06 reality-web (frontend) | 2026-12-06 | ready | plans/code-review-reality-web-oauth-error-description-phishing.md |
 | 2 | bug | api-handlers: reports/mod.rs — fault/vote/occupancy/consumption/anomalies reports silently return empty on DB error | `backend/servers/api-server/src/routes/reports/mod.rs` | rotating-expert-review 2026-12-04 api-handlers (rust + security) | 2026-12-04 | open | — |
 | 2 | bug | api-handlers: list_documents + list_accessible silently swallow DB errors (200 OK on failure) | `backend/servers/api-server/src/routes/documents/core.rs` | rotating-expert-review 2026-12-04 api-handlers (rust + security) | 2026-12-04 | open | — |
 | 2 | test-gap | screen-map drift: PR #4008 touched ppt-web financial-detail route without updating docs/screens/ppt | `frontend/apps/ppt-web/src/routes/groups/financial-detail.tsx` | PR #4008 (+1) | 2026-12-04 | open | — |
@@ -317,6 +318,12 @@
 | 2 | refactor | documents.rs churn-hot — 10,659 lines over 14d | `backend/servers/api-server/src/routes/documents.rs` | git log origin/main since 2026-05-06 (+2) | 2026-05-25 | done | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
+| 1 | bug | ppt-web Toast copy-fallback reports success even when document.execCommand('copy') returns false — silent copy failure | `frontend/apps/ppt-web/src/components/Toast.tsx` | rotating-expert-review 2026-12-07 ppt-web-ui (frontend) | 2026-12-07 | open | — |
+| 1 | refactor | ppt-web ConfirmationDialog has no i18n safety-net for omitted labels — hardcoded English defaults render verbatim | `frontend/apps/ppt-web/src/components/ConfirmationDialog.tsx` | rotating-expert-review 2026-12-07 ppt-web-ui (frontend) | 2026-12-07 | open | — |
+| 1 | bug | ppt-web PromptDialog defaults bypass i18n fallbacks — any caller omitting labels ships English to every locale | `frontend/apps/ppt-web/src/components/PromptDialog.tsx` | rotating-expert-review 2026-12-07 ppt-web-ui (frontend) | 2026-12-07 | open | — |
+| 1 | dx | PR #3916 closed unmerged: code-review-mobile-rn-helpcenter-content-hardcoded-english — quarantined, follow-up filed as #4022 | `frontend/apps/mobile/src/screens/help/HelpCenterScreen.tsx` | PR #3916 | 2026-12-07 | open | — |
+| 1 | dx | PR #4023 closed unmerged: bump yanked pin-project-lite — superseded by #4024 (combined migration rename + lockfile bump) | `backend/Cargo.lock` | PR #4023 | 2026-12-07 | open | — |
+| 1 | bug | reality-web 4 auth pages render raw AuthApiError.message instead of useAuthErrorMessage — English-only developer text leaks to users | `frontend/apps/reality-web/src/app/[locale]/auth/login/page.tsx` (+3) | rotating-expert-review 2026-12-06 reality-web (frontend) | 2026-12-06 | open | — |
 | 1 | dx | PR #4011 closed unmerged — superseded by open PR #4006 (same migration-00252-dup + yanked pin-project-lite fix) | `backend/crates/db/migrations/00252_automation_engine.sql` (+1) | PR #4011 | 2026-12-05 | open | — |
 | 1 | dep-update | Stalled review: PR #3832 chore(deps) cargo-minor-patch group (8d, no reviewDecision) | `backend/Cargo.toml` | PR #3832 | 2026-12-04 | open | — |
 | 1 | dep-update | Stalled review: PR #3831 chore(deps) sqlx 0.9.0→0.9.1 (8d, no reviewDecision) | `backend/Cargo.toml` | PR #3831 | 2026-12-04 | open | — |
@@ -336,7 +343,7 @@
 | 1 | dep-update | stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle) | — | PR #3443 (+1) | 2026-12-02 | open | — |
 | 1 | refactor | churn-watch: NavButton.tsx newly extracted from App.tsx in PR #3980 (84 lines) — monitor stability | `frontend/apps/mobile/src/components/NavButton.tsx` | churn 2026-12-01 (+1) | 2026-12-01 | open | — |
 | 1 | refactor | churn: backend/crates/integrations/src/workflow_executor.rs — 2 no-op-success fixes in one day (104 lines) | `backend/crates/integrations/src/workflow_executor.rs` | churn 2026-12-01 (+2) | 2026-12-01 | open | — |
-| 1 | bug | NavButton badge={0} short-circuits to bare numeric 0 inside <View> — RN 'Text strings' crash | `frontend/apps/mobile/src/components/NavButton.tsx` (+1) | rotating-expert-review 2026-12-01 mobile-rn (frontend) (+1) | 2026-12-01 | open | — |
+| 1 | bug | NavButton badge={0} short-circuits to bare numeric 0 inside <View> — RN 'Text strings' crash | `frontend/apps/mobile/src/components/NavButton.tsx` (+1) | rotating-expert-review 2026-12-01 mobile-rn (frontend) (+1) | 2026-12-01 | done | — |
 | 1 | refactor | churn: frontend/apps/mobile/src/App.tsx (3 touches, runs_seen will be 3 after this run) | `frontend/apps/mobile/src/App.tsx` | churn 2026-11-30 (+3) | 2026-12-01 | done | — |
 | 1 | refactor | churn: backend/servers/api-server/src/routes/listings.rs (625 lines churned, 2 touches this run) | `backend/servers/api-server/src/routes/listings.rs` | churn 2026-11-29 (+2) | 2026-11-29 | done | — |
 | 1 | refactor | api-server/services/accounting.rs churn — 2 touches (186/48 lines) around cross-currency matcher + decimal literals | `backend/servers/api-server/src/services/accounting.rs` | commit-log 2026-11-27..2026-11-28 (origin/dev) | 2026-11-28 | done | — |
