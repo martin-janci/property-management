@@ -1,78 +1,65 @@
-# Project state — 2026-12-05
+# Project state — 2026-12-07
 
 ## Exec summary
 
-Quiet 24-h window — **zero application-code PRs merged** on `dev`; only
-`.research/` dispatcher chore commits landed. One build-break fix is live and
-urgent: **PR #4006** (`fix(db): resolve duplicate migration version 00252 +
-bump yanked pin-project-lite`) must land to turn `backend.yml` green on
-`dev`. Its predecessor **PR #4011** closed-not-merged (superseded). **Open
-issue #3996** tracks both halves — the migration dup (fixed by #4006) and the
-fire-and-forget `tokio::spawn` report/automation workers from PR #3794
-(explicitly deferred). Separately, mobile-native Track 3 has a disposition
-drift this run: tracking issues #2652 + #2966 are CLOSED on GitHub but
-`sprint-status` still reads `blocked 0/4` — pm-devops decides this run.
+Zero merges in the last ~24h — the merge pipeline stays wedged on the same
+duplicate migration 00252 + yanked `pin-project-lite 0.2.17` block from
+yesterday. Today's clean unblocker is **PR #4024**
+(`mergeable_state=clean`, +2/-2): it renames `00252_automation_engine.sql → 00254`
+and bumps the lockfile. It supersedes the earlier attempts #4006 (closed),
+#4023 (closed 2026-12-07 00:38), and the still-open stale duplicates #4018 /
+#4019. Dev-push gate on dev HEAD is green, so the block is strictly per-PR
+CI. Dispatcher state: **7 active assignments** (6 in `review`, 1 quarantined)
+all waiting on CI.
+
+Secondary: PR **#4010** (voice-webhook RLS no-release-on-error) remains the
+next security gate once CI is unblocked. PR **#3987** (sprint-status
+counters) remains quarantined after 3 auto-rebase attempts — reviewer
+verdict was approve, so a hand merge is viable.
 
 ## Sprint progress
 
 - Sprint: **Hardening & Refactor — Modules Under Watch, release-248
-  Quarantine Burn-down, Mobile-native Backlog** (day 15)
+  Quarantine Burn-down, Mobile-native Backlog** (day ~17; delivery sprint
+  closed 2026-11-21)
 - Workstreams:
-  - **modules-under-watch** in-progress — 2/6 (vote + reports decomposed;
+  - **modules-under-watch** in-progress — 2/6 (reports, vote shipped;
     sso / financial / lease / llm_document remain)
-  - **quarantine-burn-down** in-progress — 3/201 recorded → registry **195**
-    rows (3 more burned since last sprint-status edit); **74 days** to
-    2027-02-19
-  - **mobile-native-backlog** nominally **blocked 0/4** — disposition drift
-    this run (#2652 + #2966 closed on GitHub; sprint-status still `blocked`)
+  - **quarantine-burn-down** in-progress — 3/201 recorded → registry
+    **195** rows; **74 days** to 2027-02-19
+  - **mobile-native-backlog** nominally **blocked 0/4** — disposition
+    drift still open (#2652 + #2966 closed on GitHub; sprint-status still
+    `blocked`); pm-devops owns
 - Epics: 1/3 workstreams `done`
 
 ## Shipped since last run
 
-- _(none)_ — 14 commits on `dev` in the last 24 h are all `chore(research):
-  dispatcher …` on `.research/` paths; no application-code PRs merged.
+- Nothing merged since 2026-12-06T04:14Z. Three CI-unblock hotfix PRs
+  accumulated instead: #4018 (stale, 24h old), #4019 (22h), and the
+  current clean candidate #4024 (2h old). Earlier attempts #4006 and #4023
+  closed unmerged.
 
-## What's next (top 5)
+## What's next (top 5 from roadmap)
 
-- [high] Merge PR #4006 to clear the duplicate migration 00252 + yanked
-  `pin-project-lite` pin (#3996) — owner: pm-scrum-master
-- [high] Address #3996 follow-up: supervise the fire-and-forget
-  report/automation workers from #3794 — owner: pm-scrum-master
-- [high] Resolve mobile-native disposition drift (claim-smoke vs reopen
-  #2652/#2966) — owner: pm-devops (dep: pm-tech-lead)
-- [high] Add a CI migration-version uniqueness lint — owner: pm-qa (dep:
-  pm-devops)
-- [high] Continue watch-module decomposition — sso / financial / lease /
-  llm_document, one per PR — owner: pm-backend
+1. **Merge PR #4024** — the only clean unblocker today.
+2. Verify `_sqlx_migrations` state in dev/staging before the merge.
+3. After #4024 merges, close PRs #4018, #4019 and run a dispatcher sweep.
+4. Shepherd PR #4010 (voice-webhook RLS) through as the first merge after.
+5. Add a CI lint on duplicate migration prefixes (#3996 class of defect).
 
 ## Blockers
 
-- **`backend.yml` red on `dev` until #4006 merges** — every backend PR
-  inherits the failure (owner: pm-backend)
-- **Mobile-native KMP track** — nominal `blocked`; disposition decision
-  owed before any KMP backlog item can move (owner: pm-devops)
+- **Backend CI on every PR (#3996)** — dev HEAD still has both 00252 files
+  and pins pin-project-lite 0.2.17. #4024 is `mergeable_state=clean`;
+  #4018/#4019 are stale. Owner: pm-devops.
+- **PR #3987 (sprint-status counters)** — quarantined since 2026-12-02,
+  reviewer verdict was approve. Needs a manual rebase. Owner: pm-scrum-master.
+- **PR #4010 (voice-webhook RLS not released on error)** — security-sensitive,
+  open, cannot merge until CI is unblocked. Owner: pm-security.
 
 ## Role focus today
 
-- **pm-scrum-master** — run every rotation; today's synthesis above
-- **pm-devops** — infra read: mobile-native disposition drift, quarantine
-  burn-down slice for the 6 pm-devops-owned rows, research-land.yml replay
-  watch
-- **pm-backend** — last run 2026-12-01 (3d ago)
-- **pm-frontend** — last run 2026-12-02 (3d ago)
-- **pm-qa** — last run 2026-12-04 (1d ago)
-- **pm-tech-lead** — last run 2026-11-30 (5d ago)
-- **pm-security** — last run 2026-11-25 (10d ago)
-- **pm-data** — last run 2026-11-28 (7d ago)
-- **pm-integration** — last run 2026-11-29 (6d ago)
-
-## Per-role summary (this run)
-
-- **pm-scrum-master:** Quiet 24-h window; zero app-code merges. PR #4006 is
-  the critical live item; worker supervision follow-up (#3996) is the
-  deferred half. Hardening sprint on track: modules-under-watch 2/6,
-  quarantine 3/201 (195 rows left; 74 days).
-- **pm-devops:** CI green across the pipeline except `backend.yml`-red on
-  `dev` (unblocks on #4006). 195 quarantine rows; pm-devops owns 6 directly.
-  Mobile-native disposition drift surfaced as a new novel risk and action
-  this run.
+- `pm-scrum-master` (always-on) — delivery-pipeline unblock synthesis.
+- `pm-data` — schema integrity + reporting correctness lens; 00252 reconcile
+  backfill semantics; portfolio-analytics KPI catalog gap; 100-row silent
+  pagination cap.

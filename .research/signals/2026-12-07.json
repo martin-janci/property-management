@@ -1,0 +1,198 @@
+{
+  "date": "2026-12-07",
+  "signals": [
+    {
+      "id": "closed-not-merged-pr-4023",
+      "type": "closed-not-merged",
+      "source": "PR #4023",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "dx",
+      "evidence": [
+        "PR #4023 (bump yanked pin-project-lite 0.2.17->0.2.19) closed unmerged 2026-12-07T00:38:48Z — superseded by #4024 which combines migration rename + lockfile bump"
+      ]
+    },
+    {
+      "id": "closed-not-merged-pr-3916",
+      "type": "closed-not-merged",
+      "source": "PR #3916",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "dx",
+      "evidence": [
+        "PR #3916 (RN helpcenter l10n) closed unmerged 2026-12-06T18:26:41Z — quarantined; follow-up filed as issue #4022"
+      ]
+    },
+    {
+      "id": "code-review-ppt-web-ui-prompt-dialog-dead-i18n-fallback",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "ppt-web-ui",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/PromptDialog.tsx:49-50 — props default to the truthy English strings confirmLabel = 'Confirm' and cancelLabel = 'Cancel', so the sibling `|| t('common.cancel')` / `|| t('common.confirm')` fallbacks at lines 208 and 216 can never execute; callers that omit these labels ship English literals to every locale (the author's clear i18n fallback intent is dead code)."
+      ],
+      "expert": "frontend"
+    },
+    {
+      "id": "code-review-ppt-web-ui-confirm-dialog-i18n-defaults",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "ppt-web-ui",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/ConfirmationDialog.tsx:43-44,175,183 — default prop values confirmLabel = 'Confirm' / cancelLabel = 'Cancel' render verbatim at {cancelLabel} (175) and {isLoading ? ... : confirmLabel} (183) with no i18n fallback at all, mirroring the PromptDialog trap; today every caller passes translated labels (so no live user impact), but the component itself has no safety net so any new call site that forgets a label will ship hardcoded English to sk/cs/de/pl/hu."
+      ],
+      "expert": "frontend"
+    },
+    {
+      "id": "code-review-ppt-web-ui-toast-exec-copy-false-success",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "ppt-web-ui",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/Toast.tsx:275-277 — the document.execCommand('copy') fallback path discards the function's boolean return and unconditionally calls setCopied(true) / scheduleReset(), so when the fallback is reached (clipboard-API throw) and execCommand itself returns false, the user sees the 'Copied' checkmark and aria-label even though nothing landed on the clipboard — a silent copy failure disguised as success."
+      ],
+      "expert": "frontend"
+    }
+  ],
+  "auto_fix_actions": [],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/$today && head -1 matches '# YYYY-MM-DD'",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq compare state vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "jq signals dedup vs seen_signals",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-cap",
+      "passed": true,
+      "command": "jq no score > 8",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-decay",
+      "passed": true,
+      "command": "jq open items >14d old == 0 (nothing to decay)",
+      "observed": "0",
+      "expected": "0 or all decayed/dropped"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "0 new plans → trivially pass",
+      "observed": "0 new plans",
+      "expected": "all new plans have adversarial pass line"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "0 new plans → ≤2 plans trivially",
+      "observed": "0 new plans",
+      "expected": "≤2 and each passes 15 sections + mode + files"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached | grep -v ^.research/ | wc -l",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "git diff --cached (ex baseline) for secrets/hostnames",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "diff -q backlog.md regen",
+      "observed": "identical",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "grep brief + plans for placeholder-rot patterns",
+      "observed": "no matches",
+      "expected": "no matches"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "every prior-run plan still in plans/ or _archive/",
+      "observed": "0 missing",
+      "expected": "0 missing"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "_archive/ count >= HEAD count",
+      "observed": "24 == 24",
+      "expected": "staged >= head"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "diff -q IDEAS_TRIAGE.md regen",
+      "observed": "identical",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix_actions length + action_type caps",
+      "observed": "true (empty)",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "action-list + risks parse; project-state non-empty; pm_cursor in 0..7; GC7 coverage_cursor advanced",
+      "observed": "epics=13 CC_NOW=8 CC_HEAD=7 PM_NOW=7 PM_HEAD=6",
+      "expected": "all OK"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no literal Telegram bot-token value in staged diff",
+      "observed": "0",
+      "expected": "0"
+    }
+  ],
+  "coverage_cursor_advanced_to": 8,
+  "pm_cursor_advanced_to": 7,
+  "auto_fix_skipped_reason": "no candidate — all new signals are score=1 (below score>=3 bar); no screen-map/fixme/lockfile-drift/stalled-review eligible this run"
+}
