@@ -1189,22 +1189,6 @@
       }
     },
     {
-      "id": "pm-scrum-master-merge-4006-dup-migration-00252-2026-12-04",
-      "action": "Merge PR #4006 to clear the build-breaking duplicate migration version 00252 (#3996) and the yanked pin-project-lite pin",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "done",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z",
-      "updated_at": "2026-12-07",
-      "source_notes": [
-        "2026-12-07: #4006 closed unmerged; superseded by PR #4024 (mergeable_state=clean)"
-      ]
-    },
-    {
       "id": "pm-scrum-master-supervise-report-automation-workers-3794-2026-12-04",
       "action": "Address #3996 follow-up: supervise the fire-and-forget report/automation workers from #3794 (join-set wrapper, panic logging, restart policy)",
       "owner_role": "pm-scrum-master",
@@ -1379,22 +1363,6 @@
       "deadline": "2027-02-19",
       "source": "pm-analysis 2026-12-06",
       "first_open_at": "2026-12-06T12:00:00Z"
-    },
-    {
-      "id": "pm-scrum-master-merge-4006-dup-migration-2026-12-06",
-      "action": "Merge PR #4006 (fix(db): resolve duplicate migration version 00252 + bump yanked pin-project-lite). Backend.yml is red on `dev` for every backend PR until this lands. Age 3d.",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "done",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-06",
-      "first_open_at": "2026-12-06T12:00:00Z",
-      "updated_at": "2026-12-07",
-      "source_notes": [
-        "2026-12-07: #4006 closed unmerged; superseded by PR #4024 (mergeable_state=clean)"
-      ]
     },
     {
       "id": "pm-scrum-master-decompose-watch-sso-financial-lease-llm-2026-12-06",
