@@ -9896,6 +9896,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-mobile-rn-helpcenter-content-hardcoded-english",
+      "branch": "auto-impl/code-review-mobile-rn-helpcenter-content-18d24195",
+      "status": "failed",
+      "claimed_at": "2026-11-28T18:28:32Z",
+      "last_updated": "2026-12-06T18:26:57Z",
+      "status_changed_at": "2026-12-06T18:26:57Z",
+      "pr_number": 3916,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3916",
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": " [quarantine SLA: no operator action in 7d; PR closed, recycled to issue #4022]",
+      "reviewer_summary": "verdict=approve head_oid=5e8d96b154f001c1cb008aa8877c1f5da99dbbe8 note=clean-rn-i18n-all-6-locales-complete-ci-green-comment-review-selfapprove-blocked",
+      "last_reviewed_oid": "5e8d96b154f001c1cb008aa8877c1f5da99dbbe8",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 3,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-11-29T08:32:00Z",
+      "quarantined_at": "2026-11-29T10:39:31Z",
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
+    },
+    {
       "task_id": "code-review-mobile-rn-helpcenter-untested",
       "branch": "auto-impl/code-review-mobile-rn-helpcenter-unteste-138b59c0",
       "status": "merged",
@@ -10162,6 +10186,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-11T16:34:59Z"
+    },
+    {
+      "task_id": "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
+      "branch": "auto-impl/code-review-mobile-rn-navbutton-zero-bad-26d17282",
+      "status": "merged",
+      "claimed_at": "2026-12-05T08:31:38Z",
+      "last_updated": "2026-12-05T16:34:02Z",
+      "status_changed_at": "2026-12-05T16:34:02Z",
+      "pr_number": 4014,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4014",
+      "merged_at": "2026-12-05T16:33:50Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4014 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=NavButton badge={0} guard fixed (badge!=null&&badge>0); IG3 two-commit split reproduces+fixes RN 'Text strings' invariant; VERIFY OK; drift justified (mobile FE task, owner hint pm-backend)",
+      "reviewer_summary": "verdict=approve head_oid=32484ecac2c2024d31b85deb31a40f003a7922d9 note=badge={0}-guard-correct-IG3-split-verified-scope_drift-justified-CI-green",
+      "last_reviewed_oid": "32484ecac2c2024d31b85deb31a40f003a7922d9",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-05T16:33:25Z"
     },
     {
       "task_id": "code-review-mobile-rn-neighbors-search-hardcoded-en",
@@ -35629,6 +35675,30 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "pm-devops-monitor-research-land-replay-2026-12-05",
+      "branch": "auto-impl/pm-devops-monitor-research-land-replay-2-52a46664",
+      "status": "merged",
+      "claimed_at": "2026-12-05T06:32:35Z",
+      "last_updated": "2026-12-05T16:32:05Z",
+      "status_changed_at": "2026-12-05T16:32:05Z",
+      "pr_number": 4012,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4012",
+      "merged_at": "2026-12-05T16:29:46Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=b8aab788fcd56d3283feed4cf907e8276f2ea584 note=clean shell+workflow monitor; 7/7 tests pass; CI green on own diff; reds are dev-wide #4006; self-approve 422 expected",
+      "last_reviewed_oid": "b8aab788fcd56d3283feed4cf907e8276f2ea584",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-05T16:32:05Z",
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "pm-devops-push-subtree-codeowners-2026-11-24",
       "branch": "auto-impl/pm-devops-push-subtree-codeowners-2026-1-bf9a4b50",
       "status": "failed",
@@ -42492,5 +42562,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-05T02:35:54Z"
+  "archived_at": "2026-12-06T18:33:54Z"
 }

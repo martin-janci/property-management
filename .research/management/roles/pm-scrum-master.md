@@ -1,81 +1,75 @@
-# pm-scrum-master — 2026-12-05
+# pm-scrum-master — 2026-12-07
+
+> Always-on (every rotation).
 
 ## Summary
 
-Quiet 24-h window — zero application-code PRs merged on `dev`; only
-`.research/` dispatcher chore commits landed. One build-break fix is live and
-urgent: **PR #4006** (`fix(db): resolve duplicate migration version 00252 +
-bump yanked pin-project-lite`) must land to turn `backend.yml` green on `dev`.
-Open issue `#3996` tracks the other half from merged PR #3794 (fire-and-forget
-`tokio::spawn` workers in reports/automation engine) — explicitly deferred,
-needs a follow-up PR.
+Zero merges in the last ~24h. Per-PR backend CI stays wedged because dev still
+has two 00252 migrations (`00252_automation_engine.sql` + `00252_reconcile_portfolio_trends_and_comparisons.sql`)
+and still locks `pin-project-lite 0.2.17` (yanked). Hotfix **#4024**
+(`mergeable_state=clean`, +2/-2: migration rename to 00254 + lockfile bump) is
+the only viable unblocker. Dev-push gate on dev HEAD is green, so the block is
+on PR CI only — but every open PR inherits it.
 
 ## Shipped since last run
 
-- _(none)_ — 14 commits on `dev` in the last 24 h are all
-  `chore(research): dispatcher …` on `.research/` paths; no application-code
-  PRs merged.
+- Nothing merged since 2026-12-06T04:14Z.
 
 ## Sprint progress
 
-- Sprint: **Hardening & Refactor — Modules Under Watch, release-248
-  Quarantine Burn-down, Mobile-native Backlog** (started 2026-11-21)
-- Workstreams:
-  - **modules-under-watch** in-progress **2/6** (vote, reports decomposed; 4
-    remain: sso, financial, lease, llm_document)
-  - **quarantine-burn-down** in-progress **3/201** → registry now **195**
-    rows (3 more burned since last sprint-status edit); 74 days to 2027-02-19
-  - **mobile-native-backlog** nominally **blocked 0/4**, but both tracking
-    issues (#2652, #2966) are closed on GitHub — disposition drift
-- Epics: 1/3 workstreams `done`
+- Sprint: Hardening & Refactor — Modules Under Watch, release-248 Quarantine
+  Burn-down, Mobile-native Backlog (day ~17). Delivery sprint closed 2026-11-21.
+- Epics: 1/3 workstreams done.
 
-## Watch
+## Blockers
 
-- **Open PR #4006** (martin-janci, not-draft, updated 2026-12-04T04:49Z) —
-  build-break fix for 00252 migration + `pin-project-lite` yanked bump. **Must
-  land** to unblock `backend.yml`.
-- **Closed-not-merged PR #4011** (same subject as #4006) — superseded on
-  2026-12-04T04:48Z; replacement is #4006.
-- **Open issue #3996** (labels `follow-up`, `from-merged-review`) — tracks both
-  the 00252 duplicate (resolved via #4006) and the fire-and-forget worker
-  supervision (deferred half).
-
-## Risks
-
-- **`backend.yml` red on `dev` until #4006 merges** — every backend PR
-  inherits the failure; no safe merge window. Mitigation: land #4006 ASAP;
-  mechanical rename + single-line Cargo.lock bump.
-- **Fire-and-forget worker supervision** — PR #3794 landed report + automation
-  engine workers using `tokio::spawn` on `_`-prefixed JoinHandles (panic
-  silently kills the loop). Pattern is repo-wide and pre-existing, but the two
-  newly-spawned workers touch user-visible paths (report generation,
-  automation rule execution). Mitigation: #3996 tracks it; file a sprint-level
-  follow-up.
-- **Mobile-native track disposition drift** — tracking issues #2652 + #2966
-  CLOSED but sprint-status rollup still `blocked`. Either the track is
-  actually unblocked (and we should ship KMP) or the closures were premature
-  (and we should reopen). Mitigation: pm-devops decides this run.
+- **Backend CI on every PR (#3996)** — dev HEAD e084faf still has duplicate 00252
+  migrations and pins pin-project-lite 0.2.17. #4024 is the only candidate;
+  #4018 and #4019 are stale duplicates with unknown mergeability; #4023 and the
+  earlier #4006 did not land. Owner: pm-devops.
+- **PR #3987 (sprint-status counters)** — quarantined since 2026-12-02 after
+  3 rebase attempts; reviewer verdict was approve. Needs a manual rebase.
+  Owner: pm-scrum-master.
+- **7 active dispatcher assignments (6 in review, 1 quarantined)** — all
+  depend on backend CI turning green. Dispatcher shows 0 merges for several
+  runs. Owner: dispatcher / pm-devops.
+- **PR #4010 (voice-webhook RLS not released on error)** — security-sensitive
+  and open. Cannot merge until CI is unblocked. Owner: pm-security.
 
 ## Next actions
 
-1. **[high]** Land PR #4006 — build-break fix on `dev`. Owner: pm-backend.
-2. **[medium]** File worker-supervision follow-up for #3996 (deferred half of
-   PR #4006) — proper panic-detection / restart for report + automation
-   engine workers in `api-server/src/main.rs`. Owner: pm-backend.
-3. **[medium]** Resolve mobile-native disposition drift — either claim one KMP
-   backlog item as a cloud-build smoke or reopen #2652/#2966. Owner: pm-devops.
-4. **[medium]** Burn down quarantine rows this sprint — pm-backend 190 rows is
-   the long pole (74 days to deadline). Owner: pm-backend.
-5. **[medium]** Decompose the next watch module (sso/financial/lease/llm_document)
-   one per PR. Owner: pm-backend (with pm-tech-lead for ordering).
+- **[high]** Merge PR #4024 — renames 00252_automation_engine → 00254 and
+  bumps pin-project-lite 0.2.17 → 0.2.19. The only viable unblocker today.
+- **[high]** After #4024 merges, close PRs #4018 and #4019 as superseded.
+- **[high]** Verify `_sqlx_migrations` state in dev/staging before merge.
+- **[high]** Trigger a dispatcher rebase+merge sweep across the 6 review-state
+  PRs once CI is green; land #4010 (voice-webhook RLS) first.
+- **[medium]** Manually rebase quarantined PR #3987.
+
+## Risks
+
+- Merge pipeline stays wedged — #4024 could itself fail PR CI if required
+  checks evaluate against a base that still has the duplicate migration.
+  Mitigation: admin-override merge if red only because of the bug it fixes.
+- Renumbering a migration that environments already applied causes sqlx
+  version/checksum mismatch. Mitigation: confirm applied versions, or use an
+  idempotent forward migration.
+- Several overlapping hotfix PRs (#4006, #4018, #4019, #4023, #4024) pick
+  different numbers and risk re-collision. Mitigation: single owner + close
+  duplicates right after #4024 merges.
 
 ## Open questions
 
-- _(none this run)_
+- Is the dev-push gate green because it runs a different path (without
+  migration-uniqueness check), or because the duplicate is tolerated in push
+  CI? Workflow files not opened this pass.
+- Does #4024 touch the migration, or only the lockfile? Verified: file rename
+  00252_automation_engine.sql → 00254_automation_engine.sql, status "renamed"
+  in the PR file list, plus Cargo.lock.
+- Why did #4006 and #4023 not land? The reason is not in current sources.
 
-## Decisions needed
+## Role focus
 
-- **Worker-supervision follow-up priority** — treat as hotfix (block next
-  release) or sprint-level backlog item? owner: pm-tech-lead.
-- **Mobile-native KMP track disposition** — claim-smoke or reopen? owner:
-  pm-devops.
+Delivery-pipeline unblock. Order of work: land #4024 → close duplicate hotfix
+PRs → dispatcher sweep → #4010 first → resume modules-under-watch + quarantine
+burn-down.

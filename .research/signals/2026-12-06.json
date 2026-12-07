@@ -1,0 +1,236 @@
+{
+  "date": "2026-12-06",
+  "trigger": "",
+  "lag_hours": 23,
+  "merged_prs": [
+    {
+      "number": 4012,
+      "title": "pm-devops-monitor-research-land-replay-2026-12-05: monitor research-land replay cadence, alert on missing-day gap",
+      "merged_at": "2026-12-05T16:29:46Z"
+    },
+    {
+      "number": 4014,
+      "title": "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number: guard NavButton zero badge against bare-text-node RN crash",
+      "merged_at": "2026-12-05T16:33:50Z"
+    }
+  ],
+  "closed_not_merged_prs": [],
+  "open_prs_touched": [
+    {
+      "number": 4015,
+      "updated_at": "2026-12-06T00:39:07Z",
+      "draft": true
+    },
+    {
+      "number": 4016,
+      "updated_at": "2026-12-06T00:39:03Z",
+      "draft": true
+    },
+    {
+      "number": 4013,
+      "updated_at": "2026-12-05T07:12:16Z",
+      "draft": true
+    },
+    {
+      "number": 4002,
+      "updated_at": "2026-12-05T06:31:27Z",
+      "draft": false
+    },
+    {
+      "number": 4010,
+      "updated_at": "2026-12-05T06:31:24Z",
+      "draft": false
+    },
+    {
+      "number": 4000,
+      "updated_at": "2026-12-05T06:31:20Z",
+      "draft": false
+    }
+  ],
+  "issues_touched": [
+    {
+      "number": 4017,
+      "title": "backend CI wedged: duplicate migration version 00252 on dev blocks all backend PRs",
+      "state": "closed",
+      "labels": [
+        "bug",
+        "backend",
+        "needs-triage"
+      ]
+    }
+  ],
+  "signals": [
+    {
+      "id": "code-review-reality-web-oauth-error-description-phishing",
+      "type": "code-review-finding",
+      "source": "frontend/apps/reality-web/src/app/[locale]/auth/callback/page.tsx:99",
+      "score_delta": 2,
+      "evidence": "OAuth callback renders attacker-controlled error_description URL param verbatim (setError(errorDescription || errorParam) -> <p>{error}</p>) — enables text-phishing on trusted domain; RFC 6749 says error_description is developer-facing only.",
+      "confidence": "high",
+      "candidate_vector": "security",
+      "severity": "medium",
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/auth/callback/page.tsx"
+      ]
+    },
+    {
+      "id": "code-review-reality-web-auth-error-message-bypass",
+      "type": "code-review-finding",
+      "source": "frontend/apps/reality-web/src/app/[locale]/auth/{login,register,forgot-password,reset-password}/page.tsx",
+      "score_delta": 1,
+      "evidence": "Four auth pages render raw AuthApiError.message (English developer-facing text like 'Request failed with status 500') instead of the useAuthErrorMessage helper used by account/profile and account/password; auth-api.ts:22-28 documents this as the wrong pattern.",
+      "confidence": "high",
+      "candidate_vector": "bug",
+      "severity": "low",
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/auth/login/page.tsx",
+        "frontend/apps/reality-web/src/app/[locale]/auth/register/page.tsx",
+        "frontend/apps/reality-web/src/app/[locale]/auth/forgot-password/page.tsx",
+        "frontend/apps/reality-web/src/app/[locale]/auth/reset-password/page.tsx"
+      ]
+    }
+  ],
+  "phase_1_5": {
+    "segment_reviewed": "reality-web",
+    "reason": "oldest-unreviewed",
+    "experts": [
+      "frontend"
+    ],
+    "findings_count": 2,
+    "next_segment_candidate": "reality-web_was_oldest (next oldest after this run: api-core 2026-11-27)"
+  },
+  "phase_1_6": {
+    "roles_run": [
+      "pm-scrum-master",
+      "pm-security"
+    ],
+    "coverage_epic_rechecked": "epic-81",
+    "pm_cursor_next_index": 6,
+    "coverage_cursor_next_index": 7,
+    "action_list_count": 93,
+    "risks_count": 121
+  },
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate — no allowlisted signal type (screen-map-drift, screen-map-orphan, fixme-in-merged-code, dep-update-noise lockfile-drift, stalled-review) emitted this run",
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/$today && head -1 ...",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq compare state vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq unique ids",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "jq no double-count non-cumulative",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "jq score cap + decay",
+      "observed": "no items over 8; 0 open items past 14d",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "grep adversarial pass in brief",
+      "observed": "ok for new plan",
+      "expected": "ok"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "new plan count + metadata/headings/mode/files on disk",
+      "observed": "1 plan; 4 meta + 11 headings + C6 ticked + Mode: cloud-ok + 5 files exist",
+      "expected": "<=2 plans, all gates ok"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only | grep -v .research/ | wc -l",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "secret/private-hostname scan on staged diff",
+      "observed": "0 hits",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "diff -q backlog.md regen",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "brief Phases that failed line",
+      "observed": "none",
+      "expected": "consistent"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior-run plan slugs still present or archived",
+      "observed": "all accounted",
+      "expected": "all accounted"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count >= HEAD",
+      "observed": "24 >= 24",
+      "expected": "true"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "diff -q IDEAS_TRIAGE.md regen",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix_actions length + per-type caps",
+      "observed": "0 actions this run",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management JSON parse + pm_cursor/coverage_cursor advanced",
+      "observed": "EPICS=13 PM 5->6 CC 6->7",
+      "expected": "advanced"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram bot-token value in staged diff",
+      "observed": "0",
+      "expected": "0"
+    }
+  ]
+}
