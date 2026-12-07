@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-05T04:11:08Z",
+  "generated": "2026-12-07T04:15:36Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1243,6 +1243,80 @@
       "owner_role": "pm-devops",
       "trigger": "Any further pm-* run that carries `mobile-native-backlog: blocked` against an action-list item touching #2652 or #2966.",
       "status": "open"
+    },
+    {
+      "id": "pm-security-rls-release-on-panic-missing",
+      "risk": "Webhook handlers may release the RLS connection only on Err, not on panic — a panicked future can return a connection to the pool with app.current_tenant still set, leaking tenant context to the next borrower (addressed by #4010 for voice-webhook; audit remaining webhooks).",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Centralize RLS release in a RAII guard / drop impl that fires on both Err and unwind; pair every webhook route with a panic-path test (pm-qa-4010-...).",
+      "owner_role": "pm-security",
+      "trigger": "panic path exercised before #4010-style guard is universal",
+      "status": "open"
+    },
+    {
+      "id": "pm-security-worker-tenant-context-leak-3794",
+      "risk": "Fire-and-forget tokio::spawn workers from PR #3794 (report/automation) may inherit an unscoped pool connection instead of opening one with set_local app.current_tenant — classic cross-tenant leak surface flagged in #3996.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Every spawn site opens a fresh connection and sets RLS locals before the first query; add jvm-free integration test that asserts the spawn path sets app.current_tenant.",
+      "owner_role": "pm-security",
+      "trigger": "report/automation worker executes a query without setting RLS locals",
+      "status": "open"
+    },
+    {
+      "id": "pm-security-quarantined-rls-tests-stale",
+      "risk": "The 2 pm-security-owned rows in .github/quarantine/registry.toml (RLS/penetration) remain #[ignore]d — real coverage gap on the RLS layer with 74 days until the 2027-02-19 deadline forces a decision.",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "FIX+DELETE both rows under the pm-qa weekly slice plan (pm-qa-quarantine-weekly-slice-plan-2026-12-04); if a row cannot be revived, rewrite it as a smaller RLS-boundary assertion.",
+      "owner_role": "pm-security",
+      "trigger": "deadline 2027-02-19 approaches (<=30 days)",
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-merge-pipeline-still-wedged-2026-12-07",
+      "risk": "Merge pipeline stays wedged — #4024 could itself fail PR CI, because required checks may evaluate against a base that still has the duplicate migration",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Verify #4024's check results; if red only because of the bug it fixes, use an admin-override merge",
+      "owner_role": "pm-scrum-master",
+      "trigger": "Next dispatcher run shows 0 merges with CI still red",
+      "status": "open",
+      "source": "pm-scrum-master 2026-12-07"
+    },
+    {
+      "id": "pm-backend-sqlx-checksum-mismatch-on-renumber-2026-12-07",
+      "risk": "Renumbering a migration that environments already applied causes sqlx version/checksum mismatch",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Confirm applied versions in dev/staging before merging, or use an idempotent forward migration",
+      "owner_role": "pm-backend",
+      "trigger": "First deployment after merge fails on migrate",
+      "status": "open",
+      "source": "pm-data 2026-12-07"
+    },
+    {
+      "id": "pm-backend-portfolio-trends-backfill-zero-distortion-2026-12-07",
+      "risk": "Reconcile migration backfills portfolio_trends.value with 0 where end_value is NULL — legacy rows could appear as real zero values and distort trend/change_pct KPIs",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Mark backfilled rows with a notes flag or exclude them in get_trends",
+      "owner_role": "pm-backend",
+      "trigger": "Portfolio trend widget surfaces false 0% deltas",
+      "status": "open",
+      "source": "pm-data 2026-12-07"
+    },
+    {
+      "id": "pm-security-4010-rls-leak-still-open-2026-12-07",
+      "risk": "The #4010 RLS release-on-error leak stays open while the pipeline is wedged — tenant context can leak to the next pooled borrower",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Prioritise #4010 as the first PR through after #4024",
+      "owner_role": "pm-security",
+      "trigger": "Shared voice-webhook path returns Err once CI is green and connection not released",
+      "status": "open",
+      "source": "pm-scrum-master 2026-12-07"
     }
   ]
 }

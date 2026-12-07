@@ -1,9 +1,51 @@
 {
-  "generated": "2026-12-05T02:42:01Z",
+  "generated": "2026-12-06T10:36:15Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-12-06T10:36:15Z",
+      "prs_scanned": 15,
+      "clean": [
+        4014,
+        4012,
+        4009,
+        4008,
+        4005,
+        4003,
+        3999,
+        3997,
+        3981,
+        3979,
+        3978,
+        3977
+      ],
+      "with_issues": [
+        {
+          "pr": 4004,
+          "issue": 4020,
+          "findings": 1,
+          "specialist": "nextjs-web",
+          "note": "reality-web FeedImport hand-rolled a private LoadError instead of the shared i18n-aware components/states/ErrorState; issue #4020 covers this + the identical copy in CrmConnection (#3998)."
+        },
+        {
+          "pr": 3998,
+          "issue": 4020,
+          "findings": 1,
+          "specialist": "nextjs-web",
+          "note": "reality-web CrmConnection hand-rolled the same private LoadError as FeedImport (#4004); grouped under issue #4020 (reuse shared ErrorState)."
+        },
+        {
+          "pr": 3980,
+          "issue": 4021,
+          "findings": 1,
+          "specialist": "react-native",
+          "note": "MoreMenu (extracted from App.tsx) still ships 10 hardcoded English MORE_ITEMS labels + 'More'/subtitle header literals; array-literal labels escape the no-hardcoded-strings gate. Filed #4021."
+        }
+      ],
+      "note": "GitHub writes available this run (prior 2026-12-05 run was write-blocked and left these 15 unlabeled); filed #4020 (reality-web ErrorState reuse, PRs 4004+3998) and #4021 (MoreMenu i18n, PR 3980); 12 clean."
+    },
     {
       "run_at": "2026-12-05T02:42:01Z",
       "prs_scanned": 15,
@@ -570,42 +612,6 @@
           "note": "price-map SegmentedControl toggle labels hardcoded Slovak on 6-locale portal (low)"
         }
       ]
-    },
-    {
-      "run_at": "2026-11-12T20:37:13Z",
-      "prs_scanned": 15,
-      "clean": [
-        3461,
-        3460,
-        3459,
-        3458,
-        3456,
-        3454,
-        3455,
-        3452,
-        3451,
-        3450,
-        3453,
-        3439,
-        3438
-      ],
-      "with_issues": [
-        {
-          "pr": 3440,
-          "issue": 3466,
-          "findings": 1,
-          "specialist": "frontend",
-          "note": "de/pl/hu criticalNotifications.* keys missing; bare t() falls back to en"
-        },
-        {
-          "pr": 3457,
-          "issue": 3466,
-          "findings": 1,
-          "specialist": "frontend",
-          "note": "de/pl/hu outages.errors.* keys missing; bare t() falls back to en"
-        }
-      ],
-      "note": "15 recent i18n/error-state/API-wiring PRs; 1 consolidated follow-up (#3466) for systemic de/pl/hu locale drift. PR labels not applied (gh writes 403 in cloud; dispatcher owns dedup via this artifact)."
     }
   ]
 }

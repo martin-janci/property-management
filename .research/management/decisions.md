@@ -236,3 +236,10 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - **DN-2026-12-04-a** — Approve the supervisor model for the #3794 report-generation and workflow-automation workers (fire-and-forget → JoinSet + log-on-abort + health counter + restart policy) and require it as a merge-gate for every new background worker. Owner: pm-tech-lead. Context: #3996 flagged the fire-and-forget workers; pm-qa opened a worker-supervision contract test.
 - **DN-2026-12-04-b** — Disposition for ACC-05 stalled reviews deferred by #3992: reassign to a fresh reviewer, close the PRs and re-open the backlog items, or escalate to dedicated security review. Owner: pm-scrum-master.
 - **DN-2026-12-04-c** — Adopt a CI migration-uniqueness lint (grep `backend/migrations/` for duplicate four-digit prefixes) as a required check — accept the modest CI budget bump to prevent the #3996 dup 00252 class of defect. Owner: pm-devops.
+
+## Decisions needed (surfaced 2026-12-07)
+
+- **DN-2026-12-07-a** — Which migration number automation_engine takes (PR #4024 picks 00254). Decide whether this is a rename or forward-fix, given any dev/staging DBs that may already have applied 00252 under either filename. Owner: pm-backend.
+- **DN-2026-12-07-b** — Should a maintainer with admin rights merge PR #4024 now, or wait for the 2-minute auto-approve gate? If CI cannot go green because of this very bug, authorise an admin-override merge. Owner: pm-devops.
+- **DN-2026-12-07-c** — Should the dispatcher pause new claims until CI is green? It currently shows 0 claimed, so the question is whether to add an auto-detect for a wedged CI. Owner: pm-tech-lead.
+- **DN-2026-12-07-d** — Whether next sprint includes an analytics instrumentation and event taxonomy story, or analytics stays out of scope (pm-data lens). Owner: pm-scrum-master.
