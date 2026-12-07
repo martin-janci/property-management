@@ -25,7 +25,7 @@ export function NavButton({ icon, label, isActive, onPress, badge, syncBadge }: 
     <Pressable style={styles.navButton} onPress={onPress}>
       <View style={styles.navIconContainer}>
         <Text style={styles.navIcon}>{icon}</Text>
-        {badge && badge > 0 && (
+        {badge != null && badge > 0 && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
           </View>
