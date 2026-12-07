@@ -1195,10 +1195,14 @@
       "priority": "high",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
+      "first_open_at": "2026-12-04T04:14:00Z",
+      "updated_at": "2026-12-07",
+      "source_notes": [
+        "2026-12-07: #4006 closed unmerged; superseded by PR #4024 (mergeable_state=clean)"
+      ]
     },
     {
       "id": "pm-scrum-master-supervise-report-automation-workers-3794-2026-12-04",
@@ -1383,10 +1387,14 @@
       "priority": "high",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-06",
-      "first_open_at": "2026-12-06T12:00:00Z"
+      "first_open_at": "2026-12-06T12:00:00Z",
+      "updated_at": "2026-12-07",
+      "source_notes": [
+        "2026-12-07: #4006 closed unmerged; superseded by PR #4024 (mergeable_state=clean)"
+      ]
     },
     {
       "id": "pm-scrum-master-decompose-watch-sso-financial-lease-llm-2026-12-06",
@@ -1461,7 +1469,107 @@
           "from-stalled-pr"
         ]
       }
+    },
+    {
+      "id": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "action": "Merge PR #4024 (mergeable_state=clean) which renames 00252_automation_engine → 00254 and bumps pin-project-lite 0.2.17→0.2.19 — the only viable unblocker for backend CI on every open PR",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-scrum-master-close-dup-hotfix-prs-2026-12-07",
+      "action": "After #4024 merges, close the stale hotfix PRs #4018 and #4019 as superseded; verify #4006 and #4017 are already closed",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "depends_on": [
+        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-backend-verify-sqlx-migrations-state-2026-12-07",
+      "action": "Verify dev/staging DB _sqlx_migrations state before merging #4024 — if 00252 was already applied anywhere under either filename, document a repair path (reset checksum OR idempotent forward migration) so the renumber does not fail on existing environments",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-scrum-master-dispatcher-sweep-after-ci-green-2026-12-07",
+      "action": "After #4024 merges and CI is green, trigger a dispatcher rebase+merge sweep across the 6 review-state PRs; re-run reviewer on #4010 (voice-webhook RLS no-release-on-error) as the first security-critical merge",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "depends_on": [
+        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07",
+      "action": "Manually rebase quarantined PR #3987 (sprint-status counters) — 3 auto-rebase attempts exhausted on a non-mechanical conflict; reviewer verdict was approve, so a hand merge is viable",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-data-migration-prefix-lint-ci-gate-2026-12-07",
+      "action": "Add a CI lint that fails on duplicate numeric migration prefixes in backend/crates/db/migrations/ — mirrors #3996 class of defect; verify by seeding a deliberate duplicate in a test PR",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-data-portfolio-trends-backfill-semantics-2026-12-07",
+      "action": "Review the 00252 portfolio-trends reconcile backfill (COALESCE(value, end_value, 0)). Decide whether legacy NULL end_value rows should be NULL or excluded rather than reported as real 0; add a sqlx test showing org-level trend upserts update the existing row rather than insert a duplicate (UNIQUE NULLS NOT DISTINCT requires PG15+, PPT stack is PG16+)",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
+      "id": "pm-data-portfolio-metric-catalog-2026-12-07",
+      "action": "Define the KPI/metric catalog for portfolio analytics (metric_name values, units, period_type, currency handling) since portfolio_trends.metric_name is free-form today; add currency NOT NULL or default policy for monetary metrics",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
     }
   ],
-  "generated": "2026-12-06T12:00:00Z"
+  "generated": "2026-12-07T04:15:36Z"
 }

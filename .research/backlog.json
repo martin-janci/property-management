@@ -18482,6 +18482,106 @@
       "created_at": "2026-12-06",
       "updated_at": "2026-12-06",
       "plan": null
+    },
+    {
+      "id": "closed-not-merged-pr-4023",
+      "title": "PR #4023 closed unmerged: bump yanked pin-project-lite — superseded by #4024 (combined migration rename + lockfile bump)",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "sources": [
+        "PR #4023"
+      ],
+      "evidence": [
+        "PR #4023 (bump yanked pin-project-lite 0.2.17->0.2.19) closed unmerged 2026-12-07T00:38:48Z — superseded by #4024 which combines the migration rename with the same lockfile bump"
+      ],
+      "files": [
+        "backend/Cargo.lock"
+      ],
+      "created_at": "2026-12-07",
+      "updated_at": "2026-12-07",
+      "status": "open",
+      "plan": null
+    },
+    {
+      "id": "closed-not-merged-pr-3916",
+      "title": "PR #3916 closed unmerged: code-review-mobile-rn-helpcenter-content-hardcoded-english — quarantined, follow-up filed as #4022",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "sources": [
+        "PR #3916"
+      ],
+      "evidence": [
+        "PR #3916 (RN helpcenter l10n) closed unmerged 2026-12-06T18:26:41Z — quarantined; stalled-pr follow-up filed as issue #4022"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/screens/help/HelpCenterScreen.tsx"
+      ],
+      "created_at": "2026-12-07",
+      "updated_at": "2026-12-07",
+      "status": "open",
+      "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-ui-prompt-dialog-dead-i18n-fallback",
+      "title": "ppt-web PromptDialog defaults bypass i18n fallbacks — any caller omitting labels ships English to every locale",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 1,
+      "sources": [
+        "rotating-expert-review 2026-12-07 ppt-web-ui (frontend)"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/PromptDialog.tsx:49-50 — props default to truthy English strings 'Confirm'/'Cancel', so sibling `|| t('common.cancel')` / `|| t('common.confirm')` fallbacks at lines 208 and 216 can never execute; dead i18n fallback"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/components/PromptDialog.tsx"
+      ],
+      "created_at": "2026-12-07",
+      "updated_at": "2026-12-07",
+      "status": "open",
+      "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-ui-confirm-dialog-i18n-defaults",
+      "title": "ppt-web ConfirmationDialog has no i18n safety-net for omitted labels — hardcoded English defaults render verbatim",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "sources": [
+        "rotating-expert-review 2026-12-07 ppt-web-ui (frontend)"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/ConfirmationDialog.tsx:43-44,175,183 — default prop values 'Confirm'/'Cancel' render verbatim with no i18n fallback, mirroring the PromptDialog trap; today every caller passes translated labels (no live user impact) but the component has no safety net"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/components/ConfirmationDialog.tsx"
+      ],
+      "created_at": "2026-12-07",
+      "updated_at": "2026-12-07",
+      "status": "open",
+      "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-ui-toast-exec-copy-false-success",
+      "title": "ppt-web Toast copy-fallback reports success even when document.execCommand('copy') returns false — silent copy failure",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 1,
+      "sources": [
+        "rotating-expert-review 2026-12-07 ppt-web-ui (frontend)"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/Toast.tsx:275-277 — document.execCommand('copy') fallback path discards boolean return and unconditionally calls setCopied(true) / scheduleReset(); when fallback reached (clipboard-API throw) and execCommand returns false, user sees 'Copied' checkmark and aria-label even though nothing landed on clipboard"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/components/Toast.tsx"
+      ],
+      "created_at": "2026-12-07",
+      "updated_at": "2026-12-07",
+      "status": "open",
+      "plan": null
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-06 04:15 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-07 04:15 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -318,6 +318,11 @@
 | 2 | refactor | documents.rs churn-hot — 10,659 lines over 14d | `backend/servers/api-server/src/routes/documents.rs` | git log origin/main since 2026-05-06 (+2) | 2026-05-25 | done | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
+| 1 | bug | ppt-web Toast copy-fallback reports success even when document.execCommand('copy') returns false — silent copy failure | `frontend/apps/ppt-web/src/components/Toast.tsx` | rotating-expert-review 2026-12-07 ppt-web-ui (frontend) | 2026-12-07 | open | — |
+| 1 | refactor | ppt-web ConfirmationDialog has no i18n safety-net for omitted labels — hardcoded English defaults render verbatim | `frontend/apps/ppt-web/src/components/ConfirmationDialog.tsx` | rotating-expert-review 2026-12-07 ppt-web-ui (frontend) | 2026-12-07 | open | — |
+| 1 | bug | ppt-web PromptDialog defaults bypass i18n fallbacks — any caller omitting labels ships English to every locale | `frontend/apps/ppt-web/src/components/PromptDialog.tsx` | rotating-expert-review 2026-12-07 ppt-web-ui (frontend) | 2026-12-07 | open | — |
+| 1 | dx | PR #3916 closed unmerged: code-review-mobile-rn-helpcenter-content-hardcoded-english — quarantined, follow-up filed as #4022 | `frontend/apps/mobile/src/screens/help/HelpCenterScreen.tsx` | PR #3916 | 2026-12-07 | open | — |
+| 1 | dx | PR #4023 closed unmerged: bump yanked pin-project-lite — superseded by #4024 (combined migration rename + lockfile bump) | `backend/Cargo.lock` | PR #4023 | 2026-12-07 | open | — |
 | 1 | bug | reality-web 4 auth pages render raw AuthApiError.message instead of useAuthErrorMessage — English-only developer text leaks to users | `frontend/apps/reality-web/src/app/[locale]/auth/login/page.tsx` (+3) | rotating-expert-review 2026-12-06 reality-web (frontend) | 2026-12-06 | open | — |
 | 1 | dx | PR #4011 closed unmerged — superseded by open PR #4006 (same migration-00252-dup + yanked pin-project-lite fix) | `backend/crates/db/migrations/00252_automation_engine.sql` (+1) | PR #4011 | 2026-12-05 | open | — |
 | 1 | dep-update | Stalled review: PR #3832 chore(deps) cargo-minor-patch group (8d, no reviewDecision) | `backend/Cargo.toml` | PR #3832 | 2026-12-04 | open | — |
