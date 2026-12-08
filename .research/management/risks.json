@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-07T04:15:36Z",
+  "generated": "2026-12-08T04:16:22Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1317,6 +1317,46 @@
       "trigger": "Shared voice-webhook path returns Err once CI is green and connection not released",
       "status": "open",
       "source": "pm-scrum-master 2026-12-07"
+    },
+    {
+      "id": "pm-integration-voice-oauth-rls-release-gap-2026-12-08",
+      "risk": "voice_webhooks/oauth.rs acquire-sites (exchange upsert, refresh update) rely on Drop-only RLS guard release; handlers.rs documents Drop cannot await and only logs a warning — PR #4010 targets this gap but is not merged",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Merge #4010 with a test per exit path; apply run_voice_command release pattern to both oauth.rs acquire sites (success + error branches after acquire)",
+      "owner_role": "pm-integration",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-integration-voice-oauth-contract-drift-utoipa-2026-12-08",
+      "risk": "utoipa annotations for /webhooks/voice/oauth/exchange and /refresh omit 503 (OAUTH_NOT_CONFIGURED, temporarily_unavailable) and the RFC 6749 §5.2 body shape; refresh annotation lists 500 for cases that now return 400 invalid_grant. Generated @ppt/api-client + Kotlin clients mis-model the error responses",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Add 400 OAuthError + 503 responses to the utoipa annotations, then regenerate TS/Kotlin clients once cargo-deny gate unblocks (#4026)",
+      "owner_role": "pm-integration",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-integration-voice-oauth-refresh-rotation-loss-2026-12-08",
+      "risk": "voice_webhooks/oauth.rs refresh path — if provider rotates the refresh token and the subsequent update_voice_device_tokens DB write fails (500 TOKEN_UPDATE_FAILED), the new token pair is lost and the old refresh token may already be invalid. No retry, no compensating path — device is silently unlinked",
+      "probability": "low",
+      "impact": "medium",
+      "mitigation": "Retry the DB write once, and on persistent failure return 503 and log a reconcile marker",
+      "owner_role": "pm-integration",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-integration-voice-oauth-ratelimit-per-process-2026-12-08",
+      "risk": "voice-OAuth rate limiter is InProcessRateLimiter (10 per 15 min per user) — with multiple api-server replicas or blue/green overlap the effective cap is multiplied by the replica count; fine as abuse throttling but not as an upstream-quota guarantee",
+      "probability": "medium",
+      "impact": "low",
+      "mitigation": "Move the limiter to the Redis sliding window if it is meant to protect upstream quota",
+      "owner_role": "pm-integration",
+      "trigger": null,
+      "status": "open"
     }
   ]
 }

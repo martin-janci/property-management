@@ -243,3 +243,13 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - **DN-2026-12-07-b** — Should a maintainer with admin rights merge PR #4024 now, or wait for the 2-minute auto-approve gate? If CI cannot go green because of this very bug, authorise an admin-override merge. Owner: pm-devops.
 - **DN-2026-12-07-c** — Should the dispatcher pause new claims until CI is green? It currently shows 0 claimed, so the question is whether to add an auto-detect for a wedged CI. Owner: pm-tech-lead.
 - **DN-2026-12-07-d** — Whether next sprint includes an analytics instrumentation and event taxonomy story, or analytics stays out of scope (pm-data lens). Owner: pm-scrum-master.
+
+## Decisions needed (surfaced 2026-12-08)
+
+- **DN-2026-12-08-a** — Allow a time-boxed cargo-deny advisory ignore (serde_json) or admin-merge for #4024/#4025 to break the CI deadlock, or wait for a clean upstream bump. Owner: pm-security / pm-devops.
+- **DN-2026-12-08-b** — Re-baseline the release-248 quarantine burn-down (198 remaining, 2027-02-19 deadline) or add implementer capacity beyond pm-backend. Owner: pm-tech-lead.
+- **DN-2026-12-08-c** — Mobile-native KMP: fund the egress allow-list or defer Track 3 out of this sprint. Owner: pm-devops.
+- **DN-2026-12-08-d** — Close or merge the stalled PRs #2555 and #2559 (open 132 days). Owner: pm-scrum-master.
+- **DN-2026-12-08-e** — Should the voice-OAuth per-user rate limit move from the in-process map to Redis so it holds across replicas? Owner: pm-backend.
+- **DN-2026-12-08-f** — Should refresh-token DB-write failure trigger a retry or a reconcile path? Owner: pm-tech-lead.
+- **DN-2026-12-08-g** — Should api-validation be decoupled from cargo-deny so contract checks run when dependency advisories fail? Owner: pm-devops.

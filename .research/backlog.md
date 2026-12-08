@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-07 04:15 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-08 04:15 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -49,6 +49,7 @@
 | 3 | security | IDOR: unlink_voice_device deactivates any device by ID with no owner/org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-23 (+2) | 2026-05-25 | done | plans/_archive/security-voice-device-idor.md |
 | 3 | security | SSRF: signed-document fetch + webhook-test POST issue outbound requests to unvalidated user-controlled URLs | `backend/servers/api-server/src/routes/signatures.rs` (+2) | issue #439 (+3) | 2026-05-25 | done | plans/_archive/security-ssrf-outbound-url-validation.md |
 | 3 | security | IDOR: equipment delete/update + maintenance update mutate any tenant's equipment by ID with no org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-25 (+2) | 2026-05-25 | done | plans/_archive/security-equipment-idor.md |
+| 2 | security | api-server EmailTransport::Log — tracing::debug! leaks reset-password / invitation URLs + tokens; Log is the PROD fallback on SMTP init-fail / EMAIL_ENABLED=false | `backend/servers/api-server/src/services/email.rs` | rotating-expert-review 2026-12-08 api-core (Phase 1.5 rust, signal: code-review-api-core-email-debug-token-leak) | 2026-12-08 | open | — |
 | 2 | security | reality-web SSO callback renders attacker-controlled error_description under the trusted domain — text phishing on /auth/callback | `frontend/apps/reality-web/src/app/[locale]/auth/callback/page.tsx` | rotating-expert-review 2026-12-06 reality-web (frontend) | 2026-12-06 | ready | plans/code-review-reality-web-oauth-error-description-phishing.md |
 | 2 | bug | api-handlers: reports/mod.rs — fault/vote/occupancy/consumption/anomalies reports silently return empty on DB error | `backend/servers/api-server/src/routes/reports/mod.rs` | rotating-expert-review 2026-12-04 api-handlers (rust + security) | 2026-12-04 | open | — |
 | 2 | bug | api-handlers: list_documents + list_accessible silently swallow DB errors (200 OK on failure) | `backend/servers/api-server/src/routes/documents/core.rs` | rotating-expert-review 2026-12-04 api-handlers (rust + security) | 2026-12-04 | open | — |
@@ -318,6 +319,7 @@
 | 2 | refactor | documents.rs churn-hot — 10,659 lines over 14d | `backend/servers/api-server/src/routes/documents.rs` | git log origin/main since 2026-05-06 (+2) | 2026-05-25 | done | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
+| 1 | refactor | api-server fcm.rs ServiceAccountTokenSource::access_token holds tokio Mutex across OAuth-token refresh HTTP POST — slow/hung Google OAuth endpoint serializes every concurrent FCM push | `backend/servers/api-server/src/services/push/fcm.rs` | rotating-expert-review 2026-12-08 api-core (Phase 1.5 rust, signal: code-review-api-core-fcm-mutex-across-await) | 2026-12-08 | open | — |
 | 1 | bug | ppt-web Toast copy-fallback reports success even when document.execCommand('copy') returns false — silent copy failure | `frontend/apps/ppt-web/src/components/Toast.tsx` | rotating-expert-review 2026-12-07 ppt-web-ui (frontend) | 2026-12-07 | open | — |
 | 1 | refactor | ppt-web ConfirmationDialog has no i18n safety-net for omitted labels — hardcoded English defaults render verbatim | `frontend/apps/ppt-web/src/components/ConfirmationDialog.tsx` | rotating-expert-review 2026-12-07 ppt-web-ui (frontend) | 2026-12-07 | open | — |
 | 1 | bug | ppt-web PromptDialog defaults bypass i18n fallbacks — any caller omitting labels ships English to every locale | `frontend/apps/ppt-web/src/components/PromptDialog.tsx` | rotating-expert-review 2026-12-07 ppt-web-ui (frontend) | 2026-12-07 | open | — |

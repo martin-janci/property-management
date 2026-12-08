@@ -1559,7 +1559,31 @@
           "ci"
         ]
       }
+    },
+    {
+      "id": "pm-integration-update-utoipa-voice-oauth-responses-2026-12-08",
+      "action": "Update utoipa responses for /webhooks/voice/oauth/exchange and /refresh (400 OAuthError, 503), then regenerate the TypeSpec/OpenAPI and TS/Kotlin clients",
+      "owner_role": "pm-integration",
+      "priority": "medium",
+      "dependency": "gh-issue-4026",
+      "depends_on": [
+        "gh-issue-4026"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-08"
+    },
+    {
+      "id": "pm-integration-verify-reality-pm-client-timeouts-2026-12-08",
+      "action": "Verify the reality-server to PM-API client has explicit timeouts and retries, and that the #3907 graceful-fail path returns 503",
+      "owner_role": "pm-integration",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-08"
     }
   ],
-  "generated": "2026-12-07T04:15:36Z"
+  "generated": "2026-12-08T04:16:05Z"
 }
