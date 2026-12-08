@@ -1540,10 +1540,10 @@
     },
     {
       "id": "gh-issue-4026",
-      "action": "ci: cargo-deny red on all backend PRs — serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes #4026)",
+      "action": "ci: cargo-deny red on all backend PRs — serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes #4026) [handled out-of-band by hotfix PR #4028 — dep bump serde_json 1.0.157 + pin-project-lite 0.2.19]",
       "owner_role": "pm-security",
       "priority": "high",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-issue-ingest 2026-12-08T02:32:44Z (#4026)",
       "deadline": null,
       "dependency": null,
