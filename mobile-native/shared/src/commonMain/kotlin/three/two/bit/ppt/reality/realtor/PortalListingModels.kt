@@ -42,6 +42,34 @@ data class PortalListing(
     val updatedAt: String? = null,
 )
 
+/**
+ * Request body for `POST /api/v1/my/listings` (mirrors `CreatePortalListingRequest` in
+ * `portal_listings.rs`, camelCase).
+ *
+ * `title`, `propertyType`, `transactionType`, `price`, `street`, `city` and `postalCode` are
+ * required by the server; the rest are optional. `price`/`sizeSqm` are `rust_decimal` values, sent
+ * as decimal **strings** (e.g. `"250000"`) so no precision is lost through a JSON double. The server
+ * allow-lists `propertyType` (apartment, house, commercial, land, parking, storage, other),
+ * `transactionType` (sale, rent) and `currency` (EUR, CZK); a new listing always starts as `draft`.
+ */
+@Serializable
+data class CreatePortalListingRequest(
+    val title: String,
+    val description: String? = null,
+    val propertyType: String,
+    val transactionType: String,
+    val price: String,
+    val currency: String? = null,
+    val street: String,
+    val city: String,
+    val postalCode: String,
+    val country: String? = null,
+    val sizeSqm: String? = null,
+    val rooms: Int? = null,
+    val floor: Int? = null,
+    val totalFloors: Int? = null,
+)
+
 /** Paginated response for `GET /api/v1/my/listings`. */
 @Serializable
 data class MyListingsResponse(val listings: List<PortalListing> = emptyList(), val total: Long = 0)

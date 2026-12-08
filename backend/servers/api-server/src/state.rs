@@ -845,7 +845,16 @@ impl AppState {
     }
 
     /// Set a custom pub/sub service (Story 1376).
+    ///
+    /// Also rebuilds the notification pipeline with this pub/sub service so
+    /// `notification.created` is published (R20.1), mirroring `with_redis`.
     pub fn with_pubsub(mut self, pubsub_service: PubSubService) -> Self {
+        self.notification_pipeline = NotificationPipeline::new(
+            self.db.clone(),
+            self.email_service.clone(),
+            Some(pubsub_service.clone()),
+            PipelineConfig::default(),
+        );
         self.pubsub_service = Some(pubsub_service);
         self
     }

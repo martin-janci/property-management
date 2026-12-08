@@ -166,6 +166,7 @@ describe('AmlDashboardPage decision flow', () => {
     const [payload] = eddMutate.mock.calls[0];
     expect(payload).toMatchObject({
       assessment_id: 'assess-1',
+      party_id: 'party-1',
       reason: 'high risk score',
       documents_requested: [],
     });

@@ -46,10 +46,16 @@ use uuid::Uuid;
 
 type ApiResult<T> = Result<T, (StatusCode, Json<ErrorResponse>)>;
 
+/// Log the real (database) error server-side and return a generic 500 body:
+/// raw sqlx text (constraint/table/column names) must never reach the client.
 fn internal_error(e: impl std::fmt::Display) -> (StatusCode, Json<ErrorResponse>) {
+    tracing::error!(error = %e, "request failed with internal error");
     (
         StatusCode::INTERNAL_SERVER_ERROR,
-        Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
+        Json(ErrorResponse::new(
+            "INTERNAL_ERROR",
+            "An internal error occurred",
+        )),
     )
 }
 

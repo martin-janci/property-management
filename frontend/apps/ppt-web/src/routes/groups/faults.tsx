@@ -7,6 +7,7 @@
 import type {
   FaultSummary as ApiFaultSummary,
   FaultAttachment,
+  FaultComment,
   FaultListQuery,
   FaultTimelineEntry,
   FaultWithDetails,
@@ -15,13 +16,17 @@ import {
   addAttachment as addFaultAttachment,
   useAddAttachment,
   useAddComment,
+  useAddWorkNote,
+  useAssignFault,
   useBuildings,
   useConfirmFault,
   useCreateFault,
   useDeleteAttachment,
   useFault,
+  useFaultComments,
   useFaultStatistics,
   useFaults,
+  useOrgMembers,
   useReopenFault,
   useResolveFault,
   useTriageFault,
@@ -35,6 +40,7 @@ import { ProtectedRoute, useToast } from '../../components';
 import { useAuth } from '../../contexts';
 import { useUnits } from '../../features/buildings/hooks';
 import type {
+  FaultCommentEntry,
   FaultDetail,
   FaultReportFilters,
   FaultAttachment as UiFaultAttachment,
@@ -257,6 +263,32 @@ function mapApiFaultAttachmentToUi(att: FaultAttachment): UiFaultAttachment {
   };
 }
 
+/** Map API FaultComment (snake_case) → page FaultCommentEntry. */
+export function mapApiFaultCommentToUi(comment: FaultComment): FaultCommentEntry {
+  return {
+    id: comment.id,
+    authorName: comment.author_name,
+    content: comment.content,
+    isInternal: comment.is_internal,
+    kind: comment.kind ?? 'comment',
+    createdAt: comment.created_at,
+  };
+}
+
+/**
+ * Staff a manager can assign a fault to: organisation members holding a
+ * manager-level role (`MANAGER_ROLES`, matching the api-server's
+ * `is_manager_in_org`), as `{ id, name }` options sorted by name.
+ */
+export function faultAssigneeOptions(
+  members: Array<{ user_id: string; name: string; email: string; role_type: string }>
+): Array<{ id: string; name: string }> {
+  return members
+    .filter((m) => isManagerRole(m.role_type))
+    .map((m) => ({ id: m.user_id, name: m.name || m.email }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
 /**
  * Route wrapper for faults list page (UC-03, gap-79-1).
  *
@@ -455,8 +487,16 @@ function FaultDetailPageRoute() {
   const { showToast } = useToast();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const isManager = isManagerRole(user?.role);
 
   const { data, isLoading, error } = useFault(faultId ?? '');
+  // Manager-only data: the comments / work-notes list and the staff picker.
+  const commentsQuery = useFaultComments(isManager ? (faultId ?? '') : '');
+  const { data: membersData } = useOrgMembers(
+    isManager ? (user?.organizationId ?? undefined) : undefined
+  );
+  const assign = useAssignFault(faultId ?? '');
+  const addWorkNote = useAddWorkNote(faultId ?? '');
   const triage = useTriageFault(faultId ?? '');
   const resolve = useResolveFault(faultId ?? '');
   const confirm = useConfirmFault(faultId ?? '');
@@ -480,7 +520,7 @@ function FaultDetailPageRoute() {
     return <div>{t('errors.faultNotFound', 'Fault not found')}</div>;
   }
 
-  const isManager = isManagerRole(user?.role);
+  const technicians = faultAssigneeOptions(membersData?.members ?? []);
 
   const fault = data?.fault ? mapApiFaultDetailToUi(data.fault) : undefined;
   const timeline = (data?.timeline ?? []).map(mapApiFaultTimelineToUi);
@@ -499,6 +539,7 @@ function FaultDetailPageRoute() {
       fault={fault}
       timeline={timeline}
       attachments={attachments}
+      technicians={technicians}
       isManager={isManager}
       isLoading={isLoading}
       onBack={() => navigate('/faults')}
@@ -564,6 +605,32 @@ function FaultDetailPageRoute() {
             showToast({ type: 'error', title: t('faults.attachmentDeleteFailed'), error: err }),
         })
       }
+      onAssign={(userId) =>
+        assign.mutate(userId, {
+          onSuccess: () => showToast({ type: 'success', title: t('faults.manage.assigned') }),
+          onError: (err) =>
+            showToast({ type: 'error', title: t('faults.manage.assignFailed'), error: err }),
+        })
+      }
+      isAssigning={assign.isPending}
+      onAddWorkNote={(note) =>
+        addWorkNote.mutate(
+          { content: note },
+          {
+            onSuccess: () => {
+              // Work notes show up in the comments list too — refresh it.
+              commentsQuery.refetch();
+              showToast({ type: 'success', title: t('faults.manage.workNoteAdded') });
+            },
+            onError: (err) =>
+              showToast({ type: 'error', title: t('faults.manage.workNoteFailed'), error: err }),
+          }
+        )
+      }
+      isAddingWorkNote={addWorkNote.isPending}
+      comments={isManager ? (commentsQuery.data ?? []).map(mapApiFaultCommentToUi) : undefined}
+      isCommentsLoading={commentsQuery.isLoading}
+      isCommentsError={commentsQuery.isError}
       onWithdraw={
         fault.reporterId === user?.id
           ? () =>

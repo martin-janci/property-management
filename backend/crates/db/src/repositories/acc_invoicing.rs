@@ -163,7 +163,9 @@ impl AccInvoicingRepository {
 
     /// Set FX rate + base-currency amount on a foreign-currency invoice
     /// (UC-ACC-05.4). The handler computes `base_currency_amount` via
-    /// `accounting_core::money::to_base_currency`.
+    /// `accounting_core::money::to_base_currency`. Only a `draft` can change
+    /// its rate — issued/sent/paid/cancelled documents keep the rate they were
+    /// issued with; returns `None` otherwise.
     pub async fn set_exchange_rate_rls<'e, E>(
         &self,
         executor: E,
@@ -177,7 +179,7 @@ impl AccInvoicingRepository {
         let sql = format!(
             "UPDATE invoice \
              SET exchange_rate = $2, base_currency_amount = $3, updated_at = NOW() \
-             WHERE id = $1 \
+             WHERE id = $1 AND status = 'draft' \
              RETURNING {INVOICE_EXT_COLUMNS}"
         );
         sqlx::query_as::<_, AccInvoiceExt>(sqlx::AssertSqlSafe(sql.as_str()))
@@ -186,6 +188,33 @@ impl AccInvoicingRepository {
             .bind(base_currency_amount)
             .fetch_optional(executor)
             .await
+    }
+
+    /// Lock the original invoice row (`FOR UPDATE`) and return the amount
+    /// already credited against it as a POSITIVE sum, plus the number of
+    /// existing (non-cancelled) credit notes (UC-ACC-05.7). Taking the row lock
+    /// serialises concurrent credit-note creation for the same original, so the
+    /// cumulative-limit check in the handler cannot be raced.
+    pub async fn lock_and_sum_credited_rls<'e, E>(
+        &self,
+        executor: E,
+        original_id: Uuid,
+    ) -> Result<(Decimal, i64), sqlx::Error>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        sqlx::query_as::<_, (Decimal, i64)>(
+            "WITH locked AS (SELECT id FROM invoice WHERE id = $1 FOR UPDATE) \
+             SELECT COALESCE(SUM(-c.total_amount), 0)::NUMERIC, COUNT(c.id) \
+             FROM locked \
+             LEFT JOIN invoice c \
+               ON c.corrected_invoice_id = locked.id \
+              AND c.doc_type = 'credit_note' \
+              AND c.status <> 'cancelled'",
+        )
+        .bind(original_id)
+        .fetch_one(executor)
+        .await
     }
 
     /// Create a credit note referencing the corrected invoice (UC-ACC-05.7).

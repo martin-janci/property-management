@@ -17,7 +17,7 @@
 
 use crate::models::{
     ContractQuery, CreateVendor, CreateVendorContact, CreateVendorContract, CreateVendorInvoice,
-    CreateVendorRating, ExpiringContract, InvoiceQuery, InvoiceSummary, UpdateVendor,
+    CreateVendorRating, ExpiringContract, InvoiceQuery, InvoiceSummary, ServiceCount, UpdateVendor,
     UpdateVendorContract, UpdateVendorInvoice, Vendor, VendorContact, VendorContract,
     VendorInvoice, VendorQuery, VendorRating, VendorStatistics, VendorWithDetails,
 };
@@ -306,14 +306,14 @@ impl VendorRepository {
     }
 
     /// Get vendor statistics.
-    pub async fn get_statistics<'e, E>(
+    ///
+    /// Takes a concrete `&mut PgConnection` so the headline counts and the
+    /// per-service breakdown run on the same RLS-scoped connection.
+    pub async fn get_statistics(
         &self,
-        executor: E,
+        conn: &mut sqlx::PgConnection,
         org_id: Uuid,
-    ) -> Result<VendorStatistics, sqlx::Error>
-    where
-        E: Executor<'e, Database = Postgres>,
-    {
+    ) -> Result<VendorStatistics, sqlx::Error> {
         let counts: (i64, i64, i64, i64) = sqlx::query_as(
             r#"
             SELECT
@@ -326,11 +326,24 @@ impl VendorRepository {
             "#,
         )
         .bind(org_id)
-        .fetch_one(executor)
+        .fetch_one(&mut *conn)
         .await?;
 
-        // Get by service counts - simplified for now
-        let by_service = Vec::new();
+        // Vendors per offered service (`vendors.services` is a TEXT[]; a vendor
+        // offering several services counts once under each).
+        let by_service = sqlx::query_as::<_, ServiceCount>(
+            r#"
+            SELECT s.service, COUNT(*) as count
+            FROM vendors v
+            CROSS JOIN LATERAL unnest(v.services) AS s(service)
+            WHERE v.organization_id = $1
+            GROUP BY s.service
+            ORDER BY count DESC, s.service
+            "#,
+        )
+        .bind(org_id)
+        .fetch_all(&mut *conn)
+        .await?;
 
         Ok(VendorStatistics {
             total_vendors: counts.0,

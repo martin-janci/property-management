@@ -98,8 +98,10 @@ export function useAmlDashboard(): UseAmlDashboardResult {
   // Transform API data to component types
   const assessments: AmlRiskAssessment[] = (assessmentsData?.assessments ?? []).map((a) => ({
     id: a.id,
-    party_id: a.subject_id,
-    party_type: a.subject_type,
+    // The backend list row serializes `party_id` / `party_type`; `subject_*`
+    // are legacy client-side names kept as a fallback.
+    party_id: a.party_id ?? a.subject_id,
+    party_type: a.party_type ?? a.subject_type,
     risk_score: a.risk_score,
     risk_level: a.risk_level,
     status: a.status,
@@ -164,9 +166,19 @@ export function useAmlDashboard(): UseAmlDashboardResult {
   const submitEdd = useCallback(
     (reason: string) => {
       if (!eddAssessmentId) return;
+      const target = assessments.find((a) => a.id === eddAssessmentId);
+      if (!target?.party_id) {
+        showToast({
+          type: 'error',
+          title: t('aml.edd.errorTitle'),
+          message: t('aml.edd.errorMessage'),
+        });
+        return;
+      }
       initiateEdd.mutate(
         {
           assessment_id: eddAssessmentId,
+          party_id: target.party_id,
           reason,
           documents_requested: [],
         },
@@ -190,7 +202,7 @@ export function useAmlDashboard(): UseAmlDashboardResult {
         }
       );
     },
-    [eddAssessmentId, initiateEdd, showToast, t]
+    [assessments, eddAssessmentId, initiateEdd, showToast, t]
   );
 
   const submitReview = useCallback(

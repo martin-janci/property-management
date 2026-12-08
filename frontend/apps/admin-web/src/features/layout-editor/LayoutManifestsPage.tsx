@@ -143,7 +143,10 @@ export default function LayoutManifestsPage() {
     if (bodyPlatform !== undefined && bodyPlatform !== platform) {
       setFormError(
         t('admin.manifests.platformMismatch', {
-          defaultValue: `Platform mismatch: body says "${String(bodyPlatform)}" but selected platform is "${platform}".`,
+          bodyPlatform: String(bodyPlatform),
+          platform,
+          defaultValue:
+            'Platform mismatch: body says "{{bodyPlatform}}" but selected platform is "{{platform}}".',
         })
       );
       return;

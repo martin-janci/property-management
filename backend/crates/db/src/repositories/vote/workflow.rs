@@ -285,7 +285,7 @@ impl VoteRepository {
     }
 
     /// Active votes ending within the reminder window (`days_before` days out)
-    /// that have NOT been reminded within the last ~5 minutes.
+    /// that have NOT already been reminded for this window.
     ///
     /// Backs `send_vote_reminders`. The scheduler ticks ~every 60s, so without
     /// the `last_reminder_at` guard every eligible vote would re-notify all
@@ -302,10 +302,14 @@ impl VoteRepository {
             WHERE status = 'active'
               AND end_at > NOW()
               AND end_at <= NOW() + make_interval(days => $1)
-              -- Persistent dedup: skip votes reminded within the last 5 minutes
-              -- so a ~60s scheduler tick can't re-spam the whole window.
+              -- Persistent dedup: at most one reminder per reminder window.
+              -- The window is `days_before` long, so a stamp younger than
+              -- that means this window was already reminded (a ~5-minute
+              -- cooldown re-spammed non-voters every few minutes for the
+              -- whole window). A stamp older than the window only happens
+              -- if the deadline was extended, which re-arms the reminder.
               AND (last_reminder_at IS NULL
-                   OR last_reminder_at < NOW() - INTERVAL '5 minutes')
+                   OR last_reminder_at < NOW() - make_interval(days => $1))
             "#,
         )
         .bind(days_before as i32)
@@ -314,8 +318,8 @@ impl VoteRepository {
     }
 
     /// Stamp `last_reminder_at = NOW()` after a vote reminder has been
-    /// dispatched, so subsequent scheduler ticks skip the vote for the
-    /// ~5-minute dedup window. Mirrors `FinancialRepository::
+    /// dispatched, so subsequent scheduler ticks skip the vote for the rest
+    /// of its reminder window. Mirrors `FinancialRepository::
     /// mark_payment_reminder_sent` and the signature-reminder stamp.
     pub async fn mark_vote_reminder_sent(&self, id: Uuid) -> Result<(), SqlxError> {
         sqlx::query("UPDATE votes SET last_reminder_at = NOW() WHERE id = $1")

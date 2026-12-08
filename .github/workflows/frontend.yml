@@ -138,6 +138,55 @@ jobs:
         working-directory: frontend/apps/ppt-web
         run: pnpm test:run
 
+  # R30.2: every other workspace package with a test script. Previously only
+  # ppt-web tests ran in CI. Each package below passed locally when enabled;
+  # @ppt/mobile is NOT yet listed — in the full-suite run one test failed
+  # (DocumentUploadScreen "validate() rejects submit … when the form is
+  # empty"; passes in isolation, so it looks timing-flaky under load).
+  # Add it here once that test is stabilised.
+  test-workspace:
+    needs: [changes, lint]
+    if: needs.changes.outputs.frontend == 'true'
+    name: Test Workspace Packages
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 8
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: pnpm install
+
+      - name: Run tests
+        working-directory: frontend
+        env:
+          CI: 'true'
+        run: >
+          pnpm
+          --filter @ppt/admin-web
+          --filter @ppt/accounting-web
+          --filter @ppt/reality-web
+          --filter @ppt/api-client
+          --filter @ppt/accounting-api-client
+          --filter @ppt/shared
+          --filter @ppt/sitemap
+          --filter @ppt/screen-map
+          --filter @ppt/dev-panel
+          --filter @ppt/vite-plugin-worktree
+          test
+
   build-ppt-web:
     needs: [changes, lint, test-ppt-web]
     if: needs.changes.outputs.frontend == 'true'
@@ -250,7 +299,7 @@ jobs:
   # FOLLOW-UP: make `frontend` a required context on `dev` via
   # branch-protection-setup.yml (operator action, not done in this PR).
   frontend:
-    needs: [changes, lint, test-ppt-web, build-ppt-web, build-reality-web, build-mobile]
+    needs: [changes, lint, test-ppt-web, test-workspace, build-ppt-web, build-reality-web, build-mobile]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
@@ -259,6 +308,7 @@ jobs:
           echo "changes.frontend:  ${{ needs.changes.outputs.frontend }}"
           echo "lint:              ${{ needs.lint.result }}"
           echo "test-ppt-web:      ${{ needs.test-ppt-web.result }}"
+          echo "test-workspace:    ${{ needs.test-workspace.result }}"
           echo "build-ppt-web:     ${{ needs.build-ppt-web.result }}"
           echo "build-reality-web: ${{ needs.build-reality-web.result }}"
           echo "build-mobile:      ${{ needs.build-mobile.result }}"
@@ -268,6 +318,7 @@ jobs:
             "changes:${{ needs.changes.result }}" \
             "lint:${{ needs.lint.result }}" \
             "test-ppt-web:${{ needs.test-ppt-web.result }}" \
+            "test-workspace:${{ needs.test-workspace.result }}" \
             "build-ppt-web:${{ needs.build-ppt-web.result }}" \
             "build-reality-web:${{ needs.build-reality-web.result }}" \
             "build-mobile:${{ needs.build-mobile.result }}"; do

@@ -440,9 +440,16 @@ export async function getLateFeeConfig(organizationId: string): Promise<LateFeeC
   ).then(coerceLateFee);
 }
 
-export async function getOverdueInvoices(organizationId: string): Promise<Invoice[]> {
-  return fetchApi<Invoice[]>(`${API_BASE}/overdue-invoices?organization_id=${organizationId}`).then(
-    (i) => i.map(coerceInvoice)
+/** Overdue invoices of an organization, optionally limited to one building. */
+export async function getOverdueInvoices(
+  organizationId: string,
+  buildingId?: string
+): Promise<Invoice[]> {
+  const searchParams = new URLSearchParams();
+  searchParams.set('organization_id', organizationId);
+  if (buildingId) searchParams.set('building_id', buildingId);
+  return fetchApi<Invoice[]>(`${API_BASE}/overdue-invoices?${searchParams}`).then((i) =>
+    i.map(coerceInvoice)
   );
 }
 

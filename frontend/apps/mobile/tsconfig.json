@@ -16,6 +16,7 @@
     "plugins/withIosBuildConfig.ts",
     "app.config.iosBuildConfig.test.ts",
     "app.config.icon.test.ts",
-    "biome-lint-gate.test.ts"
+    "biome-lint-gate.test.ts",
+    "i18n-missing-keys.test.ts"
   ]
 }

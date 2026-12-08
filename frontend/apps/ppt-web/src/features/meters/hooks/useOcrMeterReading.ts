@@ -52,13 +52,23 @@ export function useOcrProcessImage() {
   });
 }
 
+/**
+ * OCR correction payload. `organizationId` is required by the backend
+ * (`OcrCorrectionRequest.organization_id`); omitting it makes the POST fail
+ * JSON deserialization with 422, so every correction was silently dropped.
+ */
+export interface OcrCorrectionSubmission extends OcrCorrection {
+  organizationId: string;
+}
+
 /** Submit OCR correction for model training */
 export function useOcrCorrection() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (correction: OcrCorrection): Promise<void> => {
+    mutationFn: async (correction: OcrCorrectionSubmission): Promise<void> => {
       await getApiClient().post<void>(`${API_BASE}/ocr/correction`, {
+        organization_id: correction.organizationId,
         original_value: correction.originalValue,
         corrected_value: correction.correctedValue,
         image_url: correction.imageUrl,
@@ -74,7 +84,7 @@ export function useOcrCorrection() {
 }
 
 /** Hook to handle the complete OCR flow */
-export function useOcrMeterReading(meterId: string) {
+export function useOcrMeterReading(meterId: string, organizationId: string) {
   const processImage = useOcrProcessImage();
   const submitCorrection = useOcrCorrection();
 
@@ -83,7 +93,7 @@ export function useOcrMeterReading(meterId: string) {
   };
 
   const correctAndSubmit = async (correction: OcrCorrection) => {
-    await submitCorrection.mutateAsync(correction);
+    await submitCorrection.mutateAsync({ ...correction, organizationId });
   };
 
   return {

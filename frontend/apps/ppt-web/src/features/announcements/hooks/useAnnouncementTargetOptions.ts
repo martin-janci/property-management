@@ -8,13 +8,29 @@
  * - buildings: `GET /api/v1/buildings` (first 100, the server's max page)
  * - units: `GET /api/v1/buildings/{id}/units` for each of those buildings,
  *   every page, fetched only while the "units" target is selected
- * - roles: none yet (see `roles` below)
+ * - roles: the org membership roles (`user_memberships.role` keys); the
+ *   server takes them in `target_roles` and matches members by role
  */
 
 import type { AnnouncementTargetType, UnitSummary } from '@ppt/api-client';
 import { listBuildingUnits, useBuildings } from '@ppt/api-client';
 import { useQueries } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+/**
+ * Role keys an announcement can target — `TenantRole` snake_case values as
+ * stored in `user_memberships.role`. Platform-level roles are left out.
+ */
+export const ANNOUNCEMENT_TARGET_ROLES = [
+  'owner',
+  'owner_delegate',
+  'tenant',
+  'resident',
+  'manager',
+  'technical_manager',
+  'org_admin',
+] as const;
 
 /** The server caps `limit` at 100; stop after 50 pages (5 000 units per building). */
 const UNIT_PAGE_SIZE = 100;
@@ -37,21 +53,21 @@ async function listAllUnits(buildingId: string, signal?: AbortSignal): Promise<U
 export interface AnnouncementTargetOptions {
   buildings: { id: string; name: string }[];
   units: { id: string; name: string; buildingName: string }[];
-  /**
-   * Always empty for now: the announcement DTOs take `target_ids` as UUIDs
-   * and the scheduler parses them as UUIDs, so role keys are rejected (422).
-   * The "By Role" option stays hidden until the server accepts role keys.
-   */
+  /** Targetable roles: `id` is the role key, `name` its translated label. */
   roles: { id: string; name: string }[];
   /** True when the building or unit list failed to load. */
   isError: boolean;
 }
 
-const NO_ROLES: { id: string; name: string }[] = [];
-
 export function useAnnouncementTargetOptions(
   targetType: AnnouncementTargetType
 ): AnnouncementTargetOptions {
+  const { t } = useTranslation();
+  const roles = useMemo(
+    () => ANNOUNCEMENT_TARGET_ROLES.map((key) => ({ id: key, name: t(`shell.roles.${key}`) })),
+    [t]
+  );
+
   // The api-client hooks send the tenant header with every request.
   const { data: buildingsData, isError: buildingsError } = useBuildings({ pageSize: 100 });
 
@@ -88,5 +104,5 @@ export function useAnnouncementTargetOptions(
     [buildings, unitsKey]
   );
 
-  return { buildings, units, roles: NO_ROLES, isError: buildingsError || unitsError };
+  return { buildings, units, roles, isError: buildingsError || unitsError };
 }

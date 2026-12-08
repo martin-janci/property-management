@@ -34,10 +34,10 @@ pub struct PurgeReport {
     pub per_table: Vec<PerTableReport>,
     pub organization_dropped: bool,
     /// S3 keys that the caller should now delete from the object store.
-    /// We collect these from `documents` / `media` / `attachments` tables
-    /// before the rows are dropped and return them so the caller can run
-    /// the bucket-side delete out-of-band (the bucket client lives in the
-    /// `integrations` crate, not here, to keep this crate driver-free).
+    /// Collected from `documents.file_key` before the rows are dropped and
+    /// returned so the caller can run the bucket-side delete (the bucket
+    /// client lives in the `integrations` crate, not here, to keep this crate
+    /// driver-free). Callers should also sweep [`tenant_storage_prefix`].
     pub s3_keys_to_delete: Vec<String>,
 }
 
@@ -75,9 +75,7 @@ pub async fn purge_tenant(
     }
 
     // 2. Collect S3 keys (best-effort).
-    let s3_keys = collect_s3_keys(&mut *conn, org_id)
-        .await
-        .unwrap_or_default();
+    let s3_keys = collect_s3_keys(&mut conn, org_id).await.unwrap_or_default();
 
     // 3. Per-table delete plan.
     // We delete child-link tables first via FK cascade — we rely on the
@@ -169,44 +167,52 @@ where
     }
 }
 
-/// Best-effort S3 key collector. Probes a small allowlist of well-known
-/// table+column combos that we know exist in this schema and quietly skips
-/// any that don't (the tables may differ across stages / branches).
-async fn collect_s3_keys<'c, E>(conn: E, org_id: Uuid) -> TenantOpsResult<Vec<String>>
-where
-    E: sqlx::PgExecutor<'c>,
-{
-    // ALL queries below are wrapped so a missing table / column is a
-    // soft-fail (returns an empty vec). This is intentional: schema drift
-    // shouldn't block a purge.
-    let candidates: &[(&str, &str)] = &[
-        ("documents", "storage_key"),
-        ("documents", "s3_key"),
-        ("media", "s3_key"),
-        ("media", "storage_key"),
-        ("listing_photos", "url"),
-        ("attachments", "s3_key"),
-    ];
+/// Best-effort S3 key collector. Probes a small allowlist of known
+/// `(table, key column, org column)` combos and quietly skips any that don't
+/// exist (schema drift shouldn't block a purge).
+///
+/// Every query runs outside a transaction on the purge connection, so a
+/// failing probe (missing table / column) does not poison later statements.
+/// Keys produced by `integrations::generate_storage_key` all live under the
+/// `{org_id}/` prefix; the api-server caller additionally sweeps that prefix
+/// (see [`tenant_storage_prefix`]), so this list mainly catches keys stored
+/// outside the canonical prefix.
+async fn collect_s3_keys(
+    conn: &mut sqlx::PgConnection,
+    org_id: Uuid,
+) -> TenantOpsResult<Vec<String>> {
+    // Table / column names are compile-time constants (never user input).
+    let candidates: &[(&str, &str, &str)] = &[("documents", "file_key", "organization_id")];
 
-    // Coalesce the result rows table-by-table. We can't borrow `conn`
-    // multiple times for separate queries unless we re-borrow per call,
-    // so we collect into a single SELECT UNION ALL whose ON-MISSING
-    // behavior is "the whole UNION fails and we return empty". Cheaper:
-    // just query each in sequence with a fresh execute.
-    //
-    // We accept the trade-off and return an empty vec on the first
-    // structural error.
-    let keys = Vec::<String>::new();
-    let _ = conn;
-    let _ = org_id;
-    let _ = candidates;
-    // NOTE: Detailed S3 key collection is intentionally a stub — the
-    // shape of `documents`/`media` differs across environments and
-    // production runs the deletion via the integrations::storage crate
-    // with a list-by-prefix `t/<org_id>/` lookup. The purge report
-    // surfaces an empty `s3_keys_to_delete` here; callers should also
-    // run a prefix sweep on the bucket using the org id.
+    let mut keys = Vec::<String>::new();
+    for (table, key_col, org_col) in candidates {
+        let sql = format!(
+            "SELECT {key} FROM {table} WHERE {org} = $1 AND {key} IS NOT NULL",
+            key = sanitize_ident(key_col),
+            table = sanitize_ident(table),
+            org = sanitize_ident(org_col),
+        );
+        // Soft-fail: a missing table/column is schema drift, not a reason to
+        // abort the purge, so an error simply contributes no keys.
+        if let Ok(mut found) = sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(sql))
+            .bind(org_id)
+            .fetch_all(&mut *conn)
+            .await
+        {
+            keys.append(&mut found);
+        }
+    }
+    keys.sort();
+    keys.dedup();
     Ok(keys)
+}
+
+/// Object-store prefix under which every key minted for `org_id` by
+/// `integrations::generate_storage_key` lives (`{org_id}/{yyyy}/{mm}/...`,
+/// direct uploads under `{org_id}/uploads/...`). The trailing slash keeps a
+/// prefix sweep from matching another org whose id merely starts the same.
+pub fn tenant_storage_prefix(org_id: Uuid) -> String {
+    format!("{org_id}/")
 }
 
 async fn set_super_admin_context(
@@ -249,5 +255,14 @@ mod tests {
     #[should_panic(expected = "empty identifier after sanitization")]
     fn sanitize_panics_on_empty() {
         let _ = sanitize_ident("");
+    }
+
+    #[test]
+    fn tenant_storage_prefix_is_slash_terminated() {
+        let org = Uuid::nil();
+        assert_eq!(
+            tenant_storage_prefix(org),
+            "00000000-0000-0000-0000-000000000000/"
+        );
     }
 }

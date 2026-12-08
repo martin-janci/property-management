@@ -152,7 +152,8 @@ export interface CategoryCount {
 
 // Search Suggestions
 export interface SearchSuggestion {
-  type: 'city' | 'district' | 'address' | 'listing';
+  /** `popular` = a popular search phrase (e.g. "Byty Bratislava"). */
+  type: 'city' | 'district' | 'address' | 'listing' | 'popular';
   value: string;
   label: string;
   count?: number;

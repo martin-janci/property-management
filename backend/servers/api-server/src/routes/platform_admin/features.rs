@@ -4,11 +4,14 @@
 //! resolved-flags endpoint. Behaviour is identical to the original
 //! `platform_admin.rs`; this is a pure structural move.
 
-use admin_core::RequireCapability;
+use std::sync::Arc;
+
+use admin_core::{AuditOutcome, AuditWriter, Capability, RequireCapability};
+use api_core::middleware::host_tenant::ResolvedTenant;
 use axum::{
     extract::{Path, State},
     http::StatusCode,
-    Json,
+    Extension, Json,
 };
 use common::errors::ErrorResponse;
 use db::models::{CreateFeatureFlagOverrideRequest, CreateFeatureFlagRequest, FeatureFlag};
@@ -47,7 +50,12 @@ pub struct ResolvedFlagsResponse {
 pub struct UpdateFeatureFlagRequest {
     pub name: Option<String>,
     pub description: Option<String>,
+    /// Explicit target state. Prefer this over `POST .../toggle`, which flips
+    /// whatever the current value is and so inverts a concurrent change.
     pub is_enabled: Option<bool>,
+    /// Optional operator reason, written verbatim to the audit log entry.
+    #[serde(default)]
+    pub reason: Option<String>,
 }
 
 /// List all feature flags.
@@ -226,6 +234,7 @@ pub async fn get_feature_flag(
 pub async fn update_feature_flag(
     _cap: RequireCapability,
     State(state): State<AppState>,
+    audit: Option<Extension<Arc<dyn AuditWriter>>>,
     headers: axum::http::HeaderMap,
     Path(id): Path<String>,
     Json(req): Json<UpdateFeatureFlagRequest>,
@@ -271,12 +280,45 @@ pub async fn update_feature_flag(
             )
         })?;
 
+    let reason = admin_core::normalize_audit_reason(req.reason.as_deref());
     tracing::info!(
         flag_id = %flag_id,
+        new_state = flag.is_enabled,
         admin_id = %admin_id,
         admin_email = %admin_email,
+        reason = reason.as_deref().unwrap_or(""),
         "Feature flag updated"
     );
+
+    // The capability gate already wrote an untargeted audit row before the
+    // body was parsed (and `audit_logs` is append-only), so record the
+    // targeted change — with the operator's reason — as its own entry.
+    if let Some(Extension(audit)) = audit {
+        let payload = serde_json::json!({
+            "name": req.name,
+            "description": req.description,
+            "is_enabled": req.is_enabled,
+        });
+        let ua = headers
+            .get(axum::http::header::USER_AGENT)
+            .and_then(|h| h.to_str().ok());
+        if let Err(e) = audit
+            .record_with_reason(
+                Some(admin_id),
+                Capability::FeatureFlagsWrite,
+                AuditOutcome::Allowed,
+                Some("feature_flag"),
+                Some(flag_id),
+                Some(&payload),
+                reason.as_deref(),
+                admin_core::audit::client_ip_from_headers(&headers),
+                ua,
+            )
+            .await
+        {
+            tracing::warn!(error = %e, flag_id = %flag_id, "audit write for feature flag update failed");
+        }
+    }
 
     Ok(Json(FeatureFlagResponse { flag }))
 }
@@ -604,6 +646,7 @@ pub async fn delete_feature_flag_override(
 )]
 pub async fn get_resolved_feature_flags(
     State(state): State<AppState>,
+    resolved: Option<Extension<ResolvedTenant>>,
     headers: axum::http::HeaderMap,
 ) -> Result<Json<ResolvedFlagsResponse>, (StatusCode, Json<ErrorResponse>)> {
     // Extract user context from token (any authenticated user)
@@ -649,12 +692,58 @@ pub async fn get_resolved_feature_flags(
         )
     })?;
 
-    // Get user's org context from token if available
-    let org_id = claims.org_id.and_then(|t| t.parse().ok());
+    // Organization context: the host-pinned tenant wins, then the
+    // `X-Tenant-ID` header the web/mobile clients send (login tokens carry no
+    // org claim), then the token's `org_id` claim. Conflicting sources are a
+    // 403, the same rule `routes::features` applies.
+    let header_org: Option<Uuid> = headers
+        .get("X-Tenant-ID")
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.parse().ok());
+    let claim_org: Option<Uuid> = claims.org_id.as_deref().and_then(|t| t.parse().ok());
+    // The platform host carries a nil placeholder id, not an organization.
+    let host_org = resolved
+        .map(|Extension(r)| r)
+        .filter(|r| !r.is_platform_host())
+        .map(|r| r.organization_id);
+    let requested_org = pick_flag_context_org(host_org, header_org, claim_org).map_err(|()| {
+        (
+            StatusCode::FORBIDDEN,
+            Json(ErrorResponse::new("TENANT_MISMATCH", "Tenant mismatch")),
+        )
+    })?;
+
+    // Org and role overrides only apply for an *active* member of that
+    // organization (otherwise any user could read another tenant's flag
+    // overrides by naming it). The role scope id is the membership's
+    // `role_id` (roles.id), read from the database — never a token claim.
+    let (org_id, role_id) = match requested_org {
+        Some(oid) => {
+            let membership = state
+                .org_member_repo
+                .find_by_org_and_user(oid, user_id)
+                .await
+                .map_err(|e| {
+                    tracing::error!(error = %e, "Failed to load organization membership");
+                    (
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        Json(ErrorResponse::new(
+                            "DATABASE_ERROR",
+                            "Failed to resolve feature flags",
+                        )),
+                    )
+                })?;
+            match membership {
+                Some(m) if m.is_active() => (Some(oid), m.role_id),
+                _ => (None, None),
+            }
+        }
+        None => (None, None),
+    };
 
     let flags = state
         .feature_flag_repo
-        .resolve_all_for_context(Some(user_id), org_id, None)
+        .resolve_all_for_context(Some(user_id), org_id, role_id)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, "Failed to resolve feature flags");
@@ -668,4 +757,56 @@ pub async fn get_resolved_feature_flags(
         })?;
 
     Ok(Json(ResolvedFlagsResponse { flags }))
+}
+
+/// Pick the organization whose overrides apply to a resolved-flags request.
+///
+/// Precedence: host-pinned tenant, then `X-Tenant-ID`, then the token claim.
+/// Any two present sources that disagree are an error (mapped to 403).
+fn pick_flag_context_org(
+    host: Option<Uuid>,
+    header: Option<Uuid>,
+    claim: Option<Uuid>,
+) -> Result<Option<Uuid>, ()> {
+    let sources = [host, header, claim];
+    let mut picked: Option<Uuid> = None;
+    for id in sources.into_iter().flatten() {
+        match picked {
+            Some(p) if p != id => return Err(()),
+            Some(_) => {}
+            None => picked = Some(id),
+        }
+    }
+    Ok(picked)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn flag_context_org_precedence_and_conflicts() {
+        let a = Uuid::new_v4();
+        let b = Uuid::new_v4();
+        assert_eq!(pick_flag_context_org(None, None, None), Ok(None));
+        assert_eq!(pick_flag_context_org(None, Some(a), None), Ok(Some(a)));
+        assert_eq!(pick_flag_context_org(None, None, Some(a)), Ok(Some(a)));
+        assert_eq!(
+            pick_flag_context_org(Some(a), Some(a), Some(a)),
+            Ok(Some(a))
+        );
+        assert_eq!(pick_flag_context_org(Some(a), Some(b), None), Err(()));
+        assert_eq!(pick_flag_context_org(None, Some(a), Some(b)), Err(()));
+        assert_eq!(pick_flag_context_org(Some(a), None, Some(b)), Err(()));
+    }
+
+    #[test]
+    fn update_request_reason_is_optional() {
+        let req: UpdateFeatureFlagRequest = serde_json::from_str(r#"{"is_enabled":true}"#).unwrap();
+        assert_eq!(req.is_enabled, Some(true));
+        assert!(req.reason.is_none());
+        let req: UpdateFeatureFlagRequest =
+            serde_json::from_str(r#"{"is_enabled":false,"reason":"rollback"}"#).unwrap();
+        assert_eq!(req.reason.as_deref(), Some("rollback"));
+    }
 }

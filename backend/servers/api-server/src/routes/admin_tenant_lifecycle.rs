@@ -34,8 +34,8 @@ use axum_extra::extract::Multipart;
 use serde::{Deserialize, Serialize};
 use std::path::{Component, PathBuf};
 use tenant_ops::{
-    export_tenant, purge_tenant, restore_tenant_export, PurgeReport, RestoreReport,
-    TenantDataManifest, TenantExport,
+    export_tenant, purge_tenant, restore_tenant_export, tenant_storage_prefix, PurgeReport,
+    RestoreReport, TenantDataManifest, TenantExport,
 };
 use uuid::Uuid;
 
@@ -118,6 +118,15 @@ pub struct PurgeResponse {
     pub total_rows_deleted: u64,
     pub organization_dropped: bool,
     pub tables_touched: usize,
+    /// Objects removed from the object store (tenant prefix sweep + keys
+    /// collected from tenant tables before the rows were dropped).
+    pub s3_objects_deleted: u64,
+    /// Whether the object-store cleanup ran (false when storage is not
+    /// configured on this server — the keys are then left in
+    /// `s3_keys_to_delete` for an out-of-band sweep).
+    pub s3_cleanup_ran: bool,
+    /// Keys that still need deleting: every collected key when the cleanup
+    /// did not run, otherwise only those whose delete failed.
     pub s3_keys_to_delete: Vec<String>,
 }
 
@@ -128,6 +137,8 @@ impl From<PurgeReport> for PurgeResponse {
             total_rows_deleted: r.total_rows_deleted,
             organization_dropped: r.organization_dropped,
             tables_touched: r.per_table.len(),
+            s3_objects_deleted: 0,
+            s3_cleanup_ran: false,
             s3_keys_to_delete: r.s3_keys_to_delete,
         }
     }
@@ -150,7 +161,99 @@ async fn purge_handler(
         org_dropped = report.organization_dropped,
         "tenant PURGE executed"
     );
-    Ok(Json(report.into()))
+
+    let mut response = PurgeResponse::from(report);
+
+    // Delete the tenant's objects from the bucket (GDPR purge must not leave
+    // uploaded files behind). Best-effort: any key that fails to delete is
+    // reported back in `s3_keys_to_delete` for an out-of-band retry.
+    match state.storage_service.as_ref() {
+        Some(storage) => {
+            let (deleted, remaining) =
+                purge_tenant_objects(storage, org_id, &response.s3_keys_to_delete).await;
+            tracing::warn!(
+                actor = %principal.user_id,
+                org = %org_id,
+                objects_deleted = deleted,
+                objects_failed = remaining.len(),
+                "tenant PURGE object-store cleanup"
+            );
+            response.s3_objects_deleted = deleted;
+            response.s3_cleanup_ran = true;
+            response.s3_keys_to_delete = remaining;
+        }
+        None => {
+            tracing::error!(
+                org = %org_id,
+                "storage service not configured — tenant objects NOT deleted; sweep prefix out-of-band"
+            );
+        }
+    }
+
+    Ok(Json(response))
+}
+
+/// Upper bound on prefix-sweep rounds. `list_objects` returns at most one
+/// page (≤1000 keys) per call, so this bounds the sweep at ~1M objects and
+/// guarantees termination even if the bucket keeps returning keys.
+const MAX_PREFIX_SWEEP_ROUNDS: usize = 1_000;
+
+/// Delete every object belonging to `org_id`: the explicitly collected keys
+/// plus everything under the tenant prefix (`{org_id}/`). Returns the number
+/// of objects deleted and the keys whose delete failed.
+async fn purge_tenant_objects(
+    storage: &integrations::StorageService,
+    org_id: Uuid,
+    collected_keys: &[String],
+) -> (u64, Vec<String>) {
+    let mut deleted = 0u64;
+    let mut failed: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+
+    for key in collected_keys {
+        match storage.delete(key).await {
+            Ok(()) => deleted += 1,
+            Err(e) => {
+                tracing::error!(org = %org_id, error = %e, "tenant purge: object delete failed");
+                failed.insert(key.clone());
+            }
+        }
+    }
+
+    let prefix = tenant_storage_prefix(org_id);
+    for _ in 0..MAX_PREFIX_SWEEP_ROUNDS {
+        let keys = match storage.list_objects(&prefix).await {
+            Ok(keys) => keys,
+            Err(e) => {
+                tracing::error!(org = %org_id, error = %e, "tenant purge: prefix listing failed");
+                failed.insert(prefix.clone());
+                break;
+            }
+        };
+        // Skip keys that already failed so a persistently failing key cannot
+        // spin the loop; stop once nothing new is left to delete.
+        let pending: Vec<String> = keys.into_iter().filter(|k| !failed.contains(k)).collect();
+        if pending.is_empty() {
+            break;
+        }
+        let mut progressed = false;
+        for key in pending {
+            match storage.delete(&key).await {
+                Ok(()) => {
+                    deleted += 1;
+                    progressed = true;
+                }
+                Err(e) => {
+                    tracing::error!(org = %org_id, error = %e, "tenant purge: object delete failed");
+                    failed.insert(key);
+                }
+            }
+        }
+        if !progressed {
+            break;
+        }
+    }
+
+    (deleted, failed.into_iter().collect())
 }
 
 #[derive(Debug, Serialize)]
@@ -199,24 +302,26 @@ async fn restore_handler(
         "missing tarball upload".to_string(),
     ))?;
 
-    // Write to a tempfile so tenant-ops can stream it back in.
+    // Write to a tempfile so tenant-ops can stream it back in. The guard
+    // removes it on every exit path (manifest load / restore failure, early
+    // `?` return, or a panic), not only on success.
     let tmpdir = std::env::temp_dir();
-    let tmpfile = tmpdir.join(format!("ppt-restore-{}.tar.gz", Uuid::new_v4()));
-    std::fs::write(&tmpfile, &bytes).map_err(|e| {
+    let tmpfile = TempFileGuard(tmpdir.join(format!("ppt-restore-{}.tar.gz", Uuid::new_v4())));
+    std::fs::write(&tmpfile.0, &bytes).map_err(|e| {
         // The io::Error carries the temp path; log it, don't return it.
-        tracing::error!(path = ?tmpfile, error = %e, "restore tempfile write failed");
+        tracing::error!(path = ?tmpfile.0, error = %e, "restore tempfile write failed");
         (
             StatusCode::INTERNAL_SERVER_ERROR,
             INTERNAL_ERROR_BODY.to_string(),
         )
     })?;
+    drop(bytes);
 
     let manifest = load_manifest()?;
-    let report = restore_tenant_export(&state.db, &tmpfile, &manifest)
+    let report = restore_tenant_export(&state.db, &tmpfile.0, &manifest)
         .await
         .map_err(internal)?;
-
-    let _ = std::fs::remove_file(&tmpfile);
+    drop(tmpfile);
 
     tracing::warn!(
         actor = %principal.user_id,
@@ -231,6 +336,21 @@ async fn restore_handler(
 // ============================================================================
 // Helpers
 // ============================================================================
+
+/// Removes the wrapped file when dropped (best-effort; a missing file is
+/// fine). Used for the uploaded restore tarball so a failed restore does not
+/// leave tenant data sitting in the system temp dir.
+struct TempFileGuard(PathBuf);
+
+impl Drop for TempFileGuard {
+    fn drop(&mut self) {
+        if let Err(e) = std::fs::remove_file(&self.0) {
+            if e.kind() != std::io::ErrorKind::NotFound {
+                tracing::warn!(path = ?self.0, error = %e, "failed to remove restore tempfile");
+            }
+        }
+    }
+}
 
 /// Fixed, client-safe phrase returned for any *internal* tenant-lifecycle
 /// failure. The real cause — filesystem paths, internal script paths, raw
@@ -430,5 +550,19 @@ mod tests {
             !body.contains('/'),
             "client body still contains a path-like component: {body:?}"
         );
+    }
+
+    // Regression: the uploaded restore tarball must be removed even when the
+    // restore fails (the guard runs on every exit path, not only success).
+    #[test]
+    fn temp_file_guard_removes_file_on_drop() {
+        let path = std::env::temp_dir().join(format!("ppt-restore-test-{}.tar.gz", Uuid::new_v4()));
+        std::fs::write(&path, b"x").unwrap();
+        {
+            let _guard = TempFileGuard(path.clone());
+        }
+        assert!(!path.exists());
+        // Dropping a guard for an already-missing file is a no-op.
+        drop(TempFileGuard(path.clone()));
     }
 }

@@ -75,7 +75,7 @@ pub(super) async fn get_statistics(
     let org_id = rls.tenant_id();
     let out = state
         .vendor_repo
-        .get_statistics(&mut **rls.conn(), org_id)
+        .get_statistics(rls.conn(), org_id)
         .await
         .map(Json)
         .map_err(|e| db_error("Failed to get statistics", e));

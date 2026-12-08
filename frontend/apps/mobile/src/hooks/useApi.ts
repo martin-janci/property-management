@@ -76,6 +76,33 @@ function notifySessionExpired(): void {
 }
 
 /**
+ * Token-rotated channel. `apiRequest` refreshes the bearer transparently on a
+ * 401 and persists it to SecureStore, but in-memory holders of the token
+ * (AuthContext state → FeedbackManager, the widget bridge) would otherwise keep
+ * the expired one. `AuthProvider` subscribes and pushes the rotated token into
+ * its state. Fired once per successful (single-flighted) refresh.
+ */
+const tokenRefreshedListeners = new Set<(accessToken: string) => void>();
+
+/** Subscribe to access-token rotation. Returns an unsubscribe function. */
+export function onAccessTokenRefreshed(listener: (accessToken: string) => void): () => void {
+  tokenRefreshedListeners.add(listener);
+  return () => {
+    tokenRefreshedListeners.delete(listener);
+  };
+}
+
+function notifyAccessTokenRefreshed(accessToken: string): void {
+  for (const listener of tokenRefreshedListeners) {
+    try {
+      listener(accessToken);
+    } catch (error) {
+      console.error('Token-refreshed listener failed:', error);
+    }
+  }
+}
+
+/**
  * Outcome of a refresh attempt:
  * - `ok` — a fresh access token was obtained and persisted.
  * - `rejected` — the session is dead: no stored refresh token, or the server
@@ -159,6 +186,7 @@ async function refreshAccessToken(): Promise<RefreshOutcome> {
     return { status: 'ok', accessToken: tokens.accessToken };
   })().then((outcome) => {
     if (outcome.status === 'rejected') notifySessionExpired();
+    else if (outcome.status === 'ok') notifyAccessTokenRefreshed(outcome.accessToken);
     return outcome;
   });
 

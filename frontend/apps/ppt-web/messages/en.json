@@ -1296,7 +1296,28 @@
     "confirmFailed": "Failed to confirm resolution",
     "reopenFailed": "Failed to reopen fault",
     "commentFailed": "Failed to add comment",
-    "attachmentDeleteFailed": "Failed to delete attachment"
+    "attachmentDeleteFailed": "Failed to delete attachment",
+    "manage": {
+      "assignTitle": "Assignment",
+      "assignee": "Assignee",
+      "selectAssignee": "Select a staff member",
+      "assign": "Assign",
+      "assigning": "Assigning…",
+      "noStaff": "No staff members available",
+      "assigned": "Fault assigned",
+      "assignFailed": "Failed to assign fault",
+      "workNoteTitle": "Add work note",
+      "workNotePlaceholder": "Describe the work done…",
+      "addWorkNote": "Add work note",
+      "workNoteAdded": "Work note added",
+      "workNoteFailed": "Failed to add work note",
+      "commentsTitle": "Comments & work notes",
+      "noComments": "No comments yet.",
+      "commentsFailed": "Failed to load comments",
+      "internal": "Internal",
+      "workNote": "Work note",
+      "unknownAuthor": "Unknown"
+    }
   },
   "buildings": {
     "title": "Buildings",
@@ -2816,7 +2837,10 @@
         "removeNamed": "Remove {{name}}",
         "categoryRequired": "Enter a category name",
         "nameRequired": "Enter an item name",
-        "amountInvalid": "Enter a valid amount"
+        "amountInvalid": "Enter a valid amount",
+        "editAmount": "Edit amount",
+        "editAmountNamed": "Edit budgeted amount for {{name}}",
+        "saveAmount": "Save"
       },
       "actuals": {
         "record": "Record actual",
@@ -2825,7 +2849,11 @@
         "amount": "Amount spent",
         "date": "Date",
         "save": "Save",
-        "dateRequired": "Enter a date"
+        "dateRequired": "Enter a date",
+        "history": "Spend history",
+        "historyNamed": "Show spend history for {{name}}",
+        "noActuals": "No spend recorded yet.",
+        "loadFailed": "Failed to load spend history"
       },
       "actions": {
         "submit": "Submit for approval",
@@ -2848,7 +2876,22 @@
         "itemAddFailed": "Failed to add item",
         "itemRemoveFailed": "Failed to remove item",
         "actualRecorded": "Actual spend recorded",
-        "actualFailed": "Failed to record actual spend"
+        "actualFailed": "Failed to record actual spend",
+        "updated": "Budget updated",
+        "updateFailed": "Failed to update budget",
+        "itemUpdated": "Item updated",
+        "itemUpdateFailed": "Failed to update item"
+      },
+      "editBudget": {
+        "open": "Edit",
+        "title": "Edit budget",
+        "save": "Save changes"
+      },
+      "variance": {
+        "title": "Variance by category",
+        "amount": "Variance",
+        "percent": "Variance %",
+        "empty": "No category totals yet."
       }
     }
   },
@@ -5899,9 +5942,7 @@
         "suspendedTitle": "Agency suspended",
         "suspendedMessage": "{{name}} has been suspended.",
         "suspendFailedTitle": "Suspend failed",
-        "suspendFailedMessage": "Suspend failed",
-        "notWiredTitle": "Not yet wired",
-        "notWiredMessage": "TODO: POST /admin/agencies/{{id}}/domains/add"
+        "suspendFailedMessage": "Suspend failed"
       }
     },
     "users": {
@@ -6196,6 +6237,36 @@
         "title": "Delete schedule?",
         "message": "The schedule \"{{name}}\" and its execution history will be deleted.",
         "confirm": "Delete"
+      }
+    },
+    "builder": {
+      "detailsTitle": "Report Details",
+      "nameLabel": "Report Name",
+      "namePlaceholder": "Monthly Revenue Report",
+      "descriptionLabel": "Description",
+      "descriptionPlaceholder": "Optional description of what this report shows",
+      "dataSourceLabel": "Data Source",
+      "isPublicLabel": "Make this report visible to other users",
+      "fieldsTitle": "Select Fields",
+      "visualizationTitle": "Visualization",
+      "chartTypes": {
+        "table": "Table",
+        "bar": "Bar Chart",
+        "line": "Line Chart",
+        "pie": "Pie Chart",
+        "area": "Area Chart",
+        "stacked_bar": "Stacked Bar"
+      },
+      "preview": "Preview Report",
+      "loading": "Loading...",
+      "cancel": "Cancel",
+      "save": "Save Report",
+      "saving": "Saving...",
+      "errors": {
+        "nameRequired": "Report name is required",
+        "fieldsRequired": "Select at least one field",
+        "previewFieldsRequired": "Select at least one field to preview",
+        "previewFailed": "Preview failed"
       }
     }
   },

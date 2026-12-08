@@ -880,6 +880,17 @@ async fn create_invoice(
     let org_id = payload.organization_id;
     verify_org_manager(&state, auth.user_id, org_id).await?;
     ensure_unit_in_org(&state, payload.data.unit_id, org_id).await?;
+    // Request-supplied quantity * unit_price (and tax/total sums) must not
+    // overflow `Decimal` — reject instead of letting the repo fail.
+    if db::repositories::financial::compute_invoice_amounts(&payload.data.items).is_none() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "VALIDATION_ERROR",
+                "Invoice item amounts are out of range",
+            )),
+        ));
+    }
     let fee_schedule_ids: Vec<Uuid> = payload
         .data
         .items
@@ -1235,9 +1246,14 @@ async fn send_invoice(
     }
     match state.financial_repo.mark_invoice_sent(id).await {
         Ok(Some(invoice)) => Ok(Json(invoice)),
+        // The invoice exists (checked above), so `None` means the status guard
+        // refused: paid/partial/cancelled/void invoices cannot be (re)sent.
         Ok(None) => Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new("NOT_FOUND", "Invoice not found")),
+            StatusCode::CONFLICT,
+            Json(ErrorResponse::new(
+                "INVALID_STATE",
+                "Invoice in its current status cannot be sent",
+            )),
         )),
         Err(e) => {
             tracing::error!("Failed to send invoice: {:?}", e);
@@ -1712,12 +1728,14 @@ async fn get_late_fee_config(
 async fn get_overdue_invoices(
     State(state): State<AppState>,
     auth: AuthUser,
-    Query(query): Query<OrgQuery>,
+    // Same shape as the AR-aging query: org + optional building filter, so the
+    // financial dashboard's building filter applies to both panels.
+    Query(query): Query<ARReportQuery>,
 ) -> Result<Json<Vec<db::models::Invoice>>, (StatusCode, Json<ErrorResponse>)> {
     verify_org_access(&state, auth.user_id, query.organization_id).await?;
     state
         .financial_repo
-        .get_overdue_invoices(query.organization_id)
+        .get_overdue_invoices(query.organization_id, query.building_id)
         .await
         .map(Json)
         .map_err(|e| {

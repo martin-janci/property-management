@@ -14,6 +14,7 @@ import type {
   DsaMetricsResponse,
   DsaReportsResponse,
   DsaTransparencyReport,
+  EddRecord,
   GenerateDsaReportRequest,
   InitiateEddRequest,
   ModerationCase,
@@ -157,11 +158,32 @@ export async function getCountryRisks(): Promise<CountryRisksResponse> {
   return fetchApi(`${AML_DSA_BASE}/aml/country-risks`);
 }
 
-export async function initiateEdd(request: InitiateEddRequest): Promise<{ message: string }> {
-  return fetchApi(`${AML_DSA_BASE}/aml/assessments/${request.assessment_id}/edd`, {
+/**
+ * Initiate Enhanced Due Diligence for an AML assessment.
+ *
+ * Backend: `POST /aml-dsa/edd` (body `{ aml_assessment_id, party_id,
+ * documents_requested }`). The backend has no `reason` column, so a non-empty
+ * reason is recorded as the first compliance note via `POST /edd/{id}/notes`.
+ */
+export async function initiateEdd(request: InitiateEddRequest): Promise<EddRecord> {
+  const edd = await fetchApi<EddRecord>(`${AML_DSA_BASE}/edd`, {
     method: 'POST',
-    body: JSON.stringify(request),
+    body: JSON.stringify({
+      aml_assessment_id: request.assessment_id,
+      party_id: request.party_id,
+      documents_requested: request.documents_requested ?? [],
+    }),
   });
+
+  const reason = request.reason.trim();
+  if (reason) {
+    await fetchApi(`${AML_DSA_BASE}/edd/${edd.id}/notes`, {
+      method: 'POST',
+      body: JSON.stringify({ content: reason }),
+    });
+  }
+
+  return edd;
 }
 
 export async function reviewAmlAssessment(
@@ -199,7 +221,8 @@ export async function getDsaMetrics(): Promise<DsaMetricsResponse> {
 export async function generateDsaReport(
   request: GenerateDsaReportRequest
 ): Promise<{ report: DsaTransparencyReport }> {
-  return fetchApi(`${AML_DSA_BASE}/dsa/reports/generate`, {
+  // Backend: `POST /aml-dsa/dsa/reports` (there is no `/generate` sub-route).
+  return fetchApi(`${AML_DSA_BASE}/dsa/reports`, {
     method: 'POST',
     body: JSON.stringify(request),
   });

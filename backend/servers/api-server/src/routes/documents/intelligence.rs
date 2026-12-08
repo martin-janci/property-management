@@ -11,8 +11,8 @@ use axum::{
 use chrono::{NaiveDate, Utc};
 use common::errors::ErrorResponse;
 use db::models::{
-    document_category, ClassificationFeedback, DocumentSearchRequest, DocumentSearchResponse,
-    GenerateSummaryRequest,
+    document_category, ClassificationFeedback, DocumentSearchAccess, DocumentSearchRequest,
+    DocumentSearchResponse, GenerateSummaryRequest,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -138,7 +138,7 @@ async fn reprocess_ocr(
 )]
 async fn search_documents(
     State(state): State<AppState>,
-    _auth: AuthUser,
+    auth: AuthUser,
     tenant: ValidatedTenantExtractor,
     mut rls: RlsConnection,
     Json(req): Json<SearchDocumentsRequest>,
@@ -164,19 +164,59 @@ async fn search_documents(
         ));
     }
 
+    // Normalise the audience filter: ppt-web's `AccessScope` uses `user` where
+    // the DB enum uses `users`. Any other unknown value simply matches nothing.
+    let access_scope_filter = req.access_scope.map(|s| {
+        if s == "user" {
+            db::models::access_scope::USERS.to_string()
+        } else {
+            s
+        }
+    });
+
     let search_request = DocumentSearchRequest {
         query: req.query,
         organization_id: tenant.tenant_id,
         include_content: true,
         folder_id: req.folder_id,
         category: req.category,
+        categories: req.categories,
+        building_id: req.building_id,
+        date_from: req.date_from,
+        date_to: req.date_to,
+        ocr_status: req.ocr_status,
+        has_summary: req.has_summary,
+        access_scope: access_scope_filter,
         limit: req.limit,
         offset: req.offset,
     };
 
+    // Non-managers only see documents they could list/open: apply the same
+    // access predicate as the list endpoint (GH #1413). A membership lookup
+    // error fails closed (building/unit scopes omitted, never widened).
+    let access = if tenant.role.is_manager() {
+        None
+    } else {
+        let user_role = tenant.role.to_string().to_lowercase().replace(' ', "_");
+        let (building_ids, unit_ids) = state
+            .document_repo
+            .user_scope_memberships_rls(&mut **rls.conn(), auth.user_id)
+            .await
+            .unwrap_or_else(|e| {
+                tracing::error!(error = %e, "Failed to resolve user scope memberships");
+                (Vec::new(), Vec::new())
+            });
+        Some(DocumentSearchAccess {
+            user_id: auth.user_id,
+            building_ids,
+            unit_ids,
+            roles: vec![user_role],
+        })
+    };
+
     match state
         .document_repo
-        .full_text_search_rls(rls.conn(), search_request)
+        .full_text_search_rls(rls.conn(), search_request, access.as_ref())
         .await
     {
         Ok(response) => {
@@ -771,9 +811,7 @@ KEY POINTS:
     let content_to_summarize = if content_tokens_estimate > max_context {
         let char_limit = max_context * 4;
         let half_limit = char_limit / 2;
-        let start = &content[..half_limit.min(content.len())];
-        let end_start = content.len().saturating_sub(half_limit);
-        let end = &content[end_start..];
+        let (start, end) = head_tail_slices(&content, half_limit);
 
         format!(
             "[Document truncated for length]\n\n{}\n\n[...]\n\n{}",
@@ -929,4 +967,50 @@ fn parse_summary_response(content: &str) -> (String, Vec<String>) {
     }
 
     (summary.trim().to_string(), key_points)
+}
+
+/// Split `content` into a head of at most `half_limit` bytes and a tail of at
+/// most `half_limit` bytes, snapping both cut points to UTF-8 char boundaries
+/// so multibyte text (Slovak/Czech/German diacritics, CJK, emoji) never panics
+/// on a mid-codepoint byte slice. The head cut is rounded down and the tail cut
+/// rounded up, so neither slice exceeds `half_limit` bytes.
+fn head_tail_slices(content: &str, half_limit: usize) -> (&str, &str) {
+    let mut head_end = half_limit.min(content.len());
+    while !content.is_char_boundary(head_end) {
+        head_end -= 1;
+    }
+    let mut tail_start = content.len().saturating_sub(half_limit);
+    while !content.is_char_boundary(tail_start) {
+        tail_start += 1;
+    }
+    (&content[..head_end], &content[tail_start..])
+}
+
+#[cfg(test)]
+mod head_tail_tests {
+    use super::head_tail_slices;
+
+    #[test]
+    fn ascii_splits_exactly() {
+        let (h, t) = head_tail_slices("abcdefghij", 3);
+        assert_eq!(h, "abc");
+        assert_eq!(t, "hij");
+    }
+
+    #[test]
+    fn multibyte_cut_points_do_not_panic() {
+        // Each 'č' is 2 bytes; an odd limit lands mid-codepoint on both ends.
+        let s = "čččččččččč";
+        let (h, t) = head_tail_slices(s, 5);
+        assert_eq!(h, "čč");
+        assert_eq!(t, "čč");
+        assert!(h.len() <= 5 && t.len() <= 5);
+    }
+
+    #[test]
+    fn limit_larger_than_content() {
+        let (h, t) = head_tail_slices("žluť", 100);
+        assert_eq!(h, "žluť");
+        assert_eq!(t, "žluť");
+    }
 }

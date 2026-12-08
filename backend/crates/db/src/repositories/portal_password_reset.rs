@@ -77,6 +77,32 @@ impl PortalPasswordResetRepository {
         Ok(result.rows_affected() > 0)
     }
 
+    /// Whether a reset token was issued for this user within the last
+    /// `within_seconds` seconds (used or not). Drives the per-account
+    /// password-reset request cooldown so the unauthenticated endpoint
+    /// can't be used to flood a user's inbox.
+    pub async fn has_recent_token(
+        &self,
+        portal_user_id: Uuid,
+        within_seconds: i64,
+    ) -> Result<bool, SqlxError> {
+        let exists: bool = sqlx::query_scalar(
+            r#"
+            SELECT EXISTS(
+                SELECT 1 FROM portal_password_reset_tokens
+                WHERE portal_user_id = $1
+                  AND created_at > NOW() - ($2::bigint * INTERVAL '1 second')
+            )
+            "#,
+        )
+        .bind(portal_user_id)
+        .bind(within_seconds)
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(exists)
+    }
+
     /// Invalidate every outstanding token for a user (called when a new
     /// reset is requested or the password is changed by other means).
     pub async fn invalidate_user_tokens(&self, portal_user_id: Uuid) -> Result<u64, SqlxError> {

@@ -26,6 +26,8 @@ export type { Fault, FaultCategory, FaultPriority, FaultStatus } from './faults'
 export { FaultDetailScreen, FaultsListScreen, ReportFaultScreen } from './faults';
 export type { ResidentForm } from './forms';
 export { FormsScreen } from './forms';
+// Help & feedback screens (Epic 50)
+export { FeedbackScreen, HelpCenterScreen, TutorialDetailScreen } from './help';
 export type { ESignatureRequest, ESignatureStatus, Lease, LeaseRole, LeaseStatus } from './leases';
 export { LeaseDetailScreen, LeaseSignatureScreen, LeasesScreen } from './leases';
 // Phase 3 feature screens

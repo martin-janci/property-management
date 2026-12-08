@@ -49,6 +49,7 @@ import {
   meterKeys,
   mfaKeys,
   myUnitsKeys,
+  NOTIFICATION_PREFERENCES_KEY,
   notificationTriggerKeys,
   oauthGrantKeys,
   outageKeys,
@@ -524,5 +525,11 @@ describe('AUTHED_QUERY_KEY_ROOTS vs. useQuery call sites', () => {
 
   it.each(resolvedRoots.map((root) => [root]))('purges useQuery root "%s" on logout', (root) => {
     expect(allowlist).toContain(root);
+  });
+});
+
+describe('AUTHED_QUERY_KEY_ROOTS — notification preferences', () => {
+  it('covers the per-user notification-preferences cache root', () => {
+    expect(AUTHED_QUERY_KEY_ROOTS as readonly string[]).toContain(NOTIFICATION_PREFERENCES_KEY[0]);
   });
 });

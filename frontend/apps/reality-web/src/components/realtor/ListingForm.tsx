@@ -40,6 +40,8 @@ interface FieldErrors {
   description?: string;
   price?: string;
   city?: string;
+  street?: string;
+  postalCode?: string;
   area?: string;
   rooms?: string;
 }
@@ -94,6 +96,10 @@ export function ListingForm({
     if (!title.trim()) next.title = t('errorTitleRequired');
     if (!description.trim()) next.description = t('errorDescriptionRequired');
     if (!city.trim()) next.city = t('errorCityRequired');
+    // `street` and `postalCode` are required by `POST /api/v1/my/listings`
+    // (`CreatePortalListingRequest`); omitting them 422s the create.
+    if (!street.trim()) next.street = t('errorStreetRequired');
+    if (!postalCode.trim()) next.postalCode = t('errorPostalCodeRequired');
     const priceNum = Number(price);
     if (!Number.isFinite(priceNum) || priceNum <= 0) next.price = t('errorPricePositive');
     const areaResult = parseOptionalNonNegative(area);
@@ -113,8 +119,8 @@ export function ListingForm({
       price: priceNum,
       currency,
       city: city.trim(),
-      street: street.trim() || undefined,
-      postalCode: postalCode.trim() || undefined,
+      street: street.trim(),
+      postalCode: postalCode.trim(),
       // UI field "area" maps to the server's `sizeSqm` contract field (#3052).
       sizeSqm: areaResult.value,
       rooms: roomsResult.value,
@@ -232,8 +238,9 @@ export function ListingForm({
             value={postalCode}
             onChange={(e) => setPostalCode(e.target.value)}
             disabled={isSubmitting}
-            className="input"
+            className={`input ${errors.postalCode ? 'input-error' : ''}`}
           />
+          {errors.postalCode && <span className="error">{errors.postalCode}</span>}
         </label>
       </div>
 
@@ -244,8 +251,9 @@ export function ListingForm({
           value={street}
           onChange={(e) => setStreet(e.target.value)}
           disabled={isSubmitting}
-          className="input"
+          className={`input ${errors.street ? 'input-error' : ''}`}
         />
+        {errors.street && <span className="error">{errors.street}</span>}
       </label>
 
       <div className="row">

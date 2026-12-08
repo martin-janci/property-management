@@ -128,6 +128,8 @@ export interface FaultComment {
   author_name?: string;
   content: string;
   is_internal: boolean;
+  /** Timeline entry kind (`comment` or staff `work_note`). */
+  kind?: 'comment' | 'work_note';
   created_at: string;
 }
 

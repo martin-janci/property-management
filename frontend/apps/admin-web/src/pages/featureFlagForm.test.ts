@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changedFlags, flagFields, flagInitialValues } from './featureFlagForm';
+import { changedFlags, flagFields, flagInitialValues, flagUpdateBody } from './featureFlagForm';
 
 const flags = [
   { id: '2', key: 'new_dashboard', name: 'New dashboard', is_enabled: true },
@@ -27,5 +27,15 @@ describe('feature flag form model', () => {
     expect(changedFlags(flags, { new_dashboard: true, dark_mode: true }).map((f) => f.id)).toEqual([
       '1',
     ]);
+  });
+
+  it('builds an explicit-set body with the target value and reason', () => {
+    expect(flagUpdateBody({ dark_mode: true }, flags[1], '  rollout  ')).toEqual({
+      is_enabled: true,
+      reason: 'rollout',
+    });
+    expect(flagUpdateBody({ new_dashboard: false }, flags[0], '  ')).toEqual({
+      is_enabled: false,
+    });
   });
 });

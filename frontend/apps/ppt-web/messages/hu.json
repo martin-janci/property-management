@@ -1296,7 +1296,28 @@
     },
     "withdraw": "Bejelentés visszavonása",
     "withdrawConfirm": "Visszavonja ezt a hibabejelentést? Lezárásra kerül.",
-    "uploadingPhoto": "Feltöltés…"
+    "uploadingPhoto": "Feltöltés…",
+    "manage": {
+      "assignTitle": "Hozzárendelés",
+      "assignee": "Felelős",
+      "selectAssignee": "Válasszon munkatársat",
+      "assign": "Hozzárendelés",
+      "assigning": "Hozzárendelés…",
+      "noStaff": "Nincs elérhető munkatárs",
+      "assigned": "Hiba hozzárendelve",
+      "assignFailed": "A hiba hozzárendelése sikertelen",
+      "workNoteTitle": "Munkajegyzet hozzáadása",
+      "workNotePlaceholder": "Írja le az elvégzett munkát…",
+      "addWorkNote": "Munkajegyzet hozzáadása",
+      "workNoteAdded": "Munkajegyzet hozzáadva",
+      "workNoteFailed": "A munkajegyzet hozzáadása sikertelen",
+      "commentsTitle": "Megjegyzések és munkajegyzetek",
+      "noComments": "Még nincsenek megjegyzések.",
+      "commentsFailed": "A megjegyzések betöltése sikertelen",
+      "internal": "Belső",
+      "workNote": "Munkajegyzet",
+      "unknownAuthor": "Ismeretlen"
+    }
   },
   "buildings": {
     "title": "Épületek",
@@ -2816,7 +2837,10 @@
         "removeNamed": "{{name}} eltávolítása",
         "categoryRequired": "Adja meg a kategória nevét",
         "nameRequired": "Adja meg a tétel nevét",
-        "amountInvalid": "Adjon meg érvényes összeget"
+        "amountInvalid": "Adjon meg érvényes összeget",
+        "editAmount": "Összeg szerkesztése",
+        "editAmountNamed": "{{name}} tervezett összegének szerkesztése",
+        "saveAmount": "Mentés"
       },
       "actuals": {
         "record": "Kiadás rögzítése",
@@ -2825,7 +2849,11 @@
         "amount": "Elköltött összeg",
         "date": "Dátum",
         "save": "Mentés",
-        "dateRequired": "Adja meg a dátumot"
+        "dateRequired": "Adja meg a dátumot",
+        "history": "Kiadási előzmények",
+        "historyNamed": "{{name}} kiadási előzményeinek megjelenítése",
+        "noActuals": "Még nincs rögzített kiadás.",
+        "loadFailed": "A kiadási előzmények betöltése sikertelen"
       },
       "actions": {
         "submit": "Beküldés jóváhagyásra",
@@ -2848,7 +2876,22 @@
         "itemAddFailed": "A tételt nem sikerült hozzáadni",
         "itemRemoveFailed": "A tételt nem sikerült eltávolítani",
         "actualRecorded": "Kiadás rögzítve",
-        "actualFailed": "A kiadást nem sikerült rögzíteni"
+        "actualFailed": "A kiadást nem sikerült rögzíteni",
+        "updated": "Költségvetés frissítve",
+        "updateFailed": "A költségvetés frissítése sikertelen",
+        "itemUpdated": "Tétel frissítve",
+        "itemUpdateFailed": "A tétel frissítése sikertelen"
+      },
+      "editBudget": {
+        "open": "Szerkesztés",
+        "title": "Költségvetés szerkesztése",
+        "save": "Változások mentése"
+      },
+      "variance": {
+        "title": "Eltérés kategóriánként",
+        "amount": "Eltérés",
+        "percent": "Eltérés %",
+        "empty": "Még nincsenek kategóriaösszegek."
       }
     }
   },
@@ -3607,9 +3650,7 @@
         "suspendedTitle": "Ügynökség felfüggesztve",
         "suspendedMessage": "{{name}} fel lett függesztve.",
         "suspendFailedTitle": "Felfüggesztés sikertelen",
-        "suspendFailedMessage": "Felfüggesztés sikertelen",
-        "notWiredTitle": "Még nincs bekötve",
-        "notWiredMessage": "TODO: POST /admin/agencies/{{id}}/domains/add"
+        "suspendFailedMessage": "Felfüggesztés sikertelen"
       }
     },
     "users": {
@@ -3904,6 +3945,36 @@
         "title": "Törli az ütemezést?",
         "message": "A(z) „{{name}}” ütemezés és a futtatási előzményei törlődnek.",
         "confirm": "Törlés"
+      }
+    },
+    "builder": {
+      "detailsTitle": "Jelentés részletei",
+      "nameLabel": "Jelentés neve",
+      "namePlaceholder": "Havi bevételi jelentés",
+      "descriptionLabel": "Leírás",
+      "descriptionPlaceholder": "A jelentés tartalmának opcionális leírása",
+      "dataSourceLabel": "Adatforrás",
+      "isPublicLabel": "A jelentés legyen látható más felhasználók számára",
+      "fieldsTitle": "Mezők kiválasztása",
+      "visualizationTitle": "Megjelenítés",
+      "chartTypes": {
+        "table": "Táblázat",
+        "bar": "Oszlopdiagram",
+        "line": "Vonaldiagram",
+        "pie": "Kördiagram",
+        "area": "Területdiagram",
+        "stacked_bar": "Halmozott oszlopdiagram"
+      },
+      "preview": "Jelentés előnézete",
+      "loading": "Betöltés...",
+      "cancel": "Mégse",
+      "save": "Jelentés mentése",
+      "saving": "Mentés...",
+      "errors": {
+        "nameRequired": "A jelentés neve kötelező",
+        "fieldsRequired": "Válasszon ki legalább egy mezőt",
+        "previewFieldsRequired": "Az előnézethez válasszon ki legalább egy mezőt",
+        "previewFailed": "Az előnézet nem sikerült"
       }
     }
   },

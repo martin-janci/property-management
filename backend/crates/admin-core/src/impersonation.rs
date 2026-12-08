@@ -54,7 +54,11 @@ pub trait ImpersonationService: Send + Sync {
         capability: Capability,
     ) -> Result<IssuedImpersonationToken, AdminError>;
 
-    async fn end_impersonation(&self, token_id: Uuid, actor: Uuid) -> Result<(), AdminError>;
+    /// End an active session the `actor` started. Returns `true` when a
+    /// session was ended, `false` when nothing matched (unknown id, already
+    /// ended, or owned by another operator) — callers must surface that
+    /// instead of reporting success.
+    async fn end_impersonation(&self, token_id: Uuid, actor: Uuid) -> Result<bool, AdminError>;
 
     /// Resolve a presented token to its record. Returns `None` if expired,
     /// ended, or unknown.
@@ -157,7 +161,7 @@ impl ImpersonationService for PgImpersonationService {
         })
     }
 
-    async fn end_impersonation(&self, token_id: Uuid, actor: Uuid) -> Result<(), AdminError> {
+    async fn end_impersonation(&self, token_id: Uuid, actor: Uuid) -> Result<bool, AdminError> {
         // Scope the update to the session owner: a caller may only end an
         // impersonation session they themselves started. Without the
         // `actor_id = $2` predicate any admin could terminate another admin's
@@ -176,26 +180,27 @@ impl ImpersonationService for PgImpersonationService {
         .await
         .map_err(map_sqlx)?;
 
-        if let Some((target,)) = row {
-            let _ = self
-                .audit
-                .record(
-                    Some(actor),
-                    Capability::UsersImpersonate,
-                    AuditOutcome::Allowed,
-                    Some("user"),
-                    Some(target),
-                    Some(&serde_json::json!({
-                        "impersonation_token_id": token_id,
-                        "action": "end",
-                    })),
-                    None,
-                    None,
-                )
-                .await;
-        }
+        let Some((target,)) = row else {
+            return Ok(false);
+        };
+        let _ = self
+            .audit
+            .record(
+                Some(actor),
+                Capability::UsersImpersonate,
+                AuditOutcome::Allowed,
+                Some("user"),
+                Some(target),
+                Some(&serde_json::json!({
+                    "impersonation_token_id": token_id,
+                    "action": "end",
+                })),
+                None,
+                None,
+            )
+            .await;
 
-        Ok(())
+        Ok(true)
     }
 
     async fn resolve(&self, plain_token: &str) -> Result<Option<ImpersonationToken>, AdminError> {

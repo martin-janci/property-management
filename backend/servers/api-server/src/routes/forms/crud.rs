@@ -658,6 +658,71 @@ pub(super) async fn archive_form(
     out
 }
 
+/// Duplicate a form (metadata + fields) as a new draft.
+///
+/// Requires manager-level role. The copy is created in one transaction on the
+/// caller's RLS connection, so only forms of the caller's organization can be
+/// duplicated (others are reported as 404).
+#[utoipa::path(
+    post,
+    path = "/api/v1/forms/{id}/duplicate",
+    params(("id" = Uuid, Path, description = "Form ID")),
+    security(("bearer_auth" = [])),
+    responses(
+        (status = 201, description = "Form duplicated", body = CreateFormResponse),
+        (status = 404, description = "Form not found", body = ErrorResponse),
+        (status = 401, description = "Unauthorized", body = ErrorResponse),
+        (status = 403, description = "Forbidden - requires manager role", body = ErrorResponse),
+    ),
+    tag = "Forms"
+)]
+pub(super) async fn duplicate_form(
+    State(state): State<AppState>,
+    mut rls: RlsConnection,
+    Path(id): Path<Uuid>,
+) -> Result<(StatusCode, Json<CreateFormResponse>), (StatusCode, Json<ErrorResponse>)> {
+    if !rls.role().is_manager() {
+        rls.release().await;
+        return Err((
+            StatusCode::FORBIDDEN,
+            Json(ErrorResponse::new(
+                "FORBIDDEN",
+                "Only managers can duplicate forms",
+            )),
+        ));
+    }
+
+    let org_id = rls.tenant_id();
+    let user_id = rls.user_id();
+    let repo = &state.form_repo;
+
+    let out = match repo.duplicate(rls.conn(), org_id, id, user_id).await {
+        Ok(Some(form)) => Ok((
+            StatusCode::CREATED,
+            Json(CreateFormResponse {
+                id: form.id,
+                message: "Form duplicated successfully".to_string(),
+            }),
+        )),
+        Ok(None) => Err((
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::new("NOT_FOUND", "Form not found")),
+        )),
+        Err(e) => {
+            tracing::error!("Failed to duplicate form: {:?}", e);
+            Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "INTERNAL_ERROR",
+                    "Failed to duplicate form",
+                )),
+            ))
+        }
+    };
+    rls.release().await;
+    out
+}
+
 /// Get form statistics.
 #[utoipa::path(
     get,

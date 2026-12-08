@@ -1296,7 +1296,28 @@
     },
     "withdraw": "Meldung zurückziehen",
     "withdrawConfirm": "Diese Störungsmeldung zurückziehen? Sie wird geschlossen.",
-    "uploadingPhoto": "Wird hochgeladen…"
+    "uploadingPhoto": "Wird hochgeladen…",
+    "manage": {
+      "assignTitle": "Zuweisung",
+      "assignee": "Zuständig",
+      "selectAssignee": "Mitarbeiter auswählen",
+      "assign": "Zuweisen",
+      "assigning": "Wird zugewiesen…",
+      "noStaff": "Keine Mitarbeiter verfügbar",
+      "assigned": "Störung zugewiesen",
+      "assignFailed": "Störung konnte nicht zugewiesen werden",
+      "workNoteTitle": "Arbeitsnotiz hinzufügen",
+      "workNotePlaceholder": "Beschreiben Sie die durchgeführten Arbeiten…",
+      "addWorkNote": "Arbeitsnotiz hinzufügen",
+      "workNoteAdded": "Arbeitsnotiz hinzugefügt",
+      "workNoteFailed": "Arbeitsnotiz konnte nicht hinzugefügt werden",
+      "commentsTitle": "Kommentare und Arbeitsnotizen",
+      "noComments": "Noch keine Kommentare.",
+      "commentsFailed": "Kommentare konnten nicht geladen werden",
+      "internal": "Intern",
+      "workNote": "Arbeitsnotiz",
+      "unknownAuthor": "Unbekannt"
+    }
   },
   "buildings": {
     "title": "Gebäude",
@@ -2816,7 +2837,10 @@
         "removeNamed": "{{name}} entfernen",
         "categoryRequired": "Geben Sie einen Kategorienamen ein",
         "nameRequired": "Geben Sie einen Positionsnamen ein",
-        "amountInvalid": "Geben Sie einen gültigen Betrag ein"
+        "amountInvalid": "Geben Sie einen gültigen Betrag ein",
+        "editAmount": "Betrag bearbeiten",
+        "editAmountNamed": "Budgetierten Betrag für {{name}} bearbeiten",
+        "saveAmount": "Speichern"
       },
       "actuals": {
         "record": "Ist-Ausgabe erfassen",
@@ -2825,7 +2849,11 @@
         "amount": "Ausgegebener Betrag",
         "date": "Datum",
         "save": "Speichern",
-        "dateRequired": "Geben Sie ein Datum ein"
+        "dateRequired": "Geben Sie ein Datum ein",
+        "history": "Ausgabenverlauf",
+        "historyNamed": "Ausgabenverlauf für {{name}} anzeigen",
+        "noActuals": "Noch keine Ausgaben erfasst.",
+        "loadFailed": "Ausgabenverlauf konnte nicht geladen werden"
       },
       "actions": {
         "submit": "Zur Genehmigung einreichen",
@@ -2848,7 +2876,22 @@
         "itemAddFailed": "Position konnte nicht hinzugefügt werden",
         "itemRemoveFailed": "Position konnte nicht entfernt werden",
         "actualRecorded": "Ist-Ausgabe erfasst",
-        "actualFailed": "Ist-Ausgabe konnte nicht erfasst werden"
+        "actualFailed": "Ist-Ausgabe konnte nicht erfasst werden",
+        "updated": "Budget aktualisiert",
+        "updateFailed": "Budget konnte nicht aktualisiert werden",
+        "itemUpdated": "Position aktualisiert",
+        "itemUpdateFailed": "Position konnte nicht aktualisiert werden"
+      },
+      "editBudget": {
+        "open": "Bearbeiten",
+        "title": "Budget bearbeiten",
+        "save": "Änderungen speichern"
+      },
+      "variance": {
+        "title": "Abweichung nach Kategorie",
+        "amount": "Abweichung",
+        "percent": "Abweichung %",
+        "empty": "Noch keine Kategoriesummen."
       }
     }
   },
@@ -3607,9 +3650,7 @@
         "suspendedTitle": "Agentur gesperrt",
         "suspendedMessage": "{{name}} wurde gesperrt.",
         "suspendFailedTitle": "Sperrung fehlgeschlagen",
-        "suspendFailedMessage": "Sperrung fehlgeschlagen",
-        "notWiredTitle": "Noch nicht verbunden",
-        "notWiredMessage": "TODO: POST /admin/agencies/{{id}}/domains/add"
+        "suspendFailedMessage": "Sperrung fehlgeschlagen"
       }
     },
     "users": {
@@ -3904,6 +3945,36 @@
         "title": "Zeitplan löschen?",
         "message": "Der Zeitplan „{{name}}“ und sein Ausführungsverlauf werden gelöscht.",
         "confirm": "Löschen"
+      }
+    },
+    "builder": {
+      "detailsTitle": "Berichtsdetails",
+      "nameLabel": "Berichtsname",
+      "namePlaceholder": "Monatlicher Umsatzbericht",
+      "descriptionLabel": "Beschreibung",
+      "descriptionPlaceholder": "Optionale Beschreibung des Berichtsinhalts",
+      "dataSourceLabel": "Datenquelle",
+      "isPublicLabel": "Diesen Bericht für andere Benutzer sichtbar machen",
+      "fieldsTitle": "Felder auswählen",
+      "visualizationTitle": "Visualisierung",
+      "chartTypes": {
+        "table": "Tabelle",
+        "bar": "Balkendiagramm",
+        "line": "Liniendiagramm",
+        "pie": "Kreisdiagramm",
+        "area": "Flächendiagramm",
+        "stacked_bar": "Gestapelte Balken"
+      },
+      "preview": "Berichtsvorschau",
+      "loading": "Wird geladen...",
+      "cancel": "Abbrechen",
+      "save": "Bericht speichern",
+      "saving": "Wird gespeichert...",
+      "errors": {
+        "nameRequired": "Berichtsname ist erforderlich",
+        "fieldsRequired": "Wählen Sie mindestens ein Feld aus",
+        "previewFieldsRequired": "Wählen Sie für die Vorschau mindestens ein Feld aus",
+        "previewFailed": "Vorschau fehlgeschlagen"
       }
     }
   },

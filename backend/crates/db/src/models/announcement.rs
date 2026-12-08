@@ -112,7 +112,9 @@ pub struct CreateAnnouncement {
     pub title: String,
     pub content: String,
     pub target_type: String,
-    pub target_ids: Vec<Uuid>,
+    /// Stored as a JSONB string array: building / unit UUIDs (hyphenated), or
+    /// role keys (`user_memberships.role`) for `target_type = roles`.
+    pub target_ids: Vec<String>,
     pub scheduled_at: Option<DateTime<Utc>>,
     pub comments_enabled: Option<bool>,
     pub acknowledgment_required: Option<bool>,
@@ -124,7 +126,8 @@ pub struct UpdateAnnouncement {
     pub title: Option<String>,
     pub content: Option<String>,
     pub target_type: Option<String>,
-    pub target_ids: Option<Vec<Uuid>>,
+    /// See [`CreateAnnouncement::target_ids`].
+    pub target_ids: Option<Vec<String>>,
     pub scheduled_at: Option<DateTime<Utc>>,
     pub comments_enabled: Option<bool>,
     pub acknowledgment_required: Option<bool>,

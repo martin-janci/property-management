@@ -426,6 +426,29 @@ pub struct SearchDocumentsRequest {
     pub query: String,
     pub folder_id: Option<Uuid>,
     pub category: Option<String>,
+    /// Match any of these categories (supersedes `category` when non-empty).
+    #[serde(default)]
+    pub categories: Option<Vec<String>>,
+    /// Restrict to documents targeted at this building (building scope, or
+    /// unit scope targeting a unit in the building).
+    #[serde(default)]
+    pub building_id: Option<Uuid>,
+    /// Inclusive lower bound on the document's creation date (`YYYY-MM-DD`).
+    #[serde(default)]
+    pub date_from: Option<chrono::NaiveDate>,
+    /// Inclusive upper bound on the document's creation date (`YYYY-MM-DD`).
+    #[serde(default)]
+    pub date_to: Option<chrono::NaiveDate>,
+    /// Match any of these OCR statuses.
+    #[serde(default)]
+    pub ocr_status: Option<Vec<String>>,
+    /// `true` → only summarised documents; `false` → only unsummarised.
+    #[serde(default)]
+    pub has_summary: Option<bool>,
+    /// Audience pre-filter on `access_scope` (`user` is accepted as `users`).
+    /// Row-level access control is enforced server-side regardless.
+    #[serde(default)]
+    pub access_scope: Option<String>,
     pub limit: Option<i64>,
     pub offset: Option<i64>,
 }

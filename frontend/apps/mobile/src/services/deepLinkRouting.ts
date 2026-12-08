@@ -32,6 +32,10 @@ export type Screen =
   | 'ThreadDetail'
   | 'NewMessage'
   | 'Settings'
+  | 'WidgetSettings'
+  | 'HelpCenter'
+  | 'Feedback'
+  | 'TutorialDetail'
   | 'MeterReading'
   | 'Meters'
   | 'MeterDetail'
@@ -85,10 +89,10 @@ export function resolveDeepLinkTarget(
         : { screen: 'Documents' };
     case 'Messages':
       return id ? { screen: 'ThreadDetail', params: { threadId: id } } : { screen: 'Messages' };
-    case 'WidgetSettings':
-      return { screen: 'Settings' };
+    case 'Outages':
+      return id ? { screen: 'OutageDetail', params: { outageId: id } } : { screen: 'Outages' };
     default:
-      // ReportFault, Outages, Settings, Dashboard map 1:1. Pass any
+      // ReportFault, Settings, WidgetSettings, Dashboard map 1:1. Pass any
       // remaining route params through verbatim.
       return { screen: link.screen as Screen, params: link.params };
   }

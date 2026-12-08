@@ -66,13 +66,24 @@ export function ThreadDetailPage({
   const [replyTo, setReplyTo] = useState<Message | null>(null);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
-  // Mark as read when thread is viewed
+  // Mark as read when a thread is opened, and again whenever new unread
+  // inbound messages arrive while it is open. The per-user read watermark is
+  // server-side (the shared `messages.read_at` may already be stamped by
+  // another group member), so always mark once per opened thread instead of
+  // relying solely on the derived `unreadCount`. Refs keep this from firing on
+  // every render (`onMarkAsRead` is not memoized by the route).
+  const markedThreadIdRef = useRef<string | null>(null);
+  const markedLastMessageAtRef = useRef<string | undefined>(undefined);
   useEffect(() => {
-    if (thread.unreadCount > 0) {
+    const isNewThread = markedThreadIdRef.current !== thread.id;
+    const hasNewUnread =
+      thread.unreadCount > 0 && markedLastMessageAtRef.current !== thread.lastMessageAt;
+    if (isNewThread || hasNewUnread) {
+      markedThreadIdRef.current = thread.id;
+      markedLastMessageAtRef.current = thread.lastMessageAt;
       onMarkAsRead();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [thread.unreadCount, onMarkAsRead]);
+  }, [thread.id, thread.unreadCount, thread.lastMessageAt, onMarkAsRead]);
 
   // Scroll to bottom on new messages
   useEffect(() => {

@@ -30,6 +30,9 @@ import { colors } from '../shared/screenStyles';
 interface ProfileScreenProps {
   onChangePasswordPress?: () => void;
   onTwoFactorPress?: () => void;
+  onWidgetSettingsPress?: () => void;
+  onHelpPress?: () => void;
+  onFeedbackPress?: () => void;
 }
 
 /**
@@ -41,7 +44,13 @@ interface UpdateProfileBody {
   displayName: string;
 }
 
-export function ProfileScreen({ onChangePasswordPress, onTwoFactorPress }: ProfileScreenProps) {
+export function ProfileScreen({
+  onChangePasswordPress,
+  onTwoFactorPress,
+  onWidgetSettingsPress,
+  onHelpPress,
+  onFeedbackPress,
+}: ProfileScreenProps) {
   const { t } = useTranslation();
   const {
     user,
@@ -198,6 +207,28 @@ export function ProfileScreen({ onChangePasswordPress, onTwoFactorPress }: Profi
             <Text style={styles.rowText}>{t('auth.biometricLogin', 'Biometric login')}</Text>
             <Switch value={biometricEnabled} onValueChange={handleToggleBiometric} />
           </View>
+        )}
+
+        {(onWidgetSettingsPress || onHelpPress || onFeedbackPress) && (
+          <Text style={styles.sectionTitle}>{t('settings.title', 'Settings')}</Text>
+        )}
+        {onWidgetSettingsPress && (
+          <Pressable style={styles.row} onPress={onWidgetSettingsPress}>
+            <Text style={styles.rowText}>{t('widgets.settingsTitle', 'Widget Settings')}</Text>
+            <Text style={styles.rowChevron}>›</Text>
+          </Pressable>
+        )}
+        {onHelpPress && (
+          <Pressable style={styles.row} onPress={onHelpPress}>
+            <Text style={styles.rowText}>{t('help.title', 'Help Center')}</Text>
+            <Text style={styles.rowChevron}>›</Text>
+          </Pressable>
+        )}
+        {onFeedbackPress && (
+          <Pressable style={styles.row} onPress={onFeedbackPress}>
+            <Text style={styles.rowText}>{t('feedback.title', 'Send Feedback')}</Text>
+            <Text style={styles.rowChevron}>›</Text>
+          </Pressable>
         )}
 
         <Pressable style={styles.signOutButton} onPress={handleSignOut}>

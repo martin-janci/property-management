@@ -84,6 +84,11 @@ describe('createAnnouncementsApi sends snake_case bodies', () => {
     expect(lastBody()).toEqual({ target_type: 'units', target_ids: ['u1'] });
   });
 
+  it('sends role keys as target_roles for role targeting (R31.3)', async () => {
+    await api().update(ID, { targetType: 'roles', targetIds: ['owner', 'tenant'] });
+    expect(lastBody()).toEqual({ target_type: 'roles', target_roles: ['owner', 'tenant'] });
+  });
+
   it('schedule', async () => {
     await api().schedule(ID, { scheduledAt: '2026-01-01T08:00:00Z' });
     expect(lastBody()).toEqual({ scheduled_at: '2026-01-01T08:00:00Z' });

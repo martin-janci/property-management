@@ -20,6 +20,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import * as SecureStore from 'expo-secure-store';
 import { Pressable } from 'react-native';
 
+import { apiRequest } from '../hooks/useApi';
 import { feedbackManager } from '../onboarding/FeedbackManager';
 import { AuthProvider, useAuth } from './AuthContext';
 
@@ -32,7 +33,10 @@ jest.mock('expo-local-authentication', () => ({
 
 // Treat the stored access token as still valid so initialize() restores the
 // session directly instead of attempting a network refresh.
-jest.mock('../utils/jwt', () => ({ isJwtExpired: () => false }));
+jest.mock('../utils/jwt', () => ({
+  ...jest.requireActual('../utils/jwt'),
+  isJwtExpired: () => false,
+}));
 
 const ACCESS_TOKEN_KEY = 'ppt_access_token';
 const USER_KEY = 'ppt_user';
@@ -107,5 +111,42 @@ describe('AuthContext → FeedbackManager auth-token wiring', () => {
     await waitFor(() => {
       expect(setAuthTokenSpy).toHaveBeenCalledWith(null);
     });
+  });
+
+  it('pushes a bearer rotated by apiRequest into the feedback singleton', async () => {
+    getItemAsync.mockImplementation(async (key: string) => {
+      if (key === ACCESS_TOKEN_KEY) return 'restored-access-token';
+      if (key === 'ppt_refresh_token') return 'refresh-abc';
+      if (key === USER_KEY) return JSON.stringify(storedUser);
+      return null;
+    });
+    const originalFetch = globalThis.fetch;
+    const respond = (status: number, body: unknown) => ({
+      ok: status >= 200 && status < 300,
+      status,
+      json: async () => body,
+    });
+    globalThis.fetch = jest
+      .fn()
+      .mockResolvedValueOnce(respond(401, { message: 'token expired' }))
+      .mockResolvedValueOnce(respond(200, { accessToken: 'rotated-access', refreshToken: 'r2' }))
+      .mockResolvedValueOnce(respond(200, {})) as unknown as typeof fetch;
+
+    try {
+      await renderProvider();
+      await waitFor(() => {
+        expect(setAuthTokenSpy).toHaveBeenCalledWith('restored-access-token');
+      });
+
+      await act(async () => {
+        await apiRequest('/api/v1/outages');
+      });
+
+      await waitFor(() => {
+        expect(setAuthTokenSpy).toHaveBeenCalledWith('rotated-access');
+      });
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
   });
 });
