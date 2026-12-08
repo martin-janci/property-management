@@ -48,8 +48,8 @@ data class PortalListing(
  *
  * `title`, `propertyType`, `transactionType`, `price`, `street`, `city` and `postalCode` are
  * required by the server; the rest are optional. `price`/`sizeSqm` are `rust_decimal` values, sent
- * as decimal **strings** (e.g. `"250000"`) so no precision is lost through a JSON double. The server
- * allow-lists `propertyType` (apartment, house, commercial, land, parking, storage, other),
+ * as decimal **strings** (e.g. `"250000"`) so no precision is lost through a JSON double. The
+ * server allow-lists `propertyType` (apartment, house, commercial, land, parking, storage, other),
  * `transactionType` (sale, rent) and `currency` (EUR, CZK); a new listing always starts as `draft`.
  */
 @Serializable

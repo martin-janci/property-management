@@ -124,8 +124,7 @@ fun CreateListingScreen(
                                 priceError,
                                 currencyError,
                             )
-                            .any { it != null } ||
-                            priceNum == null
+                            .any { it != null } || priceNum == null
                     )
                         return@CreateListingFooter
                     isSubmitting = true
