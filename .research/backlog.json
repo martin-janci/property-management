@@ -18582,6 +18582,67 @@
       "updated_at": "2026-12-07",
       "status": "open",
       "plan": null
+    },
+    {
+      "id": "code-review-api-core-email-debug-token-leak",
+      "title": "api-server EmailTransport::Log — tracing::debug! leaks reset-password / invitation URLs + tokens; Log is the PROD fallback on SMTP init-fail / EMAIL_ENABLED=false",
+      "vector": "security",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-08 api-core (Phase 1.5 rust, signal: code-review-api-core-email-debug-token-leak)"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/services/email.rs:359 — tracing::debug!(body = %body, ...) in EmailTransport::Log logs the full email body; the Log transport is the PROD fallback whenever EMAIL_ENABLED=false or SMTP init fails (see new() at lines 110-136), so RUST_LOG=debug on prod leaks reset-password / invitation URLs with ?token=<secret> (1h validity) to log aggregators — comment misleadingly calls this 'development mode'"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/email.rs"
+      ],
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "plan": null
+    },
+    {
+      "id": "code-review-api-core-fcm-mutex-across-await",
+      "title": "api-server fcm.rs ServiceAccountTokenSource::access_token holds tokio Mutex across OAuth-token refresh HTTP POST — slow/hung Google OAuth endpoint serializes every concurrent FCM push",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-08 api-core (Phase 1.5 rust, signal: code-review-api-core-fcm-mutex-across-await)"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/services/push/fcm.rs:382-404 — ServiceAccountTokenSource::access_token holds the tokio::sync::Mutex guard across self.refresh(now).await (HTTP POST to Google's OAuth token endpoint); a slow or hung token endpoint serializes every concurrent FCM push through that one upstream request, stalling all Android push delivery"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/push/fcm.rs"
+      ],
+      "created_at": "2026-12-08",
+      "updated_at": "2026-12-08",
+      "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-core-leases-dashboard-ignores-query-errors",
+      "title": "LeasesDashboardPageRoute swallows query errors — API failure renders as zero stats",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-09 (ppt-web-core)"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/routes/groups/leases.tsx:721 — LeasesDashboardPageRoute reads statsQuery/expiringQuery but ignores isError; a failed fetch silently falls back to zero statistics and empty expirationOverview (lines 724-740), and LeasesDashboardPage has no error prop in its interface (frontend/apps/ppt-web/src/features/leases/pages/LeasesDashboardPage.tsx:10-22), so API failure is rendered as no leases / 0 % occupancy / 0 revenue with no indicator or retry."
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/leases.tsx",
+        "frontend/apps/ppt-web/src/features/leases/pages/LeasesDashboardPage.tsx"
+      ],
+      "created_at": "2026-12-09",
+      "updated_at": "2026-12-09",
+      "plan": null
     }
   ]
 }

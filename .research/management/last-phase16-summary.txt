@@ -1,25 +1,8 @@
-role_run=pm-security,pm-scrum-master
-next_index=6
-coverage_cursor_next=7
-coverage_epics_distinct=13
-coverage_recheck=epic-81 (81-1 Report Schedule Editing, 81-2 Report Execution History — both still done; last_checked 2026-11-20 → 2026-12-06)
-digest=<<<
-{"headline":"PPT delivery — 2026-12-06",
- "sprint":"Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog",
- "epics_done":1,
- "epics_total":3,
- "shipped":["#4014 code-review-mobile-rn-navbutton-zero-badge (guard NavButton zero badge)","#4012 pm-devops-monitor-research-land-replay (7-day cadence monitor + workflow)","#4017 closed (dup of #3996)"],
- "next":[
-   {"action":"Merge PR #4006 to clear dup migration 00252 + yanked pin-project-lite (#3996)","owner":"pm-scrum-master"},
-   {"action":"Shepherd PR #4010 (voice-webhook RLS no release on error) through merge — security gate","owner":"pm-security"},
-   {"action":"Audit the fire-and-forget tokio::spawn report/automation workers from #3794 for tenant-context propagation","owner":"pm-security"}
- ],
- "blockers":["backend.yml red on dev until #4006 (age 3d)","PR #4010 open — RLS release-on-error security gate","Mobile-native Track 3 disposition still drifting"],
- "role_focus":["pm-scrum-master","pm-security"],
- "quiet":false}
->>>
-action_list_count=93
-action_list_open=57
-action_list_in_progress=36
-risks_count=121
-quiet=false
+2026-12-09 — Phase 1.6 ran rotating role: pm-tech-lead (next_index 0 → 1 → pm-backend).
+Scrum Master: 0 merges; 4 overlapping CI-unblock PRs (#4027/#4028/#4030/#4029);
+coverage 49/49 done; 2 blockers (backend CI, mobile-native).
+pm-tech-lead: merge pipeline wedged at base on two indep. failures
+(cargo-deny advisories + duplicate migration 00252); Track 1 2/6
+decomposed; churn hotspots largely outside watch list.
+New action-list items: 12; new risks: 10; new decisions-needed: 7.
+Coverage cursor advanced: 9 → 10 (epic-84 → epic-85 re-check).

@@ -1,0 +1,161 @@
+{
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T04:20:44Z",
+  "signals": [
+    {
+      "id": "code-review-api-core-email-debug-token-leak",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-core",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "security",
+      "evidence": [
+        "backend/servers/api-server/src/services/email.rs:359 — tracing::debug!(body = %body, ...) in EmailTransport::Log logs the full email body; the Log transport is the PROD fallback whenever EMAIL_ENABLED=false or SMTP init fails (see new() at lines 110-136), so RUST_LOG=debug on prod leaks reset-password / invitation URLs with ?token=<secret> (1h validity) to log aggregators — comment misleadingly calls this 'development mode'"
+      ],
+      "expert": "rust"
+    },
+    {
+      "id": "code-review-api-core-fcm-mutex-across-await",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-core",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "backend/servers/api-server/src/services/push/fcm.rs:382-404 — ServiceAccountTokenSource::access_token holds the tokio::sync::Mutex guard across self.refresh(now).await (HTTP POST to Google's OAuth token endpoint); a slow or hung token endpoint serializes every concurrent FCM push through that one upstream request, stalling all Android push delivery"
+      ],
+      "expert": "rust"
+    }
+  ],
+  "auto_fix_actions": [],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/$today && head -1 matches ^# YYYY-MM-DD$",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq compare state vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "jq signals dedup (non-cumulative types with score_delta != 0 not in prev seen_signals)",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-cap",
+      "passed": true,
+      "command": "jq backlog scores all ≤ 8",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-decay",
+      "passed": true,
+      "command": "jq decay check for open items older than 14d (CUTOFF=today-14d)",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "git diff --cached --diff-filter=A plans/ count (adversarial pass annotation required if any)",
+      "observed": "0 new plans; vacuously true",
+      "expected": "0 or annotated"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "new plans count ≤ 2",
+      "observed": "0",
+      "expected": "≤ 2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only outside .research/",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "secrets scan on staged diff (minus 4 baseline doc files)",
+      "observed": "0 matches",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "diff backlog.md vs regenerate",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "brief lists Phases that failed line; none this run",
+      "observed": "none",
+      "expected": "none"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "every prior plan slug exists in plans/ or plans/_archive/",
+      "observed": "all present",
+      "expected": "all present"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count this run ≥ archive at HEAD",
+      "observed": "24 ≥ 24",
+      "expected": "≥ HEAD count"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "diff IDEAS_TRIAGE.md vs regenerate",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix_actions ≤ caps + idempotency",
+      "observed": "0 actions",
+      "expected": "within caps"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts parse + GC7 coverage_cursor advancement",
+      "observed": "all valid; CC 8→9, PM 7→0, EPICS=13",
+      "expected": "parse + advance"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "telegram token scan on added lines",
+      "observed": "0 matches",
+      "expected": "0"
+    }
+  ]
+}
