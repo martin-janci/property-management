@@ -1,0 +1,147 @@
+{
+  "generated": "2026-12-09T04:18:49Z",
+  "signals": [
+    {
+      "id": "code-review-ppt-web-core-leases-dashboard-ignores-query-errors",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "ppt-web-core",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "frontend/apps/ppt-web/src/routes/groups/leases.tsx:721 — LeasesDashboardPageRoute reads statsQuery/expiringQuery but ignores isError; a failed fetch silently falls back to zero statistics and empty expirationOverview (lines 724-740), and LeasesDashboardPage has no error prop in its interface (frontend/apps/ppt-web/src/features/leases/pages/LeasesDashboardPage.tsx:10-22), so API failure is rendered as no leases / 0 % occupancy / 0 revenue with no indicator or retry."
+      ],
+      "expert": "frontend"
+    }
+  ],
+  "auto_fix_actions": [],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/<today>.md && head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state.json diff vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no re-scored signal id",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-cap",
+      "passed": true,
+      "command": "no score > 8",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-decay",
+      "passed": true,
+      "command": "decay check on open items > 14d",
+      "observed": "no candidates",
+      "expected": "all decayed or dropped"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "N/A (no new plans this run)",
+      "observed": "0 new plans",
+      "expected": "every new plan has adversarial-pass note"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "git diff --cached ... | grep -c .md$ -le 2",
+      "observed": "0 new plans",
+      "expected": "<=2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only | grep -v ^.research/ | wc -l",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "git diff --cached | grep -E secret-patterns",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md == regen(backlog.json)",
+      "observed": "diff -q exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "brief Phases-that-failed line vs cursors",
+      "observed": "none; cursors advanced",
+      "expected": "match"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "every prior plan slug still in plans/ or _archive/",
+      "observed": "no missing",
+      "expected": "no missing"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive files count now >= HEAD",
+      "observed": "24 >= 24",
+      "expected": ">="
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md == regen(backlog.json filtered)",
+      "observed": "diff -q exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix_actions caps + idempotency",
+      "observed": "length=0",
+      "expected": "all caps respected"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "mgmt artifacts valid + pm_cursor + coverage_cursor",
+      "observed": "all valid; CC 9->10, PM 0->1",
+      "expected": "valid"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no telegram token value in diff",
+      "observed": "0",
+      "expected": "0"
+    }
+  ]
+}
