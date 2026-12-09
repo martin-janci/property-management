@@ -157,31 +157,7 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
-    },
-    {
-      "task_id": "fix-dup-migration-00252-automation-engine",
-      "branch": "auto-impl/fix-dup-migration-00252-automation-engine",
-      "status": "review",
-      "specialist": "rust-backend",
-      "claimed_at": "2026-12-09T02:30:18Z",
-      "last_updated": "2026-12-09T04:31:08Z",
-      "status_changed_at": "2026-12-09T02:30:18Z",
-      "pr_number": 4030,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4030",
-      "merged_at": null,
-      "last_reviewed_oid": "a21681c182882017bc40e082ad8fdc6dc5dea02f",
-      "scope_drift": false,
-      "code_reuse_warn": null,
-      "empty_branch": false,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null,
-      "quarantined_at": null,
-      "quarantine_reason": null,
-      "implementer_summary": "[dispatcher-authored unwedge] renumbered dup migration 00252_automation_engine -> 00254 to fix sqlx-break on dev; required checks check/test only; blocks #4000/#4002/#4010/#4013/#4015/#4016",
-      "reviewer_summary": "verdict=approve head_oid=a21681c182882017bc40e082ad8fdc6dc5dea02f note=trivial safe rename 00252_automation_engine->00254 (0 line changes) resolves duplicate SQLx migration version wedging dev; required checks check+test GREEN; cargo-deny non-required+unrelated red; marked PR ready; squash-merge BLOCKED by harness oversight gate -> needs human merge to unwedge dev"
     }
   ],
-  "generated": "2026-12-09T06:33:38Z"
+  "generated": "2026-12-09T08:37:22Z"
 }
