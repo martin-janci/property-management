@@ -183,5 +183,5 @@
       "reviewer_summary": "verdict=approve head_oid=a21681c182882017bc40e082ad8fdc6dc5dea02f note=trivial safe rename 00252_automation_engine->00254 (0 line changes) resolves duplicate SQLx migration version wedging dev; required checks check+test GREEN; cargo-deny non-required+unrelated red; marked PR ready; squash-merge BLOCKED by harness oversight gate -> needs human merge to unwedge dev"
     }
   ],
-  "generated": "2026-12-09T04:31:08Z"
+  "generated": "2026-12-09T06:33:38Z"
 }
