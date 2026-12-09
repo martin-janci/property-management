@@ -1583,7 +1583,151 @@
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-08"
+    },
+    {
+      "id": "pm-scrum-master-pick-one-ci-unblock-pr-4028-covers-both-the-advisories-and-migration-252-2026-12-09",
+      "action": "Pick one CI-unblock PR (#4028 covers both the advisories and migration 252; #4027 and #4030 overlap it), merge it, and close the others as superseded",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09",
+      "action": "Rebase #4029 (rounds 18-37 unfinished features) onto the fixed dev and check that it doesn't add another migration number that collides with 00252",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-resume-the-release-248-quarantine-burn-down-for-the-190-pm-backend-rows--2026-12-09",
+      "action": "Resume the release-248 quarantine burn-down for the 190 pm-backend rows by adding a gated Postgres integration-test lane, then delete the rows it covers",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-start-the-domain-seam-split-of-the-oversized-modules-under-watch-sso-rs--2026-12-09",
+      "action": "Start the domain-seam split of the oversized modules under watch (sso.rs, financial.rs, lease.rs, llm_document.rs), beginning with sso.rs, which has the most security hardening churn",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-add-a-ci-guard-migration-number-uniqueness-check-so-the-00252-collision--2026-12-09",
+      "action": "Add a CI guard (migration-number uniqueness check) so the 00252 collision can't recur",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-re-check-the-kmp-cloud-runner-blockers-2652-2966-and-decide-whether-to-u-2026-12-09",
+      "action": "Re-check the KMP cloud-runner blockers (#2652, #2966) and decide whether to unblock the 4 mobile-native items",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-tech-lead-pick-one-of-4027-4028-4030-as-the-canonical-cargo-deny-fix-cargo-update--2026-12-09",
+      "action": "Pick one of #4027/#4028/#4030 as the canonical cargo-deny fix (cargo update -p serde_json -p pin-project-lite), and close the other two as duplicates. Keep it separate from the large multi-feature #4029.",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-tech-lead-confirm-the-3996-duplicate-migration-00252-collision-is-fixed-the-4026-b-2026-12-09",
+      "action": "Confirm the #3996 duplicate migration 00252 collision is fixed. The #4026 body says it still breaks check, test and the test shards, and a green cargo-deny alone will not unblock merges.",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09",
+      "action": "Split or hold #4029. Do not merge a large multi-feature PR while the base is red, and require that it not touch Cargo.lock if it duplicates the CI fix.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-tech-lead-add-a-ci-guard-against-duplicate-migration-numbers-a-filename-prefix-uni-2026-12-09",
+      "action": "Add a CI guard against duplicate migration numbers (a filename-prefix uniqueness check) and a scheduled cargo-deny run on dev. The two base-level breakages from 2026-12-07 reached dev unnoticed.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09",
+      "action": "Sequence the 4 remaining Track 1 decompositions (sso, financial, lease, llm_document). Pair them with the churn hotspots: financial.rs repo (243 changes), automation.rs, person_month_submissions.rs, membership.rs, and common/tasks.rs (366). Several of these are not in the 6-module watch list.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-tech-lead-re-evaluate-track-3-mobile-native-blocked-on-2652-2966-and-the-parked-nf-2026-12-09",
+      "action": "Re-evaluate Track 3 (mobile-native, blocked on #2652/#2966) and the parked NFR baselining. Either assign an owner and date to the egress unblock or explicitly defer Track 3 out of this sprint.",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
     }
   ],
-  "generated": "2026-12-08T04:16:05Z"
+  "generated": "2026-12-09T04:05:00Z"
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-08T04:16:22Z",
+  "generated": "2026-12-09T04:05:00Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1355,6 +1355,106 @@
       "impact": "low",
       "mitigation": "Move the limiter to the Redis sliding window if it is meant to protect upstream quota",
       "owner_role": "pm-integration",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-several-overlapping-ci-fix-prs-4027-4028-4030-could-merge-in-sequence-an-2026-12-09",
+      "risk": "Several overlapping CI-fix PRs (#4027, #4028, #4030) could merge in sequence and double-apply the migration rename or the dependency pins",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Merge exactly one PR and close the rest, and check the migrations directory for unique prefixes afterwards",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-the-merge-pipeline-stays-blocked-because-cargo-deny-is-red-on-every-back-2026-12-09",
+      "risk": "The merge pipeline stays blocked because cargo-deny is red on every backend PR, so no feature PRs land",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Prioritise the advisory bump (serde_json, pin-project-lite) and, if needed, add a time-boxed deny.toml exception",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-4029-bundles-rounds-18-37-into-one-large-pr-which-makes-review-hard-and--2026-12-09",
+      "risk": "#4029 bundles rounds 18-37 into one large PR, which makes review hard and the blast radius large",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Split the PR or review it by slice, and require green CI plus migration-uniqueness before merging",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-the-198-row-quarantine-registry-reaches-its-2027-02-19-deadline-and-quar-2026-12-09",
+      "risk": "The 198-row quarantine registry reaches its 2027-02-19 deadline and quarantine-age-gate then fails CI",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Keep burn-down velocity and don't bump `due` dates",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-mobile-native-kmp-work-stays-blocked-on-the-cloud-runner-egress-issues-2-2026-12-09",
+      "risk": "Mobile-native (KMP) work stays blocked on the cloud-runner egress issues (#2652, #2966)",
+      "probability": "high",
+      "impact": "low",
+      "mitigation": "pm-devops to unblock or formally defer",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-tech-lead-the-base-is-red-on-two-independent-failures-cargo-deny-advisories-and-th-2026-12-09",
+      "risk": "The base is red on two independent failures (cargo-deny advisories and the 00252 migration collision). The dispatcher is holding new claims and the approved PRs cannot merge. The self-approval limitation in #3215 is a third wedge.",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Fix the lockfile and the migration collision in two minimal PRs, merge them first, then release the dispatcher hold.",
+      "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-tech-lead-duplicate-fix-prs-4027-4028-4030-cause-churn-and-possible-cargo-lock-con-2026-12-09",
+      "risk": "Duplicate fix PRs (#4027/#4028/#4030) cause churn and possible Cargo.lock conflicts. If no patched serde_json exists, someone may add a deny.toml ignore without a security review.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Make a single owner decide. Any advisory ignore must be time-boxed with an expiry date and reviewed by pm-security.",
+      "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-tech-lead-the-quarantine-burn-down-198-of-201-rows-hard-deadline-2027-02-19-enforc-2026-12-09",
+      "risk": "The quarantine burn-down (198 of 201 rows, hard deadline 2027-02-19 enforced by quarantine-age-gate.yml) has had no visible progress since PR #3807 on 2026-11-25. Roughly 10 weeks remain, and the CI red-base is eating backend capacity. A deadline crunch would then break CI for everyone.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Set a weekly burn-down quota and build the gated integration-test lane that converts the Postgres-required rows in bulk, instead of fixing them one at a time.",
+      "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-tech-lead-high-churn-hotspots-common-tasks-rs-at-366-changes-financial-rs-repo-at--2026-12-09",
+      "risk": "High-churn hotspots (common/tasks.rs at 366 changes, financial.rs repo at 243, automation.rs at 204) point to unstable or unowned modules. They are largely outside the 6 watch modules, so the refactor track may not address the real instability.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Review the churn causes. Either add them to Track 1 or document why the churn is expected.",
+      "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-tech-lead-mobile-native-kmp-work-has-been-blocked-indefinitely-the-createlistingsc-2026-12-09",
+      "risk": "Mobile-native (KMP) work has been blocked indefinitely. The CreateListingScreen stub, the InquiriesResponse contract mismatch, and the missing Ktor timeout and SSO error body can ship broken behaviour to the Reality Portal mobile apps, and no jvmTest contract tests exist.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Unblock KMP egress, or add contract tests that run on a runner that can build KMP.",
+      "owner_role": "pm-tech-lead",
       "trigger": null,
       "status": "open"
     }

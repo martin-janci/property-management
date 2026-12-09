@@ -1,86 +1,88 @@
-# Project state — 2026-12-08
+# Project state — 2026-12-09
 
 ## Exec summary
 
-Zero code merged in the last ~24h. The merge pipeline is **wedged on
-cargo-deny red** — `serde_json` advisories + yanked
-`pin-project-lite 0.2.17` fail every open backend PR independently of
-diff, compounding yesterday's duplicate-migration 00252 collision. This
-is tracked in **issue #4026** (new today). The dispatcher claimed 0
-tasks this cycle — six approved review-state PRs (#4000, #4002, #4010,
-#4013, #4015, #4016) are all red on cargo-deny; even the fix PRs #4024
-and #4025 are blocked by the same gate.
+Still zero code merged in the last ~24h. The merge pipeline is **wedged**
+on two independent base-level breakages: cargo-deny red
+(`serde_json` advisories + yanked `pin-project-lite` — issue **#4026**)
+AND duplicate migration version 00252 (**#3996**). Four open PRs are
+racing to unblock CI — **#4027, #4028, #4030** overlap on the
+cargo-deny + migration fix, and **#4029** is a large multi-feature
+"rounds 18-37" that risks compounding the Cargo.lock conflict if merged
+alongside the dedicated unblocker.
 
-Secondary: PR **#4010** (voice-webhook RLS no-release-on-error) remains
-the next security gate — approved, cannot merge. Pm-integration role
-analysis today adds four voice-OAuth integration risks (RLS release
-gap, utoipa contract drift, refresh-rotation loss, per-process rate
-limiter) plus a new api-core security finding from Phase 1.5
-(`EmailTransport::Log` leaks token URLs on prod log-aggregator paths
-whenever SMTP init fails).
+`coverage.json` is **49/49 stories done**, so planning falls back to
+the hardening sprint in `sprint-status.yaml`. Track 1 (modules under
+watch) is at 2/6 decomposed; Track 2 (quarantine burn-down) has had no
+visible progress since PR #3807 on 2026-11-25 (198 rows remain,
+2027-02-19 deadline — **~72 days left**); Track 3 (mobile-native) is
+still blocked on KMP cloud-runner egress (#2652, #2966).
+
+**Rotating role focus today**: pm-tech-lead. Observation: the current
+churn hotspots (`common/tasks.rs` 366 changes, `financial.rs` 243,
+`automation.rs` 204 over 14d) are largely outside the 6-module watch
+list, so the refactor track may not be addressing the real instability.
 
 ## Sprint progress
 
 - Sprint: **Hardening & Refactor — Modules Under Watch, release-248
-  Quarantine Burn-down, Mobile-native Backlog** (day ~18; delivery sprint
+  Quarantine Burn-down, Mobile-native Backlog** (delivery sprint
   closed 2026-11-21)
 - Workstreams:
   - **modules-under-watch** in-progress — 2/6 (reports, vote shipped;
     sso / financial / lease / llm_document remain)
   - **release-248-quarantine-burndown** in-progress — 3/201 recorded;
     198 remaining (pm-backend 190, pm-devops 6, pm-security 2);
-    deadline 2027-02-19 (**~73 days**)
-  - **mobile-native-backlog** nominally **blocked 0/4** — disposition
-    drift still open (#2652 + #2966 closed on GitHub; sprint-status
-    still `blocked`); pm-devops owns
+    deadline 2027-02-19
+  - **mobile-native-backlog** **blocked 0/4** (#2652, #2966 on cloud
+    runner egress)
 - Workstreams rollup: 0/3 done
 
 ## Shipped since last run
 
-- **Nothing merged** since 2026-12-07T04:15Z. 7 commits on `dev` this
-  window were all `.research/` dispatcher chore commits. Open CI-fix
-  PRs #4018 / #4019 / #4024 / #4025 have accumulated without landing.
+- **Nothing merged** since 2026-12-08T04:21Z. 5 commits on `dev` this
+  window are all routine/dispatcher chore (`.research/`-only).
 
-## What's next (top 5 from roadmap)
+## What's next (top 5)
 
-1. **Unblock cargo-deny gate (#4026)** — `cargo update -p serde_json
-   -p pin-project-lite` + commit regen'd `Cargo.lock`; if no patched
-   serde_json is published, evaluate a scoped time-boxed advisory
-   ignore in `backend/deny.toml` (pm-security approval).
-2. **Review + merge the stacked CI-fix PRs in order:** #4024, then
-   #4025, then #4019 / #4018. Rebase each after the cargo-deny fix.
-3. **Shepherd #4010 (voice-webhook RLS release)** through as the
-   first security-critical merge after CI is green.
-4. **Triage pm-* delivery PRs** #4016, #4015, #4013 and the quarantined
-   #3987 (sprint-status counters) — merge or close with reason.
-5. **Restart Track-1 decomposition** (sso / financial / lease /
-   llm_document, one PR per module) + the 2 pm-security quarantine
-   items once CI is green.
+1. **[high] Pick the canonical CI-unblock PR** — merge one of #4027 /
+   #4028 / #4030 (cargo-deny + migration 252 fix), close the others as
+   superseded (owner pm-devops).
+2. **[high] Confirm #3996 migration 00252 collision resolved on dev**
+   — the #4026 body says it still breaks check/test/test-shards, so a
+   green cargo-deny alone will not unblock merges (owner pm-backend).
+3. **[high] Rebase or split #4029** (rounds 18-37) onto the fixed
+   `dev` and verify it doesn't add another colliding migration number
+   (owner pm-backend / pm-tech-lead).
+4. **[medium] Add CI guards**: migration-number uniqueness check + a
+   scheduled cargo-deny run on `dev` so advisory drift surfaces before
+   the merge window (owner pm-devops).
+5. **[medium] Sequence the remaining 4 Track 1 decompositions** (sso,
+   financial, lease, llm_document) and pair them with the actual
+   churn hotspots — several are not in the current 6-module watch list
+   (owner pm-backend / pm-tech-lead).
 
 ## Blockers
 
-- **CI wedge / cargo-deny red (#4026)** — critical; `serde_json`
-  RUSTSEC advisories + yanked `pin-project-lite 0.2.17` fail every
-  backend PR including the fixes. Owner: **pm-devops** (+ pm-security
-  if advisory-ignore route).
-- **Mobile-native KMP (Track 3, 4 stories)** — high; cloud-runner
-  egress blocked (#2652, #2966). Owner: pm-devops.
-- **Track 2 burn-down pace** — medium; 3/201 done with ~73 days to
-  2027-02-19 (current rate implies well short of zero). Owner:
-  pm-backend.
-- **#2555 / #2559 stalled 132 days** — low; already in seen_signals,
-  no owner has acted. Owner: pm-scrum-master.
+- **Backend CI / merge pipeline on `dev`** — cargo-deny advisories
+  (`serde_json`, yanked `pin-project-lite`) + duplicate migration 00252
+  block every backend PR. Three overlapping fix PRs open; none merged.
+  Owner: pm-devops.
+- **mobile-native-backlog workstream (4 items)** — KMP cloud-runner
+  builds unavailable (#2652, #2966). Owner: pm-devops.
 
 ## Role focus today
 
-Rotation ran **pm-scrum-master + pm-integration** (next_index 7 →
-pm-integration; last ran 2026-11-29). Scrum Master synthesis stays on
-the cargo-deny wedge and sequencing (#4024 → #4025 → #4019/#4018 →
-#4010). Pm-integration surfaced four new voice-OAuth integration risks
-and two new action-list items (utoipa response update + reality→PM-API
-timeout audit). Next rotation: **pm-tech-lead** (index 0).
+- pm-tech-lead (rotating) + pm-scrum-master (always-on).
 
-## Per-role summary (this run)
+### pm-tech-lead one-line summary
+Merge pipeline wedged at the base on two independent failures; Track 1
+refactors at 2/6, Tracks 2–3 stalled. Six concrete next actions (two
+high, three medium, one low) and four decisions needed, chief among
+them the canonical CI-unblock PR and the fate of #4029.
 
-- **pm-scrum-master** — top blocker is cargo-deny (#4026); 5 next-actions, 4 blockers, 4 decisions needed; dispatcher starved.
-- **pm-integration** — focus on voice OAuth and RLS release discipline; #4010 is the shepherdable security gate; 4 new risks, 2 new action-list items, 3 decisions needed.
+### pm-scrum-master one-line summary
+Zero merges, four overlapping CI-fix PRs, coverage at 49/49 done so
+roadmap falls back to the hardening sprint; six next actions focused
+on consolidating the CI fix, resuming quarantine burn-down, and
+restarting Track 1 decomposition.

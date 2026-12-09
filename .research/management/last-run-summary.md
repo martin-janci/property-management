@@ -1,10 +1,11 @@
-# Last run — 2026-12-08
+# Last routine run — 2026-12-09
 
-Scrum Master + pm-integration rotation (next_index 7 → pm-integration).
-
-- **Merges since last run:** 0
-- **New backlog vectors this run:** 2 (1 security medium / 1 refactor low — api-core slice)
-- **Plans promoted this run:** 0
-- **Auto-fix actions:** 0 (no candidate met confidence=high + score≥3 + allowlist)
-- **Code-review segment:** api-core (oldest-unreviewed; 2 findings)
-- **Management artifacts:** project-state.md + action-list (2 new) + risks (4 new) + decisions.md (7 new DNs) refreshed
+- Mode: incremental (`$TRIGGER_TEXT` empty).
+- Merged PRs since last run: 0.
+- Open PRs touched: 4 (#4027, #4028, #4029, #4030).
+- Issues new/updated: 1 (#4026).
+- Code churn this run: 0 files (only `.research/` touched).
+- Phase 1.5 code review: segment `ppt-web-core` (oldest-unreviewed) — 1 medium finding (LeasesDashboardPageRoute ignores query errors).
+- Phase 1.6 rotation: pm-scrum-master + pm-tech-lead → 12 action-list additions, 10 risk additions, 7 decisions added.
+- Coverage upkeep: epic-84 re-checked (all 5 stories still `done`); coverage_cursor 9 → 10.
+- pm_cursor: 0 → 1 (pm-backend is next).

@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-08 04:15 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-09 04:20 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -49,6 +49,7 @@
 | 3 | security | IDOR: unlink_voice_device deactivates any device by ID with no owner/org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-23 (+2) | 2026-05-25 | done | plans/_archive/security-voice-device-idor.md |
 | 3 | security | SSRF: signed-document fetch + webhook-test POST issue outbound requests to unvalidated user-controlled URLs | `backend/servers/api-server/src/routes/signatures.rs` (+2) | issue #439 (+3) | 2026-05-25 | done | plans/_archive/security-ssrf-outbound-url-validation.md |
 | 3 | security | IDOR: equipment delete/update + maintenance update mutate any tenant's equipment by ID with no org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-25 (+2) | 2026-05-25 | done | plans/_archive/security-equipment-idor.md |
+| 2 | bug | LeasesDashboardPageRoute swallows query errors — API failure renders as zero stats | `frontend/apps/ppt-web/src/routes/groups/leases.tsx` (+1) | rotating-expert-review 2026-12-09 (ppt-web-core) | 2026-12-09 | open | — |
 | 2 | security | api-server EmailTransport::Log — tracing::debug! leaks reset-password / invitation URLs + tokens; Log is the PROD fallback on SMTP init-fail / EMAIL_ENABLED=false | `backend/servers/api-server/src/services/email.rs` | rotating-expert-review 2026-12-08 api-core (Phase 1.5 rust, signal: code-review-api-core-email-debug-token-leak) | 2026-12-08 | open | — |
 | 2 | security | reality-web SSO callback renders attacker-controlled error_description under the trusted domain — text phishing on /auth/callback | `frontend/apps/reality-web/src/app/[locale]/auth/callback/page.tsx` | rotating-expert-review 2026-12-06 reality-web (frontend) | 2026-12-06 | ready | plans/code-review-reality-web-oauth-error-description-phishing.md |
 | 2 | bug | api-handlers: reports/mod.rs — fault/vote/occupancy/consumption/anomalies reports silently return empty on DB error | `backend/servers/api-server/src/routes/reports/mod.rs` | rotating-expert-review 2026-12-04 api-handlers (rust + security) | 2026-12-04 | open | — |

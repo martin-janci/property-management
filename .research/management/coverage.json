@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T04:13:33Z",
+  "generated": "2026-12-09T04:15:58Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -1236,7 +1236,7 @@
         "ppt-web upload flow still server-proxied — wire direct-to-S3 upload via POST /documents/upload-url (api-client binding + UploadDocument integration; endpoint landed in #2309)"
       ],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": [
         {
           "screen_id": "ppt/upload-document",
@@ -1268,7 +1268,7 @@
         "build the signer-facing document-sign page in ppt-web (screen-map ppt/document-sign buildStatus planned→shipped; verify signature-request email delivery end-to-end; NOTE: prior task gap-84-2-no-frontend-ui-component-consuming-the failed with no PR — fresh attempt, scope to the shipped API)"
       ],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": [
         {
           "screen_id": "ppt/document-sign",
@@ -1298,7 +1298,7 @@
       ],
       "gaps": [],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": [
         {
           "screen_id": "reality/favorites",
@@ -1327,7 +1327,7 @@
       ],
       "gaps": [],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": [
         {
           "screen_id": "ppt/notification-triggers",
@@ -1355,7 +1355,7 @@
       ],
       "gaps": [],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": []
     }
   ],

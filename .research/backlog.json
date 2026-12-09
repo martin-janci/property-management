@@ -18622,6 +18622,27 @@
       "created_at": "2026-12-08",
       "updated_at": "2026-12-08",
       "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-core-leases-dashboard-ignores-query-errors",
+      "title": "LeasesDashboardPageRoute swallows query errors — API failure renders as zero stats",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-09 (ppt-web-core)"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/routes/groups/leases.tsx:721 — LeasesDashboardPageRoute reads statsQuery/expiringQuery but ignores isError; a failed fetch silently falls back to zero statistics and empty expirationOverview (lines 724-740), and LeasesDashboardPage has no error prop in its interface (frontend/apps/ppt-web/src/features/leases/pages/LeasesDashboardPage.tsx:10-22), so API failure is rendered as no leases / 0 % occupancy / 0 revenue with no indicator or retry."
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/leases.tsx",
+        "frontend/apps/ppt-web/src/features/leases/pages/LeasesDashboardPage.tsx"
+      ],
+      "created_at": "2026-12-09",
+      "updated_at": "2026-12-09",
+      "plan": null
     }
   ]
 }
