@@ -867,18 +867,6 @@
       "last_updated": "2026-12-01T04:31:37Z"
     },
     {
-      "id": "pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39",
-      "action": "Update the sprint-status.yaml counters and notes to cover #3971-#3975 and #3981. Say these are hardening PRs, not decompositions, and do not change items_completed.",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-01",
-      "first_open_at": "2026-12-01T04:13:46Z"
-    },
-    {
       "id": "code-review-mobile-rn-sync-components-zero-tests",
       "action": "mobile sync/* components ship with zero tests; shell tests jest.mock them to null — offline-sync UI untested",
       "owner_role": "pm-qa",
