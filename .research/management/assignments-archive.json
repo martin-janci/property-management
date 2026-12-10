@@ -35745,6 +35745,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "pm-devops-fix-cargo-deny-advisories-2026-12-10",
+      "branch": "auto-impl/pm-devops-fix-cargo-deny-advisories-2026-2da27544",
+      "status": "merged",
+      "claimed_at": "2026-12-10T18:40:38Z",
+      "last_updated": "2026-12-10T22:30:16Z",
+      "status_changed_at": "2026-12-10T22:30:16Z",
+      "pr_number": 4041,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4041",
+      "merged_at": "2026-12-10T22:28:32Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4041 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=lockfile-only cargo update serde_json 1.0.154->1.0.157 (RUSTSEC-2026-0649/0650/0659) + serde/serde_core/serde_derive 1.0.229->1.0.230 + pin-project-lite 0.2.17->0.2.19 (yanked); clears dev-wide cargo-deny advisories. Dispatcher-authored unblock; duplicates untracked #4027/#4028 (non-auto-impl branches). [extended fa280d6f8: lettre 0.11.24->0.11.26 + email-encoding 0.4.4 clears RUSTSEC-2026-0665..0669] [merged via direct REST merge; MCP merge tool absent in cloud env]",
+      "reviewer_summary": "verdict=approve head_oid=fa280d6f83d25aa8f96c6cd7b72bf563274aaae3 note=cargo-deny now PASSES on fa280d6f (lettre 0.11.24->0.11.26 RUSTSEC-2026-0665..0669 resolved; serde/serde_json/pin-project-lite bumps correct); Cargo.lock-only; required checks check+test green; mergeable=clean. Re-reviewed by scheduled dispatcher 2026-12-10.",
+      "last_reviewed_oid": "fa280d6f83d25aa8f96c6cd7b72bf563274aaae3",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-devops-monitor-research-land-replay-2026-12-05",
       "branch": "auto-impl/pm-devops-monitor-research-land-replay-2-52a46664",
       "status": "merged",
@@ -42632,5 +42654,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-10T04:37:48Z"
+  "archived_at": "2026-12-10T22:34:23Z"
 }
