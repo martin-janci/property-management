@@ -1,5 +1,41 @@
 //! Business logic services.
 
+use std::future::Future;
+
+/// Spawn an api-server background worker under panic supervision.
+///
+/// Thin adapter over [`common::tasks::spawn_supervised`] with the default
+/// restart policy api-server workers share. The long-running workers
+/// (`ReportWorker`, `AutomationWorker`, the push-fanout / quiet-hours / digest
+/// / syndication drains, …) are detached poll loops whose `JoinHandle` the
+/// caller in `main.rs` deliberately drops. A bare `tokio::spawn(loop { … })`
+/// means a panic inside a poll iteration (an `unwrap` on an unexpected `None`,
+/// an arithmetic overflow in a formatter, a malformed row, …) unwinds the task
+/// and *silently* kills the worker for the rest of the process — the
+/// `JoinError` lands in the dropped handle, so there is no log, no metric and
+/// no restart. Routing every worker spawn site through this adapter means such
+/// a panic is caught, logged + counted (`supervised_worker_panics_total`), and
+/// the loop restarted instead of being swallowed.
+///
+/// `make_future` is a factory re-invoked once per attempt, so capture cloneable
+/// / `Arc` state and rebuild the loop future on each call. Every new background
+/// worker route MUST spawn through this adapter and ship a supervision contract
+/// test (see `tests/worker_supervision_contract_tests.rs`).
+pub fn spawn_supervised_worker<F, Fut>(
+    name: &'static str,
+    make_future: F,
+) -> tokio::task::JoinHandle<()>
+where
+    F: FnMut() -> Fut + Send + 'static,
+    Fut: Future<Output = ()> + Send + 'static,
+{
+    common::tasks::spawn_supervised(
+        name,
+        make_future,
+        common::tasks::SupervisorConfig::default(),
+    )
+}
+
 pub mod accounting;
 pub mod actions;
 pub mod auth;
