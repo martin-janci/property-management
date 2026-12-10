@@ -1,9 +1,44 @@
 {
-  "generated": "2026-12-06T10:36:15Z",
+  "generated": "2026-12-09T20:37:22Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-12-09T20:37:22Z",
+      "prs_scanned": 15,
+      "clean": [
+        4002,
+        4030,
+        3975,
+        3974,
+        3955,
+        3950,
+        3949,
+        3948,
+        3954,
+        3953,
+        3952,
+        3951,
+        3947
+      ],
+      "with_issues": [
+        {
+          "pr": 3976,
+          "issue": 4032,
+          "findings": 1,
+          "specialist": "mobile-rn",
+          "note": "isCredentialActive ignores validFrom lower bound"
+        },
+        {
+          "pr": 3957,
+          "issue": 4033,
+          "findings": 1,
+          "specialist": "mobile-rn",
+          "note": "contact & building_access payloads unwired; silent success no-op"
+        }
+      ]
+    },
     {
       "run_at": "2026-12-06T10:36:15Z",
       "prs_scanned": 15,
@@ -583,35 +618,6 @@
         }
       ],
       "note": "15 newest unreviewed PRs merged to dev (all > #3496, none labeled post-merge-reviewed); 14 are well-tested code-review fixes (atomicity, role-mutation guard, honest 501, JWT exp fail-closed, ProtectedRoute wiring, error-honesty, i18n). 1 follow-up (#3531). PR labels not applied (gh writes 403 in cloud; dispatcher owns dedup via this artifact)."
-    },
-    {
-      "run_at": "2026-11-13T22:40:45Z",
-      "prs_scanned": 15,
-      "clean": [
-        3494,
-        3493,
-        3495,
-        3492,
-        3496,
-        3491,
-        3490,
-        3487,
-        3484,
-        3478,
-        3481,
-        3479,
-        3486,
-        3485
-      ],
-      "with_issues": [
-        {
-          "pr": 3489,
-          "issue": 3502,
-          "findings": 1,
-          "specialist": "frontend",
-          "note": "price-map SegmentedControl toggle labels hardcoded Slovak on 6-locale portal (low)"
-        }
-      ]
     }
   ]
 }
