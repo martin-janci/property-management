@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-07T06:33:59Z",
+  "archived_at": "2026-12-10T08:28:52Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -37728,6 +37728,25 @@
         "merged_pr": 3692,
         "merged_at": "2026-11-21T08:43:19Z",
         "at": "2026-11-21T10:30:37Z"
+      }
+    },
+    {
+      "id": "pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39",
+      "action": "Update the sprint-status.yaml counters and notes to cover #3971-#3975 and #3981. Say these are hardening PRs, not decompositions, and do not change items_completed.",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01 | gc1-reconcile 2026-12-10T08:28:52Z",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": 3987,
+        "merged_at": null,
+        "at": "2026-12-10T08:28:52Z"
       }
     },
     {
