@@ -130,3 +130,34 @@ async fn list_import_history_total_is_full_count_not_page_len(pool: PgPool) {
         "total must be the full match count (101), not the capped page length ({page_len})"
     );
 }
+
+// Regression: an explicit, oversized `?limit=` must be clamped to the
+// documented `MAX_LIST_LIMIT` (100) ceiling before it reaches SQL — an
+// unbounded page size is a resource-exhaustion vector. The sibling
+// user-scoped endpoint pins this in
+// `imports_happy_path_tests::list_import_jobs_over_max_limit_is_capped_at_100`;
+// this is the agency-scoped mirror. With 101 jobs and `?limit=100000` the page
+// must hold 100 rows (not all 101), while `total` still reports the full 101.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn list_import_history_over_max_limit_is_capped_at_100(pool: PgPool) {
+    let user = seed_user(&pool, "over-max-limit").await;
+    let agency_id = seed_agency_with_member(&pool, user, "over-max-limit").await;
+    seed_agency_import_jobs(&pool, agency_id, user, 101).await;
+    let token = mint_token(user);
+    let app = agency_imports_router(pool);
+
+    let path = format!("/api/v1/agencies/{agency_id}/imports?limit=100000");
+    let (status, body) = get_json(&app, &path, &token).await;
+    assert!(status.is_success(), "expected 2xx, got {status}");
+
+    let page_len = body["jobs"].as_array().expect("jobs array").len();
+    let total = body["total"].as_i64().expect("total i64");
+    assert_eq!(
+        page_len, 100,
+        "an over-max ?limit= must be clamped to 100, got {page_len}"
+    );
+    assert_eq!(
+        total, 101,
+        "total must remain the full match count (101) regardless of the page cap"
+    );
+}

@@ -1,6 +1,6 @@
 # Action List — PPT Research Routine
 
-Generated: 2026-12-09T04:05:00Z
+Generated: 2026-12-10T04:30:00Z
 
 
 | id | owner | priority | status | action |
@@ -121,3 +121,11 @@ Generated: 2026-12-09T04:05:00Z
 | pm-tech-lead-add-a-ci-guard-against-duplicate-migration-numbers-a-filename-prefix-uni-2026-12-09 | pm-tech-lead | medium | open | Add a CI guard against duplicate migration numbers (a filename-prefix uniqueness check) and a scheduled cargo-deny run on dev. The two base-level breakages from 2026-12-07 reached dev unnoticed. |
 | pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09 | pm-tech-lead | medium | open | Sequence the 4 remaining Track 1 decompositions (sso, financial, lease, llm_document). Pair them with the churn hotspots: financial.rs repo (243 changes), automation.rs, person_month_submissions.rs, membership.rs, and common/tasks.rs (366). Several of these are not in the 6-module watch list. |
 | pm-tech-lead-re-evaluate-track-3-mobile-native-blocked-on-2652-2966-and-the-parked-nf-2026-12-09 | pm-tech-lead | low | open | Re-evaluate Track 3 (mobile-native, blocked on #2652/#2966) and the parked NFR baselining. Either assign an owner and date to the egress unblock or explicitly defer Track 3 out of this sprint. |
+| gh-issue-4032 | pm-tech-lead | medium | open | Follow-up: NFC credential validity check ignores validFrom lower bound (PR #3976) (Closes #4032) |
+| gh-issue-4033 | pm-tech-lead | medium | open | Follow-up: QR scan contact & building_access payloads have no wired consumer — silent no-op (PR #3957) (Closes #4033) |
+| pm-backend-shepherd-4031-canonical-cargo-deny-fix-2026-12-10 | pm-backend | high | open | Shepherd PR #4031 (10-line lockfile-only cargo update) as the canonical cargo-deny fix; close #4006/#4018/#4024/#4025/#4027/#4028/#4030 as superseded. Pair with #4019 (migration renumber) as the second-half canonical unblock. |
+| pm-backend-add-ci-guard-duplicate-migration-prefix-2026-12-10 | pm-devops | high | open | Add a backend.yml early-stage CI guard that fails the workflow when two files under backend/crates/db/migrations/ share the same NNNNN_ numeric prefix. Direct guard against #3996 recurring. Pair with a scheduled nightly cargo-deny on dev that opens an issue on hit. |
+| pm-backend-retag-4032-4033-pm-frontend-2026-12-10 | pm-scrum-master | medium | open | Re-tag gh-issue-4032 (NFC validFrom lower bound) and gh-issue-4033 (QR scan silent no-op) to owner_role=pm-frontend and set priority=medium. Both are React Native mobile (frontend/apps/mobile/), not backend; current pm-backend tag queues them against the KMP cloud-runner block. |
+| pm-backend-track1-rescope-churn-hotspots-2026-12-10 | pm-tech-lead | medium | open | Re-scope Track 1 (modules-under-watch) against the current 14-day churn window. Open hotspots backend/servers/api-server/src/routes/common/tasks.rs (366), financial.rs (243), automation.rs (204), person_month_submissions.rs (178), membership.rs (173) only partially overlap the 6-module list. Decide: extend watch list, or Track 1b for non-watch hotspots. |
+| pm-backend-resume-quarantine-burndown-gated-pg-lane-2026-12-10 | pm-backend | medium | open | Resume pm-backend release-248 quarantine burn-down: open a PR that moves the first 10-20 'requires Postgres test DB' rows out of .github/quarantine/registry.toml by enabling them in a gated Postgres integration lane. Zero merged progress in 15 days; 72 days to 2027-02-19 deadline. Prefer FIX+DELETE over bumping due. |
+| pm-scrum-master-formal-track3-rescope-or-owner-date-2026-12-10 | pm-scrum-master | medium | open | Formally re-scope Track 3 (mobile-native, 4 blocked items) out of the current sprint OR assign a concrete pm-devops owner-and-date for the #2652/#2966 cloud-runner egress unblock. The workstream has been blocked for 19 days without a concrete unblock plan. |
