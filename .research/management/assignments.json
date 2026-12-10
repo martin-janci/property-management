@@ -135,6 +135,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-backend-add-ci-guard-duplicate-migration-prefix-2026-12-10",
+      "branch": "auto-impl/pm-backend-add-ci-guard-duplicate-migrat-58a0e491",
+      "status": "in-progress",
+      "claimed_at": "2026-12-10T04:35:58Z",
+      "last_updated": "2026-12-10T04:35:58Z",
+      "status_changed_at": "2026-12-10T04:35:58Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     }
   ],
   "generated": "2026-12-10T02:28:31Z"
