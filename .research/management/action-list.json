@@ -1727,6 +1727,46 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-09",
       "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "gh-issue-4032",
+      "action": "Follow-up: NFC credential validity check ignores validFrom lower bound (PR #3976) (Closes #4032)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-10T02:28:31Z (#4032)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-10T02:28:31Z",
+      "issue_ref": {
+        "number": 4032,
+        "url": "https://github.com/martin-janci/property-management/issues/4032",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4033",
+      "action": "Follow-up: QR scan contact & building_access payloads have no wired consumer — silent no-op (PR #3957) (Closes #4033)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-10T02:28:31Z (#4033)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-10T02:28:31Z",
+      "issue_ref": {
+        "number": 4033,
+        "url": "https://github.com/martin-janci/property-management/issues/4033",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
     }
   ],
   "generated": "2026-12-09T04:05:00Z"
