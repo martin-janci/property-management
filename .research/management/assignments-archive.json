@@ -35515,6 +35515,30 @@
       "merge_attempted_at": "2026-11-21T08:43:19Z"
     },
     {
+      "task_id": "pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39",
+      "branch": "auto-impl/pm-backend-update-the-sprint-status-yaml-da263842",
+      "status": "failed",
+      "claimed_at": "2026-12-01T10:31:59Z",
+      "last_updated": "2026-12-10T04:37:48Z",
+      "status_changed_at": "2026-12-10T04:37:48Z",
+      "pr_number": 3987,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/3987",
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": " [quarantine SLA: no operator action in 7d; PR #3987 closed, issue #4034 opened]",
+      "reviewer_summary": "verdict=approve head_oid=b8e7c9825517c4f39881b47b58f87264367ade24 note=yaml-valid note-accurate noncode +1/-0 sprint-status; review-post 422 own-pr",
+      "last_reviewed_oid": "b8e7c9825517c4f39881b47b58f87264367ade24",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 3,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-01T12:40:24Z",
+      "quarantined_at": "2026-12-02T16:26:32Z",
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
+    },
+    {
       "task_id": "pm-backend-violations-add-evidence-authz-gap-3164",
       "branch": "auto-impl/pm-backend-violations-add-evidence-authz-ed29b6b0",
       "status": "failed",
@@ -42608,5 +42632,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-09T10:34:03Z"
+  "archived_at": "2026-12-10T04:37:48Z"
 }

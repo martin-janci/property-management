@@ -1787,7 +1787,7 @@
       "priority": "high",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "in-progress",
       "deadline": null,
       "source": "pm-analysis 2026-12-10",
       "first_open_at": "2026-12-10T04:30:00Z"
