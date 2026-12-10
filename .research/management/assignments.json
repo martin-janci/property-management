@@ -115,18 +115,18 @@
     {
       "task_id": "pm-backend-add-ci-guard-duplicate-migration-prefix-2026-12-10",
       "branch": "auto-impl/pm-backend-add-ci-guard-duplicate-migrat-58a0e491",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-10T04:35:58Z",
-      "last_updated": "2026-12-10T04:35:58Z",
-      "status_changed_at": "2026-12-10T04:35:58Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-10T04:45:07Z",
+      "status_changed_at": "2026-12-10T04:45:07Z",
+      "pr_number": 4035,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4035",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4035 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=nightly cargo-deny issue-opener added; dup-migration-prefix guard ALREADY on dev (#1755/#1969) — verified, not duplicated",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -135,5 +135,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-10T04:37:48Z"
+  "generated": "2026-12-10T04:45:07Z"
 }
