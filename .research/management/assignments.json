@@ -5,7 +5,7 @@
       "branch": "auto-impl/pm-scrum-master-next-watch-module-decomp-c89d6605",
       "status": "review",
       "claimed_at": "2026-12-02T14:30:22Z",
-      "last_updated": "2026-12-10T04:37:48Z",
+      "last_updated": "2026-12-10T10:33:06Z",
       "status_changed_at": "2026-12-03T00:56:26Z",
       "pr_number": 4000,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4000",
@@ -27,7 +27,7 @@
       "branch": "auto-impl/code-review-api-handlers-voice-webhook-r-3f1f3f45",
       "status": "review",
       "claimed_at": "2026-12-03T12:33:12Z",
-      "last_updated": "2026-12-10T04:37:48Z",
+      "last_updated": "2026-12-10T10:33:06Z",
       "status_changed_at": "2026-12-03T13:14:09Z",
       "pr_number": 4010,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4010",
@@ -49,7 +49,7 @@
       "branch": "auto-impl/pm-devops-quarantine-burn-pm-devops-rows-33acec28",
       "status": "review",
       "claimed_at": "2026-12-05T06:32:35Z",
-      "last_updated": "2026-12-10T04:37:48Z",
+      "last_updated": "2026-12-10T10:33:06Z",
       "status_changed_at": "2026-12-05T08:31:38Z",
       "pr_number": 4013,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4013",
@@ -73,7 +73,7 @@
       "branch": "auto-impl/pm-scrum-master-supervise-report-automat-8a583676",
       "status": "review",
       "claimed_at": "2026-12-05T08:31:38Z",
-      "last_updated": "2026-12-10T04:37:48Z",
+      "last_updated": "2026-12-10T10:33:06Z",
       "status_changed_at": "2026-12-05T08:57:44Z",
       "pr_number": 4015,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4015",
@@ -95,7 +95,7 @@
       "branch": "auto-impl/pm-qa-worker-supervision-contract-test-2-306fd049",
       "status": "review",
       "claimed_at": "2026-12-05T08:31:38Z",
-      "last_updated": "2026-12-10T04:37:48Z",
+      "last_updated": "2026-12-10T10:33:06Z",
       "status_changed_at": "2026-12-05T09:26:42Z",
       "pr_number": 4016,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4016",
@@ -117,7 +117,7 @@
       "branch": "auto-impl/pm-backend-add-ci-guard-duplicate-migrat-58a0e491",
       "status": "review",
       "claimed_at": "2026-12-10T04:35:58Z",
-      "last_updated": "2026-12-10T04:45:07Z",
+      "last_updated": "2026-12-10T10:33:06Z",
       "status_changed_at": "2026-12-10T04:45:07Z",
       "pr_number": 4035,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4035",
@@ -135,5 +135,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-10T08:29:06Z"
+  "generated": "2026-12-10T10:33:06Z"
 }
