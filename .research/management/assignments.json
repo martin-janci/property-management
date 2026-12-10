@@ -133,7 +133,29 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-devops-fix-cargo-deny-advisories-2026-12-10",
+      "branch": "auto-impl/pm-devops-fix-cargo-deny-advisories-2026-2da27544",
+      "status": "review",
+      "claimed_at": "2026-12-10T18:40:38Z",
+      "last_updated": "2026-12-10T18:46:45Z",
+      "status_changed_at": "2026-12-10T18:40:38Z",
+      "pr_number": 4041,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4041",
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4041 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=lockfile-only cargo update serde_json 1.0.154->1.0.157 (RUSTSEC-2026-0649/0650/0659) + serde/serde_core/serde_derive 1.0.229->1.0.230 + pin-project-lite 0.2.17->0.2.19 (yanked); clears dev-wide cargo-deny advisories. Dispatcher-authored unblock; duplicates untracked #4027/#4028 (non-auto-impl branches). [extended fa280d6f8: lettre 0.11.24->0.11.26 + email-encoding 0.4.4 clears RUSTSEC-2026-0665..0669]",
+      "reviewer_summary": "verdict=changes head_oid=600553cd9e455f73a19640b43cb8a6149d1d6a1a note=serde/serde_json/pin-project-lite bumps correct, but cargo-deny still FAILED (advisories): 5 new lettre 0.11.24 vulns RUSTSEC-2026-0665..0669 unaddressed. [dispatcher addressed inline: pushed lettre->0.11.26 commit fa280d6f8; head moved -> re-review next run]",
+      "last_reviewed_oid": "600553cd9e455f73a19640b43cb8a6149d1d6a1a",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-10T14:30:42Z"
+  "generated": "2026-12-10T18:47:02Z"
 }
