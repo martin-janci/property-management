@@ -1,0 +1,206 @@
+{
+  "generated": "2026-12-10T04:17:00Z",
+  "signals": [
+    {
+      "id": "stalled-review-pr-3945",
+      "type": "stalled-review",
+      "source": "PR #3945",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "evidence": [
+        "PR #3945 (chore(deps): bump the npm-minor-patch group across 1 directory with 29 updates) open 10 days, 0 reviews, author dependabot[bot]"
+      ]
+    },
+    {
+      "id": "stalled-review-pr-3987",
+      "type": "stalled-review",
+      "source": "PR #3987",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "PR #3987 (pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39) open 8 days; only COMMENTED by copilot-pull-request-reviewer[bot], no human reviewDecision"
+      ]
+    },
+    {
+      "id": "stalled-review-pr-4000",
+      "type": "stalled-review",
+      "source": "PR #4000",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "PR #4000 (pm-scrum-master-next-watch-module-decompose-2026-12-02) open 7d 11h; 5 COMMENTED entries (4 bot + 1 self) with no APPROVED/CHANGES_REQUESTED decision"
+      ]
+    },
+    {
+      "id": "code-review-mobile-rn-silent-mutate-onerror-family",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-rn",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "frontend/apps/mobile/src/screens/messages/NewMessageScreen.tsx:110 — startThread mutate() has onSuccess only, no onError",
+        "frontend/apps/mobile/src/screens/notifications/NotificationsScreen.tsx:208,214 — markAll + markOne mutate() have onSuccess only, no onError",
+        "frontend/apps/mobile/src/screens/announcements/AnnouncementDetailScreen.tsx:110 — acknowledge mutate() has onSuccess only, no onError",
+        "Same silent-fail pattern as the known ThreadDetailScreen send bug — four additional production code paths"
+      ],
+      "expert": "frontend",
+      "files": [
+        "frontend/apps/mobile/src/screens/messages/NewMessageScreen.tsx",
+        "frontend/apps/mobile/src/screens/notifications/NotificationsScreen.tsx",
+        "frontend/apps/mobile/src/screens/announcements/AnnouncementDetailScreen.tsx"
+      ]
+    },
+    {
+      "id": "code-review-mobile-rn-announcement-detail-no-tests",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-rn",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "frontend/apps/mobile/src/screens/announcements/AnnouncementDetailScreen.tsx — 526-line screen with read-receipt + acknowledge mutation + file-size/date formatting has no dedicated *.test.* file (only App.* smoke references)",
+        "Sibling AnnouncementsScreen has 2 test files; the detail screen is the test gap"
+      ],
+      "expert": "tester",
+      "files": [
+        "frontend/apps/mobile/src/screens/announcements/AnnouncementDetailScreen.tsx"
+      ]
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate — stalled-review signals at score 1 (below the ≥3 bar); code-review signals at confidence=medium (below the high-confidence bar); no screen-map-drift/orphan or fixme-in-merged-code emitted",
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/<today>.md && head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state.json diff vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no re-scored signal id",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-cap",
+      "passed": true,
+      "command": "no score > 8",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-decay",
+      "passed": true,
+      "command": "decay check on open items > 14d",
+      "observed": "no candidates (oldest open is 2026-12-01, 9d)",
+      "expected": "all decayed or dropped"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "new plans this run have adversarial pass annotation",
+      "observed": "0 new plans",
+      "expected": "all have annotation"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "≤2 new plans this run",
+      "observed": "0",
+      "expected": "≤2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only | grep -v ^.research/",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "secrets/private hostnames check",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md byte-identical to regen",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "brief cursors match prior run if phase failed",
+      "observed": "no phases failed",
+      "expected": "consistent"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior-run plans still exist",
+      "observed": "all present",
+      "expected": "all present"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count ≥ HEAD",
+      "observed": "24 ≥ 24",
+      "expected": "≥"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md byte-identical to regen",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix caps",
+      "observed": "0 actions",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts + pm_cursor + coverage_cursor",
+      "observed": "pm_cursor=2, coverage_cursor=11/13",
+      "expected": "all in range"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram token value",
+      "observed": "0 matches",
+      "expected": "0"
+    }
+  ]
+}
