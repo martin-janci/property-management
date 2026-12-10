@@ -867,18 +867,6 @@
       "last_updated": "2026-12-01T04:31:37Z"
     },
     {
-      "id": "pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39",
-      "action": "Update the sprint-status.yaml counters and notes to cover #3971-#3975 and #3981. Say these are hardening PRs, not decompositions, and do not change items_completed.",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-01",
-      "first_open_at": "2026-12-01T04:13:46Z"
-    },
-    {
       "id": "code-review-mobile-rn-sync-components-zero-tests",
       "action": "mobile sync/* components ship with zero tests; shell tests jest.mock them to null — offline-sync UI untested",
       "owner_role": "pm-qa",
@@ -1727,7 +1715,121 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-09",
       "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "gh-issue-4032",
+      "action": "Follow-up: NFC credential validity check ignores validFrom lower bound (PR #3976) (Closes #4032)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-10T02:28:31Z (#4032)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-10T02:28:31Z",
+      "issue_ref": {
+        "number": 4032,
+        "url": "https://github.com/martin-janci/property-management/issues/4032",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4033",
+      "action": "Follow-up: QR scan contact & building_access payloads have no wired consumer — silent no-op (PR #3957) (Closes #4033)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-10T02:28:31Z (#4033)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-10T02:28:31Z",
+      "issue_ref": {
+        "number": 4033,
+        "url": "https://github.com/martin-janci/property-management/issues/4033",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "pm-backend-shepherd-4031-canonical-cargo-deny-fix-2026-12-10",
+      "action": "Shepherd PR #4031 (10-line lockfile-only cargo update) as the canonical cargo-deny fix; close #4006/#4018/#4024/#4025/#4027/#4028/#4030 as superseded. Pair with #4019 (migration renumber) as the second-half canonical unblock.",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10",
+      "first_open_at": "2026-12-10T04:30:00Z"
+    },
+    {
+      "id": "pm-backend-add-ci-guard-duplicate-migration-prefix-2026-12-10",
+      "action": "Add a backend.yml early-stage CI guard that fails the workflow when two files under backend/crates/db/migrations/ share the same NNNNN_ numeric prefix. Direct guard against #3996 recurring. Pair with a scheduled nightly cargo-deny on dev that opens an issue on hit.",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "in-progress",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10",
+      "first_open_at": "2026-12-10T04:30:00Z"
+    },
+    {
+      "id": "pm-backend-retag-4032-4033-pm-frontend-2026-12-10",
+      "action": "Re-tag gh-issue-4032 (NFC validFrom lower bound) and gh-issue-4033 (QR scan silent no-op) to owner_role=pm-frontend and set priority=medium. Both are React Native mobile (frontend/apps/mobile/), not backend; current pm-backend tag queues them against the KMP cloud-runner block.",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10",
+      "first_open_at": "2026-12-10T04:30:00Z"
+    },
+    {
+      "id": "pm-backend-track1-rescope-churn-hotspots-2026-12-10",
+      "action": "Re-scope Track 1 (modules-under-watch) against the current 14-day churn window. Open hotspots backend/servers/api-server/src/routes/common/tasks.rs (366), financial.rs (243), automation.rs (204), person_month_submissions.rs (178), membership.rs (173) only partially overlap the 6-module list. Decide: extend watch list, or Track 1b for non-watch hotspots.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10",
+      "first_open_at": "2026-12-10T04:30:00Z"
+    },
+    {
+      "id": "pm-backend-resume-quarantine-burndown-gated-pg-lane-2026-12-10",
+      "action": "Resume pm-backend release-248 quarantine burn-down: open a PR that moves the first 10-20 'requires Postgres test DB' rows out of .github/quarantine/registry.toml by enabling them in a gated Postgres integration lane. Zero merged progress in 15 days; 72 days to 2027-02-19 deadline. Prefer FIX+DELETE over bumping due.",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "pm-backend-shepherd-4031-canonical-cargo-deny-fix-2026-12-10",
+      "depends_on": [
+        "pm-backend-shepherd-4031-canonical-cargo-deny-fix-2026-12-10"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10",
+      "first_open_at": "2026-12-10T04:30:00Z"
+    },
+    {
+      "id": "pm-scrum-master-formal-track3-rescope-or-owner-date-2026-12-10",
+      "action": "Formally re-scope Track 3 (mobile-native, 4 blocked items) out of the current sprint OR assign a concrete pm-devops owner-and-date for the #2652/#2966 cloud-runner egress unblock. The workstream has been blocked for 19 days without a concrete unblock plan.",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10",
+      "first_open_at": "2026-12-10T04:30:00Z"
     }
   ],
-  "generated": "2026-12-09T04:05:00Z"
+  "generated": "2026-12-10T04:30:00Z"
 }

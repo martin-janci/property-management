@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-09T04:05:00Z",
+  "generated": "2026-12-10T04:30:00Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1457,6 +1457,28 @@
       "owner_role": "pm-tech-lead",
       "trigger": null,
       "status": "open"
+    },
+    {
+      "id": "pm-backend-mobile-rn-followups-mistagged-pm-backend-2026-12-10",
+      "risk": "Auto-ingested post-merge follow-up issues gh-issue-4032 (NFC validFrom lower bound) and gh-issue-4033 (QR scan silent no-op) are tagged owner_role=pm-backend when they are React Native mobile (frontend/apps/mobile/, not backend). Both contain security-adjacent correctness gaps (medium). If left under pm-backend they get queued against the KMP cloud-runner block and stall indefinitely; if re-tagged pm-frontend they can land as normal RN PRs.",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Re-tag both items to owner_role=pm-frontend in action-list.json this run (action id pm-backend-retag-4032-4033-pm-frontend-2026-12-10). Add a dispatcher-ingest heuristic that tags mobile-RN follow-up issues (branch slug mobile-rn-* or path frontend/apps/mobile/*) as pm-frontend rather than pm-backend.",
+      "owner_role": "pm-backend",
+      "trigger": "Any auto-ingested issue referencing frontend/apps/mobile/ tagged owner_role=pm-backend",
+      "status": "open",
+      "source": "pm-backend 2026-12-10"
+    },
+    {
+      "id": "pm-backend-racing-fix-prs-queue-grew-to-eight-2026-12-10",
+      "risk": "Open-PR queue now holds seven overlapping cargo-deny + migration-00252 fix PRs (#4006/#4018/#4024/#4025/#4027/#4028/#4030) PLUS #4031 (new, lockfile-only). The dispatcher appears to still be opening further fix attempts against a red base; each new PR adds to the rebase contention when the first winner lands. Risk is self-amplifying: the longer the base stays red, the more racers accumulate.",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Dispatcher should stop generating further cargo-deny-advisory / migration-00252 fix plans until one of #4031 (cargo-deny canonical) + #4019 (migration canonical) merges. Add a dispatcher Phase 2 skip rule: if N>=3 open PRs share the same backlog_ref.plan slug, do not promote a new one. Mark all seven racers 'superseded by #4031 + #4019' explicitly.",
+      "owner_role": "pm-devops",
+      "trigger": "Count of open PRs whose title matches /unblock .*CI|cargo-deny|migration 0025/ >= 4",
+      "status": "open",
+      "source": "pm-backend 2026-12-10"
     }
   ]
 }
