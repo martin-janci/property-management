@@ -49,18 +49,18 @@
     {
       "task_id": "code-review-api-handlers-webhook-ssrf-loopback-failopen-retry1",
       "branch": "auto-impl/code-review-api-handlers-webhook-ssrf-lo-7c706401",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-11T10:32:04Z",
-      "last_updated": "2026-12-11T10:32:04Z",
-      "status_changed_at": "2026-12-11T10:32:04Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-11T11:27:23Z",
+      "status_changed_at": "2026-12-11T11:27:23Z",
+      "pr_number": 4049,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4049",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4049 status=partial→review specialist=rust-backend scope_drift=false note=execute_webhook fail-closed (resolve+validate_resolved_addrs+pin addrs+redirect none); 2 IG3 tests; clippy green 9 crates; integrations tests 279+7 pass; accounting-server test unrunnable (no DB) — CI authoritative; sibling subscriptions.rs fail-open filed as follow-up. dispatcher opened draft PR (branch existed, 2 commits ahead)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -91,5 +91,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-11T08:36:06Z"
+  "generated": "2026-12-11T11:27:56Z"
 }
