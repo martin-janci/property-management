@@ -659,6 +659,55 @@ impl PortfolioAnalyticsRepository {
         Ok(trends)
     }
 
+    // ======================== Metric Catalog (Story 140.5) ========================
+
+    /// List the canonical KPI metric catalog. `portfolio_metric_catalog` is
+    /// system-scoped reference data (no org_id / no RLS), so this read is not
+    /// tenant-filtered.
+    pub async fn list_metric_catalog(
+        &self,
+        active_only: bool,
+    ) -> Result<Vec<PortfolioMetricCatalogEntry>, AppError> {
+        let entries = sqlx::query_as::<_, PortfolioMetricCatalogEntry>(
+            r#"
+            SELECT metric_name, display_name, description, category, unit,
+                   is_monetary, default_period_type, is_higher_better,
+                   is_active, created_at, updated_at
+            FROM portfolio_metric_catalog
+            WHERE ($1 = false OR is_active = true)
+            ORDER BY category NULLS LAST, metric_name
+            "#,
+        )
+        .bind(active_only)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(|e| AppError::Database(e.to_string()))?;
+
+        Ok(entries)
+    }
+
+    /// Fetch a single catalog entry by its canonical `metric_name`.
+    pub async fn get_metric_catalog_entry(
+        &self,
+        metric_name: &str,
+    ) -> Result<Option<PortfolioMetricCatalogEntry>, AppError> {
+        let entry = sqlx::query_as::<_, PortfolioMetricCatalogEntry>(
+            r#"
+            SELECT metric_name, display_name, description, category, unit,
+                   is_monetary, default_period_type, is_higher_better,
+                   is_active, created_at, updated_at
+            FROM portfolio_metric_catalog
+            WHERE metric_name = $1
+            "#,
+        )
+        .bind(metric_name)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(|e| AppError::Database(e.to_string()))?;
+
+        Ok(entry)
+    }
+
     // ======================== Alert Rules (Story 140.6) ========================
 
     pub async fn create_alert_rule(

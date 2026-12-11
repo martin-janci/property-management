@@ -40,6 +40,25 @@ pub enum AggregationPeriod {
     Yearly,
 }
 
+/// Unit vocabulary for [`PortfolioMetricCatalogEntry`] — mirrors the
+/// `portfolio_metric_unit` Postgres enum (00255).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ToSchema, sqlx::Type)]
+#[sqlx(type_name = "portfolio_metric_unit", rename_all = "snake_case")]
+#[serde(rename_all = "snake_case")]
+pub enum MetricUnit {
+    Percent,
+    Ratio,
+    Currency,
+    CurrencyPerUnit,
+    CurrencyPerSqm,
+    Count,
+    Days,
+    Months,
+    Hours,
+    Kwh,
+    Score,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema, sqlx::Type)]
 #[sqlx(type_name = "comparison_scope", rename_all = "snake_case")]
 #[serde(rename_all = "snake_case")]
@@ -328,7 +347,8 @@ pub struct PortfolioTrend {
     pub change_pct: Option<Decimal>,
 
     pub period_type: AggregationPeriod,
-    pub currency: Option<String>,
+    /// `portfolio_trends.currency` is NOT NULL DEFAULT 'EUR' (00255).
+    pub currency: String,
     pub notes: Option<String>,
 
     pub created_at: DateTime<Utc>,
@@ -342,8 +362,30 @@ pub struct RecordTrend {
     pub value: Decimal,
     #[serde(default = "default_period")]
     pub period_type: AggregationPeriod,
-    pub currency: Option<String>,
+    #[serde(default = "default_currency")]
+    pub currency: String,
     pub notes: Option<String>,
+}
+
+/// A canonical KPI definition from `portfolio_metric_catalog` (00255).
+///
+/// The catalog turns the free-form `portfolio_trends.metric_name` into a
+/// documented vocabulary: each entry declares the metric's unit, whether it is
+/// monetary (so `currency` is meaningful), the category it rolls up to, and the
+/// period it is normally reported on.
+#[derive(Debug, Clone, Serialize, Deserialize, FromRow, ToSchema)]
+pub struct PortfolioMetricCatalogEntry {
+    pub metric_name: String,
+    pub display_name: String,
+    pub description: Option<String>,
+    pub category: Option<BenchmarkCategory>,
+    pub unit: MetricUnit,
+    pub is_monetary: bool,
+    pub default_period_type: AggregationPeriod,
+    pub is_higher_better: Option<bool>,
+    pub is_active: bool,
+    pub created_at: DateTime<Utc>,
+    pub updated_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Clone, Serialize, ToSchema)]
