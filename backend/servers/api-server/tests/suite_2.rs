@@ -63,3 +63,5 @@ mod booking_oauth_csrf_tests;
 mod change_password_session_revocation_tests;
 #[path = "suites/portfolio_analytics_cross_org_idor_tests.rs"]
 mod portfolio_analytics_cross_org_idor_tests;
+#[path = "suites/webhook_subscription_ssrf_tests.rs"]
+mod webhook_subscription_ssrf_tests;
