@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-11T16:30:35Z",
+  "archived_at": "2026-12-11T18:37:10Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -38044,6 +38044,24 @@
       }
     },
     {
+      "id": "pm-data-portfolio-metric-catalog-2026-12-07",
+      "action": "Define the KPI/metric catalog for portfolio analytics (metric_name values, units, period_type, currency handling) since portfolio_trends.metric_name is free-form today; add currency NOT NULL or default policy for monetary metrics",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07 | dev-reconcile 2026-12-11T18:34:01Z",
+      "first_open_at": "2026-12-07T04:15:36Z",
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "8ea23f4240f09acd45f80f41196a748368044055",
+        "subject": "pm-data-portfolio-metric-catalog-2026-12-07: define portfolio KPI metric catalog + trends currency NOT NULL (#4056)",
+        "at": "2026-12-11T18:34:01Z"
+      }
+    },
+    {
       "id": "pm-devops-app-tsx-merge-queue-confirm",
       "action": "Confirm `app-tsx-merge-queue.yml` is actively serializing App.tsx-touching PRs (carry-over from 2026-05-27). Verify it's wired to the PR ruleset.",
       "owner_role": "pm-devops",
@@ -38861,6 +38879,23 @@
       }
     },
     {
+      "id": "pm-integration-verify-reality-pm-client-timeouts-2026-12-08",
+      "action": "Verify the reality-server to PM-API client has explicit timeouts and retries, and that the #3907 graceful-fail path returns 503",
+      "owner_role": "pm-integration",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-08 | dev-reconcile 2026-12-11T18:34:01Z",
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "1ce5f504b41ecc8768ad83a21a2dab505d5a356d",
+        "subject": "pm-integration-verify-reality-pm-client-timeouts-2026-12-08: add bounded retries to PM-API health client (#4055)",
+        "at": "2026-12-11T18:34:01Z"
+      }
+    },
+    {
       "id": "pm-integration-voice-oauth-redirect-allowlist-2026-11-29",
       "action": "Verify #3925 voice OAuth redirect_uri uses exact-match allow-list; fallback is a registered URI, never request-supplied",
       "owner_role": "pm-integration",
@@ -38897,6 +38932,24 @@
         "merged_pr": 3689,
         "merged_at": "2026-11-21T08:43:19Z",
         "at": "2026-11-21T10:30:37Z"
+      }
+    },
+    {
+      "id": "pm-qa-3985-fix-to-test-map-2026-12-04",
+      "action": "Produce a fix-to-test map for PR #3985 (54 fixes / 19 new tests across 100 files): list each fix's regression test or justify absence — ratio ≈0.35 risks silent re-regression",
+      "owner_role": "pm-qa",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-04 | dev-reconcile 2026-12-11T18:34:01Z",
+      "first_open_at": "2026-12-04T04:14:00Z",
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "0513ce57245397e77bc9e8e701616a2b37842d3e",
+        "subject": "pm-qa-3985-fix-to-test-map-2026-12-04: fix-to-test map for PR #3985 (#4058)",
+        "at": "2026-12-11T18:34:01Z"
       }
     },
     {
@@ -39195,6 +39248,24 @@
       "deadline": null,
       "source": "pm-analysis 2026-06-15",
       "depends_on": []
+    },
+    {
+      "id": "pm-qa-quarantine-weekly-slice-plan-2026-12-04",
+      "action": "Publish a weekly quarantine burn-down slice plan (target ≈17 rows/wk) covering pm-backend 190 / pm-devops 6 / pm-security 2 rows ahead of the 2027-02-19 deadline — concrete batches + owners per week",
+      "owner_role": "pm-qa",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-04 | dev-reconcile 2026-12-11T18:34:01Z",
+      "first_open_at": "2026-12-04T04:14:00Z",
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "3c2cbd61fa55748fab8e87f4a1b9661b16e39e11",
+        "subject": "pm-qa-quarantine-weekly-slice-plan-2026-12-04: quarantine burn-down weekly slice plan (deadline 2027-02-19) (#4057)",
+        "at": "2026-12-11T18:34:01Z"
+      }
     },
     {
       "id": "pm-qa-quiet-hours-drain-atomic-claim-concurrency-test",
@@ -39571,6 +39642,25 @@
       "source": "pm-analysis 2026-11-16",
       "resolved_by": "PR #3579",
       "resolved_at": "2026-11-17"
+    },
+    {
+      "id": "pm-scrum-master-decompose-sso-mod-rs-next-watch-module-2026-12-11",
+      "action": "Continue Track 1 decomposition: split sso/mod.rs (~89K) along a domain seam now that tests were lifted into sso/tests.rs in PR #4000; keep just verify green",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11 | gc1-reconcile 2026-12-11T18:34:01Z",
+      "first_open_at": "2026-12-11T04:12:06Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4053,
+        "merged_at": "2026-12-11T16:39:28Z",
+        "at": "2026-12-11T18:34:01Z"
+      }
     },
     {
       "id": "pm-scrum-master-decompose-the-next-watch-module-sequence-per-the-triage-doc",
@@ -40713,6 +40803,25 @@
       "last_updated": "2026-10-25T18:32:57Z"
     },
     {
+      "id": "pm-scrum-master-stalled-dependabot-batch-2026-12-04",
+      "action": "Batch-triage stalled dependabot PRs #3945 npm-minor (5d), #3832 cargo-minor (8d), #3830 gradle-minor (8d), #3831 sqlx (8d), #3634 kotlinx-serialization (15d), #4007 ktor (1d): decide merge/defer/close per workspace",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-04 | gc1-reconcile 2026-12-11T18:34:01Z",
+      "first_open_at": "2026-12-04T04:14:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-11T18:34:01Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-stalled-invoice-lifecycle-2555",
       "action": "Stalled 64d: PR #2555 (invoice lifecycle accounting slice) needs reviewer slot — companion to #2559; both are the aging accounting MVP trio tracked since 2026-07-30",
       "owner_role": "pm-tech-lead",
@@ -40840,6 +40949,25 @@
         "merged_pr": 3370,
         "merged_at": "2026-11-09T22:28:43Z",
         "at": "2026-11-09T22:40:58Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04",
+      "action": "Triage issue #4001 (stalled PR #3987 sprint-status counters/notes) — either revive author, reassign, or close PR and reopen the counter task against a fresh branch",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-04 | gc1-reconcile 2026-12-11T18:34:01Z",
+      "first_open_at": "2026-12-04T04:14:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-11T18:34:01Z"
       }
     },
     {

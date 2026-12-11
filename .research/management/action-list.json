@@ -1112,30 +1112,6 @@
       "retry_round": 1
     },
     {
-      "id": "pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04",
-      "action": "Triage issue #4001 (stalled PR #3987 sprint-status counters/notes) — either revive author, reassign, or close PR and reopen the counter task against a fresh branch",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-scrum-master-stalled-dependabot-batch-2026-12-04",
-      "action": "Batch-triage stalled dependabot PRs #3945 npm-minor (5d), #3832 cargo-minor (8d), #3830 gradle-minor (8d), #3831 sqlx (8d), #3634 kotlinx-serialization (15d), #4007 ktor (1d): decide merge/defer/close per workspace",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
       "id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
       "action": "Verify sprint-status modules-under-watch counter reads 2/6 post-#3997 and that watch-backend-repositories-vote is marked done in development_status",
       "owner_role": "pm-scrum-master",
@@ -1152,30 +1128,6 @@
       "action": "Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route — opened against the #3794 report/automation workers first",
       "owner_role": "pm-qa",
       "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-qa-quarantine-weekly-slice-plan-2026-12-04",
-      "action": "Publish a weekly quarantine burn-down slice plan (target ≈17 rows/wk) covering pm-backend 190 / pm-devops 6 / pm-security 2 rows ahead of the 2027-02-19 deadline — concrete batches + owners per week",
-      "owner_role": "pm-qa",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-qa-3985-fix-to-test-map-2026-12-04",
-      "action": "Produce a fix-to-test map for PR #3985 (54 fixes / 19 new tests across 100 files): list each fix's regression test or justify absence — ratio ≈0.35 risks silent re-regression",
-      "owner_role": "pm-qa",
-      "priority": "medium",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
@@ -1322,18 +1274,6 @@
       "first_open_at": "2026-12-07T04:15:36Z"
     },
     {
-      "id": "pm-data-portfolio-metric-catalog-2026-12-07",
-      "action": "Define the KPI/metric catalog for portfolio analytics (metric_name values, units, period_type, currency handling) since portfolio_trends.metric_name is free-form today; add currency NOT NULL or default policy for monetary metrics",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
       "id": "gh-issue-4026",
       "action": "ci: cargo-deny red on all backend PRs — serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes #4026) [handled out-of-band by hotfix PR #4028 — dep bump serde_json 1.0.157 + pin-project-lite 0.2.19]",
       "owner_role": "pm-security",
@@ -1364,17 +1304,6 @@
       "depends_on": [
         "gh-issue-4026"
       ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-08"
-    },
-    {
-      "id": "pm-integration-verify-reality-pm-client-timeouts-2026-12-08",
-      "action": "Verify the reality-server to PM-API client has explicit timeouts and retries, and that the #3907 graceful-fail path returns 503",
-      "owner_role": "pm-integration",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-08"
@@ -1580,18 +1509,6 @@
       "depends_on": [
         "UNRESOLVED:pm-backend"
       ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-11",
-      "first_open_at": "2026-12-11T04:12:06Z"
-    },
-    {
-      "id": "pm-scrum-master-decompose-sso-mod-rs-next-watch-module-2026-12-11",
-      "action": "Continue Track 1 decomposition: split sso/mod.rs (~89K) along a domain seam now that tests were lifted into sso/tests.rs in PR #4000; keep just verify green",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-11",
