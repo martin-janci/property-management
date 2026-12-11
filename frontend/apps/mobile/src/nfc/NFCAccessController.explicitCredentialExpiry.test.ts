@@ -99,6 +99,22 @@ describe('NFCAccessController.startAccessSession — explicit credential id is r
     expect(activeCredentialIdOf(controller)).toBeNull();
   });
 
+  it('rejects an active-but-future-validFrom credential named explicitly by id', async () => {
+    const controller = new NFCAccessController(API_BASE_URL);
+    forceReady(controller);
+    // Validity window has not started yet (e.g. a lease that begins next month,
+    // pre-issued for convenience). The lower bound must be enforced just like
+    // the upper bound — mirror of the past-validUntil case above.
+    seedCredentials(controller.getCredentialManager(), [
+      makeCredential({ id: 'cred-x', status: 'active', validFrom: '2999-01-01T00:00:00.000Z' }),
+    ]);
+
+    await expect(controller.startAccessSession('cred-x')).rejects.toThrow(
+      'No active credential found'
+    );
+    expect(activeCredentialIdOf(controller)).toBeNull();
+  });
+
   it('still starts a session for an explicitly named active, in-window credential', async () => {
     const controller = new NFCAccessController(API_BASE_URL);
     forceReady(controller);
@@ -116,11 +132,13 @@ describe('NFCAccessController.startAccessSession — explicit credential id is r
       makeCredential({ id: 'active' }),
       makeCredential({ id: 'revoked', status: 'revoked' }),
       makeCredential({ id: 'stale', validUntil: '2000-01-01T00:00:00.000Z' }),
+      makeCredential({ id: 'not-yet', validFrom: '2999-01-01T00:00:00.000Z' }),
     ]);
 
     expect(manager.getActiveCredentialById('active')?.id).toBe('active');
     expect(manager.getActiveCredentialById('revoked')).toBeUndefined();
     expect(manager.getActiveCredentialById('stale')).toBeUndefined();
+    expect(manager.getActiveCredentialById('not-yet')).toBeUndefined();
     expect(manager.getActiveCredentialById('missing')).toBeUndefined();
     // Consistency with the list-based selector the auto-path uses.
     expect(manager.getActiveCredentials().map((c) => c.id)).toEqual(['active']);
