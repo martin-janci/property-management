@@ -8584,6 +8584,28 @@
       "merge_attempted_at": "2026-08-20T10:26:45Z"
     },
     {
+      "task_id": "code-review-api-handlers-voice-webhook-rls-no-release-on-error",
+      "branch": "auto-impl/code-review-api-handlers-voice-webhook-r-3f1f3f45",
+      "status": "merged",
+      "claimed_at": "2026-12-03T12:33:12Z",
+      "last_updated": "2026-12-11T02:34:19Z",
+      "status_changed_at": "2026-12-11T02:34:19Z",
+      "pr_number": 4010,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4010",
+      "merged_at": "2026-12-11T02:30:30Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4010 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=oauth.rs voice-OAuth handlers now release RLS guard on every path (centralized acquire->write->release helpers); fmt+clippy+oauth tests green (fail-before-fix proven); FLAGGED pre-existing build-breaker: dup migration 00252 (#3794 vs #3985) reds all backend sqlx tests repo-wide (tracked #3996) [dispatcher 12-07: update-branch → fresh CI vs dev (was 26+ behind, stale red)] [update-branch triggered to pull cargo-deny fix from #4041]",
+      "reviewer_summary": "verdict=approve head_oid=4ed496bbd8995b08e98724a4414e4336aa67a2ad note=release RLS guard on every voice-OAuth path via 2 helpers; resolves write-outcome before release; regression tests assert no Drop-cleanup warning; correct",
+      "last_reviewed_oid": "4ed496bbd8995b08e98724a4414e4336aa67a2ad",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 1,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-04T02:32:48Z"
+    },
+    {
       "task_id": "code-review-api-handlers-voice-webhook-rls-release-inconsistent",
       "branch": "auto-impl/code-review-api-handlers-voice-webhook-r-bfde12ce",
       "status": "merged",
@@ -37351,6 +37373,28 @@
       "merge_attempted_at": "2026-08-25T06:33:42Z"
     },
     {
+      "task_id": "pm-scrum-master-next-watch-module-decompose-2026-12-02",
+      "branch": "auto-impl/pm-scrum-master-next-watch-module-decomp-c89d6605",
+      "status": "merged",
+      "claimed_at": "2026-12-02T14:30:22Z",
+      "last_updated": "2026-12-11T02:34:19Z",
+      "status_changed_at": "2026-12-11T02:34:19Z",
+      "pr_number": 4000,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4000",
+      "merged_at": "2026-12-11T02:30:10Z",
+      "specialist": null,
+      "implementer_summary": "[ci-fail: 7 checks red (test/shards/check/cargo-deny); respawn round=1 to fix build] [re-disposition: sso refactor is clean; CI red is dev-wide dup-migration-00252 #3996, not this PR — back to review/approved pending #4006 merge+rerun] [dispatcher 12-07: update-branch → fresh CI vs dev (was 26+ behind, stale red)] [update-branch triggered to pull cargo-deny fix from #4041]",
+      "reviewer_summary": "verdict=approve head_oid=c134e1b8533342808351d97b772344ecfe5fd336 note=clean-test-module-extraction-sso-no-prod-change",
+      "last_reviewed_oid": "c134e1b8533342808351d97b772344ecfe5fd336",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 1,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-04T02:32:48Z"
+    },
+    {
       "task_id": "pm-scrum-master-promote-close-mobile-rn-i18n-drafts-2026-11-25",
       "branch": "auto-impl/pm-scrum-master-promote-close-mobile-rn-359a226d",
       "status": "merged",
@@ -38192,6 +38236,28 @@
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-supervise-report-automation-workers-3794-2026-12-04",
+      "branch": "auto-impl/pm-scrum-master-supervise-report-automat-8a583676",
+      "status": "merged",
+      "claimed_at": "2026-12-05T08:31:38Z",
+      "last_updated": "2026-12-11T02:34:19Z",
+      "status_changed_at": "2026-12-11T02:34:19Z",
+      "pr_number": 4015,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4015",
+      "merged_at": "2026-12-11T02:30:34Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4015 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=supervised ReportWorker/AutomationWorker via api-server spawn_background_worker over common::tasks::spawn_supervised (panic catch+log+supervised_worker_panics_total+1-30s backoff restart), mirrors reality-server spawn_alert_worker #3995; +no-DB regression test green; fmt+clippy -p api-server green; full DB tests env-blocked (cloud, no local PG); scope_drift benign (pm-scrum owner->no backend area) [dispatcher 12-07: update-branch → fresh CI vs dev (was 26+ behind, stale red)] [update-branch triggered to pull cargo-deny fix from #4041]",
+      "reviewer_summary": "verdict=approve head_oid=4e11fa4c0c17aba901b092b52633d4dc79b7c655 note=clean supervision adapter reuses common::tasks::spawn_supervised (no reimpl); IG3 test passes; scope-drift justified (#3996 on #3794 workers); CI check/cargo-deny/test red are base-inherited dup-migration-00252 (not PR); flagged #4016 file-level overlap (merge-time). posted COMMENT id=6207190655",
+      "last_reviewed_oid": "4e11fa4c0c17aba901b092b52633d4dc79b7c655",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 1,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
@@ -42654,5 +42720,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-10T22:34:23Z"
+  "archived_at": "2026-12-11T02:34:26Z"
 }
