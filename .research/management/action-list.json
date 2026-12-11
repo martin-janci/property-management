@@ -824,26 +824,6 @@
       }
     },
     {
-      "id": "code-review-api-handlers-voice-webhook-rls-no-release-on-error",
-      "action": "api handlers voice webhook rls no release on error",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "done",
-      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d api-handlers score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T16:27:17Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-10-05"
-      },
-      "done_at": "2026-12-11",
-      "resolution": "PR #4010 merged 2026-12-11 (commit d7ab159) — RLS connection released on every voice-OAuth linking path"
-    },
-    {
       "id": "pm-scrum-master-unblock-kmp-cloud-builds-2652-2966-or-declare-the-mobile-nat",
       "action": "Unblock KMP cloud builds (#2652, #2966) or declare the mobile-native track out of cloud scope for this sprint",
       "owner_role": "pm-scrum-master",
@@ -1019,18 +999,6 @@
       "retry_round": 2
     },
     {
-      "id": "pm-scrum-master-next-watch-module-decompose-2026-12-02",
-      "action": "Continue watch-module decomposition — sso / financial / lease / llm_document, one module per PR; include workflow_executor.rs churn triage",
-      "owner_role": "pm-backend",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-02",
-      "first_open_at": "2026-12-02T04:15:01Z"
-    },
-    {
       "id": "pm-frontend-triage-vitest-5-major-bump-2026-12-02",
       "action": "Triage dependabot #3447 vitest 4→5 against the ^4.1.11 pins in ppt-web / admin-web / reality-web / accounting-web: run on CI, verify vitest.config + coverage + jsdom/RTL peer compat, then merge or defer with a note",
       "owner_role": "pm-frontend",
@@ -1177,18 +1145,6 @@
           "from-stalled-pr"
         ]
       }
-    },
-    {
-      "id": "pm-scrum-master-supervise-report-automation-workers-3794-2026-12-04",
-      "action": "Address #3996 follow-up: supervise the fire-and-forget report/automation workers from #3794 (join-set wrapper, panic logging, restart policy)",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
     },
     {
       "id": "pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04",
@@ -1575,20 +1531,6 @@
       "source": "pm-analysis 2026-12-08"
     },
     {
-      "id": "pm-scrum-master-pick-one-ci-unblock-pr-4028-covers-both-the-advisories-and-migration-252-2026-12-09",
-      "action": "Pick one CI-unblock PR (#4028 covers both the advisories and migration 252; #4027 and #4030 overlap it), merge it, and close the others as superseded",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "done",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z",
-      "done_at": "2026-12-11",
-      "resolution": "PR #4041 (lockfile bump) merged 2026-12-10 — cargo-deny green on dev"
-    },
-    {
       "id": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09",
       "action": "Rebase #4029 (rounds 18-37 unfinished features) onto the fixed dev and check that it doesn't add another migration number that collides with 00252",
       "owner_role": "pm-scrum-master",
@@ -1647,20 +1589,6 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-09",
       "first_open_at": "2026-12-09T04:05:00Z"
-    },
-    {
-      "id": "pm-tech-lead-pick-one-of-4027-4028-4030-as-the-canonical-cargo-deny-fix-cargo-update--2026-12-09",
-      "action": "Pick one of #4027/#4028/#4030 as the canonical cargo-deny fix (cargo update -p serde_json -p pin-project-lite), and close the other two as duplicates. Keep it separate from the large multi-feature #4029.",
-      "owner_role": "pm-tech-lead",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "done",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z",
-      "done_at": "2026-12-11",
-      "resolution": "PR #4041 (lockfile bump) merged 2026-12-10 — superseded; cargo-deny green"
     },
     {
       "id": "pm-tech-lead-confirm-the-3996-duplicate-migration-00252-collision-is-fixed-the-4026-b-2026-12-09",
@@ -1763,20 +1691,6 @@
       }
     },
     {
-      "id": "pm-backend-shepherd-4031-canonical-cargo-deny-fix-2026-12-10",
-      "action": "Shepherd PR #4031 (10-line lockfile-only cargo update) as the canonical cargo-deny fix; close #4006/#4018/#4024/#4025/#4027/#4028/#4030 as superseded. Pair with #4019 (migration renumber) as the second-half canonical unblock.",
-      "owner_role": "pm-backend",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "done",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-10",
-      "first_open_at": "2026-12-10T04:30:00Z",
-      "done_at": "2026-12-11",
-      "resolution": "PR #4041 (lockfile bump) merged 2026-12-10 — cargo-deny green on dev"
-    },
-    {
       "id": "pm-backend-add-ci-guard-duplicate-migration-prefix-2026-12-10",
       "action": "Add a backend.yml early-stage CI guard that fails the workflow when two files under backend/crates/db/migrations/ share the same NNNNN_ numeric prefix. Direct guard against #3996 recurring. Pair with a scheduled nightly cargo-deny on dev that opens an issue on hit.",
       "owner_role": "pm-devops",
@@ -1844,7 +1758,9 @@
       "owner_role": "pm-scrum-master",
       "priority": "high",
       "dependency": "pm-backend",
-      "depends_on": [],
+      "depends_on": [
+        "UNRESOLVED:pm-backend"
+      ],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-11",
@@ -1856,7 +1772,9 @@
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "dependency": "pm-backend",
-      "depends_on": [],
+      "depends_on": [
+        "UNRESOLVED:pm-backend"
+      ],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-11",

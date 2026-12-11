@@ -35295,6 +35295,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-backend-add-ci-guard-duplicate-migration-prefix-2026-12-10",
+      "branch": "auto-impl/pm-backend-add-ci-guard-duplicate-migrat-58a0e491",
+      "status": "merged",
+      "claimed_at": "2026-12-10T04:35:58Z",
+      "last_updated": "2026-12-11T04:42:55Z",
+      "status_changed_at": "2026-12-11T04:42:55Z",
+      "pr_number": 4035,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4035",
+      "merged_at": "2026-12-11T04:42:42Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4035 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=nightly cargo-deny issue-opener added; dup-migration-prefix guard ALREADY on dev (#1755/#1969) — verified, not duplicated",
+      "reviewer_summary": "verdict=approve head_oid=1ead35869e2f242d5ae437fed5727a976cb941d2 note=nightly-cargo-deny clean; dup-migration guard verified already on dev (#1755/#1969) not duplicated; CI green; self-approve 422 expected so posted COMMENT review; 1 non-blocking nit (github-script@v7 vs repo-standard @v9)",
+      "last_reviewed_oid": "1ead35869e2f242d5ae437fed5727a976cb941d2",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-11T04:42:38Z"
+    },
+    {
       "task_id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec",
       "branch": "auto-impl/pm-backend-audit-every-caller-of-the-int-38e826fc",
       "status": "failed",
@@ -35855,6 +35877,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-devops-quarantine-burn-pm-devops-rows-2026-12-05",
+      "branch": "auto-impl/pm-devops-quarantine-burn-pm-devops-rows-33acec28",
+      "status": "merged",
+      "claimed_at": "2026-12-05T06:32:35Z",
+      "last_updated": "2026-12-11T04:42:24Z",
+      "status_changed_at": "2026-12-11T04:42:24Z",
+      "pr_number": 4013,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4013",
+      "merged_at": "2026-12-11T04:27:26Z",
+      "specialist": null,
+      "implementer_summary": " [dispatcher 12-07: update-branch → fresh CI vs dev (was 26+ behind, stale red)] [update-branch triggered to pull cargo-deny fix from #4041]",
+      "reviewer_summary": "verdict=approve head_oid=598a1e13f251d466a95e443b05b534be850c074c note=6-rows-deleted-FIX+DEL; redis-self-gate-verified; deploy-feature-gated; reds dev-wide #4006+cargo-deny-unrelated; self-approve 422 expected",
+      "last_reviewed_oid": "aed3367f1aed4ffd50e2d6debcc923c9ef5c8ef9",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 1,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-11T04:42:24Z",
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "pm-devops-quarantine-burndown-cadence-2026-11-24",
@@ -42720,5 +42766,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-11T02:34:26Z"
+  "archived_at": "2026-12-11T04:43:22Z"
 }
