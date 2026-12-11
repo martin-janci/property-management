@@ -24,12 +24,13 @@ use axum::{
     response::{IntoResponse, Response},
     Json,
 };
-use chrono::{Duration, Utc};
+use chrono::{DateTime, Duration, Utc};
 use common::errors::ErrorResponse;
 use db::models::{
-    voice_platform, OAuthError, VoiceOAuthExchangeRequest, VoiceOAuthExchangeResponse,
-    VoiceTokenRefreshRequest, VoiceTokenRefreshResult,
+    voice_platform, OAuthError, VoiceAssistantDevice, VoiceOAuthExchangeRequest,
+    VoiceOAuthExchangeResponse, VoiceTokenRefreshRequest, VoiceTokenRefreshResult,
 };
+use db::repositories::LlmDocumentRepository;
 use db::RlsPool;
 use integrations::IntegrationCrypto;
 use uuid::Uuid;
@@ -126,6 +127,137 @@ fn voice_exchange_attempt_allowed(user_id: Uuid) -> bool {
         VOICE_EXCHANGE_WINDOW,
         VOICE_EXCHANGE_SWEEP_THRESHOLD,
     )
+}
+
+// ============================================================================
+// Shared RLS device-write helpers
+// ============================================================================
+//
+// Both voice-OAuth handlers acquire a short-lived [`db::RlsGuard`] only to write
+// a single `voice_assistant_devices` row under the device owner's org/user RLS
+// context. Centralising the acquire → write → release sequence here (mirroring
+// [`super::handlers::run_voice_command`]) gives each handler a single, guaranteed
+// release site: the guard is released with `release().await` on BOTH the success
+// and the error branch, so the RLS context is cleared deterministically instead
+// of relying on the guard's best-effort `Drop` cleanup (which cannot await and
+// only logs a warning). Previously the acquire was open-coded inside each
+// handler with NO `release()` on any path, so every link / refresh leaked its
+// tenant context onto the connection handed back to the pool — the exact
+// release-on-every-path inconsistency already fixed for the Alexa/Google
+// webhook handlers, carried over to these two linking endpoints here.
+
+/// Upsert the active voice device for `(org_id, user_id, platform)` under the
+/// device owner's RLS context, releasing the pooled connection on every path.
+#[allow(clippy::too_many_arguments)]
+async fn link_voice_device_under_rls(
+    rls_pool: &RlsPool,
+    repo: &LlmDocumentRepository,
+    org_id: Uuid,
+    user_id: Uuid,
+    platform: &str,
+    device_id: &str,
+    access_encrypted: &str,
+    refresh_encrypted: Option<&str>,
+    expires_at: Option<DateTime<Utc>>,
+    access_hash: Option<&[u8]>,
+) -> Result<VoiceAssistantDevice, (StatusCode, Json<ErrorResponse>)> {
+    let mut guard = rls_pool
+        .acquire_with_rls(org_id, user_id, false)
+        .await
+        .map_err(|e| {
+            tracing::error!("Failed to acquire RLS connection: {}", e);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DEVICE_CREATION_FAILED",
+                    "Failed to link voice device",
+                )),
+            )
+        })?;
+
+    // Resolve the write outcome first so the mutable borrow of `guard` ends,
+    // THEN release on every path before the error is mapped — no early
+    // `?`-return can skip the deterministic release.
+    let outcome = repo
+        .upsert_active_voice_device(
+            guard.conn(),
+            org_id,
+            user_id,
+            None,
+            platform,
+            device_id,
+            Some("Voice Assistant"),
+            Some(access_encrypted),
+            refresh_encrypted,
+            expires_at,
+            serde_json::json!(["check_balance", "report_fault", "check_announcements"]),
+            access_hash,
+        )
+        .await;
+    guard.release().await;
+
+    outcome.map_err(|e| {
+        tracing::error!("Failed to upsert voice device: {}", e);
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new(
+                "DEVICE_CREATION_FAILED",
+                "Failed to link voice device",
+            )),
+        )
+    })
+}
+
+/// Rotate a voice device's stored OAuth tokens under the device owner's RLS
+/// context, releasing the pooled connection on every path.
+async fn rotate_voice_device_tokens_under_rls(
+    rls_pool: &RlsPool,
+    repo: &LlmDocumentRepository,
+    device: &VoiceAssistantDevice,
+    new_access_encrypted: &str,
+    new_refresh_encrypted: Option<&str>,
+    new_expires_at: Option<DateTime<Utc>>,
+    new_access_hash: Option<&[u8]>,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    let mut guard = rls_pool
+        .acquire_with_rls(device.organization_id, device.user_id, false)
+        .await
+        .map_err(|e| {
+            tracing::error!("Failed to acquire RLS connection: {}", e);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "TOKEN_UPDATE_FAILED",
+                    "Failed to update tokens",
+                )),
+            )
+        })?;
+
+    // Resolve the write outcome first so the mutable borrow of `guard` ends,
+    // THEN release on every path before the error is mapped — no early
+    // `?`-return can skip the deterministic release.
+    let outcome = repo
+        .update_voice_device_tokens(
+            &mut **guard.conn(),
+            device.id,
+            new_access_encrypted,
+            new_refresh_encrypted,
+            new_expires_at,
+            new_access_hash,
+        )
+        .await;
+    guard.release().await;
+
+    outcome.map(|_| ()).map_err(|e| {
+        tracing::error!("Failed to update tokens: {}", e);
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new(
+                "TOKEN_UPDATE_FAILED",
+                "Failed to update tokens",
+            )),
+        )
+    })
 }
 
 // ============================================================================
@@ -318,20 +450,7 @@ pub(crate) async fn oauth_token_exchange(
     // the device write instead of touching the raw `state.db` pool.
     // `voice_assistant_devices` is not RLS-bound today, but binding context is
     // defense in depth; org/user come from the verified PM access token above.
-    let mut guard = RlsPool::new(state.db.clone())
-        .acquire_with_rls(org_id, user_id, false)
-        .await
-        .map_err(|e| {
-            tracing::error!("Failed to acquire RLS connection: {}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "DEVICE_CREATION_FAILED",
-                    "Failed to link voice device",
-                )),
-            )
-        })?;
-
+    //
     // Upsert on (org, user, platform). A re-link must ROTATE the tokens on the
     // existing device row for this tuple, not insert an independent new row:
     // the old code minted a fresh random `device_id` and created a row every
@@ -350,34 +469,23 @@ pub(crate) async fn oauth_token_exchange(
     // insert/update path allowed (two racing requests could each observe "no
     // existing row" and both INSERT). On conflict the `device_id` is preserved, so
     // the returned id is stable across re-links.
+    //
+    // `link_voice_device_under_rls` owns the RLS acquire → write → release
+    // lifecycle and releases the connection on every path (success and error).
     let device_id = format!("{}_{}", request.platform, Uuid::new_v4());
-    let device = state
-        .llm_document_repo
-        .upsert_active_voice_device(
-            guard.conn(),
-            org_id,
-            user_id,
-            None,
-            &request.platform,
-            &device_id,
-            Some("Voice Assistant"),
-            Some(&access_encrypted),
-            refresh_encrypted.as_deref(),
-            expires_at,
-            serde_json::json!(["check_balance", "report_fault", "check_announcements"]),
-            access_hash.as_deref(),
-        )
-        .await
-        .map_err(|e| {
-            tracing::error!("Failed to upsert voice device: {}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "DEVICE_CREATION_FAILED",
-                    "Failed to link voice device",
-                )),
-            )
-        })?;
+    let device = link_voice_device_under_rls(
+        &RlsPool::new(state.db.clone()),
+        &state.llm_document_repo,
+        org_id,
+        user_id,
+        &request.platform,
+        &device_id,
+        &access_encrypted,
+        refresh_encrypted.as_deref(),
+        expires_at,
+        access_hash.as_deref(),
+    )
+    .await?;
 
     tracing::info!(
         "Voice device linked successfully: {} (platform: {})",
@@ -602,40 +710,19 @@ pub(crate) async fn oauth_token_refresh(
         };
 
     // Update the device tokens under the device's own org/user RLS context.
-    let mut guard = rls_pool
-        .acquire_with_rls(device.organization_id, device.user_id, false)
-        .await
-        .map_err(|e| {
-            tracing::error!("Failed to acquire RLS connection: {}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "TOKEN_UPDATE_FAILED",
-                    "Failed to update tokens",
-                )),
-            )
-        })?;
-    state
-        .llm_document_repo
-        .update_voice_device_tokens(
-            &mut **guard.conn(),
-            device.id,
-            &new_access_encrypted,
-            new_refresh_encrypted.as_deref(),
-            new_expires_at,
-            new_access_hash.as_deref(),
-        )
-        .await
-        .map_err(|e| {
-            tracing::error!("Failed to update tokens: {}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "TOKEN_UPDATE_FAILED",
-                    "Failed to update tokens",
-                )),
-            )
-        })?;
+    // `rotate_voice_device_tokens_under_rls` owns the RLS acquire → write →
+    // release lifecycle and releases the connection on every path (success and
+    // error).
+    rotate_voice_device_tokens_under_rls(
+        &rls_pool,
+        &state.llm_document_repo,
+        &device,
+        &new_access_encrypted,
+        new_refresh_encrypted.as_deref(),
+        new_expires_at,
+        new_access_hash.as_deref(),
+    )
+    .await?;
 
     tracing::info!(
         "Successfully refreshed OAuth tokens for voice device {}",
@@ -873,5 +960,160 @@ mod tests {
             json.get("error").is_none(),
             "rate-limit body must be the PPT envelope, not an RFC OAuth error: {body}"
         );
+    }
+
+    // --- RLS release on the device-write helpers ------------------------
+    //
+    // Regression for the voice-OAuth handlers acquiring an RLS/tenant context
+    // for a single `voice_assistant_devices` write but NOT releasing it on any
+    // path: the acquire was open-coded inside `oauth_token_exchange` /
+    // `oauth_token_refresh` with no `release().await`, so the `RlsGuard` went
+    // back to the pool via its best-effort `Drop` (which cannot await and only
+    // logs a warning) instead of a deterministic release — risking a leaked
+    // tenant context on the pooled connection on both the success and the error
+    // branch. The acquire → write → release lifecycle now lives in
+    // `link_voice_device_under_rls` / `rotate_voice_device_tokens_under_rls`,
+    // which release on every path. These tests capture tracing output and assert
+    // the "RlsGuard dropped without calling release()" warning — emitted
+    // synchronously by `RlsGuard::drop` — is NOT produced, i.e. the guard was
+    // explicitly released. (The warning being present is exactly the state
+    // before the fix, when the helpers dropped the guard un-released.)
+
+    use std::sync::{Arc, Mutex};
+    use tracing::field::{Field, Visit};
+    use tracing_subscriber::layer::{Context, Layer};
+    use tracing_subscriber::prelude::*;
+
+    /// A tracing layer that records every event's `message` field so a test can
+    /// assert on what was (or was not) logged.
+    #[derive(Clone, Default)]
+    struct CaptureLayer {
+        messages: Arc<Mutex<Vec<String>>>,
+    }
+
+    struct MessageVisitor<'a>(&'a mut String);
+    impl Visit for MessageVisitor<'_> {
+        fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+            if field.name() == "message" {
+                use std::fmt::Write as _;
+                let _ = write!(self.0, "{value:?}");
+            }
+        }
+    }
+
+    impl<S: tracing::Subscriber> Layer<S> for CaptureLayer {
+        fn on_event(&self, event: &tracing::Event<'_>, _ctx: Context<'_, S>) {
+            let mut message = String::new();
+            event.record(&mut MessageVisitor(&mut message));
+            if !message.is_empty() {
+                if let Ok(mut guard) = self.messages.lock() {
+                    guard.push(message);
+                }
+            }
+        }
+    }
+
+    fn assert_released(messages: &Mutex<Vec<String>>) {
+        let logs = messages.lock().expect("capture lock");
+        assert!(
+            !logs.iter().any(|m| m.contains("without calling release")),
+            "the helper must release the RlsGuard — found a Drop-cleanup warning, \
+             meaning release() was skipped. Captured logs: {logs:?}"
+        );
+    }
+
+    fn device_for(org_id: Uuid, user_id: Uuid) -> VoiceAssistantDevice {
+        let now = chrono::Utc::now();
+        VoiceAssistantDevice {
+            id: Uuid::new_v4(),
+            organization_id: org_id,
+            user_id,
+            unit_id: None,
+            platform: "alexa".to_string(),
+            device_id: format!("dev-{}", Uuid::new_v4()),
+            device_name: None,
+            linked_at: now,
+            last_used_at: None,
+            access_token_encrypted: None,
+            refresh_token_encrypted: None,
+            token_expires_at: None,
+            is_active: true,
+            capabilities: serde_json::json!([]),
+            access_token_hash: None,
+            created_at: now,
+            updated_at: now,
+        }
+    }
+
+    // The device-link upsert succeeds (voice_assistant_devices has no FK on
+    // org/user — migration 00226 — so a fresh tuple just inserts). The helper
+    // must still have released the RLS connection: before the fix the acquire
+    // had no `release()` on ANY path, so this exact success path dropped the
+    // guard un-released and logged the Drop-cleanup warning.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn link_voice_device_releases_rls(pool: sqlx::PgPool) {
+        let repo = LlmDocumentRepository::new(pool.clone());
+        let rls_pool = RlsPool::new(pool);
+        let org_id = Uuid::new_v4();
+        let user_id = Uuid::new_v4();
+
+        let capture = CaptureLayer::default();
+        let messages = capture.messages.clone();
+
+        let result = {
+            let _default =
+                tracing::subscriber::set_default(tracing_subscriber::registry().with(capture));
+            link_voice_device_under_rls(
+                &rls_pool,
+                &repo,
+                org_id,
+                user_id,
+                "alexa",
+                "link-regression-device",
+                "enc-access-token",
+                None,
+                None,
+                None,
+            )
+            .await
+        };
+
+        let device = result.expect("linking a fresh org/user device tuple must succeed");
+        assert_eq!(device.organization_id, org_id);
+        assert_eq!(device.user_id, user_id);
+        assert_released(&messages);
+    }
+
+    // Rotating tokens for a device row that does not exist returns `Ok(None)`
+    // from the repo (an UPDATE matching no row is not an error), so the helper
+    // takes its success path. The RLS connection must still be released — the
+    // pre-fix acquire released on no path, dropping the guard un-released here
+    // too.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn rotate_voice_device_tokens_releases_rls(pool: sqlx::PgPool) {
+        let repo = LlmDocumentRepository::new(pool.clone());
+        let rls_pool = RlsPool::new(pool);
+        let device = device_for(Uuid::new_v4(), Uuid::new_v4());
+
+        let capture = CaptureLayer::default();
+        let messages = capture.messages.clone();
+
+        let result = {
+            let _default =
+                tracing::subscriber::set_default(tracing_subscriber::registry().with(capture));
+            rotate_voice_device_tokens_under_rls(
+                &rls_pool,
+                &repo,
+                &device,
+                "enc-new-access",
+                None,
+                None,
+                None,
+            )
+            .await
+        };
+
+        result.expect("rotating tokens on a missing row returns Ok(()) (no SqlxError)");
+        assert_released(&messages);
     }
 }
