@@ -1286,7 +1286,8 @@
       ],
       "status": "open",
       "deadline": null,
-      "source": "pm-analysis 2026-12-08"
+      "source": "pm-analysis 2026-12-08",
+      "first_open_at": "2026-12-11T22:32:06Z"
     },
     {
       "id": "pm-scrum-master-resume-the-release-248-quarantine-burn-down-for-the-190-pm-backend-rows--2026-12-09",
@@ -1524,27 +1525,6 @@
           "follow-up",
           "needs-human-review",
           "from-stalled-pr"
-        ]
-      }
-    },
-    {
-      "id": "gh-issue-4050",
-      "action": "Harden webhook SSRF guard in subscriptions.rs (sibling of #4049 fail-open) (Closes #4050)",
-      "owner_role": "pm-security",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-11T16:27:08Z (#4050)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-11T16:27:08Z",
-      "issue_ref": {
-        "number": 4050,
-        "url": "https://github.com/martin-janci/property-management/issues/4050",
-        "labels": [
-          "security",
-          "backend",
-          "follow-up"
         ]
       }
     }
