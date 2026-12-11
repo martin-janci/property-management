@@ -97,12 +97,7 @@ async fn webhook_hostname_resolving_to_loopback_is_rejected() {
 #[tokio::test]
 async fn webhook_host_resolution_failure_is_rejected() {
     let resolver: WebhookIpResolver = Arc::new(|_host: String| {
-        Box::pin(async {
-            Err(std::io::Error::new(
-                std::io::ErrorKind::Other,
-                "simulated DNS failure",
-            ))
-        })
+        Box::pin(async { Err(std::io::Error::other("simulated DNS failure")) })
     });
     let exec = WorkflowExecutor::with_webhook_ip_resolver(None, resolver);
 
