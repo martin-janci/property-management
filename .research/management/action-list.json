@@ -1230,26 +1230,6 @@
       "first_open_at": "2026-12-06T12:00:00Z"
     },
     {
-      "id": "gh-issue-4022",
-      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (quarantine SLA — was PR #3916) (Closes #4022)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4022)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-06T20:26:46Z",
-      "issue_ref": {
-        "number": 4022,
-        "url": "https://github.com/martin-janci/property-management/issues/4022",
-        "labels": [
-          "follow-up",
-          "from-stalled-pr"
-        ]
-      }
-    },
-    {
       "id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07",
       "action": "Manually rebase quarantined PR #3987 (sprint-status counters) — 3 auto-rebase attempts exhausted on a non-mechanical conflict; reviewer verdict was approve, so a hand merge is viable",
       "owner_role": "pm-scrum-master",
@@ -1375,7 +1355,7 @@
       "priority": "medium",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "in-progress",
       "deadline": null,
       "source": "pm-analysis 2026-12-09",
       "first_open_at": "2026-12-09T04:05:00Z"
@@ -1409,7 +1389,7 @@
       "action": "Follow-up: QR scan contact & building_access payloads have no wired consumer — silent no-op (PR #3957) (Closes #4033)",
       "owner_role": "pm-tech-lead",
       "priority": "medium",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-issue-ingest 2026-12-10T02:28:31Z (#4033)",
       "deadline": null,
       "dependency": null,
@@ -1518,18 +1498,6 @@
       "id": "pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11",
       "action": "Mark #4035 (nightly cargo-deny issue-opener on dev) ready-for-review and land as the regression gate against recurrence of the yanked-crate dev-wide block",
       "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-11",
-      "first_open_at": "2026-12-11T04:12:06Z"
-    },
-    {
-      "id": "pm-frontend-resume-vitest-5-triage-post-ci-unblock-2026-12-11",
-      "action": "Resume dependabot #3447 vitest 4→5 triage against ^4.1.11 pins in ppt-web / admin-web / reality-web / accounting-web now that cargo-deny / frontend CI is green",
-      "owner_role": "pm-frontend",
       "priority": "high",
       "dependency": "none",
       "depends_on": [],

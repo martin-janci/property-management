@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-11T18:37:10Z",
+  "archived_at": "2026-12-11T20:34:26Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -37558,6 +37558,33 @@
       }
     },
     {
+      "id": "gh-issue-4022",
+      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (quarantine SLA — was PR #3916) (Closes #4022)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4022) | gc1-reconcile 2026-12-11T20:27:26Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-06T20:26:46Z",
+      "issue_ref": {
+        "number": 4022,
+        "url": "https://github.com/martin-janci/property-management/issues/4022",
+        "labels": [
+          "follow-up",
+          "from-stalled-pr"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-11T20:27:26Z"
+      }
+    },
+    {
       "id": "gh-issue-4032",
       "action": "Follow-up: NFC credential validity check ignores validFrom lower bound (PR #3976) (Closes #4032)",
       "owner_role": "pm-tech-lead",
@@ -38613,6 +38640,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-10-29T00:24:30Z"
+      }
+    },
+    {
+      "id": "pm-frontend-resume-vitest-5-triage-post-ci-unblock-2026-12-11",
+      "action": "Resume dependabot #3447 vitest 4→5 triage against ^4.1.11 pins in ppt-web / admin-web / reality-web / accounting-web now that cargo-deny / frontend CI is green",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11 | gc1-reconcile 2026-12-11T20:27:26Z",
+      "first_open_at": "2026-12-11T04:12:06Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4054,
+        "merged_at": "2026-12-11T18:28:47Z",
+        "at": "2026-12-11T20:27:26Z"
       }
     },
     {
