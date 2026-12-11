@@ -1313,46 +1313,6 @@
       "first_open_at": "2026-12-06T12:00:00Z"
     },
     {
-      "id": "gh-issue-4020",
-      "action": "Follow-up: reuse shared reality-web ErrorState instead of duplicated private LoadError (PRs #4004, #3998) (Closes #4020)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4020)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-06T20:26:46Z",
-      "issue_ref": {
-        "number": 4020,
-        "url": "https://github.com/martin-janci/property-management/issues/4020",
-        "labels": [
-          "follow-up",
-          "from-merged-review"
-        ]
-      }
-    },
-    {
-      "id": "gh-issue-4021",
-      "action": "Follow-up: localize MoreMenu overflow-nav labels + header in mobile app shell (PR #3980) (Closes #4021)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4021)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-06T20:26:46Z",
-      "issue_ref": {
-        "number": 4021,
-        "url": "https://github.com/martin-janci/property-management/issues/4021",
-        "labels": [
-          "follow-up",
-          "from-merged-review"
-        ]
-      }
-    },
-    {
       "id": "gh-issue-4022",
       "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (quarantine SLA — was PR #3916) (Closes #4022)",
       "owner_role": "pm-tech-lead",
@@ -1637,26 +1597,6 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-09",
       "first_open_at": "2026-12-09T04:05:00Z"
-    },
-    {
-      "id": "gh-issue-4032",
-      "action": "Follow-up: NFC credential validity check ignores validFrom lower bound (PR #3976) (Closes #4032)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-10T02:28:31Z (#4032)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-10T02:28:31Z",
-      "issue_ref": {
-        "number": 4032,
-        "url": "https://github.com/martin-janci/property-management/issues/4032",
-        "labels": [
-          "follow-up",
-          "from-merged-review"
-        ]
-      }
     },
     {
       "id": "gh-issue-4033",
