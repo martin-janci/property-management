@@ -188,13 +188,21 @@ export class NFCCredentialManager {
 
   /**
    * Whether a credential may currently be presented for access: it is active
-   * and its validity window has not elapsed (judged against the server-
-   * corrected clock, see now()). Single predicate behind both
-   * getActiveCredentials() and getActiveCredentialById(), so an explicitly
-   * chosen credential is held to exactly the same bar as an auto-selected one.
+   * and the current time falls inside its validity window — at or after
+   * validFrom and before validUntil — judged against the server-corrected
+   * clock (see now()). Single predicate behind both getActiveCredentials() and
+   * getActiveCredentialById(), so an explicitly chosen credential is held to
+   * exactly the same bar as an auto-selected one. Both bounds matter: a
+   * credential whose window has not started yet (future validFrom, e.g. a lease
+   * pre-issued for a month from now) is no more usable than an expired one.
    */
   isCredentialActive(credential: NFCCredential): boolean {
-    return credential.status === 'active' && new Date(credential.validUntil).getTime() > this.now();
+    const nowMs = this.now();
+    return (
+      credential.status === 'active' &&
+      new Date(credential.validFrom).getTime() <= nowMs &&
+      new Date(credential.validUntil).getTime() > nowMs
+    );
   }
 
   /**
