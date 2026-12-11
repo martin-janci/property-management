@@ -1,8 +1,1 @@
-2026-12-09 — Phase 1.6 ran rotating role: pm-tech-lead (next_index 0 → 1 → pm-backend).
-Scrum Master: 0 merges; 4 overlapping CI-unblock PRs (#4027/#4028/#4030/#4029);
-coverage 49/49 done; 2 blockers (backend CI, mobile-native).
-pm-tech-lead: merge pipeline wedged at base on two indep. failures
-(cargo-deny advisories + duplicate migration 00252); Track 1 2/6
-decomposed; churn hotspots largely outside watch list.
-New action-list items: 12; new risks: 10; new decisions-needed: 7.
-Coverage cursor advanced: 9 → 10 (epic-84 → epic-85 re-check).
+pm-frontend rotation 2026-12-11; coverage upkeep epic-8a (idx 11→12); 7 new action items; 4 new risks; cargo-deny unblock landed via #4041

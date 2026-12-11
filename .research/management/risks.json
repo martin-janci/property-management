@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-10T04:30:00Z",
+  "generated": "2026-12-11T04:12:27Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1479,6 +1479,46 @@
       "trigger": "Count of open PRs whose title matches /unblock .*CI|cargo-deny|migration 0025/ >= 4",
       "status": "open",
       "source": "pm-backend 2026-12-10"
+    },
+    {
+      "id": "pm-scrum-master-dependabot-backlog-masking-drift-2026-12-11",
+      "risk": "Dependabot PR backlog piling up (7 closed-unmerged by supersession this run) masks real lockfile drift",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Set a weekly dependabot-sweep slot; gate on cargo-deny green",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-cargo-deny-opener-draft-rot-2026-12-11",
+      "risk": "#4035 (nightly cargo-deny issue-opener) sat as draft for a week while the problem it would have caught hit dev-wide",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Mark #4035 ready-for-review and land as the regression gate",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-frontend-mobile-rn-navbutton-recurring-churn-2026-12-11",
+      "risk": "Mobile RN NavButton/AuthContext churn still at runs_seen=2 after #3980 decomposition — suggests a structural pull remains",
+      "probability": "medium",
+      "impact": "low",
+      "mitigation": "Re-evaluate once this weeks churn stabilises; no refactor triggered yet",
+      "owner_role": "pm-frontend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-frontend-kmp-code-rot-vs-rust-api-2026-12-11",
+      "risk": "mobile-native-kmp backlog (4 items) is cold storage until pm-devops unblocks cloud builds — KMP code can rot against the Rust API",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Pair every mobile-native item with jvmTest contract test so compiled-but-dead stubs surface in review",
+      "owner_role": "pm-frontend",
+      "trigger": null,
+      "status": "open"
     }
   ]
 }

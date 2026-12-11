@@ -828,7 +828,7 @@
       "action": "api handlers voice webhook rls no release on error",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "done",
       "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d api-handlers score=1 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -839,7 +839,9 @@
         "score": 1,
         "vector": "bug",
         "generated": "2026-10-05"
-      }
+      },
+      "done_at": "2026-12-11",
+      "resolution": "PR #4010 merged 2026-12-11 (commit d7ab159) — RLS connection released on every voice-OAuth linking path"
     },
     {
       "id": "pm-scrum-master-unblock-kmp-cloud-builds-2652-2966-or-declare-the-mobile-nat",
@@ -1579,10 +1581,12 @@
       "priority": "high",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z"
+      "first_open_at": "2026-12-09T04:05:00Z",
+      "done_at": "2026-12-11",
+      "resolution": "PR #4041 (lockfile bump) merged 2026-12-10 — cargo-deny green on dev"
     },
     {
       "id": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09",
@@ -1651,10 +1655,12 @@
       "priority": "high",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z"
+      "first_open_at": "2026-12-09T04:05:00Z",
+      "done_at": "2026-12-11",
+      "resolution": "PR #4041 (lockfile bump) merged 2026-12-10 — superseded; cargo-deny green"
     },
     {
       "id": "pm-tech-lead-confirm-the-3996-duplicate-migration-00252-collision-is-fixed-the-4026-b-2026-12-09",
@@ -1763,10 +1769,12 @@
       "priority": "high",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-10",
-      "first_open_at": "2026-12-10T04:30:00Z"
+      "first_open_at": "2026-12-10T04:30:00Z",
+      "done_at": "2026-12-11",
+      "resolution": "PR #4041 (lockfile bump) merged 2026-12-10 — cargo-deny green on dev"
     },
     {
       "id": "pm-backend-add-ci-guard-duplicate-migration-prefix-2026-12-10",
@@ -1829,7 +1837,91 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-10",
       "first_open_at": "2026-12-10T04:30:00Z"
+    },
+    {
+      "id": "pm-scrum-master-rebase-merge-approved-queue-post-cargo-deny-2026-12-11",
+      "action": "Rebase & merge the approved PR queue now that cargo-deny is green on dev (#4013 quarantine burn-down, #4016 worker-supervision contract test); #4000/#4010/#4015 already landed",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "pm-backend",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z"
+    },
+    {
+      "id": "pm-scrum-master-resolve-4034-stalled-pr-follow-up-2026-12-11",
+      "action": "Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter update quarantined by SLA) — reopen with current counters or close with explicit skip rationale",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "pm-backend",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z"
+    },
+    {
+      "id": "pm-scrum-master-decompose-sso-mod-rs-next-watch-module-2026-12-11",
+      "action": "Continue Track 1 decomposition: split sso/mod.rs (~89K) along a domain seam now that tests were lifted into sso/tests.rs in PR #4000; keep just verify green",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z"
+    },
+    {
+      "id": "pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11",
+      "action": "Mark #4035 (nightly cargo-deny issue-opener on dev) ready-for-review and land as the regression gate against recurrence of the yanked-crate dev-wide block",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z"
+    },
+    {
+      "id": "pm-frontend-resume-vitest-5-triage-post-ci-unblock-2026-12-11",
+      "action": "Resume dependabot #3447 vitest 4→5 triage against ^4.1.11 pins in ppt-web / admin-web / reality-web / accounting-web now that cargo-deny / frontend CI is green",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z"
+    },
+    {
+      "id": "pm-frontend-close-mobile-rn-sync-components-zero-tests-2026-12-11",
+      "action": "Close code-review-mobile-rn-sync-components-zero-tests by adding at least one render-and-mutate test exercising the sync/ components mutation path",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z"
+    },
+    {
+      "id": "pm-frontend-add-mobile-rn-announcement-detail-test-2026-12-11",
+      "action": "Add AnnouncementDetailScreen.test.tsx (render + acknowledge) to close code-review-mobile-rn-announcement-detail-no-tests",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z"
     }
   ],
-  "generated": "2026-12-10T04:30:00Z"
+  "generated": "2026-12-11T04:12:06Z"
 }

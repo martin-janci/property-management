@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-10 04:16 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-11 04:14 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -321,6 +321,9 @@
 | 2 | refactor | documents.rs churn-hot — 10,659 lines over 14d | `backend/servers/api-server/src/routes/documents.rs` | git log origin/main since 2026-05-06 (+2) | 2026-05-25 | done | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
+| 1 | refactor | reality-server sso/mod.rs get_session/refresh_session collapse DB errors to 401 — mass re-auth instead of 500 | `backend/servers/reality-server/src/routes/sso/mod.rs` (+1) | rotating-expert-review 2026-12-11 reality-server (Phase 1.5 rust, signal: code-review-reality-server-sso-session-401-on-db-error) | 2026-12-11 | open | — |
+| 1 | refactor | reality-server sso/tests.rs churn 2026-12-11 — new test module from sso.rs lift | `backend/servers/reality-server/src/routes/sso/tests.rs` | churn-hotspot 2026-12-11 (PR #4000 test-lift sso.rs → sso/tests.rs, 1222 lines) | 2026-12-11 | open | — |
+| 1 | refactor | reality-server sso/mod.rs churn 2026-12-11 — track for stability signals (test-lift refactor; not instability) | `backend/servers/reality-server/src/routes/sso/mod.rs` | churn-hotspot 2026-12-11 (PR #4000 test-lift sso.rs → sso/{mod,tests}.rs, 1220 lines) | 2026-12-11 | open | — |
 | 1 | test-gap | mobile-rn: AnnouncementDetailScreen (526 LoC, acknowledge mutation) has no dedicated test file | `frontend/apps/mobile/src/screens/announcements/AnnouncementDetailScreen.tsx` | code-review:mobile-rn 2026-12-10 | 2026-12-10 | open | — |
 | 1 | refactor | PR #4000 (watch-module decompose record) stalled 7d, comments only | — | PR #4000 | 2026-12-10 | open | — |
 | 1 | refactor | PR #3987 (sprint-status counters update) stalled 8d, bot-comment only | — | PR #3987 | 2026-12-10 | open | — |

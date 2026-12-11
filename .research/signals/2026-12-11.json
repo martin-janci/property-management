@@ -1,0 +1,193 @@
+{
+  "generated": "2026-12-11T04:00:00Z",
+  "trigger_text": "",
+  "signals": [
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "churn-hotspot",
+      "source": "commits since 2026-12-10T04:17 (PR #4000 test-lift)",
+      "score_delta": 1,
+      "evidence": "1222 lines churn this run; file is newly-split test module from sso.rs — cosmetic refactor, not instability",
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/tests.rs"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/mod.rs",
+      "type": "churn-hotspot",
+      "source": "commits since 2026-12-10T04:17 (PR #4000 test-lift)",
+      "score_delta": 1,
+      "evidence": "1220 lines churn this run; tests removed from mod.rs — cosmetic refactor",
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/voice_webhooks/oauth.rs",
+      "type": "churn-hotspot",
+      "source": "commits since 2026-12-10T04:17 (PR #4010 RLS release)",
+      "score_delta": 0,
+      "evidence": "398 lines churn this run; file rewrote RLS release paths (code-review follow-up PR #4010) [re-emit: cumulative churn signal, score unchanged per dedup rule]",
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/servers/api-server/src/routes/voice_webhooks/oauth.rs"
+      ]
+    },
+    {
+      "id": "dep-update-noise-pr-4041",
+      "type": "dep-update-noise",
+      "source": "PR #4041",
+      "score_delta": 0,
+      "evidence": "Cargo.lock bump (serde/serde_json/pin-project-lite) to clear cargo-deny advisories; author martin-janci (not dependabot) but lockfile-only",
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "files": [
+        "backend/Cargo.lock"
+      ]
+    },
+    {
+      "id": "code-review-reality-server-sso-session-401-on-db-error",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review 2026-12-11 reality-server (Phase 1.5 rust)",
+      "segment": "reality-server",
+      "score_delta": 1,
+      "evidence": "backend/servers/reality-server/src/routes/sso/mod.rs:849,874 — get_session and refresh_session map every state.rs service error to 401 UNAUTHORIZED. state.rs:303/311/331/339 already carries distinct \"Database error\" / \"Session not found\" / \"User not found\" strings; collapsing all three into 401 masks a DB outage as mass logout and forces clients into re-auth storm instead of 500/retry.",
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs",
+        "backend/servers/reality-server/src/state.rs"
+      ],
+      "expert": "rust",
+      "severity": "low"
+    }
+  ],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f brief + head -1 match",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state advanced vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "unique ids",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "signals not double-counted",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "score <=8; decay — n/a none older than 14d",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "adversarial pass annotation — N/A no new plans",
+      "observed": "n/a",
+      "expected": "n/a"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "≤2 new plans + readiness",
+      "observed": "0 new plans",
+      "expected": "≤2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "only .research/ paths staged",
+      "observed": "0 non-.research paths",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets/private hostnames",
+      "observed": "0 matches",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md byte-identical to regen",
+      "observed": "diff empty",
+      "expected": "diff empty"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "phase failures surfaced + cursors not advanced — no failures this run",
+      "observed": "n/a",
+      "expected": "n/a"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior plans still in plans/ or _archive/",
+      "observed": "all present",
+      "expected": "all present"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive only grows",
+      "observed": "prev=24 now=24",
+      "expected": "now>=prev"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md byte-identical to regen",
+      "observed": "diff empty",
+      "expected": "diff empty"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix caps + idempotency",
+      "observed": "0 actions",
+      "expected": "≤1 pr, ≤1 issue, ≤1 comment"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid + pm/coverage cursors in range + advanced",
+      "observed": "EPICS=13 CC 11->12 PM 2->3",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no telegram token",
+      "observed": "0 matches",
+      "expected": "0"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no eligible signal — no confidence=high + score>=3 + allowlist match this run"
+}

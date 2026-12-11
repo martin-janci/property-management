@@ -18743,7 +18743,68 @@
       "created_at": "2026-12-10",
       "updated_at": "2026-12-10",
       "plan": null
+    },
+    {
+      "id": "refactor-reality-server-sso-mod-churn-2026-12-11",
+      "title": "reality-server sso/mod.rs churn 2026-12-11 — track for stability signals (test-lift refactor; not instability)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn-hotspot 2026-12-11 (PR #4000 test-lift sso.rs → sso/{mod,tests}.rs, 1220 lines)"
+      ],
+      "evidence": [
+        "commit 66f9b57 (PR #4000) split sso.rs into sso/mod.rs + sso/tests.rs — raw churn 1220 lines, cosmetic restructure not instability"
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs"
+      ],
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "plan": null
+    },
+    {
+      "id": "refactor-reality-server-sso-tests-churn-2026-12-11",
+      "title": "reality-server sso/tests.rs churn 2026-12-11 — new test module from sso.rs lift",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn-hotspot 2026-12-11 (PR #4000 test-lift sso.rs → sso/tests.rs, 1222 lines)"
+      ],
+      "evidence": [
+        "commit 66f9b57 (PR #4000) created sso/tests.rs by moving in-file tests out of sso.rs — raw churn 1222 lines, cosmetic restructure"
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/tests.rs"
+      ],
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "plan": null
+    },
+    {
+      "id": "code-review-reality-server-sso-session-401-on-db-error",
+      "title": "reality-server sso/mod.rs get_session/refresh_session collapse DB errors to 401 — mass re-auth instead of 500",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-11 reality-server (Phase 1.5 rust, signal: code-review-reality-server-sso-session-401-on-db-error)"
+      ],
+      "evidence": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs:849,874 — get_session and refresh_session map every state.rs service error to 401 UNAUTHORIZED. state.rs:303/311/331/339 already carries distinct \"Database error\" / \"Session not found\" / \"User not found\" strings; collapsing all three into 401 masks a DB outage as mass logout and forces clients into re-auth storm instead of 500/retry."
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs",
+        "backend/servers/reality-server/src/state.rs"
+      ],
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "plan": null
     }
   ],
-  "generated": "2026-12-10T04:10:00Z"
+  "generated": "2026-12-11T04:00:00Z"
 }
