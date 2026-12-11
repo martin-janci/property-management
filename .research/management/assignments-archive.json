@@ -36113,6 +36113,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "pm-frontend-add-mobile-rn-announcement-detail-test-2026-12-11",
+      "branch": "auto-impl/pm-frontend-add-mobile-rn-announcement-d-328a62e5",
+      "status": "merged",
+      "claimed_at": "2026-12-11T10:32:04Z",
+      "last_updated": "2026-12-11T12:36:18Z",
+      "status_changed_at": "2026-12-11T12:36:18Z",
+      "pr_number": 4047,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4047",
+      "merged_at": "2026-12-11T12:34:50Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4047 status=done specialist=react-native scope_drift=false code_reuse_warn=none note=added AnnouncementDetailScreen.test.tsx (8 cases: fetch+render+mark-read+ack mutation+done-banner); verify green (130 suites/1380 tests); draft PR #4047 vs dev",
+      "reviewer_summary": "verdict=approve head_oid=289c282feb70f59968fe4c3af04ee0a3240fd157 note=test-only PR matches screen; CI green; posted as COMMENT (self-approve blocked 422)",
+      "last_reviewed_oid": "289c282feb70f59968fe4c3af04ee0a3240fd157",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-11T12:36:18Z"
+    },
+    {
       "task_id": "pm-frontend-burn-down-the-frontend-i18n-slice-10-code-review-i18n-retry1-2026-11-22",
       "branch": "auto-impl/pm-frontend-burn-down-the-frontend-i18n-82fdff71",
       "status": "merged",
@@ -37447,6 +37469,28 @@
       "merge_attempted_at": "2026-11-28T10:45:17Z"
     },
     {
+      "task_id": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "branch": "auto-impl/pm-scrum-master-merge-4024-dup-migration-53f4faf2",
+      "status": "failed",
+      "claimed_at": "2026-12-11T12:30:18Z",
+      "last_updated": "2026-12-11T12:36:18Z",
+      "status_changed_at": "2026-12-11T12:36:18Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=db-migration scope_drift=false code_reuse_warn=none note=coordination/merge-pipeline task — PR #4024 already exists (open, by owner) with the exact rename+bump diff; no fresh code to author, needs Phase 5.5 ppt-pr-merge or human",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28",
       "branch": "auto-impl/pm-scrum-master-merge-dispatcher-drafts-cd8c378e",
       "status": "failed",
@@ -37711,6 +37755,28 @@
       "merge_attempted_at": "2026-11-28T14:34:22Z",
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09",
+      "branch": "auto-impl/pm-scrum-master-rebase-4029-rounds-18-37-89fb8808",
+      "status": "failed",
+      "claimed_at": "2026-12-11T12:30:18Z",
+      "last_updated": "2026-12-11T12:36:18Z",
+      "status_changed_at": "2026-12-11T12:36:18Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=db-migration scope_drift=false code_reuse_warn=none note=rebase of foreign PR #4029 is human/merge-pipeline — cannot force-push here. Collision check DONE: #4029 adds only 00262; dev max 00254; NO collision. PR mergeable=true (CI/review only)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "pm-scrum-master-reconcile-sprint-status-test-hardening-batch-items-480-487-s-2026-11-20",
@@ -39063,6 +39129,28 @@
       "reviewer_summary": "verdict=approve head_oid=dae1963eb636d3aa6187c175ef9828cabedaeccb note=test-only regression guard; verified non-vacuous cross-unit 403 (NOT_RESIDENT) against merged #3792 gate; scope test-only+justified",
       "last_reviewed_oid": "dae1963eb636d3aa6187c175ef9828cabedaeccb",
       "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-tech-lead-confirm-the-3996-duplicate-migration-00252-collision-is-fixed-the-4026-b-2026-12-09",
+      "branch": "auto-impl/pm-tech-lead-confirm-the-3996-duplicate-90d60b03",
+      "status": "failed",
+      "claimed_at": "2026-12-11T12:30:18Z",
+      "last_updated": "2026-12-11T12:36:18Z",
+      "status_changed_at": "2026-12-11T12:36:18Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=db-migration scope_drift=false code_reuse_warn=none note=confirmation-only; 00252 collision ALREADY FIXED on dev (renumber via #4030 12-09; cargo-deny via #4041 12-10; #4026 closed). check-migration-versions.sh exit 0. #3996 open only for finding-2 worker-supervision (#4015/#4016)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -42838,5 +42926,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-11T08:36:30Z"
+  "archived_at": "2026-12-11T12:37:07Z"
 }
