@@ -1050,5 +1050,12 @@
     "openLink": "Open link",
     "unrecognizedTitle": "Unrecognized code",
     "unrecognizedMessage": "This QR code isn't recognized by the app."
+  },
+  "profile": {
+    "title": "Profile"
+  },
+  "more": {
+    "title": "More",
+    "subtitle": "Everything else available in the app."
   }
 }
