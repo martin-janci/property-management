@@ -7,7 +7,7 @@
 //! 4. Missing token (no subprotocol, no query param) → 401 from the handler.
 //! 5. Client-initiated close / reconnect — client can disconnect and reconnect.
 //! 6. Heartbeat: client text frame keeps session alive (no close from server).
-//! 7. Redis pub/sub fanout isolation stub — marked `#[ignore]` (needs live Redis).
+//! 7. Redis pub/sub fanout isolation — self-gates on `REDIS_URL` (no-op without it); runs in the dedicated Redis integration lane in CI.
 //!
 //! # Why axum-test with http_transport
 //!
@@ -436,17 +436,22 @@ async fn validate_ws_token_accepts_valid_token_and_returns_user_id() {
 }
 
 // ============================================================================
-// Test 8 (ignored — requires live Redis): pub/sub fanout delivers to subscriber
+// Test 8 (Redis integration lane): pub/sub fanout delivers to subscriber
 // ============================================================================
 
 /// Redis pub/sub fanout test.
 ///
-/// This test is skipped in CI because the integration test environment does not
-/// provision a Redis instance.  To run it locally:
+/// This test is **not** `#[ignore]`d (it was burned down from the quarantine
+/// registry — see `.github/quarantine/registry.toml`). It self-gates on
+/// `REDIS_URL`: with no `REDIS_URL` set it returns early as a harmless no-op
+/// (so it passes in the default test run), and with `REDIS_URL` set it exercises
+/// the real Redis fanout path. CI runs it with a live Redis in the dedicated
+/// integration lane (`backend.yml`, the "Redis integration-test lane" step). To
+/// run it locally:
 ///
 /// ```sh
 /// REDIS_URL=redis://localhost:6379 \\
-///   cargo test -p api-server -- ws_pubsub_fanout_delivers_to_correct_subscriber --include-ignored
+///   cargo test -p api-server -- ws_pubsub_fanout_delivers_to_correct_subscriber
 /// ```
 ///
 /// # What it tests
@@ -456,7 +461,6 @@ async fn validate_ws_token_accepts_valid_token_and_returns_user_id() {
 /// 3. Assert client A receives a JSON frame with `event == "notification.created"`.
 /// 4. Connect client B as user_b.
 /// 5. Verify client B does NOT receive the event for user_a.
-#[ignore = "requires live Redis — set REDIS_URL and run with --include-ignored"]
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn ws_pubsub_fanout_delivers_to_correct_subscriber(pool: PgPool) {
     use integrations::{PubSubService, RedisClient, RedisConfig};

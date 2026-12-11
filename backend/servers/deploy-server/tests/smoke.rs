@@ -3,13 +3,24 @@
 //!
 //! Fixture setup is shared via `tests/common/mod.rs` so a `router::build`
 //! signature change only needs to be reflected in one place.
+//!
+//! # Integration lane (not quarantined)
+//!
+//! These tests need real infra (a docker daemon, and for the dedicated path a
+//! real Postgres + GH API + branch-tagged images), so they are gated behind the
+//! `docker-integration` Cargo feature via `required-features` in `Cargo.toml`
+//! rather than `#[ignore]`. The default `cargo test` does not build this binary,
+//! so it carries no quarantine row; the gated lane compiles it on every PR
+//! (`cargo test --features docker-integration --no-run`, see
+//! `.github/workflows/deploy-server.yml`) and it is run manually against real
+//! infra with:
+//!   cargo test --features docker-integration -- --nocapture
 
 mod common;
 
 use common::{setup_app, TestApp};
 
 #[tokio::test]
-#[ignore = "requires docker daemon + ppt-frontend-dev:local image"]
 async fn open_status_close_flow() {
     let TestApp { app, token, .. } = setup_app(&["staging"]).await;
     let server = axum_test::TestServer::new(app);
@@ -61,13 +72,13 @@ async fn open_status_close_flow() {
 }
 
 #[tokio::test]
-#[ignore = "requires postgres + GH API + docker daemon + branch images"]
 async fn dedicated_open_close_with_dump() {
     // This test sketches the dedicated path. It will fail without:
     //   - real Postgres at admin_url
     //   - GH PAT with workflow_dispatch
     //   - branch-tagged images in GHCR
-    // Marked #[ignore]'d. The intent is to ensure the path compiles + auth works.
+    // Gated behind the `docker-integration` feature (see the module header and
+    // Cargo.toml). The intent is to ensure the path compiles + auth works.
 
     let TestApp { app, token, .. } = setup_app(&["staging"]).await;
     let server = axum_test::TestServer::new(app);
@@ -86,7 +97,6 @@ async fn dedicated_open_close_with_dump() {
 }
 
 #[tokio::test]
-#[ignore = "requires docker daemon to actually deploy; tests auth + parse paths without it"]
 async fn promote_and_rollback_flow() {
     let TestApp { app, token, .. } = setup_app(&["prod", "staging"]).await;
     let server = axum_test::TestServer::new(app);
