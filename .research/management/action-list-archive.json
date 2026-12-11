@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-11T04:36:29Z",
+  "archived_at": "2026-12-11T06:27:57Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -38039,6 +38039,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-01T14:30:15Z"
+      }
+    },
+    {
+      "id": "pm-devops-quarantine-burn-pm-devops-rows-2026-12-05",
+      "action": "Burn down the 6 pm-devops-owned rows in .github/quarantine/registry.toml (74 days to 2027-02-19 shared deadline). Convert the flaky/infra-gated tests to a gated integration-test lane and delete their rows. Prefer FIX+DELETE over bumping `due`",
+      "owner_role": "pm-devops",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": "2027-02-19",
+      "source": "pm-analysis 2026-12-05 | gc1-reconcile 2026-12-11T06:27:08Z",
+      "first_open_at": "2026-12-05T04:10:59Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4013,
+        "merged_at": "2026-12-11T04:27:26Z",
+        "at": "2026-12-11T06:27:08Z"
       }
     },
     {

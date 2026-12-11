@@ -1257,18 +1257,6 @@
       "first_open_at": "2026-12-05T04:10:59Z"
     },
     {
-      "id": "pm-devops-quarantine-burn-pm-devops-rows-2026-12-05",
-      "action": "Burn down the 6 pm-devops-owned rows in .github/quarantine/registry.toml (74 days to 2027-02-19 shared deadline). Convert the flaky/infra-gated tests to a gated integration-test lane and delete their rows. Prefer FIX+DELETE over bumping `due`",
-      "owner_role": "pm-devops",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": "2027-02-19",
-      "source": "pm-analysis 2026-12-05",
-      "first_open_at": "2026-12-05T04:10:59Z"
-    },
-    {
       "id": "pm-security-shepherd-4010-voice-webhook-rls-release-2026-12-06",
       "action": "Shepherd PR #4010 (api-handlers voice-webhook RLS no release on error) through merge — security gate: RLS connection must be released on panic AND Err paths so tenant context does not leak to the next pooled borrower. Pair review with pm-qa's panic-path assertion (pm-qa-4010-voice-webhook-rls-release-test-2026-12-04).",
       "owner_role": "pm-security",
