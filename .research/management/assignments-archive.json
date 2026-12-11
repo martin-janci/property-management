@@ -37333,6 +37333,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "pm-scrum-master-decompose-sso-mod-rs-next-watch-module-2026-12-11",
+      "branch": "auto-impl/pm-scrum-master-decompose-sso-mod-rs-nex-83680c62",
+      "status": "merged",
+      "claimed_at": "2026-12-11T14:36:38Z",
+      "last_updated": "2026-12-11T16:41:30Z",
+      "status_changed_at": "2026-12-11T16:41:30Z",
+      "pr_number": 4053,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4053",
+      "merged_at": "2026-12-11T16:39:28Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4053 status=done specialist=rust-backend scope_drift=false note=extract SSO role-mapping into sso/roles.rs; module-move only; fmt/clippy/482 tests green (3 pre-existing no-DB tests deferred to CI)",
+      "reviewer_summary": "verdict=approve head_oid=0fb796497dd2bc56495f34ea1a47e0d9fda223d6 note=verbatim-sso-roles-move-ci-green-review-posted-as-comment(self-pr-approve-blocked-422) (review id 6302493816)",
+      "last_reviewed_oid": "0fb796497dd2bc56495f34ea1a47e0d9fda223d6",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-11T16:41:30Z"
+    },
+    {
       "task_id": "pm-scrum-master-decompose-the-next-watch-module-sequence-per-the-triage-doc",
       "branch": "auto-impl/pm-scrum-master-decompose-the-next-watch-76d49934",
       "status": "merged",
@@ -38491,6 +38513,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-stalled-dependabot-batch-2026-12-04",
+      "branch": "auto-impl/pm-scrum-master-stalled-dependabot-batch-8cba855b",
+      "status": "failed",
+      "claimed_at": "2026-12-11T16:30:08Z",
+      "last_updated": "2026-12-11T16:41:30Z",
+      "status_changed_at": "2026-12-11T16:41:30Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=none status=done specialist=generic note=batch-triaged 6 dependabot PRs: merged #3830 gradle-minor + #4007 ktor (green); deferred #3831 sqlx (cargo-deny advisory debt); #3945/#3832/#3634 already superseded by grouped PRs #4040/#4042/#4039. No tree change. COORD-FINDING: cargo-deny red on dev (serde_json RUSTSEC-2026-0649/0650/0659, lettre 0665-0669, yanked serde) — non-required but real debt. [fast-path pr=none; no-op triage not a true failure]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-stalled-invoice-lifecycle-2555",
       "branch": "auto-impl/pm-scrum-master-stalled-invoice-lifecycl-3f8f7513",
       "status": "failed",
@@ -38641,6 +38685,28 @@
       "reviewer_summary": "verdict=approve note=faithful backlog-refill mirror + sink reader; dedup(4-sink)+KMP-gate reuse correct, fail-closed/count-invariant, Tier-1d prompt+T32b self-test+CI wiring sound, 18/18 smoke green; minor nits only (tmpfile leak, fail-open-if-gate-missing backstopped by claim gate)",
       "last_reviewed_oid": "09c27e65c2eee89419f49642c0bcdce4d7380e63",
       "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04",
+      "branch": "auto-impl/pm-scrum-master-triage-4001-stalled-pr-3-b06af593",
+      "status": "failed",
+      "claimed_at": "2026-12-11T16:30:08Z",
+      "last_updated": "2026-12-11T16:41:30Z",
+      "status_changed_at": "2026-12-11T16:41:30Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=none status=done specialist=generic scope_drift=false code_reuse_warn=none note=already-resolved: PR #3987 closed unmerged 12-10; counter task reopened as #4051 (same file sprint-status.yaml), merged to dev 12-11; issue #4001 closed 'resolved by #4051'. No tree change or GitHub action remaining. [fast-path pr=none; no-op not a true failure]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -43014,5 +43080,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-11T14:36:39Z"
+  "archived_at": "2026-12-11T16:41:44Z"
 }

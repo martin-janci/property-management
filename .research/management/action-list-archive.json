@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-11T14:37:54Z",
+  "archived_at": "2026-12-11T16:30:35Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -39509,6 +39509,20 @@
       ]
     },
     {
+      "id": "pm-scrum-master-close-dup-hotfix-prs-2026-12-07",
+      "action": "[CASCADED-DROP: depends_on pm-scrum-master-merge-4024-dup-migration-2026-12-07 terminal-failed] After #4024 merges, close the stale hotfix PRs #4018 and #4019 as superseded; verify #4006 and #4017 are already closed",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "depends_on": [
+        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
+      ],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
+    },
+    {
       "id": "pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req",
       "action": "Continue the quarantine burn-down: convert the pm-backend 'requires Postgres' rows to a gated integration lane and delete their rows. Start the 2 pm-security rows, which are ready-for-dev.",
       "owner_role": "pm-scrum-master",
@@ -39607,6 +39621,20 @@
       "source": "pm-analysis 2026-11-24",
       "first_open_at": "2026-11-24T10:28:53Z",
       "evidence": "merged by PR #3773 pm-devops-dependabot-3441-axum-test-land 2026-11-24"
+    },
+    {
+      "id": "pm-scrum-master-dispatcher-sweep-after-ci-green-2026-12-07",
+      "action": "[CASCADED-DROP: depends_on pm-scrum-master-merge-4024-dup-migration-2026-12-07 terminal-failed] After #4024 merges and CI is green, trigger a dispatcher rebase+merge sweep across the 6 review-state PRs; re-run reviewer on #4010 (voice-webhook RLS no-release-on-error) as the first security-critical merge",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "depends_on": [
+        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
+      ],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07",
+      "first_open_at": "2026-12-07T04:15:36Z"
     },
     {
       "id": "pm-scrum-master-draft-3676-mobile-rn-raw-status-untranslated-2026-11-23",

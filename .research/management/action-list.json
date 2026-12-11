@@ -1298,34 +1298,6 @@
       }
     },
     {
-      "id": "pm-scrum-master-close-dup-hotfix-prs-2026-12-07",
-      "action": "After #4024 merges, close the stale hotfix PRs #4018 and #4019 as superseded; verify #4006 and #4017 are already closed",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
-      "depends_on": [
-        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
-      ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-scrum-master-dispatcher-sweep-after-ci-green-2026-12-07",
-      "action": "After #4024 merges and CI is green, trigger a dispatcher rebase+merge sweep across the 6 review-state PRs; re-run reviewer on #4010 (voice-webhook RLS no-release-on-error) as the first security-critical merge",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
-      "depends_on": [
-        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
-      ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
       "id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07",
       "action": "Manually rebase quarantined PR #3987 (sprint-status counters) — 3 auto-rebase attempts exhausted on a non-mechanical conflict; reviewer verdict was approve, so a hand merge is viable",
       "owner_role": "pm-scrum-master",
@@ -1660,6 +1632,48 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-11",
       "first_open_at": "2026-12-11T04:12:06Z"
+    },
+    {
+      "id": "gh-issue-4046",
+      "action": "stalled-pr: pm-qa-worker-supervision-contract-test-2026-12-04 (approved PR #4016 — non-mechanical conflict) (Closes #4046)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-11T16:27:08Z (#4046)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-11T16:27:08Z",
+      "issue_ref": {
+        "number": 4046,
+        "url": "https://github.com/martin-janci/property-management/issues/4046",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4050",
+      "action": "Harden webhook SSRF guard in subscriptions.rs (sibling of #4049 fail-open) (Closes #4050)",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-11T16:27:08Z (#4050)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-11T16:27:08Z",
+      "issue_ref": {
+        "number": 4050,
+        "url": "https://github.com/martin-janci/property-management/issues/4050",
+        "labels": [
+          "security",
+          "backend",
+          "follow-up"
+        ]
+      }
     }
   ],
   "generated": "2026-12-11T04:12:06Z"
