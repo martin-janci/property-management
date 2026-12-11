@@ -67,28 +67,6 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
-    },
-    {
-      "task_id": "gh-issue-4022",
-      "branch": "auto-impl/gh-issue-4022-5f6d4d5e",
-      "status": "in-progress",
-      "claimed_at": "2026-12-11T18:37:03Z",
-      "last_updated": "2026-12-11T18:37:03Z",
-      "status_changed_at": "2026-12-11T18:37:03Z",
-      "pr_number": null,
-      "pr_url": null,
-      "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": null,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
     }
   ],
   "generated": "2026-12-11T18:37:03Z"
