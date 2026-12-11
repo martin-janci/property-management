@@ -1049,7 +1049,15 @@
     "externalUrlTitle": "Open external link?",
     "openLink": "Open link",
     "unrecognizedTitle": "Unrecognized code",
-    "unrecognizedMessage": "This QR code isn't recognized by the app."
+    "unrecognizedMessage": "This QR code isn't recognized by the app.",
+    "contactTitle": "Contact",
+    "contactCall": "Call",
+    "contactEmail": "Email",
+    "accessTitle": "Building access",
+    "building": "Building",
+    "accessPoint": "Access point",
+    "accessLevel": "Access level",
+    "accessValidUntil": "Valid until"
   },
   "profile": {
     "title": "Profile"
