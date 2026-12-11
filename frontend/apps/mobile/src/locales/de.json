@@ -1010,5 +1010,12 @@
     "openLink": "Link öffnen",
     "unrecognizedTitle": "Unbekannter Code",
     "unrecognizedMessage": "Dieser QR-Code wird von der App nicht erkannt."
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "more": {
+    "title": "Mehr",
+    "subtitle": "Alles Weitere in der App verfügbar."
   }
 }

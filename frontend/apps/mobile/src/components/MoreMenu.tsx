@@ -6,9 +6,10 @@
  * here. Keeping it in a focused module means those additions no longer touch
  * the app shell. Behaviour is unchanged from the inline version.
  *
- * Row labels are localized through `t()` where a `labelKey` is given; a plain
- * `label` is a yet-to-be-localized English literal (see the person-months i18n
- * regression, #3474). Prefer `labelKey` for new rows.
+ * Every row label is localized through `t(labelKey)`; the header title and
+ * subtitle are too (see the person-months i18n regression, #3474, and #4021).
+ * `labelKey` is required on every row so the shape can't regress to an
+ * un-localized English literal.
  */
 
 import { useTranslation } from 'react-i18next';
@@ -21,22 +22,21 @@ export interface MoreMenuProps {
 
 const MORE_ITEMS: ReadonlyArray<{
   icon: string;
-  label?: string;
-  labelKey?: string;
+  labelKey: string;
   screen: string;
 }> = [
-  { icon: '🔔', label: 'Notifications', screen: 'Notifications' },
-  { icon: '💬', label: 'Messages', screen: 'Messages' },
-  { icon: '🏘️', label: 'Neighbours', screen: 'Neighbors' },
-  { icon: '📏', label: 'Meters', screen: 'Meters' },
+  { icon: '🔔', labelKey: 'notifications.title', screen: 'Notifications' },
+  { icon: '💬', labelKey: 'messages.title', screen: 'Messages' },
+  { icon: '🏘️', labelKey: 'neighbors.title', screen: 'Neighbors' },
+  { icon: '📏', labelKey: 'meters.title', screen: 'Meters' },
   { icon: '👥', labelKey: 'personMonths.title', screen: 'PersonMonths' },
   { icon: '📷', labelKey: 'scanner.title', screen: 'Scanner' },
-  { icon: '⚡', label: 'Outages', screen: 'Outages' },
-  { icon: '📰', label: 'News', screen: 'News' },
-  { icon: '📝', label: 'Forms', screen: 'Forms' },
-  { icon: '🏢', label: 'Buildings', screen: 'Buildings' },
-  { icon: '📑', label: 'Leases', screen: 'Leases' },
-  { icon: '👤', label: 'Profile', screen: 'Profile' },
+  { icon: '⚡', labelKey: 'outages.title', screen: 'Outages' },
+  { icon: '📰', labelKey: 'news.title', screen: 'News' },
+  { icon: '📝', labelKey: 'forms.title', screen: 'Forms' },
+  { icon: '🏢', labelKey: 'buildings.title', screen: 'Buildings' },
+  { icon: '📑', labelKey: 'leases.title', screen: 'Leases' },
+  { icon: '👤', labelKey: 'profile.title', screen: 'Profile' },
 ];
 
 export function MoreMenu({ onNavigate }: MoreMenuProps) {
@@ -44,13 +44,13 @@ export function MoreMenu({ onNavigate }: MoreMenuProps) {
   return (
     <View style={moreStyles.container}>
       <View style={moreStyles.header}>
-        <Text style={moreStyles.title}>More</Text>
-        <Text style={moreStyles.subtitle}>Everything else available in the app.</Text>
+        <Text style={moreStyles.title}>{t('more.title')}</Text>
+        <Text style={moreStyles.subtitle}>{t('more.subtitle')}</Text>
       </View>
       {MORE_ITEMS.map((item) => (
         <Pressable key={item.screen} style={moreStyles.row} onPress={() => onNavigate(item.screen)}>
           <Text style={moreStyles.rowIcon}>{item.icon}</Text>
-          <Text style={moreStyles.rowLabel}>{item.labelKey ? t(item.labelKey) : item.label}</Text>
+          <Text style={moreStyles.rowLabel}>{t(item.labelKey)}</Text>
           <Text style={moreStyles.rowChevron}>›</Text>
         </Pressable>
       ))}

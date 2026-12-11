@@ -1058,5 +1058,12 @@
     "openLink": "Otevřít odkaz",
     "unrecognizedTitle": "Nerozpoznaný kód",
     "unrecognizedMessage": "Tento QR kód aplikace nerozpoznala."
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "more": {
+    "title": "Více",
+    "subtitle": "Vše ostatní dostupné v aplikaci."
   }
 }

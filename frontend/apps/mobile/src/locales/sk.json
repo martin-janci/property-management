@@ -1058,5 +1058,12 @@
     "openLink": "Otvoriť odkaz",
     "unrecognizedTitle": "Nerozpoznaný kód",
     "unrecognizedMessage": "Tento QR kód aplikácia nerozpoznala."
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "more": {
+    "title": "Viac",
+    "subtitle": "Všetko ostatné dostupné v aplikácii."
   }
 }

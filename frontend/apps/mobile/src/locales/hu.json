@@ -1010,5 +1010,12 @@
     "openLink": "Hivatkozás megnyitása",
     "unrecognizedTitle": "Ismeretlen kód",
     "unrecognizedMessage": "Az alkalmazás nem ismeri fel ezt a QR-kódot."
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "more": {
+    "title": "Több",
+    "subtitle": "Minden egyéb elérhető az alkalmazásban."
   }
 }
