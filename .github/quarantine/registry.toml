@@ -17,12 +17,6 @@
 # their own owner + a deadline no more than 90 days out.
 
 [[quarantine]]
-test = "backend/crates/db/src/repositories/integration.rs::non_terminal_workflow_is_updated"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database (test_pool); run with --ignored"
-
-[[quarantine]]
 test = "backend/crates/db/src/repositories/integration.rs::redelivered_event_does_not_overwrite_terminal_state"
 owner = "pm-backend"
 due = "2027-02-19"

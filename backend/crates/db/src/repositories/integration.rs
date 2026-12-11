@@ -2252,9 +2252,23 @@ mod esignature_webhook_idempotency_tests {
     }
 
     /// A non-terminal workflow is still updated normally (guard is scoped).
+    ///
+    /// Gated Postgres integration-test lane (pm-backend quarantine burn-down,
+    /// release-248 — first slice of the `needs-postgres` wave). No longer
+    /// `#[ignore]`d: it self-gates on `TEST_DATABASE_URL` and no-ops in the
+    /// default `cargo test`/nextest run (no DB), doing real work only in the
+    /// `backend.yml` "Postgres integration-test lane" job, which boots Postgres,
+    /// runs migrations, and sets `TEST_DATABASE_URL`. Mirrors the Redis lane
+    /// precedent (issue #681). Its registry row is deleted in the same PR.
     #[tokio::test]
-    #[ignore = "requires Postgres test database (test_pool); run with --ignored"]
     async fn non_terminal_workflow_is_updated() {
+        if std::env::var("TEST_DATABASE_URL").is_err() {
+            eprintln!(
+                "skipping non_terminal_workflow_is_updated: TEST_DATABASE_URL unset \
+                 (gated Postgres integration-test lane)"
+            );
+            return;
+        }
         let pool = test_pool().await;
         let external_id = "idem-nonterminal-001";
         cleanup(&pool, external_id).await;
