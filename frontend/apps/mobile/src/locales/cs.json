@@ -1057,7 +1057,15 @@
     "externalUrlTitle": "Otevřít externí odkaz?",
     "openLink": "Otevřít odkaz",
     "unrecognizedTitle": "Nerozpoznaný kód",
-    "unrecognizedMessage": "Tento QR kód aplikace nerozpoznala."
+    "unrecognizedMessage": "Tento QR kód aplikace nerozpoznala.",
+    "contactTitle": "Kontakt",
+    "contactCall": "Zavolat",
+    "contactEmail": "E-mail",
+    "accessTitle": "Přístup do budovy",
+    "building": "Budova",
+    "accessPoint": "Přístupový bod",
+    "accessLevel": "Úroveň přístupu",
+    "accessValidUntil": "Platí do"
   },
   "profile": {
     "title": "Profil"

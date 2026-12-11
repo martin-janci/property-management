@@ -35,9 +35,15 @@ export interface ScanConsumerDeps {
   onNavigate: (screen: string, params?: Record<string, unknown>) => void;
   /** Open an external URL (after the caller has confirmed it with the user). */
   openExternalUrl: (url: string) => void | Promise<void>;
-  /** Persist a scanned contact (vCard). Optional; logged as unhandled if absent. */
+  /**
+   * Present/persist a scanned contact (vCard). Optional; when absent the
+   * payload is treated as `unhandled` (no success feedback, no history entry).
+   */
   onSaveContact?: (contact: ContactQRData) => void;
-  /** Handle a building-access token. Optional; logged as unhandled if absent. */
+  /**
+   * Handle a building-access token. Optional; when absent the payload is
+   * treated as `unhandled` (no success feedback, no history entry).
+   */
   onBuildingAccess?: (data: BuildingAccess) => void;
   /** Haptic feedback hook — defaults to {@link provideScanFeedback}. Injectable for tests. */
   feedback?: (success: boolean) => void;
@@ -90,9 +96,34 @@ export async function handleScannedValue(
   }
 
   const action = getQRCodeAction(parsed);
+  const outcome = await dispatchScan(parsed, action, deps);
+
+  // Feedback + history must reflect the REAL outcome. Only a genuinely-handled
+  // payload earns the success buzz and a history entry. An `unhandled` payload
+  // — an unknown type, an unresolved deep-link target, or an optional consumer
+  // dep the screen never wired — must NOT masquerade as success: it gets the
+  // error buzz and is dropped so the screen surfaces its "unrecognized code"
+  // alert instead of silently swallowing it. (gh-issue-4033)
+  if (outcome.status === 'unhandled') {
+    feedback(false);
+    return outcome;
+  }
+
   feedback(true);
   await persist(parsed, action.action);
+  return outcome;
+}
 
+/**
+ * Dispatch a valid parsed payload to its consumer and report what happened.
+ * Pure w.r.t. feedback/history — the caller applies those based on the status
+ * so an un-wired consumer can't produce a false success.
+ */
+async function dispatchScan(
+  parsed: ParsedQRCode,
+  action: ReturnType<typeof getQRCodeAction>,
+  deps: ScanConsumerDeps
+): Promise<ScanOutcome> {
   switch (parsed.type) {
     case 'deep_link': {
       // Reuse the canonical deep-link router so QR navigation == tap
@@ -126,12 +157,20 @@ export async function handleScannedValue(
     }
 
     case 'contact': {
-      deps.onSaveContact?.(parsed.data as ContactQRData);
+      // No wired consumer → genuinely unhandled, not a silent success.
+      if (!deps.onSaveContact) {
+        return { status: 'unhandled', parsed };
+      }
+      deps.onSaveContact(parsed.data as ContactQRData);
       return { status: 'saved_contact', parsed };
     }
 
     case 'building_access': {
-      deps.onBuildingAccess?.(parsed.data as BuildingAccess);
+      // No wired consumer → genuinely unhandled, not a silent success.
+      if (!deps.onBuildingAccess) {
+        return { status: 'unhandled', parsed };
+      }
+      deps.onBuildingAccess(parsed.data as BuildingAccess);
       return { status: 'building_access', parsed };
     }
 

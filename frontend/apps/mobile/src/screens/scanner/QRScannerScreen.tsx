@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Alert,
+  type AlertButton,
   Linking,
   Pressable,
   StyleSheet,
@@ -26,6 +27,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import type { BuildingAccessQRData, ContactQRData } from '../../qrcode';
 import { colors } from '../shared/screenStyles';
 import { requestCameraAccess } from './cameraPermission';
 import { handleScannedValue } from './scanConsumer';
@@ -75,18 +77,68 @@ export function QRScannerScreen({ onNavigate, onBack }: QRScannerScreenProps) {
     [t]
   );
 
+  // Present a scanned contact (vCard). No device-contacts write (no new native
+  // dependency) — show the parsed details with quick call / email actions so a
+  // scanned contact does something real instead of being silently dropped.
+  const onSaveContact = useCallback(
+    (contact: ContactQRData) => {
+      const details = [contact.role, contact.phone, contact.email]
+        .filter((line): line is string => Boolean(line))
+        .join('\n');
+      const buttons: AlertButton[] = [];
+      if (contact.phone) {
+        buttons.push({
+          text: t('scanner.contactCall'),
+          onPress: () => void Linking.openURL(`tel:${contact.phone}`),
+        });
+      }
+      if (contact.email) {
+        buttons.push({
+          text: t('scanner.contactEmail'),
+          onPress: () => void Linking.openURL(`mailto:${contact.email}`),
+        });
+      }
+      buttons.push({ text: t('common.done'), style: 'cancel' });
+      Alert.alert(contact.name || t('scanner.contactTitle'), details || undefined, buttons);
+    },
+    [t]
+  );
+
+  // Surface a building-access credential. The access-sensitive payload is shown
+  // to the user (never silently swallowed); the NFC/credential issuance flow is
+  // tracked separately.
+  const onBuildingAccess = useCallback(
+    (data: BuildingAccessQRData) => {
+      const details = [
+        `${t('scanner.building')}: ${data.buildingId}`,
+        `${t('scanner.accessPoint')}: ${data.accessPoint}`,
+        `${t('scanner.accessLevel')}: ${data.accessLevel}`,
+        data.validUntil ? `${t('scanner.accessValidUntil')}: ${data.validUntil}` : null,
+      ]
+        .filter((line): line is string => Boolean(line))
+        .join('\n');
+      Alert.alert(t('scanner.accessTitle'), details, [{ text: t('common.ok') }]);
+    },
+    [t]
+  );
+
   const onScanned = useCallback(
     async (raw: string) => {
       const value = raw.trim();
       if (!value) {
         return;
       }
-      const outcome = await handleScannedValue(value, { onNavigate, openExternalUrl });
+      const outcome = await handleScannedValue(value, {
+        onNavigate,
+        openExternalUrl,
+        onSaveContact,
+        onBuildingAccess,
+      });
       if (outcome.status === 'invalid' || outcome.status === 'unhandled') {
         Alert.alert(t('scanner.unrecognizedTitle'), t('scanner.unrecognizedMessage'));
       }
     },
-    [onNavigate, openExternalUrl, t]
+    [onNavigate, openExternalUrl, onSaveContact, onBuildingAccess, t]
   );
 
   const submitManual = useCallback(() => {
