@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-11T08:36:55Z",
+  "archived_at": "2026-12-11T14:37:54Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -8815,6 +8815,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-25T15:36:49Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-webhook-ssrf-loopback-failopen-retry1",
+      "action": "api handlers webhook ssrf loopback failopen [retry 1/2 of failed code-review-api-handlers-webhook-ssrf-loopback-failopen]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-api-handlers-webhook-ssrf-loopback-failopen reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T15:36:28Z) | gc1-reconcile 2026-12-11T14:37:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "code-review-api-handlers-webhook-ssrf-loopback-failopen",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4049,
+        "merged_at": "2026-12-11T14:27:36Z",
+        "at": "2026-12-11T14:37:54Z"
       }
     },
     {
@@ -37455,6 +37476,34 @@
       }
     },
     {
+      "id": "gh-issue-4001",
+      "action": "stalled-pr: pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39 (approved PR #3987 — non-mechanical conflict) (Closes #4001)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-12-03T08:33:25Z (#4001) | gc1-reconcile 2026-12-11T14:37:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T08:33:25Z",
+      "issue_ref": {
+        "number": 4001,
+        "url": "https://github.com/martin-janci/property-management/issues/4001",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4051,
+        "merged_at": "2026-12-11T14:34:58Z",
+        "at": "2026-12-11T14:37:54Z"
+      }
+    },
+    {
       "id": "gh-issue-4020",
       "action": "Follow-up: reuse shared reality-web ErrorState instead of duplicated private LoadError (PRs #4004, #3998) (Closes #4020)",
       "owner_role": "pm-tech-lead",
@@ -37865,6 +37914,25 @@
       }
     },
     {
+      "id": "pm-backend-verify-sqlx-migrations-state-2026-12-07",
+      "action": "Verify dev/staging DB _sqlx_migrations state before merging #4024 — if 00252 was already applied anywhere under either filename, document a repair path (reset checksum OR idempotent forward migration) so the renumber does not fail on existing environments",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07 | gc1-reconcile 2026-12-11T14:37:54Z",
+      "first_open_at": "2026-12-07T04:15:36Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4052,
+        "merged_at": "2026-12-11T14:35:02Z",
+        "at": "2026-12-11T14:37:54Z"
+      }
+    },
+    {
       "id": "pm-backend-violations-add-evidence-authz-gap-3164",
       "action": "Gate violations add_evidence sub-resource with authz check — currently ungated allowing any authenticated user to attach evidence to any violation record (gh #3164)",
       "owner_role": "pm-backend",
@@ -37954,6 +38022,25 @@
         "merged_pr": 3594,
         "merged_at": "2026-11-17T12:35:35Z",
         "at": "2026-11-17T14:28:58Z"
+      }
+    },
+    {
+      "id": "pm-data-migration-prefix-lint-ci-gate-2026-12-07",
+      "action": "Add a CI lint that fails on duplicate numeric migration prefixes in backend/crates/db/migrations/ — mirrors #3996 class of defect; verify by seeding a deliberate duplicate in a test PR",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07 | gc1-reconcile 2026-12-11T14:37:54Z",
+      "first_open_at": "2026-12-07T04:15:36Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4048,
+        "merged_at": "2026-12-11T14:27:32Z",
+        "at": "2026-12-11T14:37:54Z"
       }
     },
     {
@@ -38285,6 +38372,25 @@
         "merged_pr": 3025,
         "merged_at": "2026-10-07T10:39:57Z",
         "at": "2026-10-07T14:28:37Z"
+      }
+    },
+    {
+      "id": "pm-frontend-add-mobile-rn-announcement-detail-test-2026-12-11",
+      "action": "Add AnnouncementDetailScreen.test.tsx (render + acknowledge) to close code-review-mobile-rn-announcement-detail-no-tests",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11 | gc1-reconcile 2026-12-11T14:28:51Z",
+      "first_open_at": "2026-12-11T04:12:06Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4047,
+        "merged_at": "2026-12-11T12:34:50Z",
+        "at": "2026-12-11T14:28:51Z"
       }
     },
     {
@@ -39695,6 +39801,25 @@
       ]
     },
     {
+      "id": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "action": "Merge PR #4024 (mergeable_state=clean) which renames 00252_automation_engine → 00254 and bumps pin-project-lite 0.2.17→0.2.19 — the only viable unblocker for backend CI on every open PR",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07 | gc1-reconcile 2026-12-11T14:28:51Z",
+      "first_open_at": "2026-12-07T04:15:36Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-11T14:28:51Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28",
       "action": "Review and merge dispatcher drafts #3891, #3892 and #3893 (listings.rs db-error leak first)",
       "owner_role": "pm-security",
@@ -39908,6 +40033,25 @@
         "merged_pr": 3905,
         "merged_at": "2026-11-28T14:38:12Z",
         "at": "2026-11-28T16:23:06Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09",
+      "action": "Rebase #4029 (rounds 18-37 unfinished features) onto the fixed dev and check that it doesn't add another migration number that collides with 00252",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09 | gc1-reconcile 2026-12-11T14:28:51Z",
+      "first_open_at": "2026-12-09T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-11T14:28:51Z"
       }
     },
     {
@@ -41138,6 +41282,25 @@
       "deadline": null,
       "source": "pm-analysis 2026-11-25",
       "gc1_closed": "merged PR #3796 on 2026-11-25T12:37:56Z"
+    },
+    {
+      "id": "pm-tech-lead-confirm-the-3996-duplicate-migration-00252-collision-is-fixed-the-4026-b-2026-12-09",
+      "action": "Confirm the #3996 duplicate migration 00252 collision is fixed. The #4026 body says it still breaks check, test and the test shards, and a green cargo-deny alone will not unblock merges.",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09 | gc1-reconcile 2026-12-11T14:28:51Z",
+      "first_open_at": "2026-12-09T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-11T14:28:51Z"
+      }
     },
     {
       "id": "pm-tech-lead-confirm-websocket-infra-ownership",

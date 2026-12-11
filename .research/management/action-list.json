@@ -1112,41 +1112,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-api-handlers-webhook-ssrf-loopback-failopen-retry1",
-      "action": "api handlers webhook ssrf loopback failopen [retry 1/2 of failed code-review-api-handlers-webhook-ssrf-loopback-failopen]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-api-handlers-webhook-ssrf-loopback-failopen reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T15:36:28Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "retry_of": "code-review-api-handlers-webhook-ssrf-loopback-failopen",
-      "retry_round": 1
-    },
-    {
-      "id": "gh-issue-4001",
-      "action": "stalled-pr: pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39 (approved PR #3987 — non-mechanical conflict) (Closes #4001)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-03T08:33:25Z (#4001)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T08:33:25Z",
-      "issue_ref": {
-        "number": 4001,
-        "url": "https://github.com/martin-janci/property-management/issues/4001",
-        "labels": [
-          "follow-up",
-          "needs-human-review",
-          "from-stalled-pr"
-        ]
-      }
-    },
-    {
       "id": "pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04",
       "action": "Triage issue #4001 (stalled PR #3987 sprint-status counters/notes) — either revive author, reassign, or close PR and reopen the counter task against a fresh branch",
       "owner_role": "pm-scrum-master",
@@ -1333,18 +1298,6 @@
       }
     },
     {
-      "id": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
-      "action": "Merge PR #4024 (mergeable_state=clean) which renames 00252_automation_engine → 00254 and bumps pin-project-lite 0.2.17→0.2.19 — the only viable unblocker for backend CI on every open PR",
-      "owner_role": "pm-devops",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
       "id": "pm-scrum-master-close-dup-hotfix-prs-2026-12-07",
       "action": "After #4024 merges, close the stale hotfix PRs #4018 and #4019 as superseded; verify #4006 and #4017 are already closed",
       "owner_role": "pm-scrum-master",
@@ -1353,18 +1306,6 @@
       "depends_on": [
         "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
       ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-backend-verify-sqlx-migrations-state-2026-12-07",
-      "action": "Verify dev/staging DB _sqlx_migrations state before merging #4024 — if 00252 was already applied anywhere under either filename, document a repair path (reset checksum OR idempotent forward migration) so the renumber does not fail on existing environments",
-      "owner_role": "pm-backend",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-07",
@@ -1389,18 +1330,6 @@
       "action": "Manually rebase quarantined PR #3987 (sprint-status counters) — 3 auto-rebase attempts exhausted on a non-mechanical conflict; reviewer verdict was approve, so a hand merge is viable",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-data-migration-prefix-lint-ci-gate-2026-12-07",
-      "action": "Add a CI lint that fails on duplicate numeric migration prefixes in backend/crates/db/migrations/ — mirrors #3996 class of defect; verify by seeding a deliberate duplicate in a test PR",
-      "owner_role": "pm-devops",
-      "priority": "high",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
@@ -1479,18 +1408,6 @@
       "source": "pm-analysis 2026-12-08"
     },
     {
-      "id": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09",
-      "action": "Rebase #4029 (rounds 18-37 unfinished features) onto the fixed dev and check that it doesn't add another migration number that collides with 00252",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z"
-    },
-    {
       "id": "pm-scrum-master-resume-the-release-248-quarantine-burn-down-for-the-190-pm-backend-rows--2026-12-09",
       "action": "Resume the release-248 quarantine burn-down for the 190 pm-backend rows by adding a gated Postgres integration-test lane, then delete the rows it covers",
       "owner_role": "pm-scrum-master",
@@ -1531,18 +1448,6 @@
       "action": "Re-check the KMP cloud-runner blockers (#2652, #2966) and decide whether to unblock the 4 mobile-native items",
       "owner_role": "pm-scrum-master",
       "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z"
-    },
-    {
-      "id": "pm-tech-lead-confirm-the-3996-duplicate-migration-00252-collision-is-fixed-the-4026-b-2026-12-09",
-      "action": "Confirm the #3996 duplicate migration 00252 collision is fixed. The #4026 body says it still breaks check, test and the test shards, and a green cargo-deny alone will not unblock merges.",
-      "owner_role": "pm-tech-lead",
-      "priority": "high",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
@@ -1747,18 +1652,6 @@
     {
       "id": "pm-frontend-close-mobile-rn-sync-components-zero-tests-2026-12-11",
       "action": "Close code-review-mobile-rn-sync-components-zero-tests by adding at least one render-and-mutate test exercising the sync/ components mutation path",
-      "owner_role": "pm-frontend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-11",
-      "first_open_at": "2026-12-11T04:12:06Z"
-    },
-    {
-      "id": "pm-frontend-add-mobile-rn-announcement-detail-test-2026-12-11",
-      "action": "Add AnnouncementDetailScreen.test.tsx (render + acknowledge) to close code-review-mobile-rn-announcement-detail-no-tests",
       "owner_role": "pm-frontend",
       "priority": "medium",
       "dependency": "none",
