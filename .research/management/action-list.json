@@ -1349,18 +1349,6 @@
       "first_open_at": "2026-12-09T04:05:00Z"
     },
     {
-      "id": "pm-tech-lead-add-a-ci-guard-against-duplicate-migration-numbers-a-filename-prefix-uni-2026-12-09",
-      "action": "Add a CI guard against duplicate migration numbers (a filename-prefix uniqueness check) and a scheduled cargo-deny run on dev. The two base-level breakages from 2026-12-07 reached dev unnoticed.",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "in-progress",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z"
-    },
-    {
       "id": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09",
       "action": "Sequence the 4 remaining Track 1 decompositions (sso, financial, lease, llm_document). Pair them with the churn hotspots: financial.rs repo (243 changes), automation.rs, person_month_submissions.rs, membership.rs, and common/tasks.rs (366). Several of these are not in the 6-module watch list.",
       "owner_role": "pm-tech-lead",

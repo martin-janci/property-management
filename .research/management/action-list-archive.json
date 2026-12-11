@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-11T20:34:26Z",
+  "archived_at": "2026-12-11T20:40:34Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -41484,6 +41484,18 @@
       "deadline": null,
       "source": "pm-analysis 2026-11-25",
       "gc1_closed": "merged PR #3796 on 2026-11-25T12:37:56Z"
+    },
+    {
+      "id": "pm-tech-lead-add-a-ci-guard-against-duplicate-migration-numbers-a-filename-prefix-uni-2026-12-09",
+      "action": "[SUPERSEDED: already landed on dev via #4035 nightly cargo-deny + #4048 migration-prefix gate] Add a CI guard against duplicate migration numbers (a filename-prefix uniqueness check) and a scheduled cargo-deny run on dev. The two base-level breakages from 2026-12-07 reached dev unnoticed.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
     },
     {
       "id": "pm-tech-lead-confirm-the-3996-duplicate-migration-00252-collision-is-fixed-the-4026-b-2026-12-09",
