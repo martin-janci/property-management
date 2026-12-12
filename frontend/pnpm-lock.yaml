@@ -235,8 +235,8 @@ importers:
         specifier: ~57.0.15
         version: 57.0.15(expo@57.0.18)(react-native@0.88.1)(react@19.2.0)(typescript@5.9.3)
       expo-secure-store:
-        specifier: ~57.0.3
-        version: 57.0.3(expo@57.0.18)
+        specifier: ~58.0.3
+        version: 58.0.4(expo@57.0.18)
       expo-sharing:
         specifier: ~55.0.20
         version: 55.0.22(expo@57.0.18)(react-native@0.88.1)(react@19.2.0)
@@ -5374,7 +5374,7 @@ packages:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@25.9.5)(@vitest/coverage-v8@5.1.2)(jsdom@29.1.1)(msw@2.15.0)(vite@8.3.7)
+      vitest: 5.1.2(@types/node@25.9.5)(@vitest/coverage-v8@5.1.2)(jsdom@29.1.1)(msw@2.15.0)(vite@8.3.6)
     dev: true
 
   /@vitest/istanbul-lib-coverage@2.1.2:
@@ -6974,8 +6974,8 @@ packages:
       - typescript
     dev: false
 
-  /expo-secure-store@57.0.3(expo@57.0.18):
-    resolution: {integrity: sha512-w7XkSQeUiYXPoKXo1jSrQqql7pyCSyIzOp2k0apsZZBE+RkoLTQIMjcbqc181y6KgupfNnYxkaKe+4MEg94+SA==}
+  /expo-secure-store@58.0.4(expo@57.0.18):
+    resolution: {integrity: sha512-NOsccElIP6A/uVli0qLKgM4LJfvJgrz7fFgV72F1dAPgKnYDpiG5ppNK88k1MZxwb1DCDSKYKA+qMI4kxPPzMg==}
     peerDependencies:
       expo: '*'
     dependencies:
