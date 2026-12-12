@@ -17961,7 +17961,7 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #3262",
         "stalled-review 2026-12-01"
@@ -17972,7 +17972,12 @@
       "files": [],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T02:24:17Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "code-review-mobile-rn-biome-lint-gate-tripped",
@@ -18094,7 +18099,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "churn 2026-12-01",
         "PR #3980"
@@ -18107,7 +18112,12 @@
       ],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-01",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T02:24:17Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "stalled-review-pr-3446",

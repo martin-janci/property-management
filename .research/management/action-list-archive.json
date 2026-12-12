@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-12T00:28:56Z",
+  "archived_at": "2026-12-12T02:27:34Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -39606,6 +39606,25 @@
       "resolution": "resolved by PR #3699 mobile-rn WidgetSettings i18n (2026-11-21)"
     },
     {
+      "id": "pm-scrum-master-add-a-ci-guard-migration-number-uniqueness-check-so-the-00252-collision--2026-12-09",
+      "action": "Add a CI guard (migration-number uniqueness check) so the 00252 collision can't recur",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09 | gc1-reconcile 2026-12-12T02:24:16Z",
+      "first_open_at": "2026-12-09T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T02:24:16Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-add-digest-abandoned-at-column-2026-11-17",
       "action": "Add terminal abandoned state for digests (abandoned_at column via new migration, set in report_abandoned) so abandoned rows are queryable, not log-only",
       "owner_role": "pm-scrum-master",
@@ -39921,6 +39940,25 @@
       "status": "done",
       "deadline": "2026-12-01",
       "source": "2026-11-23 pm-analysis"
+    },
+    {
+      "id": "pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11",
+      "action": "Mark #4035 (nightly cargo-deny issue-opener on dev) ready-for-review and land as the regression gate against recurrence of the yanked-crate dev-wide block",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11 | gc1-reconcile 2026-12-12T02:24:16Z",
+      "first_open_at": "2026-12-11T04:12:06Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T02:24:16Z"
+      }
     },
     {
       "id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
@@ -42674,6 +42712,30 @@
       }
     },
     {
+      "id": "refactor-mobile-navbutton-born-artifact-2026-12-01",
+      "action": "churn-watch: NavButton.tsx newly extracted from App.tsx in PR #3980 (84 lines) — monitor stability",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-12T02:24:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T02:24:16Z"
+      }
+    },
+    {
       "id": "refactor-notification-rs-hotspot",
       "action": "churn: backend/servers/api-server/src/services/notification.rs (508 lines, 3 touches, runs_seen=2)",
       "owner_role": "pm-tech-lead",
@@ -44403,6 +44465,30 @@
       "retry_of": "stalled-review-pr-3024",
       "retry_round": 1,
       "last_updated": "2026-10-25T18:32:57Z"
+    },
+    {
+      "id": "stalled-review-pr-3262",
+      "action": "stalled review: PR #3262 feat(ppt-web) wire budgets list/create/detail to api-server (27d idle)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dx) | gc1-reconcile 2026-12-12T02:24:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T02:24:16Z"
+      }
     },
     {
       "id": "stalled-review-pr-3380",

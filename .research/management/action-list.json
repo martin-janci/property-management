@@ -866,40 +866,6 @@
       }
     },
     {
-      "id": "refactor-mobile-navbutton-born-artifact-2026-12-01",
-      "action": "churn-watch: NavButton.tsx newly extracted from App.tsx in PR #3980 (84 lines) — monitor stability",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3262",
-      "action": "stalled review: PR #3262 feat(ppt-web) wire budgets list/create/detail to api-server (27d idle)",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dx)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dx"
-      }
-    },
-    {
       "id": "stalled-review-pr-3272",
       "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle)",
       "owner_role": "pm-devops",
@@ -1285,18 +1251,6 @@
       "first_open_at": "2026-12-09T04:05:00Z"
     },
     {
-      "id": "pm-scrum-master-add-a-ci-guard-migration-number-uniqueness-check-so-the-00252-collision--2026-12-09",
-      "action": "Add a CI guard (migration-number uniqueness check) so the 00252 collision can't recur",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z"
-    },
-    {
       "id": "pm-scrum-master-re-check-the-kmp-cloud-runner-blockers-2652-2966-and-decide-whether-to-u-2026-12-09",
       "action": "Re-check the KMP cloud-runner blockers (#2652, #2966) and decide whether to unblock the 4 mobile-native items",
       "owner_role": "pm-scrum-master",
@@ -1425,18 +1379,6 @@
       "depends_on": [
         "UNRESOLVED:pm-backend"
       ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-11",
-      "first_open_at": "2026-12-11T04:12:06Z"
-    },
-    {
-      "id": "pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11",
-      "action": "Mark #4035 (nightly cargo-deny issue-opener on dev) ready-for-review and land as the regression gate against recurrence of the yanked-crate dev-wide block",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-11",
