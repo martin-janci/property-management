@@ -18459,7 +18459,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-04 api-handlers (rust + security)"
       ],
@@ -18474,7 +18474,12 @@
       ],
       "created_at": "2026-12-04",
       "updated_at": "2026-12-04",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T22:26:17Z",
+        "assignment_status": "merged",
+        "pr_number": 4083
+      }
     },
     {
       "id": "closed-not-merged-pr-4011",
@@ -18585,8 +18590,13 @@
       ],
       "created_at": "2026-12-07",
       "updated_at": "2026-12-07",
-      "status": "open",
-      "plan": null
+      "status": "dropped",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T22:26:17Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "code-review-ppt-web-ui-prompt-dialog-dead-i18n-fallback",
