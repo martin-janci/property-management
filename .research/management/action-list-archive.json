@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-12T06:47:36Z",
+  "archived_at": "2026-12-12T08:29:14Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -37889,6 +37889,25 @@
       }
     },
     {
+      "id": "pm-backend-retag-4032-4033-pm-frontend-2026-12-10",
+      "action": "Re-tag gh-issue-4032 (NFC validFrom lower bound) and gh-issue-4033 (QR scan silent no-op) to owner_role=pm-frontend and set priority=medium. Both are React Native mobile (frontend/apps/mobile/), not backend; current pm-backend tag queues them against the KMP cloud-runner block.",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10 | gc1-reconcile 2026-12-12T08:24:12Z",
+      "first_open_at": "2026-12-10T04:30:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T08:24:12Z"
+      }
+    },
+    {
       "id": "pm-backend-scheduler-rs-refactor-extract-jobs",
       "action": "Investigate repeated churn on backend/servers/api-server/src/services/scheduler.rs (top-churn 2 windows running) — propose extraction of retention/prune jobs to a dedicated module",
       "owner_role": "pm-backend",
@@ -40630,6 +40649,25 @@
       }
     },
     {
+      "id": "pm-scrum-master-resume-the-release-248-quarantine-burn-down-for-the-190-pm-backend-rows--2026-12-09",
+      "action": "Resume the release-248 quarantine burn-down for the 190 pm-backend rows by adding a gated Postgres integration-test lane, then delete the rows it covers",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09 | gc1-reconcile 2026-12-12T08:24:12Z",
+      "first_open_at": "2026-12-09T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4065,
+        "merged_at": "2026-12-12T06:37:09Z",
+        "at": "2026-12-12T08:24:12Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-review-accounting-mvp-trio",
       "action": "Review + shepherd merge of the accounting MVP-loop trio (PRs #2555 invoice lifecycle, #2558 invoice PDF, #2559 PAY by square QR) — draft-ready since 2026-07-28 with no reviewer engagement",
       "owner_role": "pm-tech-lead",
@@ -41071,6 +41109,25 @@
       "retry_of": "pm-scrum-master-stalled-invoice-lifecycle-2555",
       "retry_round": 1,
       "last_updated": "2026-10-25T18:32:57Z"
+    },
+    {
+      "id": "pm-scrum-master-start-the-domain-seam-split-of-the-oversized-modules-under-watch-sso-rs--2026-12-09",
+      "action": "Start the domain-seam split of the oversized modules under watch (sso.rs, financial.rs, lease.rs, llm_document.rs), beginning with sso.rs, which has the most security hardening churn",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09 | gc1-reconcile 2026-12-12T08:24:12Z",
+      "first_open_at": "2026-12-09T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4064,
+        "merged_at": "2026-12-12T06:29:52Z",
+        "at": "2026-12-12T08:24:12Z"
+      }
     },
     {
       "id": "pm-scrum-master-supervise-report-automation-workers-3794-2026-12-04",
