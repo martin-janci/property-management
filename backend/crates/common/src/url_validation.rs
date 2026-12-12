@@ -264,12 +264,18 @@ where
 /// addresses). Backs both [`resolve_and_validate_host`] and, via
 /// [`validate_resolved_host_with`], [`validate_resolved_host`].
 ///
+/// Public so other crates' connect-time SSRF guards can share this single
+/// resolve-then-`validate_resolved_addrs` implementation (production passes
+/// [`resolve_host`]; tests pass a fake resolver) instead of re-deriving it —
+/// e.g. the e-signature signed-document fetch in `api-server`'s
+/// `routes/signatures.rs`, sibling to the webhook-test guard.
+///
 /// `host` is owned (`String`) rather than borrowed: an `F: FnOnce(&str, ..)
 /// -> Fut` bound ties `Fut` to the elided lifetime of that borrow, which
 /// rustc can't unify with the higher-ranked lifetime the call site needs
 /// (`implementation of FnOnce is not general enough`). Taking ownership
 /// sidesteps the borrow-checker issue entirely.
-async fn resolve_and_validate_host_with<F, Fut>(
+pub async fn resolve_and_validate_host_with<F, Fut>(
     host: String,
     port: u16,
     resolve: F,
@@ -288,7 +294,11 @@ where
 /// Default resolver: real DNS via the OS resolver (through Tokio's async
 /// wrapper around `getaddrinfo`). Extracted so tests can substitute a fake
 /// resolver instead of depending on live DNS/network access.
-async fn resolve_host(host: String, port: u16) -> std::io::Result<Vec<IpAddr>> {
+///
+/// Public so callers that use [`resolve_and_validate_host_with`] directly can
+/// pass the production resolver (the non-`_with` entry points use it
+/// internally).
+pub async fn resolve_host(host: String, port: u16) -> std::io::Result<Vec<IpAddr>> {
     let addrs = tokio::net::lookup_host((host.as_str(), port)).await?;
     Ok(addrs.map(|sa| sa.ip()).collect())
 }
