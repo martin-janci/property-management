@@ -51,15 +51,15 @@
     {
       "task_id": "pm-qa-scanconsumer-silent-no-op-contract-test-2026-12-12",
       "branch": "auto-impl/pm-qa-scanconsumer-silent-no-op-contract-a14d1ffe",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-12T10:31:27Z",
-      "last_updated": "2026-12-12T14:33:35Z",
-      "status_changed_at": "2026-12-12T14:33:35Z",
+      "last_updated": "2026-12-12T14:46:58Z",
+      "status_changed_at": "2026-12-12T14:46:58Z",
       "pr_number": 4076,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4076",
       "merged_at": null,
       "specialist": "react-native",
-      "implementer_summary": "pr=4076 status=done specialist=react-native scope_drift=false code_reuse_warn=none note=data-driven contract over scanConsumer.ts optional-dep payload types + compile-time QRCodeType registry & runtime classification guard; 1416 frontend tests green, VERIFY OK",
+      "implementer_summary": "pr=4076 status=done specialist=react-native scope_drift=false code_reuse_warn=none note=data-driven contract over scanConsumer.ts optional-dep payload types + compile-time QRCodeType registry & runtime classification guard; 1416 frontend tests green, VERIFY OK [followup round1: lockfile-drift rebase onto dev, force-pushed 1938ec0e3->9d567a632; CI re-running]",
       "reviewer_summary": "verdict=approve head_oid=1938ec0e3fc81727 note=diff-correct-redCI-unrelated-preexisting-accounting-web-typecheck",
       "last_reviewed_oid": "1938ec0e3fc817277a7f1da0b1d6046c8921b846",
       "scope_drift": false,
@@ -159,5 +159,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-12T14:46:30Z"
+  "generated": "2026-12-12T14:46:58Z"
 }
