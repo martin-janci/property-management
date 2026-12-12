@@ -1035,13 +1035,17 @@ impl MeterRepository {
     ) -> Result<crate::models::reports::ConsumptionReportData, SqlxError> {
         use rust_decimal::Decimal;
 
-        // Get summary data
-        let (total_consumption, total_cost, meter_count): (Option<Decimal>, Option<Decimal>, i64) =
-            sqlx::query_as(
-                r#"
+        // Get summary data.
+        //
+        // Cost is NOT tracked on `meter_readings` (no such column); monetary
+        // cost lives on `utility_bills`, which this summary does not join. So we
+        // aggregate only consumption + meter count here and report cost as zero.
+        // (Referencing a nonexistent `mr.cost` column previously made this query
+        // error at prepare time, which `unwrap_or_default()` silently masked.)
+        let (total_consumption, meter_count): (Option<Decimal>, i64) = sqlx::query_as(
+            r#"
             SELECT
                 COALESCE(SUM(mr.consumption), 0),
-                COALESCE(SUM(mr.cost), 0),
                 COUNT(DISTINCT m.id)
             FROM meter_readings mr
             JOIN meters m ON mr.meter_id = m.id
@@ -1052,14 +1056,14 @@ impl MeterRepository {
               AND ($3::text IS NULL OR m.meter_type::text = $3)
               AND mr.reading_date >= $4 AND mr.reading_date <= $5
             "#,
-            )
-            .bind(organization_id)
-            .bind(building_id)
-            .bind(utility_type)
-            .bind(from_date)
-            .bind(to_date)
-            .fetch_one(&self.pool)
-            .await?;
+        )
+        .bind(organization_id)
+        .bind(building_id)
+        .bind(utility_type)
+        .bind(from_date)
+        .bind(to_date)
+        .fetch_one(&self.pool)
+        .await?;
 
         // Get unit count for average
         let (unit_count,): (i64,) = sqlx::query_as(
@@ -1080,7 +1084,7 @@ impl MeterRepository {
         .await?;
 
         let total_consumption = total_consumption.unwrap_or(Decimal::ZERO);
-        let total_cost = total_cost.unwrap_or(Decimal::ZERO);
+        let total_cost = Decimal::ZERO;
         let average_consumption_per_unit = if unit_count > 0 {
             total_consumption / Decimal::from(unit_count)
         } else {
