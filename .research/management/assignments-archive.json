@@ -35455,6 +35455,28 @@
       "merge_attempted_at": "2026-12-11T22:39:00Z"
     },
     {
+      "task_id": "gh-issue-4046",
+      "branch": "auto-impl/gh-issue-4046-abf11580",
+      "status": "failed",
+      "claimed_at": "2026-12-12T14:33:35Z",
+      "last_updated": "2026-12-12T14:42:20Z",
+      "status_changed_at": "2026-12-12T14:42:20Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "already-landed: worker-supervision contract test shipped on dev via sibling PR #4015 (spawn_background_worker); re-adding would be redundant coverage. Leftover: backend/CLAUDE.md governance note (old spawn_supervised_worker name) not shipped — small docs task if wanted. No PR opened; ghost retry.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "gh-issue-4050",
       "branch": "auto-impl/gh-issue-4050-ca5db35c",
       "status": "merged",
@@ -44032,5 +44054,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-12T14:36:00Z"
+  "archived_at": "2026-12-12T14:42:20Z"
 }
