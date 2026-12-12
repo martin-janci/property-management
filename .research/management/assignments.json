@@ -95,18 +95,18 @@
     {
       "task_id": "code-review-api-handlers-docs-list-swallows-db-err",
       "branch": "auto-impl/code-review-api-handlers-docs-list-swall-0dbff7a8",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-12T14:33:35Z",
-      "last_updated": "2026-12-12T14:33:35Z",
-      "status_changed_at": "2026-12-12T14:33:35Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-12T14:51:41Z",
+      "status_changed_at": "2026-12-12T14:51:41Z",
+      "pr_number": 4082,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4082",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4082 status=done specialist=rust-backend note=list_documents RLS paths propagate sqlx errors as 500 (was unwrap_or_default masking as empty 200); +regression test via test:/fix: split; fmt+clippy -p api-server green; cargo test deferred to CI (no local PG in degraded env)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -159,5 +159,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-12T14:51:25Z"
+  "generated": "2026-12-12T14:51:41Z"
 }
