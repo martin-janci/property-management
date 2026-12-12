@@ -194,7 +194,7 @@ impl VoteRepository {
                 COALESCE(
                     (SELECT COUNT(DISTINCT ur.user_id) FROM unit_residents ur
                      JOIN units u ON ur.unit_id = u.id
-                     WHERE u.building_id = v.building_id AND ur.is_active = true),
+                     WHERE u.building_id = v.building_id AND ur.end_date IS NULL),
                     0
                 )::int8 as eligible_count,
                 COALESCE(
@@ -204,12 +204,12 @@ impl VoteRepository {
                 CASE
                     WHEN (SELECT COUNT(DISTINCT ur.user_id) FROM unit_residents ur
                           JOIN units u ON ur.unit_id = u.id
-                          WHERE u.building_id = v.building_id AND ur.is_active = true) > 0
+                          WHERE u.building_id = v.building_id AND ur.end_date IS NULL) > 0
                     THEN (
                         (SELECT COUNT(DISTINCT vr.user_id) FROM vote_responses vr WHERE vr.vote_id = v.id)::float8 /
                         (SELECT COUNT(DISTINCT ur.user_id) FROM unit_residents ur
                          JOIN units u ON ur.unit_id = u.id
-                         WHERE u.building_id = v.building_id AND ur.is_active = true)::float8 * 100.0
+                         WHERE u.building_id = v.building_id AND ur.end_date IS NULL)::float8 * 100.0
                     )
                     ELSE 0.0
                 END as participation_rate,
@@ -218,12 +218,12 @@ impl VoteRepository {
                     WHEN v.quorum_percentage IS NULL THEN true
                     WHEN (SELECT COUNT(DISTINCT ur.user_id) FROM unit_residents ur
                           JOIN units u ON ur.unit_id = u.id
-                          WHERE u.building_id = v.building_id AND ur.is_active = true) = 0 THEN false
+                          WHERE u.building_id = v.building_id AND ur.end_date IS NULL) = 0 THEN false
                     ELSE (
                         (SELECT COUNT(DISTINCT vr.user_id) FROM vote_responses vr WHERE vr.vote_id = v.id)::float8 /
                         (SELECT COUNT(DISTINCT ur.user_id) FROM unit_residents ur
                          JOIN units u ON ur.unit_id = u.id
-                         WHERE u.building_id = v.building_id AND ur.is_active = true)::float8 * 100.0
+                         WHERE u.building_id = v.building_id AND ur.end_date IS NULL)::float8 * 100.0
                     ) >= v.quorum_percentage
                 END as quorum_reached
             FROM votes v

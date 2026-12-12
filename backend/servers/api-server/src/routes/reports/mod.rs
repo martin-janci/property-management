@@ -377,14 +377,32 @@ pub async fn get_fault_statistics_report(
         .fault_repo
         .get_monthly_fault_counts(query.organization_id, query.building_id, from_date, to_date)
         .await
-        .unwrap_or_default();
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to get monthly fault counts");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DB_ERROR",
+                    "Failed to get monthly fault counts",
+                )),
+            )
+        })?;
 
     // Get resolution time trend
     let resolution_time_trend = state
         .fault_repo
         .get_monthly_resolution_times(query.organization_id, query.building_id, from_date, to_date)
         .await
-        .unwrap_or_default();
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to get monthly resolution times");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DB_ERROR",
+                    "Failed to get monthly resolution times",
+                )),
+            )
+        })?;
 
     // Build response
     let response = FaultStatisticsReportResponse {
@@ -473,7 +491,16 @@ pub async fn get_voting_participation_report(
         .vote_repo
         .get_participation_report(query.organization_id, query.building_id, from_date, to_date)
         .await
-        .unwrap_or_default();
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to get voting participation report");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DB_ERROR",
+                    "Failed to get voting participation report",
+                )),
+            )
+        })?;
 
     // Calculate summary from participation data
     let total_votes = participation_data.len() as i64;
@@ -599,7 +626,16 @@ pub async fn get_occupancy_report(
         .person_month_repo
         .get_occupancy_report(query.organization_id, query.building_id, from_date, to_date)
         .await
-        .unwrap_or_default();
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to get occupancy report");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DB_ERROR",
+                    "Failed to get occupancy report",
+                )),
+            )
+        })?;
 
     // Build year-over-year comparison if requested
     let year_over_year_comparison = if query.include_comparison {
@@ -616,7 +652,16 @@ pub async fn get_occupancy_report(
             .person_month_repo
             .get_occupancy_report(query.organization_id, query.building_id, prev_from, prev_to)
             .await
-            .unwrap_or_default();
+            .map_err(|e| {
+                tracing::error!(error = %e, "Failed to get prior-year occupancy report");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new(
+                        "DB_ERROR",
+                        "Failed to get prior-year occupancy report",
+                    )),
+                )
+            })?;
 
         let current_total = occupancy_data.summary.total_person_months;
         let previous_total = prev_data.summary.total_person_months;
@@ -735,7 +780,16 @@ pub async fn get_consumption_report(
             query.to_date,
         )
         .await
-        .unwrap_or_default();
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to get consumption report");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DB_ERROR",
+                    "Failed to get consumption report",
+                )),
+            )
+        })?;
 
     // Get anomalies if requested
     let anomalies = if query.include_anomalies {
@@ -748,7 +802,16 @@ pub async fn get_consumption_report(
                 query.to_date,
             )
             .await
-            .unwrap_or_default()
+            .map_err(|e| {
+                tracing::error!(error = %e, "Failed to detect consumption anomalies");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new(
+                        "DB_ERROR",
+                        "Failed to detect consumption anomalies",
+                    )),
+                )
+            })?
     } else {
         vec![]
     };
