@@ -107,7 +107,14 @@ export function NewMessageScreen({ onCancel, onSent }: NewMessageScreenProps) {
 
   const send = () => {
     if (!body || startThread.isPending) return;
-    startThread.mutate(body, { onSuccess: (data) => onSent?.(startedThreadId(data)) });
+    startThread.mutate(body, {
+      onSuccess: (data) => onSent?.(startedThreadId(data)),
+      // The failure is surfaced to the user via the `startThread.error` banner
+      // above the composer; also log it so the swallowed error is observable.
+      onError: (err) => {
+        console.warn('[NewMessageScreen] start-thread failed', err);
+      },
+    });
   };
 
   return (

@@ -980,6 +980,7 @@
     "title": "Értesítések",
     "unreadCount": "{{count}} olvasatlan",
     "loadError": "Az értesítéseket nem sikerült betölteni",
+    "markAllError": "Az értesítéseket nem sikerült olvasottként megjelölni. Próbálja újra.",
     "markAllRead": "Mindet olvasottnak jelöli",
     "emptyTitle": "Mindent elolvasott",
     "emptyText": "Az új értesítések itt jelennek meg.",

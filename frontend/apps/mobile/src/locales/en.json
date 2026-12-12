@@ -1020,6 +1020,7 @@
     "title": "Notifications",
     "unreadCount": "{{count}} unread",
     "loadError": "Couldn't load notifications",
+    "markAllError": "Couldn't mark notifications as read. Please try again.",
     "markAllRead": "Mark all as read",
     "emptyTitle": "You're all caught up",
     "emptyText": "New notifications will appear here.",

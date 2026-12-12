@@ -988,6 +988,7 @@
     "title": "Powiadomienia",
     "unreadCount": "{{count}} nieprzeczytanych",
     "loadError": "Nie udało się załadować powiadomień",
+    "markAllError": "Nie udało się oznaczyć powiadomień jako przeczytane. Spróbuj ponownie.",
     "markAllRead": "Oznacz wszystkie jako przeczytane",
     "emptyTitle": "Wszystko na bieżąco",
     "emptyText": "Nowe powiadomienia pojawią się tutaj.",

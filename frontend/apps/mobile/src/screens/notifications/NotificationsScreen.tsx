@@ -21,7 +21,7 @@
 import type { InboxGroupWithNotifications, InboxResponse } from '@ppt/api-client';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { EmptyState } from '../../components/states';
 import { useApiMutation, useApiQuery } from '../../hooks/useApi';
 import { formatDate } from '../../i18n/format';
@@ -205,13 +205,28 @@ export function NotificationsScreen({ onNavigate }: NotificationsScreenProps) {
   }, [refetch]);
 
   const markAllRead = useCallback(() => {
-    markAll.mutate(undefined, { onSuccess: () => void refetch() });
-  }, [markAll, refetch]);
+    markAll.mutate(undefined, {
+      onSuccess: () => void refetch(),
+      // Deliberate user action ("Mark all as read"): tell the user it failed
+      // rather than leaving the unread badge silently unchanged.
+      onError: (err) => {
+        console.warn('[NotificationsScreen] mark-all-read failed', err);
+        Alert.alert(t('common.error'), t('notifications.markAllError'));
+      },
+    });
+  }, [markAll, refetch, t]);
 
   const openNotification = useCallback(
     (notification: AppNotification) => {
       if (!notification.read) {
-        markOne.mutate(notification.id, { onSuccess: () => void refetch() });
+        markOne.mutate(notification.id, {
+          onSuccess: () => void refetch(),
+          // Best-effort read-receipt fired while navigating away — don't block
+          // the tap with an alert, but log the failure so it isn't swallowed.
+          onError: (err) => {
+            console.warn('[NotificationsScreen] mark-read failed', err);
+          },
+        });
       }
       const target = notificationTarget(notification);
       if (target) {
