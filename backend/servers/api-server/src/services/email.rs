@@ -349,7 +349,13 @@ impl EmailService {
         match self.transport.as_ref() {
             EmailTransport::Smtp(smtp) => self.send_via_smtp(smtp, to, subject, body).await,
             EmailTransport::Log => {
-                // Development mode: log the email content
+                // Development mode: log the email content.
+                //
+                // NOTE: the logging transport is also the *production* fallback
+                // when SMTP initialization fails or email is disabled, so the
+                // body — which embeds single-use password-reset, verification
+                // and invitation tokens — is redacted before it is logged. See
+                // `redact_tokens`.
                 tracing::info!(
                     to = %to,
                     subject = %subject,
@@ -359,8 +365,8 @@ impl EmailService {
                 tracing::debug!(
                     to = %to,
                     subject = %subject,
-                    body = %body,
-                    "Full email content (development mode)"
+                    body = %Self::redact_tokens(body),
+                    "Full email content (development mode, tokens redacted)"
                 );
                 Ok(())
             }
@@ -1069,6 +1075,43 @@ impl EmailService {
 
     // ==================== E-Signature Emails (Story 84.2) ====================
 
+    /// Mask secret token values in a text body before it is logged.
+    ///
+    /// The logging transport doubles as the production fallback (SMTP
+    /// init failure or `EMAIL_ENABLED=false`), so email bodies that embed
+    /// single-use `?token=…` links (password reset, email verification,
+    /// invitations) must never reach the logs verbatim. This replaces the
+    /// value of any `token=` query parameter with `[REDACTED]`, leaving the
+    /// surrounding text (and the URL path, which identifies the email type)
+    /// intact for debugging. Returns the input untouched when no token is
+    /// present.
+    fn redact_tokens(body: &str) -> std::borrow::Cow<'_, str> {
+        const NEEDLE: &str = "token=";
+        if !body.contains(NEEDLE) {
+            return std::borrow::Cow::Borrowed(body);
+        }
+
+        let mut out = String::with_capacity(body.len());
+        let mut rest = body;
+        while let Some(pos) = rest.find(NEEDLE) {
+            let after = pos + NEEDLE.len();
+            out.push_str(&rest[..after]);
+            let value = &rest[after..];
+            // A token value runs until the next whitespace or URL delimiter.
+            let end = value
+                .find(|c: char| {
+                    c.is_whitespace() || matches!(c, '&' | '#' | '"' | '\'' | '<' | '>' | ')')
+                })
+                .unwrap_or(value.len());
+            if end > 0 {
+                out.push_str("[REDACTED]");
+            }
+            rest = &value[end..];
+        }
+        out.push_str(rest);
+        std::borrow::Cow::Owned(out)
+    }
+
     /// Escape a plain-text string for safe interpolation into HTML.
     fn html_escape(s: &str) -> String {
         s.replace('&', "&amp;")
@@ -1516,6 +1559,37 @@ mod tests {
             .await;
 
         assert!(result.is_ok());
+    }
+
+    #[test]
+    fn test_redact_tokens_masks_reset_and_invitation_links() {
+        // Password-reset body (plain-text template shape).
+        let body = "Hello,\n\nClick to reset:\n\nhttp://localhost:3000/reset-password?token=super-secret-abc123\n\nValid 1 hour.";
+        let redacted = EmailService::redact_tokens(body);
+        assert!(
+            !redacted.contains("super-secret-abc123"),
+            "token value must not survive redaction: {redacted}"
+        );
+        assert!(redacted.contains("token=[REDACTED]"));
+        // Non-sensitive context is preserved for debugging.
+        assert!(redacted.contains("/reset-password?token="));
+        assert!(redacted.contains("Valid 1 hour."));
+    }
+
+    #[test]
+    fn test_redact_tokens_handles_multiple_and_query_delimiters() {
+        let body = "a=1 http://x/verify-email?token=tok1&lang=en then accept?token=tok2 end";
+        let redacted = EmailService::redact_tokens(body);
+        assert!(!redacted.contains("tok1"));
+        assert!(!redacted.contains("tok2"));
+        assert!(redacted.contains("token=[REDACTED]&lang=en"));
+        assert!(redacted.contains("accept?token=[REDACTED] end"));
+    }
+
+    #[test]
+    fn test_redact_tokens_noop_without_token() {
+        let body = "Hello,\n\nWelcome aboard.\n\nBest regards";
+        assert_eq!(EmailService::redact_tokens(body), body);
     }
 
     #[tokio::test]
