@@ -1116,4 +1116,72 @@ mod tests {
         result.expect("rotating tokens on a missing row returns Ok(()) (no SqlxError)");
         assert_released(&messages);
     }
+
+    // --- RLS release on the PANIC path ----------------------------------
+    //
+    // The two tests above pin that `link_voice_device_under_rls` /
+    // `rotate_voice_device_tokens_under_rls` call `release().await` on the
+    // success AND the mapped-error RETURN branches: the acquire → write →
+    // release pattern resolves the write outcome first, releases, THEN maps the
+    // error, so no early `?`-return can skip the deterministic release. That
+    // pattern cannot, however, cover a *panic* unwinding out of the awaited
+    // write: if the write future panics (a bug, a poisoned lock, an `.expect()`
+    // deeper in the repo/driver stack) the `release().await` line is never
+    // reached and the `RlsGuard` is dropped mid-unwind instead. On that path the
+    // guard's best-effort `Drop` is the ONLY thing that clears the tenant
+    // context before the connection goes back to the pool — the same safety net
+    // the "without calling release" warning announces.
+    //
+    // This variant pins that the panic path unwinds *cleanly*: the guard is
+    // acquired exactly as the helpers do, then a panic is injected before any
+    // `release()`. The panicking work runs in a spawned task so the panic is
+    // captured as a `JoinError` instead of failing the harness; we then assert
+    // `is_panic()`. Reaching that assertion is itself the guarantee — a panic
+    // that unwinds the task is caught by the `JoinHandle`, but a *double*-panic
+    // (i.e. `RlsGuard::drop` panicking while the task already unwinds) aborts
+    // the whole process, which would tear down the test binary rather than
+    // return a `JoinError`. So a captured panic proves `RlsGuard::drop` ran
+    // during the unwind without itself panicking, i.e. the Drop safety net
+    // engages on the panic path and never turns a leaked-context bug into a
+    // process abort.
+    //
+    // NOTE on the attribute choice: the natural spelling is a `#[should_panic]`
+    // test, but `#[should_panic]` does NOT compose with `#[sqlx::test]` — the
+    // sqlx macro wraps the body in a generated harness fn and the resulting test
+    // silently fails to register (it never runs and reports as "0 tests"), which
+    // would give false confidence in CI. Since a real `RlsGuard` can only be
+    // built from a pooled connection (hence the `#[sqlx::test]` fixture), the
+    // panic is asserted via the spawned task's `JoinHandle` instead — the
+    // working, DB-backed equivalent of the `#[should_panic]` variant, with the
+    // added rigor of distinguishing a clean unwind from a double-panic abort.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn device_write_guard_drop_survives_panic_unwind(pool: sqlx::PgPool) {
+        let rls_pool = RlsPool::new(pool);
+        let org_id = Uuid::new_v4();
+        let user_id = Uuid::new_v4();
+
+        // Acquire the RLS guard exactly as the device-write helpers do, then
+        // panic before the explicit `release().await` — reproducing a panic
+        // that lands between the acquire and the release. The guard is still in
+        // scope, so it is dropped during the unwind and `RlsGuard::drop` must
+        // run its best-effort context-clear without double-panicking. Running it
+        // in a task lets the panic be captured rather than fail the harness.
+        let join = tokio::spawn(async move {
+            let _guard = rls_pool
+                .acquire_with_rls(org_id, user_id, false)
+                .await
+                .expect("acquire RLS connection for the panic-path regression");
+
+            panic!("voice-OAuth device write panicked before release");
+        })
+        .await;
+
+        let err = join.expect_err("the device-write task must have panicked");
+        assert!(
+            err.is_panic(),
+            "the task must fail via a panic (the injected write panic), not \
+             cancellation — a double-panic in RlsGuard::drop would instead abort \
+             the whole test binary"
+        );
+    }
 }
