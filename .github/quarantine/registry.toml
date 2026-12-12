@@ -215,82 +215,10 @@ due = "2027-02-19"
 reason = "Phase 6: portal_users table dropped (migration 00148); re-target before re-enabling"
 
 [[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_building_repository_create"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
 test = "backend/crates/db/tests/suites/repository_tests.rs::test_building_repository_rls_isolation"
 owner = "pm-backend"
 due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_email_verification_token_lifecycle"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_organization_membership"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_organization_repository_create"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_organization_repository_unique_slug"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_create_success"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_email_exists"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_find_by_email_found"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_find_by_email_not_found"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_soft_delete"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_update_password"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_verify_email"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
+reason = "asserts RLS filtering of `buildings`, which the pg-integration-lane superuser pool bypasses; needs the non-superuser rls_test_runner role (RLS lane). The 12 sibling CRUD repository_tests were de-quarantined into pg-integration-lane. Run with --ignored --test-threads=1"
 
 [[quarantine]]
 test = "backend/crates/db/tests/suites/rls_listings_global_context_tests.rs::clear_request_context_resets_global_read"

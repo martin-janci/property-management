@@ -735,6 +735,99 @@ jobs:
         # predate Phase 0 and are tracked as Phase-0-followup cleanup work.
         run: cargo test --test rls_smoke_tests -- --ignored --skip smoke_test_phase0_rls_cross_tenant_isolation --nocapture --test-threads=1
 
+  # Gated Postgres integration-test lane — resumes the release-248 quarantine
+  # burn-down for the pm-backend `needs-postgres` wave
+  # (.github/quarantine/{registry.toml,slice-plan.md} wave 3).
+  #
+  # Most `needs-postgres` quarantined tests were `#[ignore]`d purely because
+  # they need a live Postgres + migrations, not because they are flaky. This
+  # lane boots Postgres, applies the migration chain, points `TEST_DATABASE_URL`
+  # at it, and runs the `needs-postgres` tests that have been un-ignored — the
+  # same pattern the pm-devops Redis lane used (issue #681). A batch un-ignores
+  # its tests and deletes their registry rows once they pass here, burning the
+  # backlog down.
+  #
+  # First burn-down batch (this PR): the `crates/db` repository-layer CRUD
+  # tests (`tests/suites/repository_tests.rs`) — users / organizations /
+  # buildings / memberships / email-verification-tokens on core tables that
+  # every migration already creates. 12 tests were un-ignored and their
+  # `.github/quarantine/registry.toml` rows deleted (registry 189 -> 177).
+  # `test_building_repository_rls_isolation` stays `#[ignore]`d: it asserts RLS
+  # *filtering*, which this lane's SUPERUSER pool bypasses (it needs the
+  # non-superuser `rls_test_runner` role of the RLS lanes), so its registry row
+  # is kept. The filter below is the repository_tests MODULE path, so the next
+  # batch only has to un-ignore a test + delete its row — it runs here
+  # automatically with no YAML edit.
+  #
+  # Not a required context; skips cleanly on pure-frontend PRs (#1672), mirroring
+  # rls-smoke-test / security-tests / sqlx-migrations.
+  pg-integration-lane:
+    runs-on: ubuntu-latest
+    needs: [changes, check]
+    if: github.event_name == 'pull_request' && needs.changes.outputs.backend == 'true'
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ppt_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@1.97.1
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+          shared-key: "backend"
+          save-if: ${{ github.ref == 'refs/heads/dev' }}
+          cache-on-failure: true
+
+      - name: Install SQLx CLI
+        uses: taiki-e/install-action@v2
+        with:
+          tool: sqlx-cli
+
+      - name: Run database migrations
+        working-directory: backend/crates/db
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/ppt_test
+        run: sqlx database create && sqlx migrate run
+
+      # Run the de-quarantined `needs-postgres` tests against the real DB. We do
+      # NOT pass `--run-ignored`: a test runs here only once a batch has removed
+      # its `#[ignore]` (and its registry row), matching the Redis lane. The
+      # filter is the repository_tests MODULE path, so every test in it runs
+      # here automatically the moment it is un-ignored — no YAML edit per batch.
+      # `--test-threads=1`: the tests seed + clean up shared tables (each
+      # brackets itself with a full-table cleanup) and are deliberately
+      # serialized. This PR un-ignores 12 CRUD tests in that module, so this
+      # step runs `12 passed; 1 ignored` (the RLS-isolation test stays ignored —
+      # see the job header). `seed_bootstrap` (migration 00087) is a function
+      # that does NOT auto-run, so the lane DB starts empty and the tests'
+      # `DELETE ... WHERE TRUE` cleanup is safe.
+      - name: Run Postgres integration-test lane
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/ppt_test
+          RUST_LOG: warn
+        run: >
+          cargo test -p db
+          -- --test-threads=1 --nocapture
+          repository_tests::
+
   # Story 80.1: RLS Security Penetration Tests (full suite)
   # NOTE: Security tests depend on the 'check' job (RLS enforcement scripts +
   # the type gate) to ensure code and security-enforcement quality before
