@@ -36013,6 +36013,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-data-portfolio-trends-backfill-semantics-2026-12-07",
+      "branch": "auto-impl/pm-data-portfolio-trends-backfill-semant-cf0f8b1b",
+      "status": "merged",
+      "claimed_at": "2026-12-11T18:37:03Z",
+      "last_updated": "2026-12-12T04:27:37Z",
+      "status_changed_at": "2026-12-12T04:27:37Z",
+      "pr_number": 4061,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4061",
+      "merged_at": "2026-12-12T04:26:14Z",
+      "specialist": "db-migration",
+      "implementer_summary": "pr=4061 status=done specialist=db-migration note=00252 backfill excludes legacy no-end_value rows (no fabricated 0); +2 sqlx regression tests (PG16); fmt+clippy green; tests deferred to CI; EDITS MERGED MIGRATION 00252 — checksum change, long-lived DBs need re-migrate (flagged for human)",
+      "reviewer_summary": "verdict=approve head_oid=155a75875ba917cd65cc9d42c6ebf9e2554a61bf note=backfill-exclude correct; ships forward migration 00256 (00252 untouched, safer); DELETE predicate precise+idempotent; tests fail-before-fix; CI all green (check+test+shards+sqlx+rls); scope clean; NB PR body stale (describes 00252-edit, code adds 00256). COMMENT id=6309828385",
+      "last_reviewed_oid": "155a75875ba917cd65cc9d42c6ebf9e2554a61bf",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 1,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-devops-dependabot-3441-axum-test-land-2026-11-24",
       "branch": "auto-impl/pm-devops-dependabot-3441-axum-test-land-37a2eb6f",
       "status": "merged",
@@ -43542,5 +43564,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-12T02:54:29Z"
+  "archived_at": "2026-12-12T04:33:31Z"
 }

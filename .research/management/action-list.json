@@ -866,74 +866,6 @@
       }
     },
     {
-      "id": "stalled-review-pr-3272",
-      "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle)",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dx)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dx"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3276",
-      "action": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle)",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "security"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3288",
-      "action": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle)",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "security"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3443",
-      "action": "stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dep-update)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dep-update"
-      }
-    },
-    {
       "id": "risky-churn-pr-3524-pl-json-retry2",
       "action": "PR #3524 i18n leaf-parity fix on top-churn pl.json without a parity test — follow-up #3531 re-opened the same gap [retry 2/2 of failed risky-churn-pr-3524-pl-json]",
       "owner_role": "pm-qa",
@@ -946,21 +878,6 @@
       "first_open_at": "2026-12-01T12:28:20Z",
       "retry_of": "risky-churn-pr-3524-pl-json",
       "retry_round": 2
-    },
-    {
-      "id": "pm-frontend-triage-vitest-5-major-bump-2026-12-02",
-      "action": "Triage dependabot #3447 vitest 4→5 against the ^4.1.11 pins in ppt-web / admin-web / reality-web / accounting-web: run on CI, verify vitest.config + coverage + jsdom/RTL peer compat, then merge or defer with a note",
-      "owner_role": "pm-frontend",
-      "priority": "high",
-      "dependency": "pm-devops",
-      "depends_on": [
-        "UNRESOLVED:CI workflow availability / cloud-runner readiness for frontend test suite"
-      ],
-      "status": "done",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-02",
-      "first_open_at": "2026-12-02T04:15:01Z",
-      "resolution": "merged via PR #4054 (2026-12-11)"
     },
     {
       "id": "stalled-review-pr-3446",
@@ -1386,19 +1303,6 @@
       "first_open_at": "2026-12-11T04:12:06Z"
     },
     {
-      "id": "pm-frontend-close-mobile-rn-sync-components-zero-tests-2026-12-11",
-      "action": "Close code-review-mobile-rn-sync-components-zero-tests by adding at least one render-and-mutate test exercising the sync/ components mutation path",
-      "owner_role": "pm-frontend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "done",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-11",
-      "first_open_at": "2026-12-11T04:12:06Z",
-      "resolution": "merged via PR #4063 (2026-12-11)"
-    },
-    {
       "id": "gh-issue-4046",
       "action": "stalled-pr: pm-qa-worker-supervision-contract-test-2026-12-04 (approved PR #4016 — non-mechanical conflict) (Closes #4046)",
       "owner_role": "pm-tech-lead",
@@ -1426,7 +1330,7 @@
       "priority": "high",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "in-progress",
       "deadline": null,
       "source": "pm-analysis 2026-12-12"
     },
@@ -1437,7 +1341,7 @@
       "priority": "high",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "in-progress",
       "deadline": "2026-12-19",
       "source": "pm-analysis 2026-12-12"
     },

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-12T02:27:34Z",
+  "archived_at": "2026-12-12T04:33:39Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -38526,6 +38526,19 @@
       ]
     },
     {
+      "id": "pm-frontend-close-mobile-rn-sync-components-zero-tests-2026-12-11",
+      "action": "Close code-review-mobile-rn-sync-components-zero-tests by adding at least one render-and-mutate test exercising the sync/ components mutation path",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z",
+      "resolution": "merged via PR #4063 (2026-12-11)"
+    },
+    {
       "id": "pm-frontend-close-out-the-carried-wire-the-button-but-not-the-post-patte-2026-11-22",
       "action": "Close out the carried 'wire-the-button-but-not-the-POST' pattern: audit `ReportFaultScreen.tsx` (RN), reality-web `/sell` wizard Publish, and `VoteDetailPage` ranked-ballot submit — the 2026-10-28 run flagged 3; #3700 and #3707 are the pattern but only for ppt-web empty-states",
       "owner_role": "pm-frontend",
@@ -38753,6 +38766,21 @@
       "source": "pm-analysis 2026-05-25",
       "resolved": "PR #492 merged 2026-05-25",
       "depends_on": []
+    },
+    {
+      "id": "pm-frontend-triage-vitest-5-major-bump-2026-12-02",
+      "action": "Triage dependabot #3447 vitest 4→5 against the ^4.1.11 pins in ppt-web / admin-web / reality-web / accounting-web: run on CI, verify vitest.config + coverage + jsdom/RTL peer compat, then merge or defer with a note",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "dependency": "pm-devops",
+      "depends_on": [
+        "UNRESOLVED:CI workflow availability / cloud-runner readiness for frontend test suite"
+      ],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-02",
+      "first_open_at": "2026-12-02T04:15:01Z",
+      "resolution": "merged via PR #4054 (2026-12-11)"
     },
     {
       "id": "pm-frontend-verify-the-authed-query-key-roots-logout-purge-pattern-from--2026-11-22",
@@ -44491,6 +44519,78 @@
       }
     },
     {
+      "id": "stalled-review-pr-3272",
+      "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dx) | gc1-reconcile 2026-12-12T04:27:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T04:27:44Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3276",
+      "action": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle)",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=security) | gc1-reconcile 2026-12-12T04:27:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "security"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T04:27:44Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3288",
+      "action": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle)",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=security) | gc1-reconcile 2026-12-12T04:27:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "security"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T04:27:44Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-3380",
       "action": "Stalled review: PR #3380 (reality-web analytics i18n) — 8d, no reviewDecision",
       "owner_role": "pm-devops",
@@ -44527,6 +44627,30 @@
       "first_open_at": "2026-11-27T06:25:40Z",
       "retry_of": "stalled-review-pr-3380",
       "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-3443",
+      "action": "stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dep-update) | gc1-reconcile 2026-12-12T04:27:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T04:27:44Z"
+      }
     },
     {
       "id": "stalled-review-pr-3444",
