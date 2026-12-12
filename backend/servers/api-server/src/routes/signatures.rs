@@ -1630,3 +1630,120 @@ mod db_error_leak_tests {
         );
     }
 }
+
+/// Fail-closed SSRF regression for the signed-document fetch
+/// (code-review finding `code-review-api-handlers-signatures-ssrf-signed-doc`,
+/// sibling of the webhook-test guard #4050).
+///
+/// `store_signed_document` fetches a provider-supplied `signed_document_url`
+/// and persists the body as a signed PDF. Its only SSRF gate used to be the
+/// literal-host [`common::url_validation::validate_external_url`] check plus a
+/// bare `reqwest::Client::new()`, so a public-looking domain that *resolves*
+/// to a loopback / private / link-local address (DNS rebinding, cloud metadata
+/// behind a public name) was fetched anyway. The resolve-and-pin guard is
+/// extracted into [`build_ssrf_pinned_fetch_client`] with an injectable
+/// resolver, so these tests exercise the reject path deterministically without
+/// live DNS (the handler itself needs a live DB + RLS connection, so the
+/// extracted guard is the hermetic seam).
+#[cfg(test)]
+mod signed_doc_ssrf_tests {
+    use super::*;
+    use std::net::{IpAddr, Ipv4Addr};
+
+    /// A public-looking DOMAIN so the literal `validate_external_url` check
+    /// passes — only the resolve-and-pin gate can catch where it resolves.
+    const REBIND_URL: &str = "https://signed.provider.example.com/doc.pdf";
+
+    /// Resolving to IPv4 loopback must be rejected (fail closed): the literal
+    /// check passes such a URL, so only resolve-and-pin stops it.
+    #[tokio::test]
+    async fn signed_url_resolving_to_loopback_is_rejected() {
+        let err = build_ssrf_pinned_fetch_client(REBIND_URL, |_h, _p| async move {
+            Ok::<Vec<IpAddr>, std::io::Error>(vec![IpAddr::V4(Ipv4Addr::LOCALHOST)])
+        })
+        .await
+        .expect_err("hostname resolving to loopback must be rejected (fail closed)");
+        assert!(
+            err.contains("SSRF validation rejected"),
+            "expected an SSRF rejection, got: {err}"
+        );
+    }
+
+    /// Resolving to the cloud-metadata / link-local address must be rejected.
+    #[tokio::test]
+    async fn signed_url_resolving_to_link_local_metadata_is_rejected() {
+        let err = build_ssrf_pinned_fetch_client(REBIND_URL, |_h, _p| async move {
+            Ok::<Vec<IpAddr>, std::io::Error>(vec![IpAddr::V4(Ipv4Addr::new(169, 254, 169, 254))])
+        })
+        .await
+        .expect_err("hostname resolving to 169.254.169.254 must be rejected (fail closed)");
+        assert!(err.contains("SSRF validation rejected"), "got: {err}");
+    }
+
+    /// Resolving to an RFC-1918 private address must be rejected.
+    #[tokio::test]
+    async fn signed_url_resolving_to_private_range_is_rejected() {
+        let err = build_ssrf_pinned_fetch_client(REBIND_URL, |_h, _p| async move {
+            Ok::<Vec<IpAddr>, std::io::Error>(vec![IpAddr::V4(Ipv4Addr::new(10, 0, 0, 1))])
+        })
+        .await
+        .expect_err("hostname resolving to a private range must be rejected (fail closed)");
+        assert!(err.contains("SSRF validation rejected"), "got: {err}");
+    }
+
+    /// A mixed result set (one public, one forbidden) must fail closed — a
+    /// single forbidden address is enough to reject, so an attacker cannot
+    /// smuggle a private target alongside a public one.
+    #[tokio::test]
+    async fn signed_url_mixed_public_and_private_is_rejected() {
+        let err = build_ssrf_pinned_fetch_client(REBIND_URL, |_h, _p| async move {
+            Ok::<Vec<IpAddr>, std::io::Error>(vec![
+                IpAddr::V4(Ipv4Addr::new(93, 184, 216, 34)),
+                IpAddr::V4(Ipv4Addr::new(127, 0, 0, 1)),
+            ])
+        })
+        .await
+        .expect_err("a mixed public/private result set must be rejected (fail closed)");
+        assert!(err.contains("SSRF validation rejected"), "got: {err}");
+    }
+
+    /// A resolver error (DNS failure) must also reject — "cannot prove the
+    /// target is safe" fails closed; the request is never issued.
+    #[tokio::test]
+    async fn signed_url_resolution_failure_is_rejected() {
+        let err = build_ssrf_pinned_fetch_client(REBIND_URL, |_h, _p| async move {
+            Err::<Vec<IpAddr>, std::io::Error>(std::io::Error::other("simulated DNS failure"))
+        })
+        .await
+        .expect_err("a host that cannot be resolved must be rejected (fail closed)");
+        assert!(err.contains("SSRF validation rejected"), "got: {err}");
+    }
+
+    /// A literal forbidden-IP host is rejected by the literal check — even a
+    /// resolver that would return a public address cannot save it.
+    #[tokio::test]
+    async fn signed_url_literal_metadata_ip_rejected() {
+        let err = build_ssrf_pinned_fetch_client(
+            "https://169.254.169.254/latest/meta-data/",
+            |_h, _p| async move {
+                Ok::<Vec<IpAddr>, std::io::Error>(vec![IpAddr::V4(Ipv4Addr::new(93, 184, 216, 34))])
+            },
+        )
+        .await
+        .expect_err("literal metadata IP must be rejected by the literal check");
+        assert!(err.contains("SSRF validation rejected"), "got: {err}");
+    }
+
+    /// Positive control: an all-public result set is accepted and a pinned
+    /// client is built, so the guard does not reject legitimate provider URLs.
+    #[tokio::test]
+    async fn signed_url_resolving_to_public_is_allowed() {
+        let client = build_ssrf_pinned_fetch_client(REBIND_URL, |_h, _p| async move {
+            Ok::<Vec<IpAddr>, std::io::Error>(vec![IpAddr::V4(Ipv4Addr::new(93, 184, 216, 34))])
+        })
+        .await
+        .expect("a routable public address must be accepted");
+        // The pinned client is built successfully (no outbound request issued).
+        drop(client);
+    }
+}
