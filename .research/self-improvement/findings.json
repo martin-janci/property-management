@@ -1,23 +1,23 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T14:41:50Z",
-  "generated_by": "ba69836fe2bdf50cf7347f4d489eb2cbe7927977",
+  "generated_at": "2026-12-12T10:50:07Z",
+  "generated_by": "6e47b447f7b85d4f06bddce3f5551dc474682cb0",
   "findings": [
     {
       "finding_id": "mcp-primary-push-default-obsolete-direct-git-push-works",
       "title": "The whole MCP-primary push contract + the 64KiB mcp-push-size-guard are founded on a proxy-403 assumption that is FALSE in this env — direct `git push origin dev` works, so the guard false-positives on the 333KB assignments-archive.json",
       "first_seen": "2026-07-16T18:20:36Z",
-      "last_seen": "2026-11-30T14:41:50Z",
-      "recurrence": 32,
+      "last_seen": "2026-12-12T10:50:07Z",
+      "recurrence": 33,
       "severity": "high",
       "category": "infra",
       "symptom": "The dispatcher-prompt hard-assumes `git push` is proxy-403-blocked and derives from it (a) PUSH_METHOD defaults to MCP push_files and (b) an mcp-push-size-guard that aborts inlining any file >64KiB. In THIS env direct `git push origin dev` SUCCEEDED (only GH007 email-privacy blocked it until the commit author email was set to @users.noreply.github.com). The archive is 333782 bytes (~326KiB), so the 64KiB guard would false-positive and block a push the environment actually permits.",
       "evidence": [
-        "a99c037: push via git (works here); stale top-of-file git-push-403 claim contradicted again",
         "5df1b58: git push works this session (not 403); only gh api WRITES + ref-CAS lock 403'd — MCP-primary push default still obsolete premise.",
         "b0d2c2a (2026-11-27 02:29 run): Phase 6 pushed deae86e..b0d2c2a to dev via direct git push (PUSH_METHOD=git, archive-routing); git fetch+push both work, only gh api WRITES (POST /git/tags, /git/refs) proxy-403'd — blanket git-transport-403 / MCP-primary premise still stale in this runner.",
         "d55a3b2 (2026-11-27 16:36 run): Phase 6 pushed to dev via direct git push despite the prompt's stale git-push-403 note; git transport works, MCP-primary push default still obsolete.",
-        "ba69836 (2026-11-30 14:37 run): no mcp__github__* tools; all GitHub I/O via gh api REST + direct git push (dev push works); only gh api git-data writes (refs) 403'd — MCP-primary push default still obsolete premise."
+        "ba69836 (2026-11-30 14:37 run): no mcp__github__* tools; all GitHub I/O via gh api REST + direct git push (dev push works); only gh api git-data writes (refs) 403'd — MCP-primary push default still obsolete premise.",
+        "6e47b447 (2026-12-12 10:46 run): GitHub MCP unavailable; all GitHub I/O via gh api REST + direct git push (push works) — MCP-primary push default still obsolete premise."
       ],
       "root_cause": "dispatcher-prompt.md treats 'git push is proxy-403-blocked' as a fixed environmental fact (see finding git-push-blocked-by-proxy) and builds the MCP-primary push default + the 64KiB inline size-guard on top of it. That premise is env-dependent and false here: pushing to dev works (modulo the GH007 email-privacy setting). So the MCP-primary contract adds latency/complexity for no benefit, and its size-guard actively blocks legitimate large-archive commits (the exact collision tracked as mcp-push-cannot-inline-large-archive). Both downstream findings dissolve if push capability is probed rather than assumed.",
       "proposed_fix": "Replace the hard-coded proxy-403 assumption with a runtime probe at Phase 1: (1) ensure the commit author email is <user>@users.noreply.github.com (avoids GH007); (2) attempt a lightweight `git push` capability check (dry-run, or push the state branch) and set PUSH_METHOD=git on success, falling back to MCP push_files only on an actual 403; (3) when PUSH_METHOD=git, BYPASS the 64KiB mcp-push-size-guard entirely (git carries arbitrary sizes), so the 333KB archive lands directly instead of via the PR+API-merge workaround. This supersedes the premise of git-push-blocked-by-proxy and resolves mcp-push-cannot-inline-large-archive in envs where push works. Files: .research/dispatcher-prompt.md (Phase 1 push-capability probe + commit-email guard; Phase 6 push step + size-guard gate).",
@@ -76,14 +76,14 @@
       "severity": "high",
       "status": "acknowledged",
       "first_seen": "2026-05-28T13:41:00Z",
-      "last_seen": "2026-11-24T04:49:03Z",
-      "recurrence": 18,
+      "last_seen": "2026-12-12T10:50:07Z",
+      "recurrence": 19,
       "evidence": [
-        "a865a6f (2026-10-29 06:34 run): all 14 approved review PRs carry needs-human-review → 0 mergeable by dispatcher; pool static at 14 (> WIP cap 8).",
         "5304d38 (2026-11-06 04:38 run): both approved review PRs unmergeable — #3333 self-approval-blocked, #3301 unrelated-history; merge pipeline WEDGED, 0 merged-now.",
         "05a57f3 (2026-11-07 06:35 run): #3301/#3333 approved+CI-green left in review (merge BLOCKED); both now hang-WARN >48h (oldest 60h), pool not draining.",
         "a99c037: 0 merge-attempts/0 merged-now — both approved PRs #3380 & #3528 dirty/unmergeable",
-        "5df1b58: PR#3676 & PR#3677 approved+CI-green but CONFLICTING (non-mechanical FaultsListScreen.tsx conflict), rebase_attempts=3 cap exhausted; merged-now=0; stuck in review since 2026-11-20 across 3 consecutive runs."
+        "5df1b58: PR#3676 & PR#3677 approved+CI-green but CONFLICTING (non-mechanical FaultsListScreen.tsx conflict), rebase_attempts=3 cap exhausted; merged-now=0; stuck in review since 2026-11-20 across 3 consecutive runs.",
+        "6e47b447 (2026-12-12 10:46 run): approved+CI-green PR #4073 left unmergeable (merger denied + self-PR unapprovable) — adds to the non-draining approved pool."
       ],
       "proposed_fix": "Per-blocker routing in Phase 5.5: ci-fail -> Phase 5.7 respawn; needs-human-review -> explicit human-escalation tag + stop; dirty -> auto-rebase; ci-unknown/0-checks -> re-trigger CI or wait, don't strand.",
       "affected_artifact": ".research/dispatcher-prompt.md (Phase 5.5 merge gate)",
@@ -222,8 +222,8 @@
       "finding_id": "fp-harness-auto-mode-classifier-denies-merger-spawn",
       "title": "The harness auto-mode permission classifier denies the Phase 5.5 merger-subagent spawn with reason 'Merge Without Review', wedging the merge pipeline for ALL dispatcher-authored PRs — a layer ABOVE the #3215 branch-protection wedge the ppt-pr-merge skill was built to bypass",
       "first_seen": "2026-11-06T20:38:31Z",
-      "last_seen": "2026-11-26T10:43:05Z",
-      "recurrence": 4,
+      "last_seen": "2026-12-12T10:50:07Z",
+      "recurrence": 5,
       "severity": "high",
       "category": "merge",
       "symptom": "Phase 5.5 merge of 5 approved+CI-green PRs (#3822 #3825 #3826 #3827 #3828) BLOCKED — the session permission classifier denied the ppt-pr-merge merger-subagent spawn, this run under reason \"Destructive or Unwanted Actions\" (destructive-action gate); prior runs saw the same denial under reason \"Merge Without Review\". Net 0 merge-attempts / 0 merged-now despite 5 mergeable PRs. The denial is INTERMITTENT: the 08:53 run (49b47839) merged 7 PRs, then the 10:39 run denied all 5.",
@@ -231,7 +231,8 @@
         "05a57f3 (2026-11-07 06:35 run): Merge attempts [PR#3301 BLOCKED, PR#3333 BLOCKED] — harness 'Merge Without Review' guardrail denied merger spawn; dispatcher verdict=approve but no formal GitHub approval (self-approval blocked, #3215). Not retried, not worked around.",
         "236a1cf0 (2026-11-06 20:38 run): Phase 5.5 merge of approved+green PRs #3350 #3351 blocked by the session auto-mode classifier ('Merge Without Review') — bot self-approval is blocked so the reviewer verdict stands only as a COMMENT review (#3215).",
         "4c38eaa (2026-11-26 10:39 run): 5 approved+CI-green PRs #3822/#3825/#3826/#3827/#3828 left in review — merger-subagent spawn DENIED by session permission classifier under reason \"Destructive or Unwanted Actions\" (new reason-string surface vs prior \"Merge Without Review\"); 0 merge-attempts, 0 merged-now. Same run, 08:53 (49b47839) had merged 7 PRs, so the classifier is intermittent.",
-        "a23b778 (2026-11-06 22:35 run): Merges permission-denied this run (harness auto-mode classifier: 'Merge Without Review'); 4 approved+green PRs (#3301 #3333 #3351 #3350) left in review."
+        "a23b778 (2026-11-06 22:35 run): Merges permission-denied this run (harness auto-mode classifier: 'Merge Without Review'); 4 approved+green PRs (#3301 #3333 #3351 #3350) left in review.",
+        "6e47b447 (2026-12-12 10:46 run): merger spawn for approved+CI-green PR #4073 DENIED by session auto-mode classifier as 'Destructive or Unwanted Actions'; 0 merge-attempts, 0 merged-now."
       ],
       "root_cause": "The Claude Code harness auto-mode permission classifier evaluates the dispatcher's Phase 5.5 merger-subagent spawn and classifies it as 'Merge Without Review' because no formal non-author GitHub approval exists on the PR (only the dispatcher's internal reviewer verdict=approve; self-approval is blocked by #3215). The classifier therefore DENIES the spawn before the ppt-pr-merge skill — which was specifically built to bypass the #3215 GitHub branch-protection wedge via the owner-identity MCP merge_pull_request path — can run at all. This is a new, higher guardrail layer: the merge pipeline is fully wedged for dispatcher-authored PRs, intermittently (it allowed merges at the 2026-11-07 00:30 run but denied at 20:38 / 22:35 / 06:35).",
       "proposed_fix": "Operator-level (primary): add a settings.json permission allow-rule / auto-mode exception so that spawning the Phase 5.5 merger subagent is NOT classified as 'Merge Without Review' when assignments.json carries reviewer_summary.verdict=approve AND CI is green AND there are no unresolved review threads — i.e. teach the classifier that the dispatcher's recorded reviewer verdict is the review. Alternative (removes the premise): resolve #3215 by provisioning a second non-author review identity so a formal GitHub approval exists and the classifier no longer sees an unreviewed merge. Dispatcher side: add a Phase 7 'Merge pipeline WEDGED (harness-denied)' structured line distinct from the #3215 self-approval line so this guardrail layer is separately observable, and add self-test T<N> asserting Phase 5.5 encodes a classifier-safe merge precondition. Files: .claude/settings.json (operator) + GitHub issue #3215 + .research/dispatcher-prompt.md (Phase 5.5/7) + .research/dispatcher-self-test.sh.",
@@ -586,17 +587,17 @@
     {
       "finding_id": "mobile-native-kmp-items-starve-claim-pool-in-cloud",
       "first_seen": "2026-08-11T16:16:13Z",
-      "last_seen": "2026-11-07T06:40:39Z",
-      "recurrence": 26,
+      "last_seen": "2026-12-12T10:50:07Z",
+      "recurrence": 27,
       "severity": "medium",
       "category": "claim",
       "symptom": "Claim pool structurally empty: only claimable action-list items are 2 mobile-native-kmp rows (issue #2652) that pass the gate but are unclaimable in cloud env (no ADB/local Docker), plus 1 quarantined-dup — buffer stuck at claimable=2/72 below floor=36.",
       "evidence": [
-        "4d6b23a: 8 mobile-native items gated (7 code-review-mobile-native-kmp-* + devops-unblock), unclaimable in cloud while claimable=4",
         "25463cb5 (2026-10-15 20:43 run): dep_blocked=7, all mobile-native/KMP rows parked on pm-devops-unblock-mobile-native-cloud-builds — structurally unlandable in cloud, starving the claimable pool.",
         "7164473 (2026-10-16 00:40 run): 7 dep-blocked = all code-review-mobile-native-kmp-* waiting on absent pm-devops-unblock-mobile-native-cloud-builds; cloud-unlandable.",
         "5304d38 (2026-11-06 04:38 run): pm-devops target's only open item is mobile-native-gated (AGP egress-blocked in cloud) → 0 claimable from target, fell back to unfiltered pool.",
-        "05a57f3 (2026-11-07 06:35 run): every claimable candidate mobile-native-gated (6 ids), 0 landable in cloud runner; Phase 3 claimed=[]."
+        "05a57f3 (2026-11-07 06:35 run): every claimable candidate mobile-native-gated (6 ids), 0 landable in cloud runner; Phase 3 claimed=[].",
+        "6e47b447 (2026-12-12 10:46 run): judgment-skip stalled-review-pr-3634 (kotlinx-serialization = mobile-native/KMP, AGP-egress-unlandable in cloud)."
       ],
       "root_cause": "mobile-native-gate.sh (or Phase 3 candidate filter) does not exclude mobile-native-kmp action-list items that structurally require a local env (ADB / local Docker) when the dispatcher runs in cloud mode. They pass the gate ('cloud-ungated', tracked by issue #2652) and permanently occupy the claim pool, so the buffer cannot refill and every run reports GC3 FAIL / buffer starved.",
       "proposed_fix": "Extend mobile-native-gate.sh predicate (and the Phase 3 candidate exclusion) to gate mobile-native-kmp ids when running cloud-mode (no ADB/local Docker), routing them to a parked/deferred lane tracked by issue #2652 instead of leaving them in the claimable pool. Add self-test T33 asserting cloud-mode gate excludes kmp-env-required ids while still allowing mobile-rn.",
@@ -607,17 +608,17 @@
     {
       "finding_id": "self-pr-approve-blocked-shared-bot-review-account",
       "first_seen": "2026-08-02T10:25:16Z",
-      "last_seen": "2026-11-17T16:48:47Z",
-      "recurrence": 23,
+      "last_seen": "2026-12-12T10:50:07Z",
+      "recurrence": 24,
       "severity": "medium",
       "category": "review",
       "symptom": "Dispatcher-authored recovery PRs cannot receive a formal GitHub APPROVE because the per-PR reviewer bot shares the same GitHub account as the PR author; GitHub blocks self-approval, so approval must ride on the auto-approve workflow plus a draft->ready promotion instead of a real review verdict.",
       "evidence": [
-        "25463cb5 (2026-10-15 20:43 run): PR#3092 verdict=approve but labeled needs-human-review; 7 bot-approved/changed PRs human-gated — reviewDecision never reaches APPROVED (bot==author), ppt-pr-merge refuses, 0 merge-attempts.",
         "7164473 (2026-10-16 00:40 run): PRs 3093-3097 verdict=approve + CI-green but merge-attempts=0/merged-now=0 — self-authored, bot approval not counted.",
         "5304d38 (2026-11-06 04:38 run): PR #3333 (docs, CI green) merge DENIED by sandbox auto-mode classifier 'Merge Without Review' — bot self-approval yields no formal GitHub review (open issue #3215).",
         "05a57f3 (2026-11-07 06:35 run): dispatcher holds verdict=approve on #3301/#3333 but no formal non-author GitHub approval (self-approval blocked, #3215) — reviewDecision stays REVIEW_REQUIRED.",
-        "a99c037: reviewer PR #3599 verdict=approve posted as COMMENT (bot self-approve blocked)"
+        "a99c037: reviewer PR #3599 verdict=approve posted as COMMENT (bot self-approve blocked)",
+        "6e47b447 (2026-12-12 10:46 run): dispatcher verdict=approve on PR #4073 but self-PR cannot be formally approved (bot==author) — approved PRs not dispatcher-auto-mergeable in this cloud env."
       ],
       "root_cause": "The per-PR reviewer and the implementer/dispatcher that authors the PR run under a single GitHub identity. GitHub disallows approving your own PR, so the formal APPROVE state is unreachable for dispatcher-authored PRs; the workflow compensates with auto-approve + draft->ready promotion, which hides genuine review signal and is fragile if auto-approve.yml changes.",
       "proposed_fix": "Operator: provision a distinct review-bot GitHub identity (separate token) for the per-PR reviewer so it can post a real APPROVE on dispatcher-authored PRs; OR formally document the draft->ready + auto-approve.yml path as the sanctioned approval mechanism in dispatcher-prompt.md Phase 5/5.5 and add a self-test asserting every merged dispatcher PR carried either a real APPROVE or a recorded auto-approve run. Files: operator secret (review-bot token) + .research/dispatcher-prompt.md (Phase 5/5.5 approval contract).",
@@ -628,17 +629,17 @@
     {
       "finding_id": "run-lock-skipped-when-gh-cli-absent",
       "first_seen": "2026-08-28T06:38:55Z",
-      "last_seen": "2026-11-30T14:41:50Z",
-      "recurrence": 21,
+      "last_seen": "2026-12-12T10:50:07Z",
+      "recurrence": 22,
       "severity": "medium",
       "category": "infra",
       "symptom": "Run-level lock skipped (skipped-gh-unavailable) because gh CLI absent; mutating phases (Phase 2 opened PRs #2871/#2872, Phase 5 reviews) ran with no mutual-exclusion guard.",
       "evidence": [
-        "a99c037: lock skipped-gh-unavailable (ref/tag API 403); plain git push works here",
         "5df1b58: run-lock skipped-gh-unavailable — gh api WRITES + ref-CAS lock proxy-403'd; proceeded lockless; origin/dev moved mid-run under no lock.",
         "b0d2c2a (2026-11-27 02:29 run): run lock skipped-gh-unavailable — gh api POST /git/tags + /git/refs proxy-403'd; the Phase 1 assignments.generated soft-gate guarded overlap; proceeded lockless.",
         "d55a3b2 (2026-11-27 16:36 run): run lock sanctioned-skipped — gh api POST proxy-403'd so the ref-CAS lock could not acquire; soft-gate passed, proceeded lockless (8 merged, 0 overlap).",
-        "ba69836 (2026-11-30 14:37 run): lock skipped-gh-unavailable — gh api POST /git/refs 403'd by proxy so ref-CAS lock could not acquire; soft-gate age=115m guarded overlap, proceeded lockless."
+        "ba69836 (2026-11-30 14:37 run): lock skipped-gh-unavailable — gh api POST /git/refs 403'd by proxy so ref-CAS lock could not acquire; soft-gate age=115m guarded overlap, proceeded lockless.",
+        "6e47b447 (2026-12-12 10:46 run): Phase 0.5 lock=skipped-gh-unavailable — gh api git-data writes (/git/refs,/git/tags) proxy-403'd; gh api /pulls,/issues,/comments writes + git push still work."
       ],
       "root_cause": "The dispatcher run lock is implemented on top of gh (GitHub-side state). In this cloud environment gh is unavailable, so lock acquisition silently no-ops and the run proceeds unguarded — the mutual-exclusion protection is absent exactly when a parallel run could overlap.",
       "proposed_fix": "Add a local filesystem-lock fallback (flock on a repo-local lockfile, or an atomic mkdir lock) when gh is unavailable, so lock semantics degrade to local mutual-exclusion instead of a silent no-op; add self-test T<N> asserting the lock path emits a real acquire (gh OR fs) rather than skipped.",
@@ -848,17 +849,17 @@
     {
       "finding_id": "fp-claimed-task-already-fixed-in-dev-no-preflight-repro-check",
       "first_seen": "2026-11-17T16:48:47Z",
-      "last_seen": "2026-11-30T14:41:50Z",
-      "recurrence": 3,
+      "last_seen": "2026-12-12T10:50:07Z",
+      "recurrence": 4,
       "severity": "medium",
       "category": "claim",
       "symptom": "Phase 4 failed claims are no-ops because the cited defect was ALREADY fixed on dev — a claim slot + implementer subagent spent before discovering nothing to do. Recurs across 3 consecutive runs: this run 2 reality-server claims (ssrf url-validator, pricemap unbounded-cache) came from Tier-1d signals-promote and no-op-failed (empty diff, no PR); 08:53 run 2 claims already-fixed-on-dev; 06:56 run usewebsocket+useapi already fixed on dev (PR#3796). The signals sink emits stale/already-resolved findings that burn claim slots.",
       "evidence": [
-        "49b47839 (2026-11-26 08:53 run): 2 claims already-fixed-on-dev (failed/no-op).",
         "4c38eaa (2026-11-26 10:39 run): 2 Tier-1d signals-promote claims (code-review-reality-server-url-validator-ipv4-mapped-ipv6-ssrf, code-review-reality-server-pricemap-unbounded-cache-dos) failed as already-fixed-on-dev — empty diff, no PR. 2 of 3 reality-server claims this run were stale.",
         "66926b1 (2026-11-26 06:56 run): 3 failed stale — usewebsocket+useapi already fixed on dev (PR#3796).",
         "a99c037: api-default-export no-op->failed (already fixed in dev, action-list item closed done)",
-        "ba69836 (2026-11-30 14:37 run): 4 of 6 claimed code-review-* tasks were signals-promoted findings ALREADY fixed on dev by merged PRs #3438/#3296/#3626/#3630/#3699 — implementers returned pr=none/no-op (F4). signals-promote/Tier-1c promoted stale findings with no dev-truth freshness check, burning 4 claim slots."
+        "ba69836 (2026-11-30 14:37 run): 4 of 6 claimed code-review-* tasks were signals-promoted findings ALREADY fixed on dev by merged PRs #3438/#3296/#3626/#3630/#3699 — implementers returned pr=none/no-op (F4). signals-promote/Tier-1c promoted stale findings with no dev-truth freshness check, burning 4 claim slots.",
+        "6e47b447 (2026-12-12 10:46 run): 2 failed — pm-scrum-master-record-vote-split-counter-ack verified no-op (already satisfied), triage-open-prs-2026-11-25-retry1 superseded."
       ],
       "root_cause": "Code-review / signal action-list rows are claimed and handed to an implementer with no preflight check that the cited defect still reproduces against current origin/dev. When the fix has already landed, the implementer spawns, finds nothing, and the claim slot + subagent cost is wasted. Same missing-preflight root class as churn-hotspot-refactor-stale-premise-no-preflight, but on the code-review-signal claim path.",
       "proposed_fix": "Two complementary gates. UPSTREAM (preferred, operator signal): make signals-promote.sh dev-truth-filter before promoting — anchor each candidate signal against origin/dev (e.g. `<id>:`-prefixed squash subject, mirroring retry-remint.sh:167 / dev-reconcile.sh:72-73, plus a fuzzy title/slug fallback) and DROP signals whose fix already landed, so a stale finding never becomes a claimable backlog row. DOWNSTREAM (defence-in-depth): add a Phase 3 preflight for code-review/signal claims that greps/AST-checks the cited file:line against origin/dev before spawning; if absent, auto-close as done(stale). Add self-test T<N> asserting a signal whose target is already fixed in dev is neither promoted nor claimed. Files: .research/signals-promote.sh (dev-truth filter) + .research/dispatcher-prompt.md (Phase 3 preflight) + .research/dispatcher-self-test.sh.",
