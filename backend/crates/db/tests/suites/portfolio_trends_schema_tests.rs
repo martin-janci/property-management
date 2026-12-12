@@ -8,8 +8,10 @@
 //!    `UNIQUE NULLS NOT DISTINCT` constraint (PG15+; the PPT stack is PG16+):
 //!    a plain `UNIQUE` treats two NULL `building_id`s as distinct, so the
 //!    `ON CONFLICT` upsert in `record_trend` would miss and insert a second row.
-//! 2. The backfill must not fabricate a `0` reading for legacy trend-analysis
-//!    rows that have no `end_value`; those rows are excluded instead.
+//! 2. The backfill must not surface a fabricated `0` reading for legacy
+//!    trend-analysis rows that have no `end_value`. 00252 is immutable (already
+//!    applied in long-lived DBs), so the forward migration 00256 deletes those
+//!    fabricated-zero legacy rows; this test exercises 00252 + 00256 together.
 
 use chrono::NaiveDate;
 use db::models::portfolio_analytics::{AggregationPeriod, RecordTrend};
@@ -72,13 +74,15 @@ async fn org_level_trend_upsert_updates_existing_row(pool: PgPool) {
 }
 
 /// A legacy trend-analysis row with NO `end_value` carries no scalar that can
-/// become a real `value`; the 00252 backfill must EXCLUDE it rather than
-/// fabricate a `0` reading. A sibling legacy row that *does* have an
-/// `end_value` is carried over as `value = end_value`.
+/// become a real `value`. 00252 backfills it to a fabricated `0`; the forward
+/// migration 00256 then EXCLUDES it (delete) so it is never surfaced as a real
+/// reading. A sibling legacy row that *does* have an `end_value` is carried
+/// over by 00252 as `value = end_value` and left untouched by 00256.
 ///
 /// Simulates the pre-00252 state by relaxing the NOT NULLs that 00252 adds,
-/// inserting legacy-shaped rows, then re-applying 00252 (idempotent) — the
-/// same re-apply pattern as `portfolio_alert_rules_schema_tests`.
+/// inserting legacy-shaped rows, then re-applying 00252 then 00256 (both
+/// idempotent) — the same re-apply pattern as
+/// `portfolio_alert_rules_schema_tests`.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn legacy_trend_without_end_value_is_excluded_not_zero(pool: PgPool) {
     set_ctx(&pool, None, None, true).await;
@@ -122,12 +126,20 @@ async fn legacy_trend_without_end_value_is_excluded_not_zero(pool: PgPool) {
     .expect("insert legacy row without end_value");
 
     // Re-apply 00252's backfill + reconcile (idempotent) over the legacy rows.
+    // 00252 fabricates `value = 0` for the no-end_value row; 00256 then deletes
+    // it. Apply both, in order, to exercise the full reconcile + correction.
     sqlx::raw_sql(include_str!(
         "../../migrations/00252_reconcile_portfolio_trends_and_comparisons.sql"
     ))
     .execute(&pool)
     .await
     .expect("re-apply 00252");
+    sqlx::raw_sql(include_str!(
+        "../../migrations/00256_portfolio_trends_exclude_endless_legacy_backfill.sql"
+    ))
+    .execute(&pool)
+    .await
+    .expect("re-apply 00256");
 
     let repo = PortfolioAnalyticsRepository::new(pool.clone());
 

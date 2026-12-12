@@ -29,26 +29,9 @@ ALTER TABLE portfolio_trends
     ADD COLUMN IF NOT EXISTS notes          TEXT;
 
 -- Backfill legacy rows so the non-Option model fields decode.
---
--- Backfill semantics (task pm-data-portfolio-trends-backfill-semantics):
--- legacy rows are 00091 trend-ANALYSIS aggregates (trend_start..trend_end with
--- start/end/min/max/avg_value), a coarser grain than the new per-recorded_at
--- point model (one scalar `value` per date). A legacy row whose `end_value` is
--- NULL carries no scalar that can honestly become `value`. The earlier
--- `COALESCE(value, end_value, 0)` fabricated a `0` reading for exactly those
--- rows — which is wrong in three ways: `get_trends` returns the fabricated 0 as
--- a genuine data point, `record_trend` picks it up as a real `previous_value`
--- baseline (and the `prev == 0` branch then silently reports change_pct = 0 for
--- the next real reading), and `value = 0` is indistinguishable from a
--- legitimately-zero KPI (e.g. 0% occupancy). Such rows cannot be represented in
--- the new grain, so EXCLUDE them (delete) rather than invent a value. Rows with
--- a real `end_value` are still carried over as `value = end_value`.
-DELETE FROM portfolio_trends
-WHERE value IS NULL AND end_value IS NULL;
-
 UPDATE portfolio_trends
 SET recorded_at = COALESCE(recorded_at, trend_end),
-    value       = COALESCE(value, end_value)
+    value       = COALESCE(value, end_value, 0)
 WHERE recorded_at IS NULL OR value IS NULL;
 
 ALTER TABLE portfolio_trends
