@@ -986,6 +986,64 @@ pub async fn handle_webhook(
     }))
 }
 
+/// Validate a provider-supplied `signed_url` against SSRF and build an HTTP
+/// client pinned to the validated resolved addresses.
+///
+/// Fail-closed resolve-and-pin guard for the signed-document fetch, sibling of
+/// the webhook-test guard in `routes/integrations/webhook/subscriptions.rs`
+/// (PRs #4049/#4050). [`common::url_validation::validate_external_url`] only
+/// inspects a *literal*-IP host, so a public-looking domain that *resolves* to
+/// a loopback / private / link-local address (DNS rebinding, or cloud metadata
+/// hidden behind a public name) sails through it — and a bare
+/// `reqwest::Client::new()` would then perform its own, second, unvalidated
+/// lookup at connect time and follow redirects. This guard therefore:
+///
+/// 1. runs the literal check (cheap; no DNS round trip for obviously-bad URLs),
+/// 2. resolves the host and rejects unless *every* resolved address is routable
+///    (fail closed on resolution error / empty result / any forbidden address),
+/// 3. pins exactly those validated addresses into the client with redirects
+///    disabled, so the socket can only connect to an address that passed
+///    validation — closing the DNS-rebinding TOCTOU window.
+///
+/// The resolver is injected so the reject path is exercised deterministically
+/// in tests without live DNS; production passes
+/// [`common::url_validation::resolve_host`].
+async fn build_ssrf_pinned_fetch_client<F, Fut>(
+    signed_url: &str,
+    resolve: F,
+) -> Result<reqwest::Client, String>
+where
+    F: FnOnce(String, u16) -> Fut,
+    Fut: std::future::Future<Output = std::io::Result<Vec<std::net::IpAddr>>>,
+{
+    let parsed = common::url_validation::validate_external_url(signed_url)
+        .map_err(|e| format!("SSRF validation rejected signed_url: {}", e))?;
+    let host = parsed
+        .host_str()
+        .ok_or_else(|| "SSRF validation rejected signed_url: URL has no host".to_string())?
+        .to_string();
+    let port = parsed.port_or_known_default().unwrap_or(443);
+
+    let validated_addrs =
+        common::url_validation::resolve_and_validate_host_with(host.clone(), port, resolve)
+            .await
+            .map_err(|e| format!("SSRF validation rejected signed_url: {}", e))?;
+
+    reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(60))
+        // No redirects: a 3xx could otherwise bounce the request onto a new
+        // host whose fresh (unvalidated) DNS lookup would defeat the pinning.
+        .redirect(reqwest::redirect::Policy::none())
+        // Connect only to the addresses that passed validation above, closing
+        // the DNS-rebinding TOCTOU window (reqwest does not get to perform its
+        // own second, unvalidated lookup at connect time).
+        .resolve_to_addrs(&host, &validated_addrs)
+        .user_agent("PropertyManagement-ESignatureFetch/1.0")
+        .pool_max_idle_per_host(0)
+        .build()
+        .map_err(|e| format!("Failed to build signed-document HTTP client: {}", e))
+}
+
 /// Download and store a signed document (Story 88.2).
 ///
 /// This function:
@@ -1031,22 +1089,33 @@ async fn store_signed_document(
     // an HTML payload as a "signed PDF" which would then render
     // inline via the next presigned GET — stored XSS.
     //
-    // P1-05 (follow-up): validate the URL before fetching (SSRF).
-    // SSRF gate: validate the provider-supplied signed_url before fetching.
-    // This prevents a malicious/compromised e-signature provider from
-    // directing us at internal cloud-metadata endpoints or private networks.
-    common::url_validation::validate_external_url(signed_url)
-        .map_err(|e| format!("SSRF validation rejected signed_url: {}", e))?;
+    // P1-05 (follow-up): the literal-host check in `validate_external_url`
+    // only catches literal-IP hosts — a public-looking domain that *resolves*
+    // to a loopback / private / link-local address (DNS rebinding) passes it,
+    // and `reqwest::Client::new()` would then do its own unvalidated lookup
+    // and follow redirects. `build_ssrf_pinned_fetch_client` closes that hole:
+    // literal check + fail-closed resolve-and-pin + redirects disabled, so the
+    // socket can only reach an address that passed validation. Sibling of the
+    // webhook-test guard (PRs #4049/#4050).
 
     // Constants are local because this is the only call site.
     const MAX_SIGNED_DOC_BYTES: u64 = 50 * 1024 * 1024; // 50 MiB
     const ALLOWED_MIME_TYPES: &[&str] = &["application/pdf"];
     const PDF_MAGIC: &[u8] = b"%PDF-";
 
-    let client = reqwest::Client::new();
+    let client = build_ssrf_pinned_fetch_client(signed_url, common::url_validation::resolve_host)
+        .await
+        .map_err(|e| {
+            warn!(
+                organization_id = %signature_request.organization_id,
+                signature_request_id = %signature_request.id,
+                error = %e,
+                "Rejected signed-document fetch (SSRF guard)"
+            );
+            e
+        })?;
     let response = client
         .get(signed_url)
-        .timeout(std::time::Duration::from_secs(60))
         .send()
         .await
         .map_err(|e| format!("Failed to download signed document: {}", e))?;
