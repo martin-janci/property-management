@@ -19,30 +19,13 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 // H7 — URL hygiene. `logo_url`, `banner_url`, `watermark_url` end up in
-// `<img src=>` on the frontend; the shared `validate_image_or_link_url`
+// `<img src=>` on the frontend; the shared `check_optional_image_or_link_url_field`
 // rejects `javascript:`, `data:`, `file:` and any non-http(s) URL.
-use crate::util::url::validate_image_or_link_url;
+use crate::util::url::check_optional_image_or_link_url_field;
 
 // `primary_color` / `secondary_color` are rendered into inline `style` /
 // CSS custom properties on the frontend; accept only a canonical CSS hex color.
 use crate::util::color::validate_hex_color;
-
-/// Validate an optional URL field. Returns a generic 400 message that does
-/// NOT echo the rejected URL back (reflected-XSS guard).
-fn check_optional_url_field(
-    value: &Option<String>,
-    field: &'static str,
-) -> Result<(), (axum::http::StatusCode, String)> {
-    if let Some(s) = value.as_deref() {
-        if !s.is_empty() && validate_image_or_link_url(s).is_err() {
-            return Err((
-                axum::http::StatusCode::BAD_REQUEST,
-                format!("{} must be a http(s) URL (max 2048 chars)", field),
-            ));
-        }
-    }
-    Ok(())
-}
 
 /// Validate an optional hex-color field. Returns a generic 400 message that
 /// does NOT echo the rejected value back (reflected-content guard).
@@ -334,9 +317,9 @@ pub async fn update_branding(
     // H7: validate URL fields before doing any DB work. These end up in
     // `<img src=>` on the frontend — reject `javascript:`, `data:`, `file:`.
     // Cleared/empty values are normalized to `None` above and skipped.
-    check_optional_url_field(&logo_url, "logo_url")?;
-    check_optional_url_field(&banner_url, "banner_url")?;
-    check_optional_url_field(&watermark_url, "watermark_url")?;
+    check_optional_image_or_link_url_field(&logo_url, "logo_url")?;
+    check_optional_image_or_link_url_field(&banner_url, "banner_url")?;
+    check_optional_image_or_link_url_field(&watermark_url, "watermark_url")?;
 
     // Validate color fields the same way: they are rendered into inline CSS on
     // the frontend, so reject anything that is not a canonical hex color.
