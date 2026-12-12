@@ -1454,30 +1454,5 @@ pub async fn sync_session(
     }))
 }
 
-// ==================== Cookie helpers ====================
-
-/// Build a `Set-Cookie` header value for the `portal_session` cookie.
-///
-/// Centralized so the SSO callback and logout handlers always use identical
-/// attributes.
-///
-/// ## Security attributes (P0-12 / gap-security-435-cookie-scope)
-///
-/// | Attribute      | Value              | Rationale                                  |
-/// |---------------|--------------------|--------------------------------------------|
-/// | `HttpOnly`    | always set         | Prevents JS access — XSS cannot steal the  |
-/// |               |                    | token even if script runs on the page.      |
-/// | `Secure`      | always set         | Cookie only sent over HTTPS.               |
-/// | `SameSite`    | `Strict`           | Only sent on same-site requests; stops     |
-/// |               |                    | CSRF via cross-site top-level navigations. |
-/// | `Path`        | `/api/v1/sso`      | Scoped to SSO endpoints only — the cookie  |
-/// |               |                    | is **not** sent on listing/search requests. |
-///
-/// Pass `max_age_seconds = 0` and `value = ""` to emit a clear-cookie header.
-/// Build a `Set-Cookie` value for the `portal_session` cookie.
-///
-/// Returns `Err` if `value` contains characters that would allow cookie-header
-/// injection (semicolons, CRLF, non-ASCII, etc.).  Empty value is allowed —
-/// the clear-cookie path uses `value=""` with `max_age_seconds=0`.
 #[cfg(test)]
 mod tests;
