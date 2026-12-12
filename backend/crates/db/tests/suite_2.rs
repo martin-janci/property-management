@@ -59,6 +59,8 @@ mod llm_document_rls_repo_tests;
 mod membership_manager_role_tests;
 #[path = "suites/membership_revocation_tests.rs"]
 mod membership_revocation_tests;
+#[path = "suites/membership_sync_org_role_tests.rs"]
+mod membership_sync_org_role_tests;
 #[path = "suites/messaging_rls_cross_tenant_tests.rs"]
 mod messaging_rls_cross_tenant_tests;
 #[path = "suites/migration_templates_pagination_tests.rs"]
