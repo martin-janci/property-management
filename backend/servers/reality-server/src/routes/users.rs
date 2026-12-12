@@ -23,8 +23,9 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 // H7 — `profile_image_url` ends up in `<img src=>` on the frontend; the shared
-// `validate_image_or_link_url` rejects `javascript:`, `data:`, `file:` URLs.
-use crate::util::url::validate_image_or_link_url;
+// `check_optional_image_or_link_url_field` rejects `javascript:`, `data:`,
+// `file:` URLs and caps the length.
+use crate::util::url::check_optional_image_or_link_url_field;
 
 /// Create users router.
 pub fn router() -> Router<AppState> {
@@ -414,16 +415,10 @@ pub async fn update_me(
     }
 
     // H7: validate profile image URL — reject `javascript:`, `data:`, `file:`
-    // and enforce a length cap. Use a generic error so the rejected URL is
-    // NOT echoed back (reflected-XSS guard).
-    if let Some(ref purl) = req.profile_image_url {
-        if !purl.is_empty() && validate_image_or_link_url(purl).is_err() {
-            return Err((
-                axum::http::StatusCode::BAD_REQUEST,
-                "profile_image_url must be a http(s) URL (max 2048 chars)".to_string(),
-            ));
-        }
-    }
+    // and enforce a length cap. Uses the shared optional-field helper so the
+    // accept/skip/reject policy and generic (non-URL-echoing) error message
+    // stay identical to the agency-branding image fields.
+    check_optional_image_or_link_url_field(&req.profile_image_url, "profile_image_url")?;
 
     let handler = UserHandler::new(state.portal_repo.clone());
 
