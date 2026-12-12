@@ -73,18 +73,18 @@
     {
       "task_id": "code-review-api-core-email-debug-token-leak",
       "branch": "auto-impl/code-review-api-core-email-debug-token-l-95ebf656",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-12T14:33:35Z",
-      "last_updated": "2026-12-12T14:33:35Z",
-      "status_changed_at": "2026-12-12T14:33:35Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-12T14:51:25Z",
+      "status_changed_at": "2026-12-12T14:51:25Z",
+      "pr_number": 4081,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4081",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "ppt-rust-backend",
+      "implementer_summary": "pr=4081 status=done specialist=ppt-rust-backend note=redacted token= query values in EmailTransport::Log debug body log (prod fallback leak) +3 unit tests; fmt/clippy -D/9 tests green",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -159,5 +159,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-12T14:46:58Z"
+  "generated": "2026-12-12T14:51:25Z"
 }
