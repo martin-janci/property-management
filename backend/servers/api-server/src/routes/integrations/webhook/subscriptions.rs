@@ -4,6 +4,11 @@
 //! conditions. Split out of the former monolithic `webhook.rs` (behaviour
 //! preserved).
 
+use std::future::Future;
+use std::net::{IpAddr, SocketAddr};
+use std::pin::Pin;
+use std::sync::Arc;
+
 use axum::{
     extract::{Path, State},
     http::StatusCode,
@@ -15,6 +20,7 @@ use uuid::Uuid;
 
 use api_core::extractors::RlsConnection;
 use common::errors::ErrorResponse;
+use common::url_validation::{validate_resolved_addrs, UrlValidationError};
 use db::models::{
     CreateWebhookSubscription, TestWebhookRequest, TestWebhookResponse, UpdateWebhookSubscription,
     WebhookDeliveryLog, WebhookDeliveryQuery, WebhookStatistics, WebhookSubscription,
@@ -25,6 +31,56 @@ use crate::state::AppState;
 
 // Type alias for HMAC-SHA256
 type HmacSha256 = Hmac<Sha256>;
+
+/// Hostname → resolved IP addresses, used by the webhook-test SSRF guard
+/// before connecting. Injectable so the fail-closed loopback / private /
+/// link-local rejection is testable without live DNS; production uses
+/// [`real_webhook_ip_resolver`]. Mirrors the guard added for the workflow
+/// webhook action in #4049.
+pub type WebhookIpResolver = Arc<
+    dyn Fn(String) -> Pin<Box<dyn Future<Output = std::io::Result<Vec<IpAddr>>> + Send>>
+        + Send
+        + Sync,
+>;
+
+/// Production resolver: the OS resolver via Tokio's async `getaddrinfo`
+/// wrapper. Port `0` is irrelevant to the SSRF range checks (they inspect the
+/// IP); the real destination port is applied when the HTTP client connects.
+fn real_webhook_ip_resolver() -> WebhookIpResolver {
+    Arc::new(|host: String| {
+        Box::pin(async move {
+            let addrs = tokio::net::lookup_host((host.as_str(), 0)).await?;
+            Ok(addrs.map(|sa| sa.ip()).collect::<Vec<IpAddr>>())
+        })
+    })
+}
+
+/// Fail-closed SSRF guard for the webhook-test endpoint (#4050, sibling of the
+/// workflow-webhook fail-open fixed in #4049).
+///
+/// [`common::url_validation::validate_external_url`] only inspects a *literal*
+/// IP host, so a webhook URL whose host is an ordinary public-looking domain
+/// that resolves to a loopback / private / link-local address (DNS rebinding,
+/// or cloud metadata hidden behind a public name) sails straight through it —
+/// the guard failed OPEN. Resolve the host here and reject unless *every*
+/// resolved address is proven routable, returning the validated socket
+/// addresses so the caller can pin exactly those into the client (with
+/// redirects disabled) and connect only to an address that passed validation,
+/// closing the DNS-rebinding TOCTOU window. Any resolution error, empty
+/// result, or forbidden address fails closed (the request is never issued).
+///
+/// The resolver is injected so the reject path is exercised deterministically
+/// in tests without live DNS.
+pub async fn resolve_validated_webhook_addrs(
+    host: &str,
+    port: u16,
+    resolve: &WebhookIpResolver,
+) -> Result<Vec<SocketAddr>, UrlValidationError> {
+    let ips = resolve(host.to_string())
+        .await
+        .map_err(|e| UrlValidationError::ResolutionFailed(e.to_string()))?;
+    validate_resolved_addrs(host, port, &ips)
+}
 
 // ==================== Outbound Webhook Subscriptions (Story 61.5) ====================
 
@@ -427,9 +483,78 @@ pub async fn test_webhook(
         })
     });
 
+    // SSRF gate: re-validate the stored URL as defence-in-depth. The literal
+    // check runs first (cheap, rejects obviously-bad URLs without a DNS round
+    // trip), then the fail-closed resolve-and-pin guard below.
+    let parsed_url = match common::url_validation::validate_external_url(&subscription.url) {
+        Ok(url) => url,
+        Err(e) => {
+            tracing::warn!(
+                subscription_id = %path.id,
+                url = %subscription.url,
+                error = %e,
+                "SSRF validation rejected webhook subscription URL"
+            );
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "INVALID_WEBHOOK_URL",
+                    format!("Webhook URL rejected: {}", e),
+                )),
+            ));
+        }
+    };
+
+    // Fail-closed SSRF guard (#4050, sibling of #4049): `validate_external_url`
+    // only inspects a literal-IP host, so a public-looking domain that resolves
+    // to a loopback / private / link-local address passes it. Resolve the host
+    // and reject unless every resolved address is routable, then pin exactly
+    // those validated addresses into the client below so the socket can only
+    // connect to an address that passed validation (redirects are already
+    // disabled). Any resolution error / empty result / forbidden address fails
+    // closed — the request is never issued.
+    let host = match parsed_url.host_str() {
+        Some(h) => h.to_string(),
+        None => {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "INVALID_WEBHOOK_URL",
+                    "Webhook URL rejected: URL has no host",
+                )),
+            ));
+        }
+    };
+    let port = parsed_url.port_or_known_default().unwrap_or(443);
+    let validated_addrs =
+        match resolve_validated_webhook_addrs(&host, port, &real_webhook_ip_resolver()).await {
+            Ok(addrs) => addrs,
+            Err(e) => {
+                tracing::warn!(
+                    subscription_id = %path.id,
+                    url = %subscription.url,
+                    error = %e,
+                    "SSRF validation rejected webhook subscription URL (resolved address)"
+                );
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(ErrorResponse::new(
+                        "INVALID_WEBHOOK_URL",
+                        format!("Webhook URL rejected: {}", e),
+                    )),
+                ));
+            }
+        };
+
     let client = reqwest::Client::builder()
         .timeout(std::time::Duration::from_secs(30))
+        // No redirects: a 3xx could otherwise bounce the request onto a new
+        // host whose fresh (unvalidated) DNS lookup defeats the pinning below.
         .redirect(reqwest::redirect::Policy::none())
+        // Connect only to the addresses that passed validation above, closing
+        // the DNS-rebinding TOCTOU window (reqwest does not get to perform its
+        // own second, unvalidated lookup at connect time).
+        .resolve_to_addrs(&host, &validated_addrs)
         .user_agent("PropertyManagement-Webhook-Test/1.0")
         .pool_max_idle_per_host(0)
         .build()
@@ -443,23 +568,6 @@ pub async fn test_webhook(
                 )),
             )
         })?;
-
-    // SSRF gate: re-validate the stored URL as defence-in-depth
-    if let Err(e) = common::url_validation::validate_external_url(&subscription.url) {
-        tracing::warn!(
-            subscription_id = %path.id,
-            url = %subscription.url,
-            error = %e,
-            "SSRF validation rejected webhook subscription URL"
-        );
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new(
-                "INVALID_WEBHOOK_URL",
-                format!("Webhook URL rejected: {}", e),
-            )),
-        ));
-    }
 
     let mut request = client.post(&subscription.url).json(&test_payload);
 

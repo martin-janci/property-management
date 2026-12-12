@@ -824,24 +824,6 @@
       }
     },
     {
-      "id": "code-review-api-handlers-voice-webhook-rls-no-release-on-error",
-      "action": "api handlers voice webhook rls no release on error",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d api-handlers score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-11-30T16:27:17Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-10-05"
-      }
-    },
-    {
       "id": "pm-scrum-master-unblock-kmp-cloud-builds-2652-2966-or-declare-the-mobile-nat",
       "action": "Unblock KMP cloud builds (#2652, #2966) or declare the mobile-native track out of cloud scope for this sprint",
       "owner_role": "pm-scrum-master",
@@ -867,213 +849,8 @@
       "last_updated": "2026-12-01T04:31:37Z"
     },
     {
-      "id": "pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39",
-      "action": "Update the sprint-status.yaml counters and notes to cover #3971-#3975 and #3981. Say these are hardening PRs, not decompositions, and do not change items_completed.",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-01",
-      "first_open_at": "2026-12-01T04:13:46Z"
-    },
-    {
-      "id": "code-review-mobile-rn-sync-components-zero-tests",
-      "action": "mobile sync/* components ship with zero tests; shell tests jest.mock them to null — offline-sync UI untested",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=2 conf=medium vector=test-gap)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "test-gap"
-      }
-    },
-    {
-      "id": "refactor-crates-integrations-workflow-executor-churn-2026-12-01",
-      "action": "churn: backend/crates/integrations/src/workflow_executor.rs — 2 no-op-success fixes in one day (104 lines)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "refactor-mobile-navbutton-born-artifact-2026-12-01",
-      "action": "churn-watch: NavButton.tsx newly extracted from App.tsx in PR #3980 (84 lines) — monitor stability",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3262",
-      "action": "stalled review: PR #3262 feat(ppt-web) wire budgets list/create/detail to api-server (27d idle)",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dx)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dx"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3272",
-      "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle)",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dx)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dx"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3276",
-      "action": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle)",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "security"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3288",
-      "action": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle)",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "security"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3443",
-      "action": "stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=dep-update)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dep-update"
-      }
-    },
-    {
-      "id": "risky-churn-pr-3524-pl-json-retry2",
-      "action": "PR #3524 i18n leaf-parity fix on top-churn pl.json without a parity test — follow-up #3531 re-opened the same gap [retry 2/2 of failed risky-churn-pr-3524-pl-json]",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-01T12:28:20Z (retry_of=risky-churn-pr-3524-pl-json reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T03:49:24Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "retry_of": "risky-churn-pr-3524-pl-json",
-      "retry_round": 2
-    },
-    {
-      "id": "pm-scrum-master-next-watch-module-decompose-2026-12-02",
-      "action": "Continue watch-module decomposition — sso / financial / lease / llm_document, one module per PR; include workflow_executor.rs churn triage",
-      "owner_role": "pm-backend",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-02",
-      "first_open_at": "2026-12-02T04:15:01Z"
-    },
-    {
-      "id": "pm-frontend-triage-vitest-5-major-bump-2026-12-02",
-      "action": "Triage dependabot #3447 vitest 4→5 against the ^4.1.11 pins in ppt-web / admin-web / reality-web / accounting-web: run on CI, verify vitest.config + coverage + jsdom/RTL peer compat, then merge or defer with a note",
-      "owner_role": "pm-frontend",
-      "priority": "high",
-      "dependency": "pm-devops",
-      "depends_on": [
-        "UNRESOLVED:CI workflow availability / cloud-runner readiness for frontend test suite"
-      ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-02",
-      "first_open_at": "2026-12-02T04:15:01Z"
-    },
-    {
       "id": "stalled-review-pr-3446",
       "action": "stalled review: PR #3446 chore(deps) bump expo-secure-store 57.0.3->58.0.3 (19d idle)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dep-update"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3447",
-      "action": "stalled review: PR #3447 chore(deps-dev) bump vitest 4.1.11->5.1.2 (19d idle, major)",
       "owner_role": "pm-tech-lead",
       "priority": "low",
       "status": "open",
@@ -1140,131 +917,10 @@
       }
     },
     {
-      "id": "code-review-reality-server-dup-url-validators-retry1",
-      "action": "reality server dup url validators [retry 1/2 of failed code-review-reality-server-dup-url-validators]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-reality-server-dup-url-validators reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T18:45:34Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "retry_of": "code-review-reality-server-dup-url-validators",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-api-handlers-webhook-ssrf-loopback-failopen-retry1",
-      "action": "api handlers webhook ssrf loopback failopen [retry 1/2 of failed code-review-api-handlers-webhook-ssrf-loopback-failopen]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-api-handlers-webhook-ssrf-loopback-failopen reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T15:36:28Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "retry_of": "code-review-api-handlers-webhook-ssrf-loopback-failopen",
-      "retry_round": 1
-    },
-    {
-      "id": "gh-issue-4001",
-      "action": "stalled-pr: pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39 (approved PR #3987 — non-mechanical conflict) (Closes #4001)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-03T08:33:25Z (#4001)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T08:33:25Z",
-      "issue_ref": {
-        "number": 4001,
-        "url": "https://github.com/martin-janci/property-management/issues/4001",
-        "labels": [
-          "follow-up",
-          "needs-human-review",
-          "from-stalled-pr"
-        ]
-      }
-    },
-    {
-      "id": "pm-scrum-master-supervise-report-automation-workers-3794-2026-12-04",
-      "action": "Address #3996 follow-up: supervise the fire-and-forget report/automation workers from #3794 (join-set wrapper, panic logging, restart policy)",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04",
-      "action": "Triage issue #4001 (stalled PR #3987 sprint-status counters/notes) — either revive author, reassign, or close PR and reopen the counter task against a fresh branch",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-scrum-master-stalled-dependabot-batch-2026-12-04",
-      "action": "Batch-triage stalled dependabot PRs #3945 npm-minor (5d), #3832 cargo-minor (8d), #3830 gradle-minor (8d), #3831 sqlx (8d), #3634 kotlinx-serialization (15d), #4007 ktor (1d): decide merge/defer/close per workspace",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
-      "action": "Verify sprint-status modules-under-watch counter reads 2/6 post-#3997 and that watch-backend-repositories-vote is marked done in development_status",
-      "owner_role": "pm-scrum-master",
-      "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
       "id": "pm-qa-worker-supervision-contract-test-2026-12-04",
       "action": "Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route — opened against the #3794 report/automation workers first",
       "owner_role": "pm-qa",
       "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-qa-quarantine-weekly-slice-plan-2026-12-04",
-      "action": "Publish a weekly quarantine burn-down slice plan (target ≈17 rows/wk) covering pm-backend 190 / pm-devops 6 / pm-security 2 rows ahead of the 2027-02-19 deadline — concrete batches + owners per week",
-      "owner_role": "pm-qa",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-qa-3985-fix-to-test-map-2026-12-04",
-      "action": "Produce a fix-to-test map for PR #3985 (54 fixes / 19 new tests across 100 files): list each fix's regression test or justify absence — ratio ≈0.35 risks silent re-regression",
-      "owner_role": "pm-qa",
-      "priority": "medium",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
@@ -1307,18 +963,6 @@
       ],
       "status": "open",
       "deadline": null,
-      "source": "pm-analysis 2026-12-05",
-      "first_open_at": "2026-12-05T04:10:59Z"
-    },
-    {
-      "id": "pm-devops-quarantine-burn-pm-devops-rows-2026-12-05",
-      "action": "Burn down the 6 pm-devops-owned rows in .github/quarantine/registry.toml (74 days to 2027-02-19 shared deadline). Convert the flaky/infra-gated tests to a gated integration-test lane and delete their rows. Prefer FIX+DELETE over bumping `due`",
-      "owner_role": "pm-devops",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": "2027-02-19",
       "source": "pm-analysis 2026-12-05",
       "first_open_at": "2026-12-05T04:10:59Z"
     },
@@ -1379,171 +1023,11 @@
       "first_open_at": "2026-12-06T12:00:00Z"
     },
     {
-      "id": "gh-issue-4020",
-      "action": "Follow-up: reuse shared reality-web ErrorState instead of duplicated private LoadError (PRs #4004, #3998) (Closes #4020)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4020)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-06T20:26:46Z",
-      "issue_ref": {
-        "number": 4020,
-        "url": "https://github.com/martin-janci/property-management/issues/4020",
-        "labels": [
-          "follow-up",
-          "from-merged-review"
-        ]
-      }
-    },
-    {
-      "id": "gh-issue-4021",
-      "action": "Follow-up: localize MoreMenu overflow-nav labels + header in mobile app shell (PR #3980) (Closes #4021)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4021)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-06T20:26:46Z",
-      "issue_ref": {
-        "number": 4021,
-        "url": "https://github.com/martin-janci/property-management/issues/4021",
-        "labels": [
-          "follow-up",
-          "from-merged-review"
-        ]
-      }
-    },
-    {
-      "id": "gh-issue-4022",
-      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (quarantine SLA — was PR #3916) (Closes #4022)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-06T20:26:46Z (#4022)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-06T20:26:46Z",
-      "issue_ref": {
-        "number": 4022,
-        "url": "https://github.com/martin-janci/property-management/issues/4022",
-        "labels": [
-          "follow-up",
-          "from-stalled-pr"
-        ]
-      }
-    },
-    {
-      "id": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
-      "action": "Merge PR #4024 (mergeable_state=clean) which renames 00252_automation_engine → 00254 and bumps pin-project-lite 0.2.17→0.2.19 — the only viable unblocker for backend CI on every open PR",
-      "owner_role": "pm-devops",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-scrum-master-close-dup-hotfix-prs-2026-12-07",
-      "action": "After #4024 merges, close the stale hotfix PRs #4018 and #4019 as superseded; verify #4006 and #4017 are already closed",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
-      "depends_on": [
-        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
-      ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-backend-verify-sqlx-migrations-state-2026-12-07",
-      "action": "Verify dev/staging DB _sqlx_migrations state before merging #4024 — if 00252 was already applied anywhere under either filename, document a repair path (reset checksum OR idempotent forward migration) so the renumber does not fail on existing environments",
-      "owner_role": "pm-backend",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-scrum-master-dispatcher-sweep-after-ci-green-2026-12-07",
-      "action": "After #4024 merges and CI is green, trigger a dispatcher rebase+merge sweep across the 6 review-state PRs; re-run reviewer on #4010 (voice-webhook RLS no-release-on-error) as the first security-critical merge",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
-      "depends_on": [
-        "pm-scrum-master-merge-4024-dup-migration-2026-12-07"
-      ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07",
-      "action": "Manually rebase quarantined PR #3987 (sprint-status counters) — 3 auto-rebase attempts exhausted on a non-mechanical conflict; reviewer verdict was approve, so a hand merge is viable",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-data-migration-prefix-lint-ci-gate-2026-12-07",
-      "action": "Add a CI lint that fails on duplicate numeric migration prefixes in backend/crates/db/migrations/ — mirrors #3996 class of defect; verify by seeding a deliberate duplicate in a test PR",
-      "owner_role": "pm-devops",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-data-portfolio-trends-backfill-semantics-2026-12-07",
-      "action": "Review the 00252 portfolio-trends reconcile backfill (COALESCE(value, end_value, 0)). Decide whether legacy NULL end_value rows should be NULL or excluded rather than reported as real 0; add a sqlx test showing org-level trend upserts update the existing row rather than insert a duplicate (UNIQUE NULLS NOT DISTINCT requires PG15+, PPT stack is PG16+)",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
-      "id": "pm-data-portfolio-metric-catalog-2026-12-07",
-      "action": "Define the KPI/metric catalog for portfolio analytics (metric_name values, units, period_type, currency handling) since portfolio_trends.metric_name is free-form today; add currency NOT NULL or default policy for monetary metrics",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-07",
-      "first_open_at": "2026-12-07T04:15:36Z"
-    },
-    {
       "id": "gh-issue-4026",
-      "action": "ci: cargo-deny red on all backend PRs — serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes #4026)",
+      "action": "ci: cargo-deny red on all backend PRs — serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes #4026) [handled out-of-band by hotfix PR #4028 — dep bump serde_json 1.0.157 + pin-project-lite 0.2.19]",
       "owner_role": "pm-security",
       "priority": "high",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-issue-ingest 2026-12-08T02:32:44Z (#4026)",
       "deadline": null,
       "dependency": null,
@@ -1571,19 +1055,660 @@
       ],
       "status": "open",
       "deadline": null,
-      "source": "pm-analysis 2026-12-08"
+      "source": "pm-analysis 2026-12-08",
+      "first_open_at": "2026-12-11T22:32:06Z"
     },
     {
-      "id": "pm-integration-verify-reality-pm-client-timeouts-2026-12-08",
-      "action": "Verify the reality-server to PM-API client has explicit timeouts and retries, and that the #3907 graceful-fail path returns 503",
-      "owner_role": "pm-integration",
+      "id": "pm-scrum-master-re-check-the-kmp-cloud-runner-blockers-2652-2966-and-decide-whether-to-u-2026-12-09",
+      "action": "Re-check the KMP cloud-runner blockers (#2652, #2966) and decide whether to unblock the 4 mobile-native items",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "pm-tech-lead-re-evaluate-track-3-mobile-native-blocked-on-2652-2966-and-the-parked-nf-2026-12-09",
+      "action": "Re-evaluate Track 3 (mobile-native, blocked on #2652/#2966) and the parked NFR baselining. Either assign an owner and date to the egress unblock or explicitly defer Track 3 out of this sprint.",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-09",
+      "first_open_at": "2026-12-09T04:05:00Z"
+    },
+    {
+      "id": "gh-issue-4033",
+      "action": "Follow-up: QR scan contact & building_access payloads have no wired consumer — silent no-op (PR #3957) (Closes #4033)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "in-progress",
+      "source": "dispatcher-issue-ingest 2026-12-10T02:28:31Z (#4033)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-10T02:28:31Z",
+      "issue_ref": {
+        "number": 4033,
+        "url": "https://github.com/martin-janci/property-management/issues/4033",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "pm-backend-add-ci-guard-duplicate-migration-prefix-2026-12-10",
+      "action": "Add a backend.yml early-stage CI guard that fails the workflow when two files under backend/crates/db/migrations/ share the same NNNNN_ numeric prefix. Direct guard against #3996 recurring. Pair with a scheduled nightly cargo-deny on dev that opens an issue on hit.",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "in-progress",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10",
+      "first_open_at": "2026-12-10T04:30:00Z"
+    },
+    {
+      "id": "pm-backend-resume-quarantine-burndown-gated-pg-lane-2026-12-10",
+      "action": "Resume pm-backend release-248 quarantine burn-down: open a PR that moves the first 10-20 'requires Postgres test DB' rows out of .github/quarantine/registry.toml by enabling them in a gated Postgres integration lane. Zero merged progress in 15 days; 72 days to 2027-02-19 deadline. Prefer FIX+DELETE over bumping due.",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "pm-backend-shepherd-4031-canonical-cargo-deny-fix-2026-12-10",
+      "depends_on": [
+        "pm-backend-shepherd-4031-canonical-cargo-deny-fix-2026-12-10"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10",
+      "first_open_at": "2026-12-10T04:30:00Z"
+    },
+    {
+      "id": "pm-scrum-master-rebase-merge-approved-queue-post-cargo-deny-2026-12-11",
+      "action": "Rebase & merge the approved PR queue now that cargo-deny is green on dev (#4013 quarantine burn-down, #4016 worker-supervision contract test); #4000/#4010/#4015 already landed",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "pm-backend",
+      "depends_on": [
+        "UNRESOLVED:pm-backend"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z"
+    },
+    {
+      "id": "pm-scrum-master-resolve-4034-stalled-pr-follow-up-2026-12-11",
+      "action": "Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter update quarantined by SLA) — reopen with current counters or close with explicit skip rationale",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "pm-backend",
+      "depends_on": [
+        "UNRESOLVED:pm-backend"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-11",
+      "first_open_at": "2026-12-11T04:12:06Z"
+    },
+    {
+      "id": "gh-issue-4046",
+      "action": "stalled-pr: pm-qa-worker-supervision-contract-test-2026-12-04 (approved PR #4016 — non-mechanical conflict) (Closes #4046)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-11T16:27:08Z (#4046)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-11T16:27:08Z",
+      "issue_ref": {
+        "number": 4046,
+        "url": "https://github.com/martin-janci/property-management/issues/4046",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      }
+    },
+    {
+      "id": "pm-qa-backfill-p1-regression-tests-from-3985-map-2026-12-12",
+      "action": "Back-fill the 35 untested P1 regression tests catalogued in docs/validation/fix-to-test-map-pr-3985.md (insurance authz, member-grant revocation, meter submission authz, all 4 OAuth fixes, Reality SSO state-binding, MFA rate-limits, platform-admin token-kind gate, 4 payment-matching atomicity fixes, 2 accounting-draft fixes, RLS-connection schedule fix, 3 COUNT-placeholder fixes, /auth/refresh cookie re-issue). Convert each P1 cluster into its own regression-test PR.",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "in-progress",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-qa-launch-w1-quarantine-burndown-batch-2026-12-12",
+      "action": "Launch W1 of the 2026-12-04 quarantine weekly slice plan (docs/process/triage/2026-12-04-quarantine-burndown-slice-plan.md). Target the front-loaded devops/security tracks first (6 pm-devops self-gated + 2 pm-security RLS rows) as whole-suite PRs; registry.toml snapshot is 189 live (not 190) — reconcile against the W10 buffer.",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "in-progress",
+      "deadline": "2026-12-19",
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-qa-scanconsumer-silent-no-op-contract-test-2026-12-12",
+      "action": "Add a contract test over scanConsumer.ts that asserts status='unhandled' + no persist + error buzz for EVERY payload-type variant when the corresponding optional consumer dep is absent — generalises PR #4062 fix so the next new payload type (NFC credential issuance flow is next) cannot silently false-succeed.",
+      "owner_role": "pm-qa",
       "priority": "medium",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
       "deadline": null,
-      "source": "pm-analysis 2026-12-08"
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-qa-dev-base-ci-smoke-after-00252-repair-2026-12-12",
+      "action": "Smoke dev base CI after the 00252 duplicate-migration repair runbook (PR #4052) lands: observe one green run of backend.yml + frontend.yml + mobile-native.yml on dev before re-opening the approved-queue rebase chain. Notes in PR #4063 flag that dev base was still red at merge time.",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "pm-backend 00252 migration repair runbook (#4052) merged",
+      "depends_on": [
+        "UNRESOLVED:pm-backend 00252 migration repair runbook (#4052) merged"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-scrum-master-record-sso-roles-extraction-counter-ack-2026-12-12",
+      "action": "Update current_sprint.development_status.watch-reality-server-routes-sso note to record PR #4053 (extract SSO role-mapping into sso/roles.rs) as the FIRST domain-seam carve on sso.rs — module still in-progress (seam remainder to split), counter stays 2/6 until full decomposition.",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-scrum-master-shepherd-mobile-coverage-dividend-2026-12-12",
+      "action": "Shepherd the two just-merged mobile RN test adds (PR #4063 sync components, PR #4047 AnnouncementDetailScreen) + the vitest 5 bump (#4054) into a single sprint-note so Track 1 modules-under-watch counter captures the mobile RN test-gap burn-down as a parallel hardening axis.",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "code-review-api-handlers-signatures-ssrf-signed-doc",
+      "action": "api-handlers: signatures.rs store_signed_document fetch skips redirect+DNS-pinning SSRF guard (webhook-authenticated primitive)",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=3 conf=medium vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": "plans/code-review-api-handlers-signatures-ssrf-signed-doc.md",
+        "score": 3,
+        "vector": "security"
+      }
+    },
+    {
+      "id": "code-review-api-core-email-debug-token-leak",
+      "action": "api-server EmailTransport::Log — tracing::debug! leaks reset-password / invitation URLs + tokens; Log is the PROD fallback on SMTP init-fail / EMAIL_ENABLED=false",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "security"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-docs-list-swallows-db-err",
+      "action": "api-handlers: list_documents + list_accessible silently swallow DB errors (200 OK on failure)",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=high vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-reports-silent-db-swallow",
+      "action": "api-handlers: reports/mod.rs — fault/vote/occupancy/consumption/anomalies reports silently return empty on DB error",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-silent-mutate-onerror-family",
+      "action": "mobile-rn: four mutate() calls lack onError — silent-fail family on messages/notifications/announcements",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-leases-dashboard-ignores-query-errors",
+      "action": "LeasesDashboardPageRoute swallows query errors — API failure renders as zero stats",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-reality-web-oauth-error-description-phishing",
+      "action": "reality-web SSO callback renders attacker-controlled error_description under the trusted domain — text phishing on /auth/callback",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=high vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": "plans/code-review-reality-web-oauth-error-description-phishing.md",
+        "score": 2,
+        "vector": "security"
+      }
+    },
+    {
+      "id": "test-gap-pr-3985-screen-map-drift-reality",
+      "action": "screen-map drift: PR #3985 touched reality-web saved-searches route without updating docs/screens/reality",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      }
+    },
+    {
+      "id": "test-gap-pr-3999-screen-map-drift-ppt",
+      "action": "screen-map drift: PR #3999 touched ppt-web rentals route without updating docs/screens/ppt",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      }
+    },
+    {
+      "id": "test-gap-pr-4008-screen-map-drift-ppt",
+      "action": "screen-map drift: PR #4008 touched ppt-web financial-detail route without updating docs/screens/ppt",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      }
+    },
+    {
+      "id": "closed-not-merged-pr-3916",
+      "action": "PR #3916 closed unmerged: code-review-mobile-rn-helpcenter-content-hardcoded-english — quarantined, follow-up filed as #4022",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=dx)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      }
+    },
+    {
+      "id": "closed-not-merged-pr-4011",
+      "action": "PR #4011 closed unmerged — superseded by open PR #4006 (same migration-00252-dup + yanked pin-project-lite fix)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=dx)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      }
+    },
+    {
+      "id": "closed-not-merged-pr-4023",
+      "action": "PR #4023 closed unmerged: bump yanked pin-project-lite — superseded by #4024 (combined migration rename + lockfile bump)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=dx)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      }
+    },
+    {
+      "id": "code-review-api-core-fcm-mutex-across-await",
+      "action": "api-server fcm.rs ServiceAccountTokenSource::access_token holds tokio Mutex across OAuth-token refresh HTTP POST — slow/hung Google OAuth endpoint serializes every concurrent FCM push",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-memberships-rng-expect",
+      "action": "api-handlers: admin/memberships.rs generate_token() panics on OS CSPRNG failure instead of returning 5xx",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-confirm-dialog-i18n-defaults",
+      "action": "ppt-web ConfirmationDialog has no i18n safety-net for omitted labels — hardcoded English defaults render verbatim",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-prompt-dialog-dead-i18n-fallback",
+      "action": "ppt-web PromptDialog defaults bypass i18n fallbacks — any caller omitting labels ships English to every locale",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-toast-exec-copy-false-success",
+      "action": "ppt-web Toast copy-fallback reports success even when document.execCommand('copy') returns false — silent copy failure",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-reality-server-sso-session-401-on-db-error",
+      "action": "reality-server sso/mod.rs get_session/refresh_session collapse DB errors to 401 — mass re-auth instead of 500",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "code-review-reality-web-auth-error-message-bypass",
+      "action": "reality-web 4 auth pages render raw AuthApiError.message instead of useAuthErrorMessage — English-only developer text leaks to users",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "refactor-documents-core-rs-churn-2026-12-04",
+      "action": "Churn hotspot: backend/servers/api-server/src/routes/documents/core.rs — 2 touches this run",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "refactor-mobile-locales-cs-churn-2026-12-12",
+      "action": "mobile-rn locales/cs.json: 2 touches since 2026-12-11 (localization churn)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "refactor-mobile-locales-de-churn-2026-12-12",
+      "action": "mobile-rn locales/de.json: 2 touches since 2026-12-11 (localization churn)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "refactor-mobile-locales-en-churn-2026-12-12",
+      "action": "mobile-rn locales/en.json: 2 touches since 2026-12-11 (localization churn)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-profile-mock-noid-retry1",
+      "action": "reality web realtor profile mock noid [retry 1/2 of failed code-review-reality-web-realtor-profile-mock-noid]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=code-review-reality-web-realtor-profile-mock-noid reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T18:34:31Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "retry_of": "code-review-reality-web-realtor-profile-mock-noid",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-automationrules-mutation-no-catch-retry1",
+      "action": "ppt web ui automationrules mutation no catch [retry 1/2 of failed code-review-ppt-web-ui-automationrules-mutation-no-catch]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=code-review-ppt-web-ui-automationrules-mutation-no-catch reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T20:37:26Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "retry_of": "code-review-ppt-web-ui-automationrules-mutation-no-catch",
+      "retry_round": 1
+    },
+    {
+      "id": "churn-hotspot-frontend-apps-ppt-web-features-reports-analyticschart-tsx-retry2",
+      "action": "Churn hotspot: ppt-web features/reports/AnalyticsChart.tsx (reports feature rollout) [retry 2/2 of failed churn-hotspot-frontend-apps-ppt-web-features-reports-analyticschart-tsx]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=churn-hotspot-frontend-apps-ppt-web-features-reports-analyticschart-tsx reason=failed-no-pr cooldown_ok newest_failure=2026-11-26T06:44:12Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "retry_of": "churn-hotspot-frontend-apps-ppt-web-features-reports-analyticschart-tsx",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-server-imports-unclamped-limit-retry1",
+      "action": "reality server imports unclamped limit [retry 1/2 of failed code-review-reality-server-imports-unclamped-limit]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=code-review-reality-server-imports-unclamped-limit reason=failed-no-pr cooldown_ok newest_failure=2026-11-26T08:51:54Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "retry_of": "code-review-reality-server-imports-unclamped-limit",
+      "retry_round": 1
     }
   ],
-  "generated": "2026-12-08T04:16:05Z"
+  "generated": "2026-12-12T00:00:00Z"
 }

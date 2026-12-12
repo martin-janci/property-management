@@ -744,6 +744,31 @@ impl TokenValidationCache {
     }
 }
 
+/// Default attempt budget for the idempotent PM health probe (1 initial try +
+/// retries). The `/readiness` probe is a side-effect-free `GET`, so a transient
+/// transport blip or a retryable upstream status (5xx / 429) is safe to re-issue
+/// — without this a single dropped packet pins the 30 s health cache (see
+/// [`HealthCheckCache`]) to "unhealthy" for the whole TTL. Kept small so a
+/// genuine PM outage still fails fast rather than multiplying the request
+/// timeout.
+pub const PM_API_HEALTH_MAX_ATTEMPTS: u32 = 2;
+
+/// Base backoff between PM health-probe attempts; doubles per retry
+/// (`base * 2^(attempt-1)`). Short on purpose — this is a liveness probe, not a
+/// user-facing call — so a one-retry recovery adds only a small, bounded delay.
+pub const PM_API_HEALTH_RETRY_BACKOFF: Duration = Duration::from_millis(100);
+
+/// Per-attempt outcome of the health probe: whether re-issuing the idempotent
+/// `GET` could plausibly change the verdict.
+enum HealthProbeOutcome {
+    /// Terminal — a definitive verdict (success, a 2xx with an unparseable body,
+    /// or a non-retryable 4xx). Re-issuing would not help, so stop.
+    Done(PmApiHealthResult),
+    /// Transient — a transport failure or a retryable upstream status
+    /// (5xx / 429). Safe to re-issue because the probe is side-effect free.
+    Retryable(PmApiHealthResult),
+}
+
 /// HTTP client for PM API communication (Story 104.1).
 #[derive(Clone)]
 pub struct PmApiClient {
@@ -751,10 +776,15 @@ pub struct PmApiClient {
     client: reqwest::Client,
     /// Health check URL
     health_url: String,
+    /// Attempt budget for [`Self::check_health`] (1 = no retry).
+    max_attempts: u32,
+    /// Base backoff between health-probe attempts (doubles per retry).
+    retry_backoff: Duration,
 }
 
 impl PmApiClient {
-    /// Create a new PM API client.
+    /// Create a new PM API client with the default retry policy
+    /// ([`PM_API_HEALTH_MAX_ATTEMPTS`] / [`PM_API_HEALTH_RETRY_BACKOFF`]).
     ///
     /// Returns `Err` if the HTTP client fails to build (e.g. the TLS backend
     /// fails to initialize). The error is propagated to the caller — and from
@@ -762,22 +792,87 @@ impl PmApiClient {
     /// bad environment produces a clean, logged startup failure rather than an
     /// unwind through `main`.
     pub fn new(health_url: String, timeout_seconds: u64) -> Result<Self, reqwest::Error> {
+        Self::new_with_retry(
+            health_url,
+            timeout_seconds,
+            PM_API_HEALTH_MAX_ATTEMPTS,
+            PM_API_HEALTH_RETRY_BACKOFF,
+        )
+    }
+
+    /// [`Self::new`] with an explicit retry policy — the seam the unit tests use
+    /// to exercise retry/backoff behaviour with a short bound instead of the
+    /// defaults. `max_attempts` is clamped to at least 1 (an attempt budget of 0
+    /// would never issue a request).
+    pub fn new_with_retry(
+        health_url: String,
+        timeout_seconds: u64,
+        max_attempts: u32,
+        retry_backoff: Duration,
+    ) -> Result<Self, reqwest::Error> {
         let client = reqwest::Client::builder()
             .timeout(Duration::from_secs(timeout_seconds))
             .build()?;
 
-        Ok(Self { client, health_url })
+        Ok(Self {
+            client,
+            health_url,
+            max_attempts: max_attempts.max(1),
+            retry_backoff,
+        })
     }
 
-    /// Check PM API health.
+    /// Check PM API health, retrying the idempotent probe on transient failures.
+    ///
+    /// Each attempt enforces the client's request timeout. A transport failure
+    /// (connect refused / DNS / TLS / timeout) or a retryable upstream status
+    /// (5xx / 429) is retried up to [`Self::max_attempts`] with exponential
+    /// backoff; a success, a 2xx with an unparseable body, or a non-retryable
+    /// 4xx is returned immediately. The returned `latency_ms` covers the whole
+    /// probe (including any retries), so the operator dashboard reflects the
+    /// real wall-clock cost of the check.
     pub async fn check_health(&self) -> PmApiHealthResult {
         let start = Instant::now();
 
+        for attempt in 1..=self.max_attempts {
+            match self.probe_once(start).await {
+                HealthProbeOutcome::Done(result) => return result,
+                HealthProbeOutcome::Retryable(result) => {
+                    if attempt >= self.max_attempts {
+                        return result;
+                    }
+                    // Exponential backoff: base * 2^(attempt-1).
+                    let backoff = self
+                        .retry_backoff
+                        .saturating_mul(2u32.saturating_pow(attempt - 1));
+                    tokio::time::sleep(backoff).await;
+                }
+            }
+        }
+
+        // Unreachable: the loop runs at least once (max_attempts >= 1) and every
+        // branch of the match either returns or continues to the next iteration;
+        // the final iteration's Retryable arm returns. Kept as a defensive
+        // fallback so the function is total.
+        PmApiHealthResult {
+            status: "unhealthy".to_string(),
+            latency_ms: start.elapsed().as_millis() as u64,
+            version: None,
+            checked_at: Instant::now(),
+            error: Some("health probe exhausted attempts".to_string()),
+        }
+    }
+
+    /// Issue a single health probe and classify whether re-issuing it could
+    /// change the verdict. `start` is the overall probe start so the reported
+    /// latency spans all attempts.
+    async fn probe_once(&self, start: Instant) -> HealthProbeOutcome {
         match self.client.get(&self.health_url).send().await {
             Ok(response) => {
                 let latency_ms = start.elapsed().as_millis() as u64;
+                let status = response.status();
 
-                if response.status().is_success() {
+                if status.is_success() {
                     // Try to parse the health response
                     match response.json::<serde_json::Value>().await {
                         Ok(json) => {
@@ -791,42 +886,54 @@ impl PmApiClient {
                                 .and_then(|v| v.as_str())
                                 .map(|s| s.to_string());
 
-                            PmApiHealthResult {
+                            HealthProbeOutcome::Done(PmApiHealthResult {
                                 status,
                                 latency_ms,
                                 version,
                                 checked_at: Instant::now(),
                                 error: None,
-                            }
+                            })
                         }
-                        Err(e) => PmApiHealthResult {
+                        // The endpoint answered 2xx; a parse failure won't be
+                        // fixed by re-issuing — treat as a terminal soft-degrade.
+                        Err(e) => HealthProbeOutcome::Done(PmApiHealthResult {
                             status: "degraded".to_string(),
                             latency_ms,
                             version: None,
                             checked_at: Instant::now(),
                             error: Some(format!("Failed to parse health response: {}", e)),
-                        },
+                        }),
                     }
                 } else {
-                    PmApiHealthResult {
+                    let result = PmApiHealthResult {
                         status: "unhealthy".to_string(),
                         latency_ms,
                         version: None,
                         checked_at: Instant::now(),
-                        error: Some(format!("HTTP {}", response.status())),
+                        error: Some(format!("HTTP {}", status)),
+                    };
+                    // 5xx / 429 are transient server-side conditions worth
+                    // retrying; a 4xx is a definitive upstream verdict that a
+                    // retry cannot change.
+                    if status.is_server_error() || status == reqwest::StatusCode::TOO_MANY_REQUESTS
+                    {
+                        HealthProbeOutcome::Retryable(result)
+                    } else {
+                        HealthProbeOutcome::Done(result)
                     }
                 }
             }
             Err(e) => {
                 let latency_ms = start.elapsed().as_millis() as u64;
-
-                PmApiHealthResult {
+                // A transport failure on an idempotent GET (connect refused /
+                // DNS / TLS / timeout) is safe to retry.
+                HealthProbeOutcome::Retryable(PmApiHealthResult {
                     status: "unhealthy".to_string(),
                     latency_ms,
                     version: None,
                     checked_at: Instant::now(),
                     error: Some(format!("Connection failed: {}", e)),
-                }
+                })
             }
         }
     }
@@ -1471,6 +1578,157 @@ mod pm_api_client_build_tests {
         assert!(
             client.is_ok(),
             "PmApiClient::new must return Ok on a healthy environment, not panic",
+        );
+    }
+}
+
+// ================ PM-API client retry tests (pm-integration) =================
+//
+// The `/readiness` probe is a side-effect-free GET, so the PM-API health client
+// retries transient failures (transport error or a retryable 5xx/429) instead
+// of pinning the 30 s health cache to "unhealthy" on a single blip. These tests
+// pin the three invariants of that retry loop: it re-issues on a retryable
+// status and recovers, it is BOUNDED (no infinite retry on a persistent
+// outage), and it does NOT retry a definitive 4xx. Deterministic — driven by a
+// request-counting stub, no timing assertions.
+#[cfg(test)]
+mod pm_api_client_retry_tests {
+    use super::{PmApiClient, PM_API_HEALTH_MAX_ATTEMPTS};
+    use axum::{extract::State, http::StatusCode, routing::get, Router};
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+    use std::time::Duration;
+
+    /// Spin a throwaway readiness stub on 127.0.0.1 that counts every request
+    /// and answers with a caller-decided (status, body) based on the current
+    /// hit count. Returns `(readiness_url, hit_counter)`.
+    async fn spawn_counting_stub<F>(responder: F) -> (String, Arc<AtomicUsize>)
+    where
+        F: Fn(usize) -> (StatusCode, String) + Clone + Send + Sync + 'static,
+    {
+        let counter = Arc::new(AtomicUsize::new(0));
+        let app = Router::new()
+            .route(
+                "/readiness",
+                get({
+                    let responder = responder.clone();
+                    move |State(counter): State<Arc<AtomicUsize>>| {
+                        let responder = responder.clone();
+                        async move {
+                            // 1-based attempt number for this request.
+                            let n = counter.fetch_add(1, Ordering::SeqCst) + 1;
+                            responder(n)
+                        }
+                    }
+                }),
+            )
+            .with_state(counter.clone());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind stub");
+        let addr = listener.local_addr().expect("addr");
+        tokio::spawn(async move {
+            let _ = axum::serve(listener, app).await;
+        });
+        (format!("http://{addr}/readiness"), counter)
+    }
+
+    /// A retryable upstream status (503) on the first attempt followed by a 200
+    /// must be retried and recover to a healthy verdict — the whole point of the
+    /// retry loop. Also proves the probe actually re-issues the request.
+    #[tokio::test]
+    async fn retries_retryable_status_then_succeeds() {
+        let (url, hits) = spawn_counting_stub(|n| {
+            if n == 1 {
+                (StatusCode::SERVICE_UNAVAILABLE, "pm warming up".to_string())
+            } else {
+                (
+                    StatusCode::OK,
+                    r#"{"status":"healthy","version":"1.2.3"}"#.to_string(),
+                )
+            }
+        })
+        .await;
+
+        // 2 attempts, tiny backoff so the test stays fast.
+        let client = PmApiClient::new_with_retry(url, 5, 2, Duration::from_millis(1))
+            .expect("client must build on a healthy environment");
+        let result = client.check_health().await;
+
+        assert_eq!(
+            result.status, "healthy",
+            "a 503-then-200 sequence must recover to healthy via retry, got {result:?}",
+        );
+        assert_eq!(result.version.as_deref(), Some("1.2.3"));
+        assert_eq!(
+            hits.load(Ordering::SeqCst),
+            2,
+            "the probe must retry exactly once (2 total requests)",
+        );
+    }
+
+    /// A persistent 503 must NOT retry forever: the probe stops after exactly
+    /// `max_attempts` requests and returns the unhealthy verdict. This is the
+    /// bound that keeps a PM outage from amplifying into a request storm.
+    #[tokio::test]
+    async fn gives_up_after_max_attempts_on_persistent_outage() {
+        let (url, hits) =
+            spawn_counting_stub(|_| (StatusCode::SERVICE_UNAVAILABLE, "pm down".to_string())).await;
+
+        let client = PmApiClient::new_with_retry(url, 5, 3, Duration::from_millis(1))
+            .expect("client must build on a healthy environment");
+        let result = client.check_health().await;
+
+        assert_eq!(
+            result.status, "unhealthy",
+            "a persistent outage must surface as unhealthy, got {result:?}",
+        );
+        assert_eq!(
+            hits.load(Ordering::SeqCst),
+            3,
+            "the probe must be bounded at max_attempts (3), not retry unbounded",
+        );
+    }
+
+    /// A definitive 4xx (e.g. 404 — wrong readiness URL) is NOT a transient
+    /// condition and must not be retried: a retry cannot change a client error.
+    #[tokio::test]
+    async fn does_not_retry_client_error() {
+        let (url, hits) =
+            spawn_counting_stub(|_| (StatusCode::NOT_FOUND, "no such route".to_string())).await;
+
+        let client = PmApiClient::new_with_retry(url, 5, 3, Duration::from_millis(1))
+            .expect("client must build on a healthy environment");
+        let result = client.check_health().await;
+
+        assert_eq!(result.status, "unhealthy");
+        assert_eq!(
+            hits.load(Ordering::SeqCst),
+            1,
+            "a 4xx must be returned on the first attempt, not retried",
+        );
+    }
+
+    /// The default attempt budget must be bounded and allow at least one retry,
+    /// and `new` must inherit it (not degrade to a no-retry client).
+    #[test]
+    fn default_attempt_budget_is_bounded_and_retries() {
+        // Const-evaluated so a bad default breaks the build, not just the test run.
+        const {
+            assert!(
+                PM_API_HEALTH_MAX_ATTEMPTS >= 2,
+                "the default budget must permit at least one retry",
+            );
+            assert!(
+                PM_API_HEALTH_MAX_ATTEMPTS <= 5,
+                "the default budget must stay small so a genuine outage fails fast",
+            );
+        }
+        assert!(
+            PmApiClient::new("http://127.0.0.1:9/readiness".to_string(), 5).is_ok(),
+            "the default client must build on a healthy environment",
         );
     }
 }

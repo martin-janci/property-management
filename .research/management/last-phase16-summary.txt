@@ -1,1 +1,1 @@
-2026-12-08 phase 1.6 — pm-scrum-master + pm-integration rotation; 0 merges; cargo-deny wedge (#4026) blocks all merge paths; 5 scrum-master next-actions, 4 blockers, 7 new decisions needed; 4 new voice-OAuth integration risks + 2 new pm-integration action items. Next role: pm-tech-lead.
+pm-frontend rotation 2026-12-11; coverage upkeep epic-8a (idx 11→12); 7 new action items; 4 new risks; cargo-deny unblock landed via #4041

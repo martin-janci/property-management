@@ -1,31 +1,37 @@
-# pm-tech-lead
-
-<sub>Last ran: 2026-11-30</sub>
+# pm-tech-lead — 2026-12-09
 
 ## Summary
 
-Sprint goal (modules-under-watch + release-248 burn-down + mobile-native backlog) is stalled at 0/6 + 3/201 + 0/4. Structural debt accumulating on three fronts: two mid-tier hot files (`routes/listings.rs` 625 LoC churn, `services/notification.rs` 508 LoC churn) being iteratively patched instead of split; the KMP cloud-runner block (#2652 + #2966) continues to zero out mobile-native throughput; and the dispatcher is now generating a draft-PR backlog (5 drafts in last 2h) that risks saturating the review buffer. No new feature code landed since the last routine run — all 31 merges were `code-review-*` or `pm-*` process work.
+The merge pipeline is wedged at the base. cargo-deny (#4026) and the duplicate migration 00252 (#3996) are both red, and four open PRs (#4027-#4030) are racing to fix the same thing. The Track 1 refactors are progressing at 2 of 6 modules done, but Track 2 (quarantine burn-down) and Track 3 (mobile-native) are stalled with no recent movement.
 
 ## Next actions
 
-- **[high]** Promote `refactor-listings-rs-hotspot` and `refactor-notification-rs-hotspot` to score ≥3 so Phase 3 picks them up — both are being iteratively touched by dispatcher follow-ups without a decomposition plan. — dep: none — DoD: both backlog rows have an approved split plan with the module seam identified (per-surface routes for listings; delivery/retention/preferences for notification).
-- **[high]** Define a "watch module graduation" process: a module leaves `modules-under-watch` when (a) size <800 LoC AND (b) a characterization test suite exists AND (c) churn runs_seen resets to 0 over the next 14 days. Ratify the rule or counter never ticks. — dep: pm-scrum-master — DoD: documented in `docs/git-workflow.md` or `.research/management/decisions.md`.
-- **[medium]** Draft-PR surge audit: 11 drafts open, 5 in last 2h. Confirm these are legitimate dispatcher auto-opens awaiting reviewer verdicts, not stuck in a verdict=changes loop that silently retries. — dep: dispatcher owner — DoD: each draft has a scheduled next action (merge, convert-to-ready, or close).
-- **[medium]** Decide whether `mobile/App.tsx` churn (3 touches this run, runs_seen=3 now) is content-driven (voice assistant + QR scan + i18n sweep landed together) or structural; if structural, add to `modules-under-watch`. — dep: none — DoD: either marked as content churn and excluded, or added to the watch list.
+1. **[high]** Pick one of #4027/#4028/#4030 as the canonical cargo-deny fix (`cargo update -p serde_json -p pin-project-lite`), and close the other two as duplicates. Keep it separate from the large multi-feature #4029 — owner pm-devops. DoD: one lockfile-only PR is merged and `cargo deny check` is green on `dev`; duplicates are closed.
+2. **[high]** Confirm the #3996 duplicate migration 00252 collision is fixed. The #4026 body says it still breaks check, test and the test shards, and a green cargo-deny alone will not unblock merges — owner pm-backend. DoD: migration numbers are unique on `dev` and `backend.yml` check, test and test-shard jobs pass.
+3. **[medium]** Split or hold #4029. Do not merge a large multi-feature PR while the base is red, and require that it not touch `Cargo.lock` if it duplicates the CI fix — owner pm-devops. DoD: #4029 is either split into single-purpose PRs or rebased onto a green `dev` with its scope documented.
+4. **[medium]** Add a CI guard against duplicate migration numbers (a filename-prefix uniqueness check) and a scheduled cargo-deny run on `dev`. The two base-level breakages from 2026-12-07 reached `dev` unnoticed — owner pm-devops. DoD: a required check fails on a duplicate migration prefix, and a nightly cargo-deny job opens an issue on advisory drift.
+5. **[medium]** Sequence the 4 remaining Track 1 decompositions (`sso`, `financial`, `lease`, `llm_document`). Pair them with the churn hotspots: `financial.rs` repo (243 changes), `automation.rs`, `person_month_submissions.rs`, `membership.rs`, and `common/tasks.rs` (366). Several of these are not in the 6-module watch list — owner pm-backend. DoD: sprint-status lists the next 2 decomposition targets with a seam defined, and the `tasks.rs` churn cause is documented or added to the watch list.
+6. **[low]** Re-evaluate Track 3 (mobile-native, blocked on #2652/#2966) and the parked NFR baselining. Either assign an owner and date to the egress unblock or explicitly defer Track 3 out of this sprint — owner pm-devops. DoD: sprint-status blocker has an owner and target date, or the track is moved to backlog.
 
 ## Risks
 
-- **high/high** — Dispatcher review-fix loop on 3-digit-LoC files without a decomposition commitment creates compounding merge-conflict risk across the next 2–3 sprint weeks. _mitigation:_ promote the hotspot-refactor plans, gate dispatcher claims on files that already have an unresolved review-fix.
-- **medium/high** — KMP cloud-runner outage (#2652, #2966) keeps 4 mobile-native backlog items structurally unclaimable, now spanning 90+ days. Every week without a cloud-runner fix extends the lag visible to users on Reality Portal mobile. _mitigation:_ escalate to pm-devops owner for a date commitment.
-- **medium/medium** — Buffer saturation: action-list.json has 55 open items vs the 36-slot target. Dispatcher won't starve, but the ranker's top-N is swamped by stale pm-scrum-master duplicates (5 of the top 5 are variants of "unblock KMP cloud runner"). _mitigation:_ dedupe/stem-collapse during the next scan.
-- **low/medium** — `mobile/App.tsx` is now `runs_seen=3`; if the next sprint goal requires more mobile feature work, this file will need boundaries. _mitigation:_ keep watching; promote to watch list only if runs_seen≥4.
+- **[P:high / I:high]** The base is red on two independent failures (cargo-deny advisories and the 00252 migration collision). The dispatcher is holding new claims and the approved PRs cannot merge. The self-approval limitation in #3215 is a third wedge. Mitigation: fix the lockfile and the migration collision in two minimal PRs, merge them first, then release the dispatcher hold.
+- **[P:medium / I:medium]** Duplicate fix PRs (#4027/#4028/#4030) cause churn and possible Cargo.lock conflicts. If no patched serde_json exists, someone may add a `deny.toml` ignore without a security review. Mitigation: make a single owner decide. Any advisory ignore must be time-boxed with an expiry date and reviewed by pm-security.
+- **[P:medium / I:high]** The quarantine burn-down (198 of 201 rows, hard deadline 2027-02-19 enforced by `quarantine-age-gate.yml`) has had no visible progress since PR #3807 on 2026-11-25. Roughly 10 weeks remain, and the CI red-base is eating backend capacity. A deadline crunch would then break CI for everyone. Mitigation: set a weekly burn-down quota and build the gated integration-test lane that converts the Postgres-required rows in bulk, instead of fixing them one at a time.
+- **[P:medium / I:medium]** High-churn hotspots (`common/tasks.rs` at 366 changes, `financial.rs` repo at 243, `automation.rs` at 204) point to unstable or unowned modules. They are largely outside the 6 watch modules, so the refactor track may not address the real instability. Mitigation: review the churn causes. Either add them to Track 1 or document why the churn is expected.
+- **[P:medium / I:medium]** Mobile-native (KMP) work has been blocked indefinitely. The CreateListingScreen stub, the InquiriesResponse contract mismatch, and the missing Ktor timeout and SSO error body can ship broken behaviour to the Reality Portal mobile apps, and no `jvmTest` contract tests exist. Mitigation: unblock KMP egress, or add contract tests that run on a runner that can build KMP.
 
 ## Open questions
 
-- Should the 55-item action-list get a dedupe pass this run, or is that the next `scan` run's job?
-- Is there a planned date for KMP cloud-runner restoration, or should `mobile-native-backlog` be re-scoped as "awaiting runner" and no longer count against sprint velocity?
+- Is a patched serde_json published, or is an advisory ignore the only option? Which of #4027/#4028/#4030 contains the actual fix?
+- What does #4029 contain, and does it overlap with the CI-unblock PRs?
+- Is the 00252 migration collision (#3996) already fixed on `dev`? The #4026 body says it was "still-live" as of 2026-12-08.
+- Why does `common/tasks.rs` have 366 changes in 14 days, and who owns it?
+- Is `architecture.md` (1099 lines) decision log current against what is shipping?
 
 ## Decisions needed
 
-- File-size ceiling + refactor-first rule for hot files — owner: tech-lead (long-pending; carried from 2026-11-20)
-- Draft-PR TTL: when a dispatcher draft hasn't moved in 24h, is it auto-closed, converted, or escalated? — owner: dispatcher owner
+- Which single PR is the canonical cargo-deny/lockfile fix, and may `deny.toml` carry a time-boxed advisory ignore if no patch exists? — owner: pm-devops with pm-security sign-off.
+- Resolve the self-approval limitation (#3215) so the dispatcher's approved PRs can merge once the base is green — owner: pm-devops.
+- Should the quarantine burn-down get a dedicated capacity allocation and a gated integration-test lane to hit 0 rows by 2027-02-19, or should the deadline be formally renegotiated? — owner: pm-backend.
+- Extend or reshape the modules-under-watch list to cover the current churn hotspots, or explicitly accept that churn — owner: pm-tech-lead.

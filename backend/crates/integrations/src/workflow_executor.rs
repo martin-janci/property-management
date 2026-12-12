@@ -16,6 +16,10 @@ use crate::{ChatCompletionRequest, ChatMessage, LlmClient, LlmError};
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::future::Future;
+use std::net::IpAddr;
+use std::pin::Pin;
+use std::sync::Arc;
 use std::sync::LazyLock;
 use std::time::Duration;
 use thiserror::Error;
@@ -193,6 +197,29 @@ impl ActionResult {
 // Workflow Executor
 // =============================================================================
 
+/// Hostname → resolved IP addresses. The webhook SSRF guard calls this to
+/// learn where a URL's host actually points *before* connecting, so a hostname
+/// that resolves to a forbidden address can be rejected. Boxed + `Arc`'d so it
+/// is cheap to clone with the executor and can be swapped for a deterministic
+/// resolver in tests.
+pub type WebhookIpResolver = Arc<
+    dyn Fn(String) -> Pin<Box<dyn Future<Output = std::io::Result<Vec<IpAddr>>> + Send>>
+        + Send
+        + Sync,
+>;
+
+/// Production resolver: the OS resolver via Tokio's async `getaddrinfo`
+/// wrapper. Port `0` is fine here — the SSRF range checks are on the IP, and
+/// the real destination port is applied when the HTTP client connects.
+fn real_webhook_ip_resolver() -> WebhookIpResolver {
+    Arc::new(|host: String| {
+        Box::pin(async move {
+            let addrs = tokio::net::lookup_host((host.as_str(), 0)).await?;
+            Ok(addrs.map(|sa| sa.ip()).collect::<Vec<IpAddr>>())
+        })
+    })
+}
+
 /// Workflow execution engine.
 ///
 /// Executes workflow actions with:
@@ -206,6 +233,11 @@ pub struct WorkflowExecutor {
     llm_client: Option<LlmClient>,
     /// Webhook for action callbacks (to notify external systems)
     action_callback_url: Option<String>,
+    /// Hostname → resolved IPs, used by the webhook SSRF guard before
+    /// connecting. Injectable so the fail-closed loopback/private/link-local
+    /// rejection is testable without live DNS; production uses
+    /// [`real_webhook_ip_resolver`].
+    webhook_ip_resolver: WebhookIpResolver,
 }
 
 impl WorkflowExecutor {
@@ -218,6 +250,22 @@ impl WorkflowExecutor {
                 .expect("Failed to create HTTP client"),
             llm_client,
             action_callback_url: std::env::var("WORKFLOW_ACTION_CALLBACK_URL").ok(),
+            webhook_ip_resolver: real_webhook_ip_resolver(),
+        }
+    }
+
+    /// Like [`WorkflowExecutor::new`] but with the webhook SSRF DNS resolver
+    /// injected. Used by the SSRF regression tests to drive the fail-closed
+    /// resolve-and-validate path (a hostname resolving to a loopback / private /
+    /// link-local address) without relying on live DNS.
+    #[doc(hidden)]
+    pub fn with_webhook_ip_resolver(
+        llm_client: Option<LlmClient>,
+        webhook_ip_resolver: WebhookIpResolver,
+    ) -> Self {
+        Self {
+            webhook_ip_resolver,
+            ..Self::new(llm_client)
         }
     }
 
@@ -397,9 +445,39 @@ impl WorkflowExecutor {
         // config, so validate it before issuing the request — reject private/
         // reserved IPs, localhost, link-local (cloud metadata), .local/.internal
         // and non-http(s) schemes. Mirrors routes/integrations/webhook.rs.
-        common::url_validation::validate_external_url(&webhook_config.url).map_err(|e| {
-            WorkflowExecutionError::InvalidConfig(format!("Webhook URL rejected: {}", e))
-        })?;
+        let parsed_url = common::url_validation::validate_external_url(&webhook_config.url)
+            .map_err(|e| {
+                WorkflowExecutionError::InvalidConfig(format!("Webhook URL rejected: {}", e))
+            })?;
+
+        // Fail-closed SSRF guard (#835 loopback DNS gap): `validate_external_url`
+        // only inspects a *literal* IP host — a hostname that resolves to a
+        // loopback, private or link-local address (DNS rebinding, or cloud
+        // metadata hidden behind a public name) sails straight through it.
+        // Resolve the host here and reject unless *every* resolved address is
+        // proven routable, then pin exactly those validated addresses into the
+        // client and refuse redirects, so the socket can only ever connect to an
+        // address that passed validation. Any resolution error, empty result, or
+        // forbidden address fails closed (the request is never issued).
+        let host = parsed_url
+            .host_str()
+            .ok_or_else(|| {
+                WorkflowExecutionError::InvalidConfig("Webhook URL has no host".to_string())
+            })?
+            .to_string();
+        let port = parsed_url.port_or_known_default().unwrap_or(443);
+        let resolved_ips = (self.webhook_ip_resolver)(host.clone())
+            .await
+            .map_err(|e| {
+                WorkflowExecutionError::InvalidConfig(format!(
+                    "Webhook URL rejected: host '{}' could not be resolved: {}",
+                    host, e
+                ))
+            })?;
+        let validated_addrs =
+            common::url_validation::validate_resolved_addrs(&host, port, &resolved_ips).map_err(
+                |e| WorkflowExecutionError::InvalidConfig(format!("Webhook URL rejected: {}", e)),
+            )?;
 
         let method = webhook_config
             .method
@@ -409,6 +487,14 @@ impl WorkflowExecutor {
 
         let client = Client::builder()
             .timeout(Duration::from_secs(timeout))
+            // No redirects: a 3xx could otherwise bounce the request onto a new
+            // host whose fresh (unvalidated) DNS lookup defeats the pinning
+            // below. Fail closed — the webhook target is a single validated hop.
+            .redirect(reqwest::redirect::Policy::none())
+            // Connect only to the addresses that passed validation above,
+            // closing the DNS-rebinding TOCTOU window (the client does not get
+            // to perform its own second, unvalidated lookup at connect time).
+            .resolve_to_addrs(&host, &validated_addrs)
             .build()
             .map_err(|e| WorkflowExecutionError::ExecutionFailed(e.to_string()))?;
 
@@ -611,6 +697,22 @@ impl WorkflowExecutor {
     }
 
     /// Execute send SMS action.
+    ///
+    /// Like [`Self::execute_send_email`] and [`Self::execute_send_notification`],
+    /// this low-level executor has no SMS backend: the `integrations` crate sits
+    /// below `api-server`, and `api-server`'s own notification layer has no SMS
+    /// channel either (`NotificationChannel::Sms` maps to an empty channel set,
+    /// so nothing is delivered and zero recipients are reported).
+    ///
+    /// Previously this method logged the recipients and returned
+    /// `{"sent": true}` without sending anything. The optional action callback
+    /// below is only a discarded side-channel ping (`let _ = …send()`), and when
+    /// `WORKFLOW_ACTION_CALLBACK_URL` is unset — the default — nothing is sent at
+    /// all, so it cannot stand in for real delivery. That meant any caller of
+    /// this executor believed an SMS had gone out when none had. It now returns
+    /// an explicit [`WorkflowExecutionError::ActionNotImplemented`] instead of a
+    /// false success. The config is still parsed first so malformed actions keep
+    /// failing fast with `InvalidConfig`.
     async fn execute_send_sms(&self, config: &Value) -> Result<Value, WorkflowExecutionError> {
         #[derive(Debug, Clone, Serialize, Deserialize)]
         struct SmsConfig {
@@ -622,31 +724,16 @@ impl WorkflowExecutor {
             WorkflowExecutionError::InvalidConfig(format!("Invalid SMS config: {}", e))
         })?;
 
-        tracing::info!(
-            "Sending SMS to {} numbers: {}",
-            sms_config.phone_numbers.len(),
-            sms_config.message
+        tracing::warn!(
+            recipients = sms_config.phone_numbers.len(),
+            "send_sms action invoked on the integrations WorkflowExecutor, which has no SMS \
+             backend; refusing to report a false success — deliver via api-server's notification \
+             service instead"
         );
 
-        // Notify callback if configured
-        if let Some(ref callback_url) = self.action_callback_url {
-            let _ = self
-                .http_client
-                .post(format!("{}/sms", callback_url))
-                .json(&serde_json::json!({
-                    "action": "send_sms",
-                    "phone_numbers": sms_config.phone_numbers,
-                    "message": sms_config.message,
-                    "status": "sent"
-                }))
-                .send()
-                .await;
-        }
-
-        Ok(serde_json::json!({
-            "sent": true,
-            "recipients": sms_config.phone_numbers.len()
-        }))
+        Err(WorkflowExecutionError::ActionNotImplemented(
+            action_type::SEND_SMS.to_string(),
+        ))
     }
 }
 

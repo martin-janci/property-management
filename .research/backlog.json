@@ -17885,7 +17885,7 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #3443",
         "stalled-review 2026-12-01"
@@ -17896,7 +17896,12 @@
       "files": [],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T04:27:46Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "stalled-review-pr-3288",
@@ -17904,7 +17909,7 @@
       "vector": "security",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #3288",
         "stalled-review 2026-12-01"
@@ -17915,7 +17920,12 @@
       "files": [],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T04:27:46Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "stalled-review-pr-3276",
@@ -17923,7 +17933,7 @@
       "vector": "security",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #3276",
         "stalled-review 2026-12-01"
@@ -17934,7 +17944,12 @@
       "files": [],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T04:27:46Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "stalled-review-pr-3272",
@@ -17942,7 +17957,7 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #3272",
         "stalled-review 2026-12-01"
@@ -17953,7 +17968,12 @@
       "files": [],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T04:27:46Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "stalled-review-pr-3262",
@@ -17961,7 +17981,7 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #3262",
         "stalled-review 2026-12-01"
@@ -17972,7 +17992,12 @@
       "files": [],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T02:24:17Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "code-review-mobile-rn-biome-lint-gate-tripped",
@@ -18011,7 +18036,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-01 mobile-rn (tester)"
       ],
@@ -18029,7 +18054,12 @@
       ],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-01",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T00:24:10Z",
+        "assignment_status": "merged",
+        "pr_number": 4063
+      }
     },
     {
       "id": "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
@@ -18066,7 +18096,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn 2026-12-01",
         "PR #3972",
@@ -18081,7 +18111,12 @@
       ],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-01",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T06:31:35Z",
+        "assignment_status": "merged",
+        "pr_number": 4066
+      }
     },
     {
       "id": "refactor-mobile-navbutton-born-artifact-2026-12-01",
@@ -18089,7 +18124,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "churn 2026-12-01",
         "PR #3980"
@@ -18102,7 +18137,12 @@
       ],
       "created_at": "2026-12-01",
       "updated_at": "2026-12-01",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T02:24:17Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "stalled-review-pr-3446",
@@ -18128,7 +18168,7 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #3447"
       ],
@@ -18138,7 +18178,12 @@
       "files": [],
       "created_at": "2026-12-02",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T10:26:26Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "stalled-review-pr-3448",
@@ -18622,6 +18667,322 @@
       "created_at": "2026-12-08",
       "updated_at": "2026-12-08",
       "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-core-leases-dashboard-ignores-query-errors",
+      "title": "LeasesDashboardPageRoute swallows query errors — API failure renders as zero stats",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-09 (ppt-web-core)"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/routes/groups/leases.tsx:721 — LeasesDashboardPageRoute reads statsQuery/expiringQuery but ignores isError; a failed fetch silently falls back to zero statistics and empty expirationOverview (lines 724-740), and LeasesDashboardPage has no error prop in its interface (frontend/apps/ppt-web/src/features/leases/pages/LeasesDashboardPage.tsx:10-22), so API failure is rendered as no leases / 0 % occupancy / 0 revenue with no indicator or retry."
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/routes/groups/leases.tsx",
+        "frontend/apps/ppt-web/src/features/leases/pages/LeasesDashboardPage.tsx"
+      ],
+      "created_at": "2026-12-09",
+      "updated_at": "2026-12-09",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3945",
+      "title": "PR #3945 (npm-minor-patch group bump) open 10 days with no reviews",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3945"
+      ],
+      "evidence": [
+        "PR #3945 (chore(deps): bump the npm-minor-patch group across 1 directory with 29 updates) open 10 days, 0 reviews, dependabot[bot]"
+      ],
+      "files": [],
+      "created_at": "2026-12-10",
+      "updated_at": "2026-12-10",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-3987",
+      "title": "PR #3987 (sprint-status counters update) stalled 8d, bot-comment only",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #3987"
+      ],
+      "evidence": [
+        "PR #3987 (pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39) open 8 days; only COMMENTED by copilot-pull-request-reviewer[bot], no human reviewDecision"
+      ],
+      "files": [],
+      "created_at": "2026-12-10",
+      "updated_at": "2026-12-10",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-4000",
+      "title": "PR #4000 (watch-module decompose record) stalled 7d, comments only",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4000"
+      ],
+      "evidence": [
+        "PR #4000 (pm-scrum-master-next-watch-module-decompose-2026-12-02) open 7d 11h; 5 COMMENTED entries (4 bot + 1 self) with no APPROVED/CHANGES_REQUESTED decision"
+      ],
+      "files": [],
+      "created_at": "2026-12-10",
+      "updated_at": "2026-12-10",
+      "plan": null
+    },
+    {
+      "id": "code-review-mobile-rn-silent-mutate-onerror-family",
+      "title": "mobile-rn: four mutate() calls lack onError — silent-fail family on messages/notifications/announcements",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "code-review:mobile-rn 2026-12-10"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/screens/messages/NewMessageScreen.tsx:110 — startThread mutate() has onSuccess only, no onError",
+        "frontend/apps/mobile/src/screens/notifications/NotificationsScreen.tsx:208,214 — markAll + markOne mutate() have onSuccess only, no onError",
+        "frontend/apps/mobile/src/screens/announcements/AnnouncementDetailScreen.tsx:110 — acknowledge mutate() has onSuccess only, no onError",
+        "Same silent-fail pattern as the known ThreadDetailScreen send bug — four additional production code paths"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/screens/messages/NewMessageScreen.tsx",
+        "frontend/apps/mobile/src/screens/notifications/NotificationsScreen.tsx",
+        "frontend/apps/mobile/src/screens/announcements/AnnouncementDetailScreen.tsx"
+      ],
+      "created_at": "2026-12-10",
+      "updated_at": "2026-12-10",
+      "plan": null
+    },
+    {
+      "id": "code-review-mobile-rn-announcement-detail-no-tests",
+      "title": "mobile-rn: AnnouncementDetailScreen (526 LoC, acknowledge mutation) has no dedicated test file",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "PR #4047",
+        "code-review:mobile-rn 2026-12-10"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/screens/announcements/AnnouncementDetailScreen.tsx — 526 lines with read-receipt + acknowledge mutation + file-size/date formatting, no dedicated *.test.* file (only App.* smoke refs)",
+        "Sibling AnnouncementsScreen has 2 test files — gap specific to the detail screen",
+        "resolved: PR #4047 merged 2026-12-11 — AnnouncementDetailScreen render + acknowledge tests landed; AnnouncementDetailScreen.test.tsx now exists next to the component"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/screens/announcements/AnnouncementDetailScreen.tsx"
+      ],
+      "created_at": "2026-12-10",
+      "updated_at": "2026-12-12",
+      "plan": null
+    },
+    {
+      "id": "refactor-reality-server-sso-mod-churn-2026-12-11",
+      "title": "reality-server sso/mod.rs churn 2026-12-11 — track for stability signals (test-lift refactor; not instability)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn-hotspot 2026-12-11 (PR #4000 test-lift sso.rs → sso/{mod,tests}.rs, 1220 lines)"
+      ],
+      "evidence": [
+        "commit 66f9b57 (PR #4000) split sso.rs into sso/mod.rs + sso/tests.rs — raw churn 1220 lines, cosmetic restructure not instability"
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs"
+      ],
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "plan": null
+    },
+    {
+      "id": "refactor-reality-server-sso-tests-churn-2026-12-11",
+      "title": "reality-server sso/tests.rs churn 2026-12-11 — new test module from sso.rs lift",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn-hotspot 2026-12-11 (PR #4000 test-lift sso.rs → sso/tests.rs, 1222 lines)"
+      ],
+      "evidence": [
+        "commit 66f9b57 (PR #4000) created sso/tests.rs by moving in-file tests out of sso.rs — raw churn 1222 lines, cosmetic restructure"
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/tests.rs"
+      ],
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "plan": null
+    },
+    {
+      "id": "code-review-reality-server-sso-session-401-on-db-error",
+      "title": "reality-server sso/mod.rs get_session/refresh_session collapse DB errors to 401 — mass re-auth instead of 500",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-11 reality-server (Phase 1.5 rust, signal: code-review-reality-server-sso-session-401-on-db-error)"
+      ],
+      "evidence": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs:849,874 — get_session and refresh_session map every state.rs service error to 401 UNAUTHORIZED. state.rs:303/311/331/339 already carries distinct \"Database error\" / \"Session not found\" / \"User not found\" strings; collapsing all three into 401 masks a DB outage as mass logout and forces clients into re-auth storm instead of 500/retry."
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs",
+        "backend/servers/reality-server/src/state.rs"
+      ],
+      "created_at": "2026-12-11",
+      "updated_at": "2026-12-11",
+      "plan": null
+    },
+    {
+      "id": "refactor-mobile-locales-cs-churn-2026-12-12",
+      "title": "mobile-rn locales/cs.json: 2 touches since 2026-12-11 (localization churn)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4045",
+        "PR #4054"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/locales/cs.json — 2 merged-PR touches since 2026-12-11 (PRs #4045 localize MoreMenu + #4054 vitest bump)",
+        "First appearance in hotspot_history; localization-file churn is noise unless stacking to runs_seen>=2 (then upgrade to repeated-churn)"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/locales/cs.json"
+      ],
+      "created_at": "2026-12-12",
+      "updated_at": "2026-12-12",
+      "plan": null
+    },
+    {
+      "id": "refactor-mobile-locales-de-churn-2026-12-12",
+      "title": "mobile-rn locales/de.json: 2 touches since 2026-12-11 (localization churn)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4045",
+        "PR #4054"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/locales/de.json — 2 merged-PR touches since 2026-12-11 (PRs #4045 localize MoreMenu + #4054 vitest bump)",
+        "First appearance in hotspot_history; localization-file churn is noise unless stacking to runs_seen>=2 (then upgrade to repeated-churn)"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/locales/de.json"
+      ],
+      "created_at": "2026-12-12",
+      "updated_at": "2026-12-12",
+      "plan": null
+    },
+    {
+      "id": "refactor-mobile-locales-en-churn-2026-12-12",
+      "title": "mobile-rn locales/en.json: 2 touches since 2026-12-11 (localization churn)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4045",
+        "PR #4054"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/locales/en.json — 2 merged-PR touches since 2026-12-11 (PRs #4045 localize MoreMenu + #4054 vitest bump)",
+        "First appearance in hotspot_history; localization-file churn is noise unless stacking to runs_seen>=2 (then upgrade to repeated-churn)"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/locales/en.json"
+      ],
+      "created_at": "2026-12-12",
+      "updated_at": "2026-12-12",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-4006",
+      "title": "stalled-review: PR #4006 fix(db) 00252 migration renumber + yanked pin-project-lite bump",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4006"
+      ],
+      "evidence": [
+        "PR #4006 'fix(db): resolve duplicate migration version 00252 + bump yanked pin-project-lite (#3996)' open 9 days with no reviewDecision; author martin-janci — merge blocker: migration-prefix lint gate #4048 only landed 2026-12-11",
+        "Depends on CI gate from PR #4048 being green; worth a re-check next run"
+      ],
+      "files": [],
+      "created_at": "2026-12-12",
+      "updated_at": "2026-12-12",
+      "plan": null
+    },
+    {
+      "id": "code-review-api-handlers-signatures-ssrf-signed-doc",
+      "title": "api-handlers: signatures.rs store_signed_document fetch skips redirect+DNS-pinning SSRF guard (webhook-authenticated primitive)",
+      "vector": "security",
+      "confidence": "medium",
+      "score": 3,
+      "status": "ready",
+      "sources": [
+        "code-review-api-handlers-2026-12-12",
+        "PR #4049 (sibling pattern)",
+        "PR #4060 (sibling pattern)"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/routes/signatures.rs:1038-1052 — store_signed_document (reachable from POST /api/v1/signatures/webhook/{provider} on a 'completed' event with attacker-chosen signed_document_url) runs only the literal-host validate_external_url check and then fetches with a bare reqwest::Client::new().get(signed_url).send() — no resolve-and-validate, no .resolve_to_addrs pinning, no redirect::Policy::none()",
+        "Sibling webhook sender in integrations/webhook/subscriptions.rs:486-570 (#4050) now does all three; this path does not",
+        "A public hostname that resolves to loopback / private / link-local (e.g. 169.254.169.254) passes validation and is fetched, giving a provider-authenticated SSRF primitive whose response body is then persisted as a 'signed PDF'",
+        "promoted 2026-12-12: Phase 3 — security vector, score 3, concrete files + sibling-pattern available; plan at plans/code-review-api-handlers-signatures-ssrf-signed-doc.md"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/signatures.rs"
+      ],
+      "created_at": "2026-12-12",
+      "updated_at": "2026-12-12",
+      "plan": "plans/code-review-api-handlers-signatures-ssrf-signed-doc.md"
+    },
+    {
+      "id": "code-review-api-handlers-memberships-rng-expect",
+      "title": "api-handlers: admin/memberships.rs generate_token() panics on OS CSPRNG failure instead of returning 5xx",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "code-review-api-handlers-2026-12-12"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/routes/admin/memberships.rs:458 — generate_token() (called from the POST invite-create handler at line 269) panics on OS-CSPRNG failure via `.expect(\"OS rng failed\")`, dropping the request connection instead of returning a 5xx",
+        "backend's own accounting-core/src/crypto.rs:30-55 fill_random already surfaces the same condition as a handled CryptoError, so this diverges from the project pattern"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/admin/memberships.rs"
+      ],
+      "created_at": "2026-12-12",
+      "updated_at": "2026-12-12",
+      "plan": null
     }
-  ]
+  ],
+  "generated": "2026-12-11T04:00:00Z"
 }

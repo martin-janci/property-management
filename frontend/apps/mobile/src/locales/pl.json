@@ -1017,6 +1017,21 @@
     "externalUrlTitle": "Otworzyć link zewnętrzny?",
     "openLink": "Otwórz link",
     "unrecognizedTitle": "Nierozpoznany kod",
-    "unrecognizedMessage": "Ta aplikacja nie rozpoznaje tego kodu QR."
+    "unrecognizedMessage": "Ta aplikacja nie rozpoznaje tego kodu QR.",
+    "contactTitle": "Kontakt",
+    "contactCall": "Zadzwoń",
+    "contactEmail": "E-mail",
+    "accessTitle": "Dostęp do budynku",
+    "building": "Budynek",
+    "accessPoint": "Punkt dostępu",
+    "accessLevel": "Poziom dostępu",
+    "accessValidUntil": "Ważne do"
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "more": {
+    "title": "Więcej",
+    "subtitle": "Wszystko inne dostępne w aplikacji."
   }
 }

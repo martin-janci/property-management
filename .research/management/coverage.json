@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-08T04:13:33Z",
+  "generated": "2026-12-12T00:00:00Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -669,7 +669,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-8a",
-      "last_checked": "2026-10-26",
+      "last_checked": "2026-12-11",
       "screen_refs": []
     },
     {
@@ -693,7 +693,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-8a",
-      "last_checked": "2026-10-26",
+      "last_checked": "2026-12-11",
       "screen_refs": []
     },
     {
@@ -718,7 +718,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-8a",
-      "last_checked": "2026-10-26",
+      "last_checked": "2026-12-11",
       "screen_refs": []
     },
     {
@@ -741,7 +741,7 @@
       ],
       "gaps": [],
       "epic": "epic-9",
-      "last_checked": "2026-11-28",
+      "last_checked": "2026-12-12",
       "screen_refs": [
         {
           "screen_id": "ppt/settings-two-factor",
@@ -1236,7 +1236,7 @@
         "ppt-web upload flow still server-proxied — wire direct-to-S3 upload via POST /documents/upload-url (api-client binding + UploadDocument integration; endpoint landed in #2309)"
       ],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": [
         {
           "screen_id": "ppt/upload-document",
@@ -1268,7 +1268,7 @@
         "build the signer-facing document-sign page in ppt-web (screen-map ppt/document-sign buildStatus planned→shipped; verify signature-request email delivery end-to-end; NOTE: prior task gap-84-2-no-frontend-ui-component-consuming-the failed with no PR — fresh attempt, scope to the shipped API)"
       ],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": [
         {
           "screen_id": "ppt/document-sign",
@@ -1298,7 +1298,7 @@
       ],
       "gaps": [],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": [
         {
           "screen_id": "reality/favorites",
@@ -1327,7 +1327,7 @@
       ],
       "gaps": [],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": [
         {
           "screen_id": "ppt/notification-triggers",
@@ -1355,9 +1355,10 @@
       ],
       "gaps": [],
       "epic": "epic-84",
-      "last_checked": "2026-11-23",
+      "last_checked": "2026-12-09",
       "screen_refs": []
     }
   ],
-  "last_upkeep_note": "2026-12-07: coverage_cursor idx 7→8; re-checked epic-82 (5/5 done, status unchanged); no merged PRs this run."
+  "last_upkeep_note": "2026-12-07: coverage_cursor idx 7→8; re-checked epic-82 (5/5 done, status unchanged); no merged PRs this run.",
+  "last_rechecked_epic": "epic-9"
 }

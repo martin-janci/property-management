@@ -1,0 +1,178 @@
+name: Nightly cargo-deny (dev)
+
+# Why this exists
+# ---------------
+# `cargo deny check` already runs per-PR as a (non-required) job inside
+# backend.yml, but a PR-only cadence has a blind spot: the RustSec advisory
+# database grows every day, so a dependency that is clean today can acquire a
+# brand-new advisory tomorrow WITHOUT any code change on dev to re-trigger the
+# PR job. Between merges, nobody is looking. backend/deny.toml already carries a
+# hand-curated `[advisories] ignore = [...]` ledger (RUSTSEC-2026-0098/0099/0104,
+# -0382, ...) precisely because new CVEs land against our pinned/transitive deps
+# over time — this job is the standing watch that surfaces the NEXT one promptly
+# instead of it sitting latent until the next backend merge.
+#
+# It runs `cargo deny --workspace check` against `dev` nightly. On a hit it does
+# NOT fail loudly into the void (a red scheduled run is easy to miss) — it opens
+# (or updates) a single tracking GitHub issue labelled `cargo-deny`, so the
+# signal lands in the issue tracker where it gets triaged. The run itself always
+# exits 0; the issue is the signal.
+#
+# Idempotent: it reuses ONE open `cargo-deny`-labelled issue across nightly runs
+# (appending a dated comment) rather than opening a fresh issue every night, so
+# a long-lived advisory doesn't spam the tracker.
+#
+# Paired with the per-PR migration-version collision guard
+# (backend/scripts/check-migration-versions.sh, wired early in backend.yml as
+# "Migration Version Collision Check" + its self-test) which blocks the #3996
+# duplicate-00252 class of regression at merge time. Together: merge-time
+# structural guard + standing nightly supply-chain watch.
+#
+# NOT a required status check (like research-land-monitor.yml / stale-pr-guard.yml)
+# — it is a standing monitor, not a merge gate, so it is intentionally absent
+# from branch-protection-setup.yml's NEW_CHECKS list.
+
+on:
+  schedule:
+    # 05:00 UTC nightly — between the 03:00 auto-rebase and the 06:00 stale-PR
+    # guard, so the scheduled jobs don't all contend for the same minute.
+    - cron: '0 5 * * *'
+  # Manual lever for triaging / confirming a fix without waiting for the cron.
+  workflow_dispatch:
+
+# Least privilege: read the tree, write issues (open/comment the tracker).
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: nightly-cargo-deny
+  cancel-in-progress: false
+
+jobs:
+  cargo-deny:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Only on the canonical repo: a fork has no business opening issues here, and
+    # scheduled runs on a fork lack the advisory ledger context worth alerting on.
+    if: github.repository == 'martin-janci/property-management'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+
+      # Prebuilt binary (same install path as the backend.yml sqlx-cli /
+      # cargo-nextest steps) — no from-source compile.
+      - name: Install cargo-deny
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deny
+
+      - name: Run cargo-deny (advisories/bans/licenses/sources)
+        id: deny
+        working-directory: backend
+        env:
+          # backend/rust-toolchain.toml pins channel 1.97.1. cargo-deny only
+          # needs `cargo metadata`, but cargo would honour that in-tree toolchain
+          # file and rustup would try to install the pinned toolchain before
+          # cargo-deny ever runs (GH #3085 — the same reason the backend.yml
+          # cargo-deny job sets RUSTUP_TOOLCHAIN). Override to the runner's
+          # already-installed stable so metadata resolves immediately.
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          set +e
+          cargo deny --workspace check 2>&1 | tee "$RUNNER_TEMP/cargo-deny.log"
+          rc=${PIPESTATUS[0]}
+          set -e
+          echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+          {
+            echo "## Nightly cargo-deny (dev)"
+            echo ""
+            if [ "$rc" -eq 0 ]; then
+              echo "✅ cargo-deny clean on \`dev\` — no advisory/ban/license/source violations."
+            else
+              echo "❌ cargo-deny reported violations (exit $rc). A \`cargo-deny\` tracking issue has been opened/updated."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          # Never fail the step: the tracking issue is the signal, and a red
+          # scheduled run is easy to overlook (and would mask the run URL the
+          # issue step links to).
+          exit 0
+
+      - name: Open or update tracking issue on hit
+        if: steps.deny.outputs.exit_code != '0'
+        uses: actions/github-script@v7
+        env:
+          DENY_EXIT: ${{ steps.deny.outputs.exit_code }}
+        with:
+          script: |
+            const fs = require('fs');
+            const LABEL = 'cargo-deny';
+            const TITLE = 'Nightly cargo-deny: advisory/ban/license violation on dev';
+            const exitCode = process.env.DENY_EXIT;
+            const runUrl = `${process.env.GITHUB_SERVER_URL}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const today = new Date().toISOString().slice(0, 10);
+
+            // Read the captured output and keep it well within GitHub's 65536-char
+            // issue-body limit by tailing it (the actionable summary cargo-deny
+            // prints is at the end).
+            let log = '(cargo-deny log unavailable)';
+            try {
+              log = fs.readFileSync(`${process.env.RUNNER_TEMP}/cargo-deny.log`, 'utf8');
+            } catch (e) { /* keep placeholder */ }
+            const TAIL = 20000;
+            if (log.length > TAIL) log = `...(truncated to last ${TAIL} chars)...\n` + log.slice(-TAIL);
+
+            const details = [
+              '<details><summary>cargo-deny output (tail)</summary>',
+              '',
+              '```',
+              log,
+              '```',
+              '',
+              '</details>',
+            ].join('\n');
+
+            const body = [
+              `Nightly \`cargo deny --workspace check\` on \`dev\` reported violations (exit ${exitCode}).`,
+              '',
+              `Run: ${runUrl}`,
+              '',
+              details,
+              '',
+              'Typical cause: a newly-published RUSTSEC advisory against a pinned or',
+              'transitive dependency. Triage by either bumping the offending crate or',
+              'adding a justified `ignore` + tracked follow-up to `backend/deny.toml`',
+              '(see the existing advisory ledger there). Close this issue once the',
+              'nightly run is green again.',
+            ].join('\n');
+
+            // Idempotent: reuse one open tracking issue rather than opening a new
+            // one every night while an advisory persists.
+            const existing = await github.rest.issues.listForRepo({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              state: 'open',
+              labels: LABEL,
+              per_page: 100,
+            });
+            const hit = existing.data.find(i => !i.pull_request && i.title === TITLE);
+
+            if (hit) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: hit.number,
+                body: `Still failing as of ${today} — ${runUrl}\n\n${details}`,
+              });
+              core.notice(`Updated existing cargo-deny tracking issue #${hit.number}`);
+            } else {
+              const created = await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: TITLE,
+                body,
+                labels: [LABEL],
+              });
+              core.notice(`Opened cargo-deny tracking issue #${created.data.number}`);
+            }

@@ -253,3 +253,20 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - **DN-2026-12-08-e** — Should the voice-OAuth per-user rate limit move from the in-process map to Redis so it holds across replicas? Owner: pm-backend.
 - **DN-2026-12-08-f** — Should refresh-token DB-write failure trigger a retry or a reconcile path? Owner: pm-tech-lead.
 - **DN-2026-12-08-g** — Should api-validation be decoupled from cargo-deny so contract checks run when dependency advisories fail? Owner: pm-devops.
+
+## Decisions needed (surfaced 2026-12-09)
+
+- **DN-2026-12-09-a** — Choose the single canonical CI-unblock PR (#4027 / #4028 / #4030) and close the duplicates with a link to the winner. Owner: pm-devops.
+- **DN-2026-12-09-b** — Split #4029 (rounds 18-37, large multi-feature) into single-purpose PRs, or merge whole after rebase onto a green `dev`. Owner: pm-tech-lead.
+- **DN-2026-12-09-c** — Allow a time-boxed `deny.toml` advisory ignore (serde_json / pin-project-lite) if a clean upstream bump cannot land, with expiry and pm-security sign-off. Owner: pm-security.
+- **DN-2026-12-09-d** — Which single PR is the canonical cargo-deny/lockfile fix, and may `deny.toml` carry a time-boxed advisory ignore if no patch exists? Owner: pm-devops with pm-security sign-off.
+- **DN-2026-12-09-e** — Resolve the self-approval limitation (#3215) so the dispatcher's approved PRs can merge once the base is green. Owner: pm-devops.
+- **DN-2026-12-09-f** — Dedicated capacity + gated integration-test lane to hit 0 quarantine rows by 2027-02-19, or formally renegotiate the deadline. Owner: pm-backend.
+- **DN-2026-12-09-g** — Extend or reshape the modules-under-watch list to cover current churn hotspots (`common/tasks.rs` 366, `financial.rs` 243, `automation.rs` 204), or explicitly accept the churn. Owner: pm-tech-lead.
+
+## Decisions needed (surfaced 2026-12-12)
+
+- **DN-2026-12-12-a** — Adopt a hot-path test-coverage ratchet on backend.yml that fails a PR touching security/auth/billing without a regression-test file delta (direct response to the #4058 fix-to-test-map finding: 35/52 untested P1 fixes). Owner: pm-tech-lead.
+- **DN-2026-12-12-b** — Approve either the 18–24 rows/wk quarantine surge target for W4–W10, or activate the 17/wk-with-re-triage fallback for the ~28-row slip. Decision needed before W1 ends (2026-12-19). Owner: pm-scrum-master.
+- **DN-2026-12-12-c** — Track-3 (mobile-native) rescope-vs-unblock-date: assign a concrete pm-devops owner-and-date for #2652/#2966 OR formally re-scope the 4 KMP items out of this sprint (blocked ~21 days). Owner: pm-scrum-master.
+- **DN-2026-12-12-d** — Whether the SSO decomposition counter should carry a "first-seam carved" partial-done signal (PR #4053 extracted role-mapping into sso/roles.rs but did not complete sso.rs decomposition). Owner: pm-tech-lead.

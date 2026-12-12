@@ -103,16 +103,29 @@ the reason-clustered groups:
   integration lane rather than per-test fixes.
 - **#3104 portfolio (3)** and **RLS (3)** — small, self-contained.
 
-### pm-devops — the 2 Redis-dependency tests (2 of 6 rows)
+### pm-devops — all 6 rows BURNED DOWN (gated integration lanes)
 
-- `notification_preference_realtime_sync_tests::preference_update_publishes_realtime_event`
-- `ws_integration_tests::ws_pubsub_fanout_delivers_to_correct_subscriber`
+**Done (2026-12-05):** all 6 pm-devops rows were removed from the registry by
+converting their infra-gated tests to gated integration-test lanes rather than
+bumping `due`.
 
-Both are quarantined only because they need a live Redis (`REDIS_URL` +
-`--include-ignored`). CI already stands up Redis for other jobs; wiring these
-two into that lane releases both without touching product code. The remaining 4
-pm-devops rows are the `deploy-server` smoke/docker tests, which need a docker
-daemon in the runner — heavier, deferred to wave 2.
+- The 2 Redis-dependency tests
+  (`notification_preference_realtime_sync_tests::preference_update_publishes_realtime_event`,
+  `ws_integration_tests::ws_pubsub_fanout_delivers_to_correct_subscriber`) lost
+  their `#[ignore]` and now self-gate on `REDIS_URL` (early no-op return when
+  unset). The `backend.yml` test-shard "Redis integration-test lane" step runs
+  them against the Redis service by name (no more `--run-ignored`). Net: the
+  preference-sync test now actually runs in CI too (it never did before — the
+  old step only targeted the `ws_integration_tests` binary).
+- The 4 `deploy-server` docker/smoke tests
+  (`docker.rs::run_frontend_dev_against_local_docker`,
+  `smoke.rs::{dedicated_open_close_with_dump, open_status_close_flow, promote_and_rollback_flow}`)
+  lost their `#[ignore]` and are now gated behind the `docker-integration`
+  Cargo feature (`tests/smoke.rs` via `required-features`, the docker.rs unit
+  test via `#[cfg(feature = "docker-integration")]`). They are excluded from the
+  default `cargo test`, compile-checked on every PR in `deploy-server.yml`
+  (`clippy --all-features` + `cargo test --features docker-integration --no-run`),
+  and run manually against real infra.
 
 ### pm-security — the TOCTOU recovery-code test (1 of 2 rows)
 

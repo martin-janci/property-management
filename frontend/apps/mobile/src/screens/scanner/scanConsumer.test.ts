@@ -86,6 +86,78 @@ describe('handleScannedValue — non-navigation dispatch', () => {
     const contact = deps.onSaveContact.mock.calls[0][0] as ContactQRData;
     expect(contact.name).toBe('Jane Doe');
   });
+
+  it('hands a building_access payload to onBuildingAccess', async () => {
+    const deps = makeDeps();
+    const payload = JSON.stringify({
+      ppt: true,
+      type: 'building_access',
+      buildingId: 'b1',
+      accessPoint: 'Main gate',
+      accessLevel: 'guest',
+    });
+
+    const outcome = await handleScannedValue(payload, deps);
+
+    expect(outcome.status).toBe('building_access');
+    expect(deps.onBuildingAccess).toHaveBeenCalledTimes(1);
+    // success path: positive feedback + persisted to history
+    expect(deps.feedback).toHaveBeenCalledWith(true);
+    expect(deps.persist).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('handleScannedValue — optional consumer dep absent (gh-issue-4033)', () => {
+  // Regression guard: when the screen does not wire the optional `onSaveContact`
+  // / `onBuildingAccess` consumer, the payload must be reported as `unhandled`
+  // (routed to the screen's "unrecognized code" alert) — NOT as a silent
+  // success. A missing consumer must not fire the positive haptic or write a
+  // history entry.
+  it('reports a vCard as unhandled when onSaveContact is not wired', async () => {
+    const feedback = jest.fn();
+    const persist = jest.fn().mockResolvedValue(undefined);
+    const deps = {
+      onNavigate: jest.fn(),
+      openExternalUrl: jest.fn().mockResolvedValue(undefined),
+      // onSaveContact intentionally omitted
+      onBuildingAccess: jest.fn(),
+      feedback,
+      persist,
+    };
+    const vcard = 'BEGIN:VCARD\nFN:Jane Doe\nTEL:+421900000000\nEND:VCARD';
+
+    const outcome = await handleScannedValue(vcard, deps);
+
+    expect(outcome.status).toBe('unhandled');
+    expect(feedback).not.toHaveBeenCalledWith(true);
+    expect(persist).not.toHaveBeenCalled();
+  });
+
+  it('reports a building_access payload as unhandled when onBuildingAccess is not wired', async () => {
+    const feedback = jest.fn();
+    const persist = jest.fn().mockResolvedValue(undefined);
+    const deps = {
+      onNavigate: jest.fn(),
+      openExternalUrl: jest.fn().mockResolvedValue(undefined),
+      onSaveContact: jest.fn(),
+      // onBuildingAccess intentionally omitted
+      feedback,
+      persist,
+    };
+    const payload = JSON.stringify({
+      ppt: true,
+      type: 'building_access',
+      buildingId: 'b1',
+      accessPoint: 'Main gate',
+      accessLevel: 'resident',
+    });
+
+    const outcome = await handleScannedValue(payload, deps);
+
+    expect(outcome.status).toBe('unhandled');
+    expect(feedback).not.toHaveBeenCalledWith(true);
+    expect(persist).not.toHaveBeenCalled();
+  });
 });
 
 describe('handleScannedValue — invalid input', () => {

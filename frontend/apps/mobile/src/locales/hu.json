@@ -1009,6 +1009,21 @@
     "externalUrlTitle": "Külső hivatkozás megnyitása?",
     "openLink": "Hivatkozás megnyitása",
     "unrecognizedTitle": "Ismeretlen kód",
-    "unrecognizedMessage": "Az alkalmazás nem ismeri fel ezt a QR-kódot."
+    "unrecognizedMessage": "Az alkalmazás nem ismeri fel ezt a QR-kódot.",
+    "contactTitle": "Névjegy",
+    "contactCall": "Hívás",
+    "contactEmail": "E-mail",
+    "accessTitle": "Épület-hozzáférés",
+    "building": "Épület",
+    "accessPoint": "Hozzáférési pont",
+    "accessLevel": "Hozzáférési szint",
+    "accessValidUntil": "Érvényes eddig"
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "more": {
+    "title": "Több",
+    "subtitle": "Minden egyéb elérhető az alkalmazásban."
   }
 }

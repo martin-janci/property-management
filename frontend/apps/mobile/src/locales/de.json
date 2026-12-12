@@ -1009,6 +1009,21 @@
     "externalUrlTitle": "Externen Link öffnen?",
     "openLink": "Link öffnen",
     "unrecognizedTitle": "Unbekannter Code",
-    "unrecognizedMessage": "Dieser QR-Code wird von der App nicht erkannt."
+    "unrecognizedMessage": "Dieser QR-Code wird von der App nicht erkannt.",
+    "contactTitle": "Kontakt",
+    "contactCall": "Anrufen",
+    "contactEmail": "E-Mail",
+    "accessTitle": "Gebäudezugang",
+    "building": "Gebäude",
+    "accessPoint": "Zugangspunkt",
+    "accessLevel": "Zugriffsebene",
+    "accessValidUntil": "Gültig bis"
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "more": {
+    "title": "Mehr",
+    "subtitle": "Alles Weitere in der App verfügbar."
   }
 }

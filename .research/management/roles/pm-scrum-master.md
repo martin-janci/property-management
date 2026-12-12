@@ -1,43 +1,63 @@
-# pm-scrum-master — delivery synthesis
+# pm-scrum-master — 2026-12-12
 
-_Last ran: 2026-12-08_
+> Always-on. Synthesized by the Phase 1.6 orchestrator from Phase 1 inputs + sprint-status.yaml + coverage.json (Task tool not available in this cloud session; scope-limited static analysis per skill contract).
 
 ## Summary
-No code shipped since the last run (0 merged PRs, 7 .research chore commits only). The merge pipeline is wedged by the cargo-deny red gate (#4026), which also blocks the fix PRs #4024 and #4025, so the dispatcher claimed 0 tasks. I did not re-read sprint-status.yaml or coverage.json in detail, so the ranking below uses the Phase-1 counters and the Hardening sprint tracks.
 
-## Sprint progress
-- Sprint: Hardening & Refactor - Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog
-- Workstreams rollup: 0/3
-  - **track1_modules_under_watch**: 2/6 done (vote, reports); remaining sso, financial, lease, llm_document
-  - **track2_release_248_quarantine**: 3/201 done; 198 remaining (pm-backend 190, pm-devops 6, pm-security 2); deadline 2027-02-19
-  - **track3_mobile_native_kmp**: 0/4 done; all blocked on cloud-runner KMP egress (#2652, #2966)
-
-## Shipped since last run
-- (nothing merged this window)
+Sprint "Hardening & Refactor" ships a 17-PR cycle: first SSO decomposition seam (#4053 roles.rs extract, counter stays 2/6 until sso.rs is fully split), two mobile-RN test gaps closed (#4063 sync components, #4047 AnnouncementDetailScreen), vitest 4→5 workspace bump (#4054), reality→PM client retry hardening (#4055), portfolio KPI catalog (#4056), quarantine 10-week slice plan (#4057), fix-to-test map for #3985 (#4058, exposes 35 untested P1 fixes), webhook SSRF hardening (#4060), QR silent-no-op fix (#4062), and 00252 migration repair runbook (#4052 open). The cycle is **not quiet** — it surfaced a high-impact QA finding (35 untested P1 security/auth/money fixes) and crossed the first SSO decomposition line.
 
 ## Next actions
-- [high] Unblock the cargo-deny gate (#4026). Land #4025 (migration 252 rename, pin-project-lite bump) with the serde_json advisory fix. If the gate still blocks it, add a time-boxed, documented deny.toml ignore or an admin-merge for #4024/#4025. Then close #3996's duplicate-migration-00252 item. _(owner: pm-devops; dep: none (pm-security to approve any advisory ignore))_
-- [high] Review and merge the stacked CI-fix PRs in order: #4024, then #4025, then #4019, #4018 and #4010 (voice-webhook RLS release). Rebase each after the cargo-deny fix. _(owner: pm-tech-lead; dep: pm-devops (cargo-deny fix))_
-- [medium] Triage the open pm-* delivery PRs (#4016, #4015, #4013) and the quarantined #3987 (sprint-status counters). Merge or close each so sprint-status.yaml reflects reality. _(owner: pm-scrum-master; dep: cargo-deny fix)_
-- [medium] Restart the implementer rotation on Track 1, starting with the next oversized module (sso, then financial, lease, llm_document). In parallel, start the 2 pm-security items from the release-248 quarantine, which are the highest risk. _(owner: pm-backend; dep: dev CI green)_
-- [medium] Escalate the KMP cloud-runner egress blocker (#2652, #2966): decide between allow-listing the Gradle/Maven hosts and moving the 4 mobile-native stories to a local-only mode. _(owner: pm-devops; dep: none)_
 
-## Blockers
-- **critical** — Dev CI / cargo-deny red (#4026): serde_json advisories and yanked pin-project-lite 0.2.17 · owner: pm-devops · The gate blocks every backend PR, including the fixes #4024 and #4025. The dispatcher is starved.
-- **high** — Track 3 mobile-native KMP (4 stories) · owner: pm-devops · Cloud-runner KMP egress is blocked (#2652, #2966).
-- **medium** — Track 2 release-248 quarantine pace · owner: pm-backend · 3 of 201 done with about 10 weeks to 2027-02-19. At this rate the deadline is at risk, and the CI wedge makes it worse.
-- **low** — #2555 and #2559 (stalled 132 days) · owner: pm-scrum-master · Already in seen_signals; no owner has acted.
+| # | Action | Priority | Dependency | Definition of done |
+|---|---|---|---|---|
+| 1 | Shepherd the P1 regression-test back-fill track (#3985 fix-to-test-map) — one authz cluster PR this week | high | pm-qa capacity | Covered-fraction moves from 15/52 by ≥3 clusters in-sprint |
+| 2 | Keep the rebase-merge cadence tight once dev base is green (PR #4052) — feed #4013 + #4016 through the dispatcher fast-path | high | pm-qa dev-base-green gate (action 3 of pm-qa) | Approved queue drains; worker-supervision contract test running on CI |
+| 3 | Record the SSO roles.rs extraction in `sprint-status.yaml` (`current_sprint.development_status.watch-reality-server-routes-sso` note) — DO NOT flip the 2/6 counter | low | none | yaml note added; counter preserved; sprint-status reconciles with coverage |
+| 4 | Decide track-3 (mobile-native, 4 blocked items) rescope-vs-unblock-date — assign a concrete pm-devops owner-and-date for #2652/#2966 OR formally re-scope out of this sprint | medium | pm-devops availability | Decision recorded in `decisions.md` and reflected in `current_sprint.workstreams.mobile-native-backlog.status` |
+| 5 | Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter, non-mechanical conflict) | medium | none | Issue closed with either a merged counter PR or an explicit abandonment note |
+| 6 | Fold the #4063/#4047/#4054 mobile RN test-add dividend into a single sprint-note as a parallel hardening axis to Track 1 | low | none | sprint-status.yaml carries one note linking the three merges; action-list item `pm-scrum-master-shepherd-mobile-coverage-dividend-2026-12-12` closed |
 
-## Decisions needed
-- Allow a time-boxed cargo-deny ignore or admin-merge to break the CI deadlock, or wait for a clean dependency bump (owner: pm-security / pm-devops)
-- Re-baseline the release-248 quarantine burn-down (198 remaining, 2027-02-19 deadline) or add implementer capacity beyond pm-backend (owner: pm-tech-lead)
-- Mobile-native KMP: fund the egress allow-list or defer Track 3 out of this sprint (owner: pm-devops)
-- Close or merge the stalled PRs #2555 and #2559 (owner: pm-scrum-master)
+## Risks
 
-## Role focus
-Scrum master: stay on the cargo-deny wedge. Sequence #4025 and #4024 first, then drain the queue in order, then reset the dispatcher so it claims Track 1 and security quarantine work. Re-run the sprint-status counters after the merges. A coverage scan and a re-rank against coverage.json are needed once CI is green.
+| Risk | P | I | Mitigation |
+|---|---|---|---|
+| Dev base CI red (00252 + yanked crate) blocks the approved-queue rebase chain | high | high | Block rebases until one green dev run post-#4052; see pm-qa action 3 |
+| Mobile-native track 3 (4 items) remains blocked ~21 days with no owner-and-date | med | med | Force a rescope-vs-unblock decision this cycle (action 4) |
+| SSO decomposition stalls at "first-seam carved" — pattern risk now that a partial carve exists | med | med | Pre-plan second/third seam targets in sprint-status Track 1 notes before next cycle |
 
 ## Open questions
-- Does #4025 already carry the serde_json advisory fix, or only the pin-project-lite bump and the migration rename?
-- Is #3987 (sprint-status counters) quarantined because of the CI wedge or for a content reason?
-- What is the current dispatcher rotation order across the 6 active rows?
+
+- Should the SSO decomposition counter definition include "first-seam carved" as a partial-done signal, or stay strictly binary?
+- Is #4052 the right landing place for the dev-base-green signal, or should it also carry the yanked-crate lockfile bump?
+
+## Decisions needed
+
+- Adopt the pm-qa hot-path test-coverage ratchet on backend.yml — owner: pm-tech-lead
+- Track-3 rescope-vs-unblock-date — owner: pm-scrum-master (this role; stake it in next planning)
+- Quarantine surge cadence approval (18–24/wk W4–W10) — owner: pm-scrum-master
+
+## Shipped since last run (for digest)
+
+- #4063 code-review-mobile-rn-sync-components (30 jest cases, offline-sync UI covered)
+- #4062 gh-issue-4033 QR contact/building_access silent no-op fix
+- #4060 gh-issue-4050 webhook SSRF hardening (fail closed)
+- #4058 pm-qa 3985-fix-to-test-map (35 P1 back-fills queued)
+- #4057 pm-qa quarantine weekly slice plan
+- #4056 pm-data portfolio-metric-catalog + trends currency NOT NULL
+- #4055 pm-integration reality→PM client bounded retries
+- #4054 pm-frontend vitest 4→5 workspace bump
+- #4053 pm-scrum-master SSO roles.rs extract (first seam)
+- #4052 pm-backend 00252 duplicate-migration repair runbook (open)
+- plus 7 lower-impact merges
+
+## Sprint progress
+
+- sprint: "Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog"
+- epics_done: 0 (tracks: 0/3)
+- epics_total: 3 (workstreams)
+
+## Blockers
+
+- mobile-native-kmp track 3 — blocked on #2652/#2966 cloud-runner egress — owner: pm-devops
+- Stalled-pr follow-up #4034 — PR #3987 sprint-status counter — owner: pm-backend
+- Dev base CI red — 00252 duplicate migration + yanked crate — owner: pm-backend (#4052 open)

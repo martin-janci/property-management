@@ -1,0 +1,54 @@
+name: Migration prefix gate
+
+# Why this exists
+# ---------------
+# #3996 class of defect: SQLx migrations are identified by their leading
+# numeric prefix (00254_...), but nothing stops two independent PRs from each
+# claiming the SAME next number. Each PR branches off `dev` at 00253, each
+# adds a 00254_* file, and each passes CI in isolation — the collision only
+# appears on `dev` after both merge, as two files sharing prefix 00254 with
+# ambiguous ordering. The clash is invisible in either PR's own diff.
+#
+# This gate runs .github/workflows/scripts/check-migration-prefixes.sh, which
+# asserts that every file under backend/crates/db/migrations/ carries a
+# unique leading numeric prefix. It is DB-free (reads only the directory
+# listing), so it is one checkout plus a shell script — cheap and hermetic.
+#
+# REQUIRED-CHECK NOTE
+# -------------------
+# This gate is path-filtered to the migrations directory (and this gate's own
+# files) so it stays cheap. A path-filtered workflow does NOT report a status
+# on PRs that don't touch those paths, so if this job is ever promoted to a
+# REQUIRED status check on `dev` branch protection it MUST first have its
+# path filter removed — otherwise every unrelated PR wedges waiting for a
+# status that never arrives (see the same note in script-exec-bit-gate.yml).
+# The push-to-dev trigger is what catches the cross-PR collision described
+# above: both PRs merge green, then the push build on `dev` goes red.
+
+on:
+  pull_request:
+    paths:
+      - 'backend/crates/db/migrations/**'
+      - '.github/workflows/migration-prefix-gate.yml'
+      - '.github/workflows/scripts/check-migration-prefixes.sh'
+      - '.github/workflows/scripts/test-check-migration-prefixes.sh'
+  push:
+    branches: [dev]
+    paths:
+      - 'backend/crates/db/migrations/**'
+      - '.github/workflows/migration-prefix-gate.yml'
+      - '.github/workflows/scripts/check-migration-prefixes.sh'
+
+permissions:
+  contents: read
+
+jobs:
+  migration-prefix-gate:
+    name: "Migrations must have unique numeric prefixes"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Self-test the checker
+        run: bash .github/workflows/scripts/test-check-migration-prefixes.sh
+      - name: Assert unique migration prefixes
+        run: bash .github/workflows/scripts/check-migration-prefixes.sh

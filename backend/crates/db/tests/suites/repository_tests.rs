@@ -9,8 +9,13 @@
 //! 3. BuildingRepository - Building data operations
 //! 4. (Future) Additional repository tests
 //!
-//! NOTE: These tests are marked #[ignore] as they require a test database.
-//! Run with: cargo test --test repository_tests -- --ignored --test-threads=1
+//! NOTE: the CRUD tests here run in CI via the gated Postgres integration-test
+//! lane (`.github/workflows/backend.yml::pg-integration-lane`), which boots
+//! Postgres, applies the migration chain, and points `TEST_DATABASE_URL` at it.
+//! `test_building_repository_rls_isolation` stays `#[ignore]`d: it asserts RLS
+//! *filtering*, which the lane's SUPERUSER pool bypasses (no non-superuser
+//! `rls_test_runner` role), so it needs the RLS lane, not this one.
+//! Run locally with: cargo test --test suite_4 repository_tests:: -- --test-threads=1
 
 use sqlx::{postgres::PgPoolOptions, PgPool, Row};
 use std::time::Duration;
@@ -41,6 +46,28 @@ impl TestDb {
             .await?;
 
         Ok(Self { pool })
+    }
+
+    /// Self-gating connect for the gated Postgres integration-test lane.
+    ///
+    /// Returns `None` when `TEST_DATABASE_URL` is unset, so these tests no-op
+    /// (pass trivially) in the sharded `test` job — which runs every
+    /// non-`#[ignore]`d test via nextest against a non-migrated DB and does
+    /// NOT set `TEST_DATABASE_URL`. The dedicated `pg-integration-lane` sets
+    /// it against a freshly-migrated Postgres, where they do real work. This
+    /// mirrors the REDIS_URL self-gate used by the Redis integration-test lane
+    /// in `.github/workflows/backend.yml` (issue #681).
+    pub async fn connect_gated() -> Option<Self> {
+        let database_url = std::env::var("TEST_DATABASE_URL").ok()?;
+
+        let pool = PgPoolOptions::new()
+            .max_connections(5)
+            .acquire_timeout(Duration::from_secs(5))
+            .connect(&database_url)
+            .await
+            .expect("connect to TEST_DATABASE_URL");
+
+        Some(Self { pool })
     }
 
     /// Get reference to the database pool for direct queries.
@@ -246,9 +273,11 @@ impl TestDb {
 
 /// Test UserRepository.create() - successful user creation
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_user_repository_create_success() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -278,9 +307,11 @@ async fn test_user_repository_create_success() {
 
 /// Test UserRepository.find_by_email() - user found
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_user_repository_find_by_email_found() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -306,9 +337,11 @@ async fn test_user_repository_find_by_email_found() {
 
 /// Test UserRepository.find_by_email() - user not found
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_user_repository_find_by_email_not_found() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -326,9 +359,11 @@ async fn test_user_repository_find_by_email_not_found() {
 
 /// Test UserRepository.email_exists() - email collision detection
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_user_repository_email_exists() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -371,9 +406,11 @@ async fn test_user_repository_email_exists() {
 
 /// Test UserRepository.verify_email() - email verification flow
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_user_repository_verify_email() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -420,9 +457,11 @@ async fn test_user_repository_verify_email() {
 
 /// Test UserRepository.update_password() - password update
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_user_repository_update_password() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -462,9 +501,11 @@ async fn test_user_repository_update_password() {
 
 /// Test UserRepository.soft_delete() - soft deletion
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_user_repository_soft_delete() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -521,9 +562,11 @@ async fn test_user_repository_soft_delete() {
 
 /// Test OrganizationRepository.create() - organization creation
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_organization_repository_create() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -550,9 +593,11 @@ async fn test_organization_repository_create() {
 
 /// Test OrganizationRepository - unique slug enforcement
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_organization_repository_unique_slug() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -573,9 +618,11 @@ async fn test_organization_repository_unique_slug() {
 
 /// Test BuildingRepository.create() - building creation
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_building_repository_create() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -606,8 +653,15 @@ async fn test_building_repository_create() {
 }
 
 /// Test building belongs to organization (RLS context)
+///
+/// Kept quarantined (NOT part of the pg-integration-lane batch): this asserts
+/// that RLS *filters* `buildings` to the context org, but the lane connects as
+/// the Postgres SUPERUSER, which bypasses RLS unless the policy is FORCEd — so
+/// the filtering assertion is not meaningful here. It needs the non-superuser
+/// `rls_test_runner` role (the RLS penetration/smoke lanes), tracked by its
+/// registry row (`.github/quarantine/registry.toml`).
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
+#[ignore = "requires non-superuser TEST_DATABASE_URL (rls_test_runner) — RLS filtering is bypassed by the pg-integration-lane superuser pool; run with --ignored --test-threads=1"]
 async fn test_building_repository_rls_isolation() {
     let db = TestDb::new().await.expect("Failed to connect to test DB");
     db.cleanup().await.unwrap();
@@ -664,9 +718,11 @@ async fn test_building_repository_rls_isolation() {
 
 /// Test email verification token creation and usage
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_email_verification_token_lifecycle() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -737,9 +793,11 @@ async fn test_email_verification_token_lifecycle() {
 
 /// Test organization membership operations
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_organization_membership() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job): no-op, real run is the lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 

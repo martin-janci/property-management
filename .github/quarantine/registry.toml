@@ -215,82 +215,10 @@ due = "2027-02-19"
 reason = "Phase 6: portal_users table dropped (migration 00148); re-target before re-enabling"
 
 [[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_building_repository_create"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
 test = "backend/crates/db/tests/suites/repository_tests.rs::test_building_repository_rls_isolation"
 owner = "pm-backend"
 due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_email_verification_token_lifecycle"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_organization_membership"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_organization_repository_create"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_organization_repository_unique_slug"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_create_success"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_email_exists"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_find_by_email_found"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_find_by_email_not_found"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_soft_delete"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_update_password"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/repository_tests.rs::test_user_repository_verify_email"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
+reason = "asserts RLS filtering of `buildings`, which the pg-integration-lane superuser pool bypasses; needs the non-superuser rls_test_runner role (RLS lane). The 12 sibling CRUD repository_tests were de-quarantined into pg-integration-lane. Run with --ignored --test-threads=1"
 
 [[quarantine]]
 test = "backend/crates/db/tests/suites/rls_listings_global_context_tests.rs::clear_request_context_resets_global_read"
@@ -464,132 +392,6 @@ reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440
 
 [[quarantine]]
 test = "backend/servers/api-server/tests/suites/disputes_happy_path_tests.rs::dispute_withdraw_happy_path"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::add_field_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::archive_form_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::create_form_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::delete_field_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::delete_form_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::get_form_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::get_statistics_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::get_submission_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::list_available_forms_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::list_fields_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::list_forms_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::list_submissions_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::publish_form_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::record_download_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::reorder_fields_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::review_submission_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::update_field_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "BIT-440"
-reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/documents_forms_happy_path_tests.rs::update_form_succeeds"
 owner = "pm-backend"
 due = "2027-02-19"
 ticket = "BIT-440"
@@ -996,12 +798,6 @@ ticket = "#487"
 reason = "Awaiting rate-limit middleware on /auth/mfa/verify — issue #487"
 
 [[quarantine]]
-test = "backend/servers/api-server/tests/suites/notification_preference_realtime_sync_tests.rs::preference_update_publishes_realtime_event"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires live Redis — set REDIS_URL and run with --include-ignored"
-
-[[quarantine]]
 test = "backend/servers/api-server/tests/suites/notification_prefs_granular_tests.rs::update_event_preference_returns_ok"
 owner = "pm-backend"
 due = "2027-02-19"
@@ -1205,33 +1001,3 @@ test = "backend/servers/api-server/tests/suites/workflow_cross_tenant_idor_tests
 owner = "pm-backend"
 due = "2027-02-19"
 reason = "needs TestApp to wire host_tenant_middleware for positive-path tenant derivation"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/ws_integration_tests.rs::ws_pubsub_fanout_delivers_to_correct_subscriber"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires live Redis — set REDIS_URL and run with --include-ignored"
-
-[[quarantine]]
-test = "backend/servers/deploy-server/src/infra/docker.rs::run_frontend_dev_against_local_docker"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires local docker daemon; run manually with --ignored"
-
-[[quarantine]]
-test = "backend/servers/deploy-server/tests/smoke.rs::dedicated_open_close_with_dump"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires postgres + GH API + docker daemon + branch images"
-
-[[quarantine]]
-test = "backend/servers/deploy-server/tests/smoke.rs::open_status_close_flow"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires docker daemon + ppt-frontend-dev:local image"
-
-[[quarantine]]
-test = "backend/servers/deploy-server/tests/smoke.rs::promote_and_rollback_flow"
-owner = "pm-devops"
-due = "2027-02-19"
-reason = "requires docker daemon to actually deploy; tests auth + parse paths without it"

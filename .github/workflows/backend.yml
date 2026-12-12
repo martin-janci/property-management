@@ -423,10 +423,10 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
-      # Redis service for the WebSocket pub/sub fanout integration test
-      # (issue #681). The test is marked #[ignore] because it needs a live
-      # Redis; the dedicated step below (shard 0 only) opts it in via
-      # --include-ignored with REDIS_URL pointing here.
+      # Redis service for the Redis integration-test lane (issue #681). The two
+      # Redis-dependent tests self-gate on REDIS_URL (no-op when unset); the
+      # dedicated step below (shard 1 only) sets REDIS_URL to this service so
+      # they exercise the real publish/fanout path.
       redis:
         image: redis:7-alpine
         ports:
@@ -528,20 +528,27 @@ jobs:
           --partition 'hash:${{ matrix.shard }}/4'
           || { echo "::error::Backend test partition ${{ matrix.shard }}/4 failed (exit $?)"; exit 1; }
 
-      # WS pub/sub fanout — closes issue #681. `ws_pubsub_fanout_delivers_to_
-      # correct_subscriber` (api-server/tests/ws_integration_tests.rs) is
-      # `#[ignore]` because it needs a live Redis. Run it once, on partition 1,
-      # against the Redis service above (local runs without REDIS_URL still
-      # skip it).
-      # --test-threads=1: conservative serialization for this small (8-test,
-      # ~1 min) step — the tests bind real TCP ports via axum-test's
-      # http_transport and share one Redis, so parallelism buys nothing.
+      # Redis integration-test lane — closes issue #681 and the pm-devops
+      # quarantine burn-down (.github/quarantine/registry.toml). Two Redis-
+      # dependent tests used to be `#[ignore]`d + registry-tracked:
+      #   - ws_pubsub_fanout_delivers_to_correct_subscriber
+      #       (api-server/tests/ws_integration_tests.rs)
+      #   - preference_update_publishes_realtime_event
+      #       (api-server/tests/suites/notification_preference_realtime_sync_tests.rs)
+      # They now self-gate on REDIS_URL (early no-op return when unset), so they
+      # pass trivially in the main partition run above and do real work only
+      # here, where REDIS_URL points at the Redis service. Because they are no
+      # longer `#[ignore]`d we select them by (anchored) name rather than
+      # --run-ignored. Run once, on partition 1.
+      # --test-threads=1: conservative serialization for this small step — the
+      # tests bind real TCP ports via axum-test's http_transport and share one
+      # Redis, so parallelism buys nothing.
       # (The first #2459 red here turned out to be a latent order-dependent
       # test, not a concurrency race: the pubsub test never initialized
       # TestApp's env Once guards and only passed when a sibling in the same
       # process had — fixed in the test itself; single-test repro failed
       # under old-style `cargo test --exact` too.)
-      - name: Run ignored WS+Redis integration tests
+      - name: Run Redis integration-test lane (WS fanout + preference sync)
         if: matrix.shard == 1
         working-directory: backend
         env:
@@ -552,9 +559,8 @@ jobs:
           cargo nextest run --archive-file nextest-archive.tar.zst
           --workspace-remap .
           --profile ci
-          --run-ignored ignored-only
           --test-threads=1
-          -E 'binary_id(=api-server::ws_integration_tests)'
+          -E 'test(/ws_pubsub_fanout_delivers_to_correct_subscriber$/) + test(/preference_update_publishes_realtime_event$/)'
 
   # REQUIRED context `test`. Produced by EXACTLY ONE job (#1672). It is a thin
   # aggregator over `test-build` (archive + doctests) and the `test-shard`
@@ -747,6 +753,99 @@ jobs:
         # pre-existing schema issues across legacy policies (rfqs, etc.) that
         # predate Phase 0 and are tracked as Phase-0-followup cleanup work.
         run: cargo test --test rls_smoke_tests -- --ignored --skip smoke_test_phase0_rls_cross_tenant_isolation --nocapture --test-threads=1
+
+  # Gated Postgres integration-test lane — resumes the release-248 quarantine
+  # burn-down for the pm-backend `needs-postgres` wave
+  # (.github/quarantine/{registry.toml,slice-plan.md} wave 3).
+  #
+  # Most `needs-postgres` quarantined tests were `#[ignore]`d purely because
+  # they need a live Postgres + migrations, not because they are flaky. This
+  # lane boots Postgres, applies the migration chain, points `TEST_DATABASE_URL`
+  # at it, and runs the `needs-postgres` tests that have been un-ignored — the
+  # same pattern the pm-devops Redis lane used (issue #681). A batch un-ignores
+  # its tests and deletes their registry rows once they pass here, burning the
+  # backlog down.
+  #
+  # First burn-down batch (this PR): the `crates/db` repository-layer CRUD
+  # tests (`tests/suites/repository_tests.rs`) — users / organizations /
+  # buildings / memberships / email-verification-tokens on core tables that
+  # every migration already creates. 12 tests were un-ignored and their
+  # `.github/quarantine/registry.toml` rows deleted (registry 189 -> 177).
+  # `test_building_repository_rls_isolation` stays `#[ignore]`d: it asserts RLS
+  # *filtering*, which this lane's SUPERUSER pool bypasses (it needs the
+  # non-superuser `rls_test_runner` role of the RLS lanes), so its registry row
+  # is kept. The filter below is the repository_tests MODULE path, so the next
+  # batch only has to un-ignore a test + delete its row — it runs here
+  # automatically with no YAML edit.
+  #
+  # Not a required context; skips cleanly on pure-frontend PRs (#1672), mirroring
+  # rls-smoke-test / security-tests / sqlx-migrations.
+  pg-integration-lane:
+    runs-on: ubuntu-latest
+    needs: [changes, check]
+    if: github.event_name == 'pull_request' && needs.changes.outputs.backend == 'true'
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ppt_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@1.97.1
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+          shared-key: "backend"
+          save-if: ${{ github.ref == 'refs/heads/dev' }}
+          cache-on-failure: true
+
+      - name: Install SQLx CLI
+        uses: taiki-e/install-action@v2
+        with:
+          tool: sqlx-cli
+
+      - name: Run database migrations
+        working-directory: backend/crates/db
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/ppt_test
+        run: sqlx database create && sqlx migrate run
+
+      # Run the de-quarantined `needs-postgres` tests against the real DB. We do
+      # NOT pass `--run-ignored`: a test runs here only once a batch has removed
+      # its `#[ignore]` (and its registry row), matching the Redis lane. The
+      # filter is the repository_tests MODULE path, so every test in it runs
+      # here automatically the moment it is un-ignored — no YAML edit per batch.
+      # `--test-threads=1`: the tests seed + clean up shared tables (each
+      # brackets itself with a full-table cleanup) and are deliberately
+      # serialized. This PR un-ignores 12 CRUD tests in that module, so this
+      # step runs `12 passed; 1 ignored` (the RLS-isolation test stays ignored —
+      # see the job header). `seed_bootstrap` (migration 00087) is a function
+      # that does NOT auto-run, so the lane DB starts empty and the tests'
+      # `DELETE ... WHERE TRUE` cleanup is safe.
+      - name: Run Postgres integration-test lane
+        working-directory: backend
+        env:
+          TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/ppt_test
+          RUST_LOG: warn
+        run: >
+          cargo test -p db
+          -- --test-threads=1 --nocapture
+          repository_tests::
 
   # Story 80.1: RLS Security Penetration Tests (full suite)
   # NOTE: Security tests depend on the 'check' job (RLS enforcement scripts +
