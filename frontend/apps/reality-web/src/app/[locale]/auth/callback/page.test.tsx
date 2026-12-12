@@ -184,22 +184,47 @@ describe('SsoCallbackPage — reality-web SSO /auth/callback flow (Story 79.2)',
     expect(screen.getByRole('link', { name: 'returnHome' })).toBeInTheDocument();
   });
 
-  it('surfaces a provider error_description and does not redirect', async () => {
-    renderCallback('?error=access_denied&error_description=User%20declined%20consent');
+  it('does NOT render the attacker-controlled error_description (text-phishing guard)', async () => {
+    // RFC 6749 §4.1.2.1: `error_description` is developer-facing and, on the
+    // callback URL, fully attacker-controllable. Rendering it verbatim on the
+    // trusted portal origin lets an attacker display arbitrary prose (e.g. a
+    // fake "click this link" instruction) under *.rlt.sk — text phishing. The
+    // page must map the known OAuth *code* to its own localized copy and keep
+    // the raw description out of the DOM entirely.
+    const sentinel = 'Your session expired. Click https://attacker.example/login to continue.';
+    renderCallback(`?error=access_denied&error_description=${encodeURIComponent(sentinel)}`);
 
     await waitFor(() => {
-      expect(screen.getByText('User declined consent')).toBeInTheDocument();
+      // Known OAuth code → our own localized copy. Under the global next-intl
+      // test mock, `t(key)` returns the key, so we assert the i18n key.
+      expect(screen.getByText('errors.access_denied')).toBeInTheDocument();
     });
+    // The raw, issuer-supplied description never reaches the rendered page.
+    expect(screen.queryByText(sentinel)).not.toBeInTheDocument();
     expect(screen.getByText('title')).toBeInTheDocument();
     expect(replaceSpy).not.toHaveBeenCalled();
   });
 
-  it('falls back to the raw error code when no error_description is present', async () => {
+  it('maps a known OAuth error code to localized copy, not the raw code', async () => {
     renderCallback('?error=server_error');
 
     await waitFor(() => {
-      expect(screen.getByText('server_error')).toBeInTheDocument();
+      expect(screen.getByText('errors.server_error')).toBeInTheDocument();
     });
+    // The raw OAuth code is developer-facing; the user sees our localized copy.
+    expect(screen.queryByText('server_error')).not.toBeInTheDocument();
+    expect(replaceSpy).not.toHaveBeenCalled();
+  });
+
+  it('maps an unknown/unexpected error code to the generic unknown copy', async () => {
+    renderCallback('?error=totally_made_up_code&error_description=arbitrary%20text');
+
+    await waitFor(() => {
+      expect(screen.getByText('errors.unknown')).toBeInTheDocument();
+    });
+    // Neither the unrecognised code nor the raw description is shown.
+    expect(screen.queryByText('totally_made_up_code')).not.toBeInTheDocument();
+    expect(screen.queryByText('arbitrary text')).not.toBeInTheDocument();
     expect(replaceSpy).not.toHaveBeenCalled();
   });
 });
