@@ -93,18 +93,18 @@
     {
       "task_id": "code-review-reality-server-dup-url-validators-retry1",
       "branch": "auto-impl/code-review-reality-server-dup-url-valid-80e7dc62",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-12T06:37:57Z",
-      "last_updated": "2026-12-12T06:37:57Z",
-      "status_changed_at": "2026-12-12T06:37:57Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-12T07:14:52Z",
+      "status_changed_at": "2026-12-12T07:14:52Z",
+      "pr_number": 4071,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4071",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4071 status=done specialist=rust-backend scope_drift=true(false-positive: pm-tech-lead owner-map miss on 3 legit reality-server files) note=consolidated optional image/link URL field validator into util::url::check_optional_image_or_link_url_field; agency_branding+users call sites updated; 5 unit tests; VERIFY OK dd5cc917 (ephemeral Postgres); draft PR #4071",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -113,5 +113,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-12T06:49:08Z"
+  "generated": "2026-12-12T07:14:52Z"
 }
