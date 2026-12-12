@@ -1104,17 +1104,6 @@
       "source": "pm-analysis 2026-12-12"
     },
     {
-      "id": "pm-qa-scanconsumer-silent-no-op-contract-test-2026-12-12",
-      "action": "Add a contract test over scanConsumer.ts that asserts status='unhandled' + no persist + error buzz for EVERY payload-type variant when the corresponding optional consumer dep is absent — generalises PR #4062 fix so the next new payload type (NFC credential issuance flow is next) cannot silently false-succeed.",
-      "owner_role": "pm-qa",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-12"
-    },
-    {
       "id": "pm-qa-dev-base-ci-smoke-after-00252-repair-2026-12-12",
       "action": "Smoke dev base CI after the 00252 duplicate-migration repair runbook (PR #4052) lands: observe one green run of backend.yml + frontend.yml + mobile-native.yml on dev before re-opening the approved-queue rebase chain. Notes in PR #4063 flag that dev base was still red at merge time.",
       "owner_role": "pm-qa",
@@ -1150,59 +1139,8 @@
       "source": "pm-analysis 2026-12-12"
     },
     {
-      "id": "code-review-api-core-email-debug-token-leak",
-      "action": "api-server EmailTransport::Log — tracing::debug! leaks reset-password / invitation URLs + tokens; Log is the PROD fallback on SMTP init-fail / EMAIL_ENABLED=false",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "security"
-      }
-    },
-    {
-      "id": "code-review-api-handlers-docs-list-swallows-db-err",
-      "action": "api-handlers: list_documents + list_accessible silently swallow DB errors (200 OK on failure)",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "code-review-api-handlers-reports-silent-db-swallow",
       "action": "api-handlers: reports/mod.rs — fault/vote/occupancy/consumption/anomalies reports silently return empty on DB error",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "bug"
-      }
-    },
-    {
-      "id": "code-review-mobile-rn-silent-mutate-onerror-family",
-      "action": "mobile-rn: four mutate() calls lack onError — silent-fail family on messages/notifications/announcements",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",

@@ -18431,7 +18431,7 @@
       "vector": "bug",
       "confidence": "high",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-04 api-handlers (rust + security)"
       ],
@@ -18446,7 +18446,12 @@
       ],
       "created_at": "2026-12-04",
       "updated_at": "2026-12-04",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T18:26:58Z",
+        "assignment_status": "merged",
+        "pr_number": 4082
+      }
     },
     {
       "id": "code-review-api-handlers-reports-silent-db-swallow",
@@ -18649,7 +18654,7 @@
       "vector": "security",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-08 api-core (Phase 1.5 rust, signal: code-review-api-core-email-debug-token-leak)"
       ],
@@ -18661,7 +18666,12 @@
       ],
       "created_at": "2026-12-08",
       "updated_at": "2026-12-08",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T18:26:58Z",
+        "assignment_status": "merged",
+        "pr_number": 4081
+      }
     },
     {
       "id": "code-review-api-core-fcm-mutex-across-await",
@@ -18764,7 +18774,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "code-review:mobile-rn 2026-12-10"
       ],
@@ -18781,7 +18791,12 @@
       ],
       "created_at": "2026-12-10",
       "updated_at": "2026-12-10",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T18:26:58Z",
+        "assignment_status": "merged",
+        "pr_number": 4080
+      }
     },
     {
       "id": "code-review-mobile-rn-announcement-detail-no-tests",

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-12T16:30:51Z",
+  "archived_at": "2026-12-12T18:30:58Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4595,6 +4595,30 @@
       }
     },
     {
+      "id": "code-review-api-core-email-debug-token-leak",
+      "action": "api-server EmailTransport::Log — tracing::debug! leaks reset-password / invitation URLs + tokens; Log is the PROD fallback on SMTP init-fail / EMAIL_ENABLED=false",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=security) | gc1-reconcile 2026-12-12T18:26:56Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "security"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4081,
+        "merged_at": "2026-12-12T16:36:42Z",
+        "at": "2026-12-12T18:26:56Z"
+      }
+    },
+    {
       "id": "code-review-api-core-fcm-2xx-parse-retry",
       "action": "push/fcm.rs: 2xx FCM response with unexpected body shape triggers retry — duplicate-delivery risk",
       "owner_role": "pm-backend",
@@ -7142,6 +7166,30 @@
         "merged_pr": 3881,
         "merged_at": "2026-11-27T22:34:29Z",
         "at": "2026-11-28T00:22:53Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-docs-list-swallows-db-err",
+      "action": "api-handlers: list_documents + list_accessible silently swallow DB errors (200 OK on failure)",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=high vector=bug) | gc1-reconcile 2026-12-12T18:26:56Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4082,
+        "merged_at": "2026-12-12T16:36:12Z",
+        "at": "2026-12-12T18:26:56Z"
       }
     },
     {
@@ -11329,6 +11377,30 @@
         "merged_pr": 3906,
         "merged_at": "2026-11-28T14:38:12Z",
         "at": "2026-11-28T16:23:06Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-silent-mutate-onerror-family",
+      "action": "mobile-rn: four mutate() calls lack onError — silent-fail family on messages/notifications/announcements",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=bug) | gc1-reconcile 2026-12-12T18:26:56Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4080,
+        "merged_at": "2026-12-12T16:36:38Z",
+        "at": "2026-12-12T18:26:56Z"
       }
     },
     {
@@ -39659,6 +39731,24 @@
       "source": "pm-analysis 2026-06-15",
       "depends_on": [],
       "dev_reconciled": "2026-06-17T10:18:40Z merged-PR archive-push-blocked; closed to prevent re-claim"
+    },
+    {
+      "id": "pm-qa-scanconsumer-silent-no-op-contract-test-2026-12-12",
+      "action": "Add a contract test over scanConsumer.ts that asserts status='unhandled' + no persist + error buzz for EVERY payload-type variant when the corresponding optional consumer dep is absent — generalises PR #4062 fix so the next new payload type (NFC credential issuance flow is next) cannot silently false-succeed.",
+      "owner_role": "pm-qa",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12 | gc1-reconcile 2026-12-12T18:26:56Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4076,
+        "merged_at": "2026-12-12T16:36:34Z",
+        "at": "2026-12-12T18:26:56Z"
+      }
     },
     {
       "id": "pm-qa-service-history-cross-org-idor",
