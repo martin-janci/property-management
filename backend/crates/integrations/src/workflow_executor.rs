@@ -697,6 +697,22 @@ impl WorkflowExecutor {
     }
 
     /// Execute send SMS action.
+    ///
+    /// Like [`Self::execute_send_email`] and [`Self::execute_send_notification`],
+    /// this low-level executor has no SMS backend: the `integrations` crate sits
+    /// below `api-server`, and `api-server`'s own notification layer has no SMS
+    /// channel either (`NotificationChannel::Sms` maps to an empty channel set,
+    /// so nothing is delivered and zero recipients are reported).
+    ///
+    /// Previously this method logged the recipients and returned
+    /// `{"sent": true}` without sending anything. The optional action callback
+    /// below is only a discarded side-channel ping (`let _ = …send()`), and when
+    /// `WORKFLOW_ACTION_CALLBACK_URL` is unset — the default — nothing is sent at
+    /// all, so it cannot stand in for real delivery. That meant any caller of
+    /// this executor believed an SMS had gone out when none had. It now returns
+    /// an explicit [`WorkflowExecutionError::ActionNotImplemented`] instead of a
+    /// false success. The config is still parsed first so malformed actions keep
+    /// failing fast with `InvalidConfig`.
     async fn execute_send_sms(&self, config: &Value) -> Result<Value, WorkflowExecutionError> {
         #[derive(Debug, Clone, Serialize, Deserialize)]
         struct SmsConfig {
@@ -708,31 +724,16 @@ impl WorkflowExecutor {
             WorkflowExecutionError::InvalidConfig(format!("Invalid SMS config: {}", e))
         })?;
 
-        tracing::info!(
-            "Sending SMS to {} numbers: {}",
-            sms_config.phone_numbers.len(),
-            sms_config.message
+        tracing::warn!(
+            recipients = sms_config.phone_numbers.len(),
+            "send_sms action invoked on the integrations WorkflowExecutor, which has no SMS \
+             backend; refusing to report a false success — deliver via api-server's notification \
+             service instead"
         );
 
-        // Notify callback if configured
-        if let Some(ref callback_url) = self.action_callback_url {
-            let _ = self
-                .http_client
-                .post(format!("{}/sms", callback_url))
-                .json(&serde_json::json!({
-                    "action": "send_sms",
-                    "phone_numbers": sms_config.phone_numbers,
-                    "message": sms_config.message,
-                    "status": "sent"
-                }))
-                .send()
-                .await;
-        }
-
-        Ok(serde_json::json!({
-            "sent": true,
-            "recipients": sms_config.phone_numbers.len()
-        }))
+        Err(WorkflowExecutionError::ActionNotImplemented(
+            action_type::SEND_SMS.to_string(),
+        ))
     }
 }
 
