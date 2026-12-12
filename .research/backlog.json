@@ -18150,7 +18150,7 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3446"
       ],
@@ -18160,7 +18160,12 @@
       "files": [],
       "created_at": "2026-12-02",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T14:28:58Z",
+        "assignment_status": "merged",
+        "pr_number": 4073
+      }
     },
     {
       "id": "stalled-review-pr-3447",
@@ -18191,7 +18196,7 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3448"
       ],
@@ -18201,7 +18206,12 @@
       "files": [],
       "created_at": "2026-12-02",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T14:28:58Z",
+        "assignment_status": "merged",
+        "pr_number": 4074
+      }
     },
     {
       "id": "stalled-review-pr-3449",
@@ -18943,7 +18953,7 @@
       "vector": "security",
       "confidence": "medium",
       "score": 3,
-      "status": "ready",
+      "status": "done",
       "sources": [
         "code-review-api-handlers-2026-12-12",
         "PR #4049 (sibling pattern)",
@@ -18960,7 +18970,12 @@
       ],
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
-      "plan": "plans/code-review-api-handlers-signatures-ssrf-signed-doc.md"
+      "plan": "plans/code-review-api-handlers-signatures-ssrf-signed-doc.md",
+      "reconciled": {
+        "at": "2026-12-12T14:28:58Z",
+        "assignment_status": "merged",
+        "pr_number": 4079
+      }
     },
     {
       "id": "code-review-api-handlers-memberships-rng-expect",

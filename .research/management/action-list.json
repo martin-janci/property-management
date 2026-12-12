@@ -866,23 +866,6 @@
       }
     },
     {
-      "id": "stalled-review-pr-3448",
-      "action": "stalled review: PR #3448 chore(deps) bump expo-device 57.0.2->58.0.5 (19d idle)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dep-update"
-      }
-    },
-    {
       "id": "stalled-review-pr-3449",
       "action": "stalled review: PR #3449 chore(deps) bump expo-status-bar 57.0.1->58.0.5 (19d idle)",
       "owner_role": "pm-tech-lead",
@@ -1244,23 +1227,6 @@
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-12"
-    },
-    {
-      "id": "code-review-api-handlers-signatures-ssrf-signed-doc",
-      "action": "api-handlers: signatures.rs store_signed_document fetch skips redirect+DNS-pinning SSRF guard (webhook-authenticated primitive)",
-      "owner_role": "pm-security",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=3 conf=medium vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": "plans/code-review-api-handlers-signatures-ssrf-signed-doc.md",
-        "score": 3,
-        "vector": "security"
-      }
     },
     {
       "id": "code-review-api-core-email-debug-token-leak",
@@ -1680,20 +1646,6 @@
       "first_open_at": "2026-12-12T06:32:07Z",
       "retry_of": "code-review-ppt-web-ui-automationrules-mutation-no-catch",
       "retry_round": 1
-    },
-    {
-      "id": "churn-hotspot-frontend-apps-ppt-web-features-reports-analyticschart-tsx-retry2",
-      "action": "Churn hotspot: ppt-web features/reports/AnalyticsChart.tsx (reports feature rollout) [retry 2/2 of failed churn-hotspot-frontend-apps-ppt-web-features-reports-analyticschart-tsx]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=churn-hotspot-frontend-apps-ppt-web-features-reports-analyticschart-tsx reason=failed-no-pr cooldown_ok newest_failure=2026-11-26T06:44:12Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "retry_of": "churn-hotspot-frontend-apps-ppt-web-features-reports-analyticschart-tsx",
-      "retry_round": 2
     },
     {
       "id": "code-review-reality-server-imports-unclamped-limit-retry1",
