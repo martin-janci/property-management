@@ -4621,6 +4621,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-api-core-email-debug-token-leak",
+      "branch": "auto-impl/code-review-api-core-email-debug-token-l-95ebf656",
+      "status": "merged",
+      "claimed_at": "2026-12-12T14:33:35Z",
+      "last_updated": "2026-12-12T16:38:24Z",
+      "status_changed_at": "2026-12-12T16:38:24Z",
+      "pr_number": 4081,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4081",
+      "merged_at": "2026-12-12T16:36:42Z",
+      "specialist": "ppt-rust-backend",
+      "implementer_summary": "pr=4081 status=done specialist=ppt-rust-backend note=redacted token= query values in EmailTransport::Log debug body log (prod fallback leak) +3 unit tests; fmt/clippy -D/9 tests green",
+      "reviewer_summary": "verdict=approve head_oid=d305b0552e888113eca1e15bfc467a582088372a note=token-leak fully redacted; only body-log path now masked; CI green; review-post-skipped-422",
+      "last_reviewed_oid": "d305b0552e888113eca1e15bfc467a582088372a",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-fcm-2xx-parse-retry",
       "branch": "auto-impl/code-review-api-core-fcm-2xx-parse-retry-b45a6c1d",
       "status": "merged",
@@ -7066,6 +7088,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-27T22:32:08Z"
+    },
+    {
+      "task_id": "code-review-api-handlers-docs-list-swallows-db-err",
+      "branch": "auto-impl/code-review-api-handlers-docs-list-swall-0dbff7a8",
+      "status": "merged",
+      "claimed_at": "2026-12-12T14:33:35Z",
+      "last_updated": "2026-12-12T16:38:24Z",
+      "status_changed_at": "2026-12-12T16:38:24Z",
+      "pr_number": 4082,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4082",
+      "merged_at": "2026-12-12T16:36:12Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4082 status=done specialist=rust-backend note=list_documents RLS paths propagate sqlx errors as 500 (was unwrap_or_default masking as empty 200); +regression test via test:/fix: split; fmt+clippy -p api-server green; cargo test deferred to CI (no local PG in degraded env)",
+      "reviewer_summary": "verdict=approve head_oid=e3f6fc8ce1e9a70158d2900ddb24ebc5196926cc note=correct minimal fix propagates db-err to 500; ig3 regression test; CI green; review-post-skipped-422-own-pr",
+      "last_reviewed_oid": "e3f6fc8ce1e9a70158d2900ddb24ebc5196926cc",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-api-handlers-enhanced-chat-stub",
@@ -11186,6 +11230,28 @@
       "merge_attempted_at": "2026-11-28T14:32:50Z",
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "code-review-mobile-rn-silent-mutate-onerror-family",
+      "branch": "auto-impl/code-review-mobile-rn-silent-mutate-oner-45459801",
+      "status": "merged",
+      "claimed_at": "2026-12-12T14:33:35Z",
+      "last_updated": "2026-12-12T16:38:24Z",
+      "status_changed_at": "2026-12-12T16:38:24Z",
+      "pr_number": 4080,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4080",
+      "merged_at": "2026-12-12T16:36:38Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4080 status=done specialist=react-native scope_drift=true note=onError on 4 silent mutate() calls (notifications/announcements/messages) + markAllError i18n 6 locales; IG3 test/fix split; verify green jest 1419 pass; scope_drift expected (mobile-rn under pm-backend owner, paths frontend/apps/mobile)",
+      "reviewer_summary": "verdict=approve head_oid=b44a7bd98b921ac9ccdaeebee4795ba68cd9cc37 note=four mutate onError added; scope_drift justified (mobile-rn area); CI green; post-skipped-422-own-pr",
+      "last_reviewed_oid": "b44a7bd98b921ac9ccdaeebee4795ba68cd9cc37",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-mobile-rn-states-untested-hardcoded",
@@ -37505,6 +37571,28 @@
       "merge_attempted_at": "2026-08-25T08:39:01Z"
     },
     {
+      "task_id": "pm-qa-scanconsumer-silent-no-op-contract-test-2026-12-12",
+      "branch": "auto-impl/pm-qa-scanconsumer-silent-no-op-contract-a14d1ffe",
+      "status": "merged",
+      "claimed_at": "2026-12-12T10:31:27Z",
+      "last_updated": "2026-12-12T16:38:24Z",
+      "status_changed_at": "2026-12-12T16:38:24Z",
+      "pr_number": 4076,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4076",
+      "merged_at": "2026-12-12T16:36:34Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4076 status=done specialist=react-native scope_drift=false code_reuse_warn=none note=data-driven contract over scanConsumer.ts optional-dep payload types + compile-time QRCodeType registry & runtime classification guard; 1416 frontend tests green, VERIFY OK [followup round1: lockfile-drift rebase onto dev, force-pushed 1938ec0e3->9d567a632; CI re-running]",
+      "reviewer_summary": "verdict=approve head_oid=9d567a632ce624ba5c83bd097efd8db718d46f91 note=re-review-new-head test-only contract sound ci-green posted-as-COMMENT(422-own-pr)",
+      "last_reviewed_oid": "9d567a632ce624ba5c83bd097efd8db718d46f91",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 1,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-qa-test-shadow-debt-fcm-worker-push-2026-11-23",
       "branch": "auto-impl/pm-qa-test-shadow-debt-fcm-worker-push-2-7b3cd6f6",
       "status": "merged",
@@ -44054,5 +44142,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-12T14:42:20Z"
+  "archived_at": "2026-12-12T16:38:41Z"
 }

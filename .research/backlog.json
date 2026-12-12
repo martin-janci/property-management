@@ -18237,7 +18237,7 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #3634"
       ],
@@ -18247,7 +18247,12 @@
       "files": [],
       "created_at": "2026-12-02",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-12T16:26:54Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "test-gap-pr-3985-screen-map-drift-reality",

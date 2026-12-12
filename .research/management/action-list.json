@@ -849,42 +849,8 @@
       "last_updated": "2026-12-01T04:31:37Z"
     },
     {
-      "id": "stalled-review-pr-3446",
-      "action": "stalled review: PR #3446 chore(deps) bump expo-secure-store 57.0.3->58.0.3 (19d idle)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dep-update"
-      }
-    },
-    {
       "id": "stalled-review-pr-3449",
       "action": "stalled review: PR #3449 chore(deps) bump expo-status-bar 57.0.1->58.0.5 (19d idle)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dep-update"
-      }
-    },
-    {
-      "id": "stalled-review-pr-3634",
-      "action": "stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle)",
       "owner_role": "pm-tech-lead",
       "priority": "low",
       "status": "open",
@@ -904,30 +870,6 @@
       "action": "Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route — opened against the #3794 report/automation workers first",
       "owner_role": "pm-qa",
       "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-qa-mobile-biome-lint-gate-parity-test-2026-12-04",
-      "action": "Add a mobile-rn CI parity test that introduces a deliberate biome warn and asserts the lint gate fails after #3994 flip-back — prevents silent regress to warn-only",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
-      "id": "pm-qa-4010-voice-webhook-rls-release-test-2026-12-04",
-      "action": "Verify the RLS release-on-error test shipped with #4010 (api-handlers voice webhook) covers the panic path, not only Err returns — cover with a #[should_panic] variant if missing",
-      "owner_role": "pm-qa",
-      "priority": "low",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
@@ -1138,27 +1080,6 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-11",
       "first_open_at": "2026-12-11T04:12:06Z"
-    },
-    {
-      "id": "gh-issue-4046",
-      "action": "stalled-pr: pm-qa-worker-supervision-contract-test-2026-12-04 (approved PR #4016 — non-mechanical conflict) (Closes #4046)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-11T16:27:08Z (#4046)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-11T16:27:08Z",
-      "issue_ref": {
-        "number": 4046,
-        "url": "https://github.com/martin-janci/property-management/issues/4046",
-        "labels": [
-          "follow-up",
-          "needs-human-review",
-          "from-stalled-pr"
-        ]
-      }
     },
     {
       "id": "pm-qa-backfill-p1-regression-tests-from-3985-map-2026-12-12",

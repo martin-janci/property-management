@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-12T14:33:43Z",
+  "archived_at": "2026-12-12T16:30:51Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -37701,6 +37701,34 @@
       }
     },
     {
+      "id": "gh-issue-4046",
+      "action": "stalled-pr: pm-qa-worker-supervision-contract-test-2026-12-04 (approved PR #4016 — non-mechanical conflict) (Closes #4046)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-issue-ingest 2026-12-11T16:27:08Z (#4046) | gc1-reconcile 2026-12-12T16:26:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-11T16:27:08Z",
+      "issue_ref": {
+        "number": 4046,
+        "url": "https://github.com/martin-janci/property-management/issues/4046",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T16:26:54Z"
+      }
+    },
+    {
       "id": "gh-issue-4050",
       "action": "Harden webhook SSRF guard in subscriptions.rs (sibling of #4049 fail-open) (Closes #4050)",
       "owner_role": "pm-security",
@@ -39201,6 +39229,25 @@
       }
     },
     {
+      "id": "pm-qa-4010-voice-webhook-rls-release-test-2026-12-04",
+      "action": "Verify the RLS release-on-error test shipped with #4010 (api-handlers voice webhook) covers the panic path, not only Err returns — cover with a #[should_panic] variant if missing",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-04 | gc1-reconcile 2026-12-12T16:26:54Z",
+      "first_open_at": "2026-12-04T04:14:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4078,
+        "merged_at": "2026-12-12T14:26:41Z",
+        "at": "2026-12-12T16:26:54Z"
+      }
+    },
+    {
       "id": "pm-qa-aml-dashboard-dialog-state-per-assessment-test",
       "action": "Add ppt-web test asserting AML EDD/Review dialog state resets per assessment (#2833 / #2832) — open dialog on assessment A, cancel, open on assessment B, assert reason/notes cleared",
       "owner_role": "pm-qa",
@@ -39448,6 +39495,25 @@
         "at": "2026-06-18T00:19:59Z",
         "by": "dispatcher-exact-id-reconcile",
         "evidence": "PR #1542 merged 2026-06-17T17:17:04Z"
+      }
+    },
+    {
+      "id": "pm-qa-mobile-biome-lint-gate-parity-test-2026-12-04",
+      "action": "Add a mobile-rn CI parity test that introduces a deliberate biome warn and asserts the lint gate fails after #3994 flip-back — prevents silent regress to warn-only",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-04 | gc1-reconcile 2026-12-12T16:26:54Z",
+      "first_open_at": "2026-12-04T04:14:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4077,
+        "merged_at": "2026-12-12T14:26:36Z",
+        "at": "2026-12-12T16:26:54Z"
       }
     },
     {
@@ -44945,6 +45011,30 @@
       ]
     },
     {
+      "id": "stalled-review-pr-3446",
+      "action": "stalled review: PR #3446 chore(deps) bump expo-secure-store 57.0.3->58.0.3 (19d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update) | gc1-reconcile 2026-12-12T16:26:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4073,
+        "merged_at": "2026-12-12T14:26:26Z",
+        "at": "2026-12-12T16:26:54Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-3447",
       "action": "stalled review: PR #3447 chore(deps-dev) bump vitest 4.1.11->5.1.2 (19d idle, major)",
       "owner_role": "pm-tech-lead",
@@ -44989,6 +45079,30 @@
         "commit": "426c75790d21fbbdf2d03272cc4ed90728ae115f",
         "subject": "stalled-review-pr-3448: auto PR (#4074)",
         "at": "2026-12-12T14:28:57Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3634",
+      "action": "stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update) | gc1-reconcile 2026-12-12T16:26:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T16:26:54Z"
       }
     },
     {
