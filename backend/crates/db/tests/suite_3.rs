@@ -33,6 +33,8 @@ mod portfolio_alert_rules_schema_tests;
 mod portfolio_metric_catalog_tests;
 #[path = "suites/portfolio_performance_test.rs"]
 mod portfolio_performance_test;
+#[path = "suites/portfolio_trends_schema_tests.rs"]
+mod portfolio_trends_schema_tests;
 #[path = "suites/predictive_maintenance_rls_repo_tests.rs"]
 mod predictive_maintenance_rls_repo_tests;
 #[path = "suites/predictive_maintenance_sort_injection_tests.rs"]
