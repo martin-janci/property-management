@@ -37373,6 +37373,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-add-a-ci-guard-migration-number-uniqueness-check-so-the-00252-collision--2026-12-09",
+      "branch": "auto-impl/pm-scrum-master-add-a-ci-guard-migration-0efaba09",
+      "status": "failed",
+      "claimed_at": "2026-12-12T00:28:30Z",
+      "last_updated": "2026-12-12T00:42:26Z",
+      "status_changed_at": "2026-12-12T00:42:26Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "ppt-rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=ppt-rust-backend scope_drift=false code_reuse_warn=none note=guard already landed on dev via PR#4048 (migration-prefix-gate.yml + check-migration-prefixes.sh); no gap to implement",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-add-digest-abandoned-at-column-2026-11-17",
       "branch": "auto-impl/pm-scrum-master-add-digest-abandoned-at-e544d71e",
       "status": "merged",
@@ -37680,6 +37702,28 @@
       "implementer_summary": "pr=4003 status=done specialist=pm-scrum-master scope_drift=false note=both target drafts already dispositioned (#3677 merged, #3676 closed→superseded by #3803); warn→error flip already landed (#3994); docs coordination note",
       "reviewer_summary": "verdict=approve head_oid=aece6870bdedbf5c449c1189cdf93816fbe02e7d note=docs-disposition-clean;review-post-blocked-422-own-pr",
       "last_reviewed_oid": "aece6870bdedbf5c449c1189cdf93816fbe02e7d",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11",
+      "branch": "auto-impl/pm-scrum-master-land-4035-ready-cargo-de-45c52cb3",
+      "status": "failed",
+      "claimed_at": "2026-12-12T00:28:30Z",
+      "last_updated": "2026-12-12T00:42:26Z",
+      "status_changed_at": "2026-12-12T00:42:26Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "pm-scrum-master",
+      "implementer_summary": "pr=none status=blocked specialist=pm-scrum-master scope_drift=false code_reuse_warn=none note=#4035 already merged (closed/merged); nothing to land — drain row",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
       "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -40623,6 +40667,28 @@
       "merge_attempted_at": "2026-12-01T02:30:59Z"
     },
     {
+      "task_id": "refactor-mobile-navbutton-born-artifact-2026-12-01",
+      "branch": "auto-impl/refactor-mobile-navbutton-born-artifact-44fe1050",
+      "status": "failed",
+      "claimed_at": "2026-12-12T00:28:30Z",
+      "last_updated": "2026-12-12T00:42:26Z",
+      "status_changed_at": "2026-12-12T00:42:26Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "frontend",
+      "implementer_summary": "pr=none status=blocked specialist=frontend scope_drift=false code_reuse_warn=none note=NavButton stable; test already covers render/onPress/clamp/badge — nothing to implement, monitor-only signal",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "refactor-notification-rs-hotspot",
       "branch": "auto-impl/refactor-notification-rs-hotspot-1a4dfe31",
       "status": "merged",
@@ -42368,6 +42434,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "stalled-review-pr-3262",
+      "branch": "auto-impl/stalled-review-pr-3262-b926d5e7",
+      "status": "failed",
+      "claimed_at": "2026-12-12T00:28:30Z",
+      "last_updated": "2026-12-12T00:42:26Z",
+      "status_changed_at": "2026-12-12T00:42:26Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "pm-devops",
+      "implementer_summary": "pr=none status=blocked specialist=pm-devops scope_drift=false code_reuse_warn=none note=#3262 still open/idle (mergeable_state=dirty) — needs human review/close decision, not re-implementation",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "stalled-review-pr-3380",
       "branch": "auto-impl/stalled-review-pr-3380-96e63f57",
       "status": "failed",
@@ -43366,5 +43454,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-11T22:55:28Z"
+  "archived_at": "2026-12-12T00:42:38Z"
 }
