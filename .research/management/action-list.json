@@ -1102,30 +1102,6 @@
       "first_open_at": "2026-12-11T22:32:06Z"
     },
     {
-      "id": "pm-scrum-master-resume-the-release-248-quarantine-burn-down-for-the-190-pm-backend-rows--2026-12-09",
-      "action": "Resume the release-248 quarantine burn-down for the 190 pm-backend rows by adding a gated Postgres integration-test lane, then delete the rows it covers",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z"
-    },
-    {
-      "id": "pm-scrum-master-start-the-domain-seam-split-of-the-oversized-modules-under-watch-sso-rs--2026-12-09",
-      "action": "Start the domain-seam split of the oversized modules under watch (sso.rs, financial.rs, lease.rs, llm_document.rs), beginning with sso.rs, which has the most security hardening churn",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-09",
-      "first_open_at": "2026-12-09T04:05:00Z"
-    },
-    {
       "id": "pm-scrum-master-re-check-the-kmp-cloud-runner-blockers-2652-2966-and-decide-whether-to-u-2026-12-09",
       "action": "Re-check the KMP cloud-runner blockers (#2652, #2966) and decide whether to unblock the 4 mobile-native items",
       "owner_role": "pm-scrum-master",
@@ -1177,18 +1153,6 @@
       "dependency": "none",
       "depends_on": [],
       "status": "in-progress",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-10",
-      "first_open_at": "2026-12-10T04:30:00Z"
-    },
-    {
-      "id": "pm-backend-retag-4032-4033-pm-frontend-2026-12-10",
-      "action": "Re-tag gh-issue-4032 (NFC validFrom lower bound) and gh-issue-4033 (QR scan silent no-op) to owner_role=pm-frontend and set priority=medium. Both are React Native mobile (frontend/apps/mobile/), not backend; current pm-backend tag queues them against the KMP cloud-runner block.",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-10",
       "first_open_at": "2026-12-10T04:30:00Z"

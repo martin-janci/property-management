@@ -41,9 +41,41 @@ pub fn validate_image_or_link_url(s: &str) -> Result<(), String> {
     }
 }
 
+/// Validate an optional, request-supplied image/link URL field, returning a
+/// ready-to-use `(400, message)` tuple on failure.
+///
+/// A blank or absent value is accepted (the field is optional); a present,
+/// non-empty value is run through [`validate_image_or_link_url`]. The error
+/// message is generic and names only the field — it never echoes the rejected
+/// URL back (reflected-XSS guard).
+///
+/// This is the single owner of the optional-URL-field check that was
+/// previously copy-pasted into `routes::agency_branding` (as a private
+/// `check_optional_url_field`) and inline into `routes::users`. Keep the one
+/// copy here so the accept/skip/reject policy and the caller-facing message
+/// stay identical across every portal field.
+pub fn check_optional_image_or_link_url_field(
+    value: &Option<String>,
+    field: &'static str,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    if let Some(s) = value.as_deref() {
+        if !s.is_empty() && validate_image_or_link_url(s).is_err() {
+            return Err((
+                axum::http::StatusCode::BAD_REQUEST,
+                format!(
+                    "{} must be a http(s) URL (max {} chars)",
+                    field, MAX_IMAGE_OR_LINK_URL_LEN
+                ),
+            ));
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use axum::http::StatusCode;
 
     #[test]
     fn accepts_https_url() {
@@ -113,5 +145,54 @@ mod tests {
         let at_limit = format!("{}{}", base, "a".repeat(pad));
         assert_eq!(at_limit.chars().count(), MAX_IMAGE_OR_LINK_URL_LEN);
         assert!(validate_image_or_link_url(&at_limit).is_ok());
+    }
+
+    #[test]
+    fn optional_field_accepts_none() {
+        assert!(check_optional_image_or_link_url_field(&None, "logo_url").is_ok());
+    }
+
+    #[test]
+    fn optional_field_accepts_blank() {
+        // An empty string is treated as "not provided" and skips validation.
+        assert!(check_optional_image_or_link_url_field(&Some(String::new()), "logo_url").is_ok());
+    }
+
+    #[test]
+    fn optional_field_accepts_valid_https() {
+        assert!(check_optional_image_or_link_url_field(
+            &Some("https://example.com/logo.png".to_string()),
+            "logo_url"
+        )
+        .is_ok());
+    }
+
+    #[test]
+    fn optional_field_rejects_dangerous_scheme_with_generic_field_message() {
+        // The error names the field but never echoes the rejected URL back
+        // (reflected-XSS guard), and preserves the exact message the inline
+        // call sites used before consolidation.
+        let err = check_optional_image_or_link_url_field(
+            &Some("javascript:alert(1)".to_string()),
+            "profile_image_url",
+        )
+        .unwrap_err();
+        assert_eq!(err.0, StatusCode::BAD_REQUEST);
+        assert_eq!(
+            err.1,
+            "profile_image_url must be a http(s) URL (max 2048 chars)"
+        );
+        assert!(!err.1.contains("javascript"));
+    }
+
+    #[test]
+    fn optional_field_rejects_over_length_url() {
+        let long = Some(format!(
+            "https://example.com/{}",
+            "a".repeat(MAX_IMAGE_OR_LINK_URL_LEN)
+        ));
+        let err = check_optional_image_or_link_url_field(&long, "banner_url").unwrap_err();
+        assert_eq!(err.0, StatusCode::BAD_REQUEST);
+        assert_eq!(err.1, "banner_url must be a http(s) URL (max 2048 chars)");
     }
 }
