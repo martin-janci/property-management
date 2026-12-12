@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-11T04:13:20Z",
+  "generated": "2026-12-12T00:00:00Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -741,7 +741,7 @@
       ],
       "gaps": [],
       "epic": "epic-9",
-      "last_checked": "2026-11-28",
+      "last_checked": "2026-12-12",
       "screen_refs": [
         {
           "screen_id": "ppt/settings-two-factor",
@@ -1359,5 +1359,6 @@
       "screen_refs": []
     }
   ],
-  "last_upkeep_note": "2026-12-07: coverage_cursor idx 7→8; re-checked epic-82 (5/5 done, status unchanged); no merged PRs this run."
+  "last_upkeep_note": "2026-12-07: coverage_cursor idx 7→8; re-checked epic-82 (5/5 done, status unchanged); no merged PRs this run.",
+  "last_rechecked_epic": "epic-9"
 }

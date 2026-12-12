@@ -956,10 +956,11 @@
       "depends_on": [
         "UNRESOLVED:CI workflow availability / cloud-runner readiness for frontend test suite"
       ],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-02",
-      "first_open_at": "2026-12-02T04:15:01Z"
+      "first_open_at": "2026-12-02T04:15:01Z",
+      "resolution": "merged via PR #4054 (2026-12-11)"
     },
     {
       "id": "stalled-review-pr-3446",
@@ -1391,10 +1392,11 @@
       "priority": "medium",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-11",
-      "first_open_at": "2026-12-11T04:12:06Z"
+      "first_open_at": "2026-12-11T04:12:06Z",
+      "resolution": "merged via PR #4063 (2026-12-11)"
     },
     {
       "id": "gh-issue-4046",
@@ -1416,7 +1418,75 @@
           "from-stalled-pr"
         ]
       }
+    },
+    {
+      "id": "pm-qa-backfill-p1-regression-tests-from-3985-map-2026-12-12",
+      "action": "Back-fill the 35 untested P1 regression tests catalogued in docs/validation/fix-to-test-map-pr-3985.md (insurance authz, member-grant revocation, meter submission authz, all 4 OAuth fixes, Reality SSO state-binding, MFA rate-limits, platform-admin token-kind gate, 4 payment-matching atomicity fixes, 2 accounting-draft fixes, RLS-connection schedule fix, 3 COUNT-placeholder fixes, /auth/refresh cookie re-issue). Convert each P1 cluster into its own regression-test PR.",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-qa-launch-w1-quarantine-burndown-batch-2026-12-12",
+      "action": "Launch W1 of the 2026-12-04 quarantine weekly slice plan (docs/process/triage/2026-12-04-quarantine-burndown-slice-plan.md). Target the front-loaded devops/security tracks first (6 pm-devops self-gated + 2 pm-security RLS rows) as whole-suite PRs; registry.toml snapshot is 189 live (not 190) — reconcile against the W10 buffer.",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": "2026-12-19",
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-qa-scanconsumer-silent-no-op-contract-test-2026-12-12",
+      "action": "Add a contract test over scanConsumer.ts that asserts status='unhandled' + no persist + error buzz for EVERY payload-type variant when the corresponding optional consumer dep is absent — generalises PR #4062 fix so the next new payload type (NFC credential issuance flow is next) cannot silently false-succeed.",
+      "owner_role": "pm-qa",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-qa-dev-base-ci-smoke-after-00252-repair-2026-12-12",
+      "action": "Smoke dev base CI after the 00252 duplicate-migration repair runbook (PR #4052) lands: observe one green run of backend.yml + frontend.yml + mobile-native.yml on dev before re-opening the approved-queue rebase chain. Notes in PR #4063 flag that dev base was still red at merge time.",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "pm-backend 00252 migration repair runbook (#4052) merged",
+      "depends_on": [
+        "UNRESOLVED:pm-backend 00252 migration repair runbook (#4052) merged"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-scrum-master-record-sso-roles-extraction-counter-ack-2026-12-12",
+      "action": "Update current_sprint.development_status.watch-reality-server-routes-sso note to record PR #4053 (extract SSO role-mapping into sso/roles.rs) as the FIRST domain-seam carve on sso.rs — module still in-progress (seam remainder to split), counter stays 2/6 until full decomposition.",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12"
+    },
+    {
+      "id": "pm-scrum-master-shepherd-mobile-coverage-dividend-2026-12-12",
+      "action": "Shepherd the two just-merged mobile RN test adds (PR #4063 sync components, PR #4047 AnnouncementDetailScreen) + the vitest 5 bump (#4054) into a single sprint-note so Track 1 modules-under-watch counter captures the mobile RN test-gap burn-down as a parallel hardening axis.",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12"
     }
   ],
-  "generated": "2026-12-11T04:12:06Z"
+  "generated": "2026-12-12T00:00:00Z"
 }

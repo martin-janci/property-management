@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-11T04:00:00Z",
-  "last_run_ms": 4000,
-  "last_pr_seen": 4041,
-  "last_issue_seen": 4034,
-  "last_commit_sha": "1d3a45861f503af58acbfc3368333a281cd7e084",
+  "last_run_iso": "2026-12-12T04:05:00Z",
+  "last_run_ms": 720000,
+  "last_pr_seen": 4063,
+  "last_issue_seen": 4050,
+  "last_commit_sha": "d647ff3454e12d355b7587c5311bae6afaa415a0",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -866,6 +866,21 @@
       "runs_seen": 1,
       "last_seen": "2026-12-11",
       "recent_churn": 1220
+    },
+    "frontend/apps/mobile/src/locales/cs.json": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-12",
+      "recent_churn": 2
+    },
+    "frontend/apps/mobile/src/locales/de.json": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-12",
+      "recent_churn": 2
+    },
+    "frontend/apps/mobile/src/locales/en.json": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-12",
+      "recent_churn": 2
     }
   },
   "seen_signals": [
@@ -1722,11 +1737,17 @@
     "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
     "churn-hotspot-backend/servers/reality-server/src/routes/sso/mod.rs",
     "dep-update-noise-pr-4041",
-    "code-review-reality-server-sso-session-401-on-db-error"
+    "code-review-reality-server-sso-session-401-on-db-error",
+    "churn-hotspot-frontend/apps/mobile/src/locales/cs.json",
+    "churn-hotspot-frontend/apps/mobile/src/locales/de.json",
+    "churn-hotspot-frontend/apps/mobile/src/locales/en.json",
+    "stalled-review-pr-4006",
+    "code-review-api-handlers-signatures-ssrf-signed-doc",
+    "code-review-api-handlers-memberships-rng-expect"
   ],
   "auto_fix_history": {},
   "review_cursor": {
-    "api-handlers": "2026-12-04",
+    "api-handlers": "2026-12-12",
     "api-core": "2026-12-08",
     "reality-server": "2026-12-11",
     "ppt-web-ui": "2026-12-07",
@@ -1736,9 +1757,9 @@
     "mobile-native-kmp": "2026-12-05"
   },
   "stats": {
-    "runs": 143,
-    "vectors_created": 653,
-    "plans_created": 40,
+    "runs": 144,
+    "vectors_created": 659,
+    "plans_created": 41,
     "quiet_days": 8,
     "auto_fix_count": 0
   },
@@ -1753,20 +1774,20 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 3,
+    "next_index": 4,
     "role_last_run": {
       "pm-tech-lead": "2026-12-09",
       "pm-backend": "2026-12-10",
       "pm-frontend": "2026-12-11",
-      "pm-qa": "2026-12-04",
+      "pm-qa": "2026-12-12",
       "pm-devops": "2026-12-05",
       "pm-security": "2026-12-06",
       "pm-data": "2026-12-07",
       "pm-integration": "2026-12-08",
-      "pm-scrum-master": "2026-12-11"
+      "pm-scrum-master": "2026-12-12"
     }
   },
   "coverage_cursor": {
-    "next_index": 12
+    "next_index": 0
   }
 }

@@ -1,0 +1,200 @@
+{
+  "run_date": "2026-12-12",
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate: no screen-map-drift, screen-map-orphan, fixme-in-merged-code, qualifying stalled-review (score 1 < 3), or lockfile-drift signal fired this run",
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f brief && head -1 matches # YYYY-MM-DD",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq slurpfile prev vs current state",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "unique id count equals length",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no non-cumulative re-scored signal",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "score cap + decay checks",
+      "observed": "cap OK; no decay candidates (all open items < 14d)",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "every new plan has adversarial-pass annotation",
+      "observed": "1/1 annotated",
+      "expected": "all matches"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "new plan count<=2 + metadata/heading/caps/files",
+      "observed": "1 plan, meta=4 head=11 cap=2 mode=1, files resolve",
+      "expected": "all gates"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "staged files all under .research/",
+      "observed": "0 non-matches",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets/hostnames in staged diff",
+      "observed": "0 matches",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md matches regen",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "phases-that-failed list matches cursor advances",
+      "observed": "none failed, all cursors advanced",
+      "expected": "match"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "every HEAD plan still in plans/ or plans/_archive/",
+      "observed": "all accounted",
+      "expected": "match"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count this run >= HEAD count",
+      "observed": "new=24 head=24",
+      "expected": "ge"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md matches regen",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix caps + idempotency",
+      "observed": "no auto-fix actions this run",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts + cursors",
+      "observed": "all parse; pm_cursor=4; coverage_cursor=0 (wrapped from 12)",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram token value in staged diff",
+      "observed": "0 matches",
+      "expected": "0"
+    }
+  ],
+  "signals": [
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/locales/cs.json",
+      "type": "churn-hotspot",
+      "source": "churn-2026-12-12",
+      "score_delta": 1,
+      "evidence": "frontend/apps/mobile/src/locales/cs.json \u2014 2 merged-PR touches since 2026-12-11 (PRs #4045 + #4054); first appearance in hotspot_history",
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "frontend/apps/mobile/src/locales/cs.json"
+      ]
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/locales/de.json",
+      "type": "churn-hotspot",
+      "source": "churn-2026-12-12",
+      "score_delta": 1,
+      "evidence": "frontend/apps/mobile/src/locales/de.json \u2014 2 merged-PR touches since 2026-12-11 (PRs #4045 + #4054); first appearance in hotspot_history",
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "frontend/apps/mobile/src/locales/de.json"
+      ]
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/locales/en.json",
+      "type": "churn-hotspot",
+      "source": "churn-2026-12-12",
+      "score_delta": 1,
+      "evidence": "frontend/apps/mobile/src/locales/en.json \u2014 2 merged-PR touches since 2026-12-11 (PRs #4045 + #4054); first appearance in hotspot_history",
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "frontend/apps/mobile/src/locales/en.json"
+      ]
+    },
+    {
+      "id": "stalled-review-pr-4006",
+      "type": "stalled-review",
+      "source": "PR #4006",
+      "score_delta": 1,
+      "evidence": "PR #4006 'fix(db): resolve duplicate migration version 00252 + bump yanked pin-project-lite (#3996)' open 9 days with no reviewDecision; author martin-janci \u2014 merge blocker: migration-prefix lint gate #4048 only landed 2026-12-11",
+      "confidence": "high",
+      "candidate_vector": "dx",
+      "files": []
+    },
+    {
+      "id": "code-review-api-handlers-signatures-ssrf-signed-doc",
+      "type": "code-review-finding",
+      "source": "code-review-api-handlers-2026-12-12",
+      "severity": "high",
+      "score_delta": 3,
+      "evidence": "backend/servers/api-server/src/routes/signatures.rs:1038-1052 \u2014 store_signed_document (reachable from POST /api/v1/signatures/webhook/{provider} on a 'completed' event with attacker-chosen signed_document_url) runs only the literal-host validate_external_url check and then fetches with a bare reqwest::Client::new().get(signed_url).send() \u2014 no resolve-and-validate, no .resolve_to_addrs pinning, no redirect::Policy::none(). The sibling webhook sender in integrations/webhook/subscriptions.rs:486-570 (PR #4060) now does all three; this path does not. A public hostname that resolves to loopback / private / link-local (e.g. 169.254.169.254) passes validation and is fetched, giving a provider-authenticated SSRF primitive whose response body is then persisted as a 'signed PDF'.",
+      "confidence": "medium",
+      "candidate_vector": "security",
+      "files": [
+        "backend/servers/api-server/src/routes/signatures.rs"
+      ]
+    },
+    {
+      "id": "code-review-api-handlers-memberships-rng-expect",
+      "type": "code-review-finding",
+      "source": "code-review-api-handlers-2026-12-12",
+      "severity": "low",
+      "score_delta": 1,
+      "evidence": "backend/servers/api-server/src/routes/admin/memberships.rs:458 \u2014 generate_token() (called from the POST invite-create handler at line 269) panics on OS-CSPRNG failure via `.expect(\"OS rng failed\")`, dropping the request connection instead of returning a 5xx. The backend's own accounting-core/src/crypto.rs:30-55 fill_random already surfaces the same condition as a handled CryptoError, so this diverges from the project pattern.",
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "files": [
+        "backend/servers/api-server/src/routes/admin/memberships.rs"
+      ]
+    }
+  ]
+}

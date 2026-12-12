@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-11T04:12:27Z",
+  "generated": "2026-12-12T00:00:00Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1517,6 +1517,46 @@
       "impact": "medium",
       "mitigation": "Pair every mobile-native item with jvmTest contract test so compiled-but-dead stubs surface in review",
       "owner_role": "pm-frontend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-p1-regression-tests-missing-for-3985-security-fixes",
+      "risk": "35/52 of PR #3985's fixes (insurance authz, member-grant revocation, meter submission authz, all 4 OAuth fixes, Reality SSO state-binding, MFA rate-limits, platform-admin token-kind gate, 4 payment-matching atomicity fixes, both accounting-draft fixes, RLS-connection schedule fix, 3 COUNT-placeholder fixes, /auth/refresh cookie re-issue) landed with NO regression test — silent re-regression risk on the highest-severity bands (authz/auth/money).",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Execute the P1 back-fill backlog in docs/validation/fix-to-test-map-pr-3985.md one cluster per PR; sequence authz → payments → OAuth; add a test-coverage ratchet to backend.yml so a hot-path fix without a regression test cannot merge.",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-quarantine-cadence-mathematically-insufficient",
+      "risk": "The 17 rows/wk nominal cadence against 198 live quarantine rows across 10 Friday-ending weeks (17×10=170) under-shoots the 2027-02-19 deadline by ~28 rows; two holiday-reduced weeks further compress capacity. Mitigation plan requires a sustained 18-24 rows/wk surge, which is unproven.",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Track weekly actuals against the surge target from W1 (2026-12-12); if W1/W2 under-deliver, exercise the documented fallback (hold 17/wk + re-triage ~28 slips per the 90-day rule) rather than slipping the deadline silently.",
+      "owner_role": "pm-qa",
+      "trigger": "W1 actual < 18 rows burned by 2026-12-19",
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-dev-base-ci-red-at-merge-time",
+      "risk": "PRs merged this cycle (PR #4063 explicitly flags this) carry a red dev base from the 00252 duplicate-migration + yanked-crate issue — the impact-scoped verify gate is green but full-suite CI on dev may stay red, masking real regressions and blocking the next approved-queue rebase.",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Block further approved-queue rebases until one green dev run of backend.yml + frontend.yml + mobile-native.yml after PR #4052 (00252 repair runbook) lands; add a PR-body check that fails when a hot-path PR reports 'dev base red'.",
+      "owner_role": "pm-qa",
+      "trigger": "backend.yml on dev stays red > 48h after #4052 merge",
+      "status": "open"
+    },
+    {
+      "id": "pm-qa-scanconsumer-false-success-generalises-to-new-payloads",
+      "risk": "Before PR #4062, scanConsumer.ts gave a success buzz + history write for QR payloads whose optional consumer dep was undefined (contact, building_access). The upcoming NFC credential issuance flow adds a new payload type with the same optional-dep shape, so the class bug can re-regress silently if the new case isn't covered by a per-variant contract test.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Add a parameterized contract test over scanConsumer.ts that iterates every QR payload type and asserts status='unhandled' + no feedback(true) + no persist when its consumer dep is absent (generalises the PR #4062 test); re-run on every new payload-type addition.",
+      "owner_role": "pm-qa",
       "trigger": null,
       "status": "open"
     }
