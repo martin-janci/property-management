@@ -7083,6 +7083,7 @@
     },
     "dashboard": {
       "title": "Przegląd najmu",
+      "failedToLoad": "Nie udało się załadować pulpitu",
       "subtitle": "Przegląd umów najmu, wniosków i wygasających umów",
       "viewApplications": "Zobacz wnioski",
       "createLease": "Utwórz umowę",

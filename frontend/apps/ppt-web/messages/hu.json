@@ -6963,6 +6963,7 @@
     },
     "dashboard": {
       "title": "Bérletek áttekintése",
+      "failedToLoad": "A vezérlőpult betöltése nem sikerült",
       "subtitle": "Bérleti szerződések, kérelmek és lejáratok áttekintése",
       "viewApplications": "Kérelmek megtekintése",
       "createLease": "Szerződés létrehozása",

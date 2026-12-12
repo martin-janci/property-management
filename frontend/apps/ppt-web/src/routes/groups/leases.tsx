@@ -743,6 +743,11 @@ function LeasesDashboardPageRoute() {
       statistics={statistics}
       expirationOverview={expirationOverview}
       isLoading={statsQuery.isLoading || expiringQuery.isLoading}
+      isError={statsQuery.isError || expiringQuery.isError}
+      onRetry={() => {
+        void statsQuery.refetch();
+        void expiringQuery.refetch();
+      }}
       onNavigateToLease={(id) => navigate(`/leases/${id}`)}
       onNavigateToLeases={() => navigate('/leases/list')}
       onNavigateToApplications={() => navigate('/leases/applications')}

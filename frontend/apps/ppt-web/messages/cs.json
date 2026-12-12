@@ -3858,6 +3858,7 @@
     },
     "dashboard": {
       "title": "Přehled nájmů",
+      "failedToLoad": "Nepodařilo se načíst přehled",
       "subtitle": "Přehled nájemních smluv, žádostí a sledování jejich skončení",
       "viewApplications": "Zobrazit žádosti",
       "createLease": "Vytvořit smlouvu",
