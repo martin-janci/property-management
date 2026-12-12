@@ -917,18 +917,6 @@
       }
     },
     {
-      "id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
-      "action": "Verify sprint-status modules-under-watch counter reads 2/6 post-#3997 and that watch-backend-repositories-vote is marked done in development_status",
-      "owner_role": "pm-scrum-master",
-      "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
       "id": "pm-qa-worker-supervision-contract-test-2026-12-04",
       "action": "Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route — opened against the #3794 report/automation workers first",
       "owner_role": "pm-qa",
@@ -1677,20 +1665,6 @@
       "depends_on": [],
       "first_open_at": "2026-12-12T06:32:07Z",
       "retry_of": "code-review-reality-web-realtor-profile-mock-noid",
-      "retry_round": 1
-    },
-    {
-      "id": "pm-scrum-master-triage-open-prs-2026-11-25-retry1",
-      "action": "Triage open PRs: #3786 epic-gap-audit round 12, drafts #3787/#3788/#3789, stale #2555/#2559 (UC-ACC-05 wiring open since July). [retry 1/2 of failed pm-scrum-master-triage-open-prs-2026-11-25]",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=pm-scrum-master-triage-open-prs-2026-11-25 reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T18:34:31Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "retry_of": "pm-scrum-master-triage-open-prs-2026-11-25",
       "retry_round": 1
     },
     {

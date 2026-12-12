@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-12T10:32:00Z",
+  "archived_at": "2026-12-12T12:34:20Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -40543,6 +40543,25 @@
       }
     },
     {
+      "id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
+      "action": "Verify sprint-status modules-under-watch counter reads 2/6 post-#3997 and that watch-backend-repositories-vote is marked done in development_status",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-04 | gc1-reconcile 2026-12-12T12:26:02Z",
+      "first_open_at": "2026-12-04T04:14:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T12:26:02Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-refill-non-kmp-buffer-2026-11-09",
       "action": "Promote a non-mobile-native code-review vector from the next Phase 1.5 segment (ppt-web-core / reality-server oldest = 2026-11-04) to refill the planner buffer",
       "owner_role": "pm-scrum-master",
@@ -41376,6 +41395,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-25T20:23:45Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-triage-open-prs-2026-11-25-retry1",
+      "action": "Triage open PRs: #3786 epic-gap-audit round 12, drafts #3787/#3788/#3789, stale #2555/#2559 (UC-ACC-05 wiring open since July). [retry 1/2 of failed pm-scrum-master-triage-open-prs-2026-11-25]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=pm-scrum-master-triage-open-prs-2026-11-25 reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T18:34:31Z) | gc1-reconcile 2026-12-12T12:26:02Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "retry_of": "pm-scrum-master-triage-open-prs-2026-11-25",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T12:26:02Z"
       }
     },
     {
