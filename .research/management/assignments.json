@@ -117,18 +117,18 @@
     {
       "task_id": "code-review-api-handlers-reports-silent-db-swallow",
       "branch": "auto-impl/code-review-api-handlers-reports-silent-44642f2c",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-12T14:33:35Z",
-      "last_updated": "2026-12-12T14:33:35Z",
-      "status_changed_at": "2026-12-12T14:33:35Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-12T14:58:21Z",
+      "status_changed_at": "2026-12-12T14:58:21Z",
+      "pr_number": 4083,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4083",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "ppt-rust-backend",
+      "implementer_summary": "pr=4083 status=done specialist=ppt-rust-backend note=7 unwrap_or_default DB-swallows in reports/mod.rs replaced with map_err->500 DB_ERROR pattern; fmt+clippy pass; local test fails all DATABASE_URL-missing (CI backend.yml covers)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -159,5 +159,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-12T14:51:41Z"
+  "generated": "2026-12-12T14:58:21Z"
 }
