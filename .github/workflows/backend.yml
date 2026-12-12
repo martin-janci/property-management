@@ -747,19 +747,17 @@ jobs:
   # its tests and deletes their registry rows once they pass here, burning the
   # backlog down.
   #
-  # This slice lands the lane itself (Postgres service + migration apply) as
-  # ready infrastructure, scoped to the `crates/db` e-signature webhook
-  # idempotency module. NOTE: those tests are NOT un-ignored yet — they need the
-  # `esignature_workflows` relation, which NO migration under
-  # `crates/db/migrations/` creates (verified against a freshly-migrated PG:
-  # `seed_workflow` fails with `relation "esignature_workflows" does not exist`).
-  # That missing-schema gap backs live api-server routes
-  # (`routes/integrations/sync.rs`) and must be closed by a dedicated
-  # db-migration PR before these tests can be de-quarantined. Until then the
-  # module's tests remain `#[ignore]`d (registered in
-  # `.github/quarantine/registry.toml`) and the filter below reports them as
-  # ignored (0 run) — the moment a db-migration PR lands and a test is
-  # un-ignored, it runs here automatically with no YAML change.
+  # First burn-down batch (this PR): the `crates/db` repository-layer CRUD
+  # tests (`tests/suites/repository_tests.rs`) — users / organizations /
+  # buildings / memberships / email-verification-tokens on core tables that
+  # every migration already creates. 12 tests were un-ignored and their
+  # `.github/quarantine/registry.toml` rows deleted (registry 189 -> 177).
+  # `test_building_repository_rls_isolation` stays `#[ignore]`d: it asserts RLS
+  # *filtering*, which this lane's SUPERUSER pool bypasses (it needs the
+  # non-superuser `rls_test_runner` role of the RLS lanes), so its registry row
+  # is kept. The filter below is the repository_tests MODULE path, so the next
+  # batch only has to un-ignore a test + delete its row — it runs here
+  # automatically with no YAML edit.
   #
   # Not a required context; skips cleanly on pure-frontend PRs (#1672), mirroring
   # rls-smoke-test / security-tests / sqlx-migrations.
@@ -811,12 +809,15 @@ jobs:
       # Run the de-quarantined `needs-postgres` tests against the real DB. We do
       # NOT pass `--run-ignored`: a test runs here only once a batch has removed
       # its `#[ignore]` (and its registry row), matching the Redis lane. The
-      # filter is the e-signature idempotency MODULE path, so every test in it
-      # runs here automatically the moment it is un-ignored — no YAML edit per
-      # batch. `--test-threads=1`: the tests seed + clean up shared tables and
-      # are deliberately serialized. Today every test in the module is still
-      # `#[ignore]`d pending the `esignature_workflows` schema (see the job
-      # header), so this step reports `0 passed; N ignored` and is green.
+      # filter is the repository_tests MODULE path, so every test in it runs
+      # here automatically the moment it is un-ignored — no YAML edit per batch.
+      # `--test-threads=1`: the tests seed + clean up shared tables (each
+      # brackets itself with a full-table cleanup) and are deliberately
+      # serialized. This PR un-ignores 12 CRUD tests in that module, so this
+      # step runs `12 passed; 1 ignored` (the RLS-isolation test stays ignored —
+      # see the job header). `seed_bootstrap` (migration 00087) is a function
+      # that does NOT auto-run, so the lane DB starts empty and the tests'
+      # `DELETE ... WHERE TRUE` cleanup is safe.
       - name: Run Postgres integration-test lane
         working-directory: backend
         env:
@@ -825,7 +826,7 @@ jobs:
         run: >
           cargo test -p db
           -- --test-threads=1 --nocapture
-          repositories::integration::esignature_webhook_idempotency_tests::
+          repository_tests::
 
   # Story 80.1: RLS Security Penetration Tests (full suite)
   # NOTE: Security tests depend on the 'check' job (RLS enforcement scripts +
