@@ -64,6 +64,9 @@ interface FaultFormProps {
   onBuildingChange?: (buildingId: string) => void;
 }
 
+/** Fields typed as non-optional `string` in {@link FaultFormData}. */
+const REQUIRED_STRING_FIELDS: ReadonlySet<string> = new Set(['buildingId', 'title', 'description']);
+
 export function FaultForm({
   initialData,
   buildings = [],
@@ -157,7 +160,10 @@ export function FaultForm({
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: value || undefined,
+      // Required string fields must stay strings: clearing title/description
+      // previously stored `undefined`, and validate()'s `.trim()` then threw on
+      // submit. Optional fields still collapse '' to undefined.
+      [name]: REQUIRED_STRING_FIELDS.has(name) ? value : value || undefined,
       // A unit belongs to exactly one building — drop a stale selection.
       ...(name === 'buildingId' ? { unitId: undefined } : {}),
     }));

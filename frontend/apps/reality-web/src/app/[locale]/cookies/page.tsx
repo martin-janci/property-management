@@ -7,6 +7,11 @@
 
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import {
+  type CookieConsentChoice,
+  readCookieConsent,
+  writeCookieConsent,
+} from '@/components/CookieConsentBanner';
 import { Footer, Header } from '@/components/ui';
 import { COOKIE_SECTIONS, MOCK_COOKIES } from './_mock';
 
@@ -40,7 +45,29 @@ const TYPE_COLORS: Record<string, { bg: string; color: string }> = {
 
 export default function CookiesPage() {
   const t = useTranslations('pages.cookies');
+  const tConsent = useTranslations('cookieBanner');
   const [consentBannerOpen, setConsentBannerOpen] = useState(false);
+  const [consentChoice, setConsentChoice] = useState<CookieConsentChoice | null>(null);
+  const [consentSaved, setConsentSaved] = useState(false);
+
+  const openConsentSettings = () => {
+    setConsentChoice(readCookieConsent());
+    setConsentSaved(false);
+    setConsentBannerOpen(true);
+  };
+
+  const saveConsent = (choice: CookieConsentChoice) => {
+    writeCookieConsent(choice);
+    setConsentChoice(choice);
+    setConsentSaved(true);
+  };
+
+  const consentStatus =
+    consentChoice === 'accepted'
+      ? tConsent('statusAccepted')
+      : consentChoice === 'essential'
+        ? tConsent('statusEssential')
+        : tConsent('statusNone');
 
   return (
     <div
@@ -211,7 +238,7 @@ export default function CookiesPage() {
           </p>
           <button
             type="button"
-            onClick={() => setConsentBannerOpen(true)}
+            onClick={openConsentSettings}
             style={{
               padding: '10px 20px',
               background: 'var(--ppt-color-primary, #2563eb)',
@@ -254,24 +281,64 @@ export default function CookiesPage() {
                 <h3 style={{ margin: '0 0 16px', color: 'var(--ppt-fg-primary)' }}>
                   Nastavenia cookies
                 </h3>
-                <p style={{ color: 'var(--ppt-fg-secondary)', marginBottom: 24 }}>
-                  Funkcia úpravy súhlasu bude plne implementovaná po integrácii CMP knižnice.
+                <p style={{ color: 'var(--ppt-fg-secondary)', marginBottom: 8 }}>
+                  {tConsent('body')}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => setConsentBannerOpen(false)}
-                  style={{
-                    padding: '10px 20px',
-                    background: 'var(--ppt-color-primary, #2563eb)',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: 8,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
+                <p
+                  role="status"
+                  style={{ color: 'var(--ppt-fg-primary)', fontWeight: 600, marginBottom: 24 }}
                 >
-                  Zavrieť
-                </button>
+                  {consentSaved ? tConsent('saved') : consentStatus}
+                </p>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    aria-pressed={consentChoice === 'essential'}
+                    onClick={() => saveConsent('essential')}
+                    style={{
+                      padding: '10px 20px',
+                      background: 'transparent',
+                      color: 'var(--ppt-fg-primary)',
+                      border: '1px solid var(--ppt-border-strong)',
+                      borderRadius: 8,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {tConsent('reject')}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={consentChoice === 'accepted'}
+                    onClick={() => saveConsent('accepted')}
+                    style={{
+                      padding: '10px 20px',
+                      background: 'var(--ppt-color-primary, #2563eb)',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: 8,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {tConsent('accept')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConsentBannerOpen(false)}
+                    style={{
+                      padding: '10px 20px',
+                      background: 'transparent',
+                      color: 'var(--ppt-fg-secondary)',
+                      border: 'none',
+                      borderRadius: 8,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Zavrieť
+                  </button>
+                </div>
               </div>
             </div>
           )}

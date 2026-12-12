@@ -29,6 +29,7 @@ import { makeJwt } from '../test/jwt';
 import {
   apiRequest,
   getTenantId,
+  onAccessTokenRefreshed,
   onSessionExpired,
   SessionExpiredError,
   useTenantId,
@@ -362,6 +363,35 @@ describe('apiRequest — 401 token refresh', () => {
     // ...and the retried request carried the fresh bearer.
     const retryHeaders = fetchMock.mock.calls[2][1].headers as Record<string, string>;
     expect(retryHeaders.Authorization).toBe(`Bearer ${freshAccess}`);
+  });
+
+  it('notifies token-refreshed listeners with the rotated bearer (AuthContext sync)', async () => {
+    const freshAccess = makeJwt({ sub: 'u-1', tenant_id: 'org-42' });
+    primeTokenStore({
+      access: makeJwt({ sub: 'u-1', tenant_id: 'org-42', exp: 1 }),
+      refresh: 'refresh-abc',
+    });
+    fetchMock
+      .mockResolvedValueOnce(
+        fakeResponse({ status: 401, ok: false, json: async () => ({ message: 'token expired' }) })
+      )
+      .mockResolvedValueOnce(
+        fakeResponse({
+          json: async () => ({ accessToken: freshAccess, refreshToken: 'refresh-def' }),
+        })
+      )
+      .mockResolvedValueOnce(fakeResponse({ json: async () => ({ ok: true }) }));
+    const listener = jest.fn();
+    const unsubscribe = onAccessTokenRefreshed(listener);
+
+    try {
+      await apiRequest('/api/v1/outages');
+    } finally {
+      unsubscribe();
+    }
+
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith(freshAccess);
   });
 
   it('re-resolves resolveHeaders on the retry so it sees the rotated refresh token', async () => {

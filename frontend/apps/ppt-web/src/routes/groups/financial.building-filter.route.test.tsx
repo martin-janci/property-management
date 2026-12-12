@@ -38,6 +38,8 @@ vi.mock('../../contexts', () => ({
 
 const mockListPayments = vi.fn();
 const mockListInvoices = vi.fn();
+const mockGetARAgingReport = vi.fn();
+const mockGetOverdueInvoices = vi.fn();
 
 vi.mock('@ppt/api-client', () => ({
   // The invoice / payment routes feed their building filter from GET /buildings.
@@ -47,11 +49,11 @@ vi.mock('@ppt/api-client', () => ({
   listInvoices: (...args: unknown[]) => mockListInvoices(...args),
   allocatePayment: vi.fn(),
   autoMatchPayments: vi.fn(),
-  getARAgingReport: vi.fn(),
+  getARAgingReport: (...args: unknown[]) => mockGetARAgingReport(...args),
   getBalanceSheet: vi.fn(),
   getCashFlowReport: vi.fn(),
   getIncomeStatement: vi.fn(),
-  getOverdueInvoices: vi.fn(),
+  getOverdueInvoices: (...args: unknown[]) => mockGetOverdueInvoices(...args),
   downloadInvoicePdf: vi.fn(),
   exportReport: vi.fn(),
   getInvoice: vi.fn(),
@@ -78,6 +80,31 @@ describe('financial building filter (gap audit 2.7)', () => {
     vi.clearAllMocks();
     mockListPayments.mockResolvedValue({ payments: [], total: 0 });
     mockListInvoices.mockResolvedValue({ invoices: [], total: 0 });
+    mockGetARAgingReport.mockResolvedValue({
+      as_of_date: '2026-01-01',
+      entries: [],
+      totals: { current: 0, days_30: 0, days_60: 0, days_90_plus: 0, total: 0 },
+    });
+    mockGetOverdueInvoices.mockResolvedValue([]);
+  });
+
+  it('dashboard: shows the building filter and scopes every panel to it', async () => {
+    renderAt('/financial');
+    const option = await screen.findByRole('option', { name: 'Hlavná 1' }, { timeout: 5000 });
+    fireEvent.change(option.closest('select') as HTMLSelectElement, { target: { value: 'b-1' } });
+
+    await waitFor(() => {
+      expect(mockGetARAgingReport).toHaveBeenCalledWith(
+        expect.objectContaining({ organization_id: 'org-1', building_id: 'b-1' })
+      );
+      expect(mockGetOverdueInvoices).toHaveBeenCalledWith('org-1', 'b-1');
+      expect(mockListInvoices).toHaveBeenCalledWith(
+        expect.objectContaining({ organization_id: 'org-1', building_id: 'b-1' })
+      );
+      expect(mockListPayments).toHaveBeenCalledWith(
+        expect.objectContaining({ organization_id: 'org-1', building_id: 'b-1' })
+      );
+    });
   });
 
   it('invoices: lists the org buildings and sends the picked building_id', async () => {

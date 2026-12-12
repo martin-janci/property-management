@@ -17,6 +17,7 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
+    "i18n:missing": "node scripts/i18n-missing-keys.mjs",
     "build:android:staging": "eas build --platform android --profile staging",
     "build:android:production": "eas build --platform android --profile production",
     "submit:android": "eas submit --platform android --profile production",

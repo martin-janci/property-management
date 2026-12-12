@@ -152,7 +152,9 @@ export function AnnouncementDetailScreen({
         </Pressable>
         <View style={styles.center}>
           <Text style={styles.errorTitle}>{t('announcements.detail.loadError')}</Text>
-          <Text style={styles.errorText}>{error?.message ?? t('errors.unknown')}</Text>
+          <Text style={styles.errorText}>
+            {error?.message ?? t('errors.unknown', 'Unknown error')}
+          </Text>
         </View>
       </View>
     );
@@ -263,7 +265,7 @@ export function AnnouncementDetailScreen({
             {acknowledge.isError ? (
               <Text style={styles.ackError}>
                 {t('announcements.detail.ackError', {
-                  message: acknowledge.error?.message ?? t('errors.unknown'),
+                  message: acknowledge.error?.message ?? t('errors.unknown', 'Unknown error'),
                 })}
               </Text>
             ) : null}

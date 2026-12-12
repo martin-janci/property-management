@@ -1,6 +1,12 @@
 /**
  * FaultDetailPage - displays full fault details with timeline.
  * Epic 4: Fault Reporting & Resolution (UC-03.5, UC-03.6, UC-03.7, UC-03.10, UC-03.11)
+ *
+ * Managers additionally get (Story 4.3 / 4.4): an assignment control
+ * (`POST /faults/{id}/assign`), a work-note form (`POST /faults/{id}/work-notes`)
+ * and the comments / work-notes list (`GET /faults/{id}/comments`). Each is
+ * rendered only when `isManager` and its handler / data prop are supplied, so
+ * the resident view is unchanged.
  */
 
 import { useState } from 'react';
@@ -65,6 +71,16 @@ export interface FaultAttachment {
   createdAt: string;
 }
 
+/** A comment or staff work note shown in the manager comments list. */
+export interface FaultCommentEntry {
+  id: string;
+  authorName?: string;
+  content: string;
+  isInternal: boolean;
+  kind: 'comment' | 'work_note';
+  createdAt: string;
+}
+
 interface FaultDetailPageProps {
   fault: FaultDetail;
   timeline: TimelineEntry[];
@@ -89,7 +105,26 @@ interface FaultDetailPageProps {
    * the button shows while the fault is still `new`.
    */
   onWithdraw?: () => void;
+  /** Manager: (re)assign to a staff member from `technicians`. Omit to hide. */
+  onAssign?: (userId: string) => void;
+  isAssigning?: boolean;
+  /** Manager: add a work note. Omit to hide the form. */
+  onAddWorkNote?: (note: string) => void;
+  isAddingWorkNote?: boolean;
+  /** Manager: comments + work notes. Omit (undefined) to hide the list. */
+  comments?: FaultCommentEntry[];
+  isCommentsLoading?: boolean;
+  isCommentsError?: boolean;
 }
+
+const ASSIGNABLE_STATUSES: FaultStatus[] = [
+  'new',
+  'triaged',
+  'in_progress',
+  'waiting_parts',
+  'scheduled',
+  'reopened',
+];
 
 const statusColors: Record<FaultStatus, string> = {
   new: 'bg-red-100 text-red-800',
@@ -127,6 +162,13 @@ export function FaultDetailPage({
   isUploadingAttachment = false,
   onDeleteAttachment,
   onWithdraw,
+  onAssign,
+  isAssigning = false,
+  onAddWorkNote,
+  isAddingWorkNote = false,
+  comments,
+  isCommentsLoading = false,
+  isCommentsError = false,
 }: FaultDetailPageProps) {
   const { t } = useTranslation();
   const { confirm, confirmDialog } = useConfirmDialog();
@@ -140,6 +182,8 @@ export function FaultDetailPage({
   const [confirmRating, setConfirmRating] = useState<number | undefined>();
   const [confirmFeedback, setConfirmFeedback] = useState('');
   const [reopenReason, setReopenReason] = useState('');
+  const [assignee, setAssignee] = useState(fault.assignedTo ?? '');
+  const [workNote, setWorkNote] = useState('');
 
   const statusLabels: Record<FaultStatus, string> = {
     new: t('faults.statusNew'),
@@ -180,6 +224,24 @@ export function FaultDetailPage({
   const canConfirm = fault.status === 'resolved';
   const canReopen = fault.status === 'closed';
   const canWithdraw = fault.status === 'new' && !!onWithdraw;
+  const canAssign = isManager && !!onAssign && ASSIGNABLE_STATUSES.includes(fault.status);
+  const canAddWorkNote = isManager && !!onAddWorkNote;
+  const showComments = isManager && comments !== undefined;
+
+  const handleAssign = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (assignee && assignee !== fault.assignedTo) {
+      onAssign?.(assignee);
+    }
+  };
+
+  const handleAddWorkNote = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (workNote.trim()) {
+      onAddWorkNote?.(workNote.trim());
+      setWorkNote('');
+    }
+  };
 
   const handleAddComment = (e: React.FormEvent) => {
     e.preventDefault();
@@ -386,6 +448,77 @@ export function FaultDetailPage({
             <FaultTimeline entries={timeline} />
           </div>
 
+          {/* Comments & work notes (manager) */}
+          {showComments && (
+            <section
+              aria-labelledby="fault-comments-heading"
+              className="bg-white rounded-lg shadow p-6"
+            >
+              <h3 id="fault-comments-heading" className="text-lg font-semibold text-gray-900 mb-4">
+                {t('faults.manage.commentsTitle')}
+              </h3>
+              {isCommentsLoading ? (
+                <p className="text-sm text-gray-500">{t('common.loading')}</p>
+              ) : isCommentsError ? (
+                <p className="text-sm text-red-600" role="alert">
+                  {t('faults.manage.commentsFailed')}
+                </p>
+              ) : comments.length === 0 ? (
+                <p className="text-sm text-gray-500">{t('faults.manage.noComments')}</p>
+              ) : (
+                <ul className="space-y-3">
+                  {comments.map((c) => (
+                    <li key={c.id} className="border-l-2 border-gray-200 pl-3">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                        <span className="font-medium text-gray-800">
+                          {c.authorName || t('faults.manage.unknownAuthor')}
+                        </span>
+                        <span>{new Date(c.createdAt).toLocaleString(getActiveLocale())}</span>
+                        {c.kind === 'work_note' && (
+                          <span className="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">
+                            {t('faults.manage.workNote')}
+                          </span>
+                        )}
+                        {c.isInternal && (
+                          <span className="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-800">
+                            {t('faults.manage.internal')}
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-1 text-sm text-gray-700 whitespace-pre-wrap">{c.content}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+
+          {/* Add work note (manager) */}
+          {canAddWorkNote && (
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                {t('faults.manage.workNoteTitle')}
+              </h3>
+              <form onSubmit={handleAddWorkNote} aria-label={t('faults.manage.workNoteTitle')}>
+                <textarea
+                  value={workNote}
+                  onChange={(e) => setWorkNote(e.target.value)}
+                  rows={3}
+                  aria-label={t('faults.manage.workNoteTitle')}
+                  placeholder={t('faults.manage.workNotePlaceholder')}
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+                <button
+                  type="submit"
+                  disabled={!workNote.trim() || isAddingWorkNote}
+                  className="mt-3 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                >
+                  {t('faults.manage.addWorkNote')}
+                </button>
+              </form>
+            </div>
+          )}
+
           {/* Add Comment */}
           <div className="bg-white rounded-lg shadow p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('faults.addComment')}</h3>
@@ -476,6 +609,44 @@ export function FaultDetailPage({
               )}
             </dl>
           </div>
+
+          {/* Assignment (manager) */}
+          {canAssign && (
+            <div className="bg-white rounded-lg shadow p-6">
+              <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                {t('faults.manage.assignTitle')}
+              </h3>
+              {technicians && technicians.length > 0 ? (
+                <form onSubmit={handleAssign} className="space-y-3">
+                  <label htmlFor="fault-assignee" className="block text-sm text-gray-500">
+                    {t('faults.manage.assignee')}
+                  </label>
+                  <select
+                    id="fault-assignee"
+                    value={assignee}
+                    onChange={(e) => setAssignee(e.target.value)}
+                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+                  >
+                    <option value="">{t('faults.manage.selectAssignee')}</option>
+                    {technicians.map((tech) => (
+                      <option key={tech.id} value={tech.id}>
+                        {tech.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="submit"
+                    disabled={!assignee || assignee === fault.assignedTo || isAssigning}
+                    className="w-full px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {isAssigning ? t('faults.manage.assigning') : t('faults.manage.assign')}
+                  </button>
+                </form>
+              ) : (
+                <p className="text-sm text-gray-500">{t('faults.manage.noStaff')}</p>
+              )}
+            </div>
+          )}
 
           {/* AI Suggestion (if available) */}
           {fault.aiCategory && fault.aiConfidence && (

@@ -103,6 +103,71 @@ pub trait AuditWriter: Send + Sync {
         ip: Option<&str>,
         user_agent: Option<&str>,
     ) -> Result<RecordedAuditEvent, AdminError>;
+
+    /// Like [`AuditWriter::record`], plus an operator-supplied free-text
+    /// `reason` (e.g. "why did you flip this flag"). Unlike the payload, the
+    /// reason is stored verbatim: the operator writes it *for* the audit
+    /// trail. The default implementation drops the reason, so test writers
+    /// need not care.
+    #[allow(clippy::too_many_arguments)]
+    async fn record_with_reason(
+        &self,
+        actor_id: Option<Uuid>,
+        capability: Capability,
+        outcome: AuditOutcome,
+        target_type: Option<&str>,
+        target_id: Option<Uuid>,
+        payload: Option<&serde_json::Value>,
+        reason: Option<&str>,
+        ip: Option<&str>,
+        user_agent: Option<&str>,
+    ) -> Result<RecordedAuditEvent, AdminError> {
+        let _ = reason;
+        self.record(
+            actor_id,
+            capability,
+            outcome,
+            target_type,
+            target_id,
+            payload,
+            ip,
+            user_agent,
+        )
+        .await
+    }
+}
+
+/// Maximum stored length (in chars) of an operator audit reason.
+pub const AUDIT_REASON_MAX_CHARS: usize = 1000;
+
+/// Normalise an operator audit reason: trimmed, `None` when blank, and capped
+/// at [`AUDIT_REASON_MAX_CHARS`] characters.
+pub fn normalize_audit_reason(reason: Option<&str>) -> Option<String> {
+    let trimmed = reason?.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    Some(trimmed.chars().take(AUDIT_REASON_MAX_CHARS).collect())
+}
+
+/// Build the `details` JSONB stored by [`PgAuditWriter`].
+fn audit_details(
+    capability: Capability,
+    outcome: AuditOutcome,
+    payload: Option<&serde_json::Value>,
+    reason: Option<&str>,
+) -> serde_json::Value {
+    let payload_hash = payload.map(hash_payload);
+    let mut details = serde_json::json!({
+        "capability": capability.as_str(),
+        "outcome": outcome.as_str(),
+        "payload_hash": payload_hash,
+        "source": "admin_core",
+    });
+    if let Some(reason) = normalize_audit_reason(reason) {
+        details["reason"] = serde_json::Value::String(reason);
+    }
+    details
 }
 
 /// SHA-256 hash a JSON payload. Returns hex.
@@ -140,13 +205,33 @@ impl AuditWriter for PgAuditWriter {
         ip: Option<&str>,
         user_agent: Option<&str>,
     ) -> Result<RecordedAuditEvent, AdminError> {
-        let payload_hash = payload.map(hash_payload);
-        let details = serde_json::json!({
-            "capability": capability.as_str(),
-            "outcome": outcome.as_str(),
-            "payload_hash": payload_hash,
-            "source": "admin_core",
-        });
+        self.record_with_reason(
+            actor_id,
+            capability,
+            outcome,
+            target_type,
+            target_id,
+            payload,
+            None,
+            ip,
+            user_agent,
+        )
+        .await
+    }
+
+    async fn record_with_reason(
+        &self,
+        actor_id: Option<Uuid>,
+        capability: Capability,
+        outcome: AuditOutcome,
+        target_type: Option<&str>,
+        target_id: Option<Uuid>,
+        payload: Option<&serde_json::Value>,
+        reason: Option<&str>,
+        ip: Option<&str>,
+        user_agent: Option<&str>,
+    ) -> Result<RecordedAuditEvent, AdminError> {
+        let details = audit_details(capability, outcome, payload, reason);
 
         // We use the existing `audit_action` enum's `resource_accessed` slot
         // because Phase 5 actions are read/write of *resources* through the
@@ -232,6 +317,36 @@ mod tests {
         h.insert("x-forwarded-for", long.parse().unwrap());
         assert_eq!(client_ip_from_headers(&h).unwrap().len(), AUDIT_IP_MAX_LEN);
         assert_eq!(truncate_audit_ip("::1"), "::1");
+    }
+
+    #[test]
+    fn reason_is_normalised_and_stored_in_details() {
+        assert_eq!(normalize_audit_reason(None), None);
+        assert_eq!(normalize_audit_reason(Some("   ")), None);
+        assert_eq!(
+            normalize_audit_reason(Some("  rollout  ")).as_deref(),
+            Some("rollout")
+        );
+        let long = "é".repeat(AUDIT_REASON_MAX_CHARS + 5);
+        assert_eq!(
+            normalize_audit_reason(Some(&long)).unwrap().chars().count(),
+            AUDIT_REASON_MAX_CHARS
+        );
+
+        let d = audit_details(
+            Capability::FeatureFlagsWrite,
+            AuditOutcome::Allowed,
+            None,
+            Some(" why "),
+        );
+        assert_eq!(d["reason"], "why");
+        let d = audit_details(
+            Capability::FeatureFlagsWrite,
+            AuditOutcome::Allowed,
+            None,
+            None,
+        );
+        assert!(d.get("reason").is_none());
     }
 
     #[test]

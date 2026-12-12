@@ -468,8 +468,8 @@ impl Scheduler {
 
     /// Send reminders for votes ending soon.
     pub(super) async fn send_vote_reminders(&self) -> Result<(), sqlx::Error> {
-        // Active votes ending within the reminder window that have NOT been
-        // reminded in the last ~5 minutes. The persistent `last_reminder_at`
+        // Active votes ending within the reminder window that have NOT yet
+        // been reminded for this window. The persistent `last_reminder_at`
         // dedup lives in the repo query so the ~60s tick can't re-spam
         // non-voters for the whole window (mirrors payment-reminder #1790).
         let votes_ending_soon = self
@@ -514,8 +514,8 @@ impl Scheduler {
                             sent_count = sent,
                             "Sent vote reminder notifications"
                         );
-                        // Stamp the vote so subsequent ticks within the
-                        // ~5-minute dedup window skip it. Failure here is
+                        // Stamp the vote so subsequent ticks skip it for the
+                        // rest of the reminder window (one reminder per window). Failure here is
                         // logged but not fatal — the next tick re-evaluates.
                         if let Err(e) = self.vote_repo.mark_vote_reminder_sent(vote.id).await {
                             tracing::warn!(

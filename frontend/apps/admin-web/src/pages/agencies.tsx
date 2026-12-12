@@ -110,7 +110,12 @@ const AgenciesPage: React.FC = () => {
   // N9+: Add Domain action — wired to POST /api/v1/admin/agencies/{id}/domains.
   const handleAddDomain = useCallback(
     async (agency: Agency) => {
-      const host = window.prompt(`Enter domain to add to ${agency.name}:`);
+      const host = window.prompt(
+        t('admin.agencies.addDomainPrompt', {
+          name: agency.name,
+          defaultValue: 'Enter domain to add to {{name}}:',
+        })
+      );
       if (!host) return;
       try {
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -126,7 +131,9 @@ const AgenciesPage: React.FC = () => {
             type: 'success',
             title: t('admin.agencies.toast.domainAddedTitle', { defaultValue: 'Domain added' }),
             message: t('admin.agencies.toast.domainAddedMessage', {
-              defaultValue: `Domain "${host}" added to ${agency.name}.`,
+              host,
+              name: agency.name,
+              defaultValue: 'Domain "{{host}}" added to {{name}}.',
             }),
           });
           await queryClient.invalidateQueries({ queryKey: adminKeys.agencies() });
@@ -216,9 +223,8 @@ const AgenciesPage: React.FC = () => {
           {
             label: t('admin.agencies.actions.addDomain'),
             capability: 'agencies_write',
-            // Calls POST /api/v1/admin/agencies/{id}/domains (returns 501 until
-            // domain provisioning service is delivered; shows "not yet implemented"
-            // toast in that case).
+            // Calls POST /api/v1/admin/agencies/{id}/domains (201 on success;
+            // validation / conflict errors surface as an error toast).
             onClick: (a) => {
               void handleAddDomain(a);
             },

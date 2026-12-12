@@ -92,6 +92,9 @@ fn default_priority() -> i32 {
 /// deliver/enqueue.
 #[derive(Debug, Clone)]
 pub struct WorkflowNotification {
+    /// Organization the workflow belongs to. Concrete user-id targets must be
+    /// active members of it (R20.3).
+    pub organization_id: uuid::Uuid,
     /// Notification title (templates already substituted).
     pub title: String,
     /// Notification message (templates already substituted).
@@ -236,6 +239,26 @@ impl NotificationSink for NotificationServiceSink {
             }
         }
 
+        if user_ids.is_empty() {
+            return Ok(0);
+        }
+
+        // R20.3: a workflow is org-scoped, so it may only notify active members
+        // of its own organization. Without this a workflow author could deliver
+        // to any user UUID platform-wide (cross-tenant notification injection).
+        let requested = user_ids.len();
+        let user_ids = self
+            .service
+            .filter_active_org_members(notification.organization_id, &user_ids)
+            .await
+            .map_err(|e| e.to_string())?;
+        if user_ids.len() < requested {
+            tracing::warn!(
+                organization_id = %notification.organization_id,
+                dropped = requested - user_ids.len(),
+                "Workflow notification targets outside the organization were skipped"
+            );
+        }
         if user_ids.is_empty() {
             return Ok(0);
         }
@@ -390,6 +413,7 @@ impl ActionExecutor for NotificationExecutor {
         );
 
         let notification = WorkflowNotification {
+            organization_id: context.organization_id,
             title: title.clone(),
             message: message.clone(),
             targets: targets.clone(),

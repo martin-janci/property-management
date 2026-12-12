@@ -23,7 +23,6 @@ import type {
   ResolveFaultRequest,
   TriageFaultRequest,
   UpdateFaultRequest,
-  WorkNote,
 } from './types';
 
 const API_BASE = '/api/v1/faults';
@@ -173,26 +172,61 @@ export async function reopenFault(id: string, reason: string): Promise<FaultSumm
 // Comments & Notes
 // ============================================================================
 
-/** List comments on a fault */
+/**
+ * List comments and work notes on a fault.
+ *
+ * The api-server answers `GET /faults/{id}/comments` with the fault timeline
+ * (`TimelineResponse { entries }`, internal entries only for managers), so the
+ * `comment` / `work_note` entries are picked out and mapped to `FaultComment`.
+ */
 export async function listFaultComments(faultId: string): Promise<FaultComment[]> {
-  const response = await fetchApi<{ comments: FaultComment[] }>(`${API_BASE}/${faultId}/comments`);
-  return response.comments;
+  const response = await fetchApi<{ entries?: FaultTimelineEntry[] }>(
+    `${API_BASE}/${faultId}/comments`
+  );
+  return (response.entries ?? [])
+    .filter((e) => e.action === 'comment' || e.action === 'work_note')
+    .map((e) => ({
+      id: e.id,
+      fault_id: e.fault_id,
+      author_id: e.user_id,
+      author_name: e.user_name ?? undefined,
+      content: e.note ?? '',
+      is_internal: e.is_internal,
+      kind: e.action === 'work_note' ? 'work_note' : 'comment',
+      created_at: e.created_at,
+    }));
 }
 
-/** Add a comment to a fault */
-export async function addComment(faultId: string, data: AddCommentRequest): Promise<FaultComment> {
-  return fetchApi<FaultComment>(`${API_BASE}/${faultId}/comments`, {
+/** POST that answers with an empty body (201/204) — no JSON to parse. */
+async function postNoContent(url: string, body: unknown): Promise<void> {
+  const response = await authenticatedFetch(url, {
     method: 'POST',
-    body: JSON.stringify(data),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ message: 'Request failed' }));
+    throw new Error(error.message || `HTTP ${response.status}`);
+  }
+}
+
+/**
+ * Add a comment to a fault. The api-server reads the body as `note` (not
+ * `content`) and answers `201 Created` with no body.
+ */
+export async function addComment(faultId: string, data: AddCommentRequest): Promise<void> {
+  await postNoContent(`${API_BASE}/${faultId}/comments`, {
+    note: data.content,
+    is_internal: data.is_internal ?? false,
   });
 }
 
-/** Add a work note to a fault */
-export async function addWorkNote(faultId: string, data: AddWorkNoteRequest): Promise<WorkNote> {
-  return fetchApi<WorkNote>(`${API_BASE}/${faultId}/work-notes`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+/**
+ * Add a work note to a fault (manager or assigned technician). Body field is
+ * `note`; the api-server answers `201 Created` with no body.
+ */
+export async function addWorkNote(faultId: string, data: AddWorkNoteRequest): Promise<void> {
+  await postNoContent(`${API_BASE}/${faultId}/work-notes`, { note: data.content });
 }
 
 // ============================================================================
@@ -253,12 +287,15 @@ export async function deleteAttachment(faultId: string, attachmentId: string): P
 // Timeline
 // ============================================================================
 
-/** Get fault timeline */
+/**
+ * Get fault timeline.
+ *
+ * The backend has no `/faults/{id}/timeline` route; the timeline is embedded in
+ * the fault detail payload (`GET /api/v1/faults/{id}` → `timeline`).
+ */
 export async function getFaultTimeline(faultId: string): Promise<FaultTimelineEntry[]> {
-  const response = await fetchApi<{ entries: FaultTimelineEntry[] }>(
-    `${API_BASE}/${faultId}/timeline`
-  );
-  return response.entries;
+  const detail = await getFault(faultId);
+  return detail.timeline ?? [];
 }
 
 // ============================================================================

@@ -5,8 +5,9 @@
 //! ~60s scheduler tick and re-selected every active vote ending inside the
 //! reminder window on every tick, re-notifying all non-voters each time. There
 //! was no guard, so owners were spammed with a reminder every minute for the
-//! whole window. The fix adds `votes.last_reminder_at` plus a ~5-minute dedup
-//! predicate (mirroring `invoices.last_payment_reminder_at`, #1790).
+//! whole window. The fix adds `votes.last_reminder_at` plus a dedup
+//! predicate (mirroring `invoices.last_payment_reminder_at`, #1790), later
+//! widened to the whole reminder window (one reminder per window).
 //!
 //! These tests seed real votes around the reminder window and call the actual
 //! repo methods. They FAIL on pre-fix code, where the `last_reminder_at`
@@ -88,7 +89,7 @@ fn ids(votes: &[db::models::Vote]) -> Vec<Uuid> {
 
 /// IG3 (core): once an in-window active vote is stamped via
 /// `mark_vote_reminder_sent`, it must drop out of the reminder sweep for the
-/// ~5-minute cooldown — proving the persistent dedup that stops the ~60s tick
+/// rest of the reminder window — proving the persistent dedup that stops the ~60s tick
 /// from re-spamming non-voters for the whole window. On pre-fix code this test
 /// can't compile (no `last_reminder_at` column / `mark_vote_reminder_sent`),
 /// and behaviourally the vote would be returned on every call.
@@ -115,7 +116,7 @@ async fn reminder_is_not_resent_after_stamp(pool: PgPool) {
     let second = repo.find_votes_due_for_reminder(1).await.unwrap();
     assert!(
         !ids(&second).contains(&vote),
-        "a just-reminded vote must be skipped within the ~5-minute dedup window"
+        "a just-reminded vote must be skipped for the rest of its reminder window"
     );
 }
 
@@ -145,5 +146,29 @@ async fn reminder_window_boundary(pool: PgPool) {
     assert!(
         !due.contains(&ended),
         "an already-ended vote must never be reminded"
+    );
+}
+
+/// Gap audit R19.1: the dedup must cover the WHOLE reminder window, not a
+/// ~5-minute cooldown. A vote reminded 2 hours ago (well past the old 5-minute
+/// window but inside the 1-day window) must not be reminded again.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn reminder_sent_once_per_window(pool: PgPool) {
+    let repo = VoteRepository::new(pool.clone());
+    let org = seed_org(&pool, "once").await;
+    let user = seed_user(&pool, "once@vote-reminder.test").await;
+    let building = seed_building(&pool, org).await;
+    let vote = seed_active_vote(&pool, org, building, user, "V-ONCE", 12).await;
+
+    sqlx::query("UPDATE votes SET last_reminder_at = NOW() - INTERVAL '2 hours' WHERE id = $1")
+        .bind(vote)
+        .execute(&pool)
+        .await
+        .expect("backdate stamp");
+
+    let due = ids(&repo.find_votes_due_for_reminder(1).await.unwrap());
+    assert!(
+        !due.contains(&vote),
+        "a vote already reminded in this window must not be reminded again"
     );
 }

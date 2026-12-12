@@ -171,10 +171,14 @@ async fn lease_read_paths_project_units_designation_as_unit_label(pool: PgPool) 
     );
 
     // 3) Expiring-leases list — joins units for `unit_name`.
+    let mut conn = pool.acquire().await.expect("acquire connection");
     let overview = repo
-        .get_expiration_overview_rls(&pool, org)
+        .get_expiration_overview_rls(&mut conn, org)
         .await
         .expect("get_expiration_overview must not 42703 on the units join (#2076)");
+    drop(conn);
+    // Round 33: total_active_leases used to be hardcoded to -1.
+    assert_eq!(overview.total_active_leases, 1);
     assert_eq!(
         overview.expiring_30_days.len(),
         1,
@@ -277,15 +281,20 @@ async fn lease_rls_detail_and_write_paths_decode_enum_status(pool: PgPool) {
 
     // 2) get_lease_with_details_rls — the exact #2169 500. Pre-fix used
     //    `SELECT *` and failed at fetch on the `status` enum.
+    let mut conn = pool.acquire().await.expect("acquire connection");
     let details = repo
-        .get_lease_with_details_rls(&pool, created.id)
+        .get_lease_with_details_rls(&mut conn, created.id)
         .await
         .expect("get_lease_with_details_rls must not ColumnDecode on status (#2169)")
         .expect("the created lease must be found");
+    drop(conn);
     assert_eq!(
         details.lease.status, "draft",
         "RLS detail lease status must decode via LEASE_COLUMNS status::text"
     );
+    // Round 33: the RLS detail used to return blank unit/building labels.
+    assert_eq!(details.unit_name, "B-202-RLS");
+    assert_eq!(details.building_name, "Join Tower");
 
     // 3) terminate_lease_rls — UPDATE ... RETURNING LEASE_COLUMNS. Exercises the
     //    `termination_reason` enum decode as well as `status`.

@@ -47,3 +47,25 @@ export function changedFlags(
 ): BackendFeatureFlag[] {
   return flags.filter((f) => (submitted[f.key] === true) !== f.is_enabled);
 }
+
+/** Body for `PUT /platform-admin/feature-flags/{id}`. */
+export interface FeatureFlagUpdateBody {
+  is_enabled: boolean;
+  reason?: string;
+}
+
+/**
+ * Explicit-set body for one changed flag: the submitted target value (not a
+ * toggle, so a concurrent change by another operator is never inverted) plus
+ * the operator's audit reason when one was given.
+ */
+export function flagUpdateBody(
+  submitted: Record<string, unknown>,
+  flag: BackendFeatureFlag,
+  reason: string
+): FeatureFlagUpdateBody {
+  const body: FeatureFlagUpdateBody = { is_enabled: submitted[flag.key] === true };
+  const trimmed = reason.trim();
+  if (trimmed) body.reason = trimmed;
+  return body;
+}

@@ -249,9 +249,6 @@ function ConnectionCard({
         >
           {syncMutation.isPending ? t('syncing') : t('syncNow')}
         </button>
-        <button type="button" className="action-button settings">
-          {t('settings')}
-        </button>
         <button
           type="button"
           className="action-button delete"

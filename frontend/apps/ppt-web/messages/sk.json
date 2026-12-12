@@ -1300,7 +1300,28 @@
     "confirmFailed": "Nepodarilo sa potvrdiť vyriešenie",
     "reopenFailed": "Nepodarilo sa znovu otvoriť poruchu",
     "commentFailed": "Nepodarilo sa pridať komentár",
-    "attachmentDeleteFailed": "Nepodarilo sa odstrániť prílohu"
+    "attachmentDeleteFailed": "Nepodarilo sa odstrániť prílohu",
+    "manage": {
+      "assignTitle": "Priradenie",
+      "assignee": "Riešiteľ",
+      "selectAssignee": "Vyberte zamestnanca",
+      "assign": "Priradiť",
+      "assigning": "Priraďuje sa…",
+      "noStaff": "Nie sú k dispozícii žiadni zamestnanci",
+      "assigned": "Porucha bola priradená",
+      "assignFailed": "Poruchu sa nepodarilo priradiť",
+      "workNoteTitle": "Pridať pracovnú poznámku",
+      "workNotePlaceholder": "Popíšte vykonanú prácu…",
+      "addWorkNote": "Pridať pracovnú poznámku",
+      "workNoteAdded": "Pracovná poznámka bola pridaná",
+      "workNoteFailed": "Pracovnú poznámku sa nepodarilo pridať",
+      "commentsTitle": "Komentáre a pracovné poznámky",
+      "noComments": "Zatiaľ žiadne komentáre.",
+      "commentsFailed": "Komentáre sa nepodarilo načítať",
+      "internal": "Interné",
+      "workNote": "Pracovná poznámka",
+      "unknownAuthor": "Neznámy"
+    }
   },
   "buildings": {
     "title": "Budovy",
@@ -2870,7 +2891,10 @@
         "removeNamed": "Odstrániť {{name}}",
         "categoryRequired": "Zadajte názov kategórie",
         "nameRequired": "Zadajte názov položky",
-        "amountInvalid": "Zadajte platnú sumu"
+        "amountInvalid": "Zadajte platnú sumu",
+        "editAmount": "Upraviť sumu",
+        "editAmountNamed": "Upraviť rozpočtovanú sumu pre {{name}}",
+        "saveAmount": "Uložiť"
       },
       "actuals": {
         "record": "Zapísať čerpanie",
@@ -2879,7 +2903,11 @@
         "amount": "Čerpaná suma",
         "date": "Dátum",
         "save": "Uložiť",
-        "dateRequired": "Zadajte dátum"
+        "dateRequired": "Zadajte dátum",
+        "history": "História výdavkov",
+        "historyNamed": "Zobraziť históriu výdavkov pre {{name}}",
+        "noActuals": "Zatiaľ nie sú zaznamenané žiadne výdavky.",
+        "loadFailed": "Nepodarilo sa načítať históriu výdavkov"
       },
       "actions": {
         "submit": "Odoslať na schválenie",
@@ -2902,7 +2930,22 @@
         "itemAddFailed": "Položku sa nepodarilo pridať",
         "itemRemoveFailed": "Položku sa nepodarilo odstrániť",
         "actualRecorded": "Čerpanie bolo zapísané",
-        "actualFailed": "Čerpanie sa nepodarilo zapísať"
+        "actualFailed": "Čerpanie sa nepodarilo zapísať",
+        "updated": "Rozpočet bol aktualizovaný",
+        "updateFailed": "Rozpočet sa nepodarilo aktualizovať",
+        "itemUpdated": "Položka bola aktualizovaná",
+        "itemUpdateFailed": "Položku sa nepodarilo aktualizovať"
+      },
+      "editBudget": {
+        "open": "Upraviť",
+        "title": "Upraviť rozpočet",
+        "save": "Uložiť zmeny"
+      },
+      "variance": {
+        "title": "Odchýlka podľa kategórie",
+        "amount": "Odchýlka",
+        "percent": "Odchýlka %",
+        "empty": "Zatiaľ žiadne súčty kategórií."
       }
     }
   },
@@ -3435,9 +3478,7 @@
         "suspendedTitle": "Agentúra pozastavená",
         "suspendedMessage": "{{name}} bola pozastavená.",
         "suspendFailedTitle": "Pozastavenie zlyhalo",
-        "suspendFailedMessage": "Pozastavenie zlyhalo",
-        "notWiredTitle": "Zatiaľ nezapojené",
-        "notWiredMessage": "Táto funkcia zatiaľ nie je k dispozícii."
+        "suspendFailedMessage": "Pozastavenie zlyhalo"
       }
     },
     "users": {
@@ -3738,6 +3779,36 @@
         "title": "Odstrániť plán?",
         "message": "Plán „{{name}}“ a jeho história spustení budú odstránené.",
         "confirm": "Odstrániť"
+      }
+    },
+    "builder": {
+      "detailsTitle": "Podrobnosti prehľadu",
+      "nameLabel": "Názov prehľadu",
+      "namePlaceholder": "Mesačný prehľad príjmov",
+      "descriptionLabel": "Popis",
+      "descriptionPlaceholder": "Voliteľný popis toho, čo prehľad zobrazuje",
+      "dataSourceLabel": "Zdroj údajov",
+      "isPublicLabel": "Sprístupniť tento prehľad ostatným používateľom",
+      "fieldsTitle": "Vyberte polia",
+      "visualizationTitle": "Vizualizácia",
+      "chartTypes": {
+        "table": "Tabuľka",
+        "bar": "Stĺpcový graf",
+        "line": "Čiarový graf",
+        "pie": "Koláčový graf",
+        "area": "Plošný graf",
+        "stacked_bar": "Skladaný stĺpcový graf"
+      },
+      "preview": "Náhľad prehľadu",
+      "loading": "Načítava sa...",
+      "cancel": "Zrušiť",
+      "save": "Uložiť prehľad",
+      "saving": "Ukladá sa...",
+      "errors": {
+        "nameRequired": "Názov prehľadu je povinný",
+        "fieldsRequired": "Vyberte aspoň jedno pole",
+        "previewFieldsRequired": "Pre náhľad vyberte aspoň jedno pole",
+        "previewFailed": "Náhľad zlyhal"
       }
     }
   },

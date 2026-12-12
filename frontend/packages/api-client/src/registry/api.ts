@@ -40,6 +40,33 @@ const handleResponse = async <T>(response: Response): Promise<T> => {
   return response.json();
 };
 
+/** Backend `ParkingSpot` / `ParkingSpotWithDetails` row (snake_case). */
+interface BackendParkingSpot {
+  id: string;
+  building_id: string;
+  spot_number: string;
+  floor_level?: string | null;
+  assigned_to_unit_id?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Backend `ParkingSpotListResponse`. */
+interface BackendParkingSpotListResponse {
+  spots: BackendParkingSpot[];
+  total: number;
+}
+
+const toParkingSpot = (spot: BackendParkingSpot): ParkingSpot => ({
+  id: spot.id,
+  buildingId: spot.building_id,
+  spotNumber: spot.spot_number,
+  level: spot.floor_level ?? undefined,
+  isAssigned: spot.assigned_to_unit_id != null,
+  createdAt: spot.created_at,
+  updatedAt: spot.updated_at,
+});
+
 export const createRegistryApi = (config: ApiConfig) => {
   const baseUrl = `${config.baseUrl}/api/v1/registry`;
   const headers = buildHeaders(config);
@@ -267,46 +294,70 @@ export const createRegistryApi = (config: ApiConfig) => {
     // Parking Spot Operations (Story 57.6)
     // ========================================================================
 
+    // Backend: `/api/v1/registry/parking-spots[/{id}]` (routes/registry.rs) —
+    // there is no building-nested parking route; the building is a
+    // `building_id` query filter on list and a body field on create. The
+    // backend speaks snake_case (`ParkingSpotWithDetails`), so responses are
+    // adapted to the client's camelCase `ParkingSpot` here.
     parkingSpots: {
       /**
        * List parking spots in building
+       *
+       * `level` / `zone` filters are not supported by the backend
+       * (`ParkingSpotQuery` has building_id, is_available, is_covered,
+       * limit, offset) and are ignored.
        */
       list: async (
         buildingId: string,
         params?: ListParkingSpotsParams
       ): Promise<ParkingSpotListResponse> => {
+        const page = params?.page && params.page > 0 ? params.page : 1;
+        const pageSize = params?.pageSize && params.pageSize > 0 ? params.pageSize : 50;
         const searchParams = new URLSearchParams();
-        if (params?.page) searchParams.set('page', params.page.toString());
-        if (params?.pageSize) searchParams.set('pageSize', params.pageSize.toString());
+        searchParams.set('building_id', buildingId);
         if (params?.available !== undefined)
-          searchParams.set('available', params.available.toString());
-        if (params?.level) searchParams.set('level', params.level);
-        if (params?.zone) searchParams.set('zone', params.zone);
+          searchParams.set('is_available', params.available.toString());
+        searchParams.set('limit', pageSize.toString());
+        searchParams.set('offset', ((page - 1) * pageSize).toString());
 
-        const url = searchParams.toString()
-          ? `${baseUrl}/buildings/${buildingId}/parking-spots?${searchParams}`
-          : `${baseUrl}/buildings/${buildingId}/parking-spots`;
-        const response = await fetch(url, { headers });
-        return handleResponse(response);
+        const response = await fetch(`${baseUrl}/parking-spots?${searchParams}`, { headers });
+        const body = await handleResponse<BackendParkingSpotListResponse>(response);
+        return {
+          items: (body.spots ?? []).map(toParkingSpot),
+          total: body.total,
+          page,
+          pageSize,
+          totalPages: Math.max(1, Math.ceil(body.total / pageSize)),
+        };
       },
 
       /**
        * Create parking spot
+       *
+       * `zone` has no backend column and is not sent.
        */
       create: async (buildingId: string, data: CreateParkingSpotRequest): Promise<ParkingSpot> => {
-        const response = await fetch(`${baseUrl}/buildings/${buildingId}/parking-spots`, {
+        const response = await fetch(`${baseUrl}/parking-spots`, {
           method: 'POST',
           headers,
-          body: JSON.stringify(data),
+          body: JSON.stringify({
+            building_id: buildingId,
+            spot_number: data.spotNumber,
+            floor_level: data.level,
+          }),
         });
-        return handleResponse(response);
+        const body = await handleResponse<{ spot: BackendParkingSpot }>(response);
+        return toParkingSpot(body.spot);
       },
 
       /**
        * Delete parking spot (unassigned only)
+       *
+       * `buildingId` is kept for API compatibility (cache invalidation in the
+       * hooks); the backend route is keyed by spot id only.
        */
-      delete: async (buildingId: string, spotId: string): Promise<void> => {
-        const response = await fetch(`${baseUrl}/buildings/${buildingId}/parking-spots/${spotId}`, {
+      delete: async (_buildingId: string, spotId: string): Promise<void> => {
+        const response = await fetch(`${baseUrl}/parking-spots/${spotId}`, {
           method: 'DELETE',
           headers,
         });

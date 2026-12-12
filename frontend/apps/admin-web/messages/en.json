@@ -10,25 +10,90 @@
         "members": "Members",
         "name": "Name",
         "slug": "Slug",
-        "status": "Status"
+        "status": "Status",
+        "created": "Created"
       },
+      "addDomainPrompt": "Enter domain to add to {{name}}:",
       "empty": "No agencies found.",
       "helpTooltip": "Agencies group users and buildings under a single tenant organisation. Suspend an agency to block all logins immediately.",
       "loadError": "Failed to load agencies: {{message}}",
       "loading": "Loading agencies…",
       "title": "Agencies",
       "toast": {
-        "notWiredMessage": "TODO: POST /admin/agencies/{{id}}/domains/add",
-        "notWiredTitle": "Not yet wired",
         "suspendFailedMessage": "Suspend failed",
         "suspendFailedTitle": "Suspend failed",
         "suspendedMessage": "{{name}} has been suspended.",
-        "suspendedTitle": "Agency suspended"
+        "suspendedTitle": "Agency suspended",
+        "domainAddedMessage": "Domain \"{{host}}\" added to {{name}}.",
+        "domainAddedTitle": "Domain added",
+        "domainFailedTitle": "Failed to add domain"
       },
-      "unknownError": "Unknown error"
+      "unknownError": "Unknown error",
+      "suspendDialog": {
+        "title": "Suspend {{name}}?"
+      }
     },
     "announcements": {
-      "helpTooltip": "System-wide banners shown to all Property Management users. Set a start/end time to schedule announcements automatically."
+      "helpTooltip": "System-wide banners shown to all Property Management users. Set a start/end time to schedule announcements automatically.",
+      "ackBadge": "ACK",
+      "backToList": "Back to list",
+      "col": {
+        "actions": "Actions",
+        "expireAt": "Expire at",
+        "publishAt": "Publish at",
+        "severity": "Severity",
+        "status": "Status",
+        "title": "Title"
+      },
+      "create": {
+        "heading": "New system announcement"
+      },
+      "createError": "Failed to create",
+      "createSuccess": "Announcement created",
+      "deleteDialog": {
+        "body": "This will soft-delete the announcement. Type its title to confirm.",
+        "confirmLabel": "Type the title to confirm",
+        "title": "Delete announcement?"
+      },
+      "deleteError": "Failed to delete",
+      "deleteSuccess": "Announcement deleted",
+      "edit": {
+        "heading": "Edit announcement"
+      },
+      "empty": "No announcements yet. Create one to show a banner to all organisations.",
+      "form": {
+        "create": "Create announcement",
+        "endAt": "Expire at",
+        "endAtOptional": "optional",
+        "isDismissible": "Users can dismiss",
+        "message": "Message",
+        "messagePlaceholder": "Detailed description shown below the title",
+        "preview": "Banner preview",
+        "requiresAck": "Requires acknowledgment",
+        "save": "Save changes",
+        "severity": "Severity",
+        "startAt": "Publish at",
+        "title": "Title",
+        "titlePlaceholder": "Short headline visible in the banner"
+      },
+      "heading": "System Announcements",
+      "loadError": "Failed to load announcements",
+      "navLabel": "Announcements",
+      "new": "New announcement",
+      "severity": {
+        "critical": "Critical",
+        "info": "Info",
+        "warning": "Warning"
+      },
+      "showDeleted": "Show deleted",
+      "status": {
+        "active": "Active",
+        "expired": "Expired",
+        "scheduled": "Scheduled"
+      },
+      "tableLabel": "System announcements",
+      "updateError": "Failed to update",
+      "updateSuccess": "Announcement updated"
     },
     "audit": {
       "columns": {
@@ -85,7 +150,10 @@
       "retry": "Retry",
       "save": "Save",
       "saveFailed": "Save failed.",
-      "saving": "Saving…"
+      "saving": "Saving…",
+      "load": "Load",
+      "refresh": "Refresh",
+      "refreshing": "Refreshing…"
     },
     "featureFlags": {
       "fields": {
@@ -96,7 +164,49 @@
       "helpTooltip": "Feature flags take effect immediately for all users in the affected tenant. Use the kill switch with caution.",
       "title": "Feature Flags",
       "warning": "Per-tenant kill switch — changes take effect immediately for every user in this tenant.",
-      "loadFailed": "Could not load feature flags from the server. Saving is disabled."
+      "loadFailed": "Could not load feature flags from the server. Saving is disabled.",
+      "overrides": {
+        "addAction": "Add override",
+        "columns": {
+          "enabled": "Enabled",
+          "scopeId": "Scope ID",
+          "scopeType": "Scope"
+        },
+        "dialogTitle": "Add feature flag override",
+        "empty": "No overrides — this flag uses its global value everywhere.",
+        "loadError": "Failed to load overrides.",
+        "loading": "Loading overrides…",
+        "off": "Off",
+        "on": "On",
+        "removeAction": "Remove",
+        "scopeIdPlaceholder": "UUID",
+        "sectionHint": "Enable or disable a flag for a specific organisation, user, or role. Targeted scopes take precedence over the global value.",
+        "sectionTitle": "Targeted overrides",
+        "title": "Per-scope overrides",
+        "toast": {
+          "addFailedTitle": "Failed to add override",
+          "addedMessage": "The feature flag override was created.",
+          "addedTitle": "Override added",
+          "removeFailedTitle": "Failed to remove override",
+          "removedMessage": "The feature flag override was removed.",
+          "removedTitle": "Override removed"
+        },
+        "scope": {
+          "organization": "Organisation",
+          "user": "User",
+          "role": "Role"
+        }
+      },
+      "toast": {
+        "noChangesMessage": "No feature flags were modified.",
+        "noChangesTitle": "No changes",
+        "partialFailedMessage": "Some flags were saved; others could not be saved.",
+        "partialFailedTitle": "Partial save",
+        "saveFailedMessage": "One or more flags could not be saved.",
+        "saveFailedTitle": "Save failed",
+        "savedMessage": "Feature flags updated successfully.",
+        "savedTitle": "Flags saved"
+      }
     },
     "dashboard": {
       "attention": {
@@ -167,14 +277,66 @@
       "label": "IMPERSONATING",
       "stop": "End impersonation",
       "title": "Active Impersonation Sessions",
-      "youAreImpersonating": "You are impersonating {{name}}"
+      "youAreImpersonating": "You are impersonating {{name}}",
+      "actions": {
+        "stop": "Stop"
+      },
+      "columns": {
+        "expiresAt": "Expires at",
+        "startedBy": "Started by",
+        "targetUser": "Target user"
+      },
+      "empty": "No active impersonation sessions.",
+      "loadError": "Failed to load sessions.",
+      "toast": {
+        "stopFailedTitle": "Stop failed",
+        "stopNotOwnedMessage": "This session was not stopped: it has already ended or was started by another operator.",
+        "stoppedMessage": "Impersonation session ended.",
+        "stoppedTitle": "Session stopped"
+      }
     },
     "memberships": {
       "helpTooltip": "Memberships link a user to an agency or building with a specific role. Revoking a membership takes effect on the user's next API request.",
-      "title": "Memberships"
+      "title": "Memberships",
+      "actions": {
+        "revoke": "Revoke"
+      },
+      "columns": {
+        "invitedAt": "Invited at",
+        "role": "Role",
+        "status": "Status",
+        "user": "User"
+      },
+      "empty": "No memberships found.",
+      "loadError": "Failed to load memberships.",
+      "orgIdLabel": "Organisation ID",
+      "orgIdPlaceholder": "e.g. 8c2…UUID…d7f",
+      "toast": {
+        "revokeFailedTitle": "Revoke failed",
+        "revokedMessage": "The membership has been revoked.",
+        "revokedTitle": "Membership revoked"
+      }
     },
     "mobile": {
-      "helpTooltip": "Remote config delivered to the mobile app on startup. Set min_version to force older builds to update before connecting."
+      "helpTooltip": "Remote config delivered to the mobile app on startup. Set min_version to force older builds to update before connecting.",
+      "fields": {
+        "minAndroidVersion": "Minimum Android version",
+        "minAndroidVersionPlaceholder": "e.g. 2.3.0",
+        "minIosVersion": "Minimum iOS version",
+        "minIosVersionPlaceholder": "e.g. 2.3.0"
+      },
+      "flags": {
+        "newOnboarding": "New onboarding flow (React Native)",
+        "pushNotificationsV2": "Push notifications v2 (React Native)"
+      },
+      "flagsTitle": "React Native feature flags",
+      "forceUpdateTitle": "Force-update floor",
+      "loadError": "Could not load mobile configuration.",
+      "loading": "Loading configuration…",
+      "saved": "Mobile configuration saved.",
+      "storedOnlyNotice": "This configuration is saved and audited, but the mobile apps do not read it yet: changing a version floor or a flag here has no effect on users.",
+      "subtitle": "Configure force-update floors and React Native feature flags.",
+      "title": "Mobile configuration"
     },
     "mfa": {
       "cancel": "Cancel",
@@ -220,7 +382,15 @@
         "revokedMessage": "{{name}} has been revoked.",
         "revokedTitle": "Client revoked",
         "secretRegeneratedMessage": "Save the new secret now — it won't be shown again.",
-        "secretRegeneratedTitle": "Secret regenerated"
+        "secretRegeneratedTitle": "Secret regenerated",
+        "regenerateError": "Failed to regenerate secret",
+        "regenerateSuccess": "Client secret regenerated",
+        "registerError": "Failed to register client",
+        "registerSuccess": "Client registered",
+        "revokeError": "Failed to revoke client",
+        "revokeSuccess": "Client revoked",
+        "updateError": "Failed to update client",
+        "updateSuccess": "Client updated"
       }
     },
     "oauthConsent": {
@@ -298,7 +468,8 @@
         "pending": "Suspending…",
         "successTitle": "Organization suspended",
         "failedTitle": "Suspend failed",
-        "failedMessage": "Could not suspend the organization."
+        "failedMessage": "Could not suspend the organization.",
+        "confirmLabel": "Type the name to confirm"
       },
       "reactivate": {
         "dialogLabel": "Reactivate organization",
@@ -309,7 +480,8 @@
         "pending": "Reactivating…",
         "successTitle": "Organization reactivated",
         "failedTitle": "Reactivate failed",
-        "failedMessage": "Could not reactivate the organization."
+        "failedMessage": "Could not reactivate the organization.",
+        "confirmLabel": "Type the name to confirm"
       },
       "detail": {
         "dialogLabel": "Organization details",
@@ -345,7 +517,12 @@
         "supportEmailPlaceholder": "support@example.com"
       },
       "helpTooltip": "Maintenance mode returns 503 to all non-admin requests. Enabling it requires an audit reason.",
-      "title": "Platform Settings"
+      "title": "Platform Settings",
+      "loadError": "Could not load platform settings.",
+      "loading": "Loading settings…",
+      "mobile": "Mobile config",
+      "saved": "Platform settings saved.",
+      "storedOnlyNotice": "These settings are saved and audited, but the platform does not enforce them yet: turning on maintenance mode or turning off sign-up here has no effect on users."
     },
     "help": {
       "openHelp": "Open contextual help",
@@ -417,7 +594,7 @@
       "publish": "Publish",
       "publishing": "Publishing…",
       "published": "Published.",
-      "publishedState": "Published",
+      "publishedState": "Published version: {{version}} | Published: {{published}}",
       "publishError": "Failed to publish.",
       "publishTitle": "Publish layout",
       "publishDirtyWarning": "You have unsaved changes. Save the draft first.",
@@ -425,7 +602,7 @@
       "publishedAtCol": "Published at",
       "versionCol": "Version",
       "rollback": "Rollback",
-      "rollbackConfirm": "Roll back to this version?",
+      "rollbackConfirm": "Roll back to version {{version}}?",
       "rolledBack": "Rolled back.",
       "rollbackError": "Failed to roll back.",
       "railsTitle": "Rails",
@@ -434,22 +611,33 @@
       "railsSaveError": "Failed to save rails.",
       "dangerZone": "Danger zone",
       "killBtn": "Kill section",
-      "killConfirm": "Kill this section for all tenants?",
+      "killConfirm": "Kill section \"{{type}}\"? This will hide it for all users.",
       "killedBadge": "Killed",
       "killsDescription": "Killed sections are hidden for all tenants regardless of their config.",
       "killError": "Failed to kill section.",
       "unkillBtn": "Restore section",
-      "unkillConfirm": "Restore this section?",
+      "unkillConfirm": "Unkill section \"{{type}}\"? It will become visible again.",
       "unkillError": "Failed to restore section.",
       "rails": {
         "typeColumn": "Type",
         "hideableColumn": "Hideable",
-        "hideableLabel": "Hideable",
+        "hideableLabel": "Hideable: {{type}}",
         "modeEditableColumn": "Mode editable",
-        "modeEditableLabel": "Mode editable",
+        "modeEditableLabel": "Mode editable: {{type}}",
         "reorderable": "Reorderable",
         "whitelistColumn": "Whitelist",
         "whitelistPlaceholder": "Comma-separated component keys"
+      },
+      "discardConfirm": "Discard unsaved changes?",
+      "preview": {
+        "framingHint": "The framed site must allow embedding from this origin (reality-web: set LAYOUT_PREVIEW_FRAME_ANCESTORS).",
+        "iframeTitle": "Live preview",
+        "invalidUrl": "Please enter a valid URL (e.g. http://localhost:3001)",
+        "loadBtn": "Load",
+        "resolveError": "Could not resolve preview config — keeping last pushed.",
+        "sameOriginUrl": "Preview URL must be a different origin than the admin app.",
+        "title": "Live Preview",
+        "urlPlaceholder": "Preview URL (e.g. http://localhost:3001)"
       }
     },
     "manifests": {
@@ -480,7 +668,9 @@
     "tenantLifecycle": {
       "picker": {
         "label": "Tenant slug",
-        "load": "Load"
+        "load": "Load",
+        "loadFailed": "Could not load tenant",
+        "notFound": "No tenant with slug \"{{slug}}\""
       },
       "header": {
         "title": "Lifecycle · {{name}}",
@@ -520,7 +710,15 @@
         "upload": "Upload",
         "uploading": "Uploading…",
         "notImplementedTitle": "Upload not yet implemented",
-        "notImplementedMessage": "Multipart restore endpoint not yet wired. File selected: {{name}}"
+        "notImplementedMessage": "Multipart restore endpoint not yet wired. File selected: {{name}}",
+        "failedTitle": "Restore failed ({{status}})",
+        "mfaRequiredMessage": "Re-verify MFA and try again.",
+        "mfaRequiredTitle": "MFA required",
+        "networkErrorMessage": "Unable to reach the server. Check your connection and try again.",
+        "networkErrorTitle": "Network error",
+        "restoredGeneric": "{{name}} restored into a new tenant.",
+        "restoredIntoNew": "Restored into new tenant {{id}} ({{rows}} rows).",
+        "restoredTitle": "Tenant restored"
       },
       "wizard": {
         "region": "Purge wizard",
@@ -552,7 +750,44 @@
         "networkErrorTitle": "Network error",
         "networkErrorMessage": "Unable to reach the server. Check your connection and try again."
       }
-    }
+    },
+    "actions": {
+      "signOut": "Sign out"
+    },
+    "agencyDetail": {
+      "back": "← Back to agencies",
+      "createdAt": "Created",
+      "helpTooltip": "Per-organisation detail: status, creation date, and current usage metrics.",
+      "loadError": "Failed to load agency: {{message}}",
+      "loading": "Loading agency…",
+      "metrics": {
+        "activeMembers": "Active members",
+        "buildings": "Buildings",
+        "members": "Members",
+        "units": "Units"
+      },
+      "title": "Agency detail",
+      "updatedAt": "Last updated",
+      "usageTitle": "Usage"
+    },
+    "nav": {
+      "overview": "Overview"
+    },
+    "supportData": {
+      "activeSessions": "Active sessions",
+      "activeSessionsTitle": "Active Sessions",
+      "activeUsers": "Active",
+      "faultSummaryTitle": "Fault Summary",
+      "loadError": "Failed to load support data. Check your connection and try again.",
+      "navLabel": "Support data",
+      "pendingUsers": "Pending",
+      "suspendedUsers": "Suspended",
+      "title": "Support Data",
+      "totalFaults": "Total faults",
+      "totalUsers": "Total users",
+      "userCountsTitle": "User Counts"
+    },
+    "title": "Admin"
   },
   "common": {
     "add": "Add",
@@ -607,7 +842,8 @@
     "tryAgain": "Try Again",
     "unknown": "Unknown",
     "view": "View",
-    "yes": "Yes"
+    "yes": "Yes",
+    "refresh": "Refresh"
   },
   "onboarding": {
     "stepOf": "Step {{current}} of {{total}}",
@@ -641,7 +877,13 @@
       "resetFailedTitle": "Failed to reset tour",
       "resetTitle": "Tour reset",
       "resetMessage": "\"{{name}}\" has been reset to the beginning."
-    }
+    },
+    "completedLabel": "completed",
+    "resumeTour": "Resume tour",
+    "startTour": "Start tour",
+    "stepsLabel": "steps",
+    "targetRoles": "Target roles",
+    "viewTour": "View tour"
   },
   "nav": {
     "admin": "Admin"

@@ -5,7 +5,9 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.OutgoingContent
 import io.ktor.http.fullPath
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
@@ -15,6 +17,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * Repository tests for [PortalListingsRepository] (Story 33.4).
@@ -241,5 +245,81 @@ class PortalListingsRepositoryTest {
         // Both days retained; 2026-07-02 contributes 0 views but 1 inquiry.
         assertEquals(listOf(10, 0), p.viewsTrend)
         assertEquals(listOf(1, 1), p.inquiriesTrend)
+    }
+
+    @Test
+    fun createListing_posts_camelCase_body_with_decimal_string_price() = runTest {
+        var method: HttpMethod? = null
+        var path: String? = null
+        var sentBody: String? = null
+        val engine = MockEngine { request ->
+            method = request.method
+            path = request.url.encodedPath
+            sentBody =
+                (request.body as? OutgoingContent.ByteArrayContent)?.bytes()?.decodeToString()
+            respond(
+                content =
+                    ByteReadChannel(
+                        """{"id":"lst-9","title":"Flat","propertyType":"apartment",
+                           "transactionType":"sale","price":"250000.00","currency":"EUR",
+                           "street":"Main 1","city":"Bratislava","postalCode":"81101",
+                           "country":"SK","status":"draft"}""",
+                    ),
+                status = HttpStatusCode.Created,
+                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+            )
+        }
+        val client = HttpClient(engine) { install(ContentNegotiation) { json(json) } }
+        val repo = PortalListingsRepository("https://example.test", "tok", client)
+
+        val result =
+            repo.createListing(
+                CreatePortalListingRequest(
+                    title = "Flat",
+                    propertyType = "apartment",
+                    transactionType = "sale",
+                    price = "250000",
+                    currency = "EUR",
+                    street = "Main 1",
+                    city = "Bratislava",
+                    postalCode = "81101",
+                ),
+            )
+
+        assertTrue(result.isSuccess, "expected success, got $result")
+        assertEquals("lst-9", result.getOrThrow().id)
+        assertEquals(250000L, result.getOrThrow().price)
+        assertEquals(HttpMethod.Post, method)
+        assertEquals("/api/v1/my/listings", path)
+        val sent = json.parseToJsonElement(sentBody!!).jsonObject
+        assertEquals("250000", sent["price"]!!.jsonPrimitive.content)
+        assertTrue(sent["price"]!!.jsonPrimitive.isString)
+        assertEquals("apartment", sent["propertyType"]!!.jsonPrimitive.content)
+        assertEquals("81101", sent["postalCode"]!!.jsonPrimitive.content)
+        assertEquals("Main 1", sent["street"]!!.jsonPrimitive.content)
+    }
+
+    @Test
+    fun createListing_surfaces_400_validation_message() = runTest {
+        val repo = repoWith(HttpStatusCode.BadRequest, "Invalid price: must be greater than zero")
+
+        val result =
+            repo.createListing(
+                CreatePortalListingRequest(
+                    title = "Flat",
+                    propertyType = "apartment",
+                    transactionType = "sale",
+                    price = "0",
+                    street = "Main 1",
+                    city = "Bratislava",
+                    postalCode = "81101",
+                ),
+            )
+
+        assertTrue(result.isFailure)
+        assertEquals(
+            "Invalid price: must be greater than zero",
+            result.exceptionOrNull()?.message,
+        )
     }
 }

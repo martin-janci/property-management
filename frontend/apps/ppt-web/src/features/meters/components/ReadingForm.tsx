@@ -56,7 +56,7 @@ export function ReadingForm({
     processingError: ocrError,
     correctionError: ocrCorrectionError,
     reset: resetOcr,
-  } = useOcrMeterReading(meter.id);
+  } = useOcrMeterReading(meter.id, meter.organizationId);
 
   // A trimmed-empty field parses to NaN so it is treated as "missing", never 0.
   const parsedValue = valueInput.trim() === '' ? Number.NaN : Number(valueInput);

@@ -104,6 +104,10 @@ export interface AmlRiskAssessment {
   subject_id: string;
   subject_type: 'user' | 'organization' | 'transaction';
   subject_name: string;
+  /** Assessed party (backend `AmlAssessmentListItem.party_id`); required to initiate EDD. */
+  party_id?: string;
+  /** Backend `AmlAssessmentListItem.party_type`. */
+  party_type?: string;
   status: AmlAssessmentStatus;
   risk_level: AmlRiskLevel;
   risk_score: number;
@@ -147,10 +151,31 @@ export interface CountryRisk {
   fatf_status?: string;
 }
 
+/**
+ * Client-side request for initiating Enhanced Due Diligence.
+ *
+ * The backend route is `POST /api/v1/aml-dsa/edd` with body
+ * `{ aml_assessment_id, party_id, documents_requested }` (no `reason` field);
+ * `initiateEdd` maps this shape onto it and records `reason` as the first
+ * compliance note on the new EDD record (`POST /edd/{id}/notes`).
+ */
 export interface InitiateEddRequest {
   assessment_id: string;
+  /** Party under assessment (the assessment row's `party_id`). */
+  party_id: string;
   reason: string;
   documents_requested?: string[];
+}
+
+/** EDD record returned by `POST /api/v1/aml-dsa/edd` (subset of fields). */
+export interface EddRecord {
+  id: string;
+  aml_assessment_id: string;
+  party_id: string;
+  status: string;
+  documents_requested: string[];
+  initiated_at: string;
+  initiated_by: string;
 }
 
 export interface ReviewAmlAssessmentRequest {

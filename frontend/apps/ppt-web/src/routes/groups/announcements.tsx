@@ -262,7 +262,10 @@ export function ViewAnnouncementPageInner({ announcementId }: { announcementId: 
   const { user } = useAuth();
 
   // Guard ref: fire mark-read exactly once per announcement view, even in StrictMode.
-  const autoMarkReadFired = useRef(false);
+  // Stores the id that was marked (not a boolean) so navigating from one
+  // announcement to another — which reuses this component instance — still
+  // marks the new one as read.
+  const autoMarkReadFiredFor = useRef<string | null>(null);
 
   const { data, isLoading, error } = useAnnouncement(announcementId);
   const isManager = isManagerRole(user?.role);
@@ -309,8 +312,12 @@ export function ViewAnnouncementPageInner({ announcementId }: { announcementId: 
   // the call fires exactly once per viewed announcement.
   // biome-ignore lint/correctness/useExhaustiveDependencies: markRead.mutate excluded intentionally (see comment)
   useEffect(() => {
-    if (data?.announcement && !autoMarkReadFired.current) {
-      autoMarkReadFired.current = true;
+    if (
+      data?.announcement &&
+      data.announcement.id === announcementId &&
+      autoMarkReadFiredFor.current !== announcementId
+    ) {
+      autoMarkReadFiredFor.current = announcementId;
       markRead.mutate(announcementId);
     }
   }, [data?.announcement, announcementId]);

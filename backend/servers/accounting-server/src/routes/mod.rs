@@ -9,8 +9,8 @@
 //!   * `invoices` — EPIC-ACC-05 (BE-Invoicing)
 //!   * `platform` — EPIC-ACC-16 (BE-Platform)
 //!
-//! Each handler is a `todo!()` stub in Phase 0b; coders fill the bodies in their
-//! OWN route file only. The `router()` wiring + nesting below is Foundation-owned.
+//! Handler bodies live in each epic's OWN route file. The `router()` wiring +
+//! nesting below is Foundation-owned.
 
 pub mod accounts;
 pub mod catalog;

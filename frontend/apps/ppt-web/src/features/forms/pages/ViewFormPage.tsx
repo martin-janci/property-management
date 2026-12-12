@@ -24,8 +24,16 @@ interface ViewFormPageProps {
   onPublish: (id: string) => void;
   onArchive: (id: string) => void;
   onDuplicate: (id: string) => void;
-  onDownloadPdf: (id: string) => void;
-  onExportSubmissions: (id: string, format: 'csv' | 'xlsx' | 'pdf') => void;
+  /**
+   * Optional: the backend has no blank-form PDF rendering yet, so the button
+   * is only shown when a handler is wired.
+   */
+  onDownloadPdf?: (id: string) => void;
+  /**
+   * Optional: the backend has no submissions export endpoint yet, so the
+   * export buttons are only shown when a handler is wired.
+   */
+  onExportSubmissions?: (id: string, format: 'csv' | 'xlsx' | 'pdf') => void;
   onViewSubmission: (formId: string, submissionId: string) => void;
   onApproveSubmission: (formId: string, submissionId: string) => void;
   onRejectSubmission: (formId: string, submissionId: string) => void;
@@ -143,13 +151,15 @@ export function ViewFormPage({
             >
               {t('forms.actions.duplicate')}
             </button>
-            <button
-              type="button"
-              onClick={() => onDownloadPdf(form.id)}
-              className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"
-            >
-              {t('forms.actions.downloadPdf')}
-            </button>
+            {onDownloadPdf && (
+              <button
+                type="button"
+                onClick={() => onDownloadPdf(form.id)}
+                className="px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"
+              >
+                {t('forms.actions.downloadPdf')}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -222,7 +232,7 @@ export function ViewFormPage({
         />
       ) : (
         <>
-          {submissions.length > 0 && (
+          {onExportSubmissions && submissions.length > 0 && (
             <div className="mb-4 flex gap-2">
               <button
                 type="button"

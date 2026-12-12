@@ -117,6 +117,18 @@ describe('ViewAnnouncementPageInner — route wiring (Story 6.2)', () => {
     expect(markReadMutate).toHaveBeenCalledWith('ann-1');
   });
 
+  it('re-fires the read-receipt when navigating to a different announcement', async () => {
+    announcementData = { announcement: makeAnnouncement() };
+    const { rerender } = render(<ViewAnnouncementPageInner announcementId="ann-1" />);
+    await waitFor(() => expect(markReadMutate).toHaveBeenCalledTimes(1));
+
+    announcementData = { announcement: makeAnnouncement({ id: 'ann-2' }) };
+    rerender(<ViewAnnouncementPageInner announcementId="ann-2" />);
+
+    await waitFor(() => expect(markReadMutate).toHaveBeenCalledTimes(2));
+    expect(markReadMutate).toHaveBeenLastCalledWith('ann-2');
+  });
+
   it('wires the Acknowledge button to the acknowledge mutation when required', async () => {
     announcementData = { announcement: makeAnnouncement({ acknowledgmentRequired: true }) };
     render(<ViewAnnouncementPageInner announcementId="ann-1" />);

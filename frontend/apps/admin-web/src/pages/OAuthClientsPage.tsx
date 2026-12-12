@@ -662,6 +662,7 @@ function EditDialog({ open, client, onClose }: EditDialogProps) {
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [redirectUris, setRedirectUris] = useState<string[]>(['']);
   const [scopes, setScopes] = useState<string[]>([]);
   const [originalScopes, setOriginalScopes] = useState<string[]>([]);
   const [isActive, setIsActive] = useState(true);
@@ -671,6 +672,7 @@ function EditDialog({ open, client, onClose }: EditDialogProps) {
     if (client) {
       setName(client.name);
       setDescription(client.description ?? '');
+      setRedirectUris(client.redirectUris.length > 0 ? client.redirectUris : ['']);
       setScopes(client.scopes);
       setOriginalScopes(client.scopes);
       setIsActive(client.isActive);
@@ -680,16 +682,24 @@ function EditDialog({ open, client, onClose }: EditDialogProps) {
 
   const hasScopeChange = scopesChanged(scopes, originalScopes);
   const auditReasonValid = useAuditReasonValid(auditReason, SCOPE_AUDIT_MIN_LENGTH);
-  // Submit is blocked when scopes changed and no valid reason has been provided.
+  const cleanedRedirectUris = redirectUris.map((u) => u.trim()).filter((u) => u.length > 0);
+  // Submit is blocked when scopes changed and no valid reason has been
+  // provided, or when every redirect URI was removed (the client could then
+  // never complete an authorization-code flow).
   const submitDisabled =
-    updateMutation.isPending || !name.trim() || (hasScopeChange && !auditReasonValid);
+    updateMutation.isPending ||
+    !name.trim() ||
+    cleanedRedirectUris.length === 0 ||
+    (hasScopeChange && !auditReasonValid);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (hasScopeChange && !auditReasonValid) return;
+    if (cleanedRedirectUris.length === 0) return;
     const req: UpdateOAuthClientRequest = {
       name: name.trim(),
       description: description.trim() || undefined,
+      redirectUris: cleanedRedirectUris,
       scopes,
       isActive,
       auditReason: hasScopeChange && auditReason.trim() ? auditReason.trim() : undefined,
@@ -772,6 +782,10 @@ function EditDialog({ open, client, onClose }: EditDialogProps) {
             value={description}
             onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setDescription(e.target.value)}
           />
+        </div>
+        <div className="ppt-oc-field">
+          <span className="ppt-oc-label">Redirect URIs *</span>
+          <RedirectUriEditor uris={redirectUris} onChange={setRedirectUris} />
         </div>
         <div className="ppt-oc-field">
           <span className="ppt-oc-label">Scopes</span>

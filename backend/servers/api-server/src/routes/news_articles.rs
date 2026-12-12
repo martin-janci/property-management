@@ -82,10 +82,13 @@ fn not_found(message: &str) -> ApiError {
     )
 }
 
+/// Callers pass `"<context>: <raw error>"`; the raw (sqlx) text is logged
+/// server-side only and the client gets a generic message.
 fn internal_error(message: &str) -> ApiError {
+    tracing::error!(error = %message, "news articles request failed");
     (
         StatusCode::INTERNAL_SERVER_ERROR,
-        Json(ErrorResponse::internal_error(message)),
+        Json(ErrorResponse::internal_error("An internal error occurred")),
     )
 }
 
@@ -342,10 +345,19 @@ pub fn router() -> Router<AppState> {
 async fn list_articles(
     State(state): State<AppState>,
     TenantExtractor(tenant): TenantExtractor,
-    TenantAuthUser(_user): TenantAuthUser,
-    Query(query): Query<ArticleListQuery>,
+    TenantAuthUser(user): TenantAuthUser,
+    Query(mut query): Query<ArticleListQuery>,
 ) -> Result<impl IntoResponse, ApiError> {
     let repo = NewsArticleRepository::new(state.db.clone());
+
+    // Residents (non-managers) only ever see published articles: drafts and
+    // archived articles are editorial state, not part of the resident feed.
+    // Any client-supplied `status` is overridden, so `?status=draft` cannot
+    // be used to read unpublished content.
+    let is_manager = user.role.as_ref().map(|r| r.is_manager()).unwrap_or(false);
+    if !is_manager {
+        query.status = Some(article_status::PUBLISHED.to_string());
+    }
 
     // Filter articles by tenant_id from tenant context for multi-tenant security
     let articles = repo
@@ -396,6 +408,16 @@ async fn get_article(
         .await
         .map_err(|e| internal_error(&format!("Failed to get article: {}", e)))?
         .ok_or_else(|| not_found("Article not found"))?;
+
+    // Unpublished (draft / archived) articles are visible only to managers
+    // and the author; for everyone else they do not exist (404, no leak).
+    let is_manager = user.role.as_ref().map(|r| r.is_manager()).unwrap_or(false);
+    if article.article.status != article_status::PUBLISHED
+        && !is_manager
+        && article.article.author_id != user.user_id
+    {
+        return Err(not_found("Article not found"));
+    }
 
     let media = repo
         .list_media(id, tenant.tenant_id)

@@ -9,6 +9,7 @@ struct LoginView: View {
     @Environment(NavigationCoordinator.self) private var coordinator
     @Environment(AuthManager.self) private var authManager
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     @State private var email = ""
     @State private var password = ""
@@ -168,7 +169,13 @@ struct LoginView: View {
             HStack {
                 Spacer()
                 Button(String(localized: "forgot_password")) {
-                    // Open forgot password flow
+                    // No native reset flow on iOS yet: hand off to reality-web's
+                    // forgot-password page, which emails the reset link.
+                    if let url = URL(
+                        string: Configuration.shared.webBaseUrl + "/auth/forgot-password"
+                    ) {
+                        openURL(url)
+                    }
                 }
                 .font(.subheadline)
             }

@@ -12,17 +12,19 @@
         "slug": "Identifikátor",
         "status": "Stav"
       },
+      "addDomainPrompt": "Zadejte doménu, kterou chcete přidat k agentuře {{name}}:",
       "empty": "Nenalezeny žádné agentury.",
       "loadError": "Nepodařilo se načíst agentury: {{message}}",
       "loading": "Načítají se agentury…",
       "title": "Agentury",
       "toast": {
-        "notWiredMessage": "TODO: POST /admin/agencies/{{id}}/domains/add",
-        "notWiredTitle": "Zatím nezapojeno",
         "suspendFailedMessage": "Pozastavení selhalo",
         "suspendFailedTitle": "Pozastavení selhalo",
         "suspendedMessage": "{{name}} byla pozastavena.",
-        "suspendedTitle": "Agentura pozastavena"
+        "suspendedTitle": "Agentura pozastavena",
+        "domainAddedMessage": "Doména „{{host}}“ byla přidána k agentuře {{name}}.",
+        "domainAddedTitle": "Doména přidána",
+        "domainFailedTitle": "Doménu se nepodařilo přidat"
       },
       "unknownError": "Neznámá chyba"
     },

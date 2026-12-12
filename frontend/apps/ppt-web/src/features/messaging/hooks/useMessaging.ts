@@ -130,6 +130,15 @@ export function mapApiMessageToUi(apiMsg: MessageWithSender): Message {
 export function mapApiThreadDetailToUi(detail: ThreadDetailResponse): ThreadWithMessages {
   const thread = detail.thread;
   const messages = detail.messages.map(mapApiMessageToUi);
+  // The detail payload carries no per-user unread count, so derive it: an
+  // inbound message (sender is one of the *other* participants — the API
+  // excludes the caller from `participants`) that has not been read yet.
+  // Hard-coding 0 here meant ThreadDetailPage never fired mark-as-read and
+  // the inbox kept showing the thread as unread.
+  const otherIds = new Set(detail.participants.map((p) => p.id));
+  const unreadCount = detail.messages.filter(
+    (m) => !m.isDeleted && !m.readAt && otherIds.has(m.sender.id)
+  ).length;
 
   return {
     id: thread.id,
@@ -137,7 +146,7 @@ export function mapApiThreadDetailToUi(detail: ThreadDetailResponse): ThreadWith
     participantCount: thread.participantIds.length,
     messageCount: detail.messageCount,
     lastMessageAt: thread.lastMessageAt ?? undefined,
-    unreadCount: 0, // mark-as-read keeps this fresh
+    unreadCount,
     createdAt: thread.createdAt,
     updatedAt: thread.updatedAt,
     participants: detail.participants.map((p) => ({

@@ -386,6 +386,27 @@ impl WorkflowExecutor {
                         error = %e,
                         "Workflow execution failed"
                     );
+                    // R19.5: `run` can bail out via `?` on a DB error (loading
+                    // actions, creating a step, writing a status) before any
+                    // terminal status is written, leaving the execution in
+                    // `running` forever. Best-effort mark it failed here on a
+                    // fresh connection. Re-marking an execution that `run`
+                    // already set to failed is harmless.
+                    if let Err(mark_err) = executor
+                        .set_execution_status(
+                            execution_id,
+                            execution_status::FAILED,
+                            Some(&e.to_string()),
+                        )
+                        .await
+                    {
+                        tracing::error!(
+                            workflow_id = %workflow_id,
+                            execution_id = %execution_id,
+                            error = %mark_err,
+                            "Failed to mark workflow execution as failed"
+                        );
+                    }
                 }
             },
         );

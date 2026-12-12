@@ -117,7 +117,8 @@ impl FacilityRepository {
         let facilities = sqlx::query_as::<_, FacilitySummary>(
             r#"
             SELECT id, building_id, name, facility_type::text AS facility_type,
-                   is_bookable, is_active
+                   description, location, capacity, is_bookable, requires_approval,
+                   hourly_fee, is_active, COALESCE(photos, '[]'::jsonb) AS photos
             FROM facilities
             WHERE building_id = $1
             ORDER BY name

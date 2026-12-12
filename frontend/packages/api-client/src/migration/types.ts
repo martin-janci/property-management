@@ -197,3 +197,63 @@ export interface TemplateDownloadResponse {
   filename: string;
   expiresAt: string;
 }
+
+// ---------------------------------------------------------------------------
+// Backend wire types (snake_case, `db::models::migration`)
+// ---------------------------------------------------------------------------
+
+/** `POST /api/v1/migration/import/upload` response. */
+export interface UploadImportResponse {
+  job_id: string;
+  status: ImportJobStatus;
+  filename: string;
+  file_size_bytes: number;
+  message: string;
+}
+
+/** `ImportJobStatusResponse` (job status / progress). */
+export interface ImportJobStatusRaw {
+  id: string;
+  status: ImportJobStatus;
+  filename: string;
+  template_name: string;
+  progress_percent: number;
+  total_rows: number | null;
+  processed_rows: number;
+  successful_rows: number;
+  failed_rows: number;
+  skipped_rows: number;
+  started_at: string | null;
+  completed_at: string | null;
+  estimated_remaining_seconds: number | null;
+}
+
+/** `ImportPreviewResult` (`GET /import/jobs/{id}/preview`). */
+export interface ImportPreviewResult {
+  job_id: string;
+  is_valid: boolean;
+  total_rows: number;
+  importable_rows: number;
+  error_rows: number;
+  warning_rows: number;
+  record_counts: { new_records: number; updates: number; skipped: number };
+  issues: Array<Record<string, unknown>>;
+  total_issue_count: number;
+  duplicates: Array<Record<string, unknown>>;
+  sample_records: Array<Record<string, unknown>>;
+  column_mapping: Array<{
+    source_column: string;
+    target_field: string | null;
+    is_mapped: boolean;
+    is_required: boolean;
+    sample_values: string[];
+  }>;
+}
+
+/** `ApproveImportResponse` (`POST /import/jobs/{id}/approve`). */
+export interface ApproveImportResponse {
+  job_id: string;
+  status: ImportJobStatus;
+  message: string;
+  estimated_seconds: number | null;
+}

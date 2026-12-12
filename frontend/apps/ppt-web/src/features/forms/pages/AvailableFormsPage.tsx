@@ -15,7 +15,8 @@ interface AvailableFormsPageProps {
   categories: string[];
   isLoading?: boolean;
   onFillForm: (id: string) => void;
-  onDownloadPdf: (id: string) => void;
+  /** Optional: shown only when wired (no backend PDF rendering yet). */
+  onDownloadPdf?: (id: string) => void;
   onPageChange: (page: number) => void;
   onCategoryFilter: (category?: string) => void;
   onSearchChange: (search: string) => void;
@@ -220,13 +221,15 @@ export function AvailableFormsPage({
 
                 {/* Actions */}
                 <div className="flex items-center gap-2 ml-4">
-                  <button
-                    type="button"
-                    onClick={() => onDownloadPdf(form.id)}
-                    className="px-3 py-1.5 text-sm border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"
-                  >
-                    {t('forms.actions.downloadPdf')}
-                  </button>
+                  {onDownloadPdf && (
+                    <button
+                      type="button"
+                      onClick={() => onDownloadPdf(form.id)}
+                      className="px-3 py-1.5 text-sm border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50"
+                    >
+                      {t('forms.actions.downloadPdf')}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => onFillForm(form.id)}

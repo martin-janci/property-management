@@ -10,7 +10,7 @@
  * window's data and never refetched.
  */
 import { describe, expect, it } from 'vitest';
-import { predictiveKeys } from './usePredictiveMaintenance';
+import { mapMaintenancePrediction, predictiveKeys } from './usePredictiveMaintenance';
 
 describe('predictiveKeys.needingMaintenance', () => {
   it('includes daysAhead so distinct look-ahead windows get distinct keys', () => {
@@ -28,5 +28,29 @@ describe('predictiveKeys.needingMaintenance', () => {
       'needing-maintenance',
       30,
     ]);
+  });
+});
+
+describe('mapMaintenancePrediction', () => {
+  it('maps the snake_case backend payload onto the camelCase UI type', () => {
+    const ui = mapMaintenancePrediction({
+      id: 'p1',
+      equipment_id: 'e1',
+      risk_score: 0.82,
+      predicted_failure_date: '2026-12-01',
+      confidence: 0.7,
+      recommendation: 'Replace bearings',
+      factors: { age: 12 },
+      acknowledged: false,
+      acknowledged_by: null,
+      action_taken: null,
+      created_at: '2026-06-01T00:00:00Z',
+      updated_at: '2026-06-02T00:00:00Z',
+    });
+    expect(ui.riskScore).toBe(0.82);
+    expect(ui.equipmentId).toBe('e1');
+    expect(ui.predictedFailureDate).toBe('2026-12-01');
+    expect(ui.createdAt).toBe('2026-06-01T00:00:00Z');
+    expect(ui.acknowledged).toBe(false);
   });
 });

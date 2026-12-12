@@ -595,13 +595,10 @@ async fn access_shared_document(
         );
     }
 
-    // Generate URLs
-    let download_url = format!("/api/v1/storage/{}", document.file_key);
-    let preview_url = if document.supports_preview() {
-        Some(format!("/api/v1/storage/preview/{}", document.file_key))
-    } else {
-        None
-    };
+    // Generate short-lived presigned S3 URLs (same mechanism as the
+    // authenticated download/preview handlers). The raw storage key is never
+    // surfaced as a field of the response.
+    let (download_url, preview_url) = presigned_share_urls(&state, &document).await?;
 
     Ok(Json(SharedDocumentResponse {
         document: DocumentSummary {
@@ -764,13 +761,10 @@ async fn access_protected_share(
         );
     }
 
-    // Generate URLs
-    let download_url = format!("/api/v1/storage/{}", document.file_key);
-    let preview_url = if document.supports_preview() {
-        Some(format!("/api/v1/storage/preview/{}", document.file_key))
-    } else {
-        None
-    };
+    // Generate short-lived presigned S3 URLs (same mechanism as the
+    // authenticated download/preview handlers). The raw storage key is never
+    // surfaced as a field of the response.
+    let (download_url, preview_url) = presigned_share_urls(&state, &document).await?;
 
     Ok(Json(SharedDocumentResponse {
         document: DocumentSummary {
@@ -791,6 +785,68 @@ async fn access_protected_share(
 // ============================================================================
 // Helper Functions
 // ============================================================================
+
+/// Mint presigned download (attachment) and, when the MIME type supports it,
+/// preview (inline) URLs for a document reached through a public share link.
+///
+/// Uses the same `state.storage_service` presigning path as the authenticated
+/// `get_download_url` / `get_preview_url` handlers, so a share recipient gets a
+/// working, short-lived S3 URL rather than a link to a non-existent
+/// `/api/v1/storage` route that also leaked the internal storage key.
+async fn presigned_share_urls(
+    state: &AppState,
+    document: &db::models::Document,
+) -> Result<(String, Option<String>), (StatusCode, Json<ErrorResponse>)> {
+    let storage = state.storage_service.as_ref().ok_or_else(|| {
+        tracing::error!("Storage service not configured — shared document access unavailable");
+        (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(ErrorResponse::new(
+                "STORAGE_NOT_CONFIGURED",
+                "Document storage is not configured. Please contact support.",
+            )),
+        )
+    })?;
+
+    let storage_err = |e: integrations::StorageError| {
+        tracing::error!(
+            error = %e,
+            document_id = %document.id,
+            "Failed to generate presigned URL for shared document"
+        );
+        (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(ErrorResponse::new(
+                "STORAGE_ERROR",
+                "Unable to generate document URL. Please try again later.",
+            )),
+        )
+    };
+
+    let download = storage
+        .generate_download_url(
+            &document.file_key,
+            &document.file_name,
+            &document.mime_type,
+            Some(storage.download_ttl_secs()),
+        )
+        .await
+        .map_err(storage_err)?;
+
+    let preview = if document.supports_preview() {
+        Some(
+            storage
+                .generate_preview_url(&document.file_key, &document.mime_type, None)
+                .await
+                .map_err(storage_err)?
+                .url,
+        )
+    } else {
+        None
+    };
+
+    Ok((download.url, preview))
+}
 
 /// Resolve a document share's targeting into the concrete set of recipient
 /// user ids (#973.2, Epic 7A.5 share-notification fan-out).

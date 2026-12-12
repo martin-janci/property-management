@@ -268,9 +268,7 @@ impl PortalRepository {
         &self,
         query: &PublicListingQuery,
     ) -> Result<Vec<PublicListingSummary>, SqlxError> {
-        let page = query.page.unwrap_or(1).max(1);
-        let limit = query.limit.unwrap_or(20).min(100);
-        let offset = (page - 1) * limit;
+        let (limit, offset) = listing_limit_offset(query.page, query.limit);
 
         // Sort order
         let order_by = match query.sort.as_deref() {
@@ -904,5 +902,40 @@ impl PortalRepository {
         .await?;
 
         Ok(user)
+    }
+}
+
+/// Resolve `(LIMIT, OFFSET)` for public listing search.
+///
+/// Computed in `i64` so a huge `page` can't overflow the `i32` multiplication
+/// (which panicked / 500ed); `limit` is clamped to `1..=100` so a negative
+/// value never reaches SQL ("LIMIT must not be negative").
+fn listing_limit_offset(page: Option<i32>, limit: Option<i32>) -> (i64, i64) {
+    let page = i64::from(page.unwrap_or(1).max(1));
+    let limit = i64::from(limit.unwrap_or(20).clamp(1, 100));
+    (limit, (page - 1).saturating_mul(limit))
+}
+
+#[cfg(test)]
+mod listing_pagination_tests {
+    use super::listing_limit_offset;
+
+    #[test]
+    fn defaults_and_first_page() {
+        assert_eq!(listing_limit_offset(None, None), (20, 0));
+        assert_eq!(listing_limit_offset(Some(3), Some(10)), (10, 20));
+    }
+
+    #[test]
+    fn huge_page_does_not_overflow() {
+        let (limit, offset) = listing_limit_offset(Some(i32::MAX), Some(100));
+        assert_eq!(limit, 100);
+        assert_eq!(offset, (i64::from(i32::MAX) - 1) * 100);
+    }
+
+    #[test]
+    fn negative_inputs_are_clamped() {
+        assert_eq!(listing_limit_offset(Some(-5), Some(-1)), (1, 0));
+        assert_eq!(listing_limit_offset(Some(1), Some(1_000)), (100, 0));
     }
 }

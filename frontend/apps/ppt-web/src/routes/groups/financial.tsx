@@ -31,6 +31,7 @@ import { useTranslation } from 'react-i18next';
 import { Route, useNavigate, useParams } from 'react-router-dom';
 import { ProtectedRoute, useToast } from '../../components';
 import { useAuth } from '../../contexts';
+import { toLocalIsoDate } from '../../features/financial/utils/formatting';
 import {
   BudgetManagementPage,
   FinancialDashboardPage,
@@ -53,51 +54,67 @@ function downloadBlob(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-/** YYYY-MM-DD for a Date (local-safe via the same slice the date filters use). */
+/**
+ * YYYY-MM-DD for a Date in the LOCAL calendar. `toISOString()` is UTC, so the
+ * local Jan 1 midnight YTD start serialized as Dec 31 of the previous year in
+ * UTC+ zones (e.g. Europe/Bratislava).
+ */
 function isoDate(d: Date): string {
-  return d.toISOString().split('T')[0];
+  return toLocalIsoDate(d);
 }
 
 /**
  * Route wrapper for financial dashboard (Epic 52, #975.1).
  *
  * Wires the hand-written financial api-client functions via TanStack Query:
- *   getARAgingReport({ organization_id })  — AR aging buckets + totals
- *   getOverdueInvoices(orgId)              — overdue invoice list
- *   listInvoices({ organization_id })      — full invoice list (for status counts)
+ *   getARAgingReport({ organization_id, building_id }) — AR aging buckets + totals
+ *   getOverdueInvoices(orgId, buildingId)              — overdue invoice list
+ *   listInvoices({ organization_id, building_id })     — invoice list (for status counts)
  *
  * Metrics are derived from `arReport.totals` plus invoice sums; invoiceCounts are
  * derived client-side from the invoice list. recentPayments stays `[]` — there is
  * no org-wide payments endpoint in the api-client.
  *
  * Recent payments come from listPayments({ organization_id, limit: 5 }) (the
- * server orders by payment_date DESC). The dashboard's building / date-range
- * filters stay hidden: the AR-aging and overdue-invoice endpoints have no
- * building or date params (the invoice and payment lists do).
+ * server orders by payment_date DESC).
+ *
+ * The building filter applies to every panel: AR aging, overdue invoices,
+ * the invoice list and recent payments all accept `building_id`. The
+ * date-range filter stays hidden — AR aging and overdue invoices are
+ * point-in-time snapshots (as of today), so a date range would only narrow
+ * some panels and silently leave the headline figures unfiltered.
  */
 function FinancialDashboardPageRoute() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const orgId = user?.organizationId ?? '';
+  const [buildingFilter, setBuildingFilter] = useState<string | undefined>();
+  const { data: buildingsData } = useBuildings({ pageSize: 100 });
+  const buildings = (buildingsData?.items ?? []).map((b) => ({ id: b.id, name: b.name }));
 
   const arQuery = useQuery({
-    queryKey: ['financial', 'ar-aging', orgId],
-    queryFn: () => getARAgingReport({ organization_id: orgId }),
+    queryKey: ['financial', 'ar-aging', orgId, buildingFilter],
+    queryFn: () => getARAgingReport({ organization_id: orgId, building_id: buildingFilter }),
     enabled: !!orgId,
   });
   const overdueQuery = useQuery({
-    queryKey: ['financial', 'overdue-invoices', orgId],
-    queryFn: () => getOverdueInvoices(orgId),
+    queryKey: ['financial', 'overdue-invoices', orgId, buildingFilter],
+    queryFn: () => getOverdueInvoices(orgId, buildingFilter),
     enabled: !!orgId,
   });
   const invoicesQuery = useQuery({
-    queryKey: ['financial', 'invoices', orgId],
-    queryFn: () => listInvoices({ organization_id: orgId }),
+    queryKey: ['financial', 'invoices', orgId, 'dashboard', buildingFilter],
+    queryFn: () => listInvoices({ organization_id: orgId, building_id: buildingFilter }),
     enabled: !!orgId,
   });
   const paymentsQuery = useQuery({
-    queryKey: ['financial', 'payments', orgId, 'recent'],
-    queryFn: () => listPayments({ organization_id: orgId, limit: RECENT_PAYMENTS_LIMIT }),
+    queryKey: ['financial', 'payments', orgId, 'recent', buildingFilter],
+    queryFn: () =>
+      listPayments({
+        organization_id: orgId,
+        building_id: buildingFilter,
+        limit: RECENT_PAYMENTS_LIMIT,
+      }),
     enabled: !!orgId,
   });
 
@@ -153,7 +170,8 @@ function FinancialDashboardPageRoute() {
     <FinancialDashboardPage
       organizationId={orgId}
       isManager={isManagerRole(user?.role)}
-      buildings={[]}
+      buildings={buildings}
+      onBuildingChange={setBuildingFilter}
       metrics={{
         totalBalance: totals.total,
         totalOutstanding,

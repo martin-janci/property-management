@@ -22,6 +22,8 @@ import {
   filtersToCriteria,
   type ListingSearchResponseWire,
   mapListingSearchResponse,
+  mapSuggestionsResponse,
+  type SuggestionsResponseWire,
 } from './wire';
 
 // Listings Search with Pagination
@@ -122,7 +124,8 @@ export function useSearchSuggestions(query: string) {
         { credentials: 'include' }
       );
       if (!response.ok) throw new Error('Failed to fetch suggestions');
-      return response.json();
+      // Server returns `{ cities, popular_searches }`, not SearchSuggestion[].
+      return mapSuggestionsResponse((await response.json()) as SuggestionsResponseWire, query);
     },
     enabled: query.length >= 2,
     staleTime: 30 * 1000, // 30 seconds

@@ -20,8 +20,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addComment,
+  addWorkNote,
   createFault,
   getFault,
+  getFaultTimeline,
   listFaultComments,
   listFaults,
   resolveFault,
@@ -90,6 +92,15 @@ describe('faults api client — request wiring contract', () => {
     expect(lastCall()).toEqual({ url: `/api/v1/faults/${FAULT_ID}`, method: 'GET' });
   });
 
+  it('getFaultTimeline → GET /api/v1/faults/{id} and returns the embedded timeline', async () => {
+    const entry = { id: 't-1', fault_id: FAULT_ID, action: 'created' };
+    vi.mocked(fetch).mockResolvedValueOnce(okJson({ fault: {}, timeline: [entry] }));
+    const timeline = await getFaultTimeline(FAULT_ID);
+    // No `/timeline` sub-route exists on the backend.
+    expect(lastCall()).toEqual({ url: `/api/v1/faults/${FAULT_ID}`, method: 'GET' });
+    expect(timeline).toEqual([entry]);
+  });
+
   it('updateFault → PUT /api/v1/faults/{id} (matches the live backend route)', async () => {
     await updateFault(FAULT_ID, {} as Parameters<typeof updateFault>[1]);
     const { url, method } = lastCall();
@@ -100,22 +111,97 @@ describe('faults api client — request wiring contract', () => {
     expect(method).toBe('PUT');
   });
 
-  it('listFaultComments → GET /api/v1/faults/{id}/comments and unwraps `comments`', async () => {
-    vi.mocked(fetch).mockResolvedValueOnce(okJson({ comments: [{ id: 'c-1' }] }));
+  it('listFaultComments → GET /api/v1/faults/{id}/comments and maps timeline `entries`', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(
+      okJson({
+        entries: [
+          {
+            id: 'e-0',
+            fault_id: FAULT_ID,
+            user_id: 'u-1',
+            action: 'status_changed',
+            note: null,
+            is_internal: false,
+            created_at: '2026-01-01T00:00:00Z',
+            user_name: 'Mia',
+            user_email: 'mia@example.com',
+          },
+          {
+            id: 'c-1',
+            fault_id: FAULT_ID,
+            user_id: 'u-1',
+            action: 'comment',
+            note: 'hello',
+            is_internal: false,
+            created_at: '2026-01-02T00:00:00Z',
+            user_name: 'Mia',
+            user_email: 'mia@example.com',
+          },
+          {
+            id: 'w-1',
+            fault_id: FAULT_ID,
+            user_id: 'u-2',
+            action: 'work_note',
+            note: 'replaced valve',
+            is_internal: true,
+            created_at: '2026-01-03T00:00:00Z',
+            user_name: 'Tom',
+            user_email: 'tom@example.com',
+          },
+        ],
+      })
+    );
     const comments = await listFaultComments(FAULT_ID);
     expect(lastCall()).toEqual({
       url: `/api/v1/faults/${FAULT_ID}/comments`,
       method: 'GET',
     });
-    expect(comments).toEqual([{ id: 'c-1' }]);
+    expect(comments).toEqual([
+      {
+        id: 'c-1',
+        fault_id: FAULT_ID,
+        author_id: 'u-1',
+        author_name: 'Mia',
+        content: 'hello',
+        is_internal: false,
+        kind: 'comment',
+        created_at: '2026-01-02T00:00:00Z',
+      },
+      {
+        id: 'w-1',
+        fault_id: FAULT_ID,
+        author_id: 'u-2',
+        author_name: 'Tom',
+        content: 'replaced valve',
+        is_internal: true,
+        kind: 'work_note',
+        created_at: '2026-01-03T00:00:00Z',
+      },
+    ]);
   });
 
-  it('addComment → POST /api/v1/faults/{id}/comments', async () => {
-    await addComment(FAULT_ID, { content: 'hi' } as Parameters<typeof addComment>[1]);
+  it('addComment → POST /api/v1/faults/{id}/comments with the server `note` field', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, status: 201 } as Response);
+    await addComment(FAULT_ID, { content: 'hi', is_internal: true });
     expect(lastCall()).toEqual({
       url: `/api/v1/faults/${FAULT_ID}/comments`,
       method: 'POST',
     });
+    const calls = vi.mocked(fetch).mock.calls;
+    const init = calls[calls.length - 1]?.[1] as RequestInit;
+    expect(JSON.parse(String(init.body))).toEqual({ note: 'hi', is_internal: true });
+  });
+
+  it('addWorkNote → POST /api/v1/faults/{id}/work-notes with `note` and no body parse', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, status: 201 } as Response);
+    await expect(addWorkNote(FAULT_ID, { content: 'done' })).resolves.toBeUndefined();
+    expect(lastCall()).toEqual({
+      url: `/api/v1/faults/${FAULT_ID}/work-notes`,
+      method: 'POST',
+    });
+    const calls = vi.mocked(fetch).mock.calls;
+    const init = calls[calls.length - 1]?.[1] as RequestInit;
+    expect(JSON.parse(String(init.body))).toEqual({ note: 'done' });
   });
 
   it('resolveFault → POST /api/v1/faults/{id}/resolve', async () => {

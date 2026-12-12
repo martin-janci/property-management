@@ -81,7 +81,7 @@ export function FacilityCard({ facility, onView, onBook, onEdit, isManager }: Fa
 
       {/* Details */}
       <div className="mt-4 flex items-center gap-4 text-sm text-gray-500">
-        {facility.capacity && (
+        {facility.capacity != null && facility.capacity > 0 && (
           <span className="flex items-center gap-1">
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
@@ -101,7 +101,7 @@ export function FacilityCard({ facility, onView, onBook, onEdit, isManager }: Fa
             {facility.location}
           </span>
         )}
-        {facility.hourly_fee && (
+        {facility.hourly_fee != null && facility.hourly_fee !== '' && (
           <span className="flex items-center gap-1">
             <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.305 2.305 0 01-.567-.267C8.07 8.34 8 8.114 8 8c0-.114.07-.34.433-.582zM11 12.849v-1.698c.22.071.412.164.567.267.364.243.433.468.433.582 0 .114-.07.34-.433.582a2.305 2.305 0 01-.567.267z" />

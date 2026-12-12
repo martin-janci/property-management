@@ -1209,7 +1209,11 @@
     "body": "Nevyhnutné cookies udržujú stránku funkčnú. Voliteľné analytické a marketingové cookies nám pomáhajú ju zlepšovať — nenastavíme ich, pokiaľ ich neprijmete.",
     "accept": "Prijať všetky",
     "reject": "Odmietnuť voliteľné",
-    "manage": "Nastavenia cookies"
+    "manage": "Nastavenia cookies",
+    "statusAccepted": "Prijali ste všetky cookies.",
+    "statusEssential": "Povolili ste iba nevyhnutné cookies.",
+    "statusNone": "Zatiaľ ste sa nerozhodli.",
+    "saved": "Vaša voľba bola uložená."
   },
   "priceAlerts": {
     "h1": "Cenové upozornenia",
@@ -1554,6 +1558,8 @@
     "errorTitleRequired": "Názov je povinný",
     "errorDescriptionRequired": "Popis je povinný",
     "errorCityRequired": "Mesto je povinné",
+    "errorStreetRequired": "Ulica je povinná",
+    "errorPostalCodeRequired": "PSČ je povinné",
     "errorPricePositive": "Cena musí byť kladné číslo",
     "errorAreaInvalid": "Plocha musí byť platné číslo",
     "errorAreaNegative": "Plocha nesmie byť záporná",

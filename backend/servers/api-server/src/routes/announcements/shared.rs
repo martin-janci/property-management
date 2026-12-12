@@ -103,7 +103,12 @@ pub struct CreateAnnouncementRequest {
     pub title: String,
     pub content: String,
     pub target_type: String,
+    /// Building / unit ids for `target_type = building | units`.
     pub target_ids: Option<Vec<Uuid>>,
+    /// Role keys (`TenantRole` snake_case, e.g. `owner`, `tenant`) for
+    /// `target_type = roles`. Matched against `user_memberships.role`.
+    #[serde(default)]
+    pub target_roles: Option<Vec<String>>,
     pub scheduled_at: Option<DateTime<Utc>>,
     pub comments_enabled: Option<bool>,
     pub acknowledgment_required: Option<bool>,
@@ -116,6 +121,9 @@ pub struct UpdateAnnouncementRequest {
     pub content: Option<String>,
     pub target_type: Option<String>,
     pub target_ids: Option<Vec<Uuid>>,
+    /// Role keys for `target_type = roles` (see [`CreateAnnouncementRequest`]).
+    #[serde(default)]
+    pub target_roles: Option<Vec<String>>,
     pub scheduled_at: Option<DateTime<Utc>>,
     pub comments_enabled: Option<bool>,
     pub acknowledgment_required: Option<bool>,
@@ -273,10 +281,21 @@ pub(crate) async fn resolve_announcement_recipients(
     conn: &mut sqlx::PgConnection,
     org_id: Uuid,
     target_type_str: &str,
-    target_ids: &[Uuid],
+    stored_targets: &serde_json::Value,
 ) -> Result<Vec<Uuid>, sqlx::Error> {
+    // `announcements.target_ids` is a JSONB array of strings: building / unit
+    // UUIDs, or role keys for `roles`.
+    let target_ids = target_uuids_from_json(stored_targets);
+    let target_ids = target_ids.as_slice();
+    let target_roles = target_strings_from_json(stored_targets);
+
     // Non-`all` targets with no ids resolve to nobody (validated upstream).
-    if target_type_str != target_type::ALL && target_ids.is_empty() {
+    let empty = if target_type_str == target_type::ROLES {
+        target_roles.is_empty()
+    } else {
+        target_ids.is_empty()
+    };
+    if target_type_str != target_type::ALL && empty {
         return Ok(Vec::new());
     }
 
@@ -329,21 +348,19 @@ pub(crate) async fn resolve_announcement_recipients(
             .await?
         }
         target_type::ROLES => {
-            // Roles are stored as text in `user_memberships.role`; the
-            // announcement carries them as the textual role names cast to the
-            // UUID-typed `target_ids` only when a role-mapping table exists.
-            // This system uses enum role names, so match on the string form.
-            let role_names: Vec<String> = target_ids.iter().map(|id| id.to_string()).collect();
+            // Role keys are stored as JSON strings in `target_ids` and match
+            // the textual `user_memberships.role` column directly.
             sqlx::query_as(
                 r#"
                 SELECT DISTINCT user_id FROM user_memberships
                 WHERE organization_id = $1
                   AND revoked_at IS NULL
+                  AND (expires_at IS NULL OR expires_at > NOW())
                   AND role = ANY($2)
                 "#,
             )
             .bind(org_id)
-            .bind(&role_names)
+            .bind(&target_roles)
             .fetch_all(&mut *conn)
             .await?
         }
@@ -351,6 +368,57 @@ pub(crate) async fn resolve_announcement_recipients(
     };
 
     Ok(rows.into_iter().map(|(id,)| id).collect())
+}
+
+/// Every string element of a stored `target_ids` JSON array.
+pub(crate) fn target_strings_from_json(value: &serde_json::Value) -> Vec<String> {
+    value
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Every UUID element of a stored `target_ids` JSON array (role keys and other
+/// non-UUID strings are skipped).
+pub(crate) fn target_uuids_from_json(value: &serde_json::Value) -> Vec<Uuid> {
+    value
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|v| v.as_str().and_then(|s| Uuid::parse_str(s).ok()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// Normalize and validate role keys for `target_type = roles`.
+///
+/// Each key must be a `TenantRole` in its snake_case wire form (the same
+/// string stored in `user_memberships.role`). Keys are trimmed, lower-cased
+/// and de-duplicated (first occurrence order kept). An empty list is rejected.
+pub(crate) fn normalize_target_roles(roles: &[String]) -> Result<Vec<String>, String> {
+    let mut out: Vec<String> = Vec::with_capacity(roles.len());
+    for raw in roles {
+        let key = raw.trim().to_ascii_lowercase();
+        let known = serde_json::from_value::<common::tenant::TenantRole>(
+            serde_json::Value::String(key.clone()),
+        )
+        .is_ok();
+        if !known {
+            return Err(format!("Unknown target role '{}'", raw.trim()));
+        }
+        if !out.contains(&key) {
+            out.push(key);
+        }
+    }
+    if out.is_empty() {
+        return Err("target_roles required for target_type 'roles'".to_string());
+    }
+    Ok(out)
 }
 
 /// Validate that target_ids exist within the organization.
@@ -414,10 +482,8 @@ pub(crate) async fn validate_target_ids(
             }
         }
         target_type::ROLES => {
-            // For roles, we validate against the TenantRole enum
-            // Role IDs are typically UUIDs mapped to role names, but since our system
-            // uses enum roles, we skip validation here (roles are enforced at enum level)
-            // If you have a role_mappings table, validate against that
+            // Role targeting uses `target_roles` (validated by
+            // `normalize_target_roles`), not UUID `target_ids`.
         }
         _ => {
             // Unknown target type - already validated earlier, but be safe
@@ -596,6 +662,37 @@ pub(crate) async fn load_announcement_in_org(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn normalize_target_roles_accepts_known_keys_and_dedupes() {
+        let roles = vec![
+            " Owner ".to_string(),
+            "tenant".to_string(),
+            "owner".to_string(),
+        ];
+        assert_eq!(
+            normalize_target_roles(&roles).unwrap(),
+            vec!["owner".to_string(), "tenant".to_string()]
+        );
+    }
+
+    #[test]
+    fn normalize_target_roles_rejects_unknown_and_empty() {
+        assert!(normalize_target_roles(&["janitor".to_string()]).is_err());
+        assert!(normalize_target_roles(&[]).is_err());
+    }
+
+    #[test]
+    fn stored_targets_split_into_uuids_and_strings() {
+        let id = Uuid::new_v4();
+        let value = serde_json::json!([id.to_string(), "owner"]);
+        assert_eq!(target_uuids_from_json(&value), vec![id]);
+        assert_eq!(
+            target_strings_from_json(&value),
+            vec![id.to_string(), "owner".to_string()]
+        );
+        assert!(target_strings_from_json(&serde_json::Value::Null).is_empty());
+    }
 
     // --- Comment content length validation ---
 

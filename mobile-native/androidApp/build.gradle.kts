@@ -53,6 +53,8 @@ android {
             resValue("string", "app_name", "Reality (Dev)")
             // Android emulator uses 10.0.2.2 to reach host localhost
             buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:8081\"")
+            // reality-web (Next.js) dev server, for legal/help pages opened from Account.
+            buildConfigField("String", "WEB_BASE_URL", "\"http://10.0.2.2:3000\"")
             buildConfigField("String", "ENVIRONMENT", "\"development\"")
             buildConfigField("Boolean", "ENABLE_LOGGING", "true")
         }
@@ -66,6 +68,7 @@ android {
                 "API_BASE_URL",
                 "\"https://staging-reality.ppt.example.com\"",
             )
+            buildConfigField("String", "WEB_BASE_URL", "\"https://staging.reality.example.com\"")
             buildConfigField("String", "ENVIRONMENT", "\"staging\"")
             buildConfigField("Boolean", "ENABLE_LOGGING", "true")
         }
@@ -73,6 +76,7 @@ android {
             dimension = "environment"
             resValue("string", "app_name", "Reality Portal")
             buildConfigField("String", "API_BASE_URL", "\"https://reality.ppt.example.com\"")
+            buildConfigField("String", "WEB_BASE_URL", "\"https://reality.example.com\"")
             buildConfigField("String", "ENVIRONMENT", "\"production\"")
             buildConfigField("Boolean", "ENABLE_LOGGING", "false")
         }

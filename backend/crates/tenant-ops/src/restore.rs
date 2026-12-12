@@ -50,38 +50,13 @@ pub async fn restore_tenant_export(
 ) -> TenantOpsResult<RestoreReport> {
     let started_at = chrono::Utc::now();
 
-    // Read everything into memory — exports are small (one tenant).
-    let raw = std::fs::read(tarball_path.as_ref())?;
-    let gz = GzDecoder::new(&raw[..]);
-    let mut tar = tar::Archive::new(gz);
-
-    let mut metadata: Option<TenantExportMetadata> = None;
-    let mut export_manifest: Option<TenantDataManifest> = None;
-    let mut tables: HashMap<String, Vec<u8>> = HashMap::new();
-
-    for entry in tar
-        .entries()
-        .map_err(|e| TenantOpsError::Tarball(e.to_string()))?
-    {
-        let mut entry = entry.map_err(|e| TenantOpsError::Tarball(e.to_string()))?;
-        let path = entry
-            .path()
-            .map_err(|e| TenantOpsError::Tarball(e.to_string()))?
-            .to_path_buf();
-        let mut buf = Vec::new();
-        entry.read_to_end(&mut buf)?;
-
-        let pstr = path.to_string_lossy().to_string();
-        if pstr == "metadata.json" {
-            metadata = Some(serde_json::from_slice(&buf)?);
-        } else if pstr == "manifest.json" {
-            export_manifest = Some(serde_json::from_slice(&buf)?);
-        } else if let Some(rest) = pstr.strip_prefix("tables/") {
-            if let Some(name) = rest.strip_suffix(".ndjson") {
-                tables.insert(name.to_string(), buf);
-            }
-        }
-    }
+    // Read + gunzip + untar on a blocking thread: it is synchronous file I/O
+    // and decompression that would otherwise stall the async runtime.
+    let path = tarball_path.as_ref().to_path_buf();
+    let (metadata, export_manifest, mut tables) =
+        tokio::task::spawn_blocking(move || read_export_tarball(&path))
+            .await
+            .map_err(|e| TenantOpsError::Tarball(format!("restore reader task failed: {e}")))??;
 
     let metadata =
         metadata.ok_or_else(|| TenantOpsError::RestoreInvalid("missing metadata.json".into()))?;
@@ -159,6 +134,52 @@ pub async fn restore_tenant_export(
         manifest_version_at_export: export_manifest.manifest_version,
         manifest_version_now: current_manifest.manifest_version,
     })
+}
+
+/// Parsed contents of an export tarball: `metadata.json`, `manifest.json`
+/// and the per-table NDJSON blobs keyed by table name.
+type ExportContents = (
+    Option<TenantExportMetadata>,
+    Option<TenantDataManifest>,
+    HashMap<String, Vec<u8>>,
+);
+
+/// Synchronously read and unpack an export tarball. Run via `spawn_blocking`.
+fn read_export_tarball(path: &Path) -> TenantOpsResult<ExportContents> {
+    // Read everything into memory — exports are small (one tenant).
+    let raw = std::fs::read(path)?;
+    let gz = GzDecoder::new(&raw[..]);
+    let mut tar = tar::Archive::new(gz);
+
+    let mut metadata: Option<TenantExportMetadata> = None;
+    let mut export_manifest: Option<TenantDataManifest> = None;
+    let mut tables: HashMap<String, Vec<u8>> = HashMap::new();
+
+    for entry in tar
+        .entries()
+        .map_err(|e| TenantOpsError::Tarball(e.to_string()))?
+    {
+        let mut entry = entry.map_err(|e| TenantOpsError::Tarball(e.to_string()))?;
+        let path = entry
+            .path()
+            .map_err(|e| TenantOpsError::Tarball(e.to_string()))?
+            .to_path_buf();
+        let mut buf = Vec::new();
+        entry.read_to_end(&mut buf)?;
+
+        let pstr = path.to_string_lossy().to_string();
+        if pstr == "metadata.json" {
+            metadata = Some(serde_json::from_slice(&buf)?);
+        } else if pstr == "manifest.json" {
+            export_manifest = Some(serde_json::from_slice(&buf)?);
+        } else if let Some(rest) = pstr.strip_prefix("tables/") {
+            if let Some(name) = rest.strip_suffix(".ndjson") {
+                tables.insert(name.to_string(), buf);
+            }
+        }
+    }
+
+    Ok((metadata, export_manifest, tables))
 }
 
 fn parse_ndjson(bytes: &[u8]) -> TenantOpsResult<Vec<Value>> {

@@ -137,7 +137,13 @@ export function AuthButton() {
       onMouseEnter={() => setShowDropdown(true)}
       onMouseLeave={() => setShowDropdown(false)}
     >
-      <button type="button" style={styles.userButton}>
+      <button
+        type="button"
+        style={styles.userButton}
+        aria-haspopup="menu"
+        aria-expanded={showDropdown}
+        onClick={() => setShowDropdown((open) => !open)}
+      >
         {user?.avatar_url ? (
           <img
             src={user.avatar_url}

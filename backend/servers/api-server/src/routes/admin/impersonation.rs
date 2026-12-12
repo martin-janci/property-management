@@ -232,8 +232,18 @@ async fn stop(
     Extension(svc): Extension<Arc<dyn ImpersonationService>>,
     Path(token_id): Path<Uuid>,
 ) -> Result<StatusCode, (StatusCode, String)> {
-    svc.end_impersonation(token_id, auth.user_id)
+    let ended = svc
+        .end_impersonation(token_id, auth.user_id)
         .await
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    if !ended {
+        // Unknown id, already ended, or started by another operator (the
+        // service only ends the caller's own sessions). 404 either way so the
+        // existence of another operator's session is not disclosed.
+        return Err((
+            StatusCode::NOT_FOUND,
+            "No active impersonation session of yours with that id".to_string(),
+        ));
+    }
     Ok(StatusCode::NO_CONTENT)
 }

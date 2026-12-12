@@ -16,7 +16,8 @@
  * plus the budget create / detail screens (`/financial/budgets/new`,
  * `/financial/budgets/:budgetId`) on the `/api/v1/budgets` endpoints wrapped by
  * the `@ppt/api-client` budgets module (create, get, items, categories,
- * summary, submit / approve / activate / close, delete, record actuals).
+ * summary, submit / approve / activate / close, delete, record actuals, edit
+ * name / notes, edit a line amount, category variance, per-line spend history).
  *
  * All of these are manager actions, so every route is wrapped in
  * `<ProtectedRoute requiredRoles={[...MANAGER_ROLES]}>`.
@@ -40,9 +41,11 @@ import {
   downloadInvoicePdf,
   getBudget,
   getBudgetSummary,
+  getBudgetVariance,
   getInvoice,
   getOrg,
   getToken,
+  listBudgetActuals,
   listBudgetCategories,
   listBudgetItems,
   listInvoices,
@@ -50,10 +53,12 @@ import {
   recordPayment,
   sendInvoice,
   submitBudget,
+  updateBudget,
+  updateBudgetItem,
   useBuildings,
 } from '@ppt/api-client';
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
-import { lazy, type ReactNode } from 'react';
+import { lazy, type ReactNode, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Route, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ProtectedRoute, useToast } from '../../components';
@@ -61,6 +66,7 @@ import { useAuth } from '../../contexts';
 import type {
   BudgetActualValues,
   BudgetDetailAction,
+  BudgetEditValues,
   BudgetFormValues,
   NewBudgetItemValues,
 } from '../../features/financial';
@@ -81,6 +87,9 @@ const BudgetForm = lazy(() =>
 );
 const BudgetDetail = lazy(() =>
   import('../../features/financial').then((m) => ({ default: m.BudgetDetail }))
+);
+const BudgetActualsList = lazy(() =>
+  import('../../features/financial').then((m) => ({ default: m.BudgetActualsList }))
 );
 
 /** Units list limit — the api-server clamps `/buildings/{id}/units` to 100. */
@@ -430,6 +439,16 @@ function budgetTransition(action: Exclude<BudgetDetailAction, 'delete'>) {
   }
 }
 
+/** Spend history of one budget line, loaded when the line is expanded. */
+function BudgetItemActuals({ itemId }: { itemId: string }) {
+  const { data, isLoading, isError } = useQuery({
+    // Under `budgetKeys.all` so recording an actual (which invalidates it) refreshes the list.
+    queryKey: [...budgetKeys.all, 'actuals', itemId],
+    queryFn: () => listBudgetActuals(itemId),
+  });
+  return <BudgetActualsList actuals={data} isLoading={isLoading} isError={isError} />;
+}
+
 /** `/financial/budgets/:budgetId` — budget detail: lines, totals and lifecycle actions. */
 function BudgetDetailPageRoute() {
   const { budgetId = '' } = useParams<{ budgetId: string }>();
@@ -459,6 +478,12 @@ function BudgetDetailPageRoute() {
     queryKey: budgetKeys.categories(orgId),
     queryFn: () => listBudgetCategories(orgId),
     enabled: !!orgId && budgetQuery.isSuccess,
+  });
+  // Category variance only carries information once actuals can exist.
+  const varianceQuery = useQuery({
+    queryKey: budgetKeys.variance(budgetId),
+    queryFn: () => getBudgetVariance(budgetId),
+    enabled: !!budgetId && !!budgetQuery.data && budgetQuery.data.status !== 'draft',
   });
   const { data: buildingsData } = useBuildings({ pageSize: 100 });
 
@@ -548,6 +573,34 @@ function BudgetDetailPageRoute() {
     onError: fail('financial.budgetPages.toast.actualFailed'),
   });
 
+  const updateBudgetMutation = useMutation({
+    mutationFn: (values: BudgetEditValues) =>
+      updateBudget(budgetId, { organizationId: orgId, name: values.name, notes: values.notes }),
+    onSuccess: () => {
+      showToast({
+        type: 'success',
+        title: t('financial.budgetPages.toast.updated'),
+        message: '',
+      });
+      refresh();
+    },
+    onError: fail('financial.budgetPages.toast.updateFailed'),
+  });
+
+  const updateItemMutation = useMutation({
+    mutationFn: ({ itemId, budgetedAmount }: { itemId: string; budgetedAmount: number }) =>
+      updateBudgetItem(itemId, { budgetedAmount }),
+    onSuccess: () => {
+      showToast({
+        type: 'success',
+        title: t('financial.budgetPages.toast.itemUpdated'),
+        message: '',
+      });
+      refresh();
+    },
+    onError: fail('financial.budgetPages.toast.itemUpdateFailed'),
+  });
+
   if (budgetQuery.isLoading || (!orgId && !budgetQuery.error)) return <Spinner />;
 
   const budget = budgetQuery.data;
@@ -585,6 +638,18 @@ function BudgetDetailPageRoute() {
       onDeleteItem={(itemId) => deleteItemMutation.mutate(itemId)}
       onRecordActual={(itemId, values) => actualMutation.mutate({ itemId, values })}
       isRecordingActual={actualMutation.isPending}
+      onUpdateBudget={(values) => updateBudgetMutation.mutate(values)}
+      isUpdatingBudget={updateBudgetMutation.isPending}
+      onUpdateItemAmount={(itemId, budgetedAmount) =>
+        updateItemMutation.mutate({ itemId, budgetedAmount })
+      }
+      isUpdatingItem={updateItemMutation.isPending}
+      variance={varianceQuery.data}
+      renderItemActuals={(item) => (
+        <Suspense fallback={<Spinner />}>
+          <BudgetItemActuals itemId={item.id} />
+        </Suspense>
+      )}
       onBack={() => navigate('/financial/budgets')}
     />
   );

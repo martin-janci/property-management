@@ -6,7 +6,7 @@
 
 import type { BookingStatus, BookingWithDetails } from '@ppt/api-client';
 import { cancelBooking, getMyBookings } from '@ppt/api-client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../components';
 import { BookingList, CancelBookingDialog } from '../components';
@@ -26,7 +26,12 @@ export function MyBookingsPage() {
   const [cancelDialogBooking, setCancelDialogBooking] = useState<BookingWithDetails | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
 
+  // Monotonic request id: rapid page/filter changes can resolve out of order,
+  // so only the latest getMyBookings response may write state.
+  const requestSeq = useRef(0);
+
   const fetchBookings = async (currentPage: number = page, status?: BookingStatus) => {
+    const requestId = ++requestSeq.current;
     setIsLoading(true);
     try {
       const offset = (currentPage - 1) * PAGE_SIZE;
@@ -35,16 +40,20 @@ export function MyBookingsPage() {
         limit: PAGE_SIZE,
         offset,
       });
+      if (requestId !== requestSeq.current) return;
       setBookings(response.items);
       setTotal(response.total);
     } catch (error) {
+      if (requestId !== requestSeq.current) return;
       showToast({
         type: 'error',
         title: t('facilities.bookings.loadFailed'),
         message: error instanceof Error ? error.message : t('facilities.errors.unexpected'),
       });
     } finally {
-      setIsLoading(false);
+      if (requestId === requestSeq.current) {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -52,6 +61,14 @@ export function MyBookingsPage() {
   useEffect(() => {
     fetchBookings(page, statusFilter);
   }, [page, statusFilter]);
+
+  // Invalidate any in-flight request on unmount.
+  useEffect(
+    () => () => {
+      requestSeq.current++;
+    },
+    []
+  );
 
   const handleStatusFilter = (status?: BookingStatus) => {
     setStatusFilter(status);

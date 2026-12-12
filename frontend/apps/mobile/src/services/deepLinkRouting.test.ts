@@ -80,16 +80,32 @@ describe('resolveDeepLinkTarget — guards & sibling detail routes', () => {
     expect(resolveDeepLinkTarget(link({ screen: 'Faults' }))).toEqual({ screen: 'Faults' });
   });
 
-  it('passes 1:1 routes through verbatim with their params', () => {
+  it('routes outages/:id to OutageDetail and bare outages to the list', () => {
     expect(resolveDeepLinkTarget(link({ screen: 'Outages', params: { id: '7' } }))).toEqual({
-      screen: 'Outages',
-      params: { id: '7' },
+      screen: 'OutageDetail',
+      params: { outageId: '7' },
+    });
+    expect(resolveDeepLinkTarget(link({ screen: 'Outages' }))).toEqual({ screen: 'Outages' });
+  });
+
+  it('passes 1:1 routes through verbatim with their params', () => {
+    expect(resolveDeepLinkTarget(link({ screen: 'Dashboard', params: { tab: 'x' } }))).toEqual({
+      screen: 'Dashboard',
+      params: { tab: 'x' },
     });
   });
 
-  it('folds WidgetSettings onto the Settings screen', () => {
+  it('routes settings/widgets to the WidgetSettings screen (App renders it)', () => {
     expect(resolveDeepLinkTarget(link({ screen: 'WidgetSettings' }))).toEqual({
+      screen: 'WidgetSettings',
+      params: undefined,
+    });
+  });
+
+  it('routes settings to the Settings screen (App renders Profile)', () => {
+    expect(resolveDeepLinkTarget(link({ screen: 'Settings' }))).toEqual({
       screen: 'Settings',
+      params: undefined,
     });
   });
 });

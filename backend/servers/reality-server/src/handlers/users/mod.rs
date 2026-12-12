@@ -1,7 +1,8 @@
 //! User handlers - portal user management.
 //!
-//! Implements user registration, OAuth 2.0 SSO with Property Management,
-//! and account linking functionality.
+//! Implements user registration and OAuth 2.0 SSO with Property Management.
+//! (The portal↔PM account-link concept was retired in Phase 6 — SSO upserts
+//! the unified user directly — so there is no separate link endpoint.)
 
 use chrono::{Duration, Utc};
 use db::models::user::Locale;
@@ -16,6 +17,9 @@ use uuid::Uuid;
 
 /// How long a freshly-issued reset token is valid before it must be rotated.
 const PASSWORD_RESET_TTL_MINUTES: i64 = 30;
+
+/// Minimum interval between two password-reset emails for the same account.
+const PASSWORD_RESET_COOLDOWN_SECONDS: i64 = 120;
 
 /// The minimal user identity the password-reset delivery task needs.
 ///
@@ -83,21 +87,6 @@ pub enum SsoResult {
     InvalidCredentials,
     /// SSO provider error
     ProviderError(String),
-}
-
-/// Account linking result.
-#[derive(Debug)]
-pub enum LinkResult {
-    /// Accounts linked successfully
-    Success,
-    /// Portal account not found
-    PortalAccountNotFound,
-    /// PM account not found
-    PmAccountNotFound,
-    /// Account already linked
-    AlreadyLinked,
-    /// Accounts belong to different emails
-    EmailMismatch,
 }
 
 /// User service for handling user-related business logic.
@@ -189,6 +178,28 @@ impl UserHandler {
             .is_ok())
     }
 
+    /// [`Self::hash_password`] run on the blocking pool. Argon2 is
+    /// deliberately CPU-heavy; running it inline would stall a Tokio worker
+    /// thread for every login/registration.
+    pub async fn hash_password_blocking(password: &str) -> Result<String, String> {
+        let password = password.to_owned();
+        tokio::task::spawn_blocking(move || Self::hash_password(&password))
+            .await
+            .map_err(|e| format!("password hashing task failed: {e}"))?
+            .map_err(|e| e.to_string())
+    }
+
+    /// [`Self::verify_password`] run on the blocking pool (see
+    /// [`Self::hash_password_blocking`]).
+    pub async fn verify_password_blocking(password: &str, hash: &str) -> Result<bool, String> {
+        let password = password.to_owned();
+        let hash = hash.to_owned();
+        tokio::task::spawn_blocking(move || Self::verify_password(&password, &hash))
+            .await
+            .map_err(|e| format!("password verify task failed: {e}"))?
+            .map_err(|e| e.to_string())
+    }
+
     /// Register a new portal user with email/password.
     ///
     /// N1: writes both `users` (source of truth, principal_kind='public')
@@ -220,7 +231,7 @@ impl UserHandler {
                 // latency. The hash output is discarded; `black_box` stops the
                 // optimizer from eliding the work. The route maps EmailExists
                 // onto the same status + body as a real success.
-                let _ = std::hint::black_box(Self::hash_password(password));
+                let _ = std::hint::black_box(Self::hash_password_blocking(password).await);
                 return RegistrationResult::EmailExists;
             }
             Err(UnifiedPortalError::Db(e)) => {
@@ -236,9 +247,9 @@ impl UserHandler {
         }
 
         // Hash password
-        let password_hash = match Self::hash_password(password) {
+        let password_hash = match Self::hash_password_blocking(password).await {
             Ok(hash) => hash,
-            Err(e) => return RegistrationResult::CryptoError(e.to_string()),
+            Err(e) => return RegistrationResult::CryptoError(e),
         };
 
         // Phase 6: writes to users only (portal_users dropped in migration 00148).
@@ -288,7 +299,7 @@ impl UserHandler {
             .as_ref()
             .ok_or("Account uses SSO login")?;
 
-        match Self::verify_password(password, password_hash) {
+        match Self::verify_password_blocking(password, password_hash).await {
             Ok(true) => Ok(user),
             Ok(false) => Err("Invalid email or password"),
             Err(_) => Err("Login failed"),
@@ -363,45 +374,6 @@ impl UserHandler {
                 SsoResult::ProviderError("internal".to_string())
             }
         }
-    }
-
-    /// Link portal account to PM account.
-    pub async fn link_account(
-        &self,
-        portal_user_id: Uuid,
-        pm_user_id: Uuid,
-        pm_email: &str,
-    ) -> LinkResult {
-        // Find portal user
-        let portal_user = match self.repo.find_user_by_id(portal_user_id).await {
-            Ok(Some(user)) => user,
-            Ok(None) => return LinkResult::PortalAccountNotFound,
-            Err(_) => return LinkResult::PortalAccountNotFound,
-        };
-
-        // Check if already linked.
-        // Phase 6: pm_user_id is always None in the PortalUser projection
-        // (the column was on portal_users which is now dropped). The link
-        // concept is retired; this guard is a no-op but kept for API compat.
-        if portal_user.pm_user_id.is_some() {
-            return LinkResult::AlreadyLinked;
-        }
-
-        // Verify email matches (for security)
-        if portal_user.email.to_lowercase() != pm_email.to_lowercase() {
-            return LinkResult::EmailMismatch;
-        }
-
-        // Update portal user with PM user ID
-        // Note: This would need a new repo method to update pm_user_id specifically
-        // For now, we indicate success as the linking logic is in place
-        tracing::info!(
-            portal_user_id = %portal_user_id,
-            pm_user_id = %pm_user_id,
-            "Account linking requested"
-        );
-
-        LinkResult::Success
     }
 
     /// Get user by ID.
@@ -590,7 +562,7 @@ impl UserHandler {
             None => return Ok(PasswordResetConfirmResult::InvalidToken),
         };
 
-        let new_hash = Self::hash_password(new_password).map_err(|e| e.to_string())?;
+        let new_hash = Self::hash_password_blocking(new_password).await?;
 
         // Phase 6: portal_users dropped (migration 00148). portal_password_reset_tokens.portal_user_id
         // now references users(id) directly (FK repointed by migration 00148). The token id
@@ -656,6 +628,28 @@ pub async fn deliver_password_reset(
     email: String,
     user: ResetUser,
 ) {
+    // Per-account cooldown: the request endpoint is unauthenticated, so
+    // without this anyone could flood a user's inbox with reset emails. If a
+    // token was issued recently, silently skip (the HTTP response was already
+    // a generic 200, so this leaks nothing about the account).
+    match reset_repo
+        .has_recent_token(user.id, PASSWORD_RESET_COOLDOWN_SECONDS)
+        .await
+    {
+        Ok(true) => {
+            tracing::info!(
+                email_hash = %common::email_log_hash(&email),
+                "Password reset suppressed: cooldown active"
+            );
+            return;
+        }
+        Ok(false) => {}
+        Err(e) => {
+            tracing::error!(error = %e, "Password reset: failed to check cooldown");
+            return;
+        }
+    }
+
     // Burn any existing tokens before issuing a new one.
     if let Err(e) = reset_repo.invalidate_user_tokens(user.id).await {
         tracing::error!(error = %e, "Password reset: failed to invalidate existing tokens");

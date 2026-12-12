@@ -84,4 +84,5 @@ UC-49 agency acquisition funnel. This is the public-facing marketing page; the a
 
 <!-- newest entries on top -->
 
+- 2026-12-08 — agent: pricing-card CTAs (no handler) now link to /auth/register; contact CTA uses locale-aware Link
 - 2026-05-09 — agent: bootstrapped from bundle (pages/for-agents.html + mobile-new-pages.html MAgents frame); UC-49; child agency-dashboard

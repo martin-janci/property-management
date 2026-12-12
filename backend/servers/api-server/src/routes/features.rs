@@ -171,11 +171,14 @@ async fn extract_user_context(
         )
     })?;
 
-    // Active membership + role from the database (get_user_role_type only
-    // returns active memberships).
-    let role_type = state
+    // Active membership + role from the database. The membership row is the
+    // source of truth for both the feature access-matrix `user_type` (its
+    // `role_type`, e.g. `owner` / `tenant` / `manager` / `org_admin`) and the
+    // role-scoped override id (`role_id`, roles.id) — never a token claim. Same
+    // lookup as `platform_admin::features::get_resolved_feature_flags`.
+    let membership = state
         .org_member_repo
-        .get_user_role_type(org_id, user_id)
+        .find_by_org_and_user(org_id, user_id)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, "Failed to verify organization membership");
@@ -184,6 +187,7 @@ async fn extract_user_context(
                 Json(ErrorResponse::new("DATABASE_ERROR", "Database error")),
             )
         })?
+        .filter(|m| m.is_active())
         .ok_or_else(|| {
             (
                 StatusCode::FORBIDDEN,
@@ -193,15 +197,13 @@ async fn extract_user_context(
                 )),
             )
         })?;
-    let role = common::TenantRole::from_role_type(&role_type);
+    let role = common::TenantRole::from_role_type(&membership.role_type);
 
-    // User type and role_id would typically come from database lookup
-    // For now, default to "user" type and no specific role
     Ok(UserContext {
         user_id,
         org_id,
-        user_type: "user".to_string(),
-        role_id: None,
+        user_type: membership.role_type,
+        role_id: membership.role_id,
         is_manager: role.is_some_and(|r| r.is_manager()),
     })
 }

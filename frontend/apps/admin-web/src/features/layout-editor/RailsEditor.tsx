@@ -169,7 +169,8 @@ export function RailsEditor({ rails, sectionTypes, onChange }: Props) {
                         checked={rails.hideable.includes(type)}
                         onChange={() => toggleHideable(type)}
                         aria-label={t('admin.layout.rails.hideableLabel', {
-                          defaultValue: `Hideable: ${type}`,
+                          type,
+                          defaultValue: 'Hideable: {{type}}',
                         })}
                       />
                     </td>
@@ -180,7 +181,8 @@ export function RailsEditor({ rails, sectionTypes, onChange }: Props) {
                         checked={rails.mode_editable.includes(type)}
                         onChange={() => toggleModeEditable(type)}
                         aria-label={t('admin.layout.rails.modeEditableLabel', {
-                          defaultValue: `Mode editable: ${type}`,
+                          type,
+                          defaultValue: 'Mode editable: {{type}}',
                         })}
                       />
                     </td>

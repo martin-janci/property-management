@@ -122,3 +122,32 @@ describe('ProfileScreen — save outcomes', () => {
     expect(Alert.alert).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('ProfileScreen — settings entry points (help / feedback / widgets)', () => {
+  it('renders the rows only when handlers are given and calls them on press', async () => {
+    const onHelpPress = jest.fn();
+    const onFeedbackPress = jest.fn();
+    const onWidgetSettingsPress = jest.fn();
+    const { getByText } = await render(
+      <ProfileScreen
+        onHelpPress={onHelpPress}
+        onFeedbackPress={onFeedbackPress}
+        onWidgetSettingsPress={onWidgetSettingsPress}
+      />
+    );
+
+    expect(getByText('settings.title')).toBeTruthy();
+    await fireEvent.press(getByText('help.title'));
+    await fireEvent.press(getByText('feedback.title'));
+    await fireEvent.press(getByText('widgets.settingsTitle'));
+    expect(onHelpPress).toHaveBeenCalledTimes(1);
+    expect(onFeedbackPress).toHaveBeenCalledTimes(1);
+    expect(onWidgetSettingsPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the settings section when no handlers are given', async () => {
+    const { queryByText } = await render(<ProfileScreen />);
+    expect(queryByText('settings.title')).toBeNull();
+    expect(queryByText('help.title')).toBeNull();
+  });
+});

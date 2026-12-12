@@ -740,6 +740,19 @@ impl OAuthService {
         Ok(IntrospectionResponse::inactive())
     }
 
+    /// Resolve the user behind a valid (unexpired, unrevoked) OAuth access
+    /// token, for the userinfo endpoint. Refresh tokens are not accepted.
+    pub async fn resolve_access_token_user(
+        &self,
+        token: &str,
+    ) -> Result<Option<Uuid>, OAuthServiceError> {
+        let token_hash = self.hash_token(token);
+        match self.repo.find_access_token_by_hash(&token_hash).await? {
+            Some(access_token) if access_token.is_valid() => Ok(Some(access_token.user_id)),
+            _ => Ok(None),
+        }
+    }
+
     /// Revoke a token on behalf of an authenticated client.
     ///
     /// `authenticated_client_id` is the client that authenticated to the

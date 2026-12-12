@@ -44,7 +44,11 @@ export function toAnnouncementWriteBody(
     title: data.title,
     content: data.content,
     target_type: data.targetType,
-    target_ids: data.targetIds,
+    // Role targeting: the server takes role keys in `target_roles` (its
+    // `target_ids` are UUIDs only); it stores them back in `target_ids`.
+    ...(data.targetType === 'roles'
+      ? { target_roles: data.targetIds }
+      : { target_ids: data.targetIds }),
     scheduled_at: data.scheduledAt,
     comments_enabled: data.commentsEnabled,
     acknowledgment_required: data.acknowledgmentRequired,

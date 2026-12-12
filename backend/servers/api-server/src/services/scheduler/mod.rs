@@ -624,11 +624,16 @@ impl Scheduler {
         // empty set (fail-safe — never panic in the scheduler loop) but emit a
         // warning so a broken announcement is diagnosable instead of silently
         // publishing zero notifications.
-        let target_ids = parse_announcement_target_ids(
-            announcement.id,
-            &announcement.target_type,
-            &announcement.target_ids,
-        );
+        // `roles` stores role keys (not UUIDs) and is parsed in its own arm.
+        let target_ids = if announcement.target_type == "roles" {
+            Vec::new()
+        } else {
+            parse_announcement_target_ids(
+                announcement.id,
+                &announcement.target_type,
+                &announcement.target_ids,
+            )
+        };
 
         match announcement.target_type.as_str() {
             "all" => {
@@ -716,19 +721,37 @@ impl Scheduler {
                 Ok(users.into_iter().map(|(id,)| id).collect())
             }
             "roles" => {
-                // Get all users with the specified roles in the organization
-                // Role IDs would be stored in target_ids
+                // Role keys (e.g. "owner", "tenant") are stored as JSON
+                // strings in `target_ids` and match `user_memberships.role`
+                // (the canonical authz spine, migration 00128) — the same
+                // source the publish-time fan-out and the feed visibility
+                // predicate use (R31.3).
+                let role_keys: Vec<String> = announcement
+                    .target_ids
+                    .as_array()
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(|v| v.as_str().map(str::to_string))
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                if role_keys.is_empty() {
+                    return Ok(Vec::new());
+                }
                 let users: Vec<(uuid::Uuid,)> = sqlx::query_as(
                     r#"
-                    SELECT DISTINCT om.user_id
-                    FROM organization_members om
-                    WHERE om.organization_id = $1
-                      AND om.role_id = ANY($2)
-                      AND om.status = 'active'
+                    SELECT DISTINCT m.user_id
+                    FROM user_memberships m
+                    JOIN users u ON u.id = m.user_id
+                    WHERE m.organization_id = $1
+                      AND m.role = ANY($2)
+                      AND m.revoked_at IS NULL
+                      AND (m.expires_at IS NULL OR m.expires_at > NOW())
+                      AND u.status = 'active'
                     "#,
                 )
                 .bind(announcement.organization_id)
-                .bind(&target_ids)
+                .bind(&role_keys)
                 .fetch_all(&self.pool)
                 .await?;
 
@@ -956,13 +979,15 @@ impl Scheduler {
     /// per-window `notified` set dedupes a resident who sits on several meters in
     /// the same building (#1777).
     ///
+    /// Cross-tick dedup (R19.2): once a window's reminders have gone out it is
+    /// stamped via `mark_window_reminder_sent` (persistent
+    /// `reading_submission_windows.last_reminder_at`), and
+    /// `find_windows_closing_soon` skips stamped windows, so each window is
+    /// reminded once instead of every ~5 minutes until it closes. A window
+    /// whose every lookup/send failed is left unstamped and retried next tick.
+    ///
     /// Known limitation (#1772 finding-2): this does NOT yet skip residents who
-    /// have *already submitted* a reading for the window, nor dedupe across
-    /// scheduler ticks — a resident is re-reminded on each run until the window
-    /// closes. (An earlier version of this doc claimed "who have not yet
-    /// submitted a reading"; that filtering was never implemented, so the doc is
-    /// corrected here to match behavior.) Durable cross-tick dedup is tracked
-    /// alongside the sibling payment-reminder work (#1769 / #1790).
+    /// have *already submitted* a reading for the window.
     async fn send_meter_reminders(&self) -> Result<(), sqlx::Error> {
         let windows = self
             .meter_repo
@@ -1011,6 +1036,8 @@ impl Scheduler {
             // in the same building window must receive ONE reading reminder, not
             // one per meter.
             let mut notified = std::collections::HashSet::new();
+            let mut sent_for_window = 0u64;
+            let mut had_failure = false;
 
             for meter in meters_page.meters.iter().filter(|m| m.unit_id.is_some()) {
                 let unit_id = match meter.unit_id {
@@ -1026,6 +1053,7 @@ impl Scheduler {
                             error = %e,
                             "Failed to fetch residents for unit — skipping"
                         );
+                        had_failure = true;
                         continue;
                     }
                 };
@@ -1048,6 +1076,7 @@ impl Scheduler {
                     {
                         Ok(()) => {
                             total_reminders += 1;
+                            sent_for_window += 1;
                             tracing::info!(
                                 meter_id = %meter.id,
                                 user_id = %resident.user_id,
@@ -1061,8 +1090,22 @@ impl Scheduler {
                                 error = %e,
                                 "Failed to send meter reading due notification"
                             );
+                            had_failure = true;
                         }
                     }
+                }
+            }
+
+            // Persistent dedup (R19.2): stamp the window once anything went out
+            // (or there was simply nobody to remind), so later ticks skip it.
+            // A window where everything failed stays unstamped and retries.
+            if sent_for_window > 0 || !had_failure {
+                if let Err(e) = self.meter_repo.mark_window_reminder_sent(window.id).await {
+                    tracing::warn!(
+                        window_id = %window.id,
+                        error = %e,
+                        "Failed to stamp reading window last_reminder_at — next tick may resend"
+                    );
                 }
             }
         }
@@ -1187,51 +1230,90 @@ impl Scheduler {
 
     /// Transition `sent`/`partial` invoices past the grace period to `overdue`
     /// and fire escalation notifications for each affected invoice.
+    ///
+    /// R19.3: the status flip atomically enqueues an escalation outbox row
+    /// (`reminder_logs`), and the notification fan-out runs in
+    /// [`Self::dispatch_overdue_escalations`] on every tick. A failed resident
+    /// lookup or an all-failed send leaves the row pending so the next tick
+    /// retries, instead of the escalation being lost behind an
+    /// already-committed state change.
     async fn transition_overdue_invoices(&self) -> Result<(), sqlx::Error> {
         let transitioned = self
             .financial_repo
             .transition_invoices_to_overdue(self.config.overdue_grace_period_days)
             .await?;
 
-        if transitioned.is_empty() {
+        if !transitioned.is_empty() {
+            tracing::info!(
+                count = transitioned.len(),
+                grace_period_days = self.config.overdue_grace_period_days,
+                "Transitioned invoices to overdue status"
+            );
+
+            // Gap audit 3.1: automation rules listening for overdue payments.
+            if let Some(engine) = &self.automation {
+                for invoice in &transitioned {
+                    let days_overdue = (chrono::Utc::now().date_naive() - invoice.due_date)
+                        .num_days()
+                        .max(0);
+                    engine.spawn_event(
+                        invoice.organization_id,
+                        crate::services::automation_engine::event::PAYMENT_OVERDUE,
+                        serde_json::json!({
+                            "payment": {
+                                "id": invoice.id,
+                                "invoiceNumber": invoice.invoice_number,
+                                "amount": invoice.total.to_string().parse::<f64>().unwrap_or(0.0),
+                                "balanceDue": invoice.balance_due.to_string(),
+                                "currency": invoice.currency,
+                                "dueDate": invoice.due_date,
+                                "daysOverdue": days_overdue,
+                            },
+                            "unit": { "id": invoice.unit_id },
+                        }),
+                    );
+                }
+            }
+
+            let mut metrics = self.metrics.lock().unwrap_or_else(|e| e.into_inner());
+            metrics.invoices_transitioned_to_overdue += transitioned.len() as u64;
+        }
+
+        self.dispatch_overdue_escalations().await
+    }
+
+    /// Deliver pending overdue-escalation notifications (R19.3 outbox).
+    ///
+    /// Per invoice: resolve residents and notify each. The outbox row is marked
+    /// delivered when at least one resident was notified, or when the unit has
+    /// no residents (nobody to notify). A resident-lookup error or an all-failed
+    /// fan-out leaves it pending for the next tick; one invoice's failure never
+    /// aborts the rest of the batch.
+    async fn dispatch_overdue_escalations(&self) -> Result<(), sqlx::Error> {
+        let pending = self
+            .financial_repo
+            .find_invoices_pending_overdue_escalation()
+            .await?;
+
+        if pending.is_empty() {
             return Ok(());
         }
 
-        tracing::info!(
-            count = transitioned.len(),
-            grace_period_days = self.config.overdue_grace_period_days,
-            "Transitioned invoices to overdue status"
-        );
-
         let mut escalations_sent = 0u64;
 
-        for invoice in &transitioned {
-            // Gap audit 3.1: automation rules listening for overdue payments.
-            if let Some(engine) = &self.automation {
-                let days_overdue = (chrono::Utc::now().date_naive() - invoice.due_date)
-                    .num_days()
-                    .max(0);
-                engine.spawn_event(
-                    invoice.organization_id,
-                    crate::services::automation_engine::event::PAYMENT_OVERDUE,
-                    serde_json::json!({
-                        "payment": {
-                            "id": invoice.id,
-                            "invoiceNumber": invoice.invoice_number,
-                            "amount": invoice.total.to_string().parse::<f64>().unwrap_or(0.0),
-                            "balanceDue": invoice.balance_due.to_string(),
-                            "currency": invoice.currency,
-                            "dueDate": invoice.due_date,
-                            "daysOverdue": days_overdue,
-                        },
-                        "unit": { "id": invoice.unit_id },
-                    }),
-                );
-            }
-            let user_ids = self.get_unit_resident_user_ids(invoice.unit_id).await?;
-            if user_ids.is_empty() {
-                continue;
-            }
+        for invoice in &pending {
+            let user_ids = match self.get_unit_resident_user_ids(invoice.unit_id).await {
+                Ok(ids) => ids,
+                Err(e) => {
+                    tracing::warn!(
+                        invoice_id = %invoice.id,
+                        unit_id = %invoice.unit_id,
+                        error = %e,
+                        "Failed to resolve residents for overdue escalation — will retry next tick"
+                    );
+                    continue;
+                }
+            };
 
             let amount_str = invoice.balance_due.to_string();
             let due_dt = invoice
@@ -1240,6 +1322,7 @@ impl Scheduler {
                 .and_then(|dt| dt.and_local_timezone(chrono::Utc).single())
                 .unwrap_or_else(chrono::Utc::now);
 
+            let mut sent_for_invoice = 0u64;
             for user_id in &user_ids {
                 match self
                     .notification_service
@@ -1248,6 +1331,7 @@ impl Scheduler {
                 {
                     Ok(()) => {
                         escalations_sent += 1;
+                        sent_for_invoice += 1;
                         tracing::info!(
                             invoice_id = %invoice.id,
                             user_id = %user_id,
@@ -1264,11 +1348,20 @@ impl Scheduler {
                     }
                 }
             }
-        }
 
-        {
-            let mut metrics = self.metrics.lock().unwrap_or_else(|e| e.into_inner());
-            metrics.invoices_transitioned_to_overdue += transitioned.len() as u64;
+            if sent_for_invoice > 0 || user_ids.is_empty() {
+                if let Err(e) = self
+                    .financial_repo
+                    .mark_overdue_escalation_delivered(invoice.id)
+                    .await
+                {
+                    tracing::warn!(
+                        invoice_id = %invoice.id,
+                        error = %e,
+                        "Failed to mark overdue escalation delivered — next tick may resend"
+                    );
+                }
+            }
         }
 
         tracing::info!(
@@ -1408,12 +1501,28 @@ impl Scheduler {
                 continue;
             }
 
+            // R19.4: record the fire AND advance next_run_at in ONE
+            // transaction. Previously `record_execution` auto-committed before
+            // `advance_after_run`, so an advance failure left the schedule due
+            // and every tick inserted another duplicate pending execution.
+            let mut tx = match sqlx::Acquire::begin(&mut *conn).await {
+                Ok(tx) => tx,
+                Err(e) => {
+                    tracing::error!(
+                        schedule_id = %schedule.id,
+                        error = %e,
+                        "Failed to begin report fire transaction — leaving schedule due for retry"
+                    );
+                    continue;
+                }
+            };
+
             // Record the fire in execution history (Story 81.2). If this fails,
             // skip the advance so the schedule stays due and retries next tick
             // instead of silently losing the run.
             if let Err(e) = self
                 .report_schedule_repo
-                .record_execution(&mut *conn, schedule.id)
+                .record_execution(&mut *tx, schedule.id)
                 .await
             {
                 tracing::error!(
@@ -1421,6 +1530,7 @@ impl Scheduler {
                     error = %e,
                     "Failed to record report execution — leaving schedule due for retry"
                 );
+                let _ = tx.rollback().await;
                 continue;
             }
 
@@ -1435,13 +1545,23 @@ impl Scheduler {
 
             if let Err(e) = self
                 .report_schedule_repo
-                .advance_after_run(&mut *conn, schedule.id, next)
+                .advance_after_run(&mut *tx, schedule.id, next)
                 .await
             {
                 tracing::error!(
                     schedule_id = %schedule.id,
                     error = %e,
-                    "Failed to advance report schedule after fire"
+                    "Failed to advance report schedule after fire — rolling back execution record"
+                );
+                let _ = tx.rollback().await;
+                continue;
+            }
+
+            if let Err(e) = tx.commit().await {
+                tracing::error!(
+                    schedule_id = %schedule.id,
+                    error = %e,
+                    "Failed to commit report fire — leaving schedule due for retry"
                 );
                 continue;
             }

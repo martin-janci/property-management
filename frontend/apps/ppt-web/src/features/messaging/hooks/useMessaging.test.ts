@@ -134,3 +134,23 @@ describe('toStartThreadRequest ([BIT-206])', () => {
     expect(req.recipient_ids).toEqual(['p1']);
   });
 });
+
+describe('mapApiThreadDetailToUi unreadCount', () => {
+  it('counts unread inbound messages so mark-as-read can fire', () => {
+    const jane = participant('Jane', 'Doe', 'p1');
+    const detail = threadDetail([jane]);
+    expect(mapApiThreadDetailToUi(detail).unreadCount).toBe(1);
+  });
+
+  it('ignores read, deleted and own messages', () => {
+    const jane = participant('Jane', 'Doe', 'p1');
+    const me = participant('Me', '', 'me');
+    const detail = threadDetail([jane]);
+    detail.messages = [
+      { ...message(jane), id: 'a', readAt: '2026-06-06T01:00:00Z' },
+      { ...message(jane), id: 'b', isDeleted: true },
+      { ...message(me), id: 'c' },
+    ];
+    expect(mapApiThreadDetailToUi(detail).unreadCount).toBe(0);
+  });
+});

@@ -7,6 +7,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Footer, Header } from '@/components/ui';
+import { Link } from '@/i18n';
 import { MOCK_FEATURES, MOCK_PRICING } from './_mock';
 
 // TODO: replace pricing cards with @ppt/ui-kit/Card once available
@@ -277,9 +278,13 @@ export default function ForAgentsPage() {
                       </li>
                     ))}
                   </ul>
-                  <button
-                    type="button"
+                  <Link
+                    href="/auth/register"
                     style={{
+                      display: 'block',
+                      textAlign: 'center',
+                      textDecoration: 'none',
+                      boxSizing: 'border-box',
                       width: '100%',
                       padding: '12px',
                       background: plan.highlighted ? '#fff' : 'var(--ppt-color-primary, #2563eb)',
@@ -292,7 +297,7 @@ export default function ForAgentsPage() {
                     }}
                   >
                     Vyskúšať zadarmo
-                  </button>
+                  </Link>
                 </div>
               ))}
             </div>
@@ -316,7 +321,7 @@ export default function ForAgentsPage() {
           <p style={{ color: 'var(--ppt-fg-secondary)', marginBottom: 28 }}>
             Náš tím je pripravený pomôcť vám vybrať správny plán a nastaviť účet.
           </p>
-          <a
+          <Link
             href="/contact"
             style={{
               display: 'inline-block',
@@ -330,7 +335,7 @@ export default function ForAgentsPage() {
             }}
           >
             Kontaktovať predaj
-          </a>
+          </Link>
         </section>
       </main>
 

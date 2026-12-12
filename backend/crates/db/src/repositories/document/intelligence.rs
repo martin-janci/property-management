@@ -4,8 +4,8 @@
 use super::DocumentRepository;
 use crate::models::{
     ClassificationFeedback, DocumentClassificationHistory, DocumentIntelligenceStats,
-    DocumentOcrQueue, DocumentSearchRequest, DocumentSearchResponse, DocumentSearchResult,
-    DocumentSummarizationQueue, DocumentSummary, GenerateSummaryRequest,
+    DocumentOcrQueue, DocumentSearchAccess, DocumentSearchRequest, DocumentSearchResponse,
+    DocumentSearchResult, DocumentSummarizationQueue, DocumentSummary, GenerateSummaryRequest,
 };
 use chrono::{NaiveDate, Utc};
 use sqlx::{Error as SqlxError, Executor, Postgres, Row};
@@ -168,7 +168,7 @@ impl DocumentRepository {
             false,
         )
         .await?;
-        let result = self.full_text_search_rls(&mut conn, request).await;
+        let result = self.full_text_search_rls(&mut conn, request, None).await;
         let _ = crate::tenant_context::clear_request_context(&mut *conn).await;
         result
     }
@@ -178,10 +178,17 @@ impl DocumentRepository {
     /// RLS-aware counterpart of [`Self::full_text_search`]. Runs both the
     /// result and count queries on the supplied org-scoped connection, so it
     /// stays correct under FORCE ROW LEVEL SECURITY on `documents` (#754).
+    ///
+    /// Applies every filter in [`DocumentSearchRequest`] (folder, category /
+    /// categories, building, created-date range, OCR status, has-summary,
+    /// access scope — gap 2.5). When `access` is `Some`, results are further
+    /// restricted to documents the caller may access, using the same predicate
+    /// as `list_accessible_rls` (non-manager callers).
     pub async fn full_text_search_rls(
         &self,
         conn: &mut sqlx::PgConnection,
         request: DocumentSearchRequest,
+        access: Option<&DocumentSearchAccess>,
     ) -> Result<DocumentSearchResponse, SqlxError> {
         let limit = request.limit.unwrap_or(20).min(100);
         let offset = request.offset.unwrap_or(0);
@@ -196,7 +203,57 @@ impl DocumentRepository {
                 .join(":* & ")
         );
 
-        let rows = sqlx::query(
+        // Multi-value filters: an empty list means "no filter".
+        let categories = request.categories.clone().filter(|v| !v.is_empty());
+        // `categories` supersedes the legacy single `category` when present.
+        let category = if categories.is_some() {
+            None
+        } else {
+            request.category.clone()
+        };
+        let ocr_statuses = request.ocr_status.clone().filter(|v| !v.is_empty());
+
+        // Access restriction (non-manager callers). `?|` needs text[] operands.
+        let restrict = access.is_some();
+        let access_user_id = access.map(|a| a.user_id);
+        let access_building_ids: Vec<String> = access
+            .map(|a| a.building_ids.iter().map(Uuid::to_string).collect())
+            .unwrap_or_default();
+        let access_unit_ids: Vec<String> = access
+            .map(|a| a.unit_ids.iter().map(Uuid::to_string).collect())
+            .unwrap_or_default();
+        let access_roles: Vec<String> = access.map(|a| a.roles.clone()).unwrap_or_default();
+
+        // Shared WHERE clause for the result and count queries ($1..$16).
+        const FILTERS: &str = r#"
+            WHERE d.organization_id = $1
+              AND d.deleted_at IS NULL
+              AND d.search_vector @@ to_tsquery('english', $2)
+              AND ($3::uuid IS NULL OR d.folder_id = $3)
+              AND ($4::text IS NULL OR d.category = $4::document_category)
+              AND ($5::text[] IS NULL OR d.category::text = ANY($5::text[]))
+              AND ($6::uuid IS NULL
+                   OR (d.access_scope = 'building' AND d.access_target_ids ? $6::uuid::text)
+                   OR (d.access_scope = 'unit' AND EXISTS (
+                        SELECT 1 FROM units u
+                        WHERE u.building_id = $6::uuid
+                          AND d.access_target_ids ? u.id::text)))
+              AND ($7::date IS NULL OR d.created_at >= $7::date)
+              AND ($8::date IS NULL OR d.created_at < ($8::date + 1))
+              AND ($9::text[] IS NULL OR d.ocr_status::text = ANY($9::text[]))
+              AND ($10::bool IS NULL OR (d.ai_summary IS NOT NULL) = $10::bool)
+              AND ($11::text IS NULL OR d.access_scope::text = $11::text)
+              AND (NOT $12::bool OR (
+                    d.created_by = $13::uuid
+                    OR d.access_scope = 'organization'
+                    OR (d.access_scope = 'building' AND d.access_target_ids ?| $14::text[])
+                    OR (d.access_scope = 'unit' AND d.access_target_ids ?| $15::text[])
+                    OR (d.access_scope = 'role' AND d.access_roles ?| $16::text[])
+                    OR (d.access_scope = 'users' AND d.access_target_ids ? $13::uuid::text)
+              ))
+        "#;
+
+        let results_sql = format!(
             r#"
             SELECT
                 d.id, d.title, d.category::text AS category, d.file_name, d.mime_type, d.size_bytes,
@@ -206,49 +263,62 @@ impl DocumentRepository {
                     to_tsquery('english', $2),
                     'StartSel=<mark>, StopSel=</mark>, MaxWords=50, MinWords=20') as headline,
                 CASE
-                    WHEN d.title ILIKE '%' || $6 || '%' THEN 'title'
-                    WHEN d.extracted_text ILIKE '%' || $6 || '%' THEN 'content'
-                    WHEN d.description ILIKE '%' || $6 || '%' THEN 'description'
+                    WHEN d.title ILIKE '%' || $17 || '%' THEN 'title'
+                    WHEN d.extracted_text ILIKE '%' || $17 || '%' THEN 'content'
+                    WHEN d.description ILIKE '%' || $17 || '%' THEN 'description'
                     ELSE 'other'
                 END as matched_field
             FROM documents d
-            WHERE d.organization_id = $1
-              AND d.deleted_at IS NULL
-              AND d.search_vector @@ to_tsquery('english', $2)
-              AND ($3::uuid IS NULL OR d.folder_id = $3)
-              AND ($4::text IS NULL OR d.category = $4::document_category)
+            {FILTERS}
             ORDER BY rank DESC, d.created_at DESC
-            LIMIT $5 OFFSET $7
-            "#,
-        )
-        .bind(request.organization_id)
-        .bind(&ts_query)
-        .bind(request.folder_id)
-        .bind(&request.category)
-        .bind(limit)
-        .bind(&request.query)
-        .bind(offset)
-        .fetch_all(&mut *conn)
-        .await?;
+            LIMIT $18 OFFSET $19
+            "#
+        );
+
+        let rows = sqlx::query(sqlx::AssertSqlSafe(results_sql))
+            .bind(request.organization_id)
+            .bind(&ts_query)
+            .bind(request.folder_id)
+            .bind(&category)
+            .bind(&categories)
+            .bind(request.building_id)
+            .bind(request.date_from)
+            .bind(request.date_to)
+            .bind(&ocr_statuses)
+            .bind(request.has_summary)
+            .bind(&request.access_scope)
+            .bind(restrict)
+            .bind(access_user_id)
+            .bind(&access_building_ids)
+            .bind(&access_unit_ids)
+            .bind(&access_roles)
+            .bind(&request.query)
+            .bind(limit)
+            .bind(offset)
+            .fetch_all(&mut *conn)
+            .await?;
 
         // Get total count
-        let count_row = sqlx::query(
-            r#"
-            SELECT COUNT(*) as count
-            FROM documents d
-            WHERE d.organization_id = $1
-              AND d.deleted_at IS NULL
-              AND d.search_vector @@ to_tsquery('english', $2)
-              AND ($3::uuid IS NULL OR d.folder_id = $3)
-              AND ($4::text IS NULL OR d.category = $4::document_category)
-            "#,
-        )
-        .bind(request.organization_id)
-        .bind(&ts_query)
-        .bind(request.folder_id)
-        .bind(&request.category)
-        .fetch_one(&mut *conn)
-        .await?;
+        let count_sql = format!("SELECT COUNT(*) as count FROM documents d {FILTERS}");
+        let count_row = sqlx::query(sqlx::AssertSqlSafe(count_sql))
+            .bind(request.organization_id)
+            .bind(&ts_query)
+            .bind(request.folder_id)
+            .bind(&category)
+            .bind(&categories)
+            .bind(request.building_id)
+            .bind(request.date_from)
+            .bind(request.date_to)
+            .bind(&ocr_statuses)
+            .bind(request.has_summary)
+            .bind(&request.access_scope)
+            .bind(restrict)
+            .bind(access_user_id)
+            .bind(&access_building_ids)
+            .bind(&access_unit_ids)
+            .bind(&access_roles)
+            .fetch_one(&mut *conn)
+            .await?;
 
         let total: i64 = count_row.get("count");
 

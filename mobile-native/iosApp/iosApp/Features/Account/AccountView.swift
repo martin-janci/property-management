@@ -11,6 +11,7 @@ struct AccountView: View {
     @Environment(NavigationCoordinator.self) private var coordinator
     @Environment(AuthManager.self) private var authManager
     @Environment(PushNotificationManager.self) private var pushManager
+    @Environment(\.openURL) private var openURL
 
     @State private var showLogoutConfirmation = false
 
@@ -277,17 +278,17 @@ struct AccountView: View {
 
                 HStack(spacing: 24) {
                     Button(String(localized: "terms")) {
-                        // Open terms
+                        openWebPage("/terms")
                     }
                     .font(.subheadline)
 
                     Button(String(localized: "privacy")) {
-                        // Open privacy
+                        openWebPage("/privacy")
                     }
                     .font(.subheadline)
 
                     Button(String(localized: "help")) {
-                        // Open help
+                        openWebPage("/help")
                     }
                     .font(.subheadline)
                 }
@@ -299,6 +300,17 @@ struct AccountView: View {
             }
             .padding()
         }
+    }
+}
+
+// MARK: - Web links
+
+private extension AccountView {
+    /// Opens a reality-web page (terms, privacy, help) in the system browser.
+    /// Unprefixed paths serve the web app's default locale (next-intl `as-needed`).
+    func openWebPage(_ path: String) {
+        guard let url = URL(string: Configuration.shared.webBaseUrl + path) else { return }
+        openURL(url)
     }
 }
 

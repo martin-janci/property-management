@@ -1380,40 +1380,51 @@ impl LeaseRepository {
 
     /// Get lease with full details with RLS context.
     ///
-    /// Note: This is a simplified RLS version that returns the lease without amendments,
-    /// payments, and reminders. For full details, make separate calls using
-    /// `list_amendments_rls`, `list_upcoming_payments_rls`, and `list_pending_reminders_rls`.
-    pub async fn get_lease_with_details_rls<'e, E>(
+    /// Takes a concrete `&mut PgConnection` (rather than a generic executor) so the
+    /// lease, its unit/building labels, amendments, upcoming payments and pending
+    /// reminders are all read on the same RLS-scoped connection. The previous
+    /// generic-executor version could only issue one query and returned blank
+    /// `unit_name` / `building_name` and empty related lists, so GET /leases/{id}
+    /// (and the amendments / payments / reminders list routes built on it)
+    /// rendered an empty detail.
+    pub async fn get_lease_with_details_rls(
         &self,
-        executor: E,
+        conn: &mut sqlx::PgConnection,
         id: Uuid,
-    ) -> Result<Option<LeaseWithDetails>, SqlxError>
-    where
-        E: Executor<'e, Database = Postgres>,
-    {
+    ) -> Result<Option<LeaseWithDetails>, SqlxError> {
         // Get lease first. Uses the shared LEASE_COLUMNS projection (enum columns
         // cast to text) — a bare `SELECT *` here returned native enum types and
         // failed `Lease` decode with ColumnDecode, 500'ing GET /leases/{id} (#2169).
         let lease = match sqlx::query_as::<_, Lease>(sqlx::AssertSqlSafe(select_lease_by_id_sql()))
             .bind(id)
-            .fetch_optional(executor)
+            .fetch_optional(&mut *conn)
             .await?
         {
             Some(l) => l,
             None => return Ok(None),
         };
 
-        // Note: For RLS version, we can't make additional queries with the same executor
-        // since it's consumed. Return lease with empty related data.
-        // Callers should use list_amendments_rls, list_upcoming_payments_rls, etc.
-        // with a fresh executor if they need the related data.
+        // Unit / building labels. `fetch_optional` so a unit hidden by RLS or the
+        // soft-delete filter degrades to empty labels instead of a 500.
+        let (unit_name, building_name) = sqlx::query_as::<_, (String, String)>(
+            r#"SELECT u.designation, b.name FROM units u JOIN buildings b ON b.id = u.building_id WHERE u.id = $1"#,
+        )
+        .bind(lease.unit_id)
+        .fetch_optional(&mut *conn)
+        .await?
+        .unwrap_or_default();
+
+        let amendments = self.list_amendments_rls(&mut *conn, id).await?;
+        let upcoming_payments = self.list_upcoming_payments_rls(&mut *conn, id, 5).await?;
+        let reminders = self.list_pending_reminders_rls(&mut *conn, id).await?;
+
         Ok(Some(LeaseWithDetails {
             lease,
-            unit_name: String::new(),      // Simplified for RLS version
-            building_name: String::new(),  // Simplified for RLS version
-            amendments: Vec::new(),        // Simplified for RLS version
-            upcoming_payments: Vec::new(), // Simplified for RLS version
-            reminders: Vec::new(),         // Simplified for RLS version
+            unit_name,
+            building_name,
+            amendments,
+            upcoming_payments,
+            reminders,
         }))
     }
 
@@ -1699,15 +1710,13 @@ impl LeaseRepository {
 
     /// Get expiration overview with RLS context.
     ///
-    /// Note: This is a simplified version that returns lease counts by expiration period.
-    pub async fn get_expiration_overview_rls<'e, E>(
+    /// Takes a concrete `&mut PgConnection` so the expiring-lease list and the
+    /// `total_active_leases` count run on the same RLS-scoped connection.
+    pub async fn get_expiration_overview_rls(
         &self,
-        executor: E,
+        conn: &mut sqlx::PgConnection,
         org_id: Uuid,
-    ) -> Result<ExpirationOverview, SqlxError>
-    where
-        E: Executor<'e, Database = Postgres>,
-    {
+    ) -> Result<ExpirationOverview, SqlxError> {
         let today = Utc::now().date_naive();
         let day_30 = today + Duration::days(30);
         let day_60 = today + Duration::days(60);
@@ -1750,7 +1759,7 @@ impl LeaseRepository {
         .bind(day_30)
         .bind(day_60)
         .bind(day_90)
-        .fetch_all(executor)
+        .fetch_all(&mut *conn)
         .await?;
 
         let mut expiring_30_days = Vec::new();
@@ -1797,11 +1806,18 @@ impl LeaseRepository {
         let total_expiring_soon =
             (expiring_30_days.len() + expiring_60_days.len() + expiring_90_days.len()) as i64;
 
+        let total_active_leases: i64 = sqlx::query_scalar(
+            r#"SELECT COUNT(*) FROM leases WHERE organization_id = $1 AND status = 'active'"#,
+        )
+        .bind(org_id)
+        .fetch_one(&mut *conn)
+        .await?;
+
         Ok(ExpirationOverview {
             expiring_30_days,
             expiring_60_days,
             expiring_90_days,
-            total_active_leases: -1, // Simplified - caller can make separate count call
+            total_active_leases,
             total_expiring_soon,
         })
     }

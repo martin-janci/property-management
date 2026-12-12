@@ -11,6 +11,90 @@ import type { Equipment, EquipmentQuery, MaintenancePrediction, PredictionsQuery
 // and transient 5xx/429 retry with backoff.
 const EQUIPMENT_API = '/ai/equipment';
 
+/**
+ * Wire shapes. The backend serializes `db::models::Equipment` /
+ * `MaintenancePrediction` with serde defaults (snake_case), so the camelCase
+ * domain types must be mapped explicitly — reading `p.riskScore` straight off
+ * the response yields `undefined`.
+ */
+export interface EquipmentWire {
+  id: string;
+  organization_id: string;
+  building_id: string;
+  facility_id: string | null;
+  name: string;
+  category: string;
+  manufacturer: string | null;
+  model: string | null;
+  serial_number: string | null;
+  installation_date: string | null;
+  warranty_expires: string | null;
+  expected_lifespan_years: number | null;
+  maintenance_interval_days: number | null;
+  last_maintenance_date: string | null;
+  next_maintenance_due: string | null;
+  status: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MaintenancePredictionWire {
+  id: string;
+  equipment_id: string;
+  risk_score: number;
+  predicted_failure_date: string | null;
+  confidence: number;
+  recommendation: string;
+  factors: Record<string, unknown> | null;
+  acknowledged: boolean;
+  acknowledged_by: string | null;
+  action_taken: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function mapEquipment(w: EquipmentWire): Equipment {
+  return {
+    id: w.id,
+    organizationId: w.organization_id,
+    buildingId: w.building_id,
+    facilityId: w.facility_id ?? null,
+    name: w.name,
+    category: w.category,
+    manufacturer: w.manufacturer ?? null,
+    model: w.model ?? null,
+    serialNumber: w.serial_number ?? null,
+    installationDate: w.installation_date ?? null,
+    warrantyExpires: w.warranty_expires ?? null,
+    expectedLifespanYears: w.expected_lifespan_years ?? null,
+    maintenanceIntervalDays: w.maintenance_interval_days ?? null,
+    lastMaintenanceDate: w.last_maintenance_date ?? null,
+    nextMaintenanceDue: w.next_maintenance_due ?? null,
+    status: w.status,
+    notes: w.notes ?? null,
+    createdAt: w.created_at,
+    updatedAt: w.updated_at,
+  };
+}
+
+export function mapMaintenancePrediction(w: MaintenancePredictionWire): MaintenancePrediction {
+  return {
+    id: w.id,
+    equipmentId: w.equipment_id,
+    riskScore: w.risk_score,
+    predictedFailureDate: w.predicted_failure_date ?? null,
+    confidence: w.confidence,
+    recommendation: w.recommendation,
+    factors: w.factors ?? {},
+    acknowledged: w.acknowledged,
+    acknowledgedBy: w.acknowledged_by ?? null,
+    actionTaken: w.action_taken ?? null,
+    createdAt: w.created_at,
+    updatedAt: w.updated_at,
+  };
+}
+
 export const predictiveKeys = {
   all: ['predictive-maintenance'] as const,
   equipment: (q?: EquipmentQuery) => [...predictiveKeys.all, 'equipment', q] as const,
@@ -31,10 +115,10 @@ export function useEquipmentList(query?: EquipmentQuery) {
   return useQuery({
     queryKey: predictiveKeys.equipment(query),
     queryFn: async () => {
-      const res = await getApiClient().get<{ equipment: Equipment[] }>(
+      const res = await getApiClient().get<{ equipment: EquipmentWire[] }>(
         `${EQUIPMENT_API}${qs ? `?${qs}` : ''}`
       );
-      return res.data;
+      return { equipment: (res.data.equipment ?? []).map(mapEquipment) };
     },
     staleTime: 60 * 1000,
   });
@@ -48,10 +132,10 @@ export function useMaintenancePredictions(query?: PredictionsQuery) {
   return useQuery({
     queryKey: predictiveKeys.predictions(query),
     queryFn: async () => {
-      const res = await getApiClient().get<{ predictions: MaintenancePrediction[] }>(
+      const res = await getApiClient().get<{ predictions: MaintenancePredictionWire[] }>(
         `${EQUIPMENT_API}/predictions${qs ? `?${qs}` : ''}`
       );
-      return res.data;
+      return { predictions: (res.data.predictions ?? []).map(mapMaintenancePrediction) };
     },
     staleTime: 60 * 1000,
   });
@@ -61,10 +145,10 @@ export function useNeedingMaintenance(daysAhead = 30) {
   return useQuery({
     queryKey: predictiveKeys.needingMaintenance(daysAhead),
     queryFn: async () => {
-      const res = await getApiClient().get<{ equipment: Equipment[] }>(
+      const res = await getApiClient().get<{ equipment: EquipmentWire[] }>(
         `${EQUIPMENT_API}/needing-maintenance?days_ahead=${daysAhead}`
       );
-      return res.data;
+      return { equipment: (res.data.equipment ?? []).map(mapEquipment) };
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -74,11 +158,11 @@ export function useAcknowledgeMaintenancePrediction() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (predictionId: string) => {
-      const res = await getApiClient().post<MaintenancePrediction>(
+      const res = await getApiClient().post<MaintenancePredictionWire>(
         `${EQUIPMENT_API}/predictions/${predictionId}/acknowledge`,
         {}
       );
-      return res.data;
+      return mapMaintenancePrediction(res.data);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: predictiveKeys.all });

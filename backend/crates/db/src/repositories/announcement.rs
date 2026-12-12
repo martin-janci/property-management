@@ -1479,6 +1479,42 @@ impl AnnouncementRepository {
         Ok(replies)
     }
 
+    /// Get the replies of many parent comments in one query with RLS context.
+    ///
+    /// Batched counterpart of [`Self::get_comment_replies_rls`] used by the
+    /// list-comments handler to avoid one query per top-level comment (N+1).
+    /// Rows are ordered by `parent_id`, then `created_at ASC`, so grouping by
+    /// `parent_id` preserves the per-thread chronological order.
+    pub async fn get_comment_replies_batch_rls<'e, E>(
+        &self,
+        executor: E,
+        parent_ids: &[Uuid],
+    ) -> Result<Vec<CommentWithAuthorRow>, SqlxError>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        if parent_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let replies = sqlx::query_as::<_, CommentWithAuthorRow>(
+            r#"
+            SELECT
+                c.id, c.announcement_id, c.user_id, c.parent_id,
+                c.content, u.name as author_name, c.deleted_at,
+                c.created_at, c.updated_at
+            FROM announcement_comments c
+            JOIN users u ON c.user_id = u.id
+            WHERE c.parent_id = ANY($1)
+            ORDER BY c.parent_id, c.created_at ASC
+            "#,
+        )
+        .bind(parent_ids)
+        .fetch_all(executor)
+        .await?;
+
+        Ok(replies)
+    }
+
     /// Soft-delete a comment with RLS context.
     pub async fn delete_comment_rls<'e, E>(
         &self,

@@ -144,7 +144,7 @@ async fn setup(app: &TestApp, pool: &PgPool, user: &TestUser, title: &str) -> (U
 /// `expires_at > NOW()` filters it out, so the handler sees `None` → 404.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn test_expired_share_is_rejected(pool: PgPool) {
-    let app = TestApp::new(pool.clone()).await;
+    let app = TestApp::with_storage(pool.clone()).await;
     let user = TestUser::new();
     let (_org, user_id, doc_id) = setup(&app, &pool, &user, "Expired Share Doc").await;
 
@@ -179,7 +179,7 @@ async fn test_expired_share_is_rejected(pool: PgPool) {
 /// A valid, non-expired link share serves the document with 200 + URLs.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn test_valid_share_succeeds(pool: PgPool) {
-    let app = TestApp::new(pool.clone()).await;
+    let app = TestApp::with_storage(pool.clone()).await;
     let user = TestUser::new();
     let (_org, user_id, doc_id) = setup(&app, &pool, &user, "Valid Share Doc").await;
 
@@ -225,7 +225,7 @@ async fn test_valid_share_succeeds(pool: PgPool) {
 /// A link share with `expires_at = NULL` (never expires) succeeds.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn test_non_expiring_share_succeeds(pool: PgPool) {
-    let app = TestApp::new(pool.clone()).await;
+    let app = TestApp::with_storage(pool.clone()).await;
     let user = TestUser::new();
     let (_org, user_id, doc_id) = setup(&app, &pool, &user, "No-Expiry Share Doc").await;
 
@@ -257,7 +257,7 @@ async fn test_non_expiring_share_succeeds(pool: PgPool) {
 /// returns 401 PASSWORD_REQUIRED and never leaks the document URLs.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn test_password_protected_share_requires_password_on_get(pool: PgPool) {
-    let app = TestApp::new(pool.clone()).await;
+    let app = TestApp::with_storage(pool.clone()).await;
     let user = TestUser::new();
     let (_org, user_id, doc_id) = setup(&app, &pool, &user, "Pwd Share Doc").await;
 
@@ -301,7 +301,7 @@ async fn test_password_protected_share_requires_password_on_get(pool: PgPool) {
 /// The POST access route rejects a wrong password with 401.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn test_wrong_password_is_rejected(pool: PgPool) {
-    let app = TestApp::new(pool.clone()).await;
+    let app = TestApp::with_storage(pool.clone()).await;
     let user = TestUser::new();
     let (_org, user_id, doc_id) = setup(&app, &pool, &user, "Wrong Pwd Doc").await;
 
@@ -338,7 +338,7 @@ async fn test_wrong_password_is_rejected(pool: PgPool) {
 /// The POST access route serves the document for the correct password.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn test_correct_password_succeeds(pool: PgPool) {
-    let app = TestApp::new(pool.clone()).await;
+    let app = TestApp::with_storage(pool.clone()).await;
     let user = TestUser::new();
     let (_org, user_id, doc_id) = setup(&app, &pool, &user, "Correct Pwd Doc").await;
 
@@ -385,7 +385,7 @@ async fn test_correct_password_succeeds(pool: PgPool) {
 /// A revoked share is filtered out (`revoked_at IS NULL`) → 404.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn test_revoked_share_is_rejected(pool: PgPool) {
-    let app = TestApp::new(pool.clone()).await;
+    let app = TestApp::with_storage(pool.clone()).await;
     let user = TestUser::new();
     let (_org, user_id, doc_id) = setup(&app, &pool, &user, "Revoked Share Doc").await;
 

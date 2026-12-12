@@ -81,4 +81,5 @@ UC-42 talent acquisition. Low-traffic but conversion-critical for hiring. Apply 
 
 <!-- newest entries on top -->
 
+- 2026-12-08 — agent: per-position "Uchádzať sa" button (no handler) replaced by a mailto:kariera@rlt.sk link with the position as subject
 - 2026-05-09 — agent: bootstrapped from bundle (pages/careers.html + mobile-new-pages.html MCareers frame)

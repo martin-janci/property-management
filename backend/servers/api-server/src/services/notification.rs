@@ -746,6 +746,55 @@ impl NotificationService {
         Ok(sent_count)
     }
 
+    /// Keep only the `user_ids` that are ACTIVE members of `organization_id`
+    /// (R20.3). Used to stop org-scoped senders (workflow `send_notification`)
+    /// from delivering to arbitrary user UUIDs platform-wide.
+    ///
+    /// `organization_members` has FORCE RLS with a "see only your own
+    /// membership" SELECT policy, so this system-level lookup runs on a
+    /// dedicated connection under an org-scoped super-admin request context,
+    /// released via `clear_or_discard` so the elevated context can never be
+    /// recycled into the pool. The query itself is org-keyed.
+    pub async fn filter_active_org_members(
+        &self,
+        organization_id: Uuid,
+        user_ids: &[Uuid],
+    ) -> Result<Vec<Uuid>, NotificationError> {
+        if user_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+
+        let mut conn = self.pool.acquire().await?;
+        if let Err(e) =
+            db::tenant_context::set_request_context(&mut *conn, Some(organization_id), None, true)
+                .await
+        {
+            db::tenant_context::clear_or_discard(conn, "notification.filter_active_org_members")
+                .await;
+            return Err(e.into());
+        }
+
+        let rows: Result<Vec<(Uuid,)>, sqlx::Error> = sqlx::query_as(
+            "SELECT DISTINCT user_id FROM organization_members \
+             WHERE organization_id = $1 AND user_id = ANY($2) AND status = 'active'",
+        )
+        .bind(organization_id)
+        .bind(user_ids)
+        .fetch_all(&mut *conn)
+        .await;
+
+        db::tenant_context::clear_or_discard(conn, "notification.filter_active_org_members").await;
+
+        let members: std::collections::HashSet<Uuid> = rows?.into_iter().map(|(id,)| id).collect();
+        // Preserve the caller's order (and drop duplicates).
+        let mut seen = std::collections::HashSet::new();
+        Ok(user_ids
+            .iter()
+            .copied()
+            .filter(|id| members.contains(id) && seen.insert(*id))
+            .collect())
+    }
+
     // ========================================================================
     // Announcement Notifications (Story 106.1)
     // ========================================================================

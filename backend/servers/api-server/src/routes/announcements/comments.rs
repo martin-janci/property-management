@@ -92,35 +92,46 @@ pub(super) async fn list_comments(
         }
     };
 
-    // Fetch replies for each top-level comment through the same RLS connection.
-    let mut comments = Vec::with_capacity(top_level.len());
-    for row in top_level {
-        let replies = match state
-            .announcement_repo
-            .get_comment_replies_rls(&mut **rls.conn(), row.id)
-            .await
-        {
-            Ok(reply_rows) if !reply_rows.is_empty() => Some(
-                reply_rows
-                    .into_iter()
-                    .map(|r| r.into_comment_with_author(None))
-                    .collect(),
-            ),
-            Ok(_) => None,
-            Err(e) => {
-                rls.release().await;
-                tracing::error!("Failed to get comment replies: {}", e);
-                return Err((
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(ErrorResponse::new(
-                        "INTERNAL_ERROR",
-                        "Failed to get comment replies",
-                    )),
-                ));
-            }
-        };
-        comments.push(row.into_comment_with_author(replies));
+    // Fetch replies for all top-level comments in ONE query through the same
+    // RLS connection (was one query per top-level comment — N+1), then group
+    // them by parent. The repo orders by `created_at ASC` within a parent.
+    let parent_ids: Vec<Uuid> = top_level.iter().map(|row| row.id).collect();
+    let reply_rows = match state
+        .announcement_repo
+        .get_comment_replies_batch_rls(&mut **rls.conn(), &parent_ids)
+        .await
+    {
+        Ok(rows) => rows,
+        Err(e) => {
+            rls.release().await;
+            tracing::error!("Failed to get comment replies: {}", e);
+            return Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "INTERNAL_ERROR",
+                    "Failed to get comment replies",
+                )),
+            ));
+        }
+    };
+    let mut replies_by_parent: std::collections::HashMap<Uuid, Vec<_>> =
+        std::collections::HashMap::new();
+    for reply in reply_rows {
+        if let Some(parent_id) = reply.parent_id {
+            replies_by_parent
+                .entry(parent_id)
+                .or_default()
+                .push(reply.into_comment_with_author(None));
+        }
     }
+
+    let comments: Vec<_> = top_level
+        .into_iter()
+        .map(|row| {
+            let replies = replies_by_parent.remove(&row.id);
+            row.into_comment_with_author(replies)
+        })
+        .collect();
 
     rls.release().await;
 

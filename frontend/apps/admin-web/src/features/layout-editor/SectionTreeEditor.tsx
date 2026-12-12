@@ -153,7 +153,8 @@ export function SectionTreeEditor({
     if (
       window.confirm(
         t('admin.layout.killConfirm', {
-          defaultValue: `Kill section "${type}"? This will hide it for all users.`,
+          type,
+          defaultValue: 'Kill section "{{type}}"? This will hide it for all users.',
         })
       )
     ) {
@@ -165,7 +166,8 @@ export function SectionTreeEditor({
     if (
       window.confirm(
         t('admin.layout.unkillConfirm', {
-          defaultValue: `Unkill section "${type}"? It will become visible again.`,
+          type,
+          defaultValue: 'Unkill section "{{type}}"? It will become visible again.',
         })
       )
     ) {

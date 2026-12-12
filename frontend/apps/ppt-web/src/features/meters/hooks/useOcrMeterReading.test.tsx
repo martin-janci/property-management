@@ -161,6 +161,7 @@ describe('useOcrCorrection', () => {
     });
 
     result.current.mutate({
+      organizationId: 'org-1',
       originalValue: 12345,
       correctedValue: 12400,
       imageUrl: 'https://example.com/meter.jpg',
@@ -175,6 +176,7 @@ describe('useOcrCorrection', () => {
     expect(req.url).toBe('/ai/ocr/correction');
     expect(req.method).toBe('post');
     expect(JSON.parse(req.data as string)).toEqual({
+      organization_id: 'org-1',
       original_value: 12345,
       corrected_value: 12400,
       image_url: 'https://example.com/meter.jpg',
@@ -193,6 +195,7 @@ describe('useOcrCorrection', () => {
     });
 
     result.current.mutate({
+      organizationId: 'org-1',
       originalValue: 12345,
       correctedValue: 12400,
       imageUrl: 'https://example.com/meter.jpg',
@@ -214,7 +217,7 @@ describe('useOcrMeterReading', () => {
   });
 
   it('provides process and correctAndSubmit functions', () => {
-    const { result } = renderHook(() => useOcrMeterReading('meter-123'), {
+    const { result } = renderHook(() => useOcrMeterReading('meter-123', 'org-1'), {
       wrapper: createWrapper(),
     });
 
@@ -225,7 +228,7 @@ describe('useOcrMeterReading', () => {
   });
 
   it('provides loading states', () => {
-    const { result } = renderHook(() => useOcrMeterReading('meter-123'), {
+    const { result } = renderHook(() => useOcrMeterReading('meter-123', 'org-1'), {
       wrapper: createWrapper(),
     });
 
@@ -234,7 +237,7 @@ describe('useOcrMeterReading', () => {
   });
 
   it('provides error states', () => {
-    const { result } = renderHook(() => useOcrMeterReading('meter-123'), {
+    const { result } = renderHook(() => useOcrMeterReading('meter-123', 'org-1'), {
       wrapper: createWrapper(),
     });
 
@@ -243,7 +246,7 @@ describe('useOcrMeterReading', () => {
   });
 
   it('provides reset function', () => {
-    const { result } = renderHook(() => useOcrMeterReading('meter-123'), {
+    const { result } = renderHook(() => useOcrMeterReading('meter-123', 'org-1'), {
       wrapper: createWrapper(),
     });
 
@@ -267,7 +270,7 @@ describe('useOcrMeterReading', () => {
     const { adapter } = recordingAdapter(mockResult);
     instance.defaults.adapter = adapter;
 
-    const { result } = renderHook(() => useOcrMeterReading('meter-123'), {
+    const { result } = renderHook(() => useOcrMeterReading('meter-123', 'org-1'), {
       wrapper: createWrapper(),
     });
 
@@ -282,7 +285,7 @@ describe('useOcrMeterReading', () => {
     const { adapter, requests } = recordingAdapter({});
     instance.defaults.adapter = adapter;
 
-    const { result } = renderHook(() => useOcrMeterReading('meter-123'), {
+    const { result } = renderHook(() => useOcrMeterReading('meter-123', 'org-1'), {
       wrapper: createWrapper(),
     });
 
@@ -296,5 +299,7 @@ describe('useOcrMeterReading', () => {
     const [req] = requests();
     expect(req.auth).toBe(`Bearer ${ACCESS_TOKEN}`);
     expect(req.url).toBe('/ai/ocr/correction');
+    // The backend's OcrCorrectionRequest requires organization_id.
+    expect(JSON.parse(req.data as string).organization_id).toBe('org-1');
   });
 });

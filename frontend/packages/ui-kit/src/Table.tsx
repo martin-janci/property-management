@@ -174,19 +174,18 @@ const TableHeaderCell = forwardRef<HTMLTableCellElement, TableHeaderCellProps>(
       .filter(Boolean)
       .join(' ');
 
+    // `aria-sort` is only valid on the columnheader (`<th>`), not on the
+    // button inside it — assistive tech ignores it on a button. Only the
+    // currently sorted column carries it (WAI-ARIA: apply to one header).
+    const ariaSort: React.AriaAttributes['aria-sort'] =
+      sortable && sortDirection === 'asc'
+        ? 'ascending'
+        : sortable && sortDirection === 'desc'
+          ? 'descending'
+          : undefined;
+
     const content = sortable ? (
-      <button
-        type="button"
-        className="ppt-table__sort-button"
-        onClick={onSort}
-        aria-sort={
-          sortDirection === 'asc'
-            ? 'ascending'
-            : sortDirection === 'desc'
-              ? 'descending'
-              : undefined
-        }
-      >
+      <button type="button" className="ppt-table__sort-button" onClick={onSort}>
         <span>{children}</span>
         <span className="ppt-table__sort-icon" aria-hidden="true">
           {sortDirection === 'asc' && (
@@ -217,7 +216,7 @@ const TableHeaderCell = forwardRef<HTMLTableCellElement, TableHeaderCellProps>(
     );
 
     return (
-      <th ref={ref} className={classes} scope="col" {...props}>
+      <th ref={ref} className={classes} scope="col" aria-sort={ariaSort} {...props}>
         {content}
       </th>
     );

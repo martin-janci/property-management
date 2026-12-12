@@ -3,6 +3,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
+import { toLocalIsoDate } from '../utils/formatting';
 
 interface DateRangeFilterProps {
   startDate?: string;
@@ -12,51 +13,53 @@ interface DateRangeFilterProps {
   presets?: boolean;
 }
 
-type PresetKey = 'today' | 'week' | 'month' | 'quarter' | 'year';
+export type PresetKey = 'today' | 'week' | 'month' | 'quarter' | 'year';
 
 /** Presets in display order (labels: `financial.dateRange.<key>`). */
 const PRESETS: PresetKey[] = ['today', 'week', 'month', 'quarter', 'year'];
 
-function getPresetDates(preset: PresetKey): { start: string; end: string } {
-  const today = new Date();
+export function getPresetDates(
+  preset: PresetKey,
+  today: Date = new Date()
+): { start: string; end: string } {
   const year = today.getFullYear();
   const month = today.getMonth();
 
   switch (preset) {
     case 'today':
       return {
-        start: today.toISOString().split('T')[0],
-        end: today.toISOString().split('T')[0],
+        start: toLocalIsoDate(today),
+        end: toLocalIsoDate(today),
       };
     case 'week': {
       const weekStart = new Date(today);
       weekStart.setDate(today.getDate() - today.getDay());
       return {
-        start: weekStart.toISOString().split('T')[0],
-        end: today.toISOString().split('T')[0],
+        start: toLocalIsoDate(weekStart),
+        end: toLocalIsoDate(today),
       };
     }
     case 'month':
       return {
-        start: new Date(year, month, 1).toISOString().split('T')[0],
-        end: today.toISOString().split('T')[0],
+        start: toLocalIsoDate(new Date(year, month, 1)),
+        end: toLocalIsoDate(today),
       };
     case 'quarter': {
       const quarterMonth = Math.floor(month / 3) * 3;
       return {
-        start: new Date(year, quarterMonth, 1).toISOString().split('T')[0],
-        end: today.toISOString().split('T')[0],
+        start: toLocalIsoDate(new Date(year, quarterMonth, 1)),
+        end: toLocalIsoDate(today),
       };
     }
     case 'year':
       return {
-        start: new Date(year, 0, 1).toISOString().split('T')[0],
-        end: today.toISOString().split('T')[0],
+        start: toLocalIsoDate(new Date(year, 0, 1)),
+        end: toLocalIsoDate(today),
       };
     default:
       return {
-        start: today.toISOString().split('T')[0],
-        end: today.toISOString().split('T')[0],
+        start: toLocalIsoDate(today),
+        end: toLocalIsoDate(today),
       };
   }
 }

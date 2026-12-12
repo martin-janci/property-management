@@ -426,12 +426,29 @@ impl MeterRepository {
               AND submission_start <= CURRENT_DATE
               AND submission_end >= CURRENT_DATE
               AND submission_end <= $1
+              -- Persistent dedup (R19.2): one reminder per window. A stamp
+              -- older than the reminder lead time only happens if the window
+              -- was extended, which re-arms the reminder.
+              AND (last_reminder_at IS NULL
+                   OR last_reminder_at < NOW() - make_interval(days => $2))
             ORDER BY submission_end ASC
             "#,
         )
         .bind(cutoff)
+        .bind(days_before as i32)
         .fetch_all(&self.pool)
         .await
+    }
+
+    /// Stamp `last_reminder_at = NOW()` on a submission window after its
+    /// meter-reading reminders were dispatched, so later scheduler ticks skip
+    /// it (see [`Self::find_windows_closing_soon`]).
+    pub async fn mark_window_reminder_sent(&self, id: Uuid) -> Result<(), SqlxError> {
+        sqlx::query("UPDATE reading_submission_windows SET last_reminder_at = NOW() WHERE id = $1")
+            .bind(id)
+            .execute(&self.pool)
+            .await?;
+        Ok(())
     }
 
     // ========================================================================

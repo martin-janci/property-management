@@ -6,7 +6,7 @@
 
 import type { BookingWithDetails } from '@ppt/api-client';
 import { approveBooking, listPendingBookings, rejectBooking } from '@ppt/api-client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { useToast } from '../../../components';
@@ -31,9 +31,16 @@ export function PendingBookingsPage() {
   const [rejectDialogBooking, setRejectDialogBooking] = useState<BookingWithDetails | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // Monotonic request id: only the latest listPendingBookings response may
+  // write state, so a slow response for a previous building/page cannot
+  // overwrite the current one.
+  const requestSeq = useRef(0);
+  const lastBuildingId = useRef(buildingId);
+
   const refreshBookings = async (currentPage: number = page) => {
     if (!buildingId) return;
 
+    const requestId = ++requestSeq.current;
     setIsLoading(true);
     try {
       const offset = (currentPage - 1) * PAGE_SIZE;
@@ -41,23 +48,44 @@ export function PendingBookingsPage() {
         limit: PAGE_SIZE,
         offset,
       });
+      if (requestId !== requestSeq.current) return;
       setBookings(response.items);
       setTotal(response.total);
     } catch (error) {
+      if (requestId !== requestSeq.current) return;
       showToast({
         type: 'error',
         title: t('facilities.bookings.loadPendingFailed'),
         message: error instanceof Error ? error.message : t('facilities.errors.unexpected'),
       });
     } finally {
-      setIsLoading(false);
+      if (requestId === requestSeq.current) {
+        setIsLoading(false);
+      }
     }
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: intentional trigger on buildingId/page change
   useEffect(() => {
+    // Switching building starts again from page 1 — otherwise page N of the
+    // previous building is requested for the new one (often empty).
+    if (lastBuildingId.current !== buildingId) {
+      lastBuildingId.current = buildingId;
+      if (page !== 1) {
+        setPage(1);
+        return;
+      }
+    }
     refreshBookings(page);
   }, [buildingId, page]);
+
+  // Invalidate any in-flight request on unmount.
+  useEffect(
+    () => () => {
+      requestSeq.current++;
+    },
+    []
+  );
 
   const handleApprove = async (id: string) => {
     setIsProcessing(true);

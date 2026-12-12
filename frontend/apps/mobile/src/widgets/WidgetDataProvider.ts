@@ -6,6 +6,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { WIDGET_CONFIG_KEY, WIDGET_DATA_KEY } from '../services/localCacheKeys';
+import { resolveTenantId } from '../utils/session';
 import type {
   ActiveFaultsWidgetData,
   AnnouncementWidgetData,
@@ -200,115 +201,157 @@ export class WidgetDataProvider {
 
   // Private methods for fetching specific widget data
 
-  private async fetchNotificationsData(buildingId?: string): Promise<NotificationsWidgetData> {
-    // In production, fetch from API
-    // For now, return mock data structure
-    const params = buildingId ? `?building_id=${buildingId}` : '';
+  // Each fetcher maps onto a real api-server list endpoint and derives the
+  // widget summary client-side. (The widget originally called five
+  // purpose-built `/summary`, `/latest`, `/pending`, `/active`, `/upcoming`
+  // endpoints that the api-server never implemented, so every widget 404'd.)
+
+  /**
+   * `GET /api/v1/users/me/notification-preferences/granular/groups` — the
+   * same inbox the Notifications screen reads. Defaults to unread groups
+   * only; `totalUnread` is the server-side unread group count. The inbox is
+   * per-user, not per-building, so `buildingId` is not applied.
+   */
+  private async fetchNotificationsData(_buildingId?: string): Promise<NotificationsWidgetData> {
     const response = await this.apiRequest<{
-      unread_count?: number;
-      categories?: {
-        announcements?: number;
-        faults?: number;
-        votes?: number;
-        documents?: number;
-        messages?: number;
-      };
-    }>(`/api/v1/notifications/summary${params}`);
+      groups?: Array<{ group?: { entityType?: string; isRead?: boolean } }>;
+      totalUnread?: number;
+    }>('/api/v1/users/me/notification-preferences/granular/groups?limit=100');
+
+    const categories = { announcements: 0, faults: 0, votes: 0, documents: 0, messages: 0 };
+    for (const item of response.groups ?? []) {
+      if (item.group?.isRead) continue;
+      switch (item.group?.entityType) {
+        case 'announcement':
+          categories.announcements += 1;
+          break;
+        case 'fault':
+          categories.faults += 1;
+          break;
+        case 'vote':
+          categories.votes += 1;
+          break;
+        case 'document':
+          categories.documents += 1;
+          break;
+        case 'message':
+          categories.messages += 1;
+          break;
+      }
+    }
 
     return {
       type: 'notifications_count',
-      unreadCount: response.unread_count ?? 0,
-      categories: {
-        announcements: response.categories?.announcements ?? 0,
-        faults: response.categories?.faults ?? 0,
-        votes: response.categories?.votes ?? 0,
-        documents: response.categories?.documents ?? 0,
-        messages: response.categories?.messages ?? 0,
-      },
+      unreadCount: response.totalUnread ?? 0,
+      categories,
     };
   }
 
-  private async fetchAnnouncementData(buildingId?: string): Promise<AnnouncementWidgetData> {
-    const params = buildingId ? `?building_id=${buildingId}` : '';
+  /**
+   * `GET /api/v1/announcements/published?limit=1` — newest published
+   * announcement of the caller's organization (no building filter exists on
+   * this endpoint; `AnnouncementSummary` carries no body or building name).
+   */
+  private async fetchAnnouncementData(_buildingId?: string): Promise<AnnouncementWidgetData> {
     const response = await this.apiRequest<{
-      id?: string;
-      title?: string;
-      preview?: string;
-      created_at?: string;
-      is_urgent?: boolean;
-      building_name?: string;
-    }>(`/api/v1/announcements/latest${params}`);
+      announcements?: Array<{ id: string; title: string; published_at?: string | null }>;
+    }>('/api/v1/announcements/published?limit=1');
+    const latest = response.announcements?.[0];
 
     return {
       type: 'latest_announcement',
-      id: response.id ?? '',
-      title: response.title ?? 'No announcements',
-      preview: response.preview ?? '',
-      createdAt: response.created_at ?? new Date().toISOString(),
-      isUrgent: response.is_urgent ?? false,
-      buildingName: response.building_name ?? '',
+      id: latest?.id ?? '',
+      title: latest?.title ?? 'No announcements',
+      preview: '',
+      createdAt: latest?.published_at ?? new Date().toISOString(),
+      isUrgent: false,
+      buildingName: '',
     };
   }
 
+  /** `GET /api/v1/voting?status=active` → `VoteSummary[]`. */
   private async fetchPendingVotesData(buildingId?: string): Promise<PendingVotesWidgetData> {
-    const params = buildingId ? `?building_id=${buildingId}` : '';
-    const response = await this.apiRequest<{
-      pending_count?: number;
-      votes?: Array<{ id: string; title: string; end_date: string; building_name: string }>;
-    }>(`/api/v1/votes/pending${params}`);
+    const query = new URLSearchParams({ status: 'active' });
+    if (buildingId) query.set('building_id', buildingId);
+    const votes = await this.apiRequest<
+      Array<{ id: string; title: string; end_at: string }> | undefined
+    >(`/api/v1/voting?${query.toString()}`);
+    const list = Array.isArray(votes) ? votes : [];
 
     return {
       type: 'pending_votes',
-      pendingCount: response.pending_count ?? 0,
-      votes:
-        response.votes?.map((v) => ({
-          id: v.id,
-          title: v.title,
-          endDate: v.end_date,
-          buildingName: v.building_name,
-        })) ?? [],
+      pendingCount: list.length,
+      votes: list.map((v) => ({
+        id: v.id,
+        title: v.title,
+        endDate: v.end_at,
+        buildingName: '',
+      })),
     };
   }
 
+  /**
+   * `GET /api/v1/faults` → `{ faults: FaultSummary[], count }`. The endpoint
+   * accepts a single `status`, so "active" (anything not resolved/closed) is
+   * filtered client-side.
+   */
   private async fetchActiveFaultsData(buildingId?: string): Promise<ActiveFaultsWidgetData> {
-    const params = buildingId ? `?building_id=${buildingId}` : '';
+    const query = new URLSearchParams({ limit: '100', sort_by: 'created_at', sort_order: 'desc' });
+    if (buildingId) query.set('building_id', buildingId);
     const response = await this.apiRequest<{
-      active_count?: number;
-      faults?: Array<{ id: string; title: string; status: string; reported_at: string }>;
-    }>(`/api/v1/faults/active${params}`);
+      faults?: Array<{ id: string; title: string; status: string; created_at: string }>;
+    }>(`/api/v1/faults?${query.toString()}`);
+
+    const active = (response.faults ?? []).filter(
+      (f) => f.status !== 'resolved' && f.status !== 'closed'
+    );
 
     return {
       type: 'active_faults',
-      activeCount: response.active_count ?? 0,
-      recentFaults:
-        response.faults?.map((f) => ({
-          id: f.id,
-          title: f.title,
-          status: f.status as 'open' | 'in_progress' | 'awaiting_parts',
-          reportedAt: f.reported_at,
-        })) ?? [],
+      activeCount: active.length,
+      recentFaults: active.slice(0, 5).map((f) => ({
+        id: f.id,
+        title: f.title,
+        status:
+          f.status === 'in_progress'
+            ? 'in_progress'
+            : f.status === 'waiting_parts'
+              ? 'awaiting_parts'
+              : 'open',
+        reportedAt: f.created_at,
+      })),
     };
   }
 
+  /**
+   * `GET /api/v1/board-meetings?status=scheduled&from_date=<now>` →
+   * `MeetingSummary[]`, sorted soonest-first client-side.
+   */
   private async fetchUpcomingMeetingsData(
     buildingId?: string
   ): Promise<UpcomingMeetingsWidgetData> {
-    const params = buildingId ? `?building_id=${buildingId}` : '';
-    const response = await this.apiRequest<{
-      upcoming_count?: number;
-      meetings?: Array<{ id: string; title: string; date: string; location: string }>;
-    }>(`/api/v1/meetings/upcoming${params}`);
+    const query = new URLSearchParams({
+      status: 'scheduled',
+      from_date: new Date().toISOString(),
+    });
+    if (buildingId) query.set('building_id', buildingId);
+    const meetings = await this.apiRequest<
+      | Array<{ id: string; title: string; scheduled_start: string; location_type?: string | null }>
+      | undefined
+    >(`/api/v1/board-meetings?${query.toString()}`);
+    const list = (Array.isArray(meetings) ? meetings : [])
+      .slice()
+      .sort((a, b) => Date.parse(a.scheduled_start) - Date.parse(b.scheduled_start));
 
     return {
       type: 'upcoming_meetings',
-      upcomingCount: response.upcoming_count ?? 0,
-      meetings:
-        response.meetings?.map((m) => ({
-          id: m.id,
-          title: m.title,
-          date: m.date,
-          location: m.location,
-        })) ?? [],
+      upcomingCount: list.length,
+      meetings: list.map((m) => ({
+        id: m.id,
+        title: m.title,
+        date: m.scheduled_start,
+        location: m.location_type ?? '',
+      })),
     };
   }
 
@@ -379,6 +422,12 @@ export class WidgetDataProvider {
 
     if (this.authToken) {
       headers.Authorization = `Bearer ${this.authToken}`;
+    }
+    // Tenant-scoped routes (RlsConnection: voting, board-meetings, published
+    // announcements) reject requests without X-Tenant-ID — mirror apiRequest.
+    const tenantId = await resolveTenantId(this.authToken);
+    if (tenantId) {
+      headers['X-Tenant-ID'] = tenantId;
     }
 
     try {

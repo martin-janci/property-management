@@ -6,3 +6,4 @@
 
 export { FeedbackScreen } from './FeedbackScreen';
 export { HelpCenterScreen } from './HelpCenterScreen';
+export { TutorialDetailScreen } from './TutorialDetailScreen';

@@ -1,6 +1,11 @@
 package three.two.bit.ppt.reality.ui.account
 
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -80,14 +85,18 @@ fun AccountScreen(
     onProfileEditClick: () -> Unit = {},
     onSavedSearchesClick: () -> Unit = {},
     onSignInClick: () -> Unit = {},
+    onAlertsClick: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val openWebPage: (String) -> Unit = { path -> openExternal(context, webUrl(path)) }
     val authState by ssoService.authState.collectAsState()
 
     var showLogoutDialog by remember { mutableStateOf(false) }
     var notificationPrefs by remember { mutableStateOf<NotificationPreferences?>(null) }
     var notificationsExpanded by remember { mutableStateOf(false) }
     var profileStats by remember { mutableStateOf(ProfileStats.UNKNOWN) }
+    var unreadAlerts by remember { mutableIntStateOf(0) }
 
     val notificationRepository =
         remember(authState) {
@@ -114,9 +123,11 @@ fun AccountScreen(
                         Log.e(TAG, "Failed to load notification preferences", error)
                     },
                 )
+            notificationRepository.getUnreadCount().onSuccess { unreadAlerts = it }
             profileStats = statsLoader.load()
         } else {
             profileStats = ProfileStats.UNKNOWN
+            unreadAlerts = 0
         }
     }
 
@@ -166,6 +177,10 @@ fun AccountScreen(
                             },
                             notificationsExpanded = notificationsExpanded,
                             onSavedSearchesClick = onSavedSearchesClick,
+                            unreadAlerts = unreadAlerts,
+                            onAlertsClick = onAlertsClick,
+                            onPrivacyClick = { openWebPage("/privacy") },
+                            onAboutClick = { openWebPage("/about") },
                         )
                     }
                     if (notificationsExpanded && notificationPrefs != null) {
@@ -194,7 +209,12 @@ fun AccountScreen(
                     item { Spacer(modifier = Modifier.height(8.dp)) }
                     item { AppSettingsCard() }
                     item { Spacer(modifier = Modifier.height(8.dp)) }
-                    item { AboutCard() }
+                    item {
+                        AboutCard(
+                            onOpenWebPage = openWebPage,
+                            onFeedbackClick = { sendFeedbackEmail(context) },
+                        )
+                    }
                     item { Spacer(modifier = Modifier.height(12.dp)) }
                     item { SignOutCard(onClick = { showLogoutDialog = true }) }
                     item { Spacer(modifier = Modifier.height(16.dp)) }
@@ -425,6 +445,10 @@ private fun SectionList(
     onNotificationsToggle: () -> Unit,
     notificationsExpanded: Boolean,
     onSavedSearchesClick: () -> Unit,
+    unreadAlerts: Int,
+    onAlertsClick: () -> Unit,
+    onPrivacyClick: () -> Unit,
+    onAboutClick: () -> Unit,
 ) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
@@ -439,6 +463,19 @@ private fun SectionList(
                 subtitle = stringResource(R.string.profile_section_searches_sub),
                 trailing = SectionTrailing.Chevron,
                 onClick = onSavedSearchesClick,
+            )
+            SectionDivider()
+            SectionRow(
+                icon = Icons.Default.NotificationsActive,
+                title = stringResource(R.string.profile_section_alerts),
+                subtitle =
+                    if (unreadAlerts > 0) {
+                        stringResource(R.string.profile_section_alerts_unread, unreadAlerts)
+                    } else {
+                        stringResource(R.string.profile_section_alerts_sub)
+                    },
+                trailing = SectionTrailing.Chevron,
+                onClick = onAlertsClick,
             )
             SectionDivider()
             SectionRow(
@@ -462,7 +499,7 @@ private fun SectionList(
                 title = stringResource(R.string.profile_section_privacy),
                 subtitle = null,
                 trailing = SectionTrailing.Chevron,
-                onClick = { /* nav to privacy */ },
+                onClick = onPrivacyClick,
             )
             SectionDivider()
             SectionRow(
@@ -471,7 +508,7 @@ private fun SectionList(
                 subtitle =
                     stringResource(R.string.profile_section_about_sub, BuildConfig.VERSION_NAME),
                 trailing = SectionTrailing.Chevron,
-                onClick = { /* nav to about */ },
+                onClick = onAboutClick,
             )
         }
     }
@@ -723,7 +760,7 @@ private fun SettingsRow(icon: ImageVector, title: String, value: String, onClick
 }
 
 @Composable
-private fun AboutCard() {
+private fun AboutCard(onOpenWebPage: (String) -> Unit, onFeedbackClick: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         shape = RoundedCornerShape(16.dp),
@@ -734,25 +771,25 @@ private fun AboutCard() {
             AboutRow(
                 icon = Icons.Default.Description,
                 title = stringResource(R.string.terms_of_service),
-                onClick = { /* open terms */ },
+                onClick = { onOpenWebPage("/terms") },
             )
             SectionDivider()
             AboutRow(
                 icon = Icons.Default.PrivacyTip,
                 title = stringResource(R.string.privacy_policy),
-                onClick = { /* open privacy */ },
+                onClick = { onOpenWebPage("/privacy") },
             )
             SectionDivider()
             AboutRow(
                 icon = Icons.AutoMirrored.Filled.Help,
                 title = stringResource(R.string.help_support),
-                onClick = { /* open help */ },
+                onClick = { onOpenWebPage("/help") },
             )
             SectionDivider()
             AboutRow(
                 icon = Icons.Default.Feedback,
                 title = stringResource(R.string.send_feedback),
-                onClick = { /* open feedback */ },
+                onClick = onFeedbackClick,
             )
         }
     }
@@ -891,5 +928,41 @@ private fun NotSignedInContent(onSignInClick: () -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+// ─── External links ────────────────────────────────────────
+
+/** Support mailbox published on reality-web's contact page (`/contact`). */
+private const val FEEDBACK_EMAIL = "info@rlt.sk"
+
+/**
+ * Absolute reality-web URL for [path]. The web app uses next-intl `localePrefix: 'as-needed'`, so
+ * an unprefixed path serves the default (Slovak) locale and the site's own language switcher takes
+ * over from there.
+ */
+private fun webUrl(path: String): String = BuildConfig.WEB_BASE_URL.trimEnd('/') + path
+
+/** Open [url] in the user's browser; a device with no handler gets a toast instead of a crash. */
+private fun openExternal(context: Context, url: String) {
+    try {
+        context.startActivity(
+            Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.open_link_failed, Toast.LENGTH_SHORT).show()
+    }
+}
+
+/** Compose a feedback email to [FEEDBACK_EMAIL] pre-filled with the app version. */
+private fun sendFeedbackEmail(context: Context) {
+    val intent =
+        Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$FEEDBACK_EMAIL"))
+            .putExtra(Intent.EXTRA_SUBJECT, "Reality Portal Android ${BuildConfig.VERSION_NAME}")
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.open_link_failed, Toast.LENGTH_SHORT).show()
     }
 }

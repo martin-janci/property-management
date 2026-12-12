@@ -75,16 +75,9 @@ pub(super) async fn publish_announcement(
         .await
     {
         Ok(announcement) => {
-            // Parse target_ids from JSON value.
-            let target_ids: Vec<Uuid> = announcement
-                .target_ids
-                .as_array()
-                .map(|arr| {
-                    arr.iter()
-                        .filter_map(|v| v.as_str().and_then(|s| Uuid::parse_str(s).ok()))
-                        .collect()
-                })
-                .unwrap_or_default();
+            // UUID targets (building / unit ids) for the notification event;
+            // role keys (target_type = roles) are resolved from the raw JSON.
+            let target_ids: Vec<Uuid> = target_uuids_from_json(&announcement.target_ids);
 
             // Resolve the recipient user ids WHILE the manager's RLS context is
             // still set (they can read their org's memberships / units /
@@ -94,7 +87,7 @@ pub(super) async fn publish_announcement(
                 rls.conn(),
                 announcement.organization_id,
                 &announcement.target_type,
-                &target_ids,
+                &announcement.target_ids,
             )
             .await
             {

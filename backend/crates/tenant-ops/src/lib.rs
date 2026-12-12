@@ -36,5 +36,5 @@ pub mod restore;
 pub use errors::{TenantOpsError, TenantOpsResult};
 pub use export::{export_tenant, TenantExport};
 pub use manifest::{TableKind, TenantDataManifest, TenantTable};
-pub use purge::{purge_tenant, PurgeReport};
+pub use purge::{purge_tenant, tenant_storage_prefix, PurgeReport};
 pub use restore::{restore_tenant_export, RestoreReport};

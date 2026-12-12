@@ -342,7 +342,7 @@ export const queryKeys = {
  * `voting`, `registries`, `compliance`, `esignature`, `my-units`,
  * `portfolio-performance`, `templates`, `integrations`, `syndication`,
  * `oauth-grants`, `mfa`, `layout`, `notification-inbox`, `org-members`,
- * `unit-residents`),
+ * `unit-residents`, `notification-preferences`),
  * and the ad-hoc roots used
  * directly in feature hooks (`developer`, `ocr`, `actionQueue`,
  * `execution-logs`, `execution-stats`, `ai-chat`, `predictive-maintenance`,
@@ -452,6 +452,12 @@ export const AUTHED_QUERY_KEY_ROOTS = [
   // into the next session until added here.
   'org-members',
   'unit-residents',
+  // Per-user notification preferences (@ppt/api-client notification-preferences
+  // — `NOTIFICATION_PREFERENCES_KEY === ['notification-preferences']`, plus the
+  // advanced-notifications category/quiet-hours/digest/grouping keys nested
+  // under the same root), consumed by NotificationSettingsPage. Without this
+  // root the previous user's preferences survived logout.
+  'notification-preferences',
 ] as const;
 
 // ============================================================================

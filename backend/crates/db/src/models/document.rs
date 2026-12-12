@@ -574,8 +574,45 @@ pub struct DocumentSearchRequest {
     pub include_content: bool,
     pub folder_id: Option<Uuid>,
     pub category: Option<String>,
+    /// Match any of these categories (gap 2.5). Takes precedence over
+    /// `category` when non-empty.
+    #[serde(default)]
+    pub categories: Option<Vec<String>>,
+    /// Documents targeted at this building: `building`-scoped documents whose
+    /// `access_target_ids` contain it, or `unit`-scoped documents targeting a
+    /// unit in it.
+    #[serde(default)]
+    pub building_id: Option<Uuid>,
+    /// Inclusive lower bound on `created_at` (calendar date).
+    #[serde(default)]
+    pub date_from: Option<chrono::NaiveDate>,
+    /// Inclusive upper bound on `created_at` (calendar date).
+    #[serde(default)]
+    pub date_to: Option<chrono::NaiveDate>,
+    /// Match any of these OCR statuses.
+    #[serde(default)]
+    pub ocr_status: Option<Vec<String>>,
+    /// `true` → only documents with an AI summary; `false` → only without.
+    #[serde(default)]
+    pub has_summary: Option<bool>,
+    /// Audience pre-filter on the document's `access_scope`.
+    #[serde(default)]
+    pub access_scope: Option<String>,
     pub limit: Option<i64>,
     pub offset: Option<i64>,
+}
+
+/// Caller access context for [`DocumentSearchRequest`] (non-manager callers).
+///
+/// When supplied to the search repository, results are restricted with the
+/// same predicate `list_accessible_rls` uses, so search never surfaces a
+/// document the caller could not list or open.
+#[derive(Debug, Clone, Default)]
+pub struct DocumentSearchAccess {
+    pub user_id: Uuid,
+    pub building_ids: Vec<Uuid>,
+    pub unit_ids: Vec<Uuid>,
+    pub roles: Vec<String>,
 }
 
 /// Search result with relevance ranking.

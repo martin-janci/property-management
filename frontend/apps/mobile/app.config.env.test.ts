@@ -319,3 +319,17 @@ describe('stable config shape + base identifiers', () => {
     expect(cfg.scheme).toBe('ppt-management');
   });
 });
+
+describe('app version (R29.4)', () => {
+  it('takes the version from package.json (synced from VERSION), not a hardcoded string', () => {
+    // package.json is a VERSION carrier: scripts/update-version.sh writes it and
+    // `update-version.sh --check` gates drift, so it always equals VERSION.
+    const pkgVersion = (require('./package.json') as { version: string }).version;
+    const cfg = loadConfig('production', {
+      API_BASE_URL: 'https://api.ppt.test',
+      WS_BASE_URL: 'wss://api.ppt.test',
+    });
+    expect(cfg.version).toBe(pkgVersion);
+    expect(cfg.version).not.toBe('0.2.627');
+  });
+});

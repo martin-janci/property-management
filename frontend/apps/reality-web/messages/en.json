@@ -1209,7 +1209,11 @@
     "body": "Essential cookies keep the site working. Optional analytics + marketing cookies help us improve it — we won't set them unless you accept.",
     "accept": "Accept all",
     "reject": "Reject optional",
-    "manage": "Cookie settings"
+    "manage": "Cookie settings",
+    "statusAccepted": "You have accepted all cookies.",
+    "statusEssential": "You have allowed only essential cookies.",
+    "statusNone": "You have not made a choice yet.",
+    "saved": "Your choice has been saved."
   },
   "priceAlerts": {
     "h1": "Price Alerts",
@@ -1554,6 +1558,8 @@
     "errorTitleRequired": "Title is required",
     "errorDescriptionRequired": "Description is required",
     "errorCityRequired": "City is required",
+    "errorStreetRequired": "Street is required",
+    "errorPostalCodeRequired": "Postal code is required",
     "errorPricePositive": "Price must be a positive number",
     "errorAreaInvalid": "Area must be a valid number",
     "errorAreaNegative": "Area must not be negative",

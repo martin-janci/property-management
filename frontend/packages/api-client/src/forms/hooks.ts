@@ -10,7 +10,6 @@ import type {
   CreateFormField,
   CreateFormRequest,
   FieldOrderRequest,
-  FormExportFormat,
   ListFormSubmissionsParams,
   ListFormsParams,
   ReviewSubmissionRequest,
@@ -273,21 +272,12 @@ export const createFormHooks = (api: FormsApi) => ({
   // ========================================================================
 
   /**
-   * Download form PDF mutation
+   * Record form download mutation (download tracking only; the backend has no
+   * PDF rendering or submissions export endpoints).
    */
-  useDownloadPdf: () => {
+  useRecordDownload: () => {
     return useMutation({
-      mutationFn: (id: string) => api.downloadPdf(id),
-    });
-  },
-
-  /**
-   * Export submissions mutation
-   */
-  useExportSubmissions: () => {
-    return useMutation({
-      mutationFn: ({ id, format }: { id: string; format: FormExportFormat }) =>
-        api.exportSubmissions(id, format),
+      mutationFn: (id: string) => api.recordDownload(id),
     });
   },
 

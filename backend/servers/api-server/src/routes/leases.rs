@@ -1159,7 +1159,7 @@ async fn get_lease(
     guard!(rls, ensure_lease_in_org(&state, &mut rls, id).await);
     let result = match state
         .lease_repo
-        .get_lease_with_details_rls(&mut **rls.conn(), id)
+        .get_lease_with_details_rls(rls.conn(), id)
         .await
     {
         Ok(Some(l)) => Ok(Json(l)),
@@ -1501,7 +1501,7 @@ async fn list_amendments(
     // For now, use get_lease_with_details which includes amendments
     let result = match state
         .lease_repo
-        .get_lease_with_details_rls(&mut **rls.conn(), id)
+        .get_lease_with_details_rls(rls.conn(), id)
         .await
     {
         Ok(Some(details)) => Ok(Json(details)),
@@ -1610,7 +1610,7 @@ async fn list_payments(
     // Use get_lease_with_details which includes upcoming_payments
     let result = match state
         .lease_repo
-        .get_lease_with_details_rls(&mut **rls.conn(), id)
+        .get_lease_with_details_rls(rls.conn(), id)
         .await
     {
         Ok(Some(details)) => Ok(Json(details)),
@@ -1707,7 +1707,7 @@ async fn list_reminders(
     // Use get_lease_with_details which includes reminders
     let result = match state
         .lease_repo
-        .get_lease_with_details_rls(&mut **rls.conn(), id)
+        .get_lease_with_details_rls(rls.conn(), id)
         .await
     {
         Ok(Some(details)) => Ok(Json(details)),
@@ -1749,7 +1749,7 @@ async fn get_expiring_leases(
 
     let result = state
         .lease_repo
-        .get_expiration_overview_rls(&mut **rls.conn(), query.organization_id)
+        .get_expiration_overview_rls(rls.conn(), query.organization_id)
         .await
         .map(Json)
         .map_err(|e| {
