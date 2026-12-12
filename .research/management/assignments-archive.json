@@ -38417,6 +38417,28 @@
       "merge_attempted_at": "2026-12-03T00:34:43Z"
     },
     {
+      "task_id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
+      "branch": "auto-impl/pm-scrum-master-record-vote-split-counte-409ad0b0",
+      "status": "failed",
+      "claimed_at": "2026-12-12T10:31:27Z",
+      "last_updated": "2026-12-12T10:39:17Z",
+      "status_changed_at": "2026-12-12T10:39:17Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=none status=done specialist=generic scope_drift=false code_reuse_warn=none note=verified: sprint-status 2/6 and watch-backend-repositories-vote done (PR#3997 merged); state already correct, no change warranted",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-reset-sprint-status-yaml-hardening-track-2026-11-21",
       "branch": "auto-impl/pm-scrum-master-reset-sprint-status-yaml-01f4f4e9",
       "status": "merged",
@@ -39301,6 +39323,28 @@
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-triage-open-prs-2026-11-25-retry1",
+      "branch": "auto-impl/pm-scrum-master-triage-open-prs-2026-11-b3f28ccd",
+      "status": "failed",
+      "claimed_at": "2026-12-12T10:31:27Z",
+      "last_updated": "2026-12-12T10:39:17Z",
+      "status_changed_at": "2026-12-12T10:39:17Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "pm-scrum-master",
+      "implementer_summary": "pr=none status=blocked specialist=pm-scrum-master scope_drift=false note=superseded/obsolete — all named PRs merged 2026-11-25 or already triaged 2026-12-01; recommend close as obsolete",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -43830,5 +43874,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-12T08:40:29Z"
+  "archived_at": "2026-12-12T10:46:07Z"
 }

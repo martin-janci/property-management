@@ -1,9 +1,38 @@
 {
-  "generated": "2026-12-11T08:39:54Z",
+  "generated": "2026-12-12T10:39:13Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-12-12T10:39:13Z",
+      "prs_scanned": 15,
+      "clean": [
+        4071,
+        4070,
+        4069,
+        4068,
+        4067,
+        4066,
+        4065,
+        4064,
+        4063,
+        4062,
+        4061,
+        4060,
+        4058,
+        4057
+      ],
+      "with_issues": [
+        {
+          "pr": 4056,
+          "issue": 4075,
+          "findings": 1,
+          "specialist": "pm-backend",
+          "note": "new NOT VALID FK makes record_trend leak raw Postgres FK-violation string for unknown metric_name; no typed 400"
+        }
+      ]
+    },
     {
       "run_at": "2026-12-11T08:39:54Z",
       "prs_scanned": 12,
@@ -584,29 +613,6 @@
         }
       ],
       "note": "15 newest unreviewed PRs merged to dev since the 2026-11-16 run (all merged after that run's cutoff; newest-15 cap lands on #3568..#3578, so #3553-#3564 roll to next run). 13 clean, 2 follow-ups (#3583 for PR #3577, #3584 for PR #3566). Backend sweep is strong: #3576 cross-replica advisory-lock guard on the digest sweep (no double-send) + concurrency regression test; #3574 surfaces digests abandoned past the retry window; #3570 real bug fix \u2014 master quiet_hours gate now applies on weekends (weekend window no longer re-enables DND when master off) w/ regression test; #3565 moderation take-action/decide-appeal map cross-tenant RowNotFound to 404 (existence-oracle closed) w/ seeded-membership authz tests; #3569 tenant-screening raw sqlx-error-leak sweep w/ source-level guard; #3575/#3572/#3573 further error-sanitization + swallowed-error surfacing. Frontend: #3568 shared-device deep-link user-isolation (pending link keyed to user, dropped on logout) \u2014 strong security fix w/ tests; #3567 ReportFault category chips i18n; #3488 wires admin tenant-restore multipart upload w/ tests. #3571 fails-before-fix regression pin for PR #3525 peer-role privilege escalation. #3578 scrum-master coverage upkeep (docs/.research only). No JSON-key-case (PR #473) regressions. PR labels not applied (gh writes 403 in cloud; dedup owned via this artifact)."
-    },
-    {
-      "run_at": "2026-11-16T00:40:24Z",
-      "prs_scanned": 15,
-      "clean": [
-        3555,
-        3556,
-        3554,
-        3552,
-        3551,
-        3550,
-        3549,
-        3548,
-        3547,
-        3546,
-        3545,
-        3543,
-        3542,
-        3541,
-        3536
-      ],
-      "with_issues": [],
-      "note": "15 newest unreviewed PRs merged to dev (all > #3530, none in a prior run). All clean: well-scoped, single-concern auto-impl fixes each shipping an IG3-style regression test. Highlights: #3554 enforces owner check on null-unit delegation (authz), #3555 atomic notification-dedup claim closes a duplicate-send race, #3556 payment-reminder batch resilience, #3548 mounts POST /api/v1/feedback (+RLS-exempt table, documented both places), #3552 SEO listing slug w/ UUID-suffix resolver, #3549 removes Potemkin analytics tab backed by unregistered endpoints, #3542 closes #3531 (de/pl/hu namespace parity, now locked by INV3). No JSON-key-case (PR #473) regressions found in #3548/#3554 Rust tests. 0 follow-ups. PR labels not applied (gh writes 403 in cloud; dedup owned via this artifact)."
     }
   ]
 }

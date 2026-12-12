@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-12T08:29:14Z",
+  "archived_at": "2026-12-12T10:32:00Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -20414,6 +20414,27 @@
       }
     },
     {
+      "id": "code-review-reality-server-dup-url-validators-retry1",
+      "action": "reality server dup url validators [retry 1/2 of failed code-review-reality-server-dup-url-validators]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-03T00:27:08Z (retry_of=code-review-reality-server-dup-url-validators reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T18:45:34Z) | gc1-reconcile 2026-12-12T10:26:25Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "retry_of": "code-review-reality-server-dup-url-validators",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4071,
+        "merged_at": "2026-12-12T08:38:16Z",
+        "at": "2026-12-12T10:26:25Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-favorites-limit-toctou",
       "action": "reality server favorites limit toctou",
       "owner_role": "pm-backend",
@@ -37955,6 +37976,25 @@
       }
     },
     {
+      "id": "pm-backend-track1-rescope-churn-hotspots-2026-12-10",
+      "action": "Re-scope Track 1 (modules-under-watch) against the current 14-day churn window. Open hotspots backend/servers/api-server/src/routes/common/tasks.rs (366), financial.rs (243), automation.rs (204), person_month_submissions.rs (178), membership.rs (173) only partially overlap the 6-module list. Decide: extend watch list, or Track 1b for non-watch hotspots.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10 | gc1-reconcile 2026-12-12T10:26:25Z",
+      "first_open_at": "2026-12-10T04:30:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4069,
+        "merged_at": "2026-12-12T08:36:58Z",
+        "at": "2026-12-12T10:26:25Z"
+      }
+    },
+    {
       "id": "pm-backend-triage-dependabot-prs-3443-and-3444-18-days-idle-rebase-them",
       "action": "Triage dependabot PRs #3443 and #3444 (18 days idle). Rebase them and merge them if backend.yml is green. Check that they do not change the sqlx, axum or tokio versions pinned in the workspace Cargo.toml and CLAUDE.md.",
       "owner_role": "pm-backend",
@@ -39954,6 +39994,25 @@
         "merged_pr": 3593,
         "merged_at": "2026-11-17T10:39:06Z",
         "at": "2026-11-17T10:40:29Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-formal-track3-rescope-or-owner-date-2026-12-10",
+      "action": "Formally re-scope Track 3 (mobile-native, 4 blocked items) out of the current sprint OR assign a concrete pm-devops owner-and-date for the #2652/#2966 cloud-runner egress unblock. The workstream has been blocked for 19 days without a concrete unblock plan.",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10 | gc1-reconcile 2026-12-12T10:26:25Z",
+      "first_open_at": "2026-12-10T04:30:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4070,
+        "merged_at": "2026-12-12T08:36:48Z",
+        "at": "2026-12-12T10:26:25Z"
       }
     },
     {
@@ -44800,6 +44859,30 @@
       "resolution_notes": [
         "2026-12-04T04:14:00Z: PR #3990 rebased + merged 2026-12-03"
       ]
+    },
+    {
+      "id": "stalled-review-pr-3447",
+      "action": "stalled review: PR #3447 chore(deps-dev) bump vitest 4.1.11->5.1.2 (19d idle, major)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update) | gc1-reconcile 2026-12-12T10:26:25Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-12T10:26:25Z"
+      }
     },
     {
       "id": "test-gap-81-2-report-exec-history-download-e2e",
