@@ -849,20 +849,6 @@
       "last_updated": "2026-12-01T04:31:37Z"
     },
     {
-      "id": "risky-churn-pr-3524-pl-json-retry2",
-      "action": "PR #3524 i18n leaf-parity fix on top-churn pl.json without a parity test — follow-up #3531 re-opened the same gap [retry 2/2 of failed risky-churn-pr-3524-pl-json]",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-01T12:28:20Z (retry_of=risky-churn-pr-3524-pl-json reason=failed-no-pr cooldown_ok newest_failure=2026-11-24T03:49:24Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-01T12:28:20Z",
-      "retry_of": "risky-churn-pr-3524-pl-json",
-      "retry_round": 2
-    },
-    {
       "id": "stalled-review-pr-3446",
       "action": "stalled review: PR #3446 chore(deps) bump expo-secure-store 57.0.3->58.0.3 (19d idle)",
       "owner_role": "pm-tech-lead",
@@ -1769,20 +1755,6 @@
         "score": 1,
         "vector": "refactor"
       }
-    },
-    {
-      "id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22-retry1",
-      "action": "Land the 2026-12-01 i18n warn→error lint-flip burn-down: merge or close the 10+ open `code-review-*-i18n-retry1` items + drafts #3676/#3677 within 9 days [retry 1/2 of failed pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T10:37:49Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "retry_of": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
-      "retry_round": 1
     },
     {
       "id": "code-review-reality-web-realtor-profile-mock-noid-retry1",
