@@ -139,18 +139,18 @@
     {
       "task_id": "code-review-mobile-rn-silent-mutate-onerror-family",
       "branch": "auto-impl/code-review-mobile-rn-silent-mutate-oner-45459801",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-12T14:33:35Z",
-      "last_updated": "2026-12-12T14:33:35Z",
-      "status_changed_at": "2026-12-12T14:33:35Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-12T14:46:30Z",
+      "status_changed_at": "2026-12-12T14:46:30Z",
+      "pr_number": 4080,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4080",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=4080 status=done specialist=react-native scope_drift=true note=onError on 4 silent mutate() calls (notifications/announcements/messages) + markAllError i18n 6 locales; IG3 test/fix split; verify green jest 1419 pass; scope_drift expected (mobile-rn under pm-backend owner, paths frontend/apps/mobile)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -159,5 +159,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-12T14:42:20Z"
+  "generated": "2026-12-12T14:46:30Z"
 }
