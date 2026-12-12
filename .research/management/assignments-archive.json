@@ -3711,6 +3711,28 @@
       "merge_attempted_at": "2026-08-13T10:39:13Z"
     },
     {
+      "task_id": "closed-not-merged-pr-3916",
+      "branch": "auto-impl/closed-not-merged-pr-3916-173fcf17",
+      "status": "failed",
+      "claimed_at": "2026-12-12T20:27:52Z",
+      "last_updated": "2026-12-12T20:34:23Z",
+      "status_changed_at": "2026-12-12T20:34:23Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=none status=blocked specialist=react-native note=fix already landed on dev via merged PR #3944 (re-impl of #3916, commit dd10fd2f4 ancestor of dev); HelpCenter.ts uses help.* i18n keys, no English literals remain — no landable work",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-admin-web-dashboard-hardcoded-i18n",
       "branch": "auto-impl/code-review-admin-web-dashboard-hardcode-ce88f25d",
       "status": "merged",
@@ -7866,6 +7888,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 1,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-api-handlers-reports-silent-db-swallow",
+      "branch": "auto-impl/code-review-api-handlers-reports-silent-44642f2c",
+      "status": "merged",
+      "claimed_at": "2026-12-12T14:33:35Z",
+      "last_updated": "2026-12-12T20:38:21Z",
+      "status_changed_at": "2026-12-12T20:38:21Z",
+      "pr_number": 4083,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4083",
+      "merged_at": "2026-12-12T20:33:26Z",
+      "specialist": "ppt-rust-backend",
+      "implementer_summary": "pr=4083 status=done specialist=ppt-rust-backend note=7 unwrap_or_default DB-swallows in reports/mod.rs replaced with map_err->500 DB_ERROR pattern; fmt+clippy pass; local test fails all DATABASE_URL-missing (CI backend.yml covers) [fix-round1: fixed 2 latent report query bugs (unit_residents active=end_date IS NULL; dropped meter_readings.cost); shards green; pushed 9359787]",
+      "reviewer_summary": "verdict=approve head_oid=935978776330a6fd259f65b8cbcf6fb632d2638f note=correct-error-propagation; coupled schema fixes (unit_residents.end_date, drop meter_readings.cost) verified necessary & correct; CI green incl pg-integration-lane; review post skipped (422 own-PR)",
+      "last_reviewed_oid": "935978776330a6fd259f65b8cbcf6fb632d2638f",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 1,
+      "merge_attempted_at": "2026-12-12T20:32:25Z"
     },
     {
       "task_id": "code-review-api-handlers-reset-token-invalidate-ignored",
@@ -44142,5 +44186,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-12T16:38:41Z"
+  "archived_at": "2026-12-12T20:38:32Z"
 }
