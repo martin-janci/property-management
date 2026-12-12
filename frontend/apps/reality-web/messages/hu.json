@@ -112,7 +112,19 @@
       "invalidState": "Érvénytelen állapot-token. Kérjük, próbáljon meg újra bejelentkezni.",
       "returnHome": "Vissza a főoldalra",
       "loading": "Betöltés...",
-      "completingLogin": "Bejelentkezés befejezése..."
+      "completingLogin": "Bejelentkezés befejezése...",
+      "errors": {
+        "invalid_request": "A bejelentkezési kérés érvénytelen volt. Kérjük, próbáljon meg újra bejelentkezni.",
+        "invalid_client": "A bejelentkezést konfigurációs probléma miatt nem sikerült befejezni. Kérjük, próbálja meg később.",
+        "invalid_grant": "A bejelentkezési munkamenete már nem érvényes. Kérjük, próbáljon meg újra bejelentkezni.",
+        "unauthorized_client": "Ez az alkalmazás nem jogosult a bejelentkeztetésére. Kérjük, próbálja meg később.",
+        "unsupported_response_type": "A bejelentkezést nem sikerült befejezni. Kérjük, próbálja meg később.",
+        "invalid_scope": "A bejelentkezést érvénytelen jogosultságok miatt nem sikerült befejezni. Kérjük, próbálja újra.",
+        "server_error": "A bejelentkezési szolgáltatás hibába ütközött. Kérjük, próbálja meg később.",
+        "temporarily_unavailable": "A bejelentkezési szolgáltatás átmenetileg nem érhető el. Kérjük, próbálja újra rövidesen.",
+        "access_denied": "Megtagadta a bejelentkezés engedélyezését, vagy a hozzáférés el lett utasítva. Kérjük, próbálja újra.",
+        "unknown": "A bejelentkezés sikertelen. Kérjük, próbáljon meg újra bejelentkezni."
+      }
     },
     "menu": {
       "signIn": "Bejelentkezés",

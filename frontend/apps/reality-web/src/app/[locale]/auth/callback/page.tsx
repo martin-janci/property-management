@@ -14,6 +14,7 @@ import { type CSSProperties, Suspense, useEffect, useState } from 'react';
 // locales back to `sk`. `useSearchParams` still comes from `next/navigation`
 // (next-intl does not re-export it).
 import { Link, useRouter } from '@/i18n/routing';
+import { toSafeLogMessage } from '@/lib/safe-error';
 import { sanitizeRedirectPath } from '@/lib/sanitize-url';
 
 /**
@@ -22,6 +23,31 @@ import { sanitizeRedirectPath } from '@/lib/sanitize-url';
  * rename here can't silently drift the test) — GH #1826 finding-3.
  */
 export const SSO_STATE_KEY = 'sso_state';
+
+/**
+ * OAuth 2.0 `error` codes we recognise (RFC 6749 §4.1.2.1 authorization-endpoint
+ * errors + §5.2 token-endpoint errors), plus `access_denied`. Each is rendered
+ * via its own localized copy at `auth.callback.errors.<code>`.
+ *
+ * The companion `error_description` is DELIBERATELY not rendered: RFC 6749
+ * §4.1.2.1 defines it as developer-facing, and on the callback URL it is fully
+ * attacker-controllable — showing it verbatim on the trusted portal origin lets
+ * an attacker display arbitrary prose (e.g. a fake "click this link"
+ * instruction) under *.rlt.sk (text phishing). We map only the known error
+ * *code* to the developer's own i18n copy; any unrecognised code falls back to
+ * `errors.unknown`.
+ */
+const OAUTH_ERROR_CODES: ReadonlySet<string> = new Set([
+  'invalid_request',
+  'invalid_client',
+  'invalid_grant',
+  'unauthorized_client',
+  'unsupported_response_type',
+  'invalid_scope',
+  'server_error',
+  'temporarily_unavailable',
+  'access_denied',
+]);
 
 const styles: Record<string, CSSProperties> = {
   container: {
@@ -96,7 +122,18 @@ function SsoCallbackContent() {
     const errorDescription = searchParams.get('error_description');
 
     if (errorParam) {
-      setError(errorDescription || errorParam);
+      // The raw `error_description` is developer-facing (RFC 6749 §4.1.2.1) and
+      // attacker-controllable; it must never reach the UI. Keep it only for a
+      // dev-only diagnostic, and render the developer's own localized copy
+      // keyed off the known OAuth error *code* (unknown codes → generic copy).
+      if (errorDescription && process.env.NODE_ENV !== 'production') {
+        console.warn(
+          '[sso-callback] provider error_description:',
+          toSafeLogMessage(errorDescription)
+        );
+      }
+      const code = OAUTH_ERROR_CODES.has(errorParam) ? errorParam : 'unknown';
+      setError(t(`errors.${code}`));
       return;
     }
 

@@ -112,7 +112,19 @@
       "invalidState": "Nieprawidłowy token stanu. Spróbuj zalogować się ponownie.",
       "returnHome": "Powrót do strony głównej",
       "loading": "Ładowanie...",
-      "completingLogin": "Kończenie logowania..."
+      "completingLogin": "Kończenie logowania...",
+      "errors": {
+        "invalid_request": "Żądanie logowania było nieprawidłowe. Spróbuj zalogować się ponownie.",
+        "invalid_client": "Nie udało się dokończyć logowania z powodu problemu z konfiguracją. Spróbuj ponownie później.",
+        "invalid_grant": "Twoja sesja logowania nie jest już ważna. Spróbuj zalogować się ponownie.",
+        "unauthorized_client": "Ta aplikacja nie jest uprawniona do zalogowania Cię. Spróbuj ponownie później.",
+        "unsupported_response_type": "Nie udało się dokończyć logowania. Spróbuj ponownie później.",
+        "invalid_scope": "Nie udało się dokończyć logowania z powodu nieprawidłowych uprawnień. Spróbuj ponownie.",
+        "server_error": "Usługa logowania napotkała błąd. Spróbuj ponownie później.",
+        "temporarily_unavailable": "Usługa logowania jest tymczasowo niedostępna. Spróbuj ponownie za chwilę.",
+        "access_denied": "Odmówiono autoryzacji logowania lub dostęp został odrzucony. Spróbuj ponownie.",
+        "unknown": "Logowanie nie powiodło się. Spróbuj zalogować się ponownie."
+      }
     },
     "menu": {
       "signIn": "Zaloguj się",
