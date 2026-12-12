@@ -112,6 +112,11 @@ export function AnnouncementDetailScreen({
         queryClient.invalidateQueries({ queryKey: announcementDetailKey(announcementId) });
         queryClient.invalidateQueries({ queryKey: ['announcements', 'list'] });
       },
+      // The failure is surfaced to the user via the `acknowledge.isError`
+      // banner below; also log it so the swallowed error is observable.
+      onError: (err) => {
+        console.warn('[AnnouncementDetailScreen] acknowledge failed', err);
+      },
     });
   };
 

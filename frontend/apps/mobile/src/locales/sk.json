@@ -1028,6 +1028,7 @@
     "title": "Upozornenia",
     "unreadCount": "{{count}} neprečítaných",
     "loadError": "Upozornenia sa nepodarilo načítať",
+    "markAllError": "Upozornenia sa nepodarilo označiť ako prečítané. Skúste to znova.",
     "markAllRead": "Označiť všetky ako prečítané",
     "emptyTitle": "Máte všetko prečítané",
     "emptyText": "Nové upozornenia sa zobrazia tu.",

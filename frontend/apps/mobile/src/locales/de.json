@@ -980,6 +980,7 @@
     "title": "Benachrichtigungen",
     "unreadCount": "{{count}} ungelesen",
     "loadError": "Benachrichtigungen konnten nicht geladen werden",
+    "markAllError": "Benachrichtigungen konnten nicht als gelesen markiert werden. Bitte erneut versuchen.",
     "markAllRead": "Alle als gelesen markieren",
     "emptyTitle": "Alles erledigt",
     "emptyText": "Neue Benachrichtigungen erscheinen hier.",

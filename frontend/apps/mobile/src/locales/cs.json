@@ -1028,6 +1028,7 @@
     "title": "Oznámení",
     "unreadCount": "{{count}} nepřečtených",
     "loadError": "Oznámení se nepodařilo načíst",
+    "markAllError": "Oznámení se nepodařilo označit jako přečtená. Zkuste to znovu.",
     "markAllRead": "Označit vše jako přečtené",
     "emptyTitle": "Máte vše přečtené",
     "emptyText": "Nová oznámení se zobrazí zde.",
