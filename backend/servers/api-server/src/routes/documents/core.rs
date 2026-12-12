@@ -709,26 +709,32 @@ async fn list_documents(
         offset: query.offset,
     };
 
-    let (documents, total) = if is_manager {
+    // Fetch the list + count, keeping DB errors as errors. Previously these
+    // calls used `.unwrap_or_default()` / `.unwrap_or(0)`, which masked a DB
+    // failure as a 200 OK with an empty list — callers could not tell "no
+    // documents" apart from "the query failed". Propagate the error so the
+    // handler returns 500 instead (release the RLS connection first so the
+    // error path doesn't leak it through the Drop fallback).
+    let result: Result<(Vec<DocumentSummary>, i64), db::SqlxError> = if is_manager {
         let docs = state
             .document_repo
             .list_rls(&mut **rls.conn(), org_id, list_query.clone())
-            .await
-            .unwrap_or_default();
+            .await;
         let total = state
             .document_repo
             .count_rls(&mut **rls.conn(), org_id, list_query)
-            .await
-            .unwrap_or(0);
-        (docs, total)
+            .await;
+        docs.and_then(|docs| total.map(|total| (docs, total)))
     } else {
         // Full access control for non-managers (GH #1413). Shows org-wide docs,
         // own docs, role-based docs, plus building/unit-scoped docs the caller is
         // a member of. Building/unit membership is resolved via the same
         // `user_scope_memberships_rls` resolver the download/preview gate uses, so
         // the list and the gate agree: a building/unit doc the caller can open is
-        // also listed (no openable-but-not-listed divergence). A DB error fails
-        // closed (no memberships → building/unit scopes omitted, never widened).
+        // also listed (no openable-but-not-listed divergence). A DB error here
+        // fails closed (no memberships → building/unit scopes omitted, never
+        // widened) — this is deliberate and distinct from the list/count calls
+        // below, whose DB errors must surface as 500.
         let user_role = tenant.role.to_string().to_lowercase().replace(' ', "_");
         let (building_ids, unit_ids) = state
             .document_repo
@@ -750,8 +756,7 @@ async fn list_documents(
                 &roles,
                 list_query.clone(),
             )
-            .await
-            .unwrap_or_default();
+            .await;
         let total = state
             .document_repo
             .count_accessible_rls(
@@ -763,13 +768,24 @@ async fn list_documents(
                 &roles,
                 list_query,
             )
-            .await
-            .unwrap_or(0);
-        (docs, total)
+            .await;
+        docs.and_then(|docs| total.map(|total| (docs, total)))
     };
 
-    let count = documents.len();
     rls.release().await;
+
+    let (documents, total) = result.map_err(|e| {
+        tracing::error!(error = %e, "Failed to list documents");
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new(
+                "INTERNAL_ERROR",
+                "Failed to list documents",
+            )),
+        )
+    })?;
+
+    let count = documents.len();
     Ok(Json(DocumentListResponse {
         documents,
         count,

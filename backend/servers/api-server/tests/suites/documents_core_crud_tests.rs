@@ -22,8 +22,8 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use crate::common::{
-    create_authenticated_user, create_authenticated_user_with_org, seed_membership, seed_org,
-    TestApp, TestUser,
+    create_authenticated_user, create_authenticated_user_with_org, create_manager_with_org,
+    seed_membership, seed_org, TestApp, TestUser,
 };
 
 // ---------------------------------------------------------------------------
@@ -143,6 +143,37 @@ async fn list_documents_succeeds(pool: PgPool) {
     assert!(
         body.get("documents").is_some(),
         "response must include documents key"
+    );
+}
+
+// Regression: GET /api/v1/documents must NOT swallow a DB error and report it
+// as a 200 OK with an empty list. Before the fix the handler used
+// `.unwrap_or_default()` / `.unwrap_or(0)` on the list/count repo calls, so a
+// failed query looked identical to "no documents". Force a DB error (drop the
+// `documents` table out from under the handler) and assert the response is a
+// 5xx error, not a masked 200.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn list_documents_propagates_db_error(pool: PgPool) {
+    let app = TestApp::new(pool.clone()).await;
+    let user = TestUser::new();
+    // Manager role → exercises the `list_rls` / `count_rls` branch.
+    let (token, org_id) = create_manager_with_org(&app, &user, "doc-list-db-err").await;
+
+    // Break the underlying table so the list/count queries fail at the DB layer.
+    sqlx::query("DROP TABLE documents CASCADE")
+        .execute(&pool)
+        .await
+        .expect("drop documents table to simulate DB failure");
+
+    let resp = app
+        .execute(app.session(token, org_id).get("/api/v1/documents").build())
+        .await;
+
+    assert_eq!(
+        resp.status,
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "a DB failure must surface as 500, not a masked 200 with an empty list; body: {}",
+        resp.text()
     );
 }
 
