@@ -71,15 +71,15 @@
     {
       "task_id": "pm-scrum-master-formal-track3-rescope-or-owner-date-2026-12-10",
       "branch": "auto-impl/pm-scrum-master-formal-track3-rescope-or-6427aff6",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-12T06:37:57Z",
-      "last_updated": "2026-12-12T06:37:57Z",
-      "status_changed_at": "2026-12-12T06:37:57Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-12T06:49:08Z",
+      "status_changed_at": "2026-12-12T06:49:08Z",
+      "pr_number": 4070,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4070",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=4070 status=done specialist=generic scope_drift=false note=Track3 (mobile-native/KMP) rescoped OUT of sprint (decision note + sprint-status.yaml); #2652/#2966 both closed (#2966 was a stale backend citation); verify green docs-only; draft PR #4070",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": null,
@@ -113,5 +113,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-12T06:47:36Z"
+  "generated": "2026-12-12T06:49:08Z"
 }
