@@ -739,19 +739,27 @@ jobs:
   # burn-down for the pm-backend `needs-postgres` wave
   # (.github/quarantine/{registry.toml,slice-plan.md} wave 3).
   #
-  # The ~49 `needs-postgres` quarantined tests were `#[ignore]`d purely because
-  # they need a live Postgres + migrations, not because they are flaky. Rather
-  # than fix each in place, we convert them (batch by batch) to a GATED LANE:
-  # the test loses its `#[ignore]`, SELF-GATES on `TEST_DATABASE_URL` (early
-  # no-op return when unset, so the default `cargo test`/nextest partition stays
-  # green with no DB), and runs for real only here — where this job boots
-  # Postgres, applies migrations, and points `TEST_DATABASE_URL` at it. Exactly
-  # the pattern the pm-devops Redis lane used (issue #681); its registry row is
-  # deleted in the same PR, burning the backlog down.
+  # Most `needs-postgres` quarantined tests were `#[ignore]`d purely because
+  # they need a live Postgres + migrations, not because they are flaky. This
+  # lane boots Postgres, applies the migration chain, points `TEST_DATABASE_URL`
+  # at it, and runs the `needs-postgres` tests that have been un-ignored — the
+  # same pattern the pm-devops Redis lane used (issue #681). A batch un-ignores
+  # its tests and deletes their registry rows once they pass here, burning the
+  # backlog down.
   #
-  # This is the FIRST slice: the lane itself + one representative test
-  # (`crates/db` e-signature webhook idempotency guard). Subsequent batches add
-  # their de-quarantined tests to the `-E` filter below.
+  # This slice lands the lane itself (Postgres service + migration apply) as
+  # ready infrastructure, scoped to the `crates/db` e-signature webhook
+  # idempotency module. NOTE: those tests are NOT un-ignored yet — they need the
+  # `esignature_workflows` relation, which NO migration under
+  # `crates/db/migrations/` creates (verified against a freshly-migrated PG:
+  # `seed_workflow` fails with `relation "esignature_workflows" does not exist`).
+  # That missing-schema gap backs live api-server routes
+  # (`routes/integrations/sync.rs`) and must be closed by a dedicated
+  # db-migration PR before these tests can be de-quarantined. Until then the
+  # module's tests remain `#[ignore]`d (registered in
+  # `.github/quarantine/registry.toml`) and the filter below reports them as
+  # ignored (0 run) — the moment a db-migration PR lands and a test is
+  # un-ignored, it runs here automatically with no YAML change.
   #
   # Not a required context; skips cleanly on pure-frontend PRs (#1672), mirroring
   # rls-smoke-test / security-tests / sqlx-migrations.
@@ -800,11 +808,15 @@ jobs:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/ppt_test
         run: sqlx database create && sqlx migrate run
 
-      # Run the de-quarantined `needs-postgres` tests against the real DB. They
-      # are no longer `#[ignore]`d, so we select them by (anchored) name rather
-      # than `--run-ignored`, matching the Redis lane. `--test-threads=1`: the
-      # tests seed + clean up shared tables and are deliberately serialized.
-      # Extend the `-E` filter as each subsequent batch is converted.
+      # Run the de-quarantined `needs-postgres` tests against the real DB. We do
+      # NOT pass `--run-ignored`: a test runs here only once a batch has removed
+      # its `#[ignore]` (and its registry row), matching the Redis lane. The
+      # filter is the e-signature idempotency MODULE path, so every test in it
+      # runs here automatically the moment it is un-ignored — no YAML edit per
+      # batch. `--test-threads=1`: the tests seed + clean up shared tables and
+      # are deliberately serialized. Today every test in the module is still
+      # `#[ignore]`d pending the `esignature_workflows` schema (see the job
+      # header), so this step reports `0 passed; N ignored` and is green.
       - name: Run Postgres integration-test lane
         working-directory: backend
         env:
@@ -813,8 +825,7 @@ jobs:
         run: >
           cargo test -p db
           -- --test-threads=1 --nocapture
-          --exact
-          repositories::integration::esignature_webhook_idempotency_tests::non_terminal_workflow_is_updated
+          repositories::integration::esignature_webhook_idempotency_tests::
 
   # Story 80.1: RLS Security Penetration Tests (full suite)
   # NOTE: Security tests depend on the 'check' job (RLS enforcement scripts +

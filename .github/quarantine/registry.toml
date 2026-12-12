@@ -17,6 +17,12 @@
 # their own owner + a deadline no more than 90 days out.
 
 [[quarantine]]
+test = "backend/crates/db/src/repositories/integration.rs::non_terminal_workflow_is_updated"
+owner = "pm-backend"
+due = "2027-02-19"
+reason = "requires Postgres test database + `esignature_workflows` schema; no migration creates that relation yet (verified against freshly-migrated PG), so it cannot be de-quarantined into the Postgres integration-test lane until a db-migration PR lands the table. Run with --ignored."
+
+[[quarantine]]
 test = "backend/crates/db/src/repositories/integration.rs::redelivered_event_does_not_overwrite_terminal_state"
 owner = "pm-backend"
 due = "2027-02-19"

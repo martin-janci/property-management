@@ -2140,9 +2140,11 @@ mod esignature_webhook_idempotency_tests {
     /// or non-terminal `status` with the given `external_envelope_id`.
     async fn seed_workflow(pool: &DbPool, external_id: &str, status: &str) -> Uuid {
         let org_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO organizations (name, slug) VALUES ('Idem Test Org', $1) RETURNING id",
+            "INSERT INTO organizations (name, slug, contact_email) \
+             VALUES ('Idem Test Org', $1, $2) RETURNING id",
         )
         .bind(format!("idem-test-{external_id}"))
+        .bind(format!("idem-{external_id}@test.sk"))
         .fetch_one(pool)
         .await
         .expect("seed org");
@@ -2253,22 +2255,20 @@ mod esignature_webhook_idempotency_tests {
 
     /// A non-terminal workflow is still updated normally (guard is scoped).
     ///
-    /// Gated Postgres integration-test lane (pm-backend quarantine burn-down,
-    /// release-248 — first slice of the `needs-postgres` wave). No longer
-    /// `#[ignore]`d: it self-gates on `TEST_DATABASE_URL` and no-ops in the
-    /// default `cargo test`/nextest run (no DB), doing real work only in the
-    /// `backend.yml` "Postgres integration-test lane" job, which boots Postgres,
-    /// runs migrations, and sets `TEST_DATABASE_URL`. Mirrors the Redis lane
-    /// precedent (issue #681). Its registry row is deleted in the same PR.
+    /// Still quarantined (release-248 `needs-postgres` wave, pm-backend). It was
+    /// NOT de-quarantined for the gated Postgres integration-test lane: it needs
+    /// the `esignature_workflows` relation, which NO migration under
+    /// `crates/db/migrations/` creates (verified against a freshly migrated PG —
+    /// `seed_workflow`'s INSERT fails with `relation "esignature_workflows" does
+    /// not exist`). That missing-schema gap backs live api-server routes
+    /// (`routes/integrations/sync.rs`) and must be closed in a dedicated
+    /// db-migration PR before this test — and the lane's `-E` filter — can be
+    /// un-ignored. Tracked by its registry row (`.github/quarantine/registry.toml`).
     #[tokio::test]
+    #[ignore = "requires Postgres test database + `esignature_workflows` schema \
+                (no migration creates it yet); run with --ignored once the \
+                db-migration lands (owner=pm-backend; due=2027-02-19)"]
     async fn non_terminal_workflow_is_updated() {
-        if std::env::var("TEST_DATABASE_URL").is_err() {
-            eprintln!(
-                "skipping non_terminal_workflow_is_updated: TEST_DATABASE_URL unset \
-                 (gated Postgres integration-test lane)"
-            );
-            return;
-        }
         let pool = test_pool().await;
         let external_id = "idem-nonterminal-001";
         cleanup(&pool, external_id).await;
