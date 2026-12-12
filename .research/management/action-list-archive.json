@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-12T04:33:39Z",
+  "archived_at": "2026-12-12T06:38:26Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -38141,6 +38141,25 @@
       }
     },
     {
+      "id": "pm-data-portfolio-trends-backfill-semantics-2026-12-07",
+      "action": "Review the 00252 portfolio-trends reconcile backfill (COALESCE(value, end_value, 0)). Decide whether legacy NULL end_value rows should be NULL or excluded rather than reported as real 0; add a sqlx test showing org-level trend upserts update the existing row rather than insert a duplicate (UNIQUE NULLS NOT DISTINCT requires PG15+, PPT stack is PG16+)",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-07 | gc1-reconcile 2026-12-12T06:31:34Z",
+      "first_open_at": "2026-12-07T04:15:36Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4061,
+        "merged_at": "2026-12-12T04:26:14Z",
+        "at": "2026-12-12T06:31:34Z"
+      }
+    },
+    {
       "id": "pm-devops-app-tsx-merge-queue-confirm",
       "action": "Confirm `app-tsx-merge-queue.yml` is actively serializing App.tsx-touching PRs (carry-over from 2026-05-27). Verify it's wired to the PR ruleset.",
       "owner_role": "pm-devops",
@@ -42658,6 +42677,29 @@
         "merged_pr": 2397,
         "merged_at": "2026-07-16T20:19:42Z",
         "at": "2026-07-16T20:22:46Z"
+      }
+    },
+    {
+      "id": "refactor-crates-integrations-workflow-executor-churn-2026-12-01",
+      "action": "churn: backend/crates/integrations/src/workflow_executor.rs — 2 no-op-success fixes in one day (104 lines)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-01T12:28:20Z (score=1 conf=high vector=refactor) | dev-reconcile 2026-12-12T06:31:34Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-01T12:28:20Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "265a72a4c3eb3e532f2bcefccd9960255d9326a5",
+        "subject": "refactor-crates-integrations-workflow-executor-churn-2026-12-01: send_sms must not report false success (#4066)",
+        "at": "2026-12-12T06:31:34Z"
       }
     },
     {

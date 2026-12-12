@@ -37065,6 +37065,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-qa-backfill-p1-regression-tests-from-3985-map-2026-12-12",
+      "branch": "auto-impl/pm-qa-backfill-p1-regression-tests-from-a14e5e22",
+      "status": "merged",
+      "claimed_at": "2026-12-12T04:33:25Z",
+      "last_updated": "2026-12-12T06:37:28Z",
+      "status_changed_at": "2026-12-12T06:37:28Z",
+      "pr_number": 4067,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4067",
+      "merged_at": "2026-12-12T06:37:15Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=80981284f885b2630cfd3e901a3b947bedd9c6b6 note=test-only-p1-backfill-all-ci-green",
+      "last_reviewed_oid": "80981284f885b2630cfd3e901a3b947bedd9c6b6",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-qa-booking-connect-non-manager-hijack-regression-test",
       "branch": "auto-impl/pm-qa-booking-connect-non-manager-hijack-dec7b0b3",
       "status": "merged",
@@ -38443,6 +38465,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "pm-scrum-master-resume-the-release-248-quarantine-burn-down-for-the-190-pm-backend-rows--2026-12-09",
+      "branch": "auto-impl/pm-scrum-master-resume-the-release-248-q-c1d3f147",
+      "status": "merged",
+      "claimed_at": "2026-12-11T22:32:06Z",
+      "last_updated": "2026-12-12T06:37:28Z",
+      "status_changed_at": "2026-12-12T06:37:28Z",
+      "pr_number": 4065,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4065",
+      "merged_at": "2026-12-12T06:37:09Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4065 status=partial->PR-captured specialist=rust-backend scope_drift=true note=gated Postgres integration-test lane (release-248 first slice) + de-quarantined 1 test + registry 189->188; fmt/clippy green; full db gate un-runnable DB-less (CI validates); PR created by dispatcher Phase2 capture of pushed branch",
+      "reviewer_summary": "verdict=approve head_oid=22395bad7750b2454b1bd070da63a11682e9965b note=all-3-prior-concerns-fixed: 12 registry rows deleted (189->177 verified), lane re-scoped to repository_tests:: (pg-integration-lane CI green), integration.rs scope-drift reverted; CI all green; posted comment (422 self-review)",
+      "last_reviewed_oid": "22395bad7750b2454b1bd070da63a11682e9965b",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 2,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-review-accounting-mvp-trio",
       "branch": "auto-impl/pm-scrum-master-review-accounting-mvp-tr-cde38fb9",
       "status": "failed",
@@ -38840,6 +38884,28 @@
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-start-the-domain-seam-split-of-the-oversized-modules-under-watch-sso-rs--2026-12-09",
+      "branch": "auto-impl/pm-scrum-master-start-the-domain-seam-sp-5c262c13",
+      "status": "merged",
+      "claimed_at": "2026-12-11T22:32:06Z",
+      "last_updated": "2026-12-12T06:31:23Z",
+      "status_changed_at": "2026-12-12T06:31:23Z",
+      "pr_number": 4064,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4064",
+      "merged_at": "2026-12-12T06:29:52Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4064 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=extracted sso cookie-helper seam into reality-server routes/sso/cookies.rs, re-exported; fmt+clippy+55 sso tests green; full suite blocked only by pre-existing DB/migration-00252 red base",
+      "reviewer_summary": "verdict=approve head_oid=b5093181e28a2038b60d0f282916ab3910fb8c83 note=clean mechanical sso cookie-helper seam split; logic byte-identical, imports relocated, all call sites+tests resolve, security attrs preserved, no scope drift; CI red is infra flake (ripgrep egress); review could not post (422 self-approve)",
+      "last_reviewed_oid": "b5093181e28a2038b60d0f282916ab3910fb8c83",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 1,
       "merge_attempted_at": null
     },
     {
@@ -40614,6 +40680,28 @@
       "implementer_summary": "pr=2397 status=done specialist=generic scope_drift=true code_reuse_warn=none note=sitemap.json generated; made generator deterministic (dropped wall-clock ts + trailing newline), biome-excluded artifact, generated_at->Option in common; regen idempotent; verify green; fixed pre-existing red ppt-web count test",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "refactor-crates-integrations-workflow-executor-churn-2026-12-01",
+      "branch": "auto-impl/refactor-crates-integrations-workflow-ex-5831f2c7",
+      "status": "merged",
+      "claimed_at": "2026-12-12T00:28:30Z",
+      "last_updated": "2026-12-12T06:31:23Z",
+      "status_changed_at": "2026-12-12T06:31:23Z",
+      "pr_number": 4066,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4066",
+      "merged_at": "2026-12-12T06:29:30Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=partial specialist=rust-backend scope_drift=true(false-positive: owner pm-tech-lead has no code-area map; both paths ARE the task's named file+test) code_reuse_warn=none note=real fix pushed to branch (2 commits test:+fix:): execute_send_sms (3rd un-fixed sibling) returned {sent:true} w/ no SMS backend -> now ActionNotImplemented + new workflow_send_sms_noop_tests.rs; green fmt/clippy(all reverse-deps)/integrations tests; verify ABORTED on PRE-EXISTING unrelated env fail (accounting-server invoice_pdf_tests needs DATABASE_URL, no PG on runner) so no PR opened per skill rule; branch has COMMITS_AHEAD -> Phase 2 next run opens draft PR, CI (has DB) is the real gate",
+      "reviewer_summary": "verdict=approve head_oid=da529b3124ac6f773ce144519c5a778c4b269be9 note=send_sms now returns Err(ActionNotImplemented) not false Ok; tests correct; scope clean; CI 'check' job failed on infra ripgrep-install step only (not the diff), test-build was in_progress. COMMENT id=6309828383",
+      "last_reviewed_oid": "da529b3124ac6f773ce144519c5a778c4b269be9",
       "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -43564,5 +43652,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-12T04:33:31Z"
+  "archived_at": "2026-12-12T06:38:26Z"
 }
