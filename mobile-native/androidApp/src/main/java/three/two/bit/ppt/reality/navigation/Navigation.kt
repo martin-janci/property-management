@@ -41,11 +41,13 @@ import three.two.bit.ppt.reality.inquiry.InquiryRepository
 import three.two.bit.ppt.reality.listing.ListingRepository
 import three.two.bit.ppt.reality.listing.ListingType
 import three.two.bit.ppt.reality.listing.PropertyCategory
+import three.two.bit.ppt.reality.realtor.CreatePortalListingRequest
 import three.two.bit.ppt.reality.realtor.PortalListing
 import three.two.bit.ppt.reality.realtor.PortalListingsRepository
 import three.two.bit.ppt.reality.ui.account.AccountScreen
 import three.two.bit.ppt.reality.ui.agency.AgencyHubScreen
 import three.two.bit.ppt.reality.ui.agency.AgencyInquiriesScreen
+import three.two.bit.ppt.reality.ui.alerts.AlertsScreen
 import three.two.bit.ppt.reality.ui.auth.ForgotPasswordScreen
 import three.two.bit.ppt.reality.ui.auth.LoginScreen
 import three.two.bit.ppt.reality.ui.auth.RegisterScreen
@@ -57,6 +59,7 @@ import three.two.bit.ppt.reality.ui.inquiries.InquiriesScreen
 import three.two.bit.ppt.reality.ui.listing.ListingDetailScreen
 import three.two.bit.ppt.reality.ui.profile.ProfileEditScreen
 import three.two.bit.ppt.reality.ui.realtor.AnalyticsMetric
+import three.two.bit.ppt.reality.ui.realtor.CreateListingInput
 import three.two.bit.ppt.reality.ui.realtor.CreateListingScreen
 import three.two.bit.ppt.reality.ui.realtor.ListingAnalyticsScreen
 import three.two.bit.ppt.reality.ui.realtor.MyListingsScreen
@@ -261,6 +264,18 @@ fun RealityNavHost(
                     },
                     onProfileEditClick = { navController.navigate(Screen.ProfileEdit.route) },
                     onSavedSearchesClick = { navController.navigate(Screen.SavedSearches.route) },
+                    onSignInClick = onSignInClick,
+                    onAlertsClick = { navController.navigate(Screen.Alerts.route) },
+                )
+            }
+
+            composable(Screen.Alerts.route) {
+                AlertsScreen(
+                    ssoService = ssoService,
+                    onBackClick = { navController.popBackStack() },
+                    onListingClick = { id ->
+                        navController.navigate(Screen.ListingDetail.createRoute(id))
+                    },
                     onSignInClick = onSignInClick,
                 )
             }
@@ -490,7 +505,11 @@ fun RealityNavHost(
             composable(Screen.CreateListing.route) {
                 CreateListingScreen(
                     onBackClick = { navController.popBackStack() },
-                    onSubmit = { _ -> Result.failure(NotImplementedError("Wire to listing API")) },
+                    // POST /api/v1/my/listings — the server always creates a `draft` (publication
+                    // goes through moderation), so success just returns to the realtor's list.
+                    onSubmit = { input ->
+                        portalListingsRepository.createListing(input.toCreateRequest()).map {}
+                    },
                     onCreated = { navController.popBackStack(Screen.MyListings.route, false) },
                 )
             }
@@ -577,6 +596,24 @@ private fun PortalListing.toRealtorListing(): RealtorListing =
                 )
                 .joinToString(" · "),
         imageUrl = null,
+    )
+
+/**
+ * Map the create-listing form onto reality-server's `CreatePortalListingRequest`. The price is sent
+ * as a plain decimal string (no exponent) so `rust_decimal` parses it exactly; a blank description
+ * is omitted. Country is left to the server default.
+ */
+private fun CreateListingInput.toCreateRequest(): CreatePortalListingRequest =
+    CreatePortalListingRequest(
+        title = title,
+        description = description.takeIf { it.isNotBlank() },
+        propertyType = propertyType,
+        transactionType = transactionType,
+        price = java.math.BigDecimal.valueOf(price).stripTrailingZeros().toPlainString(),
+        currency = currency,
+        street = street,
+        city = city,
+        postalCode = postalCode,
     )
 
 /**

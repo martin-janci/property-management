@@ -632,7 +632,13 @@ pub async fn test_webhook(
                 body.map(|b| {
                     let sanitized = b.lines().take(5).collect::<Vec<_>>().join("\n");
                     if sanitized.len() > 500 {
-                        format!("{}...", &sanitized[..500])
+                        // Snap to a char boundary: a byte slice at 500 panics
+                        // when it lands inside a multibyte UTF-8 codepoint.
+                        let mut cut = 500;
+                        while !sanitized.is_char_boundary(cut) {
+                            cut -= 1;
+                        }
+                        format!("{}...", &sanitized[..cut])
                     } else {
                         sanitized
                     }

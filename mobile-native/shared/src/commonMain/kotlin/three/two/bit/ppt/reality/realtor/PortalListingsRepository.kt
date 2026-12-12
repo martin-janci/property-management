@@ -3,6 +3,7 @@ package three.two.bit.ppt.reality.realtor
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
+import io.ktor.client.statement.*
 import io.ktor.http.*
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -57,6 +58,41 @@ class PortalListingsRepository(
                 else ->
                     Result.failure(
                         PortalListingException("Failed to load listings: ${response.status}"),
+                    )
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Create a new listing owned by the signed-in portal user (`POST /api/v1/my/listings`).
+     *
+     * The server always creates it as a `draft` (publication goes through moderation) and answers
+     * `201` with the created [PortalListing]. A `400` carries a plain-text validation message
+     * (unknown enum value, non-positive price), which is surfaced as the exception message.
+     */
+    suspend fun createListing(request: CreatePortalListingRequest): Result<PortalListing> {
+        return try {
+            val response =
+                client.post("$baseUrl/api/v1/my/listings") {
+                    configureRequest()
+                    contentType(ContentType.Application.Json)
+                    setBody(request)
+                }
+            when {
+                response.status.isSuccess() -> Result.success(response.body())
+                response.status == HttpStatusCode.Unauthorized ->
+                    Result.failure(PortalListingException("Please sign in to create a listing"))
+                response.status == HttpStatusCode.BadRequest ->
+                    Result.failure(
+                        PortalListingException(
+                            response.bodyAsText().ifBlank { "Invalid listing data" },
+                        ),
+                    )
+                else ->
+                    Result.failure(
+                        PortalListingException("Failed to create listing: ${response.status}"),
                     )
             }
         } catch (e: Exception) {

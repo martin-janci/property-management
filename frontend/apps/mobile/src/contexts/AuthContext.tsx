@@ -14,7 +14,7 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { onSessionExpired } from '../hooks/useApi';
+import { onAccessTokenRefreshed, onSessionExpired } from '../hooks/useApi';
 import { feedbackManager } from '../onboarding/FeedbackManager';
 import { resetLocalData } from '../services/resetLocalData';
 import { isJwtExpired } from '../utils/jwt';
@@ -560,6 +560,22 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
   useEffect(() => {
     feedbackManager.setAuthToken(state.accessToken);
   }, [state.accessToken]);
+
+  // Mirror a bearer that `apiRequest` rotated on a 401 into context state.
+  // apiRequest persists the new pair to SecureStore but nothing told this
+  // provider, so `state.accessToken` — and everything fed from it
+  // (FeedbackManager above, the widget bridge in WidgetSettingsScreen) — kept
+  // sending the expired token. Ignored when signed out so a refresh that
+  // resolves mid-logout cannot resurrect a token.
+  useEffect(
+    () =>
+      onAccessTokenRefreshed((accessToken) => {
+        setState((prev) =>
+          prev.isAuthenticated && prev.accessToken !== accessToken ? { ...prev, accessToken } : prev
+        );
+      }),
+    []
+  );
 
   // Tear the session down when `apiRequest` reports that the server rejected
   // the refresh token on a 401 (revoked / expired / reused). Without this the

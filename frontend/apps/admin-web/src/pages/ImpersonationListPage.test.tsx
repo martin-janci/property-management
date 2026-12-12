@@ -234,6 +234,35 @@ describe('ImpersonationListPage', () => {
   });
 
   // ------------------------------------------------------------------
+  // 5b. Stop that the server refuses (404: not the caller's session) shows
+  //     an error toast, never "Session stopped".
+  // ------------------------------------------------------------------
+  it('shows an error, not success, when the server did not stop the session', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = input.toString();
+      const method = (init?.method ?? 'GET').toUpperCase();
+      if (url.includes('/admin/impersonation/active') && method === 'GET') {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ items: [SESSION_A] }),
+        } as Response;
+      }
+      return { ok: false, status: 404 } as Response;
+    });
+
+    renderPage();
+
+    const stopBtn = await screen.findByRole('button', { name: /Stop/i });
+    await user.click(stopBtn);
+
+    await waitFor(() => expect(screen.getByText('Stop failed')).toBeDefined());
+    expect(screen.getByText(/started by another operator/)).toBeDefined();
+    expect(screen.queryByText('Session stopped')).toBeNull();
+  });
+
+  // ------------------------------------------------------------------
   // 6. Stop column / button is HIDDEN when capability is absent
   // ------------------------------------------------------------------
   it('hides the Stop button when users_impersonate capability is absent', async () => {

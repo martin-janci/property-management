@@ -84,6 +84,16 @@ export default function ImpersonationListPage() {
         headers,
         credentials: 'include',
       });
+      if (res.status === 404 || res.status === 403) {
+        // The server only ends sessions the caller started; another
+        // operator's (or an already-ended) session is not stopped.
+        throw new Error(
+          t('admin.impersonation.toast.stopNotOwnedMessage', {
+            defaultValue:
+              'This session was not stopped: it has already ended or was started by another operator.',
+          })
+        );
+      }
       if (!res.ok) throw new Error(`Stop impersonation failed: ${res.status}`);
     },
     onSuccess: () => {

@@ -107,3 +107,123 @@ describe('WidgetDataProvider error handling', () => {
     expect(results.get(NOTIFICATIONS_CONFIG.id)).toEqual(cachedData);
   });
 });
+
+describe('WidgetDataProvider endpoint mapping (real api-server routes)', () => {
+  let provider: WidgetDataProvider;
+  let fetchMock: jest.Mock;
+  let originalFetch: typeof globalThis.fetch;
+
+  const cfg = (type: WidgetConfig['type'], buildingId?: string): WidgetConfig => ({
+    id: `w-${type}`,
+    type,
+    size: 'small',
+    refreshInterval: 15,
+    buildingId,
+  });
+  const calledPath = () => (fetchMock.mock.calls[0][0] as string).replace('https://api.mocked', '');
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    provider = new WidgetDataProvider('https://api.mocked');
+    originalFetch = globalThis.fetch;
+    fetchMock = jest.fn();
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it('notifications: reads the granular inbox groups and counts unread per category', async () => {
+    fetchMock.mockResolvedValueOnce(
+      fakeResponse({
+        json: async () => ({
+          totalUnread: 3,
+          groups: [
+            { group: { entityType: 'fault', isRead: false } },
+            { group: { entityType: 'vote', isRead: false } },
+            { group: { entityType: 'vote', isRead: false } },
+          ],
+        }),
+      })
+    );
+    const data = await provider.fetchWidgetData(cfg('notifications_count'));
+    expect(calledPath()).toBe(
+      '/api/v1/users/me/notification-preferences/granular/groups?limit=100'
+    );
+    expect(data).toMatchObject({ unreadCount: 3, categories: { faults: 1, votes: 2 } });
+  });
+
+  it('announcement: reads the newest published announcement', async () => {
+    fetchMock.mockResolvedValueOnce(
+      fakeResponse({
+        json: async () => ({
+          announcements: [{ id: 'a1', title: 'Water off', published_at: '2026-12-01T10:00:00Z' }],
+        }),
+      })
+    );
+    const data = await provider.fetchWidgetData(cfg('latest_announcement'));
+    expect(calledPath()).toBe('/api/v1/announcements/published?limit=1');
+    expect(data).toMatchObject({ id: 'a1', title: 'Water off', createdAt: '2026-12-01T10:00:00Z' });
+  });
+
+  it('votes: lists active votes for the building', async () => {
+    fetchMock.mockResolvedValueOnce(
+      fakeResponse({
+        json: async () => [{ id: 'v1', title: 'Roof', end_at: '2026-12-20T00:00:00Z' }],
+      })
+    );
+    const data = await provider.fetchWidgetData(cfg('pending_votes', 'b1'));
+    expect(calledPath()).toBe('/api/v1/voting?status=active&building_id=b1');
+    expect(data).toMatchObject({
+      pendingCount: 1,
+      votes: [{ id: 'v1', endDate: '2026-12-20T00:00:00Z' }],
+    });
+  });
+
+  it('faults: lists faults and keeps only the unresolved ones', async () => {
+    fetchMock.mockResolvedValueOnce(
+      fakeResponse({
+        json: async () => ({
+          faults: [
+            {
+              id: 'f1',
+              title: 'Leak',
+              status: 'waiting_parts',
+              created_at: '2026-12-02T00:00:00Z',
+            },
+            { id: 'f2', title: 'Door', status: 'resolved', created_at: '2026-12-01T00:00:00Z' },
+          ],
+        }),
+      })
+    );
+    const data = await provider.fetchWidgetData(cfg('active_faults'));
+    expect(calledPath()).toMatch(/^\/api\/v1\/faults\?/);
+    expect(data).toMatchObject({
+      activeCount: 1,
+      recentFaults: [{ id: 'f1', status: 'awaiting_parts' }],
+    });
+  });
+
+  it('meetings: lists scheduled board meetings from now on', async () => {
+    fetchMock.mockResolvedValueOnce(
+      fakeResponse({
+        json: async () => [
+          { id: 'm2', title: 'B', scheduled_start: '2026-12-30T00:00:00Z' },
+          {
+            id: 'm1',
+            title: 'A',
+            scheduled_start: '2026-12-10T00:00:00Z',
+            location_type: 'online',
+          },
+        ],
+      })
+    );
+    const data = await provider.fetchWidgetData(cfg('upcoming_meetings'));
+    expect(calledPath()).toMatch(/^\/api\/v1\/board-meetings\?status=scheduled&from_date=/);
+    expect(data).toMatchObject({
+      upcomingCount: 2,
+      meetings: [{ id: 'm1', location: 'online' }, { id: 'm2' }],
+    });
+  });
+});

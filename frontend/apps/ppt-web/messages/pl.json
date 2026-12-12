@@ -1300,7 +1300,28 @@
     },
     "withdraw": "Wycofaj zgłoszenie",
     "withdrawConfirm": "Wycofać to zgłoszenie usterki? Zostanie zamknięte.",
-    "uploadingPhoto": "Przesyłanie…"
+    "uploadingPhoto": "Przesyłanie…",
+    "manage": {
+      "assignTitle": "Przypisanie",
+      "assignee": "Osoba odpowiedzialna",
+      "selectAssignee": "Wybierz pracownika",
+      "assign": "Przypisz",
+      "assigning": "Przypisywanie…",
+      "noStaff": "Brak dostępnych pracowników",
+      "assigned": "Usterka przypisana",
+      "assignFailed": "Nie udało się przypisać usterki",
+      "workNoteTitle": "Dodaj notatkę roboczą",
+      "workNotePlaceholder": "Opisz wykonaną pracę…",
+      "addWorkNote": "Dodaj notatkę roboczą",
+      "workNoteAdded": "Notatka robocza dodana",
+      "workNoteFailed": "Nie udało się dodać notatki roboczej",
+      "commentsTitle": "Komentarze i notatki robocze",
+      "noComments": "Brak komentarzy.",
+      "commentsFailed": "Nie udało się wczytać komentarzy",
+      "internal": "Wewnętrzne",
+      "workNote": "Notatka robocza",
+      "unknownAuthor": "Nieznany"
+    }
   },
   "buildings": {
     "title": "Budynki",
@@ -2870,7 +2891,10 @@
         "removeNamed": "Usuń {{name}}",
         "categoryRequired": "Podaj nazwę kategorii",
         "nameRequired": "Podaj nazwę pozycji",
-        "amountInvalid": "Podaj prawidłową kwotę"
+        "amountInvalid": "Podaj prawidłową kwotę",
+        "editAmount": "Edytuj kwotę",
+        "editAmountNamed": "Edytuj kwotę budżetu dla {{name}}",
+        "saveAmount": "Zapisz"
       },
       "actuals": {
         "record": "Zapisz wydatek",
@@ -2879,7 +2903,11 @@
         "amount": "Wydana kwota",
         "date": "Data",
         "save": "Zapisz",
-        "dateRequired": "Podaj datę"
+        "dateRequired": "Podaj datę",
+        "history": "Historia wydatków",
+        "historyNamed": "Pokaż historię wydatków dla {{name}}",
+        "noActuals": "Nie zarejestrowano jeszcze wydatków.",
+        "loadFailed": "Nie udało się wczytać historii wydatków"
       },
       "actions": {
         "submit": "Wyślij do zatwierdzenia",
@@ -2902,7 +2930,22 @@
         "itemAddFailed": "Nie udało się dodać pozycji",
         "itemRemoveFailed": "Nie udało się usunąć pozycji",
         "actualRecorded": "Wydatek został zapisany",
-        "actualFailed": "Nie udało się zapisać wydatku"
+        "actualFailed": "Nie udało się zapisać wydatku",
+        "updated": "Budżet zaktualizowany",
+        "updateFailed": "Nie udało się zaktualizować budżetu",
+        "itemUpdated": "Pozycja zaktualizowana",
+        "itemUpdateFailed": "Nie udało się zaktualizować pozycji"
+      },
+      "editBudget": {
+        "open": "Edytuj",
+        "title": "Edytuj budżet",
+        "save": "Zapisz zmiany"
+      },
+      "variance": {
+        "title": "Odchylenie według kategorii",
+        "amount": "Odchylenie",
+        "percent": "Odchylenie %",
+        "empty": "Brak jeszcze sum kategorii."
       }
     }
   },
@@ -3691,9 +3734,7 @@
         "suspendedTitle": "Agencja zawieszona",
         "suspendedMessage": "{{name}} została zawieszona.",
         "suspendFailedTitle": "Zawieszenie nie powiodło się",
-        "suspendFailedMessage": "Zawieszenie nie powiodło się",
-        "notWiredTitle": "Jeszcze niepodłączone",
-        "notWiredMessage": "TODO: POST /admin/agencies/{{id}}/domains/add"
+        "suspendFailedMessage": "Zawieszenie nie powiodło się"
       }
     },
     "users": {
@@ -3988,6 +4029,36 @@
         "title": "Usunąć harmonogram?",
         "message": "Harmonogram „{{name}}” i jego historia uruchomień zostaną usunięte.",
         "confirm": "Usuń"
+      }
+    },
+    "builder": {
+      "detailsTitle": "Szczegóły raportu",
+      "nameLabel": "Nazwa raportu",
+      "namePlaceholder": "Miesięczny raport przychodów",
+      "descriptionLabel": "Opis",
+      "descriptionPlaceholder": "Opcjonalny opis zawartości raportu",
+      "dataSourceLabel": "Źródło danych",
+      "isPublicLabel": "Udostępnij ten raport innym użytkownikom",
+      "fieldsTitle": "Wybierz pola",
+      "visualizationTitle": "Wizualizacja",
+      "chartTypes": {
+        "table": "Tabela",
+        "bar": "Wykres słupkowy",
+        "line": "Wykres liniowy",
+        "pie": "Wykres kołowy",
+        "area": "Wykres warstwowy",
+        "stacked_bar": "Skumulowany wykres słupkowy"
+      },
+      "preview": "Podgląd raportu",
+      "loading": "Ładowanie...",
+      "cancel": "Anuluj",
+      "save": "Zapisz raport",
+      "saving": "Zapisywanie...",
+      "errors": {
+        "nameRequired": "Nazwa raportu jest wymagana",
+        "fieldsRequired": "Wybierz co najmniej jedno pole",
+        "previewFieldsRequired": "Wybierz co najmniej jedno pole, aby wyświetlić podgląd",
+        "previewFailed": "Podgląd nie powiódł się"
       }
     }
   },

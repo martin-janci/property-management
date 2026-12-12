@@ -397,7 +397,8 @@ impl BuildingRepository {
                 COUNT(DISTINCT u.id) FILTER (WHERE u.status = 'active') as total_units,
                 COUNT(DISTINCT u.id) FILTER (WHERE u.status = 'active' AND u.occupancy_status IN ('owner_occupied', 'rented')) as occupied_units,
                 COUNT(DISTINCT u.id) FILTER (WHERE u.status = 'active' AND u.occupancy_status = 'vacant') as vacant_units,
-                COUNT(DISTINCT uo.user_id) FILTER (WHERE uo.status = 'active') as total_owners
+                COUNT(DISTINCT uo.user_id) FILTER (WHERE uo.status = 'active') as total_owners,
+                COUNT(DISTINCT u.id) FILTER (WHERE u.status = 'active' AND uo.status = 'active') as units_with_owners
             FROM units u
             LEFT JOIN unit_owners uo ON uo.unit_id = u.id
             WHERE u.building_id = $1
@@ -407,16 +408,13 @@ impl BuildingRepository {
         .fetch_one(executor)
         .await?;
 
-        // Note: ownership_coverage calculation requires a second query.
-        // For RLS version, we simplify to avoid needing two executors.
-        // The calling code can make a separate call if needed.
         Ok(BuildingStatistics {
             building_id: stats.building_id,
             total_units: stats.total_units,
             occupied_units: stats.occupied_units,
             vacant_units: stats.vacant_units,
             total_owners: stats.total_owners,
-            ownership_coverage: 0.0, // Simplified for RLS version
+            ownership_coverage: ownership_coverage_pct(stats.units_with_owners, stats.total_units),
         })
     }
 
@@ -622,7 +620,8 @@ impl BuildingRepository {
                 COUNT(DISTINCT u.id) FILTER (WHERE u.status = 'active') as total_units,
                 COUNT(DISTINCT u.id) FILTER (WHERE u.status = 'active' AND u.occupancy_status IN ('owner_occupied', 'rented')) as occupied_units,
                 COUNT(DISTINCT u.id) FILTER (WHERE u.status = 'active' AND u.occupancy_status = 'vacant') as vacant_units,
-                COUNT(DISTINCT uo.user_id) FILTER (WHERE uo.status = 'active') as total_owners
+                COUNT(DISTINCT uo.user_id) FILTER (WHERE uo.status = 'active') as total_owners,
+                COUNT(DISTINCT u.id) FILTER (WHERE u.status = 'active' AND uo.status = 'active') as units_with_owners
             FROM units u
             LEFT JOIN unit_owners uo ON uo.unit_id = u.id
             WHERE u.building_id = $1
@@ -632,24 +631,7 @@ impl BuildingRepository {
         .fetch_one(&self.pool)
         .await?;
 
-        let ownership_coverage = if stats.total_units > 0 {
-            // Count units with at least one active owner
-            let units_with_owners: i64 = sqlx::query_scalar(
-                r#"
-                SELECT COUNT(DISTINCT u.id)
-                FROM units u
-                INNER JOIN unit_owners uo ON uo.unit_id = u.id AND uo.status = 'active'
-                WHERE u.building_id = $1 AND u.status = 'active'
-                "#,
-            )
-            .bind(building_id)
-            .fetch_one(&self.pool)
-            .await?;
-
-            (units_with_owners as f64 / stats.total_units as f64) * 100.0
-        } else {
-            0.0
-        };
+        let ownership_coverage = ownership_coverage_pct(stats.units_with_owners, stats.total_units);
 
         Ok(BuildingStatistics {
             building_id: stats.building_id,
@@ -803,4 +785,28 @@ struct BuildingStatisticsRow {
     occupied_units: i64,
     vacant_units: i64,
     total_owners: i64,
+    /// Active units with at least one active owner.
+    units_with_owners: i64,
+}
+
+/// Percentage (0–100) of active units that have at least one active owner.
+fn ownership_coverage_pct(units_with_owners: i64, total_units: i64) -> f64 {
+    if total_units > 0 {
+        (units_with_owners as f64 / total_units as f64) * 100.0
+    } else {
+        0.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ownership_coverage_pct;
+
+    #[test]
+    fn ownership_coverage_is_percentage_of_owned_units() {
+        assert_eq!(ownership_coverage_pct(0, 0), 0.0);
+        assert_eq!(ownership_coverage_pct(0, 4), 0.0);
+        assert_eq!(ownership_coverage_pct(3, 4), 75.0);
+        assert_eq!(ownership_coverage_pct(4, 4), 100.0);
+    }
 }

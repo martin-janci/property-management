@@ -29,6 +29,32 @@ import { Link } from '@/i18n/routing';
 
 const STORAGE_KEY = 'ppt-cookie-consent';
 
+/** Persisted cookie-consent choice (`ppt-cookie-consent` localStorage entry). */
+export type CookieConsentChoice = 'accepted' | 'essential';
+
+/** Read the stored consent choice, or `null` when none was made yet. */
+export function readCookieConsent(): CookieConsentChoice | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const value = window.localStorage.getItem(STORAGE_KEY);
+    return value === 'accepted' || value === 'essential' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Persist a consent choice. Storage failures (disabled / quota) are ignored:
+ * we just won't remember the choice and the banner reappears next visit.
+ */
+export function writeCookieConsent(value: CookieConsentChoice): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, value);
+  } catch {
+    // ignore — see above
+  }
+}
+
 export function CookieConsentBanner() {
   const t = useTranslations('cookieBanner');
   const [shown, setShown] = useState(false);
@@ -38,13 +64,8 @@ export function CookieConsentBanner() {
     if (!window.localStorage.getItem(STORAGE_KEY)) setShown(true);
   }, []);
 
-  const decide = (value: 'accepted' | 'essential') => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, value);
-    } catch {
-      // ignore: storage disabled / quota — we just won't remember the choice,
-      // banner will reappear on next visit, which is acceptable.
-    }
+  const decide = (value: CookieConsentChoice) => {
+    writeCookieConsent(value);
     setShown(false);
   };
 

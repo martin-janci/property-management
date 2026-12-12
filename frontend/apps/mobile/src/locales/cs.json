@@ -461,7 +461,7 @@
     "updatedAt": "Aktualizováno {{date}}"
   },
   "settings": {
-    "title": "Nastaveni",
+    "title": "Nastavení",
     "language": "Jazyk",
     "notifications": "Oznameni",
     "privacy": "Soukromi",
@@ -502,7 +502,7 @@
     "droppedMessage": "{{count}} offline změn se nepodařilo uložit a byly zahozeny, protože je server odmítl."
   },
   "help": {
-    "title": "Centrum napovedy",
+    "title": "Centrum nápovědy",
     "searchPlaceholder": "Hledat temata napovedy...",
     "faqTab": "Caste dotazy",
     "tutorialsTab": "Navody",
@@ -515,7 +515,7 @@
     "learnMore": "Dozvedet se vice",
     "relatedFAQs": "Souvisejici otazky",
     "dontShowAgain": "Uz nezobrazovat",
-    "sendFeedbackButton": "Odeslat zpetnou vazbu",
+    "sendFeedbackButton": "Odeslat zpětnou vazbu",
     "categories": {
       "getting_started": "Začínáme",
       "account": "Účet a profil",
@@ -660,7 +660,7 @@
     "allCategories": "Vše"
   },
   "feedback": {
-    "title": "Odeslat zpetnou vazbu",
+    "title": "Odeslat zpětnou vazbu",
     "typeLabel": "Typ zpetne vazby",
     "types": {
       "bug": "Nahlaseni chyby",
@@ -683,7 +683,7 @@
     "deviceAppVersion": "Aplikace: v{{version}} (sestaveni {{build}})",
     "diagnosticReportTitle": "Diagnosticka zprava",
     "saveDraft": "Ulozit koncept",
-    "submitButton": "Odeslat zpetnou vazbu",
+    "submitButton": "Odeslat zpětnou vazbu",
     "submitting": "Odesilani...",
     "footerText": "Vase zpetna vazba nam pomaha zlepsovat aplikaci.",
     "successTitle": "Dekujeme!",

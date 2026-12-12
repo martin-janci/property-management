@@ -15,6 +15,7 @@ import type {
   ListingSummary,
   PaginatedListings,
   PropertyType,
+  SearchSuggestion,
   TransactionType,
 } from './types';
 
@@ -200,4 +201,37 @@ export function mapListingSearchResponse(
     pageSize,
     totalPages: Math.max(1, Math.ceil(total / pageSize)),
   };
+}
+
+/**
+ * Wire shape of `GET /api/v1/listings/suggestions` (reality-server
+ * `SuggestionsResponse`, snake_case). The server does not filter by `q`.
+ */
+export interface SuggestionsResponseWire {
+  cities?: string[];
+  popular_searches?: string[];
+}
+
+/**
+ * Map the server's `{ cities, popular_searches }` into the flat
+ * {@link SearchSuggestion} list the autocomplete renders. Because the server
+ * ignores the typed query, entries are filtered client-side by a
+ * case-insensitive substring match on `query` (an empty query keeps all).
+ */
+export function mapSuggestionsResponse(
+  raw: SuggestionsResponseWire | null | undefined,
+  query = ''
+): SearchSuggestion[] {
+  const needle = query.trim().toLocaleLowerCase();
+  const matches = (value: string) => !needle || value.toLocaleLowerCase().includes(needle);
+  const strings = (value: unknown): string[] =>
+    Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string' && v !== '') : [];
+
+  const cities = strings(raw?.cities)
+    .filter(matches)
+    .map((city): SearchSuggestion => ({ type: 'city', value: city, label: city }));
+  const popular = strings(raw?.popular_searches)
+    .filter(matches)
+    .map((phrase): SearchSuggestion => ({ type: 'popular', value: phrase, label: phrase }));
+  return [...cities, ...popular];
 }

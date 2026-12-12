@@ -18,6 +18,8 @@ function fillRequiredFields() {
     target: { value: 'A lovely place to live' },
   });
   fireEvent.change(screen.getByLabelText(/City/i), { target: { value: 'Bratislava' } });
+  fireEvent.change(screen.getByLabelText(/Street/i), { target: { value: 'Hlavná 1' } });
+  fireEvent.change(screen.getByLabelText(/PostalCode/i), { target: { value: '811 01' } });
   fireEvent.change(screen.getByLabelText(/Price/i), { target: { value: '120000' } });
 }
 
@@ -114,5 +116,35 @@ describe('ListingForm — numeric field validation', () => {
     const draft = onSubmit.mock.calls[0][0];
     expect(draft.sizeSqm).toBeUndefined();
     expect(draft.rooms).toBeUndefined();
+  });
+
+  it('requires street and postal code (server 422s without them)', () => {
+    const onSubmit = vi.fn();
+    render(<ListingForm submitLabel="Save" onSubmit={onSubmit} />);
+
+    fireEvent.change(screen.getByLabelText(/Title/i), { target: { value: 'Nice flat' } });
+    fireEvent.change(screen.getByLabelText(/Description/i), {
+      target: { value: 'A lovely place to live' },
+    });
+    fireEvent.change(screen.getByLabelText(/City/i), { target: { value: 'Bratislava' } });
+    fireEvent.change(screen.getByLabelText(/Price/i), { target: { value: '120000' } });
+    submit();
+
+    expect(screen.getByText('errorStreetRequired')).toBeInTheDocument();
+    expect(screen.getByText('errorPostalCodeRequired')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('submits street and postal code as trimmed strings', () => {
+    const onSubmit = vi.fn();
+    render(<ListingForm submitLabel="Save" onSubmit={onSubmit} />);
+
+    fillRequiredFields();
+    submit();
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const draft = onSubmit.mock.calls[0][0];
+    expect(draft.street).toBe('Hlavná 1');
+    expect(draft.postalCode).toBe('811 01');
   });
 });

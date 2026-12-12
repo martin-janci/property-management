@@ -20,7 +20,9 @@
     "tryAgain": "Try again",
     "errorTitle": "Something went wrong",
     "errorDescription": "Please try again. If the issue persists, contact support.",
-    "previous": "Previous"
+    "previous": "Previous",
+    "saveChanges": "Save changes",
+    "saving": "Saving…"
   },
   "tabs": {
     "home": "Home",
@@ -100,7 +102,36 @@
       "new": "New password",
       "confirm": "Confirm new password",
       "submit": "Change password"
-    }
+    },
+    "alreadyHaveAccount": "Already have an account?",
+    "backToSignIn": "Back to sign in",
+    "biometricEnableHint": "Please try again.",
+    "biometricLogin": "Biometric login",
+    "checkInbox": "Check your inbox",
+    "confirmPassword": "Confirm password",
+    "createAccount": "Create account",
+    "createAccountSubtitle": "Join Property Management",
+    "emailAlreadyExists": "An account with this email already exists.",
+    "firstName": "First name",
+    "firstNameRequired": "First name is required",
+    "lastName": "Last name",
+    "lastNameRequired": "Last name is required",
+    "nameRequired": "First and last name are required.",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "profile": "Profile",
+    "profileSaved": "Profile updated.",
+    "registrationFailed": "Registration failed",
+    "resetEmailSent": "If an account exists for {{email}}, we've sent instructions to reset your password.",
+    "resetPasswordSubtitle": "Enter your email and we'll send you a reset link.",
+    "resetYourPassword": "Reset your password",
+    "saveProfileFailed": "Could not save profile",
+    "security": "Security",
+    "sendResetLink": "Send reset link",
+    "serverError": "Server error. Please try again later.",
+    "signOutConfirm": "Are you sure you want to sign out?",
+    "signUp": "Sign up",
+    "unexpectedError": "An error occurred",
+    "verificationSent": "We sent a verification link to {{email}}."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -475,7 +506,8 @@
     "pleaseEnterTitle": "Please enter a title",
     "pleaseEnterDescription": "Please enter a description",
     "invalidEmailFormat": "Please enter a valid email address",
-    "nothingToSave": "Nothing to save"
+    "nothingToSave": "Nothing to save",
+    "unknown": "Unknown error"
   },
   "offline": {
     "title": "You are offline",

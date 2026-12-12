@@ -87,10 +87,32 @@ fn get_cors_allowed_origins() -> Vec<HeaderValue> {
     }
 }
 
-/// Parse the default origins into a `HeaderValue` vector.
+/// Parse the default origins into a `HeaderValue` vector, for the current
+/// environment (see [`default_cors_origins`]).
 fn parse_default_origins() -> Vec<HeaderValue> {
+    // Same env gate api-server uses for its dev fallbacks.
+    let is_development = std::env::var("RUST_ENV").unwrap_or_default() == "development";
+    if !is_development {
+        tracing::warn!(
+            "Using default CORS origins in a non-development environment — plaintext \
+             localhost origins are excluded. Set CORS_ALLOWED_ORIGINS explicitly."
+        );
+    }
+    default_cors_origins(is_development)
+}
+
+/// Whether an origin is a plaintext local development origin.
+fn is_local_dev_origin(origin: &str) -> bool {
+    origin.starts_with("http://localhost") || origin.starts_with("http://127.0.0.1")
+}
+
+/// Resolve the default CORS origins. Plaintext localhost origins are trusted
+/// (together with `allow_credentials(true)`) ONLY in development, never on a
+/// production edge that forgot to set `CORS_ALLOWED_ORIGINS`.
+fn default_cors_origins(is_development: bool) -> Vec<HeaderValue> {
     DEFAULT_CORS_ORIGINS
         .iter()
+        .filter(|origin| is_development || !is_local_dev_origin(origin))
         .filter_map(|origin| origin.parse::<HeaderValue>().ok())
         .collect()
 }
@@ -327,8 +349,8 @@ async fn main() -> anyhow::Result<()> {
         .route("/readiness", get(routes::health::readiness))
         // Prometheus metrics endpoint (Epic 95.4).
         .route("/metrics", get(metrics_endpoint))
-        // ACC REST surface (EPIC-ACC-01..05, 16). Each handler is a todo!()
-        // stub in Phase 0b; Phase 1 coders fill bodies in their own route file.
+        // ACC REST surface (EPIC-ACC-01..05, 16); handlers live in their own
+        // per-epic route file under `routes/`.
         .nest("/api/v1", routes::api_router())
         // Swagger UI.
         .merge(SwaggerUi::new("/swagger-ui").url("/api-docs/openapi.json", ApiDoc::openapi()))
@@ -365,4 +387,32 @@ async fn metrics_endpoint() -> impl axum::response::IntoResponse {
         )],
         metrics,
     )
+}
+
+#[cfg(test)]
+mod cors_default_tests {
+    use super::*;
+
+    fn as_strings(origins: &[HeaderValue]) -> Vec<String> {
+        origins
+            .iter()
+            .map(|v| v.to_str().unwrap().to_string())
+            .collect()
+    }
+
+    #[test]
+    fn production_default_origins_exclude_localhost() {
+        let origins = as_strings(&default_cors_origins(false));
+        assert!(!origins.is_empty());
+        assert!(
+            !origins.iter().any(|o| o.contains("localhost")),
+            "production defaults must not include localhost, got: {origins:?}"
+        );
+    }
+
+    #[test]
+    fn development_default_origins_include_localhost() {
+        let origins = as_strings(&default_cors_origins(true));
+        assert_eq!(origins.len(), DEFAULT_CORS_ORIGINS.len());
+    }
 }

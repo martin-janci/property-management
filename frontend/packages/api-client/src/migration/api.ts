@@ -3,27 +3,37 @@
  * Originally from Epic 66, integrated as part of Epic 90.
  *
  * API functions for bulk data import functionality.
+ *
+ * Backend: `routes::migration::router()` nested at `/api/v1/migration`
+ * (`backend/servers/api-server/src/routes/migration.rs`). Templates live at
+ * `/templates/*`; import jobs at `/import/*`. All routes require platform
+ * admin and a tenant context, so every call goes through the shared
+ * authenticated fetch (Authorization + X-Tenant-ID).
  */
 
+import { applyAuthHeaders } from '../auth';
+import { client } from '../generated/client.gen';
+import { authenticatedFetch } from '../lib/fetch';
 import type {
+  ApproveImportResponse,
   ImportJobListResponse,
   ImportJobProgress,
   ImportJobResponse,
-  ImportPreviewResponse,
+  ImportJobStatusRaw,
+  ImportPreviewResult,
   ImportTemplateListResponse,
   ImportTemplateResponse,
   RetryImportRequest,
   StartImportRequest,
   TemplateDownloadResponse,
+  UploadImportResponse,
 } from './types';
 
-const API_BASE = '/api/v1/import';
+const API_BASE = '/api/v1/migration';
+const IMPORT_BASE = `${API_BASE}/import`;
 
 async function fetchApi<T>(url: string, options: RequestInit = {}): Promise<T> {
-  // TODO(Phase-1): Add authentication headers to fetchApi
-  // Currently auth is only added in uploadFile via XHR
-  // Will be implemented when auth context is available
-  const response = await fetch(url, {
+  const response = await authenticatedFetch(url, {
     ...options,
     headers: {
       'Content-Type': 'application/json',
@@ -69,21 +79,35 @@ export async function listJobs(params?: {
   if (params?.offset) searchParams.set('offset', params.offset.toString());
 
   const queryString = searchParams.toString();
-  return fetchApi(`${API_BASE}/jobs${queryString ? `?${queryString}` : ''}`);
+  return fetchApi(`${IMPORT_BASE}/jobs${queryString ? `?${queryString}` : ''}`);
 }
 
 export async function getJob(id: string): Promise<ImportJobResponse> {
-  return fetchApi(`${API_BASE}/jobs/${id}`);
+  return fetchApi(`${IMPORT_BASE}/jobs/${id}`);
 }
 
+/**
+ * Job progress. The backend has no `/progress` route; progress fields are part
+ * of the job status payload (`GET /import/jobs/{id}`), mapped here.
+ */
 export async function getJobProgress(id: string): Promise<ImportJobProgress> {
-  return fetchApi(`${API_BASE}/jobs/${id}/progress`);
+  const job = await fetchApi<ImportJobStatusRaw>(`${IMPORT_BASE}/jobs/${id}`);
+  return {
+    jobId: job.id,
+    status: job.status,
+    progress: job.progress_percent,
+    processedRows: job.processed_rows,
+    totalRows: job.total_rows ?? 0,
+    importedRows: job.successful_rows,
+    failedRows: job.failed_rows,
+    estimatedTimeRemaining: job.estimated_remaining_seconds ?? undefined,
+  };
 }
 
 export async function getJobErrors(
   id: string
 ): Promise<{ errors: Array<{ row: number; column: string; message: string }> }> {
-  return fetchApi(`${API_BASE}/jobs/${id}/errors`);
+  return fetchApi(`${IMPORT_BASE}/jobs/${id}/errors`);
 }
 
 // Upload and import
@@ -91,9 +115,10 @@ export async function uploadFile(
   templateId: string,
   file: File,
   onProgress?: (progress: number) => void
-): Promise<ImportPreviewResponse> {
+): Promise<UploadImportResponse> {
   const formData = new FormData();
-  formData.append('templateId', templateId);
+  // Backend multipart field names: `template_id`, `file`.
+  formData.append('template_id', templateId);
   formData.append('file', file);
 
   return new Promise((resolve, reject) => {
@@ -110,7 +135,7 @@ export async function uploadFile(
       if (xhr.status >= 200 && xhr.status < 300) {
         try {
           const response = JSON.parse(xhr.responseText);
-          resolve(response as ImportPreviewResponse);
+          resolve(response as UploadImportResponse);
         } catch {
           reject(new Error('Invalid response format'));
         }
@@ -132,39 +157,53 @@ export async function uploadFile(
       reject(new Error('Upload was cancelled'));
     });
 
-    xhr.open('POST', `${API_BASE}/upload`);
+    xhr.open('POST', `${client.getConfig().baseUrl ?? ''}${IMPORT_BASE}/upload`);
 
-    // Get auth token if available
-    try {
-      const token =
-        typeof window !== 'undefined' && window.localStorage
-          ? window.localStorage.getItem('ppt_access_token')
-          : null;
-      if (token) {
-        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
-      }
-    } catch {
-      // Continue without auth header
-    }
+    // Same Authorization + X-Tenant-ID source as every other api-client call.
+    const authHeaders = new Headers();
+    applyAuthHeaders(authHeaders);
+    authHeaders.forEach((value, key) => {
+      xhr.setRequestHeader(key, value);
+    });
 
     xhr.send(formData);
   });
 }
 
-export async function startImport(request: StartImportRequest): Promise<ImportJobResponse> {
-  return fetchApi(`${API_BASE}/jobs/${request.jobId}/start`, {
+/** Validation preview for an uploaded job (`GET /import/jobs/{id}/preview`). */
+export async function getImportPreview(jobId: string): Promise<ImportPreviewResult> {
+  return fetchApi(`${IMPORT_BASE}/jobs/${jobId}/preview`);
+}
+
+/** Re-run validation for an uploaded job (`POST /import/jobs/{id}/validate`). */
+export async function validateImport(jobId: string): Promise<ImportJobStatusRaw> {
+  return fetchApi(`${IMPORT_BASE}/jobs/${jobId}/validate`, { method: 'POST' });
+}
+
+/**
+ * Start (approve) a validated import. The backend has no `/start` route; the
+ * import is executed via `POST /import/jobs/{id}/approve`.
+ */
+export async function startImport(request: StartImportRequest): Promise<ApproveImportResponse> {
+  return fetchApi(`${IMPORT_BASE}/jobs/${request.jobId}/approve`, {
     method: 'POST',
-    body: JSON.stringify({ acknowledgeWarnings: request.acknowledgeWarnings }),
+    body: JSON.stringify({
+      job_id: request.jobId,
+      acknowledge_warnings: request.acknowledgeWarnings ?? false,
+    }),
   });
 }
 
+/** Alias of {@link startImport} named after the backend route. */
+export const approveImport = startImport;
+
 export async function retryImport(request: RetryImportRequest): Promise<ImportJobResponse> {
-  return fetchApi(`${API_BASE}/jobs/${request.jobId}/retry`, {
+  return fetchApi(`${IMPORT_BASE}/jobs/${request.jobId}/retry`, {
     method: 'POST',
     body: JSON.stringify({ skipFailedRows: request.skipFailedRows }),
   });
 }
 
 export async function cancelImport(jobId: string): Promise<void> {
-  await fetchApi(`${API_BASE}/jobs/${jobId}/cancel`, { method: 'POST' });
+  await fetchApi(`${IMPORT_BASE}/jobs/${jobId}/cancel`, { method: 'POST' });
 }

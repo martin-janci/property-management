@@ -16,7 +16,7 @@
 //! The route handlers are split into cohesive submodules to keep each file
 //! focused and reduce churn surface:
 //! - [`types`] — request/response/query types, constants, validation helpers.
-//! - [`crud`] — form CRUD plus publish/archive/statistics handlers.
+//! - [`crud`] — form CRUD plus publish/archive/duplicate/statistics handlers.
 //! - [`fields`] — form field handlers.
 //! - [`submissions`] — form submission + download-tracking handlers.
 
@@ -56,6 +56,7 @@ pub fn router() -> Router<AppState> {
         // Publishing
         .route("/{id}/publish", post(crud::publish_form))
         .route("/{id}/archive", post(crud::archive_form))
+        .route("/{id}/duplicate", post(crud::duplicate_form))
         // Fields
         .route("/{id}/fields", get(fields::list_fields))
         .route("/{id}/fields", post(fields::add_field))

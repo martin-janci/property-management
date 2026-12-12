@@ -410,7 +410,8 @@ export default function LayoutEditorPage() {
       if (
         window.confirm(
           t('admin.layout.rollbackConfirm', {
-            defaultValue: `Roll back to version ${version}?`,
+            version,
+            defaultValue: 'Roll back to version {{version}}?',
           })
         )
       ) {
@@ -587,7 +588,11 @@ export default function LayoutEditorPage() {
           {/* Published state summary */}
           <div style={{ fontSize: 13, color: 'var(--ppt-fg-secondary, #6b7280)' }}>
             {t('admin.layout.publishedState', {
-              defaultValue: `Published version: ${publishedVersion} | Published: ${hasPublished ? 'yes' : 'no'}`,
+              version: publishedVersion,
+              published: hasPublished
+                ? t('common.yes', { defaultValue: 'yes' })
+                : t('common.no', { defaultValue: 'no' }),
+              defaultValue: 'Published version: {{version}} | Published: {{published}}',
             })}
           </div>
 

@@ -6,9 +6,11 @@ export { ARAgingTable } from './ARAgingTable';
 export { BalanceSheetView } from './BalanceSheetView';
 export { BudgetCard } from './BudgetCard';
 export {
+  BudgetActualsList,
   type BudgetActualValues,
   BudgetDetail,
   type BudgetDetailAction,
+  type BudgetEditValues,
   type NewBudgetItemValues,
 } from './BudgetDetail';
 export { BudgetForm, type BudgetFormValues } from './BudgetForm';

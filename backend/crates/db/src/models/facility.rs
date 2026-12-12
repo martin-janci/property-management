@@ -97,14 +97,25 @@ impl Facility {
 }
 
 /// Summary view of a facility.
+///
+/// Carries the fields the facility list cards render (capacity, fee,
+/// approval badge, location, description, first photo) so the list does not
+/// need a per-facility detail fetch (gap 2.7).
 #[derive(Debug, Clone, FromRow, Serialize, Deserialize, ToSchema)]
 pub struct FacilitySummary {
     pub id: Uuid,
     pub building_id: Uuid,
     pub name: String,
     pub facility_type: String,
+    pub description: Option<String>,
+    pub location: Option<String>,
+    pub capacity: Option<i32>,
     pub is_bookable: bool,
+    pub requires_approval: bool,
+    // Nullable NUMERIC: decode straight into `Option<Decimal>`.
+    pub hourly_fee: Option<Decimal>,
     pub is_active: bool,
+    pub photos: serde_json::Value,
 }
 
 /// Data for creating a new facility.

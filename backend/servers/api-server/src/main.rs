@@ -819,6 +819,13 @@ async fn main() -> anyhow::Result<()> {
     // surface) then layer production middleware and bind the app state. The
     // two cohesive blocks live in `build_app_router` / `apply_middleware` so
     // concurrent PRs editing routing vs. middleware no longer collide here.
+    if metrics_token_from_env().is_none() {
+        tracing::warn!(
+            "METRICS_TOKEN not set — /metrics is served WITHOUT authentication. \
+             Set METRICS_TOKEN to require `Authorization: Bearer <token>` for scrapes."
+        );
+    }
+
     let app = build_app_router();
     let app = apply_middleware(app, &admin_ext, host_tenant_config, state);
 
@@ -836,16 +843,100 @@ async fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Read the optional `/metrics` bearer token. Blank values count as unset.
+fn metrics_token_from_env() -> Option<String> {
+    std::env::var("METRICS_TOKEN")
+        .ok()
+        .map(|t| t.trim().to_string())
+        .filter(|t| !t.is_empty())
+}
+
+/// Decide whether a `/metrics` scrape is authorized.
+///
+/// Backward compatible: when no token is configured the endpoint stays open
+/// (a warning is logged at startup). When `METRICS_TOKEN` is set, the request
+/// must carry `Authorization: Bearer <METRICS_TOKEN>` (compared in constant time).
+fn metrics_request_authorized(expected: Option<&str>, authorization: Option<&str>) -> bool {
+    use subtle::ConstantTimeEq;
+
+    let Some(expected) = expected else {
+        return true;
+    };
+    let Some(supplied) = authorization
+        .and_then(|h| {
+            h.strip_prefix("Bearer ")
+                .or_else(|| h.strip_prefix("bearer "))
+        })
+        .map(str::trim)
+    else {
+        return false;
+    };
+    supplied.len() == expected.len() && bool::from(supplied.as_bytes().ct_eq(expected.as_bytes()))
+}
+
 /// Prometheus metrics endpoint (Epic 95.4).
-async fn metrics_endpoint() -> impl axum::response::IntoResponse {
+///
+/// Gated behind `METRICS_TOKEN` when configured (R30.3) — the endpoint is
+/// mounted on the public API edge, so operators should set the token and
+/// configure the Prometheus scrape job with a matching bearer token.
+async fn metrics_endpoint(headers: http::HeaderMap) -> axum::response::Response {
+    use axum::response::IntoResponse;
+
+    let expected = metrics_token_from_env();
+    let authorization = headers
+        .get(http::header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok());
+    if !metrics_request_authorized(expected.as_deref(), authorization) {
+        return (
+            http::StatusCode::UNAUTHORIZED,
+            [(http::header::WWW_AUTHENTICATE, "Bearer")],
+            "unauthorized",
+        )
+            .into_response();
+    }
+
     let metrics = observability::get_metrics_text();
     (
         [(
-            axum::http::header::CONTENT_TYPE,
+            http::header::CONTENT_TYPE,
             "text/plain; version=0.0.4; charset=utf-8",
         )],
         metrics,
     )
+        .into_response()
+}
+
+#[cfg(test)]
+mod metrics_auth_tests {
+    use super::metrics_request_authorized;
+
+    #[test]
+    fn open_when_no_token_configured() {
+        assert!(metrics_request_authorized(None, None));
+        assert!(metrics_request_authorized(None, Some("Bearer anything")));
+    }
+
+    #[test]
+    fn requires_matching_bearer_when_configured() {
+        assert!(metrics_request_authorized(
+            Some("s3cret"),
+            Some("Bearer s3cret")
+        ));
+        assert!(!metrics_request_authorized(Some("s3cret"), None));
+        assert!(!metrics_request_authorized(
+            Some("s3cret"),
+            Some("Bearer wrong")
+        ));
+        assert!(!metrics_request_authorized(
+            Some("s3cret"),
+            Some("Bearer s3cret2")
+        ));
+        assert!(!metrics_request_authorized(
+            Some("s3cret"),
+            Some("Basic s3cret")
+        ));
+        assert!(!metrics_request_authorized(Some("s3cret"), Some("s3cret")));
+    }
 }
 
 #[cfg(test)]

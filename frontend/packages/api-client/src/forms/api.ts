@@ -10,7 +10,6 @@ import type {
   CreateFormRequest,
   CreateFormResponse,
   FieldOrderRequest,
-  FormExportFormat,
   FormField,
   FormPaginatedResponse,
   FormResponse,
@@ -240,27 +239,21 @@ export const createFormsApi = (config: ApiConfig) => {
     // ========================================================================
 
     /**
-     * Download form as PDF (blank template)
+     * Record a form download (`POST /api/v1/forms/{id}/download`).
+     *
+     * The backend only tracks downloads; it has no PDF rendering
+     * (`/download/pdf`) or submissions export (`/export?format=`) routes, so
+     * those client calls were removed rather than left pointing at 404s.
      */
-    downloadPdf: async (id: string): Promise<Blob> => {
-      const response = await fetch(`${baseUrl}/${id}/download/pdf`, { headers });
+    recordDownload: async (id: string): Promise<void> => {
+      const response = await fetch(`${baseUrl}/${id}/download`, {
+        method: 'POST',
+        headers,
+      });
       if (!response.ok) {
         const error = await response.json().catch(() => ({ message: 'Unknown error' }));
         throw new Error(error.message || `HTTP ${response.status}`);
       }
-      return response.blob();
-    },
-
-    /**
-     * Export form submissions data
-     */
-    exportSubmissions: async (id: string, format: FormExportFormat): Promise<Blob> => {
-      const response = await fetch(`${baseUrl}/${id}/export?format=${format}`, { headers });
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({ message: 'Unknown error' }));
-        throw new Error(error.message || `HTTP ${response.status}`);
-      }
-      return response.blob();
     },
 
     // ========================================================================

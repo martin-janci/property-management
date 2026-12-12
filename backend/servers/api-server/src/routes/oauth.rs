@@ -32,6 +32,7 @@ pub fn router() -> Router<AppState> {
         .route("/token", post(token))
         .route("/revoke", post(revoke))
         .route("/introspect", post(introspect))
+        .route("/userinfo", get(userinfo))
         // User grant management
         .route("/grants", get(list_user_grants))
         .route(
@@ -587,6 +588,86 @@ pub async fn introspect(
         .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, Json(e.into())))?;
 
     Ok(Json(response))
+}
+
+// ==================== UserInfo ====================
+
+/// UserInfo response. Field names match what the reality-server SSO consumer
+/// (`SsoUserInfo`) deserializes.
+#[derive(Debug, Serialize, ToSchema)]
+pub struct OAuthUserInfoResponse {
+    pub user_id: String,
+    pub email: String,
+    pub name: String,
+    pub avatar_url: Option<String>,
+}
+
+/// Return the profile of the user an OAuth access token was issued for.
+///
+/// Authenticated by the opaque OAuth access token (`Authorization: Bearer`)
+/// minted by `/api/v1/oauth/token` — not a first-party session JWT.
+#[utoipa::path(
+    get,
+    path = "/api/v1/oauth/userinfo",
+    tag = "OAuth 2.0",
+    security(("bearer_auth" = [])),
+    responses(
+        (status = 200, description = "User profile", body = OAuthUserInfoResponse),
+        (status = 401, description = "Missing, invalid or expired access token", body = ErrorResponse)
+    )
+)]
+pub async fn userinfo(
+    State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
+) -> Result<Json<OAuthUserInfoResponse>, (StatusCode, Json<ErrorResponse>)> {
+    let token = extract_bearer_token(&headers)?;
+
+    let internal_error = || {
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new(
+                "INTERNAL_ERROR",
+                "Internal server error",
+            )),
+        )
+    };
+    let invalid_token = || {
+        (
+            StatusCode::UNAUTHORIZED,
+            Json(ErrorResponse::new(
+                "INVALID_TOKEN",
+                "Invalid or expired access token",
+            )),
+        )
+    };
+
+    let user_id = state
+        .oauth_service
+        .resolve_access_token_user(&token)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "OAuth userinfo: token lookup failed");
+            internal_error()
+        })?
+        .ok_or_else(invalid_token)?;
+
+    let user = state
+        .user_repo
+        .find_by_id(user_id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "OAuth userinfo: user lookup failed");
+            internal_error()
+        })?
+        .filter(|u| u.can_login())
+        .ok_or_else(invalid_token)?;
+
+    Ok(Json(OAuthUserInfoResponse {
+        user_id: user.id.to_string(),
+        email: user.email,
+        name: user.name,
+        avatar_url: user.profile_image_url,
+    }))
 }
 
 // ==================== User Grant Management ====================

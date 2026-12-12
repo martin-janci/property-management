@@ -61,7 +61,8 @@ describe('compliance client base paths (#3149)', () => {
     fetchMock.mockClear();
 
     await generateDsaReport({ report_type: 'quarterly' } as never);
-    expect(calledUrl()).toContain(`${AML_DSA_BASE}/dsa/reports/generate`);
+    expect(calledUrl()).toMatch(/\/api\/v1\/aml-dsa\/dsa\/reports$/);
+    expect(fetchMock.mock.calls[0][1]?.method).toBe('POST');
     fetchMock.mockClear();
 
     await api.publishDsaReport('r-1');
@@ -98,5 +99,38 @@ describe('compliance client base paths (#3149)', () => {
     await api.getModerationStats();
     expect(calledUrl()).toContain(`${AML_DSA_BASE}/moderation/queue/stats`);
     expect(calledUrl()).not.toMatch(/\/moderation\/stats(\?|$)/);
+  });
+});
+
+describe('initiateEdd (round 34)', () => {
+  it('POSTs the backend body to /aml-dsa/edd and records the reason as a note', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'edd-1' }) });
+    const api = await import('./api');
+    const edd = await api.initiateEdd({
+      assessment_id: 'a-1',
+      party_id: 'p-1',
+      reason: '  high risk  ',
+    });
+
+    expect(edd.id).toBe('edd-1');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [url1, init1] = fetchMock.mock.calls[0];
+    expect(String(url1)).toMatch(/\/api\/v1\/aml-dsa\/edd$/);
+    expect(init1.method).toBe('POST');
+    expect(JSON.parse(init1.body)).toEqual({
+      aml_assessment_id: 'a-1',
+      party_id: 'p-1',
+      documents_requested: [],
+    });
+    const [url2, init2] = fetchMock.mock.calls[1];
+    expect(String(url2)).toContain(`${AML_DSA_BASE}/edd/edd-1/notes`);
+    expect(JSON.parse(init2.body)).toEqual({ content: 'high risk' });
+  });
+
+  it('skips the note when the reason is blank', async () => {
+    fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ id: 'edd-2' }) });
+    const api = await import('./api');
+    await api.initiateEdd({ assessment_id: 'a-1', party_id: 'p-1', reason: '   ' });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

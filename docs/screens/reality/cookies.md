@@ -78,4 +78,5 @@ UC-23 ePrivacy compliance (cookie consent). Must be linkable from cookie banner 
 
 <!-- newest entries on top -->
 
+- 2026-12-08 — agent: consent-settings dialog now reads/writes the `ppt-cookie-consent` choice (accept all / essential only) via CookieConsentBanner helpers instead of a placeholder note
 - 2026-05-09 — agent: bootstrapped from bundle (pages/cookies.html + mobile-new-pages.html MLegal[cookies] frame)

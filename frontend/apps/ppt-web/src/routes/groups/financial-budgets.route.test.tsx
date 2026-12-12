@@ -47,6 +47,10 @@ const api = vi.hoisted(() => ({
   recordBudgetActual: vi.fn(),
   listBudgetCategories: vi.fn(),
   createBudgetCategory: vi.fn(),
+  updateBudget: vi.fn(),
+  updateBudgetItem: vi.fn(),
+  getBudgetVariance: vi.fn(),
+  listBudgetActuals: vi.fn(),
 }));
 
 vi.mock('@ppt/api-client', async (importOriginal) => ({
@@ -164,6 +168,8 @@ beforeEach(() => {
   api.getBudgetSummary.mockResolvedValue(SUMMARY);
   api.listBudgetItems.mockResolvedValue([ITEM]);
   api.listBudgetCategories.mockResolvedValue([CATEGORY]);
+  api.getBudgetVariance.mockResolvedValue([]);
+  api.listBudgetActuals.mockResolvedValue([]);
 });
 
 describe('budget create / detail routes — role gate', () => {
@@ -402,5 +408,123 @@ describe('/financial/budgets/:budgetId', () => {
     api.getBudget.mockRejectedValue(new Error('404'));
     renderAt('/financial/budgets/missing');
     expect(await screen.findByText('Budget not found')).toBeInTheDocument();
+  });
+});
+
+describe('/financial/budgets/:budgetId — edit, variance, actuals', () => {
+  it('edits the budget name and notes', async () => {
+    api.updateBudget.mockResolvedValue({ ...BUDGET, name: 'Renamed' });
+    const user = userEvent.setup();
+    renderAt('/financial/budgets/bud-1');
+    await user.click(await screen.findByRole('button', { name: 'Edit' }));
+
+    const name = screen.getByLabelText('Budget name');
+    await user.clear(name);
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(screen.getByText('Enter a budget name')).toBeInTheDocument();
+    expect(api.updateBudget).not.toHaveBeenCalled();
+
+    await user.type(name, 'Renamed');
+    await user.type(screen.getByLabelText('Notes'), 'Approved by board');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    await waitFor(() =>
+      expect(api.updateBudget).toHaveBeenCalledWith('bud-1', {
+        organizationId: 'org-1',
+        name: 'Renamed',
+        notes: 'Approved by board',
+      })
+    );
+  });
+
+  it('hides the edit control on a closed budget', async () => {
+    api.getBudget.mockResolvedValue({ ...BUDGET, status: 'closed' });
+    renderAt('/financial/budgets/bud-1');
+    await screen.findByRole('heading', { name: 'Operating budget' });
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+  });
+
+  it('edits a draft line amount inline', async () => {
+    api.updateBudgetItem.mockResolvedValue({ ...ITEM, budgetedAmount: 1500 });
+    const user = userEvent.setup();
+    renderAt('/financial/budgets/bud-1');
+    await user.click(
+      await screen.findByRole('button', { name: 'Edit budgeted amount for Stairwell cleaning' })
+    );
+    const form = screen.getByRole('form', {
+      name: 'Edit budgeted amount for Stairwell cleaning',
+    });
+    const input = within(form).getByLabelText('Budgeted amount');
+    await user.clear(input);
+    await user.type(input, '1500');
+    await user.click(within(form).getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(api.updateBudgetItem).toHaveBeenCalledWith('item-1', { budgetedAmount: 1500 })
+    );
+  });
+
+  it('does not offer amount editing on an active budget', async () => {
+    api.getBudget.mockResolvedValue({ ...BUDGET, status: 'active' });
+    renderAt('/financial/budgets/bud-1');
+    await screen.findByRole('button', { name: 'Close budget' });
+    expect(
+      screen.queryByRole('button', { name: 'Edit budgeted amount for Stairwell cleaning' })
+    ).toBeNull();
+  });
+
+  it('shows category variance and per-line spend history on an active budget', async () => {
+    api.getBudget.mockResolvedValue({ ...BUDGET, status: 'active' });
+    api.getBudgetVariance.mockResolvedValue([
+      {
+        categoryId: 'cat-1',
+        categoryName: 'Services',
+        budgetedAmount: 1000,
+        actualAmount: 1200,
+        varianceAmount: 200,
+        variancePercent: 20,
+      },
+      {
+        categoryId: 'cat-unused',
+        categoryName: 'Unused category',
+        budgetedAmount: 0,
+        actualAmount: 0,
+        varianceAmount: 0,
+        variancePercent: 0,
+      },
+    ]);
+    api.listBudgetActuals.mockResolvedValue([
+      {
+        id: 'act-1',
+        budgetItemId: 'item-1',
+        transactionId: null,
+        amount: 250,
+        description: 'March cleaning',
+        transactionDate: '2026-03-01',
+        recordedBy: 'user-1',
+        createdAt: '2026-03-01T00:00:00Z',
+      },
+    ]);
+    const user = userEvent.setup();
+    renderAt('/financial/budgets/bud-1');
+
+    const section = await screen.findByRole('region', { name: 'Variance by category' });
+    expect(api.getBudgetVariance).toHaveBeenCalledWith('bud-1');
+    expect(within(section).getByText('Services')).toBeInTheDocument();
+    expect(within(section).getByText('+20.0 %')).toBeInTheDocument();
+    expect(within(section).queryByText('Unused category')).toBeNull();
+
+    await user.click(
+      screen.getByRole('button', { name: 'Show spend history for Stairwell cleaning' })
+    );
+    expect(await screen.findByText('March cleaning')).toBeInTheDocument();
+    expect(api.listBudgetActuals).toHaveBeenCalledWith('item-1');
+  });
+
+  it('does not request variance for a draft budget', async () => {
+    renderAt('/financial/budgets/bud-1');
+    await screen.findByRole('heading', { name: 'Operating budget' });
+    expect(api.getBudgetVariance).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole('button', { name: 'Show spend history for Stairwell cleaning' })
+    ).toBeNull();
   });
 });

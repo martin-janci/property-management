@@ -197,8 +197,8 @@ export default function CareersPage() {
                           ? 'Čiastočný úväzok'
                           : 'Kontrakt'}
                     </span>
-                    <button
-                      type="button"
+                    <a
+                      href={`mailto:kariera@rlt.sk?subject=${encodeURIComponent(pos.title)}`}
                       style={{
                         padding: '8px 18px',
                         background: 'var(--ppt-color-primary, #2563eb)',
@@ -208,10 +208,11 @@ export default function CareersPage() {
                         cursor: 'pointer',
                         fontSize: '0.875rem',
                         fontWeight: 600,
+                        textDecoration: 'none',
                       }}
                     >
                       Uchádzať sa
-                    </button>
+                    </a>
                   </div>
                 </li>
               ))}

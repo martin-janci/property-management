@@ -99,6 +99,22 @@ interface IconVariant {
   adaptiveForeground: string;
 }
 
+/**
+ * App version shown in the store listing / About screen. Sourced from this
+ * app's package.json, which `scripts/update-version.sh` keeps in lockstep with
+ * the repo-root VERSION file (and `update-version.sh --check` gates drift), so
+ * the RN app no longer ships a hardcoded, never-bumped version string.
+ */
+export function resolveAppVersion(): string {
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')) as {
+    version?: unknown;
+  };
+  if (typeof pkg.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(pkg.version)) {
+    throw new Error(`app.config: invalid version in package.json: ${String(pkg.version)}`);
+  }
+  return pkg.version;
+}
+
 /** Base (production, un-badged) icon assets — the fallback for every env. */
 const BASE_ICON_VARIANT: IconVariant = {
   icon: `./${ICON_DIR}/icon.png`,
@@ -236,7 +252,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     ...config,
     name: config.name ?? 'PPT Management',
     slug: config.slug ?? 'ppt-management',
-    version: config.version ?? '0.2.627',
+    version: resolveAppVersion(),
     orientation: 'portrait',
     scheme: 'ppt-management',
     platforms: ['ios', 'android'],

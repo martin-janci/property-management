@@ -72,3 +72,18 @@ export function formatDetailedDate(dateString: string): string {
     new Date(dateString)
   );
 }
+
+/**
+ * `YYYY-MM-DD` for a Date in the user's LOCAL calendar.
+ *
+ * Do not use `date.toISOString().split('T')[0]` for this: `toISOString` is
+ * UTC, so local midnight (e.g. `new Date(2026, 0, 1)`) in a UTC+ zone such as
+ * Europe/Bratislava serializes as the previous day (`2025-12-31`), and
+ * "today" is off by one in the evening for UTC- zones.
+ */
+export function toLocalIsoDate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}

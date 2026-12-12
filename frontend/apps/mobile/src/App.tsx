@@ -33,7 +33,9 @@ import {
   DocumentUploadScreen,
   FaultDetailScreen,
   FaultsListScreen,
+  FeedbackScreen,
   FormsScreen,
+  HelpCenterScreen,
   LeaseDetailScreen,
   LeaseSignatureScreen,
   LeasesScreen,
@@ -52,9 +54,11 @@ import {
   QRScannerScreen,
   ReportFaultScreen,
   ThreadDetailScreen,
+  TutorialDetailScreen,
   TwoFactorScreen,
   VoteDetailScreen,
   VotingScreen,
+  WidgetSettingsScreen,
 } from './screens';
 
 const queryClient = new QueryClient({
@@ -257,11 +261,30 @@ function MainApp() {
             onNavigate={handleNavigate}
           />
         );
+      // `Settings` (deep link `settings`, voice "open settings") has no
+      // dedicated screen; the Profile screen hosts the account settings rows.
       case 'Profile':
+      case 'Settings':
         return (
           <ProfileScreen
             onChangePasswordPress={() => handleNavigate('ChangePassword')}
             onTwoFactorPress={() => handleNavigate('TwoFactor')}
+            onWidgetSettingsPress={() => handleNavigate('WidgetSettings')}
+            onHelpPress={() => handleNavigate('HelpCenter')}
+            onFeedbackPress={() => handleNavigate('Feedback')}
+          />
+        );
+      case 'WidgetSettings':
+        return <WidgetSettingsScreen onNavigate={handleNavigate} />;
+      case 'HelpCenter':
+        return <HelpCenterScreen onNavigate={handleNavigate} />;
+      case 'Feedback':
+        return <FeedbackScreen onNavigate={handleNavigate} />;
+      case 'TutorialDetail':
+        return (
+          <TutorialDetailScreen
+            tutorialId={screenParams?.tutorialId as string | undefined}
+            onBack={() => handleNavigate('HelpCenter')}
           />
         );
       case 'ChangePassword':

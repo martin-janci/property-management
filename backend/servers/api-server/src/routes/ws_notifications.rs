@@ -231,11 +231,30 @@ async fn handle_ws_session(
             break;
         }
 
+        // R20.2: set when the pub/sub forwarder has ended (`Closed`). The
+        // receiver is dropped after the select so later iterations fall back
+        // to the heartbeat-only sleep instead of busy-spinning on an
+        // immediately-ready `Err(Closed)` at 100% CPU.
+        let mut pubsub_closed = false;
+
         tokio::select! {
             // ---- Redis pub/sub event ----
             pubsub_msg = async {
                 match pubsub_rx.as_mut() {
-                    Some(rx) => rx.recv().await.ok(),
+                    Some(rx) => match rx.recv().await {
+                        Ok(msg) => Some(msg),
+                        Err(tokio::sync::broadcast::error::RecvError::Lagged(skipped)) => {
+                            tracing::warn!(
+                                skipped = skipped,
+                                "WebSocket notification subscriber lagged; events dropped"
+                            );
+                            None
+                        }
+                        Err(tokio::sync::broadcast::error::RecvError::Closed) => {
+                            pubsub_closed = true;
+                            None
+                        }
+                    },
                     None => {
                         // No subscriber — sleep so we don't busy-loop.
                         tokio::time::sleep(Duration::from_secs(30)).await;
@@ -288,6 +307,14 @@ async fn handle_ws_session(
                     }
                 }
             }
+        }
+
+        if pubsub_closed {
+            tracing::warn!(
+                user_id = %user_id,
+                "Redis notification subscription closed; continuing in heartbeat-only mode"
+            );
+            pubsub_rx = None;
         }
     }
 

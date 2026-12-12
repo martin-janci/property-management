@@ -20,7 +20,9 @@
     "tryAgain": "Skúsiť znova",
     "errorTitle": "Niečo sa pokazilo",
     "errorDescription": "Skúste to znova. Ak problém pretrváva, kontaktujte podporu.",
-    "previous": "Predchádzajúce"
+    "previous": "Predchádzajúce",
+    "saveChanges": "Uložiť zmeny",
+    "saving": "Ukladá sa…"
   },
   "tabs": {
     "home": "Domov",
@@ -100,7 +102,36 @@
       "new": "Nové heslo",
       "confirm": "Potvrďte nové heslo",
       "submit": "Zmeniť heslo"
-    }
+    },
+    "alreadyHaveAccount": "Už máte účet?",
+    "backToSignIn": "Späť na prihlásenie",
+    "biometricEnableHint": "Skúste to znova.",
+    "biometricLogin": "Biometrické prihlásenie",
+    "checkInbox": "Skontrolujte si e-mailovú schránku",
+    "confirmPassword": "Potvrďte heslo",
+    "createAccount": "Vytvoriť účet",
+    "createAccountSubtitle": "Pridajte sa k Správe nehnuteľností",
+    "emailAlreadyExists": "Účet s týmto e-mailom už existuje.",
+    "firstName": "Meno",
+    "firstNameRequired": "Meno je povinné",
+    "lastName": "Priezvisko",
+    "lastNameRequired": "Priezvisko je povinné",
+    "nameRequired": "Meno a priezvisko sú povinné.",
+    "passwordsDoNotMatch": "Heslá sa nezhodujú",
+    "profile": "Profil",
+    "profileSaved": "Profil bol aktualizovaný.",
+    "registrationFailed": "Registrácia zlyhala",
+    "resetEmailSent": "Ak pre {{email}} existuje účet, poslali sme pokyny na obnovenie hesla.",
+    "resetPasswordSubtitle": "Zadajte svoj e-mail a pošleme vám odkaz na obnovenie hesla.",
+    "resetYourPassword": "Obnovenie hesla",
+    "saveProfileFailed": "Profil sa nepodarilo uložiť",
+    "security": "Zabezpečenie",
+    "sendResetLink": "Poslať odkaz na obnovenie",
+    "serverError": "Chyba servera. Skúste to neskôr.",
+    "signOutConfirm": "Naozaj sa chcete odhlásiť?",
+    "signUp": "Zaregistrovať sa",
+    "unexpectedError": "Vyskytla sa chyba",
+    "verificationSent": "Na adresu {{email}} sme poslali overovací odkaz."
   },
   "dashboard": {
     "title": "Prehlad",
@@ -477,7 +508,8 @@
     "pleaseEnterTitle": "Prosim zadajte nazov",
     "pleaseEnterDescription": "Prosim zadajte popis",
     "invalidEmailFormat": "Prosim zadajte platnu e-mailovu adresu",
-    "nothingToSave": "Nie je co ulozit"
+    "nothingToSave": "Nie je co ulozit",
+    "unknown": "Neznáma chyba"
   },
   "offline": {
     "title": "Ste offline",
@@ -515,7 +547,7 @@
     "learnMore": "Dozvediet sa viac",
     "relatedFAQs": "Suvisiace otazky",
     "dontShowAgain": "Uz nezobrazovat",
-    "sendFeedbackButton": "Odoslat spatnu vazbu",
+    "sendFeedbackButton": "Odoslať spätnú väzbu",
     "categories": {
       "getting_started": "Začíname",
       "account": "Účet a profil",
@@ -660,7 +692,7 @@
     "allCategories": "Všetky"
   },
   "feedback": {
-    "title": "Odoslat spatnu vazbu",
+    "title": "Odoslať spätnú väzbu",
     "typeLabel": "Typ spatnej vazby",
     "types": {
       "bug": "Nahlasenie chyby",
@@ -683,7 +715,7 @@
     "deviceAppVersion": "Aplikacia: v{{version}} (zostavenie {{build}})",
     "diagnosticReportTitle": "Diagnosticka sprava",
     "saveDraft": "Ulozit koncept",
-    "submitButton": "Odoslat spatnu vazbu",
+    "submitButton": "Odoslať spätnú väzbu",
     "submitting": "Odosielanie...",
     "footerText": "Vasa spatna vazba nam pomaha zlepsovat aplikaciu.",
     "successTitle": "Dakujeme!",

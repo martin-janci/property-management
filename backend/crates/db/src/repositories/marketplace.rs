@@ -433,7 +433,14 @@ impl MarketplaceRepository {
                 COUNT(*) as total_reviews,
                 COALESCE(AVG(overall_rating), 0) as average_rating,
                 COUNT(*) FILTER (WHERE created_at >= NOW() - INTERVAL '30 days') as reviews_this_month,
-                COUNT(*) FILTER (WHERE provider_response IS NULL AND status = 'approved') as pending_responses
+                COUNT(*) FILTER (WHERE provider_response IS NULL AND status = 'approved') as pending_responses,
+                -- Trend: average rating of the last 30 days minus the average of
+                -- everything older. 0 when either window has no reviews.
+                COALESCE(ROUND(
+                    AVG(overall_rating) FILTER (WHERE created_at >= NOW() - INTERVAL '30 days')
+                    - AVG(overall_rating) FILTER (WHERE created_at < NOW() - INTERVAL '30 days'),
+                    2
+                ), 0) as rating_trend
             FROM provider_reviews
             WHERE provider_id = $1 AND status = 'approved'
             "#,
@@ -446,6 +453,7 @@ impl MarketplaceRepository {
         let avg_rating: Decimal = review_stats_row.get("average_rating");
         let reviews_this_month = review_stats_row.get::<i64, _>("reviews_this_month");
         let pending_responses = review_stats_row.get::<i64, _>("pending_responses");
+        let rating_trend: Decimal = review_stats_row.get("rating_trend");
 
         let responded_count = total_reviews - pending_responses;
         let response_rate = if total_reviews > 0 {
@@ -458,7 +466,7 @@ impl MarketplaceRepository {
             total_reviews,
             average_rating: avg_rating,
             reviews_this_month,
-            rating_trend: Decimal::ZERO, // TODO: Calculate trend
+            rating_trend,
             response_rate,
             pending_responses,
         };

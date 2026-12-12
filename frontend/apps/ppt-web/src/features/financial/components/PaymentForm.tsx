@@ -6,7 +6,7 @@ import type { Invoice, PaymentMethod, RecordPayment } from '@ppt/api-client';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PAYMENT_METHODS, paymentMethodKey } from '../utils/constants';
-import { formatCurrency, formatDate } from '../utils/formatting';
+import { formatCurrency, formatDate, toLocalIsoDate } from '../utils/formatting';
 
 interface Unit {
   id: string;
@@ -43,7 +43,7 @@ export function PaymentForm({
   const [currency, setCurrency] = useState('EUR');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | ''>('');
   const [reference, setReference] = useState('');
-  const [paymentDate, setPaymentDate] = useState(new Date().toISOString().split('T')[0]);
+  const [paymentDate, setPaymentDate] = useState(() => toLocalIsoDate(new Date()));
   const [notes, setNotes] = useState('');
   const [selectedInvoiceIds, setSelectedInvoiceIds] = useState<string[]>([]);
   const [errors, setErrors] = useState<FormErrors>({});

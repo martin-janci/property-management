@@ -14,6 +14,7 @@ import type {
   ReportResult,
 } from '@ppt/api-client';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FieldSelector } from './FieldSelector';
 import { FilterBuilder } from './FilterBuilder';
 import { GroupingConfig } from './GroupingConfig';
@@ -28,12 +29,13 @@ interface ReportBuilderProps {
   isSaving?: boolean;
 }
 
-const CHART_TYPES: { value: ChartType; label: string; icon: string }[] = [
-  { value: 'bar', label: 'Bar Chart', icon: '📊' },
-  { value: 'line', label: 'Line Chart', icon: '📈' },
-  { value: 'pie', label: 'Pie Chart', icon: '🥧' },
-  { value: 'area', label: 'Area Chart', icon: '📉' },
-  { value: 'stacked_bar', label: 'Stacked Bar', icon: '📊' },
+/** Chart types in display order (labels: `reports.builder.chartTypes.<value>`). */
+const CHART_TYPES: { value: ChartType; icon: string }[] = [
+  { value: 'bar', icon: '📊' },
+  { value: 'line', icon: '📈' },
+  { value: 'pie', icon: '🥧' },
+  { value: 'area', icon: '📉' },
+  { value: 'stacked_bar', icon: '📊' },
 ];
 
 export function ReportBuilder({
@@ -44,6 +46,7 @@ export function ReportBuilder({
   onCancel,
   isSaving,
 }: ReportBuilderProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState(initialData?.name || '');
   const [description, setDescription] = useState(initialData?.description || '');
   const [dataSource, setDataSource] = useState(
@@ -75,11 +78,11 @@ export function ReportBuilder({
     const newErrors: { name?: string; fields?: string } = {};
 
     if (!name.trim()) {
-      newErrors.name = 'Report name is required';
+      newErrors.name = t('reports.builder.errors.nameRequired');
     }
 
     if (selectedFields.length === 0) {
-      newErrors.fields = 'Select at least one field';
+      newErrors.fields = t('reports.builder.errors.fieldsRequired');
     }
 
     setErrors(newErrors);
@@ -104,7 +107,7 @@ export function ReportBuilder({
 
   const handlePreview = async () => {
     if (selectedFields.length === 0) {
-      setPreviewError('Select at least one field to preview');
+      setPreviewError(t('reports.builder.errors.previewFieldsRequired'));
       return;
     }
 
@@ -115,7 +118,9 @@ export function ReportBuilder({
       const result = await onPreview(buildReportDefinition());
       setPreviewResult(result);
     } catch (err) {
-      setPreviewError(err instanceof Error ? err.message : 'Preview failed');
+      setPreviewError(
+        err instanceof Error ? err.message : t('reports.builder.errors.previewFailed')
+      );
     } finally {
       setIsPreviewLoading(false);
     }
@@ -132,11 +137,11 @@ export function ReportBuilder({
       <div className="space-y-6">
         {/* Basic Info */}
         <div className="bg-white rounded-lg shadow p-6 space-y-4">
-          <h3 className="text-lg font-medium text-gray-900">Report Details</h3>
+          <h3 className="text-lg font-medium text-gray-900">{t('reports.builder.detailsTitle')}</h3>
 
           <div>
             <label htmlFor="report-name" className="block text-sm font-medium text-gray-700">
-              Report Name *
+              {t('reports.builder.nameLabel')} *
             </label>
             <input
               type="text"
@@ -149,14 +154,14 @@ export function ReportBuilder({
               className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
                 errors.name ? 'border-red-300' : 'border-gray-300'
               }`}
-              placeholder="Monthly Revenue Report"
+              placeholder={t('reports.builder.namePlaceholder')}
             />
             {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
           </div>
 
           <div>
             <label htmlFor="report-description" className="block text-sm font-medium text-gray-700">
-              Description
+              {t('reports.builder.descriptionLabel')}
             </label>
             <textarea
               id="report-description"
@@ -164,13 +169,13 @@ export function ReportBuilder({
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-              placeholder="Optional description of what this report shows"
+              placeholder={t('reports.builder.descriptionPlaceholder')}
             />
           </div>
 
           <div>
             <label htmlFor="data-source" className="block text-sm font-medium text-gray-700">
-              Data Source
+              {t('reports.builder.dataSourceLabel')}
             </label>
             <select
               id="data-source"
@@ -198,14 +203,16 @@ export function ReportBuilder({
               className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
             />
             <label htmlFor="is-public" className="text-sm text-gray-700">
-              Make this report visible to other users
+              {t('reports.builder.isPublicLabel')}
             </label>
           </div>
         </div>
 
         {/* Field Selection */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Select Fields</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-4">
+            {t('reports.builder.fieldsTitle')}
+          </h3>
           {errors.fields && <p className="mb-2 text-sm text-red-600">{errors.fields}</p>}
           <FieldSelector
             availableFields={availableFields}
@@ -233,7 +240,9 @@ export function ReportBuilder({
 
         {/* Chart Type */}
         <div className="bg-white rounded-lg shadow p-6">
-          <h3 className="text-lg font-medium text-gray-900 mb-4">Visualization</h3>
+          <h3 className="text-lg font-medium text-gray-900 mb-4">
+            {t('reports.builder.visualizationTitle')}
+          </h3>
           <div className="grid grid-cols-5 gap-2">
             <button
               type="button"
@@ -245,7 +254,7 @@ export function ReportBuilder({
               }`}
             >
               <span className="text-xl">📋</span>
-              <p className="text-xs mt-1">Table</p>
+              <p className="text-xs mt-1">{t('reports.builder.chartTypes.table')}</p>
             </button>
             {CHART_TYPES.map((type) => (
               <button
@@ -259,7 +268,7 @@ export function ReportBuilder({
                 }`}
               >
                 <span className="text-xl">{type.icon}</span>
-                <p className="text-xs mt-1">{type.label}</p>
+                <p className="text-xs mt-1">{t(`reports.builder.chartTypes.${type.value}`)}</p>
               </button>
             ))}
           </div>
@@ -273,7 +282,7 @@ export function ReportBuilder({
             disabled={isPreviewLoading || selectedFields.length === 0}
             className="px-4 py-2 text-sm font-medium text-blue-700 bg-blue-100 rounded-md hover:bg-blue-200 disabled:opacity-50"
           >
-            {isPreviewLoading ? 'Loading...' : 'Preview Report'}
+            {isPreviewLoading ? t('reports.builder.loading') : t('reports.builder.preview')}
           </button>
           <div className="flex gap-3">
             <button
@@ -282,7 +291,7 @@ export function ReportBuilder({
               disabled={isSaving}
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 disabled:opacity-50"
             >
-              Cancel
+              {t('reports.builder.cancel')}
             </button>
             <button
               type="button"
@@ -290,7 +299,7 @@ export function ReportBuilder({
               disabled={isSaving}
               className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50"
             >
-              {isSaving ? 'Saving...' : 'Save Report'}
+              {isSaving ? t('reports.builder.saving') : t('reports.builder.save')}
             </button>
           </div>
         </div>

@@ -123,7 +123,12 @@ describe('FaultForm', () => {
     expect(screen.getByRole('heading', { name: 'Add Photos' })).toBeInTheDocument();
   });
 
-  it('shows AI suggestion badge when suggestion is provided', () => {
+  function addPhoto() {
+    const file = new File(['img'], 'leak.jpg', { type: 'image/jpeg' });
+    fireEvent.change(screen.getByLabelText('Select photos'), { target: { files: [file] } });
+  }
+
+  it('shows AI suggestion badge only once a photo is added', () => {
     render(
       <FaultForm
         buildings={mockBuildings}
@@ -135,11 +140,22 @@ describe('FaultForm', () => {
       />
     );
 
-    // Need to have photos to show suggestion
-    // The suggestion is shown only when photos.length > 0
+    // The suggestion is shown only when photos.length > 0.
+    expect(screen.queryByRole('region', { name: 'AI suggestion' })).not.toBeInTheDocument();
+
+    addPhoto();
+
+    const badge = screen.getByRole('region', { name: 'AI suggestion' });
+    expect(badge).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Accept Suggestion' })).toBeInTheDocument();
   });
 
-  it('includes AI feedback when suggestion was accepted and form is submitted', async () => {
+  it('includes accepted AI feedback when the suggestion was accepted and form is submitted', async () => {
+    const suggestion = {
+      category: 'plumbing' as const,
+      confidence: 0.85,
+      priority: 'medium' as const,
+    };
     render(
       <FaultForm
         buildings={mockBuildings}
@@ -147,9 +163,12 @@ describe('FaultForm', () => {
         onSubmit={mockOnSubmit}
         onCancel={mockOnCancel}
         enablePhotoFirst
-        aiSuggestion={{ category: 'plumbing', confidence: 0.85, priority: 'medium' }}
+        aiSuggestion={suggestion}
       />
     );
+
+    addPhoto();
+    fireEvent.click(screen.getByRole('button', { name: 'Accept Suggestion' }));
 
     // Fill required fields
     fireEvent.change(screen.getByLabelText(/building/i), { target: { value: 'b1' } });
@@ -158,17 +177,81 @@ describe('FaultForm', () => {
       target: { value: 'Test Description' },
     });
 
-    // Submit the form
     fireEvent.click(screen.getByText('Submit'));
 
-    await waitFor(() => {
-      expect(mockOnSubmit).toHaveBeenCalled();
-      const submittedData: FaultFormData = mockOnSubmit.mock.calls[0][0];
-      expect(submittedData.buildingId).toBe('b1');
-      expect(submittedData.title).toBe('Test Title');
-      // AI feedback should be included if suggestion was provided
-      // Note: Since no photos were added, aiSuggestionFeedback won't have the suggestion state
+    await waitFor(() => expect(mockOnSubmit).toHaveBeenCalledTimes(1));
+    const submittedData: FaultFormData = mockOnSubmit.mock.calls[0][0];
+    expect(submittedData.buildingId).toBe('b1');
+    expect(submittedData.title).toBe('Test Title');
+    expect(submittedData.category).toBe('plumbing');
+    expect(submittedData.priority).toBe('medium');
+    expect(submittedData.aiSuggestionFeedback).toEqual({
+      suggestion,
+      accepted: true,
+      finalCategory: 'plumbing',
+      finalPriority: 'medium',
     });
+  });
+
+  it('reports a not-accepted AI suggestion in the submitted feedback', async () => {
+    const suggestion = {
+      category: 'plumbing' as const,
+      confidence: 0.85,
+      priority: 'medium' as const,
+    };
+    render(
+      <FaultForm
+        buildings={mockBuildings}
+        units={mockUnits}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+        enablePhotoFirst
+        aiSuggestion={suggestion}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText(/building/i), { target: { value: 'b1' } });
+    fireEvent.change(screen.getByLabelText(/title/i), { target: { value: 'Test Title' } });
+    fireEvent.change(screen.getByLabelText(/description/i), {
+      target: { value: 'Test Description' },
+    });
+    fireEvent.click(screen.getByText('Submit'));
+
+    await waitFor(() => expect(mockOnSubmit).toHaveBeenCalledTimes(1));
+    const submittedData: FaultFormData = mockOnSubmit.mock.calls[0][0];
+    expect(submittedData.aiSuggestionFeedback).toEqual({
+      suggestion,
+      accepted: false,
+      finalCategory: 'other',
+      finalPriority: undefined,
+    });
+  });
+
+  it('shows required errors (not a crash) when title/description are typed then cleared', async () => {
+    render(
+      <FaultForm
+        buildings={mockBuildings}
+        units={mockUnits}
+        onSubmit={mockOnSubmit}
+        onCancel={mockOnCancel}
+      />
+    );
+
+    fireEvent.change(screen.getByLabelText(/building/i), { target: { value: 'b1' } });
+    const title = screen.getByLabelText(/title/i);
+    const description = screen.getByLabelText(/description/i);
+    fireEvent.change(title, { target: { value: 'Leak' } });
+    fireEvent.change(description, { target: { value: 'Water' } });
+    fireEvent.change(title, { target: { value: '' } });
+    fireEvent.change(description, { target: { value: '' } });
+
+    expect(() => fireEvent.click(screen.getByText('Submit'))).not.toThrow();
+
+    await waitFor(() => {
+      expect(screen.getByText('Title required')).toBeInTheDocument();
+      expect(screen.getByText('Description required')).toBeInTheDocument();
+    });
+    expect(mockOnSubmit).not.toHaveBeenCalled();
   });
 
   it('validates required fields', async () => {

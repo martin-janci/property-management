@@ -33,6 +33,7 @@ import {
   type FeatureFlagValues,
   flagFields,
   flagInitialValues,
+  flagUpdateBody,
 } from './featureFlagForm';
 
 interface ListFeatureFlagsBackendResponse {
@@ -661,15 +662,15 @@ const FeatureFlagsPage: React.FC = () => {
   }, []);
 
   const handleConfirm = useCallback(
-    async (_reason: string) => {
+    async (reason: string) => {
       const values = pendingValuesRef.current;
       if (!values) return;
       setDialogPending(true);
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = `Bearer ${token}`;
 
-      // Diff submitted values against the server baseline; only call toggle
-      // for flags that actually changed. Avoids needless writes (and needless
+      // Diff submitted values against the server baseline; only write the
+      // flags that actually changed. Avoids needless writes (and needless
       // audit-log rows) for flags the operator left untouched.
       const changed = changedFlags(backendFlags ?? [], values);
 
@@ -692,12 +693,16 @@ const FeatureFlagsPage: React.FC = () => {
 
       for (const meta of changed) {
         try {
+          // Explicit set (PUT with the target value), not the /toggle
+          // endpoint: toggling would invert a concurrent change made by
+          // another operator since our baseline was loaded.
           const res = await fetch(
-            `/api/v1/platform-admin/feature-flags/${encodeURIComponent(meta.id)}/toggle`,
+            `/api/v1/platform-admin/feature-flags/${encodeURIComponent(meta.id)}`,
             {
-              method: 'POST',
+              method: 'PUT',
               headers,
               credentials: 'include',
+              body: JSON.stringify(flagUpdateBody(values, meta, reason)),
             }
           );
           if (!res.ok) {
@@ -710,8 +715,8 @@ const FeatureFlagsPage: React.FC = () => {
         }
       }
 
-      // The endpoint flips the flag, so a stale baseline would make the next
-      // save toggle the wrong way. Reload before the form is used again.
+      // Reload the baseline so the next diff is computed against the
+      // server's current state.
       if (anySuccess) {
         await queryClient.invalidateQueries({ queryKey: ['admin', 'platform', 'feature-flags'] });
       }

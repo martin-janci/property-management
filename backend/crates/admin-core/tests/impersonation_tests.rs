@@ -92,14 +92,16 @@ impl ImpersonationService for InMemoryImpersonation {
         })
     }
 
-    async fn end_impersonation(&self, token_id: Uuid, _actor: Uuid) -> Result<(), AdminError> {
+    async fn end_impersonation(&self, token_id: Uuid, actor: Uuid) -> Result<bool, AdminError> {
         let mut tokens = self.tokens.lock().unwrap();
+        let mut ended = false;
         for t in tokens.iter_mut() {
-            if t.id == token_id && t.ended_at.is_none() {
+            if t.id == token_id && t.actor_id == actor && t.ended_at.is_none() {
                 t.ended_at = Some(Utc::now());
+                ended = true;
             }
         }
-        Ok(())
+        Ok(ended)
     }
 
     async fn resolve(&self, plain_token: &str) -> Result<Option<ImpersonationToken>, AdminError> {
@@ -159,9 +161,18 @@ async fn end_impersonation_marks_token_ended() {
         .unwrap();
     let id = issued.record.id;
 
-    svc.end_impersonation(id, issued.record.actor_id)
+    // Another operator cannot end it: reported as "nothing ended".
+    assert!(!svc.end_impersonation(id, Uuid::new_v4()).await.unwrap());
+
+    assert!(svc
+        .end_impersonation(id, issued.record.actor_id)
         .await
-        .unwrap();
+        .unwrap());
+    // Ending twice is a no-op the caller can see.
+    assert!(!svc
+        .end_impersonation(id, issued.record.actor_id)
+        .await
+        .unwrap());
 
     let tokens = svc.tokens.lock().unwrap();
     let row = tokens.iter().find(|t| t.id == id).unwrap();

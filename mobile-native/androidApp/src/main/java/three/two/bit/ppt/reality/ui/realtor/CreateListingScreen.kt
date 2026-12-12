@@ -1,5 +1,6 @@
 package three.two.bit.ppt.reality.ui.realtor
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +45,9 @@ fun CreateListingScreen(
     var title by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var city by remember { mutableStateOf("") }
+    var street by remember { mutableStateOf("") }
+    var postalCode by remember { mutableStateOf("") }
+    var propertyType by remember { mutableStateOf("apartment") }
     var price by remember { mutableStateOf("") }
     var currency by remember { mutableStateOf("EUR") }
     var transactionType by remember { mutableStateOf("sale") }
@@ -51,6 +55,9 @@ fun CreateListingScreen(
     var titleError by remember { mutableStateOf<String?>(null) }
     var priceError by remember { mutableStateOf<String?>(null) }
     var cityError by remember { mutableStateOf<String?>(null) }
+    var streetError by remember { mutableStateOf<String?>(null) }
+    var postalCodeError by remember { mutableStateOf<String?>(null) }
+    var currencyError by remember { mutableStateOf<String?>(null) }
     var generalError by remember { mutableStateOf<String?>(null) }
     var isSubmitting by remember { mutableStateOf(false) }
 
@@ -88,6 +95,12 @@ fun CreateListingScreen(
             val titleRequiredMsg = stringResource(R.string.realtor_create_validation_title_required)
             val cityRequiredMsg = stringResource(R.string.realtor_create_validation_city_required)
             val priceInvalidMsg = stringResource(R.string.realtor_create_validation_price_invalid)
+            val streetRequiredMsg =
+                stringResource(R.string.realtor_create_validation_street_required)
+            val postalCodeRequiredMsg =
+                stringResource(R.string.realtor_create_validation_postal_code_required)
+            val currencyInvalidMsg =
+                stringResource(R.string.realtor_create_validation_currency_invalid)
             val publishFailedMsg = stringResource(R.string.realtor_create_validation_publish_failed)
             val networkErrorMsg = stringResource(R.string.error_network)
             CreateListingFooter(
@@ -95,11 +108,23 @@ fun CreateListingScreen(
                 onSubmit = {
                     titleError = if (title.isBlank()) titleRequiredMsg else null
                     cityError = if (city.isBlank()) cityRequiredMsg else null
+                    streetError = if (street.isBlank()) streetRequiredMsg else null
+                    postalCodeError = if (postalCode.isBlank()) postalCodeRequiredMsg else null
+                    // reality-server allow-lists the currency (EUR, CZK) and 400s anything else.
+                    currencyError =
+                        if (currency !in SUPPORTED_CURRENCIES) currencyInvalidMsg else null
                     val priceNum = price.toDoubleOrNull()
                     priceError = if (priceNum == null || priceNum <= 0) priceInvalidMsg else null
                     if (
-                        listOf(titleError, cityError, priceError).any { it != null } ||
-                            priceNum == null
+                        listOf(
+                                titleError,
+                                cityError,
+                                streetError,
+                                postalCodeError,
+                                priceError,
+                                currencyError,
+                            )
+                            .any { it != null } || priceNum == null
                     )
                         return@CreateListingFooter
                     isSubmitting = true
@@ -111,6 +136,9 @@ fun CreateListingScreen(
                                     title = title.trim(),
                                     description = description.trim(),
                                     city = city.trim(),
+                                    street = street.trim(),
+                                    postalCode = postalCode.trim(),
+                                    propertyType = propertyType,
                                     price = priceNum,
                                     currency = currency,
                                     transactionType = transactionType,
@@ -184,6 +212,22 @@ fun CreateListingScreen(
                 }
 
                 Spacer(modifier = Modifier.height(18.dp))
+                AuthFieldLabel(stringResource(R.string.property_type))
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PROPERTY_TYPE_OPTIONS.forEach { (value, labelRes) ->
+                        FilterChip(
+                            selected = propertyType == value,
+                            onClick = { propertyType = value },
+                            label = { Text(stringResource(labelRes)) },
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
                 AuthFieldLabel(stringResource(R.string.realtor_create_field_title))
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedTextField(
@@ -231,6 +275,38 @@ fun CreateListingScreen(
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
+                AuthFieldLabel(stringResource(R.string.realtor_create_field_street))
+                Spacer(modifier = Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = street,
+                    onValueChange = {
+                        street = it
+                        streetError = null
+                    },
+                    singleLine = true,
+                    isError = streetError != null,
+                    supportingText = { streetError?.let { Text(it) } },
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+                AuthFieldLabel(stringResource(R.string.realtor_create_field_postal_code))
+                Spacer(modifier = Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = postalCode,
+                    onValueChange = {
+                        postalCode = it
+                        postalCodeError = null
+                    },
+                    singleLine = true,
+                    isError = postalCodeError != null,
+                    supportingText = { postalCodeError?.let { Text(it) } },
+                    shape = RoundedCornerShape(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Column(modifier = Modifier.weight(2f)) {
                         AuthFieldLabel(stringResource(R.string.realtor_create_field_price))
@@ -254,8 +330,13 @@ fun CreateListingScreen(
                         Spacer(modifier = Modifier.height(6.dp))
                         OutlinedTextField(
                             value = currency,
-                            onValueChange = { currency = it.uppercase().take(3) },
+                            onValueChange = {
+                                currency = it.uppercase().take(3)
+                                currencyError = null
+                            },
                             singleLine = true,
+                            isError = currencyError != null,
+                            supportingText = { currencyError?.let { Text(it) } },
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -390,10 +471,29 @@ private fun CreateListingFooter(onCancel: () -> Unit, onSubmit: () -> Unit, isSu
     }
 }
 
+/** Currencies reality-server accepts (`ALLOWED_CURRENCIES` in portal_listings.rs). */
+private val SUPPORTED_CURRENCIES = setOf("EUR", "CZK")
+
+/**
+ * Property types offered on create, as `(wire value, label)`. Wire values are a subset of the
+ * server's `ALLOWED_PROPERTY_TYPES` allow-list in portal_listings.rs.
+ */
+private val PROPERTY_TYPE_OPTIONS =
+    listOf(
+        "apartment" to R.string.apartment,
+        "house" to R.string.house,
+        "land" to R.string.land,
+        "commercial" to R.string.commercial,
+        "other" to R.string.realtor_create_property_other,
+    )
+
 data class CreateListingInput(
     val title: String,
     val description: String,
     val city: String,
+    val street: String,
+    val postalCode: String,
+    val propertyType: String,
     val price: Double,
     val currency: String,
     val transactionType: String,

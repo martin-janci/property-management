@@ -3,10 +3,10 @@
 //! Implements contact validation, best-effort out-of-band notifications,
 //! and viewing scheduling functionality.
 //!
-//! Notifications go through the [`InquiryNotifier`] seam. reality-server has no
-//! real email/push transport wired yet, so the default is a logging stub
-//! ([`LogInquiryNotifier`]) — the same injectable-transport approach already
-//! used by the saved-search alert drainer
+//! Notifications go through the [`InquiryNotifier`] seam. `AppState` injects
+//! `services::email::build_inquiry_notifier`: an SMTP adapter when `SMTP_*` is
+//! configured, otherwise the logging stub ([`LogInquiryNotifier`]) — the same
+//! injectable-transport approach used by the saved-search alert drainer
 //! (`services::search_alert_drainer::AlertEmailTransport`). Delivery is
 //! best-effort: a transport failure is logged and never fails the inquiry,
 //! which is already persisted and also visible in-app via the realtor's
@@ -43,18 +43,16 @@ pub trait InquiryNotifier: Send + Sync {
     async fn notify_viewing_reminder(&self, viewing: &ViewingSchedule) -> Result<(), String>;
 }
 
-/// Logging stub notifier — records what *would* be sent. Used until a real
-/// email/push transport is wired into reality-server.
+/// Logging stub notifier — records what *would* be sent. Used when SMTP is not
+/// configured, and as the fallback for events the SMTP adapter
+/// (`services::email::SmtpInquiryNotifier`) does not email yet.
 ///
-/// TODO(code-review-reality-server-inquiry-email-stub): replace the stub with a
-/// real transport. When reality-server gains an email/notification service, add
-/// an adapter implementing [`InquiryNotifier`] and inject it via
-/// [`InquiriesHandler::with_notifier`] — no handler logic needs to change. Note
-/// that the public contact endpoint (`routes::inquiries::send_contact_message`)
-/// currently persists via the repository directly and does not route through
-/// [`InquiriesHandler`]; wiring it through this handler is the companion
-/// follow-up so realtors actually receive the notification promised by the
-/// endpoint's "the realtor will respond soon" response.
+/// The public contact endpoint (`routes::inquiries::send_contact_message`) now
+/// routes through [`InquiriesHandler::create_inquiry`], and the SMTP adapter is
+/// injected via [`InquiriesHandler::with_notifier`]. Remaining gap: the SMTP
+/// adapter only emails the inquirer on a realtor response
+/// (`notify_inquiry_response`); new-inquiry (realtor) and viewing-reminder
+/// notifications still delegate to this logging stub.
 pub struct LogInquiryNotifier;
 
 #[async_trait]

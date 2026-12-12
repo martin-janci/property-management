@@ -1300,7 +1300,28 @@
     "confirmFailed": "Nepodařilo se potvrdit vyřešení",
     "reopenFailed": "Nepodařilo se znovu otevřít závadu",
     "commentFailed": "Nepodařilo se přidat komentář",
-    "attachmentDeleteFailed": "Nepodařilo se smazat přílohu"
+    "attachmentDeleteFailed": "Nepodařilo se smazat přílohu",
+    "manage": {
+      "assignTitle": "Přiřazení",
+      "assignee": "Řešitel",
+      "selectAssignee": "Vyberte zaměstnance",
+      "assign": "Přiřadit",
+      "assigning": "Přiřazuje se…",
+      "noStaff": "Nejsou k dispozici žádní zaměstnanci",
+      "assigned": "Porucha byla přiřazena",
+      "assignFailed": "Poruchu se nepodařilo přiřadit",
+      "workNoteTitle": "Přidat pracovní poznámku",
+      "workNotePlaceholder": "Popište provedenou práci…",
+      "addWorkNote": "Přidat pracovní poznámku",
+      "workNoteAdded": "Pracovní poznámka byla přidána",
+      "workNoteFailed": "Pracovní poznámku se nepodařilo přidat",
+      "commentsTitle": "Komentáře a pracovní poznámky",
+      "noComments": "Zatím žádné komentáře.",
+      "commentsFailed": "Komentáře se nepodařilo načíst",
+      "internal": "Interní",
+      "workNote": "Pracovní poznámka",
+      "unknownAuthor": "Neznámý"
+    }
   },
   "buildings": {
     "title": "Budovy",
@@ -2870,7 +2891,10 @@
         "removeNamed": "Odebrat {{name}}",
         "categoryRequired": "Zadejte název kategorie",
         "nameRequired": "Zadejte název položky",
-        "amountInvalid": "Zadejte platnou částku"
+        "amountInvalid": "Zadejte platnou částku",
+        "editAmount": "Upravit částku",
+        "editAmountNamed": "Upravit rozpočtovanou částku pro {{name}}",
+        "saveAmount": "Uložit"
       },
       "actuals": {
         "record": "Zapsat čerpání",
@@ -2879,7 +2903,11 @@
         "amount": "Čerpaná částka",
         "date": "Datum",
         "save": "Uložit",
-        "dateRequired": "Zadejte datum"
+        "dateRequired": "Zadejte datum",
+        "history": "Historie výdajů",
+        "historyNamed": "Zobrazit historii výdajů pro {{name}}",
+        "noActuals": "Zatím nejsou zaznamenány žádné výdaje.",
+        "loadFailed": "Historii výdajů se nepodařilo načíst"
       },
       "actions": {
         "submit": "Odeslat ke schválení",
@@ -2902,7 +2930,22 @@
         "itemAddFailed": "Položku se nepodařilo přidat",
         "itemRemoveFailed": "Položku se nepodařilo odebrat",
         "actualRecorded": "Čerpání bylo zapsáno",
-        "actualFailed": "Čerpání se nepodařilo zapsat"
+        "actualFailed": "Čerpání se nepodařilo zapsat",
+        "updated": "Rozpočet byl aktualizován",
+        "updateFailed": "Rozpočet se nepodařilo aktualizovat",
+        "itemUpdated": "Položka byla aktualizována",
+        "itemUpdateFailed": "Položku se nepodařilo aktualizovat"
+      },
+      "editBudget": {
+        "open": "Upravit",
+        "title": "Upravit rozpočet",
+        "save": "Uložit změny"
+      },
+      "variance": {
+        "title": "Odchylka podle kategorie",
+        "amount": "Odchylka",
+        "percent": "Odchylka %",
+        "empty": "Zatím žádné součty kategorií."
       }
     }
   },
@@ -3435,9 +3478,7 @@
         "suspendedTitle": "Agentura pozastavena",
         "suspendedMessage": "{{name}} byla pozastavena.",
         "suspendFailedTitle": "Pozastavení selhalo",
-        "suspendFailedMessage": "Pozastavení selhalo",
-        "notWiredTitle": "Zatím nezapojeno",
-        "notWiredMessage": "TODO: POST /admin/agencies/{{id}}/domains/add"
+        "suspendFailedMessage": "Pozastavení selhalo"
       }
     },
     "users": {
@@ -3738,6 +3779,36 @@
         "title": "Smazat plán?",
         "message": "Plán „{{name}}“ a jeho historie spuštění budou smazány.",
         "confirm": "Smazat"
+      }
+    },
+    "builder": {
+      "detailsTitle": "Podrobnosti přehledu",
+      "nameLabel": "Název přehledu",
+      "namePlaceholder": "Měsíční přehled příjmů",
+      "descriptionLabel": "Popis",
+      "descriptionPlaceholder": "Volitelný popis toho, co přehled zobrazuje",
+      "dataSourceLabel": "Zdroj dat",
+      "isPublicLabel": "Zpřístupnit tento přehled ostatním uživatelům",
+      "fieldsTitle": "Vyberte pole",
+      "visualizationTitle": "Vizualizace",
+      "chartTypes": {
+        "table": "Tabulka",
+        "bar": "Sloupcový graf",
+        "line": "Čárový graf",
+        "pie": "Koláčový graf",
+        "area": "Plošný graf",
+        "stacked_bar": "Skládaný sloupcový graf"
+      },
+      "preview": "Náhled přehledu",
+      "loading": "Načítání...",
+      "cancel": "Zrušit",
+      "save": "Uložit přehled",
+      "saving": "Ukládání...",
+      "errors": {
+        "nameRequired": "Název přehledu je povinný",
+        "fieldsRequired": "Vyberte alespoň jedno pole",
+        "previewFieldsRequired": "Pro náhled vyberte alespoň jedno pole",
+        "previewFailed": "Náhled se nezdařil"
       }
     }
   },

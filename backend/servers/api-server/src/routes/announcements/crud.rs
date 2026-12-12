@@ -103,8 +103,34 @@ pub(super) async fn create_announcement(
         ));
     }
 
+    // Role targeting (R31.3): role keys travel in `target_roles` and are
+    // stored as strings in `target_ids`, matched against
+    // `user_memberships.role` at fan-out / visibility time.
+    let stored_targets: Vec<String> = if req.target_type == target_type::ROLES {
+        match normalize_target_roles(req.target_roles.as_deref().unwrap_or_default()) {
+            Ok(roles) => roles,
+            Err(err_msg) => {
+                rls.release().await;
+                return Err((
+                    StatusCode::BAD_REQUEST,
+                    Json(ErrorResponse::new("INVALID_TARGET_ROLES", err_msg)),
+                ));
+            }
+        }
+    } else {
+        req.target_ids
+            .as_deref()
+            .unwrap_or_default()
+            .iter()
+            .map(Uuid::to_string)
+            .collect()
+    };
+
     // Validate target_ids based on target_type
-    if req.target_type != target_type::ALL && req.target_ids.as_ref().is_none_or(|v| v.is_empty()) {
+    if req.target_type != target_type::ALL
+        && req.target_type != target_type::ROLES
+        && req.target_ids.as_ref().is_none_or(|v| v.is_empty())
+    {
         rls.release().await;
         return Err((
             StatusCode::BAD_REQUEST,
@@ -140,7 +166,7 @@ pub(super) async fn create_announcement(
         title: req.title,
         content: sanitized_content,
         target_type: req.target_type,
-        target_ids: req.target_ids.unwrap_or_default(),
+        target_ids: stored_targets,
         scheduled_at: req.scheduled_at,
         comments_enabled: req.comments_enabled,
         acknowledgment_required: req.acknowledgment_required,
@@ -497,16 +523,59 @@ pub(super) async fn update_announcement(
 
     // Security: when the targeting changes, the effective target ids must
     // belong to this organization — same check as create (Critical 1.3).
-    if req.target_type.is_some() || req.target_ids.is_some() {
+    // `new_targets` is what gets written to `target_ids` (None = unchanged).
+    let mut new_targets: Option<Vec<String>> = None;
+    if req.target_type.is_some() || req.target_ids.is_some() || req.target_roles.is_some() {
         let effective_type = req
             .target_type
             .clone()
             .unwrap_or_else(|| existing.target_type.clone());
+        if effective_type == target_type::ROLES {
+            // Explicit roles win; otherwise keep the stored roles only when the
+            // announcement already targeted roles.
+            let candidate: Vec<String> = match req.target_roles {
+                Some(ref roles) => roles.clone(),
+                None if existing.target_type == target_type::ROLES => {
+                    target_strings_from_json(&existing.target_ids)
+                }
+                None => Vec::new(),
+            };
+            match normalize_target_roles(&candidate) {
+                Ok(roles) => new_targets = Some(roles),
+                Err(err_msg) => {
+                    rls.release().await;
+                    return Err((
+                        StatusCode::BAD_REQUEST,
+                        Json(ErrorResponse::new("INVALID_TARGET_ROLES", err_msg)),
+                    ));
+                }
+            }
+        } else if let Some(ref ids) = req.target_ids {
+            new_targets = Some(ids.iter().map(Uuid::to_string).collect());
+        } else if existing.target_type == target_type::ROLES {
+            // Switching away from roles without new ids: drop the role keys.
+            new_targets = Some(Vec::new());
+        }
+
         let effective_ids: Vec<Uuid> = match req.target_ids {
             Some(ref ids) => ids.clone(),
-            None => serde_json::from_value(existing.target_ids.clone()).unwrap_or_default(),
+            None if existing.target_type == target_type::ROLES => Vec::new(),
+            None => target_uuids_from_json(&existing.target_ids),
         };
-        if effective_type != target_type::ALL {
+        if effective_type != target_type::ALL
+            && effective_type != target_type::ROLES
+            && effective_ids.is_empty()
+        {
+            rls.release().await;
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "BAD_REQUEST",
+                    "target_ids required for non-'all' target_type",
+                )),
+            ));
+        }
+        if effective_type != target_type::ALL && effective_type != target_type::ROLES {
             if let Err(err_msg) = validate_target_ids(
                 rls.conn(),
                 tenant.tenant_id,
@@ -531,7 +600,7 @@ pub(super) async fn update_announcement(
         title: req.title,
         content: sanitized_content,
         target_type: req.target_type,
-        target_ids: req.target_ids,
+        target_ids: new_targets,
         scheduled_at: req.scheduled_at,
         comments_enabled: req.comments_enabled,
         acknowledgment_required: req.acknowledgment_required,

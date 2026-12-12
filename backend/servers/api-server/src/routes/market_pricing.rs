@@ -49,12 +49,25 @@ fn to_json_value<T: serde::Serialize>(value: T) -> ApiResult<serde_json::Value> 
     serde_json::to_value(value).map_err(|e| {
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&format!(
-                "Failed to serialize response: {}",
-                e
-            ))),
+            Json(internal_error_body(&e)),
         )
     })
+}
+
+/// Log the real error server-side and return a generic 500 body. Repository
+/// errors here wrap raw sqlx text (constraint/table/column names) that must
+/// never reach the client.
+fn internal_error_body(e: &impl std::fmt::Display) -> ErrorResponse {
+    tracing::error!(error = %e, "market pricing request failed");
+    ErrorResponse::internal_error("An internal error occurred")
+}
+
+/// Log the real error server-side and return a generic 400 body. Used where a
+/// failed write is most likely caused by the submitted data (e.g. a constraint
+/// violation); the raw database message is still not echoed to the client.
+fn bad_request_body(e: &impl std::fmt::Display) -> ErrorResponse {
+    tracing::warn!(error = %e, "market pricing request rejected");
+    ErrorResponse::bad_request("The request could not be processed")
 }
 
 pub fn router() -> Router<AppState> {
@@ -125,7 +138,7 @@ async fn list_regions(
         Ok(regions) => Ok(Json(json!({ "regions": regions }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -145,10 +158,7 @@ async fn create_region(
 
     match s.market_pricing_repo.create_region(org_id, req).await {
         Ok(region) => Ok(Json(to_json_value(region)?)),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -172,7 +182,7 @@ async fn get_region(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -197,10 +207,7 @@ async fn update_region(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Region not found")),
         )),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -225,7 +232,7 @@ async fn delete_region(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -250,7 +257,7 @@ async fn list_data_points(
         Ok(data_points) => Ok(Json(json!({ "data_points": data_points }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -285,10 +292,7 @@ async fn add_data_point(
 
     match s.market_pricing_repo.add_data_point(req).await {
         Ok(data_point) => Ok(Json(to_json_value(data_point)?)),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -338,7 +342,7 @@ async fn get_statistics(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -373,10 +377,7 @@ async fn generate_statistics(
 
     match s.market_pricing_repo.generate_statistics(req).await {
         Ok(stats) => Ok(Json(to_json_value(stats)?)),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -403,7 +404,7 @@ async fn list_recommendations(
         Ok(recs) => Ok(Json(json!({ "recommendations": recs }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -439,7 +440,7 @@ async fn request_recommendation(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(internal_error_body(&e)),
             )
         })?;
 
@@ -458,7 +459,7 @@ async fn request_recommendation(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(internal_error_body(&e)),
             )
         })?;
 
@@ -533,10 +534,7 @@ async fn request_recommendation(
         .await
     {
         Ok(rec) => Ok(Json(to_json_value(rec)?)),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -873,7 +871,7 @@ async fn get_recommendation(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -903,7 +901,7 @@ async fn get_recommendation_details(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(internal_error_body(&e)),
             )
         })?
         .ok_or_else(|| {
@@ -1132,10 +1130,7 @@ async fn accept_recommendation(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Recommendation not found")),
         )),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -1163,10 +1158,7 @@ async fn reject_recommendation(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Recommendation not found")),
         )),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -1194,7 +1186,7 @@ async fn get_pricing_history(
         Ok(history) => Ok(Json(json!({ "history": history }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1224,7 +1216,7 @@ async fn record_price_change(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(internal_error_body(&e)),
             )
         })?;
     let unit = unit.ok_or_else(|| {
@@ -1240,7 +1232,7 @@ async fn record_price_change(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(internal_error_body(&e)),
             )
         })?;
 
@@ -1270,10 +1262,7 @@ async fn record_price_change(
         .await
     {
         Ok(history) => Ok(Json(to_json_value(history)?)),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -1299,7 +1288,7 @@ async fn get_current_rent(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(internal_error_body(&e)),
             )
         })?;
     let unit = unit.ok_or_else(|| {
@@ -1315,7 +1304,7 @@ async fn get_current_rent(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(internal_error_body(&e)),
             )
         })?;
 
@@ -1345,7 +1334,7 @@ async fn get_current_rent(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1369,7 +1358,7 @@ async fn list_cmas(
         Ok(cmas) => Ok(Json(json!({ "analyses": cmas }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1390,10 +1379,7 @@ async fn create_cma(
 
     match s.market_pricing_repo.create_cma(org_id, user_id, req).await {
         Ok(cma) => Ok(Json(to_json_value(cma)?)),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -1417,7 +1403,7 @@ async fn get_cma(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1442,10 +1428,7 @@ async fn update_cma(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("CMA not found")),
         )),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -1470,7 +1453,7 @@ async fn delete_cma(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1501,7 +1484,7 @@ async fn get_cma_properties(
         Ok(props) => Ok(Json(json!({ "properties": props }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1532,10 +1515,7 @@ async fn add_cma_property(
 
     match s.market_pricing_repo.add_property_to_cma(id, req).await {
         Ok(prop) => Ok(Json(to_json_value(prop)?)),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => Err((StatusCode::BAD_REQUEST, Json(bad_request_body(&e)))),
     }
 }
 
@@ -1567,7 +1547,7 @@ async fn get_cma_details(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1610,7 +1590,7 @@ async fn remove_cma_property(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1646,7 +1626,7 @@ async fn recalculate_cma(
         Ok(()) => Ok(Json(json!({ "recalculated": true }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1708,7 +1688,7 @@ async fn get_comparables(
         Ok(comparables) => Ok(Json(json!({ "comparables": comparables }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(internal_error_body(&e)),
         )),
     }
 }
@@ -1741,10 +1721,7 @@ async fn get_pricing_dashboard(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&format!(
-                    "Failed to get portfolio summary: {}",
-                    e
-                ))),
+                Json(internal_error_body(&e)),
             )
         })?;
 
@@ -1855,7 +1832,7 @@ async fn export_pricing_data(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(internal_error_body(&e)),
             )
         })?;
 

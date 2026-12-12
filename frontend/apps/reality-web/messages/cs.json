@@ -1209,7 +1209,11 @@
     "body": "Essential cookies keep the site working. Optional analytics + marketing cookies help us improve it — we won't set them unless you accept.",
     "accept": "Accept all",
     "reject": "Reject optional",
-    "manage": "Cookie settings"
+    "manage": "Cookie settings",
+    "statusAccepted": "You have accepted all cookies.",
+    "statusEssential": "You have allowed only essential cookies.",
+    "statusNone": "You have not made a choice yet.",
+    "saved": "Your choice has been saved."
   },
   "priceAlerts": {
     "h1": "Cenová upozornění",
@@ -1554,6 +1558,8 @@
     "errorTitleRequired": "Název je povinný",
     "errorDescriptionRequired": "Popis je povinný",
     "errorCityRequired": "Město je povinné",
+    "errorStreetRequired": "Ulice je povinná",
+    "errorPostalCodeRequired": "PSČ je povinné",
     "errorPricePositive": "Cena musí být kladné číslo",
     "errorAreaInvalid": "Plocha musí být platné číslo",
     "errorAreaNegative": "Plocha nesmí být záporná",

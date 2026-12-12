@@ -138,11 +138,22 @@ jobs:
   # context regardless.
   check:
     needs: changes
+    # Run even when `changes` failed so the required `check` context is red,
+    # not "skipped" (a skipped required context counts as passing).
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
 
     steps:
+      # If path detection failed/was cancelled, `backend` is empty and every
+      # step below would take the no-op path — fail loudly instead.
+      - name: Fail when change detection did not succeed
+        if: needs.changes.result != 'success'
+        run: |
+          echo "::error::'changes' job did not succeed (${{ needs.changes.result }}); refusing to no-op the required 'check' context."
+          exit 1
+
       - name: Required check satisfied (no backend paths changed)
-        if: needs.changes.outputs.backend != 'true'
+        if: needs.changes.result == 'success' && needs.changes.outputs.backend != 'true'
         run: |
           echo "Pure-frontend PR — no backend/** changes; backend 'check' job not required to run."
 
@@ -564,8 +575,16 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
+      # R30.1: when `changes` failed/was cancelled its `backend` output is empty,
+      # which previously routed this REQUIRED context down the green no-op path.
+      - name: Fail when change detection did not succeed
+        if: needs.changes.result != 'success'
+        run: |
+          echo "::error::'changes' job did not succeed (${{ needs.changes.result }}); failing required 'test' context."
+          exit 1
+
       - name: Required check satisfied (no backend paths changed)
-        if: needs.changes.outputs.backend != 'true'
+        if: needs.changes.result == 'success' && needs.changes.outputs.backend != 'true'
         run: |
           echo "Pure-frontend PR — no backend/** changes; backend 'test' job not required to run."
 

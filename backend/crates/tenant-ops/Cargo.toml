@@ -14,6 +14,8 @@ chrono = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+# spawn_blocking + mpsc for off-runtime tar/gzip I/O in export/restore
+tokio = { workspace = true }
 # NDJSON-in-tarball export format
 tar = "0.4"
 flate2 = "1.0"

@@ -4,7 +4,7 @@ use super::FormRepository;
 use crate::models::{
     form_status, CreateForm, Form, FormListQuery, FormSummary, FormWithDetails, UpdateForm,
 };
-use sqlx::{Executor, PgConnection, Postgres, Row};
+use sqlx::{Connection, Executor, PgConnection, Postgres, Row};
 use uuid::Uuid;
 
 impl FormRepository {
@@ -394,5 +394,80 @@ impl FormRepository {
         .bind(org_id)
         .fetch_one(executor)
         .await
+    }
+
+    /// Duplicates a form (metadata + all fields) as a new draft.
+    ///
+    /// Runs in a single transaction on the caller's RLS connection: the source
+    /// form is read through the `forms_org_isolation` policy (plus an explicit
+    /// `organization_id` filter), so a form from another org is invisible and
+    /// yields `Ok(None)`. The copy is always a `draft`, owned by `user_id`,
+    /// with publish/archive metadata reset and `" (copy)"` appended to the
+    /// title (truncated to keep within the 500-char column).
+    pub async fn duplicate(
+        &self,
+        conn: &mut PgConnection,
+        org_id: Uuid,
+        form_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<Option<Form>, sqlx::Error> {
+        let mut tx = conn.begin().await?;
+
+        let form = sqlx::query_as::<_, Form>(
+            r#"
+            INSERT INTO forms (
+                organization_id, building_id, title, description, category,
+                status, target_type, target_ids, require_signatures,
+                allow_multiple_submissions, submission_deadline, confirmation_message,
+                pdf_template_settings, created_by
+            )
+            SELECT
+                organization_id, building_id, LEFT(title, 493) || ' (copy)', description,
+                category, $1::form_status, target_type, target_ids, require_signatures,
+                allow_multiple_submissions, submission_deadline, confirmation_message,
+                pdf_template_settings, $2
+            FROM forms
+            WHERE id = $3 AND organization_id = $4 AND deleted_at IS NULL
+            RETURNING id, organization_id, building_id, title, description, category,
+                status::text AS status, version, target_type, target_ids, require_signatures,
+                allow_multiple_submissions, submission_deadline, confirmation_message,
+                pdf_template_settings, created_by, updated_by, published_by, published_at,
+                archived_at, created_at, updated_at, deleted_at
+            "#,
+        )
+        .bind(form_status::DRAFT)
+        .bind(user_id)
+        .bind(form_id)
+        .bind(org_id)
+        .fetch_optional(&mut *tx)
+        .await?;
+
+        let Some(form) = form else {
+            tx.rollback().await?;
+            return Ok(None);
+        };
+
+        sqlx::query(
+            r#"
+            INSERT INTO form_fields (
+                form_id, field_key, label, field_type, required,
+                help_text, placeholder, default_value, validation_rules,
+                options, field_order, width, section, conditional_display
+            )
+            SELECT
+                $1, field_key, label, field_type, required,
+                help_text, placeholder, default_value, validation_rules,
+                options, field_order, width, section, conditional_display
+            FROM form_fields
+            WHERE form_id = $2
+            "#,
+        )
+        .bind(form.id)
+        .bind(form_id)
+        .execute(&mut *tx)
+        .await?;
+
+        tx.commit().await?;
+        Ok(Some(form))
     }
 }

@@ -86,32 +86,92 @@ pub async fn export_tenant(
         format_version: 1,
     };
 
-    let file = std::fs::File::create(&tarball_path)?;
-    let gz = GzEncoder::new(file, Compression::default());
-    let mut tar = tar::Builder::new(gz);
+    // gzip/tar encoding and file I/O are synchronous and CPU-heavy for a
+    // large tenant, so they run on a blocking thread. The async side streams
+    // one tar entry at a time through a small bounded channel, so at most a
+    // couple of tables' NDJSON are held in memory at once.
+    let (tx, mut rx) = tokio::sync::mpsc::channel::<(String, Vec<u8>)>(2);
+    let writer_path = tarball_path.clone();
+    let writer = tokio::task::spawn_blocking(move || -> TenantOpsResult<u64> {
+        let file = std::fs::File::create(&writer_path)?;
+        let gz = GzEncoder::new(file, Compression::default());
+        let mut tar = tar::Builder::new(gz);
+        while let Some((path, data)) = rx.blocking_recv() {
+            write_tar_entry(&mut tar, &path, &data)?;
+        }
+        // `into_inner` writes the tar trailer; `finish` writes the gzip
+        // footer. Both must complete before the size is measured.
+        let gz = tar
+            .into_inner()
+            .map_err(|e| TenantOpsError::Tarball(e.to_string()))?;
+        let file = gz
+            .finish()
+            .map_err(|e| TenantOpsError::Tarball(e.to_string()))?;
+        file.sync_all()?;
+        Ok(file.metadata()?.len())
+    });
+
+    let produced = produce_export_entries(&mut conn, manifest, &metadata, org_id, &tx).await;
+    // Closing the channel lets the writer finalize the archive.
+    drop(tx);
+    let written = writer
+        .await
+        .map_err(|e| TenantOpsError::Tarball(format!("export writer task failed: {e}")))
+        .and_then(|r| r);
+
+    // A writer failure is the root cause when both fail (the producer then
+    // only sees a closed channel). Never leave a truncated archive behind.
+    let (bytes_written, (total_rows, tables_count)) = match (written, produced) {
+        (Ok(bytes), Ok(counts)) => (bytes, counts),
+        (Err(e), _) | (Ok(_), Err(e)) => {
+            let _ = std::fs::remove_file(&tarball_path);
+            return Err(e);
+        }
+    };
+
+    Ok(TenantExport {
+        tarball_path,
+        bytes_written,
+        rows_exported: total_rows,
+        tables_exported: tables_count,
+        metadata,
+    })
+}
+
+/// Async half of [`export_tenant`]: query each table and hand its NDJSON to
+/// the blocking tar writer. Returns `(rows_exported, tables_exported)`.
+async fn produce_export_entries(
+    conn: &mut sqlx::PgConnection,
+    manifest: &TenantDataManifest,
+    metadata: &TenantExportMetadata,
+    org_id: Uuid,
+    tx: &tokio::sync::mpsc::Sender<(String, Vec<u8>)>,
+) -> TenantOpsResult<(u64, u32)> {
+    let send = |path: String, data: Vec<u8>| async move {
+        tx.send((path, data))
+            .await
+            .map_err(|_| TenantOpsError::Tarball("export writer stopped".into()))
+    };
 
     // 1. metadata.json
-    let metadata_bytes = serde_json::to_vec_pretty(&metadata)?;
-    write_tar_entry(&mut tar, "metadata.json", &metadata_bytes)?;
+    send("metadata.json".into(), serde_json::to_vec_pretty(metadata)?).await?;
 
     // 2. manifest.json (snapshot copy)
-    let manifest_bytes = serde_json::to_vec_pretty(manifest)?;
-    write_tar_entry(&mut tar, "manifest.json", &manifest_bytes)?;
+    send("manifest.json".into(), serde_json::to_vec_pretty(manifest)?).await?;
 
     // 3. organizations.ndjson — one row, the org itself.
     let mut total_rows: u64 = 0;
     let org_row = serialize_table_to_ndjson(&mut *conn, "organizations", "id", org_id).await?;
-    write_tar_entry(&mut tar, "tables/organizations.ndjson", &org_row.bytes)?;
     total_rows += org_row.row_count;
+    send("tables/organizations.ndjson".into(), org_row.bytes).await?;
 
     // 4. Per-table NDJSON.
     let mut tables_count: u32 = 1;
     for tbl in manifest.own_org_tables() {
         let nd = serialize_table_to_ndjson(&mut *conn, &tbl.table, &tbl.org_column, org_id).await?;
-        let path = format!("tables/{}.ndjson", tbl.table);
-        write_tar_entry(&mut tar, &path, &nd.bytes)?;
         total_rows += nd.row_count;
         tables_count += 1;
+        send(format!("tables/{}.ndjson", tbl.table), nd.bytes).await?;
     }
 
     // Note: Child-table data is reachable through its parent's FK; for a
@@ -124,19 +184,7 @@ pub async fn export_tenant(
     // (If a child table has no org column AND no cascading FK to a parent
     // that does, the manifest extractor would have classified it as
     // unreachable — i.e. it wouldn't be in the manifest at all.)
-    let _ = tables_count; // explicit drop to silence "unused mut" if the loop is empty
-
-    tar.finish()
-        .map_err(|e| TenantOpsError::Tarball(e.to_string()))?;
-    let bytes_written = std::fs::metadata(&tarball_path)?.len();
-
-    Ok(TenantExport {
-        tarball_path,
-        bytes_written,
-        rows_exported: total_rows,
-        tables_exported: tables_count,
-        metadata,
-    })
+    Ok((total_rows, tables_count))
 }
 
 struct NdjsonChunk {

@@ -94,6 +94,32 @@ fn line_input_from_item(item: &InvoiceItem) -> LineInput {
     }
 }
 
+/// Cumulative credit-note limit (UC-ACC-05.7). `already_credited` and
+/// `credit_total` are positive amounts; `existing_credit_notes` counts the
+/// non-cancelled credit notes already raised against the original.
+///
+/// - a credit note must credit something (`credit_total > 0`) → else 400;
+/// - a full reversal is rejected once any credit exists → 409;
+/// - `already_credited + credit_total` may not exceed the original total → 409.
+fn check_credit_limit(
+    original_total: Decimal,
+    already_credited: Decimal,
+    existing_credit_notes: i64,
+    full_reversal: bool,
+    credit_total: Decimal,
+) -> Result<(), StatusCode> {
+    if credit_total <= Decimal::ZERO {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    if full_reversal && existing_credit_notes > 0 {
+        return Err(StatusCode::CONFLICT);
+    }
+    match already_credited.checked_add(credit_total) {
+        Some(cumulative) if cumulative <= original_total => Ok(()),
+        _ => Err(StatusCode::CONFLICT),
+    }
+}
+
 /// Validate the create-invoice payload (UC-ACC-05.1/.2). Mirrors the embedded
 /// MVP's field rules.
 fn validate_create_invoice(data: &CreateInvoice) -> Result<(), StatusCode> {
@@ -691,7 +717,9 @@ pub async fn issue_invoice(
         (status = 200, description = "Updated", body = AccInvoiceExt),
         (status = 400, description = "Invalid rate"),
         (status = 401, description = "Unauthorized"),
-        (status = 403, description = "Forbidden")
+        (status = 403, description = "Forbidden"),
+        (status = 404, description = "Not found"),
+        (status = 409, description = "Invoice is no longer a draft")
     ),
     tag = "Invoices"
 )]
@@ -726,6 +754,13 @@ pub async fn set_exchange_rate(
         })?
         .ok_or(StatusCode::NOT_FOUND)?;
 
+    // The FX rate (and the base-currency equivalent derived from it) is fixed
+    // at issue: rewriting it on an issued/sent/paid/cancelled document would
+    // silently change already-reported VAT/base amounts (UC-ACC-05.4).
+    if invoice.status != "draft" {
+        return Err(StatusCode::CONFLICT);
+    }
+
     // Compute the base-currency equivalent of the document total.
     let doc_total = Money {
         base: invoice.base_amount,
@@ -743,7 +778,8 @@ pub async fn set_exchange_rate(
             tracing::error!("Failed to set exchange rate for {id}: {e}");
             StatusCode::INTERNAL_SERVER_ERROR
         })?
-        .ok_or(StatusCode::NOT_FOUND)?;
+        // None: the draft guard in the UPDATE stopped a concurrent issue.
+        .ok_or(StatusCode::CONFLICT)?;
 
     let entry = audit::record(
         tenant_id,
@@ -787,9 +823,10 @@ pub async fn set_exchange_rate(
     request_body = CreateCreditNoteRequest,
     responses(
         (status = 201, description = "Credit note created", body = AccInvoiceExt),
-        (status = 400, description = "Original not issued"),
+        (status = 400, description = "Original not issued / invalid lines"),
         (status = 401, description = "Unauthorized"),
-        (status = 403, description = "Forbidden")
+        (status = 403, description = "Forbidden"),
+        (status = 409, description = "Credit would exceed the original total, or a full reversal after an earlier credit")
     ),
     tag = "Invoices"
 )]
@@ -820,11 +857,26 @@ pub async fn create_credit_note(
             StatusCode::INTERNAL_SERVER_ERROR
         })?
         .ok_or(StatusCode::NOT_FOUND)?;
-    if original.status == "draft" || original.status == "cancelled" {
+    if original.status == "draft"
+        || original.status == "cancelled"
+        || original.doc_type == "credit_note"
+    {
         // Drafts have no legal number to correct; cancelled documents carry no
-        // receivable to reverse (UC-ACC-05.17).
+        // receivable to reverse (UC-ACC-05.17); a credit note is not itself
+        // credited.
         return Err(StatusCode::BAD_REQUEST);
     }
+
+    // Lock the original and read what has already been credited against it,
+    // so the cumulative limit below is race-free (UC-ACC-05.7).
+    let (already_credited, existing_credit_notes) = state
+        .invoicing_repo
+        .lock_and_sum_credited_rls(&mut *tx, id)
+        .await
+        .map_err(|e| {
+            tracing::error!("Failed to sum existing credit notes for {id}: {e}");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
 
     // Determine which lines to reverse. Empty request items = FULL correction
     // (reverse every original line); otherwise PARTIAL (reverse the supplied
@@ -837,9 +889,15 @@ pub async fn create_credit_note(
         .flatten();
     let mode = rounding_mode_for(company.as_ref().map(|c| c.rounding_mode.as_str()));
 
-    let mut credit_lines: Vec<(String, LineInput)> = Vec::new();
-    if req.items.is_empty() {
-        // Full correction: reverse the persisted original line rows verbatim.
+    // Each credit line carries the qty/price/rate to store plus its POSITIVE
+    // money; the rows and header are persisted negated.
+    let mut credit_lines: Vec<(String, LineInput, Money)> = Vec::new();
+    let full_reversal = req.items.is_empty();
+    let positive = if full_reversal {
+        // Full correction: reverse the persisted original rows AND header
+        // amounts verbatim. Re-computing them (with the company rounding mode)
+        // could differ by a cent from how the original was rounded, so the
+        // credit note would not exactly cancel it.
         let original_items = state
             .accounting_repo
             .find_invoice_items_rls(&mut *tx, id)
@@ -849,29 +907,54 @@ pub async fn create_credit_note(
                 StatusCode::INTERNAL_SERVER_ERROR
             })?;
         for item in &original_items {
-            credit_lines.push((item.description.clone(), line_input_from_item(item)));
-        }
-    } else {
-        // Partial correction: reverse the supplied lines.
-        for item in &req.items {
             credit_lines.push((
                 item.description.clone(),
-                LineInput {
-                    qty: item.qty,
-                    unit_price: item.unit_price,
-                    vat_rate: item.vat_rate,
-                    discount_pct: Decimal::ZERO,
+                line_input_from_item(item),
+                Money {
+                    base: item.base_amount,
+                    vat: item.vat_amount,
+                    total: item.total_amount,
                 },
             ));
         }
-    }
+        Money {
+            base: original.base_amount,
+            vat: original.vat_amount,
+            total: original.total_amount,
+        }
+    } else {
+        // Partial correction: reverse the supplied lines.
+        let mut sum = Money {
+            base: Decimal::ZERO,
+            vat: Decimal::ZERO,
+            total: Decimal::ZERO,
+        };
+        for item in &req.items {
+            let li = LineInput {
+                qty: item.qty,
+                unit_price: item.unit_price,
+                vat_rate: item.vat_rate,
+                discount_pct: Decimal::ZERO,
+            };
+            let m = money::compute_line(&li, mode).map_err(|_| StatusCode::BAD_REQUEST)?;
+            sum.base += m.base;
+            sum.vat += m.vat;
+            sum.total += m.total;
+            credit_lines.push((item.description.clone(), li, m));
+        }
+        sum
+    };
 
-    // Compute the positive totals, then negate to reverse the VAT and base
-    // (UC-ACC-05.7). Building a signed credit-note header keeps the receivables
-    // recompute (EPIC-ACC-09) and VAT records (EPIC-ACC-10) consistent.
-    let line_inputs: Vec<LineInput> = credit_lines.iter().map(|(_, li)| li.clone()).collect();
-    let positive =
-        money::compute_document_total(&line_inputs, mode).map_err(|_| StatusCode::BAD_REQUEST)?;
+    // UC-ACC-05.7 cumulative limit: total credited (existing + this one) may
+    // never exceed the original, and a full reversal is only possible while
+    // nothing has been credited yet.
+    check_credit_limit(
+        original.total_amount,
+        already_credited,
+        existing_credit_notes,
+        full_reversal,
+        positive.total,
+    )?;
 
     let credit_header = AccInvoiceExt {
         // ids/timestamps are DB-defaulted on insert; placeholders here.
@@ -912,8 +995,7 @@ pub async fn create_credit_note(
 
     // Insert signed line rows (negated per-line money) so the credit note's
     // items reconcile to its negative header.
-    for (description, li) in &credit_lines {
-        let m = money::compute_line(li, mode).map_err(|_| StatusCode::BAD_REQUEST)?;
+    for (description, li, m) in &credit_lines {
         state
             .invoicing_repo
             .insert_invoice_item_signed_rls(
@@ -1678,6 +1760,51 @@ mod tests {
         // Zero/negative balance → QR omitted (UC-ACC-05.8).
         assert!(super::hooks::payment_spayd("SK...", Decimal::ZERO, "EUR", None).is_none());
         assert!(super::hooks::payment_spayd("SK...", d("-5.00"), "EUR", None).is_none());
+    }
+
+    #[test]
+    fn credit_limit_allows_partials_up_to_the_original_total() {
+        assert_eq!(
+            check_credit_limit(d("100"), d("0"), 0, false, d("40")),
+            Ok(())
+        );
+        assert_eq!(
+            check_credit_limit(d("100"), d("40"), 1, false, d("60")),
+            Ok(())
+        );
+        assert_eq!(
+            check_credit_limit(d("100"), d("0"), 0, true, d("100")),
+            Ok(())
+        );
+    }
+
+    #[test]
+    fn credit_limit_rejects_over_crediting() {
+        // Partial line larger than the original.
+        assert_eq!(
+            check_credit_limit(d("100"), d("0"), 0, false, d("100.01")),
+            Err(StatusCode::CONFLICT)
+        );
+        // Cumulative partials exceeding the original.
+        assert_eq!(
+            check_credit_limit(d("100"), d("60"), 1, false, d("40.01")),
+            Err(StatusCode::CONFLICT)
+        );
+        // Repeated full reversal.
+        assert_eq!(
+            check_credit_limit(d("100"), d("100"), 1, true, d("100")),
+            Err(StatusCode::CONFLICT)
+        );
+        // Full reversal after a partial credit.
+        assert_eq!(
+            check_credit_limit(d("100"), d("10"), 1, true, d("100")),
+            Err(StatusCode::CONFLICT)
+        );
+        // Nothing to credit.
+        assert_eq!(
+            check_credit_limit(d("100"), d("0"), 0, false, d("0")),
+            Err(StatusCode::BAD_REQUEST)
+        );
     }
 
     #[test]

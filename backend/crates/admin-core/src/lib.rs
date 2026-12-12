@@ -24,7 +24,10 @@ pub mod impersonation;
 pub mod mfa;
 pub mod settings_store;
 
-pub use audit::{AuditOutcome, AuditWriter, NoopAuditWriter, PgAuditWriter, RecordedAuditEvent};
+pub use audit::{
+    normalize_audit_reason, AuditOutcome, AuditWriter, NoopAuditWriter, PgAuditWriter,
+    RecordedAuditEvent,
+};
 pub use capability::{
     Capability, CapabilityGrant, CapabilityGrantsRepository, CapabilityRegistry,
     PgCapabilityGrantsRepository,

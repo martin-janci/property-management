@@ -5,11 +5,11 @@
 
 use crate::models::financial::{
     ARReportEntry, ARReportTotals, AccountTransaction, AccountsReceivableReport, CreateFeeSchedule,
-    CreateFinancialAccount, CreateInvoice, CreateTransaction, FeeSchedule, FinancialAccount,
-    FinancialAccountResponse, Invoice, InvoiceItem, InvoiceResponse, InvoiceStatus, LateFeeConfig,
-    ListInvoicesResponse, NewPaymentWebhookDeadLetter, OnlinePaymentSession, Payment,
-    PaymentAllocation, PaymentResponse, PaymentWebhookDeadLetter, RecordPayment, ReminderSchedule,
-    TransactionType, UnitCreditBalance, UnitFee,
+    CreateFinancialAccount, CreateInvoice, CreateInvoiceItem, CreateTransaction, FeeSchedule,
+    FinancialAccount, FinancialAccountResponse, Invoice, InvoiceItem, InvoiceResponse,
+    InvoiceStatus, LateFeeConfig, ListInvoicesResponse, NewPaymentWebhookDeadLetter,
+    OnlinePaymentSession, Payment, PaymentAllocation, PaymentResponse, PaymentWebhookDeadLetter,
+    RecordPayment, ReminderSchedule, TransactionType, UnitCreditBalance, UnitFee,
 };
 use crate::DbPool;
 use chrono::{NaiveDate, Utc};
@@ -29,6 +29,46 @@ pub struct PaymentListFilter {
     pub from_date: Option<NaiveDate>,
     /// Only payments made on or before this date.
     pub to_date: Option<NaiveDate>,
+}
+
+/// Per-line and document totals of a new invoice, computed with checked
+/// `Decimal` arithmetic.
+#[derive(Debug, Clone, PartialEq)]
+pub struct InvoiceAmounts {
+    /// `(amount, tax_amount)` per request line, in request order.
+    pub lines: Vec<(Decimal, Option<Decimal>)>,
+    pub subtotal: Decimal,
+    pub tax_amount: Decimal,
+    pub total: Decimal,
+}
+
+/// Compute invoice line and document totals from request items. Returns `None`
+/// when any multiplication/addition overflows the `Decimal` range (request
+/// supplied `quantity * unit_price` must never panic the server).
+pub fn compute_invoice_amounts(items: &[CreateInvoiceItem]) -> Option<InvoiceAmounts> {
+    let hundred = Decimal::from(100);
+    let mut lines = Vec::with_capacity(items.len());
+    let mut subtotal = Decimal::ZERO;
+    let mut tax_amount = Decimal::ZERO;
+    for item in items {
+        let amount = item.quantity.checked_mul(item.unit_price)?;
+        let tax = match item.tax_rate {
+            Some(rate) => Some(amount.checked_mul(rate)?.checked_div(hundred)?),
+            None => None,
+        };
+        subtotal = subtotal.checked_add(amount)?;
+        if let Some(t) = tax {
+            tax_amount = tax_amount.checked_add(t)?;
+        }
+        lines.push((amount, tax));
+    }
+    let total = subtotal.checked_add(tax_amount)?;
+    Some(InvoiceAmounts {
+        lines,
+        subtotal,
+        tax_amount,
+        total,
+    })
 }
 
 /// Repository for financial operations.
@@ -544,17 +584,16 @@ impl FinancialRepository {
     ) -> Result<InvoiceResponse, SqlxError> {
         let issue_date = Utc::now().date_naive();
 
-        // Calculate totals
-        let mut subtotal = Decimal::ZERO;
-        let mut tax_amount = Decimal::ZERO;
-        for item in &data.items {
-            let item_amount = item.quantity * item.unit_price;
-            subtotal += item_amount;
-            if let Some(tax_rate) = item.tax_rate {
-                tax_amount += item_amount * tax_rate / Decimal::from(100);
-            }
-        }
-        let total = subtotal + tax_amount;
+        // Calculate totals with checked arithmetic: quantity/unit_price come
+        // from the request, and an unchecked `Decimal` multiply panics on
+        // overflow. Handlers pre-validate via `compute_invoice_amounts` and
+        // return 400; this is the defensive repo-level guard.
+        let amounts = compute_invoice_amounts(&data.items).ok_or_else(|| {
+            SqlxError::Protocol("invoice amounts overflow the decimal range".into())
+        })?;
+        let subtotal = amounts.subtotal;
+        let tax_amount = amounts.tax_amount;
+        let total = amounts.total;
 
         // Create invoice with generated invoice number
         let invoice = sqlx::query_as::<_, Invoice>(
@@ -585,12 +624,9 @@ impl FinancialRepository {
 
         // Create invoice items
         let mut items = Vec::new();
-        for (idx, item_data) in data.items.into_iter().enumerate() {
-            let item_amount = item_data.quantity * item_data.unit_price;
-            let item_tax = item_data
-                .tax_rate
-                .map(|r| item_amount * r / Decimal::from(100));
-
+        for (idx, (item_data, (item_amount, item_tax))) in
+            data.items.into_iter().zip(amounts.lines).enumerate()
+        {
             let item = sqlx::query_as::<_, InvoiceItem>(
                 r#"
                 INSERT INTO invoice_items (
@@ -788,11 +824,20 @@ impl FinancialRepository {
     }
 
     /// Mark invoice as sent.
+    ///
+    /// Only a `draft` transitions to `sent`; re-sending a `sent`/`overdue`
+    /// invoice just refreshes `sent_at` and keeps its status. `paid`,
+    /// `partial`, `cancelled` and `void` invoices are never touched (returns
+    /// `None`), so a send can no longer downgrade a settled invoice.
     pub async fn mark_invoice_sent(&self, id: Uuid) -> Result<Option<Invoice>, SqlxError> {
         sqlx::query_as::<_, Invoice>(
             r#"
-            UPDATE invoices SET status = 'sent', sent_at = NOW(), updated_at = NOW()
+            UPDATE invoices
+            SET status = CASE WHEN status = 'draft' THEN 'sent'::invoice_status ELSE status END,
+                sent_at = NOW(),
+                updated_at = NOW()
             WHERE id = $1
+              AND status IN ('draft', 'sent', 'overdue')
             RETURNING *
             "#,
         )
@@ -1580,8 +1625,12 @@ impl FinancialRepository {
         .await
     }
 
-    /// Get overdue invoices.
-    pub async fn get_overdue_invoices(&self, org_id: Uuid) -> Result<Vec<Invoice>, SqlxError> {
+    /// Get overdue invoices, optionally limited to units of one building.
+    pub async fn get_overdue_invoices(
+        &self,
+        org_id: Uuid,
+        building_id: Option<Uuid>,
+    ) -> Result<Vec<Invoice>, SqlxError> {
         sqlx::query_as::<_, Invoice>(
             r#"
             SELECT * FROM invoices
@@ -1589,10 +1638,12 @@ impl FinancialRepository {
             AND status IN ('sent', 'partial')
             AND due_date < CURRENT_DATE
             AND balance_due > 0
+            AND ($2::uuid IS NULL OR unit_id IN (SELECT id FROM units WHERE building_id = $2))
             ORDER BY due_date ASC
             "#,
         )
         .bind(org_id)
+        .bind(building_id)
         .fetch_all(&self.pool)
         .await
     }
@@ -1922,19 +1973,77 @@ impl FinancialRepository {
         // `Utc::now().date_naive()`, so the scheduler and the trigger share one
         // definition of "overdue" regardless of process vs DB timezone (#1769
         // finding 2).
+        //
+        // R19.3: the flip and the escalation-outbox row are written in ONE
+        // statement (data-modifying CTE), so the escalation notification can't
+        // be lost if the scheduler fails between committing the status change
+        // and dispatching. `reminder_logs` rows with `reminder_type =
+        // 'escalation'` and `delivered_at IS NULL AND failed_at IS NULL` are
+        // pending; see `find_invoices_pending_overdue_escalation`.
         sqlx::query_as::<_, Invoice>(
             r#"
-            UPDATE invoices
-            SET status = 'overdue', updated_at = NOW()
-            WHERE status IN ('sent', 'partial')
-              AND due_date < CURRENT_DATE - make_interval(days => $1)
-              AND balance_due > 0
-            RETURNING *
+            WITH flipped AS (
+                UPDATE invoices
+                SET status = 'overdue', updated_at = NOW()
+                WHERE status IN ('sent', 'partial')
+                  AND due_date < CURRENT_DATE - make_interval(days => $1)
+                  AND balance_due > 0
+                RETURNING *
+            ), queued AS (
+                INSERT INTO reminder_logs (invoice_id, reminder_type, channel)
+                SELECT id, 'escalation', 'in_app' FROM flipped
+            )
+            SELECT * FROM flipped
             "#,
         )
         .bind(grace_period_days as i32)
         .fetch_all(&self.pool)
         .await
+    }
+
+    /// Overdue invoices whose escalation notification is still pending (an
+    /// undelivered, unfailed `reminder_logs` 'escalation' row written by
+    /// [`Self::transition_invoices_to_overdue`]). Rows older than 7 days are
+    /// no longer retried. Backs the scheduler's retrying escalation dispatch.
+    pub async fn find_invoices_pending_overdue_escalation(
+        &self,
+    ) -> Result<Vec<Invoice>, SqlxError> {
+        sqlx::query_as::<_, Invoice>(
+            r#"
+            SELECT i.* FROM invoices i
+            WHERE i.status = 'overdue'
+              AND EXISTS (
+                  SELECT 1 FROM reminder_logs r
+                  WHERE r.invoice_id = i.id
+                    AND r.reminder_type = 'escalation'
+                    AND r.delivered_at IS NULL
+                    AND r.failed_at IS NULL
+                    AND r.sent_at > NOW() - INTERVAL '7 days'
+              )
+            "#,
+        )
+        .fetch_all(&self.pool)
+        .await
+    }
+
+    /// Mark an invoice's pending overdue-escalation outbox row(s) delivered.
+    pub async fn mark_overdue_escalation_delivered(
+        &self,
+        invoice_id: Uuid,
+    ) -> Result<(), SqlxError> {
+        sqlx::query(
+            r#"
+            UPDATE reminder_logs SET delivered_at = NOW()
+            WHERE invoice_id = $1
+              AND reminder_type = 'escalation'
+              AND delivered_at IS NULL
+              AND failed_at IS NULL
+            "#,
+        )
+        .bind(invoice_id)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
     }
 }
 
@@ -1946,3 +2055,43 @@ impl FinancialRepository {
 // unit tests were removed (#1769 finding-3 / #1790 finding-5): they re-derived
 // the date inequality as local closures and asserted on those, so they passed
 // regardless of the shipped SQL and gave false confidence.
+
+#[cfg(test)]
+mod invoice_amount_tests {
+    use super::*;
+
+    fn item(qty: Decimal, price: Decimal, tax: Option<Decimal>) -> CreateInvoiceItem {
+        CreateInvoiceItem {
+            description: "x".into(),
+            quantity: qty,
+            unit_price: price,
+            tax_rate: tax,
+            fee_schedule_id: None,
+            meter_reading_id: None,
+        }
+    }
+
+    #[test]
+    fn computes_lines_and_totals() {
+        let a = compute_invoice_amounts(&[
+            item(Decimal::from(2), Decimal::from(50), Some(Decimal::from(20))),
+            item(Decimal::ONE, Decimal::from(10), None),
+        ])
+        .unwrap();
+        assert_eq!(a.lines[0], (Decimal::from(100), Some(Decimal::from(20))));
+        assert_eq!(a.lines[1], (Decimal::from(10), None));
+        assert_eq!(a.subtotal, Decimal::from(110));
+        assert_eq!(a.tax_amount, Decimal::from(20));
+        assert_eq!(a.total, Decimal::from(130));
+    }
+
+    #[test]
+    fn overflow_returns_none_instead_of_panicking() {
+        assert!(compute_invoice_amounts(&[item(Decimal::MAX, Decimal::from(2), None)]).is_none());
+        assert!(compute_invoice_amounts(&[
+            item(Decimal::MAX, Decimal::ONE, None),
+            item(Decimal::MAX, Decimal::ONE, None),
+        ])
+        .is_none());
+    }
+}
