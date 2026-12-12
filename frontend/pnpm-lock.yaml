@@ -241,8 +241,8 @@ importers:
         specifier: ~55.0.20
         version: 55.0.22(expo@57.0.18)(react-native@0.88.1)(react@19.2.0)
       expo-status-bar:
-        specifier: ~57.0.1
-        version: 57.0.1(expo@57.0.18)(react-native@0.88.1)(react@19.2.0)
+        specifier: ~58.0.5
+        version: 58.0.6(expo@57.0.18)(react-native@0.88.1)(react@19.2.0)
       i18next:
         specifier: ^26.7.1
         version: 26.7.1(typescript@5.9.3)
@@ -5374,7 +5374,7 @@ packages:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@25.9.5)(@vitest/coverage-v8@5.1.2)(jsdom@29.1.1)(msw@2.15.0)(vite@8.3.7)
+      vitest: 5.1.2(@types/node@25.9.5)(@vitest/coverage-v8@5.1.2)(jsdom@29.1.1)(msw@2.15.0)(vite@8.3.6)
     dev: true
 
   /@vitest/istanbul-lib-coverage@2.1.2:
@@ -7003,8 +7003,8 @@ packages:
       - supports-color
     dev: false
 
-  /expo-status-bar@57.0.1(expo@57.0.18)(react-native@0.88.1)(react@19.2.0):
-    resolution: {integrity: sha512-Xwaq1gAoVRWx5dPG5VhT5RSbnI9OilhZnO5qoPBnUaBAa5VzRzfdS8q0/bsPt0jR2DKLtGuP0bQ6efMJ4RIMDg==}
+  /expo-status-bar@58.0.6(expo@57.0.18)(react-native@0.88.1)(react@19.2.0):
+    resolution: {integrity: sha512-gIIWZtPJlLmVBpsEfNxVZ+w0K0vahcVUxtqEt+JyaZ62hONFljnNVf4OCGUPu6dEaR+Tur9/EkkfYf+Gwynuag==}
     peerDependencies:
       expo: '*'
       react: 19.2.0
