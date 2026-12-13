@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-13T17:26:52Z",
+  "archived_at": "2026-12-13T18:38:05Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -8739,6 +8739,20 @@
         "merged_at": null,
         "at": "2026-11-27T04:34:28Z"
       }
+    },
+    {
+      "id": "code-review-api-handlers-voice-timing-cmp-retry1",
+      "action": "[RESOLVED-OBSOLETE: finding already fixed on dev; stale retry] api handlers voice timing cmp [retry 1/2 of failed code-review-api-handlers-voice-timing-cmp]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-api-handlers-voice-timing-cmp reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T04:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-api-handlers-voice-timing-cmp",
+      "retry_round": 1
     },
     {
       "id": "code-review-api-handlers-voice-webhook-auth-extractor",
@@ -22531,6 +22545,20 @@
         "merged_at": null,
         "at": "2026-11-27T10:24:30Z"
       }
+    },
+    {
+      "id": "code-review-reality-server-sso-client-no-timeout-retry1",
+      "action": "[RESOLVED-OBSOLETE: finding already fixed on dev; stale retry] reality server sso client no timeout [retry 1/2 of failed code-review-reality-server-sso-client-no-timeout]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-reality-server-sso-client-no-timeout reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T08:36:18Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-reality-server-sso-client-no-timeout",
+      "retry_round": 1
     },
     {
       "id": "code-review-reality-server-sso-http-no-timeout",
