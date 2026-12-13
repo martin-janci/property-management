@@ -13,6 +13,7 @@ import { type FormEvent, useState } from 'react';
 // non-localized route (matches the login + SSO callback pages).
 import { Link, useRouter } from '@/i18n/routing';
 import { AuthApiError, register } from '@/lib/auth-api';
+import { useAuthErrorMessage } from '@/lib/auth-error';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
@@ -28,6 +29,7 @@ interface FieldErrors {
 export default function RegisterPage() {
   const router = useRouter();
   const t = useTranslations('pages.register');
+  const describeAuthError = useAuthErrorMessage();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -64,10 +66,8 @@ export default function RegisterPage() {
     } catch (error) {
       if (error instanceof AuthApiError && error.status === 409) {
         setErrors({ email: t('emailTaken') });
-      } else if (error instanceof AuthApiError) {
-        setGeneralError(error.message);
       } else {
-        setGeneralError(t('genericError'));
+        setGeneralError(describeAuthError(error, t('genericError')));
       }
     } finally {
       setIsSubmitting(false);

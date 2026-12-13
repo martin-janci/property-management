@@ -14,12 +14,14 @@ import { type FormEvent, Suspense, useState } from 'react';
 // non-localized route (matches the login + SSO callback pages). `useSearchParams`
 // still comes from `next/navigation` (next-intl does not re-export it).
 import { Link, useRouter } from '@/i18n/routing';
-import { AuthApiError, confirmPasswordReset } from '@/lib/auth-api';
+import { confirmPasswordReset } from '@/lib/auth-api';
+import { useAuthErrorMessage } from '@/lib/auth-error';
 
 const MIN_PASSWORD = 8;
 
 function ResetForm() {
   const t = useTranslations('pages.resetPassword');
+  const describeAuthError = useAuthErrorMessage();
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token') ?? '';
@@ -77,11 +79,7 @@ function ResetForm() {
       await confirmPasswordReset(token, password);
       setSuccess(true);
     } catch (error) {
-      if (error instanceof AuthApiError) {
-        setGeneralError(error.message);
-      } else {
-        setGeneralError(t('genericError'));
-      }
+      setGeneralError(describeAuthError(error, t('genericError')));
     } finally {
       setIsSubmitting(false);
     }

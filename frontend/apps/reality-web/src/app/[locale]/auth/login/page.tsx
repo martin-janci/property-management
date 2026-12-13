@@ -29,6 +29,7 @@ import { FieldInput } from '@/components/forms';
 import { Link, useRouter } from '@/i18n/routing';
 import { AuthApiError, login } from '@/lib/auth-api';
 import { useAuth } from '@/lib/auth-context';
+import { useAuthErrorMessage } from '@/lib/auth-error';
 import { sanitizeRedirectPath } from '@/lib/sanitize-url';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -42,6 +43,7 @@ function LoginForm() {
   // URL (open redirect) — see `sanitizeRedirectPath`.
   const redirectTo = sanitizeRedirectPath(searchParams.get('redirect'));
   const t = useTranslations('auth.login');
+  const describeAuthError = useAuthErrorMessage();
   // refreshSession() picks up the bearer token written to localStorage by
   // auth-api.login() so the header updates without a hard reload.
   const { refreshSession } = useAuth();
@@ -81,11 +83,10 @@ function LoginForm() {
       await refreshSession();
       router.replace(redirectTo);
     } catch (error) {
-      if (error instanceof AuthApiError) {
-        if (error.status === 401) setGeneralError(t('incorrectCredentials'));
-        else setGeneralError(error.message);
+      if (error instanceof AuthApiError && error.status === 401) {
+        setGeneralError(t('incorrectCredentials'));
       } else {
-        setGeneralError(t('genericError'));
+        setGeneralError(describeAuthError(error, t('genericError')));
       }
     } finally {
       setIsSubmitting(false);
