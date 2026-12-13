@@ -235,32 +235,44 @@ impl ReportWorker {
     // ------------------------------------------------------------------
 
     /// Claim and process pending executions. Returns how many were claimed.
+    ///
+    /// Acquires one dedicated connection and guarantees it is cleared (or
+    /// discarded) before it returns to the pool, regardless of how the inner
+    /// pass exits. The fallible work lives in [`Self::drain_scheduled_executions`]
+    /// and uses `?`, so every early return flows through the single
+    /// `clear_or_discard` below instead of repeating it at each exit — a
+    /// forgotten cleanup there would leak the global-read/tenant RLS context
+    /// onto a pooled connection.
     pub async fn process_scheduled_executions(&self, limit: i64) -> Result<usize, String> {
         let mut conn = self
             .pool
             .acquire()
             .await
             .map_err(|e| format!("acquire: {}", e))?;
+        let result = self.drain_scheduled_executions(&mut conn, limit).await;
+        db::tenant_context::clear_or_discard(conn, "report_worker").await;
+        result
+    }
 
-        if let Err(e) = db::tenant_context::set_global_read_context(&mut *conn, true).await {
-            db::tenant_context::clear_or_discard(conn, "report_worker").await;
-            return Err(format!("global read: {}", e));
-        }
+    /// Body of [`Self::process_scheduled_executions`] on an already-acquired
+    /// connection. Uses `?` for early exits; the caller owns the single
+    /// `clear_or_discard` cleanup, so no exit path here can leak tenant context.
+    async fn drain_scheduled_executions(
+        &self,
+        conn: &mut sqlx::PgConnection,
+        limit: i64,
+    ) -> Result<usize, String> {
+        db::tenant_context::set_global_read_context(&mut *conn, true)
+            .await
+            .map_err(|e| format!("global read: {}", e))?;
         let pending = self
             .schedules
             .list_pending_executions(&mut *conn, limit, STALE_RUNNING_MINUTES)
             .await;
-        if let Err(e) = db::tenant_context::set_global_read_context(&mut *conn, false).await {
-            db::tenant_context::clear_or_discard(conn, "report_worker").await;
-            return Err(format!("clear global read: {}", e));
-        }
-        let pending = match pending {
-            Ok(rows) => rows,
-            Err(e) => {
-                db::tenant_context::clear_or_discard(conn, "report_worker").await;
-                return Err(e.to_string());
-            }
-        };
+        db::tenant_context::set_global_read_context(&mut *conn, false)
+            .await
+            .map_err(|e| format!("clear global read: {}", e))?;
+        let pending = pending.map_err(|e| e.to_string())?;
 
         let mut processed = 0;
         for execution in &pending {
@@ -318,7 +330,6 @@ impl ReportWorker {
             }
         }
 
-        db::tenant_context::clear_or_discard(conn, "report_worker").await;
         Ok(processed)
     }
 
