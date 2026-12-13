@@ -41481,6 +41481,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "refactor-documents-core-rs-churn-2026-12-04",
+      "branch": "auto-impl/refactor-documents-core-rs-churn-2026-12-dad5bbfc",
+      "status": "merged",
+      "claimed_at": "2026-12-13T06:34:48Z",
+      "last_updated": "2026-12-13T08:41:57Z",
+      "status_changed_at": "2026-12-13T08:41:57Z",
+      "pr_number": 4099,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4099",
+      "merged_at": "2026-12-13T08:40:22Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4099 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=behavior-preserving dedup of documents/core.rs (-215 lines); fmt+clippy clean, 948/948 non-DB + 33 documents tests pass; 31 env-only fails (DATABASE_URL-unset sqlx::test, CI backend.yml covers); scope_drift: owner pm-tech-lead maps docs/.research but task is rust-backend",
+      "reviewer_summary": "verdict=approve head_oid=58e7e71e426d6c9f8d4f1cac4069a7fee60881f1 note=behavior-preserving dedup verified byte-for-byte; scope_drift benign (single rust-backend file); CI green; review posted as COMMENT (bot is PR author, cannot APPROVE own PR)",
+      "last_reviewed_oid": "58e7e71e426d6c9f8d4f1cac4069a7fee60881f1",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-13T08:38:53Z"
+    },
+    {
       "task_id": "refactor-layout-editor-styles-followthrough-2026-07-23",
       "branch": "auto-impl/refactor-layout-editor-styles-followthro-b232e6df",
       "status": "merged",
@@ -44628,5 +44650,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-13T07:18:38Z"
+  "archived_at": "2026-12-13T08:45:10Z"
 }
