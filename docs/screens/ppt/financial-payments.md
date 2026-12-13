@@ -30,6 +30,14 @@ Stubbed by team audit on 2026-05-18. Route exists in code; flesh out useCases, e
 ## Notes
 
 ### Specific (recent)
+- 2026-12-03 — **API base-URL unified (PR #4008).** The manager-gated `/financial/payments/new`
+  record form lives in `routes/groups/financial-detail.tsx`; its unit picker is fed by the shared
+  `useOrgUnitOptions` helper, which builds a per-building units client with
+  `createBuildingsApi({ baseUrl: API_BASE_URL })`. That `baseUrl` previously read the undeclared
+  `import.meta.env.VITE_API_BASE_URL ?? ''`; it now reads the single source of truth `API_BASE_URL`
+  (from `src/lib/apiBaseUrl.ts`, resolving `VITE_API_URL`). Behaviour is identical when both env
+  vars agree; the fix removes the silent fall-back to the SPA origin when only the documented
+  `VITE_API_URL` was set. No route/component/buildStatus/apiStatus change — docs-only reconcile.
 - 2026-11-18 — **auth guard (PR #3606)**: `/financial/payments` is now wrapped in `<ProtectedRoute>` (auth-only, not role-gated) in `routes/groups/financial.tsx` — previously a bare `<Route>` that rendered the page chrome for an anonymous visitor. Payments is `managerOnly: false` (residents view their own payments), so it stays auth-only; an anonymous visitor is now redirected to `/login` (return URL captured). The manager-gated `/financial/payments/new` record form is unchanged. `buildStatus`/`apiStatus` unchanged. Guard regression-covered by `routes/groups/core-route-groups-auth-guard.route.test.tsx`.
 - 2026-11-04 — **`/financial/payments/new` now registered** (`PaymentForm` →
   `recordPayment`, optional `?unitId=` preselect) in `routes/groups/financial-detail.tsx`,
@@ -58,6 +66,7 @@ Stubbed by team audit on 2026-05-18. Route exists in code; flesh out useCases, e
 
 ## Agent Log
 
+- 2026-12-03 — agent: test-gap-pr-4008-screen-map-drift-ppt — reconciled with merged PR #4008 (`code-review-ppt-web-core-api-base-url-env-split: unify ppt-web core API base URL onto a single VITE_API_URL`). `routes/groups/financial-detail.tsx` (which hosts `/financial/payments/new`, attached to this screen-map) now sources the units-picker client base URL from the new `API_BASE_URL` helper (`src/lib/apiBaseUrl.ts` → `VITE_API_URL`) instead of the divergent/undeclared `VITE_API_BASE_URL`. No route/component/buildStatus/apiStatus change — docs-only.
 - 2026-11-18 — agent: screen-map-drift-pr-3606-ppt — reconciled with merged PR #3606: the previously-bare `/financial/payments` route is now wrapped in `<ProtectedRoute>` (auth-only, `managerOnly: false`) in `routes/groups/financial.tsx`; anonymous visitors redirect to `/login` (return URL captured). No route/component/buildStatus/apiStatus change — docs-only.
 - 2026-11-05 — agent: screen-map-drift-pr-3242-ppt — reconcile i18n drift from PR #3242 (`fix(ppt-web): localize financial, buildings and my-unit pages`, merged 2026-11-04). `PaymentManagementPage` + `PaymentForm`/`RecentPaymentsList`/`ReconciliationTable` moved hardcoded English into `financial.*` i18n keys across en/sk/cs/de/pl/hu; payment-status/method enums map to keys with a raw-value fallback; the raw `common.startDate`/`common.endDate` filter labels were replaced with real keys; money/dates format via `i18n.language`. No frontmatter change — docs-only.
 - 2026-11-04 — agent: r3-nav-roles — "Record payment" only for managers (`onNavigateToRecord` omitted for residents) (audit r3 #14).
