@@ -667,6 +667,15 @@ mod cookie_security_tests {
     use super::super::build_portal_session_cookie;
     use super::super::{build_sso_state_cookie, extract_sso_state_cookie, sso_state_matches};
 
+    /// Return the trimmed `Path=` attribute segment (e.g. `Path=/api/v1/sso`)
+    /// from a Set-Cookie header string, if present.
+    fn cookie_path_attr(cookie: &str) -> Option<&str> {
+        cookie
+            .split(';')
+            .map(str::trim)
+            .find(|seg| seg.starts_with("Path="))
+    }
+
     #[test]
     fn sso_state_cookie_is_lax_httponly_secure_and_callback_scoped() {
         let c = build_sso_state_cookie("abc", 600);
@@ -804,13 +813,9 @@ mod cookie_security_tests {
     #[test]
     fn portal_session_cookie_path_has_no_trailing_slash() {
         let cookie = build_portal_session_cookie("tok", 3600).expect("valid");
-        let path_attr = cookie
-            .split(';')
-            .find(|seg| seg.trim().starts_with("Path="))
-            .expect("Path attribute must be present");
+        let path_attr = cookie_path_attr(&cookie).expect("Path attribute must be present");
         assert_eq!(
-            path_attr.trim(),
-            "Path=/api/v1/sso",
+            path_attr, "Path=/api/v1/sso",
             "Cookie Path must be exactly /api/v1/sso (no trailing slash): {cookie}"
         );
     }
@@ -824,16 +829,9 @@ mod cookie_security_tests {
         let set_cookie = build_portal_session_cookie("my.session.token", 604800).expect("set");
         let clear_cookie = build_portal_session_cookie("", 0).expect("clear");
 
-        let extract_path = |c: &str| -> String {
-            c.split(';')
-                .find(|seg| seg.trim().starts_with("Path="))
-                .map(|seg| seg.trim().to_string())
-                .unwrap_or_default()
-        };
-
         assert_eq!(
-            extract_path(&set_cookie),
-            extract_path(&clear_cookie),
+            cookie_path_attr(&set_cookie).unwrap_or_default(),
+            cookie_path_attr(&clear_cookie).unwrap_or_default(),
             "Set-cookie and clear-cookie must carry the same Path; set={set_cookie}, clear={clear_cookie}"
         );
     }
