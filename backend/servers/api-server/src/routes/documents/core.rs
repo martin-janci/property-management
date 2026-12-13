@@ -40,6 +40,175 @@ pub const MAX_DESCRIPTION_LENGTH: usize = 5000;
 pub const MAX_FOLDER_NAME_LENGTH: usize = 255;
 
 // ============================================================================
+// Shared error builders & guards
+// ============================================================================
+//
+// The core document handlers repeated the same error tuples and the same
+// "fetch-or-404 / creator-or-manager / non-manager read gate" blocks almost
+// verbatim. These helpers centralise those shapes without changing any status
+// code, error `code`, message, or log line — purely a readability/dedup pass.
+
+/// 404 for a document that does not exist (or is invisible cross-tenant).
+fn document_not_found() -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::NOT_FOUND,
+        Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
+    )
+}
+
+/// 500 with the shared `INTERNAL_ERROR` code and a caller-supplied message.
+fn internal_error(message: &str) -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::INTERNAL_SERVER_ERROR,
+        Json(ErrorResponse::new("INTERNAL_ERROR", message)),
+    )
+}
+
+/// 400 with the shared `BAD_REQUEST` code and a caller-supplied message.
+fn bad_request(message: impl Into<String>) -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::BAD_REQUEST,
+        Json(ErrorResponse::new("BAD_REQUEST", message)),
+    )
+}
+
+/// 503 used whenever the S3-backed storage service is not configured.
+fn storage_not_configured() -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::SERVICE_UNAVAILABLE,
+        Json(ErrorResponse::new(
+            "STORAGE_NOT_CONFIGURED",
+            "Document storage is not configured. Please contact support.",
+        )),
+    )
+}
+
+/// Reject a title longer than [`MAX_TITLE_LENGTH`].
+fn check_title_length(title: &str) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    if title.len() > MAX_TITLE_LENGTH {
+        return Err(bad_request(format!(
+            "Title exceeds maximum length of {MAX_TITLE_LENGTH} characters"
+        )));
+    }
+    Ok(())
+}
+
+/// Reject a description longer than [`MAX_DESCRIPTION_LENGTH`].
+fn check_description_length(
+    description: Option<&str>,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    if let Some(desc) = description {
+        if desc.len() > MAX_DESCRIPTION_LENGTH {
+            return Err(bad_request(format!(
+                "Description exceeds maximum length of {MAX_DESCRIPTION_LENGTH} characters"
+            )));
+        }
+    }
+    Ok(())
+}
+
+/// Reject a category that is not in [`document_category::ALL`].
+fn check_category(category: &str) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    if !document_category::ALL.contains(&category) {
+        return Err(bad_request("Invalid category"));
+    }
+    Ok(())
+}
+
+/// Borrow the configured storage service or fail with a 503.
+///
+/// `unavailable_context` is the tail of the `tracing::error!` line
+/// (`"Storage service not configured — {unavailable_context}"`) so each call
+/// site keeps its original diagnostic wording.
+fn require_storage<'a>(
+    storage: Option<&'a integrations::StorageService>,
+    unavailable_context: &str,
+) -> Result<&'a integrations::StorageService, (StatusCode, Json<ErrorResponse>)> {
+    storage.ok_or_else(|| {
+        tracing::error!("Storage service not configured — {unavailable_context}");
+        storage_not_configured()
+    })
+}
+
+/// Fetch a document by id via the RLS pool, mapping absence to 404 and a DB
+/// error to 500 — the shape every mutate/read handler shared verbatim.
+async fn find_document_or_error(
+    state: &AppState,
+    rls: &mut RlsConnection,
+    id: Uuid,
+) -> Result<Document, (StatusCode, Json<ErrorResponse>)> {
+    match state
+        .document_repo
+        .find_by_id_rls(&mut **rls.conn(), id)
+        .await
+    {
+        Ok(Some(d)) => Ok(d),
+        Ok(None) => Err(document_not_found()),
+        Err(e) => {
+            tracing::error!("Failed to find document: {}", e);
+            Err(internal_error("Failed to find document"))
+        }
+    }
+}
+
+/// Only the document's creator or an org manager may mutate it.
+///
+/// `action` is spliced into the shared `FORBIDDEN` message
+/// (`"Only the document creator or managers can {action}"`).
+fn ensure_can_modify(
+    document: &Document,
+    user_id: Uuid,
+    is_manager: bool,
+    action: &str,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    if document.created_by == user_id || is_manager {
+        return Ok(());
+    }
+    Err((
+        StatusCode::FORBIDDEN,
+        Json(ErrorResponse::new(
+            "FORBIDDEN",
+            format!("Only the document creator or managers can {action}"),
+        )),
+    ))
+}
+
+/// Enforce the non-manager read gate shared by download and preview.
+///
+/// Managers bypass the check (their RLS policy already grants org-wide access).
+/// For everyone else the membership-free scopes ([`document_access_allowed`])
+/// are OR'd with building/unit membership ([`scope_membership_allows`], resolved
+/// from the caller's memberships; a DB error there fails closed). On denial the
+/// document is reported as 404 so its existence is never leaked (GH #1413).
+async fn ensure_document_read_access(
+    state: &AppState,
+    rls: &mut RlsConnection,
+    tenant: &ValidatedTenantExtractor,
+    user_id: Uuid,
+    document: &Document,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    if tenant.role.is_manager() {
+        return Ok(());
+    }
+    let user_role = tenant.role.to_string().to_lowercase().replace(' ', "_");
+    let (building_ids, unit_ids) = state
+        .document_repo
+        .user_scope_memberships_rls(&mut **rls.conn(), user_id)
+        .await
+        .unwrap_or_else(|e| {
+            tracing::error!(error = %e, "Failed to resolve user scope memberships");
+            (Vec::new(), Vec::new())
+        });
+    if document_access_allowed(document, user_id, &user_role)
+        || scope_membership_allows(document, &building_ids, &unit_ids)
+    {
+        Ok(())
+    } else {
+        Err(document_not_found())
+    }
+}
+
+// ============================================================================
 // Response Types
 // ============================================================================
 
@@ -534,34 +703,10 @@ async fn create_document(
     let org_id = tenant.tenant_id;
 
     // Validate title length
-    if req.title.len() > MAX_TITLE_LENGTH {
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new(
-                "BAD_REQUEST",
-                format!(
-                    "Title exceeds maximum length of {} characters",
-                    MAX_TITLE_LENGTH
-                ),
-            )),
-        ));
-    }
+    check_title_length(&req.title)?;
 
     // Validate description length
-    if let Some(ref desc) = req.description {
-        if desc.len() > MAX_DESCRIPTION_LENGTH {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new(
-                    "BAD_REQUEST",
-                    format!(
-                        "Description exceeds maximum length of {} characters",
-                        MAX_DESCRIPTION_LENGTH
-                    ),
-                )),
-            ));
-        }
-    }
+    check_description_length(req.description.as_deref())?;
 
     // Validate file size
     if req.size_bytes > MAX_FILE_SIZE {
@@ -602,20 +747,12 @@ async fn create_document(
     validate_file_key_org_scope(&req.file_key, org_id)?;
 
     // Validate category
-    if !document_category::ALL.contains(&req.category.as_str()) {
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new("BAD_REQUEST", "Invalid category")),
-        ));
-    }
+    check_category(&req.category)?;
 
     // Validate access scope if provided
     if let Some(ref scope) = req.access_scope {
         if !access_scope::ALL.contains(&scope.as_str()) {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new("BAD_REQUEST", "Invalid access_scope")),
-            ));
+            return Err(bad_request("Invalid access_scope"));
         }
 
         // Validate access_target_ids are required for non-organization scope
@@ -623,24 +760,14 @@ async fn create_document(
             && scope != access_scope::ROLE
             && req.access_target_ids.as_ref().is_none_or(|v| v.is_empty())
         {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new(
-                    "BAD_REQUEST",
-                    "access_target_ids required for building, unit, or users scope",
-                )),
+            return Err(bad_request(
+                "access_target_ids required for building, unit, or users scope",
             ));
         }
 
         // Validate access_roles are required for role scope
         if scope == access_scope::ROLE && req.access_roles.as_ref().is_none_or(|v| v.is_empty()) {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new(
-                    "BAD_REQUEST",
-                    "access_roles required for role scope",
-                )),
-            ));
+            return Err(bad_request("access_roles required for role scope"));
         }
     }
 
@@ -687,13 +814,7 @@ async fn create_document(
         }
         Err(e) => {
             tracing::error!("Failed to create document: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to create document",
-                )),
-            ))
+            Err(internal_error("Failed to create document"))
         }
     }
 }
@@ -799,13 +920,7 @@ async fn list_documents(
 
     let (documents, total) = result.map_err(|e| {
         tracing::error!(error = %e, "Failed to list documents");
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::new(
-                "INTERNAL_ERROR",
-                "Failed to list documents",
-            )),
-        )
+        internal_error("Failed to list documents")
     })?;
 
     let count = documents.len();
@@ -854,19 +969,10 @@ async fn get_document(
             rls.release().await;
             Ok(Json(DocumentDetailResponse { document }))
         }
-        Ok(None) => Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-        )),
+        Ok(None) => Err(document_not_found()),
         Err(e) => {
             tracing::error!("Failed to get document: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to get document",
-                )),
-            ))
+            Err(internal_error("Failed to get document"))
         }
     }
 }
@@ -895,68 +1001,22 @@ async fn update_document(
     Json(req): Json<UpdateDocumentRequest>,
 ) -> Result<Json<DocumentActionResponse>, (StatusCode, Json<ErrorResponse>)> {
     // Check document exists
-    let existing = match state
-        .document_repo
-        .find_by_id_rls(&mut **rls.conn(), id)
-        .await
-    {
-        Ok(Some(d)) => d,
-        Ok(None) => {
-            return Err((
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-            ))
-        }
-        Err(e) => {
-            tracing::error!("Failed to find document: {}", e);
-            return Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to find document",
-                )),
-            ));
-        }
-    };
+    let existing = find_document_or_error(&state, &mut rls, id).await?;
 
     // Explicit org guard (FORCE RLS does not bind a BYPASSRLS pool): a
     // foreign-org document is indistinguishable from a missing one.
     validate_document_org_scope(existing.organization_id, tenant.tenant_id)?;
 
     // Only creator or manager can update
-    if existing.created_by != auth.user_id && !tenant.role.is_manager() {
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Only the document creator or managers can update",
-            )),
-        ));
-    }
+    ensure_can_modify(&existing, auth.user_id, tenant.role.is_manager(), "update")?;
 
     // Validate inputs
     if let Some(ref title) = req.title {
-        if title.len() > MAX_TITLE_LENGTH {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new(
-                    "BAD_REQUEST",
-                    format!(
-                        "Title exceeds maximum length of {} characters",
-                        MAX_TITLE_LENGTH
-                    ),
-                )),
-            ));
-        }
+        check_title_length(title)?;
     }
 
     if let Some(ref category) = req.category {
-        if !document_category::ALL.contains(&category.as_str()) {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new("BAD_REQUEST", "Invalid category")),
-            ));
-        }
+        check_category(category)?;
     }
 
     // Nested id: the target folder must belong to the caller's org.
@@ -986,13 +1046,7 @@ async fn update_document(
         }
         Err(e) => {
             tracing::error!("Failed to update document: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to update document",
-                )),
-            ))
+            Err(internal_error("Failed to update document"))
         }
     }
 }
@@ -1019,44 +1073,14 @@ async fn delete_document(
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, (StatusCode, Json<ErrorResponse>)> {
     // Check document exists
-    let existing = match state
-        .document_repo
-        .find_by_id_rls(&mut **rls.conn(), id)
-        .await
-    {
-        Ok(Some(d)) => d,
-        Ok(None) => {
-            return Err((
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-            ))
-        }
-        Err(e) => {
-            tracing::error!("Failed to find document: {}", e);
-            return Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to find document",
-                )),
-            ));
-        }
-    };
+    let existing = find_document_or_error(&state, &mut rls, id).await?;
 
     // Explicit org guard (FORCE RLS does not bind a BYPASSRLS pool): a
     // foreign-org document is indistinguishable from a missing one.
     validate_document_org_scope(existing.organization_id, tenant.tenant_id)?;
 
     // Only creator or manager can delete
-    if existing.created_by != auth.user_id && !tenant.role.is_manager() {
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Only the document creator or managers can delete",
-            )),
-        ));
-    }
+    ensure_can_modify(&existing, auth.user_id, tenant.role.is_manager(), "delete")?;
 
     match state.document_repo.delete_rls(&mut **rls.conn(), id).await {
         Ok(_) => {
@@ -1065,13 +1089,7 @@ async fn delete_document(
         }
         Err(e) => {
             tracing::error!("Failed to delete document: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to delete document",
-                )),
-            ))
+            Err(internal_error("Failed to delete document"))
         }
     }
 }
@@ -1100,44 +1118,14 @@ async fn move_document(
     Json(req): Json<MoveDocumentRequest>,
 ) -> Result<Json<DocumentActionResponse>, (StatusCode, Json<ErrorResponse>)> {
     // Check document exists
-    let existing = match state
-        .document_repo
-        .find_by_id_rls(&mut **rls.conn(), id)
-        .await
-    {
-        Ok(Some(d)) => d,
-        Ok(None) => {
-            return Err((
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-            ))
-        }
-        Err(e) => {
-            tracing::error!("Failed to find document: {}", e);
-            return Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to find document",
-                )),
-            ));
-        }
-    };
+    let existing = find_document_or_error(&state, &mut rls, id).await?;
 
     // Explicit org guard (FORCE RLS does not bind a BYPASSRLS pool): a
     // foreign-org document is indistinguishable from a missing one.
     validate_document_org_scope(existing.organization_id, tenant.tenant_id)?;
 
     // Only creator or manager can move
-    if existing.created_by != auth.user_id && !tenant.role.is_manager() {
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Only the document creator or managers can move",
-            )),
-        ));
-    }
+    ensure_can_modify(&existing, auth.user_id, tenant.role.is_manager(), "move")?;
 
     // Nested id: the target folder must belong to the caller's org.
     super::folders::ensure_folder_in_org(&state, &mut rls, req.folder_id, tenant.tenant_id).await?;
@@ -1161,13 +1149,7 @@ async fn move_document(
         }
         Err(e) => {
             tracing::error!("Failed to move document: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to move document",
-                )),
-            ))
+            Err(internal_error("Failed to move document"))
         }
     }
 }
@@ -1197,51 +1179,23 @@ async fn update_document_access(
     Json(req): Json<UpdateAccessRequest>,
 ) -> Result<Json<DocumentActionResponse>, (StatusCode, Json<ErrorResponse>)> {
     // Check document exists
-    let existing = match state
-        .document_repo
-        .find_by_id_rls(&mut **rls.conn(), id)
-        .await
-    {
-        Ok(Some(d)) => d,
-        Ok(None) => {
-            return Err((
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-            ))
-        }
-        Err(e) => {
-            tracing::error!("Failed to find document: {}", e);
-            return Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to find document",
-                )),
-            ));
-        }
-    };
+    let existing = find_document_or_error(&state, &mut rls, id).await?;
 
     // Explicit org guard (FORCE RLS does not bind a BYPASSRLS pool): a
     // foreign-org document is indistinguishable from a missing one.
     validate_document_org_scope(existing.organization_id, tenant.tenant_id)?;
 
     // Only creator or manager can update access
-    if existing.created_by != auth.user_id && !tenant.role.is_manager() {
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Only the document creator or managers can update access",
-            )),
-        ));
-    }
+    ensure_can_modify(
+        &existing,
+        auth.user_id,
+        tenant.role.is_manager(),
+        "update access",
+    )?;
 
     // Validate access scope
     if !access_scope::ALL.contains(&req.access_scope.as_str()) {
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new("BAD_REQUEST", "Invalid access_scope")),
-        ));
+        return Err(bad_request("Invalid access_scope"));
     }
 
     let data = UpdateDocument {
@@ -1268,13 +1222,7 @@ async fn update_document_access(
         }
         Err(e) => {
             tracing::error!("Failed to update document access: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to update document access",
-                )),
-            ))
+            Err(internal_error("Failed to update document access"))
         }
     }
 }
@@ -1364,29 +1312,7 @@ async fn get_download_url(
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
 ) -> Result<Json<UrlResponse>, (StatusCode, Json<ErrorResponse>)> {
-    let document = match state
-        .document_repo
-        .find_by_id_rls(&mut **rls.conn(), id)
-        .await
-    {
-        Ok(Some(d)) => d,
-        Ok(None) => {
-            return Err((
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-            ))
-        }
-        Err(e) => {
-            tracing::error!("Failed to find document: {}", e);
-            return Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to find document",
-                )),
-            ));
-        }
-    };
+    let document = find_document_or_error(&state, &mut rls, id).await?;
 
     // Defense-in-depth cross-tenant guard. `find_by_id_rls` relies on the
     // connection's `app.current_org_id` GUC + the `documents` FORCE-RLS policy
@@ -1396,50 +1322,20 @@ async fn get_download_url(
     // (404, not a 503 existence leak) regardless of how the connection is
     // privileged — matching the repository-layer `... AND organization_id = $N`
     // convention used across the cross-tenant IDOR fixes.
-    if document.organization_id != tenant.tenant_id {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-        ));
-    }
+    validate_document_org_scope(document.organization_id, tenant.tenant_id)?;
 
-    if !tenant.role.is_manager() {
-        let user_role = tenant.role.to_string().to_lowercase().replace(' ', "_");
-        // Resolve building/unit memberships so scoped documents the caller can
-        // see in their list are also downloadable/previewable (GH #1413). A DB
-        // error fails closed (no memberships → deny building/unit scopes).
-        let (building_ids, unit_ids) = state
-            .document_repo
-            .user_scope_memberships_rls(&mut **rls.conn(), auth.user_id)
-            .await
-            .unwrap_or_else(|e| {
-                tracing::error!(error = %e, "Failed to resolve user scope memberships");
-                (Vec::new(), Vec::new())
-            });
-        let allowed = document_access_allowed(&document, auth.user_id, &user_role)
-            || scope_membership_allows(&document, &building_ids, &unit_ids);
-        if !allowed {
-            return Err((
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-            ));
-        }
-    }
+    // Non-manager read gate (GH #1413): creator/org/role/users scope OR'd with
+    // building/unit membership; denial is a 404, not an existence leak.
+    ensure_document_read_access(&state, &mut rls, &tenant, auth.user_id, &document).await?;
 
     // Story 7A.4: Generate presigned S3 URL with Content-Disposition: attachment.
     // Use state.storage_service (initialised at startup with the real S3 client).
     // StorageService::from_env() is sync and does NOT set up the S3 client, so
     // presigning would always fail — that was the bug in the original stub.
-    let storage = state.storage_service.as_ref().ok_or_else(|| {
-        tracing::error!("Storage service not configured — document downloads unavailable");
-        (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(ErrorResponse::new(
-                "STORAGE_NOT_CONFIGURED",
-                "Document storage is not configured. Please contact support.",
-            )),
-        )
-    })?;
+    let storage = require_storage(
+        state.storage_service.as_ref(),
+        "document downloads unavailable",
+    )?;
 
     let presigned = storage
         .generate_download_url(
@@ -1494,62 +1390,15 @@ async fn get_preview_url(
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
 ) -> Result<Json<UrlResponse>, (StatusCode, Json<ErrorResponse>)> {
-    let document = match state
-        .document_repo
-        .find_by_id_rls(&mut **rls.conn(), id)
-        .await
-    {
-        Ok(Some(d)) => d,
-        Ok(None) => {
-            return Err((
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-            ))
-        }
-        Err(e) => {
-            tracing::error!("Failed to find document: {}", e);
-            return Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to find document",
-                )),
-            ));
-        }
-    };
+    let document = find_document_or_error(&state, &mut rls, id).await?;
 
     // Defense-in-depth cross-tenant guard (see `get_download_url`): a foreign-org
     // document must be invisible (404) even on a BYPASSRLS/superuser pool that
     // FORCE RLS does not bind.
-    if document.organization_id != tenant.tenant_id {
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-        ));
-    }
+    validate_document_org_scope(document.organization_id, tenant.tenant_id)?;
 
-    if !tenant.role.is_manager() {
-        let user_role = tenant.role.to_string().to_lowercase().replace(' ', "_");
-        // Resolve building/unit memberships so scoped documents the caller can
-        // see in their list are also downloadable/previewable (GH #1413). A DB
-        // error fails closed (no memberships → deny building/unit scopes).
-        let (building_ids, unit_ids) = state
-            .document_repo
-            .user_scope_memberships_rls(&mut **rls.conn(), auth.user_id)
-            .await
-            .unwrap_or_else(|e| {
-                tracing::error!(error = %e, "Failed to resolve user scope memberships");
-                (Vec::new(), Vec::new())
-            });
-        let allowed = document_access_allowed(&document, auth.user_id, &user_role)
-            || scope_membership_allows(&document, &building_ids, &unit_ids);
-        if !allowed {
-            return Err((
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
-            ));
-        }
-    }
+    // Non-manager read gate (GH #1413); denial is a 404, not an existence leak.
+    ensure_document_read_access(&state, &mut rls, &tenant, auth.user_id, &document).await?;
 
     if !document.supports_preview() {
         return Err((
@@ -1565,16 +1414,10 @@ async fn get_preview_url(
     // generate_preview_url (new method) sets inline disposition so the browser
     // renders the file rather than downloading it.
     // Use state.storage_service (same reason as get_download_url).
-    let storage = state.storage_service.as_ref().ok_or_else(|| {
-        tracing::error!("Storage service not configured — document previews unavailable");
-        (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(ErrorResponse::new(
-                "STORAGE_NOT_CONFIGURED",
-                "Document storage is not configured. Please contact support.",
-            )),
-        )
-    })?;
+    let storage = require_storage(
+        state.storage_service.as_ref(),
+        "document previews unavailable",
+    )?;
 
     let presigned = storage
         .generate_preview_url(
@@ -1795,25 +1638,13 @@ async fn create_upload_url(
     // Presigning needs a real S3 client. StorageService::from_env() (sync) does
     // not create one, so gate on has_s3_client() — same 503 contract the
     // download handler uses.
-    let storage = state.storage_service.as_ref().ok_or_else(|| {
-        tracing::error!("Storage service not configured — presigned uploads unavailable");
-        (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(ErrorResponse::new(
-                "STORAGE_NOT_CONFIGURED",
-                "Document storage is not configured. Please contact support.",
-            )),
-        )
-    })?;
+    let storage = require_storage(
+        state.storage_service.as_ref(),
+        "presigned uploads unavailable",
+    )?;
     if !storage.has_s3_client() {
         tracing::error!("Storage service present but S3 client not initialised");
-        return Err((
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(ErrorResponse::new(
-                "STORAGE_NOT_CONFIGURED",
-                "Document storage is not configured. Please contact support.",
-            )),
-        ));
+        return Err(storage_not_configured());
     }
 
     // Tenant- and uploader-scoped storage key
@@ -1948,13 +1779,7 @@ async fn delete_by_file_key(
                 file_key = %query.file_key,
                 "Failed to check whether file_key is still referenced"
             );
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Unable to verify file_key state. Please try again later.",
-                )),
-            )
+            internal_error("Unable to verify file_key state. Please try again later.")
         })?;
     if in_use {
         return Err((
@@ -1966,16 +1791,7 @@ async fn delete_by_file_key(
         ));
     }
 
-    let storage = state.storage_service.as_ref().ok_or_else(|| {
-        tracing::error!("Storage service not configured — orphan cleanup unavailable");
-        (
-            StatusCode::SERVICE_UNAVAILABLE,
-            Json(ErrorResponse::new(
-                "STORAGE_NOT_CONFIGURED",
-                "Document storage is not configured. Please contact support.",
-            )),
-        )
-    })?;
+    let storage = require_storage(state.storage_service.as_ref(), "orphan cleanup unavailable")?;
 
     storage.delete(&query.file_key).await.map_err(|e| {
         tracing::error!(
@@ -2191,30 +2007,10 @@ async fn upload_document(
         mime_type.unwrap_or_else(|| integrations::get_content_type(&file_name).to_string());
 
     // --- Validate title length ---
-    if title.len() > MAX_TITLE_LENGTH {
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new(
-                "BAD_REQUEST",
-                format!("Title exceeds maximum length of {MAX_TITLE_LENGTH} characters"),
-            )),
-        ));
-    }
+    check_title_length(&title)?;
 
     // --- Validate description length ---
-    if let Some(ref desc) = description {
-        if desc.len() > MAX_DESCRIPTION_LENGTH {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new(
-                    "BAD_REQUEST",
-                    format!(
-                        "Description exceeds maximum length of {MAX_DESCRIPTION_LENGTH} characters"
-                    ),
-                )),
-            ));
-        }
-    }
+    check_description_length(description.as_deref())?;
 
     // --- Validate file size ---
     let size_bytes = bytes.len() as i64;
@@ -2243,12 +2039,7 @@ async fn upload_document(
     }
 
     // --- Validate category ---
-    if !document_category::ALL.contains(&category.as_str()) {
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new("BAD_REQUEST", "Invalid category")),
-        ));
-    }
+    check_category(&category)?;
 
     // --- Nested id: the target folder must belong to the caller's org ---
     super::folders::ensure_folder_in_org(&state, &mut rls, folder_id, org_id).await?;
@@ -2346,13 +2137,7 @@ async fn upload_document(
         }
         Err(e) => {
             tracing::error!(error = %e, "Failed to create document record after upload");
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "INTERNAL_ERROR",
-                    "Failed to create document record",
-                )),
-            ))
+            Err(internal_error("Failed to create document record"))
         }
     }
 }
