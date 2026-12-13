@@ -213,6 +213,110 @@ describe('Toast Component', () => {
     }
   });
 
+  it('surfaces a failure state (not "Copied") when the execCommand copy fallback is rejected', async () => {
+    // Regression (code-review: toast copy-fallback reports success even when
+    // document.execCommand('copy') returns false). The async Clipboard API is
+    // unavailable here (writeText rejects), so handleCopy falls back to the
+    // execCommand path. When execCommand returns false the copy silently
+    // failed — the UI must NOT show the "Copied" success state; it must
+    // surface a failure instead. Before the fix setCopied(true) ran
+    // unconditionally and the user saw a misleading success checkmark.
+    const writeText = vi.fn().mockRejectedValue(new Error('clipboard unavailable'));
+    const originalClipboard = navigator.clipboard;
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    const execCommand = vi.fn().mockReturnValue(false);
+    const originalExecCommand = document.execCommand;
+    document.execCommand = execCommand as typeof document.execCommand;
+    try {
+      let trigger: ReturnType<typeof useToast>['showToast'] | null = null;
+
+      render(
+        <ToastProvider>
+          <ToastEmitter
+            onReady={(showToast) => {
+              trigger = showToast;
+            }}
+          />
+        </ToastProvider>
+      );
+
+      await act(async () => {
+        trigger?.({ type: 'error', title: 'Copy me' });
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByLabelText('Copy error message'));
+      });
+
+      expect(writeText).toHaveBeenCalled();
+      expect(execCommand).toHaveBeenCalledWith('copy');
+
+      // The failure must be surfaced and success must NOT be shown.
+      await waitFor(() => {
+        expect(screen.getByLabelText('Copy failed')).toBeInTheDocument();
+      });
+      expect(screen.queryByLabelText('Copied')).not.toBeInTheDocument();
+    } finally {
+      document.execCommand = originalExecCommand;
+      Object.defineProperty(navigator, 'clipboard', {
+        value: originalClipboard,
+        configurable: true,
+      });
+    }
+  });
+
+  it('shows "Copied" via the execCommand fallback only when it genuinely succeeds', async () => {
+    // Companion to the failure case: when the async Clipboard API is
+    // unavailable but the execCommand('copy') fallback returns true, the copy
+    // genuinely succeeded and the success state is correct.
+    const writeText = vi.fn().mockRejectedValue(new Error('clipboard unavailable'));
+    const originalClipboard = navigator.clipboard;
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    const execCommand = vi.fn().mockReturnValue(true);
+    const originalExecCommand = document.execCommand;
+    document.execCommand = execCommand as typeof document.execCommand;
+    try {
+      let trigger: ReturnType<typeof useToast>['showToast'] | null = null;
+
+      render(
+        <ToastProvider>
+          <ToastEmitter
+            onReady={(showToast) => {
+              trigger = showToast;
+            }}
+          />
+        </ToastProvider>
+      );
+
+      await act(async () => {
+        trigger?.({ type: 'error', title: 'Copy me' });
+      });
+
+      await act(async () => {
+        fireEvent.click(screen.getByLabelText('Copy error message'));
+      });
+
+      expect(execCommand).toHaveBeenCalledWith('copy');
+
+      await waitFor(() => {
+        expect(screen.getByLabelText('Copied')).toBeInTheDocument();
+      });
+      expect(screen.queryByLabelText('Copy failed')).not.toBeInTheDocument();
+    } finally {
+      document.execCommand = originalExecCommand;
+      Object.defineProperty(navigator, 'clipboard', {
+        value: originalClipboard,
+        configurable: true,
+      });
+    }
+  });
+
   it('bounds the persistent-toast queue — evicted toasts do not reappear when visible ones are dismissed', async () => {
     // Regression (code-review: persistent-toast overflow leak).
     //
