@@ -230,6 +230,44 @@ impl UserService {
     }
 }
 
+/// Outcome of a session-service lookup (`get_session` / `refresh_session`),
+/// split so the SSO HTTP handlers can respond with the right status class.
+///
+/// Collapsing every failure to `401 Unauthorized` (the previous behaviour)
+/// meant a transient database/infrastructure error logged out every holder of
+/// a *valid* session and forced mass re-authentication across the portal.
+/// Distinguishing a genuinely missing/expired session from a backend failure
+/// lets handlers map the former to `401` and the latter to a `500`-class error
+/// — which a client retries instead of re-authenticating.
+#[derive(Debug)]
+pub enum SessionLookupError {
+    /// The session, or the user it points at, does not exist or has expired —
+    /// a genuine authentication failure (`401`).
+    NotFound,
+    /// A backend/infrastructure failure (e.g. the database is unreachable).
+    /// The session's validity is unknown, so this must surface as a
+    /// `500`-class error rather than silently invalidating the session.
+    Backend(anyhow::Error),
+}
+
+impl std::fmt::Display for SessionLookupError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::NotFound => write!(f, "session not found or expired"),
+            Self::Backend(e) => write!(f, "{e}"),
+        }
+    }
+}
+
+impl std::error::Error for SessionLookupError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::NotFound => None,
+            Self::Backend(e) => Some(e.as_ref()),
+        }
+    }
+}
+
 /// Session service for managing user sessions (database-backed).
 ///
 /// Sessions are stored in the database for persistence across restarts
@@ -292,7 +330,12 @@ impl SessionService {
     }
 
     /// Get session info by token.
-    pub async fn get_session(&self, token: &str) -> Result<SessionInfo, anyhow::Error> {
+    ///
+    /// A missing/expired session (or missing user) is a [`SessionLookupError::NotFound`]
+    /// (`401`); a database/infrastructure failure is a [`SessionLookupError::Backend`]
+    /// (`500`). The two must stay distinct so a transient DB error does not get
+    /// reported to the client as "not authenticated" and trigger needless re-auth.
+    pub async fn get_session(&self, token: &str) -> Result<SessionInfo, SessionLookupError> {
         let token_hash = Self::hash_token(token);
 
         // Get session from database
@@ -300,16 +343,16 @@ impl SessionService {
             .repo
             .find_session_by_token_hash(&token_hash)
             .await
-            .map_err(|e| anyhow::anyhow!("Database error: {}", e))?
-            .ok_or_else(|| anyhow::anyhow!("Session not found"))?;
+            .map_err(|e| SessionLookupError::Backend(anyhow::anyhow!("Database error: {}", e)))?
+            .ok_or(SessionLookupError::NotFound)?;
 
         // Get user info
         let user = self
             .repo
             .find_user_by_id(session.user_id)
             .await
-            .map_err(|e| anyhow::anyhow!("Database error: {}", e))?
-            .ok_or_else(|| anyhow::anyhow!("User not found"))?;
+            .map_err(|e| SessionLookupError::Backend(anyhow::anyhow!("Database error: {}", e)))?
+            .ok_or(SessionLookupError::NotFound)?;
 
         Ok(SessionInfo {
             user_id: session.user_id,
@@ -320,7 +363,11 @@ impl SessionService {
     }
 
     /// Refresh session (extend expiry).
-    pub async fn refresh_session(&self, token: &str) -> Result<SessionInfo, anyhow::Error> {
+    ///
+    /// Like [`Self::get_session`], a missing/expired session (or missing user)
+    /// is a [`SessionLookupError::NotFound`] (`401`) while a database/
+    /// infrastructure failure is a [`SessionLookupError::Backend`] (`500`).
+    pub async fn refresh_session(&self, token: &str) -> Result<SessionInfo, SessionLookupError> {
         let token_hash = Self::hash_token(token);
         let new_expires_at = chrono::Utc::now() + chrono::Duration::days(7);
 
@@ -328,16 +375,16 @@ impl SessionService {
             .repo
             .refresh_session(&token_hash, new_expires_at)
             .await
-            .map_err(|e| anyhow::anyhow!("Database error: {}", e))?
-            .ok_or_else(|| anyhow::anyhow!("Session not found or expired"))?;
+            .map_err(|e| SessionLookupError::Backend(anyhow::anyhow!("Database error: {}", e)))?
+            .ok_or(SessionLookupError::NotFound)?;
 
         // Get user info
         let user = self
             .repo
             .find_user_by_id(session.user_id)
             .await
-            .map_err(|e| anyhow::anyhow!("Database error: {}", e))?
-            .ok_or_else(|| anyhow::anyhow!("User not found"))?;
+            .map_err(|e| SessionLookupError::Backend(anyhow::anyhow!("Database error: {}", e)))?
+            .ok_or(SessionLookupError::NotFound)?;
 
         Ok(SessionInfo {
             user_id: session.user_id,

@@ -361,6 +361,46 @@ mod sync_session_invalidation_tests {
 }
 
 #[cfg(test)]
+mod session_lookup_status_tests {
+    use super::super::session_lookup_status;
+    use crate::state::SessionLookupError;
+    use axum::http::StatusCode;
+
+    /// Regression (code-review finding
+    /// `code-review-reality-server-sso-session-401-on-db-error`): a genuine
+    /// backend/infrastructure failure (e.g. the database is transiently
+    /// unreachable) during `get_session` / `refresh_session` must map to a
+    /// `500`, NOT a `401`.
+    ///
+    /// Before the fix both handlers did `.map_err(|_| StatusCode::UNAUTHORIZED)`,
+    /// collapsing every error — including a transient DB error — into `401`.
+    /// That reported every holder of a *valid* session as unauthenticated and
+    /// triggered a portal-wide re-authentication storm on each DB blip.
+    #[test]
+    fn backend_error_maps_to_500_not_401() {
+        let err = SessionLookupError::Backend(anyhow::anyhow!(
+            "Database error: pool timed out while waiting for a connection"
+        ));
+        assert_eq!(
+            session_lookup_status(&err),
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "a transient backend/DB error must surface as 500 (retryable), \
+             not 401 — a 401 forces needless mass re-authentication"
+        );
+    }
+
+    /// A genuinely missing/expired session (or missing user) is the only case
+    /// that maps to `401 Unauthorized`.
+    #[test]
+    fn not_found_maps_to_401() {
+        assert_eq!(
+            session_lookup_status(&SessionLookupError::NotFound),
+            StatusCode::UNAUTHORIZED,
+        );
+    }
+}
+
+#[cfg(test)]
 mod sso_callback_error_sanitization_tests {
     use super::super::{sso_callback_internal_error, sso_callback_sanitized_error};
     use axum::http::StatusCode;
