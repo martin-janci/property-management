@@ -1234,6 +1234,60 @@ BjoqgEdIaMmiy1bJKyDvIng=
         assert!(source.access_token().await.is_none());
     }
 
+    /// Regression guard (code-review: mutex-held-across-await): `access_token`
+    /// must NOT hold the cache `Mutex` across the OAuth2 token-refresh HTTP POST.
+    /// Holding it serializes every concurrent FCM push behind a single in-flight
+    /// refresh, so a slow or hung Google OAuth endpoint stalls ALL Android
+    /// pushes until that one request returns.
+    ///
+    /// We point the token endpoint at a deliberately slow responder, kick off a
+    /// refresh on a background task, and once that request is in flight assert
+    /// another caller can still acquire the cache lock. Pre-fix the guard was
+    /// held across the `.await`, so `try_lock()` here returned `Err` and this
+    /// test failed; with the fix the lock is released before the HTTP call.
+    #[tokio::test]
+    async fn access_token_does_not_hold_lock_across_refresh() {
+        let server = wiremock::MockServer::start().await;
+        wiremock::Mock::given(wiremock::matchers::method("POST"))
+            .and(wiremock::matchers::path("/token"))
+            .respond_with(
+                wiremock::ResponseTemplate::new(200)
+                    .set_delay(Duration::from_secs(3))
+                    .set_body_json(serde_json::json!({
+                        "access_token": "tok-slow",
+                        "expires_in": 3600,
+                        "token_type": "Bearer"
+                    })),
+            )
+            .mount(&server)
+            .await;
+
+        let source = Arc::new(ServiceAccountTokenSource::new(test_service_account(
+            format!("{}/token", server.uri()),
+        )));
+
+        // Empty cache → this call takes the slow refresh path.
+        let bg = {
+            let source = Arc::clone(&source);
+            tokio::spawn(async move { source.access_token().await })
+        };
+
+        // Give the background task time to pass the fast-path lock scope and
+        // reach the in-flight token-exchange HTTP POST (3s delay << generous).
+        tokio::time::sleep(Duration::from_millis(300)).await;
+
+        // While that refresh is still in flight, another caller must be able to
+        // take the cache lock — i.e. the lock is NOT held across the network call.
+        assert!(
+            source.cache.try_lock().is_ok(),
+            "cache mutex must not be held across the OAuth2 token-refresh HTTP \
+             call (a slow/hung token endpoint would otherwise serialize every \
+             concurrent FCM push)"
+        );
+
+        bg.abort();
+    }
+
     // ------------------------------------------------------------------
     // Shared adapter-level test helpers (DB-less: a lazy pool that fails fast,
     // a Static token provider, and a configured FcmConfig). These let the
