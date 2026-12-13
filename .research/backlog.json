@@ -19126,7 +19126,7 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "14-day churn window ending 2026-12-13 (dev)"
       ],
@@ -19138,7 +19138,12 @@
       ],
       "created_at": "2026-12-13",
       "updated_at": "2026-12-13",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T17:26:21Z",
+        "assignment_status": "merged",
+        "pr_number": 4112
+      }
     },
     {
       "id": "refactor-report-worker-churn-2026-12-13",
@@ -19146,7 +19151,7 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "14-day churn window ending 2026-12-13 (dev)"
       ],
@@ -19158,7 +19163,12 @@
       ],
       "created_at": "2026-12-13",
       "updated_at": "2026-12-13",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T17:26:21Z",
+        "assignment_status": "merged",
+        "pr_number": 4111
+      }
     },
     {
       "id": "refactor-api-services-mod-churn-2026-12-13",

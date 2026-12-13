@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-13T16:38:53Z",
+  "archived_at": "2026-12-13T17:26:52Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -19873,6 +19873,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-27T04:34:28Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-sharepanel-i18n-retry1",
+      "action": "ppt web ui sharepanel i18n [retry 1/2 of failed code-review-ppt-web-ui-sharepanel-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T02:28:57Z (retry_of=code-review-ppt-web-ui-sharepanel-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T04:33:47Z) | gc1-reconcile 2026-12-13T17:26:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "retry_of": "code-review-ppt-web-ui-sharepanel-i18n",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4106,
+        "merged_at": "2026-12-13T16:28:36Z",
+        "at": "2026-12-13T17:26:43Z"
       }
     },
     {
@@ -42838,6 +42859,30 @@
       }
     },
     {
+      "id": "refactor-agency-imports-pagination-tests-churn-2026-12-13",
+      "action": "reality-server tests/suites/agency_imports_pagination_tests.rs: 2 touches in 14d (first-run hotspot)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-13T10:26:50Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-13T17:26:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4112,
+        "merged_at": "2026-12-13T17:25:45Z",
+        "at": "2026-12-13T17:26:43Z"
+      }
+    },
+    {
       "id": "refactor-authcontext-tsx-hotspot",
       "action": "churn: frontend/apps/mobile/src/contexts/AuthContext.tsx (210 lines, 2 touches, runs_seen=2)",
       "owner_role": "pm-tech-lead",
@@ -43828,6 +43873,30 @@
       }
     },
     {
+      "id": "refactor-reality-server-sso-mod-churn-2026-12-11",
+      "action": "reality-server sso/mod.rs churn 2026-12-11 — track for stability signals (test-lift refactor; not instability)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-13T02:28:57Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-13T17:26:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4103,
+        "merged_at": "2026-12-13T16:28:26Z",
+        "at": "2026-12-13T17:26:43Z"
+      }
+    },
+    {
       "id": "refactor-reality-server-sso-tests-churn-2026-12-11",
       "action": "reality-server sso/tests.rs churn 2026-12-11 — new test module from sso.rs lift",
       "owner_role": "pm-tech-lead",
@@ -43889,6 +43958,30 @@
         "merged_pr": 3005,
         "merged_at": "2026-10-03T20:25:50Z",
         "at": "2026-10-04T00:25:40Z"
+      }
+    },
+    {
+      "id": "refactor-report-worker-churn-2026-12-13",
+      "action": "api-server services/report_worker.rs: 2 touches in 14d (first-run hotspot)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-13T10:26:50Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-13T17:26:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4111,
+        "merged_at": "2026-12-13T17:15:10Z",
+        "at": "2026-12-13T17:26:43Z"
       }
     },
     {

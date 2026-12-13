@@ -40859,6 +40859,30 @@
       "merge_attempted_at": "2026-07-24T14:09:06Z"
     },
     {
+      "task_id": "refactor-agency-imports-pagination-tests-churn-2026-12-13",
+      "branch": "auto-impl/refactor-agency-imports-pagination-tests-ca3282fa",
+      "status": "merged",
+      "claimed_at": "2026-12-13T16:36:16Z",
+      "last_updated": "2026-12-13T17:26:11Z",
+      "status_changed_at": "2026-12-13T17:26:11Z",
+      "pr_number": 4112,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4112",
+      "merged_at": "2026-12-13T17:25:45Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4112 status=done specialist=rust-backend scope_drift=true; extracted setup_history_scenario + assert_jobs_page, dropped dup get_json; verify green (128 tests against live PG)",
+      "reviewer_summary": "verdict=approve head_oid=70ef0edd6f8b8b02080438141a32f5a02605e42f note=clean behavior-preserving test refactor, 1 file; scope_drift benign (backend test file); approve posted as COMMENT (self-approval blocked)",
+      "last_reviewed_oid": "70ef0edd6f8b8b02080438141a32f5a02605e42f",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "refactor-authcontext-tsx-hotspot",
       "branch": "auto-impl/refactor-authcontext-tsx-hotspot-d1f67787",
       "status": "merged",
@@ -41935,6 +41959,30 @@
       "reviewer_summary": "verdict=approve note=verified-pure-move: router() byte-identical, utoipa/async/tests count-match, re-exports preserve public paths, super->crate absolute rewrites matched; scope_drift is owner-hint artifact not real drift; CI green; no review posted (self-authored needs-human-review PR)",
       "last_reviewed_oid": "15a4b4104e00e3bc1ee75e0100f1c93d5cdae597",
       "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
+      "task_id": "refactor-report-worker-churn-2026-12-13",
+      "branch": "auto-impl/refactor-report-worker-churn-2026-12-13-09117188",
+      "status": "merged",
+      "claimed_at": "2026-12-13T16:36:16Z",
+      "last_updated": "2026-12-13T17:26:11Z",
+      "status_changed_at": "2026-12-13T17:26:11Z",
+      "pr_number": 4111,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4111",
+      "merged_at": "2026-12-13T17:15:10Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4111 status=done specialist=rust-backend scope_drift=true; centralized report-worker RLS cleanup (extracted drain_scheduled_executions); verify green (fmt+clippy+981 tests), goal-check PASS",
+      "reviewer_summary": "verdict=approve head_oid=f0a784b4d8428e3635dac613889982aa9a9d2118 note=behavior-preserving RLS-cleanup refactor; scope_drift tautological (pm-tech-lead has no backend area); approve posted as COMMENT (self-approval blocked)",
+      "last_reviewed_oid": "f0a784b4d8428e3635dac613889982aa9a9d2118",
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -45024,5 +45072,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-13T16:38:53Z"
+  "archived_at": "2026-12-13T17:26:21Z"
 }
