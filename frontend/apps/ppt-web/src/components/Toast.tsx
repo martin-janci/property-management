@@ -232,6 +232,9 @@ interface ToastItemProps {
 function ToastItem({ toast, onDismiss }: ToastItemProps) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  // Surfaces a genuine copy failure (e.g. the execCommand fallback was
+  // rejected) so the UI never shows a success state for a silent no-op.
+  const [copyFailed, setCopyFailed] = useState(false);
   // Track the "copied" reset timer so it can be cleared on unmount; otherwise
   // a toast dismissed within the 2s window fires setState after unmount.
   const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -260,22 +263,43 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
       copiedTimeoutRef.current = setTimeout(() => {
         copiedTimeoutRef.current = null;
         setCopied(false);
+        setCopyFailed(false);
       }, 2000);
+    };
+    const markCopied = () => {
+      setCopyFailed(false);
+      setCopied(true);
+      scheduleReset();
+    };
+    const markFailed = () => {
+      setCopied(false);
+      setCopyFailed(true);
+      scheduleReset();
     };
     try {
       await navigator.clipboard.writeText(textToCopy);
-      setCopied(true);
-      scheduleReset();
+      markCopied();
     } catch {
-      // Fallback for older browsers
+      // Fallback for older browsers that lack the async Clipboard API.
       const textArea = document.createElement('textarea');
       textArea.value = textToCopy;
       document.body.appendChild(textArea);
       textArea.select();
-      document.execCommand('copy');
+      // execCommand('copy') returns false — and can throw — when the copy is
+      // rejected by the browser. Only report success on a genuine true result;
+      // otherwise surface the failure instead of a misleading "Copied" state.
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch {
+        ok = false;
+      }
       document.body.removeChild(textArea);
-      setCopied(true);
-      scheduleReset();
+      if (ok) {
+        markCopied();
+      } else {
+        markFailed();
+      }
     }
   }, [toast.title, message, detail]);
 
@@ -291,6 +315,8 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
   const ariaLive = assertive ? 'assertive' : 'polite';
   const copiedLabel = t('common.copied');
   const copyLabel = t('common.copyErrorMessage');
+  const copyFailedLabel = t('common.copyFailed');
+  const copyButtonLabel = copied ? copiedLabel : copyFailed ? copyFailedLabel : copyLabel;
   const dismissLabel = t('common.dismissNotification');
 
   return (
@@ -310,10 +336,10 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
         {toast.type === 'error' && (
           <button
             type="button"
-            className="toast-copy-btn"
+            className={`toast-copy-btn${copyFailed ? ' toast-copy-btn--failed' : ''}`}
             onClick={handleCopy}
-            aria-label={copied ? copiedLabel : copyLabel}
-            title={copied ? copiedLabel : copyLabel}
+            aria-label={copyButtonLabel}
+            title={copyButtonLabel}
           >
             {copied ? (
               <svg
@@ -325,6 +351,18 @@ function ToastItem({ toast, onDismiss }: ToastItemProps) {
                 strokeWidth="2"
               >
                 <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : copyFailed ? (
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             ) : (
               <svg

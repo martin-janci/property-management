@@ -549,6 +549,7 @@
     "add": "Dodaj",
     "copied": "Skopiowano",
     "copyErrorMessage": "Kopiuj komunikat błędu",
+    "copyFailed": "Kopiowanie nie powiodło się",
     "dismissNotification": "Zamknij powiadomienie",
     "notifications": "Powiadomienia",
     "actions": "Actions",

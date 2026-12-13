@@ -548,6 +548,7 @@
     "add": "Pridať",
     "copied": "Skopírované",
     "copyErrorMessage": "Kopírovať chybovú správu",
+    "copyFailed": "Kopírovanie zlyhalo",
     "dismissNotification": "Zavrieť upozornenie",
     "notifications": "Upozornenia",
     "unknownError": "Nastala chyba. Prosím skúste znova.",
