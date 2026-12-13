@@ -8,13 +8,14 @@
 //! the fix the handler set `total = rows.len() as i64`, so once an agency had
 //! more than 100 jobs the reported `total` saturated at 100 (the capped page
 //! length), hiding the remaining rows from any paging client.
+//!
+//! Both cases share one scenario (owner + agency + N jobs + mounted router),
+//! built once via [`setup_history_scenario`], and assert the page shape through
+//! [`assert_jobs_page`]. Keep new pagination cases on those two helpers so this
+//! suite does not re-grow the per-test boilerplate it was refactored out of.
 
-use crate::common::{make_app_state, mint_token};
-use axum::{
-    body::Body,
-    http::{header, Method, Request, StatusCode},
-    Router,
-};
+use crate::common::{make_app_state, mint_token, send_read};
+use axum::{http::Method, Router};
 use reality_server::routes;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -88,23 +89,36 @@ async fn seed_agency_import_jobs(pool: &PgPool, agency_id: Uuid, user_id: Uuid, 
     .unwrap_or_else(|e| panic!("seed_agency_import_jobs({n}): {e}"));
 }
 
-/// Oneshot a GET and return `(status, parsed JSON body)`.
-async fn get_json(router: &Router, path: &str, token: &str) -> (StatusCode, serde_json::Value) {
-    use tower::ServiceExt;
+/// Materialise a full import-history scenario for `tag`: a platform owner, an
+/// agency it owns, `jobs` import rows scoped to that agency, and the
+/// agency-imports router mounted at its production path. Returns the mounted
+/// `app`, a bearer `token` for the owner, and the `agency_id` to build the
+/// request path from. This is the single setup both pagination cases share — a
+/// new case adds its request/assertions on top, not another copy of the seed
+/// boilerplate.
+async fn setup_history_scenario(pool: PgPool, tag: &str, jobs: i32) -> (Router, String, Uuid) {
+    let user = seed_user(&pool, tag).await;
+    let agency_id = seed_agency_with_member(&pool, user, tag).await;
+    seed_agency_import_jobs(&pool, agency_id, user, jobs).await;
+    let token = mint_token(user);
+    let app = agency_imports_router(pool);
+    (app, token, agency_id)
+}
 
-    let req = Request::builder()
-        .method(Method::GET)
-        .uri(path)
-        .header(header::AUTHORIZATION, format!("Bearer {token}"))
-        .body(Body::empty())
-        .unwrap();
-    let response = router.clone().oneshot(req).await.unwrap();
-    let status = response.status();
-    let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
-        .await
-        .unwrap();
-    let json = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
-    (status, json)
+/// Assert the import-history response holds `expected_page_len` rows in `jobs`
+/// while `total` reports `expected_total` — the paging contract both cases
+/// pin: the page is capped at `LIMIT 100`, but `total` is the full match count.
+fn assert_jobs_page(body: &serde_json::Value, expected_page_len: usize, expected_total: i64) {
+    let page_len = body["jobs"].as_array().expect("jobs array").len();
+    let total = body["total"].as_i64().expect("total i64");
+    assert_eq!(
+        page_len, expected_page_len,
+        "page must hold {expected_page_len} rows (LIMIT 100 cap), got {page_len}"
+    );
+    assert_eq!(
+        total, expected_total,
+        "total must be the full match count ({expected_total}), not the page length ({page_len})"
+    );
 }
 
 // Regression: `total` must be the full match count, not the capped page length.
@@ -112,23 +126,13 @@ async fn get_json(router: &Router, path: &str, token: &str) -> (StatusCode, serd
 // 100 rows but `total` must report 101.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn list_import_history_total_is_full_count_not_page_len(pool: PgPool) {
-    let user = seed_user(&pool, "total-count").await;
-    let agency_id = seed_agency_with_member(&pool, user, "total-count").await;
-    seed_agency_import_jobs(&pool, agency_id, user, 101).await;
-    let token = mint_token(user);
-    let app = agency_imports_router(pool);
+    let (app, token, agency_id) = setup_history_scenario(pool, "total-count", 101).await;
 
     let path = format!("/api/v1/agencies/{agency_id}/imports");
-    let (status, body) = get_json(&app, &path, &token).await;
+    let (status, body) = send_read(&app, Method::GET, &path, Some(&token)).await;
     assert!(status.is_success(), "expected 2xx, got {status}");
 
-    let page_len = body["jobs"].as_array().expect("jobs array").len();
-    let total = body["total"].as_i64().expect("total i64");
-    assert_eq!(page_len, 100, "page must be capped at LIMIT 100");
-    assert_eq!(
-        total, 101,
-        "total must be the full match count (101), not the capped page length ({page_len})"
-    );
+    assert_jobs_page(&body, 100, 101);
 }
 
 // Regression: an explicit, oversized `?limit=` must be clamped to the
@@ -140,24 +144,11 @@ async fn list_import_history_total_is_full_count_not_page_len(pool: PgPool) {
 // must hold 100 rows (not all 101), while `total` still reports the full 101.
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn list_import_history_over_max_limit_is_capped_at_100(pool: PgPool) {
-    let user = seed_user(&pool, "over-max-limit").await;
-    let agency_id = seed_agency_with_member(&pool, user, "over-max-limit").await;
-    seed_agency_import_jobs(&pool, agency_id, user, 101).await;
-    let token = mint_token(user);
-    let app = agency_imports_router(pool);
+    let (app, token, agency_id) = setup_history_scenario(pool, "over-max-limit", 101).await;
 
     let path = format!("/api/v1/agencies/{agency_id}/imports?limit=100000");
-    let (status, body) = get_json(&app, &path, &token).await;
+    let (status, body) = send_read(&app, Method::GET, &path, Some(&token)).await;
     assert!(status.is_success(), "expected 2xx, got {status}");
 
-    let page_len = body["jobs"].as_array().expect("jobs array").len();
-    let total = body["total"].as_i64().expect("total i64");
-    assert_eq!(
-        page_len, 100,
-        "an over-max ?limit= must be clamped to 100, got {page_len}"
-    );
-    assert_eq!(
-        total, 101,
-        "total must remain the full match count (101) regardless of the page cap"
-    );
+    assert_jobs_page(&body, 100, 101);
 }
