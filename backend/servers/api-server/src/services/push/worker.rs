@@ -186,6 +186,21 @@ impl PushFanoutWorker {
 
         if !fcm_config.is_configured() {
             tracing::warn!("[8A-3] PushFanoutWorker: FCM not configured (FCM_PROJECT_ID unset)");
+        } else if !fcm_config.has_oauth_credentials() {
+            // FCM_PROJECT_ID is set but no OAuth2 credential source is wired, so
+            // every FCM HTTP v1 send will be skipped per request. FCM HTTP v1 is
+            // the only supported transport since Google decommissioned the legacy
+            // /fcm/send server-key API on 2024-06-20 — there is no fallback, so
+            // this is a hard misconfiguration. Surface it loudly at startup
+            // rather than letting every Android push silently vanish.
+            tracing::error!(
+                "[8A-3] PushFanoutWorker: FCM_PROJECT_ID is set but no FCM HTTP v1 OAuth2 \
+                 credentials are wired (set FCM_SERVICE_ACCOUNT_JSON, \
+                 GOOGLE_APPLICATION_CREDENTIALS, or FCM_OAUTH_TOKEN). FCM HTTP v1 is the only \
+                 supported transport since Google decommissioned the legacy /fcm/send \
+                 server-key API — every Android push will be silently dropped until \
+                 credentials are configured."
+            );
         }
         if !apns_config.is_configured() {
             tracing::warn!(
