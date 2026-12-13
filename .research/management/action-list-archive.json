@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-13T22:29:48Z",
+  "archived_at": "2026-12-13T22:39:57Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -17683,6 +17683,21 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-forms-feature-i18n-retry1",
+      "action": "ppt web ui forms feature i18n [retry 1/2 of failed code-review-ppt-web-ui-forms-feature-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-ppt-web-ui-forms-feature-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T02:40:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-ppt-web-ui-forms-feature-i18n",
+      "retry_round": 1,
+      "resolved_evidence": "out-of-band PR#3757 (4b8f8c257, merged 2026-11-23); retry no-op"
+    },
+    {
       "id": "code-review-ppt-web-ui-forms-feature-no-i18n",
       "action": "ppt web ui forms feature no i18n",
       "owner_role": "pm-backend",
@@ -19560,6 +19575,21 @@
         "merged_at": null,
         "at": "2026-11-28T02:47:29Z"
       }
+    },
+    {
+      "id": "code-review-ppt-web-ui-registry-rules-form-i18n-retry1",
+      "action": "ppt web ui registry rules form i18n [retry 1/2 of failed code-review-ppt-web-ui-registry-rules-form-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-ppt-web-ui-registry-rules-form-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T02:40:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-ppt-web-ui-registry-rules-form-i18n",
+      "retry_round": 1,
+      "resolved_evidence": "pr=none status=done resolved-on-dev by PR#3742 (cdad0b510); RegistryRulesForm fully i18n'd + regression tests; stale duplicate, retired done"
     },
     {
       "id": "code-review-ppt-web-ui-registry-rules-save-silent-fail",
@@ -23087,6 +23117,21 @@
       }
     },
     {
+      "id": "code-review-reality-web-account-routes-i18n-retry2",
+      "action": "reality web account routes i18n [retry 2/2 of failed code-review-reality-web-account-routes-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T14:26:16Z (retry_of=code-review-reality-web-account-routes-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T04:33:22Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T14:26:16Z",
+      "retry_of": "code-review-reality-web-account-routes-i18n",
+      "retry_round": 2,
+      "resolved_evidence": "pr=none status=done(blocked) stale-finding: account/realtor/inquiries routes already fully i18n'd on dev (all 6 locale catalogs); empty diff, no PR; retired done"
+    },
+    {
       "id": "code-review-reality-web-agency-branding-save-no-error",
       "action": "reality web agency branding save no error",
       "owner_role": "pm-backend",
@@ -24734,6 +24779,21 @@
       }
     },
     {
+      "id": "code-review-reality-web-listing-edit-slovak-i18n-retry2",
+      "action": "reality web listing edit slovak i18n [retry 2/2 of failed code-review-reality-web-listing-edit-slovak-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T14:26:16Z (retry_of=code-review-reality-web-listing-edit-slovak-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T04:32:35Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T14:26:16Z",
+      "retry_of": "code-review-reality-web-listing-edit-slovak-i18n",
+      "retry_round": 2,
+      "resolved_evidence": "pr=none status=done(blocked) RECONCILED-DONE: resolved on dev via PR#3203 (+#3786,#3793); duplicate of listing-edit-i18n-sk; retired done"
+    },
+    {
       "id": "code-review-reality-web-listing-grid-empty-dup",
       "action": "reality-web ListingGrid hand-rolls its own empty state with hardcoded English + duplicated styling instead of shared <EmptyState>",
       "owner_role": "pm-tech-lead",
@@ -25349,6 +25409,21 @@
         "merged_at": null,
         "at": "2026-11-28T18:24:09Z"
       }
+    },
+    {
+      "id": "code-review-reality-web-realtor-account-pages-no-i18n-retry2",
+      "action": "reality web realtor account pages no i18n [retry 2/2 of failed code-review-reality-web-realtor-account-pages-no-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T14:26:16Z (retry_of=code-review-reality-web-realtor-account-pages-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T16:33:21Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T14:26:16Z",
+      "retry_of": "code-review-reality-web-realtor-account-pages-no-i18n",
+      "retry_round": 2,
+      "resolved_evidence": "pr=none status=done(blocked) finding-already-resolved-on-dev: realtor+account pages fully i18n'd via #3484,#3517,#3387,#3293,#4029; empty diff, no PR; retired done"
     },
     {
       "id": "code-review-reality-web-realtor-agency-i18n-gap",
