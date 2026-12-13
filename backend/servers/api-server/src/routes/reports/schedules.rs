@@ -63,15 +63,12 @@ pub async fn pause_schedule(
     Path(id): Path<Uuid>,
 ) -> Result<Json<ReportSchedule>, (StatusCode, Json<ErrorResponse>)> {
     // RBAC: only manager-tier roles may mutate report schedules.
-    if !rls.role().is_manager() {
+    if let Err(e) = require_manager_role(
+        &rls,
+        "Manager role or above required to modify report schedules",
+    ) {
         rls.release().await;
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Manager role or above required to modify report schedules",
-            )),
-        ));
+        return Err(e);
     }
     let caller_org_id = rls.tenant_id();
 
@@ -123,15 +120,12 @@ pub async fn resume_schedule(
     Path(id): Path<Uuid>,
 ) -> Result<Json<ReportSchedule>, (StatusCode, Json<ErrorResponse>)> {
     // RBAC: only manager-tier roles may mutate report schedules.
-    if !rls.role().is_manager() {
+    if let Err(e) = require_manager_role(
+        &rls,
+        "Manager role or above required to modify report schedules",
+    ) {
         rls.release().await;
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Manager role or above required to modify report schedules",
-            )),
-        ));
+        return Err(e);
     }
     let caller_org_id = rls.tenant_id();
 
@@ -540,15 +534,12 @@ pub async fn retry_execution(
     Path(id): Path<Uuid>,
 ) -> Result<Json<ReportExecution>, (StatusCode, Json<ErrorResponse>)> {
     // RBAC: only manager-tier roles may trigger re-execution.
-    if !rls.role().is_manager() {
+    if let Err(e) = require_manager_role(
+        &rls,
+        "Manager role or above required to retry report executions",
+    ) {
         rls.release().await;
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Manager role or above required to retry report executions",
-            )),
-        ));
+        return Err(e);
     }
     let caller_org_id = rls.tenant_id();
 
@@ -736,15 +727,12 @@ pub async fn create_schedule(
 ) -> Result<(StatusCode, Json<ReportSchedule>), (StatusCode, Json<ErrorResponse>)> {
     // RBAC: only manager-tier roles may create report schedules. Role is derived
     // from the DB-backed `RlsConnection`, NOT from JWT claims.
-    if !rls.role().is_manager() {
+    if let Err(e) = require_manager_role(
+        &rls,
+        "Manager role or above required to create report schedules",
+    ) {
         rls.release().await;
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Manager role or above required to create report schedules",
-            )),
-        ));
+        return Err(e);
     }
     // Tenant for the new schedule comes from the authenticated context.
     let caller_org_id = rls.tenant_id();
@@ -1045,15 +1033,12 @@ pub async fn update_schedule(
     // Role is derived from the DB-backed `RlsConnection`, NOT from JWT claims.
     // This closes #614: a user with a stale JWT claiming a higher role cannot
     // bypass the check because `rls.role()` reflects current DB state.
-    if !rls.role().is_manager() {
+    if let Err(e) = require_manager_role(
+        &rls,
+        "Manager role or above required to modify report schedules",
+    ) {
         rls.release().await;
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Manager role or above required to modify report schedules",
-            )),
-        ));
+        return Err(e);
     }
 
     // Capture the caller's tenant_id for cross-tenant WHERE scoping (closes #624).
@@ -1156,46 +1141,34 @@ fn validate_update_request(
 ) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
     // At least one field must be supplied.
     if req.cron_expression.is_none() && req.recipients.is_none() && req.enabled.is_none() {
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new(
-                "EMPTY_UPDATE",
-                "At least one of cron_expression, recipients, or enabled must be provided",
-            )),
+        return Err(bad_request(
+            "EMPTY_UPDATE",
+            "At least one of cron_expression, recipients, or enabled must be provided",
         ));
     }
     // Validate cron expression when present.
     if let Some(ref cron) = req.cron_expression {
         if !validate_cron_expression(cron) {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new(
-                    "INVALID_CRON_EXPRESSION",
-                    "cron_expression must be a valid 5-field UNIX cron expression \
+            return Err(bad_request(
+                "INVALID_CRON_EXPRESSION",
+                "cron_expression must be a valid 5-field UNIX cron expression \
                  (e.g. \"0 8 * * 1\")",
-                )),
             ));
         }
     }
     // Validate recipient email addresses when present.
     if let Some(ref recipients) = req.recipients {
         if recipients.len() > 50 {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new(
-                    "TOO_MANY_RECIPIENTS",
-                    "A schedule may have at most 50 recipients",
-                )),
+            return Err(bad_request(
+                "TOO_MANY_RECIPIENTS",
+                "A schedule may have at most 50 recipients",
             ));
         }
         for email in recipients {
             if !crate::services::auth::AuthService::validate_email(email) {
-                return Err((
-                    StatusCode::BAD_REQUEST,
-                    Json(ErrorResponse::new(
-                        "INVALID_RECIPIENT_EMAIL",
-                        format!("Invalid recipient email address: {email}"),
-                    )),
+                return Err(bad_request(
+                    "INVALID_RECIPIENT_EMAIL",
+                    format!("Invalid recipient email address: {email}"),
                 ));
             }
         }
@@ -1277,16 +1250,21 @@ mod tests {
 // Gap audit 3.1: delete schedule / run now
 // ============================================================================
 
-fn require_manager_role(rls: &RlsConnection) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+/// RBAC guard shared by every mutating schedule/execution handler: returns a
+/// `403 FORBIDDEN` tuple carrying the caller-supplied `message` unless the
+/// DB-derived role is manager-tier. Callers release their `RlsConnection`
+/// before returning the error (the guard is pure — it does not touch the
+/// connection).
+fn require_manager_role(
+    rls: &RlsConnection,
+    message: &'static str,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
     if rls.role().is_manager() {
         Ok(())
     } else {
         Err((
             StatusCode::FORBIDDEN,
-            Json(ErrorResponse::new(
-                "FORBIDDEN",
-                "Manager role or above required to manage report schedules",
-            )),
+            Json(ErrorResponse::new("FORBIDDEN", message)),
         ))
     }
 }
@@ -1309,7 +1287,10 @@ pub async fn delete_schedule(
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, (StatusCode, Json<ErrorResponse>)> {
-    if let Err(e) = require_manager_role(&rls) {
+    if let Err(e) = require_manager_role(
+        &rls,
+        "Manager role or above required to manage report schedules",
+    ) {
         rls.release().await;
         return Err(e);
     }
@@ -1358,7 +1339,10 @@ pub async fn run_schedule_now(
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
 ) -> Result<(StatusCode, Json<ReportExecution>), (StatusCode, Json<ErrorResponse>)> {
-    if let Err(e) = require_manager_role(&rls) {
+    if let Err(e) = require_manager_role(
+        &rls,
+        "Manager role or above required to manage report schedules",
+    ) {
         rls.release().await;
         return Err(e);
     }
