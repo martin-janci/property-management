@@ -660,6 +660,72 @@ mod pm_unreachable_classify_tests {
     }
 }
 
+// ===== sso_callback_pm_call_error branch tests (shared PM-call mapping) =====
+//
+// `sso_callback_pm_call_error` consolidates the two identical PM-call failure
+// mappings in `sso_callback` (token exchange + userinfo). These guard its two
+// branches: a transport outage becomes a retryable 503
+// `identity_provider_unavailable`; any other failure stays a 400 under the
+// caller-supplied fallback code/message. Both paths must keep the underlying
+// error out of the client body (delegated to `sso_callback_sanitized_error`).
+#[cfg(test)]
+mod sso_callback_pm_call_error_tests {
+    use super::super::sso_callback_pm_call_error;
+    use axum::http::StatusCode;
+    use std::time::Duration;
+
+    /// A transport outage (connect refused) maps to a retryable 503 with the
+    /// shared `identity_provider_unavailable` code — NOT the caller's 400
+    /// fallback.
+    #[tokio::test]
+    async fn transport_outage_maps_to_503_regardless_of_fallback() {
+        let transport_err = reqwest::Client::new()
+            .get("http://127.0.0.1:1/token")
+            .timeout(Duration::from_millis(500))
+            .send()
+            .await
+            .expect_err("nothing listens on port 1 — send must fail at transport");
+        let err = anyhow::Error::from(transport_err);
+
+        let (status, body) = sso_callback_pm_call_error(
+            err,
+            "token_exchange_failed",
+            "Could not complete sign-in with the identity provider",
+        );
+
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(body.0.error, "identity_provider_unavailable");
+    }
+
+    /// A genuine upstream rejection (no transport source) stays a 400 under the
+    /// caller-supplied fallback code/message, and no raw error detail leaks.
+    #[test]
+    fn upstream_rejection_uses_400_fallback_without_leaking_detail() {
+        let err = anyhow::anyhow!(
+            "Failed to get user info: {{\"error\":\"invalid_token\",\
+             \"hint\":\"issuer https://pm-oauth.internal rejected sub u-42\"}}"
+        );
+
+        let (status, body) = sso_callback_pm_call_error(
+            err,
+            "user_info_failed",
+            "Could not retrieve your profile from the identity provider",
+        );
+
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body.0.error, "user_info_failed");
+        assert_eq!(
+            body.0.error_description.as_deref(),
+            Some("Could not retrieve your profile from the identity provider"),
+        );
+        let serialized = serde_json::to_string(&body.0).expect("serialize SsoError");
+        assert!(
+            !serialized.contains("invalid_token") && !serialized.contains("pm-oauth.internal"),
+            "raw upstream error detail leaked into client body: {serialized}"
+        );
+    }
+}
+
 // ==================== Cookie security unit tests (P0-12) ====================
 
 #[cfg(test)]
