@@ -18260,7 +18260,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3985",
         "signal screen-map-drift-pr-3985-reality 2026-12-04"
@@ -18274,7 +18274,12 @@
       ],
       "created_at": "2026-12-04",
       "updated_at": "2026-12-04",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T00:30:30Z",
+        "assignment_status": "merged",
+        "pr_number": 4086
+      }
     },
     {
       "id": "test-gap-pr-3999-screen-map-drift-ppt",
@@ -18282,7 +18287,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3999",
         "signal screen-map-drift-pr-3999-ppt 2026-12-04"
@@ -18296,7 +18301,12 @@
       ],
       "created_at": "2026-12-04",
       "updated_at": "2026-12-04",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T00:30:30Z",
+        "assignment_status": "merged",
+        "pr_number": 4084
+      }
     },
     {
       "id": "test-gap-pr-4008-screen-map-drift-ppt",
@@ -18304,7 +18314,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4008",
         "signal screen-map-drift-pr-4008-ppt 2026-12-04"
@@ -18318,7 +18328,12 @@
       ],
       "created_at": "2026-12-04",
       "updated_at": "2026-12-04",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T00:30:30Z",
+        "assignment_status": "merged",
+        "pr_number": 4085
+      }
     },
     {
       "id": "refactor-schedules-rs-churn-2026-12-04",
@@ -18510,7 +18525,7 @@
       "vector": "security",
       "confidence": "high",
       "score": 2,
-      "status": "ready",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-06 reality-web (frontend)"
       ],
@@ -18525,7 +18540,12 @@
       ],
       "created_at": "2026-12-06",
       "updated_at": "2026-12-06",
-      "plan": "plans/code-review-reality-web-oauth-error-description-phishing.md"
+      "plan": "plans/code-review-reality-web-oauth-error-description-phishing.md",
+      "reconciled": {
+        "at": "2026-12-13T00:30:30Z",
+        "assignment_status": "merged",
+        "pr_number": 4087
+      }
     },
     {
       "id": "code-review-reality-web-auth-error-message-bypass",
@@ -18709,7 +18729,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-09 (ppt-web-core)"
       ],
@@ -18722,7 +18742,12 @@
       ],
       "created_at": "2026-12-09",
       "updated_at": "2026-12-09",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T00:30:30Z",
+        "assignment_status": "merged",
+        "pr_number": 4088
+      }
     },
     {
       "id": "stalled-review-pr-3945",
