@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-13T18:38:05Z",
+  "archived_at": "2026-12-13T22:29:48Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4016,6 +4016,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-27T22:23:46Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-accounting-decimal-literal-parse-retry1",
+      "action": "api core accounting decimal literal parse [retry 1/2 of failed code-review-api-core-accounting-decimal-literal-parse]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-api-core-accounting-decimal-literal-parse reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T20:35:30Z) | gc1-reconcile 2026-12-13T22:24:07Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-api-core-accounting-decimal-literal-parse",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T22:24:07Z"
       }
     },
     {
@@ -19492,6 +19513,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-27T22:23:46Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-registry-page-silent-mutation-errors-retry1",
+      "action": "ppt web ui registry page silent mutation errors [retry 1/2 of failed code-review-ppt-web-ui-registry-page-silent-mutation-errors]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-ppt-web-ui-registry-page-silent-mutation-errors reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T20:35:17Z) | gc1-reconcile 2026-12-13T22:24:07Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-ppt-web-ui-registry-page-silent-mutation-errors",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T22:24:07Z"
       }
     },
     {
@@ -41099,6 +41141,27 @@
       }
     },
     {
+      "id": "pm-scrum-master-promote-or-close-6-open-prs-2026-11-21-retry2",
+      "action": "Promote-or-close the 6 open PRs (#3668 dependabot cargo group rebase, #3687/#3688 pm-integration drafts, #3676/#3677 mobile-rn i18n drafts, #3682 search-drainer) within 48h [retry 2/2 of failed pm-scrum-master-promote-or-close-6-open-prs-2026-11-21]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T18:27:53Z (retry_of=pm-scrum-master-promote-or-close-6-open-prs-2026-11-21 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T20:35:37Z) | gc1-reconcile 2026-12-13T22:24:07Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T18:27:53Z",
+      "retry_of": "pm-scrum-master-promote-or-close-6-open-prs-2026-11-21",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T22:24:07Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22",
       "action": "Promote-or-close the 5 draft PRs (#3713 dispatcher dev-truth guard, #3714 ppt-web date/number locale, #3715 ppt-web native confirm dialogs, #3676/#3677 mobile-rn i18n)",
       "owner_role": "pm-scrum-master",
@@ -46016,6 +46079,54 @@
       }
     },
     {
+      "id": "stalled-review-pr-4000",
+      "action": "PR #4000 (watch-module decompose record) stalled 7d, comments only",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-13T02:28:57Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-13T22:24:07Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T22:24:07Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-4006",
+      "action": "stalled-review: PR #4006 fix(db) 00252 migration renumber + yanked pin-project-lite bump",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-13T02:28:57Z (score=1 conf=high vector=dx) | gc1-reconcile 2026-12-13T22:24:07Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T22:24:07Z"
+      }
+    },
+    {
       "id": "test-gap-81-2-report-exec-history-download-e2e",
       "action": "Verify presigned download + retry end-to-end on the report execution-history surface (story 81-2; API #611, UI #547/#623) with a regression test.",
       "owner_role": "pm-backend",
@@ -46404,6 +46515,27 @@
         "merged_pr": 3953,
         "merged_at": "2026-11-29T22:29:57Z",
         "at": "2026-11-30T00:27:58Z"
+      }
+    },
+    {
+      "id": "test-gap-pr-3900-no-regression-test-retry1",
+      "action": "test-gap-pr-3900-no-regression-test [retry 1/2 of failed test-gap-pr-3900-no-regression-test]",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T20:25:15Z (retry_of=test-gap-pr-3900-no-regression-test reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T18:36:17Z) | gc1-reconcile 2026-12-13T22:24:07Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T20:25:15Z",
+      "retry_of": "test-gap-pr-3900-no-regression-test",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T22:24:07Z"
       }
     },
     {

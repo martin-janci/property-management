@@ -19051,7 +19051,7 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #4006"
       ],
@@ -19062,7 +19062,12 @@
       "files": [],
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T22:24:09Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "code-review-api-handlers-signatures-ssrf-signed-doc",

@@ -1185,40 +1185,6 @@
       }
     },
     {
-      "id": "stalled-review-pr-4000",
-      "action": "PR #4000 (watch-module decompose record) stalled 7d, comments only",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-13T02:28:57Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-13T02:28:57Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "stalled-review-pr-4006",
-      "action": "stalled-review: PR #4006 fix(db) 00252 migration renumber + yanked pin-project-lite bump",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-13T02:28:57Z (score=1 conf=high vector=dx)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-13T02:28:57Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dx"
-      }
-    },
-    {
       "id": "refactor-api-services-mod-churn-2026-12-13",
       "action": "api-server services/mod.rs: 2 touches in 14d (first-run hotspot)",
       "owner_role": "pm-tech-lead",
@@ -1234,34 +1200,6 @@
         "score": 1,
         "vector": "refactor"
       }
-    },
-    {
-      "id": "code-review-ppt-web-ui-registry-page-silent-mutation-errors-retry1",
-      "action": "ppt web ui registry page silent mutation errors [retry 1/2 of failed code-review-ppt-web-ui-registry-page-silent-mutation-errors]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-ppt-web-ui-registry-page-silent-mutation-errors reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T20:35:17Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-13T10:26:50Z",
-      "retry_of": "code-review-ppt-web-ui-registry-page-silent-mutation-errors",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-api-core-accounting-decimal-literal-parse-retry1",
-      "action": "api core accounting decimal literal parse [retry 1/2 of failed code-review-api-core-accounting-decimal-literal-parse]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-api-core-accounting-decimal-literal-parse reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T20:35:30Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-13T10:26:50Z",
-      "retry_of": "code-review-api-core-accounting-decimal-literal-parse",
-      "retry_round": 1
     },
     {
       "id": "code-review-ppt-web-ui-forms-feature-i18n-retry1",
@@ -1387,20 +1325,6 @@
       "depends_on": [],
       "first_open_at": "2026-12-13T18:27:53Z",
       "retry_of": "stalled-review-pr-3380",
-      "retry_round": 2
-    },
-    {
-      "id": "pm-scrum-master-promote-or-close-6-open-prs-2026-11-21-retry2",
-      "action": "Promote-or-close the 6 open PRs (#3668 dependabot cargo group rebase, #3687/#3688 pm-integration drafts, #3676/#3677 mobile-rn i18n drafts, #3682 search-drainer) within 48h [retry 2/2 of failed pm-scrum-master-promote-or-close-6-open-prs-2026-11-21]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-13T18:27:53Z (retry_of=pm-scrum-master-promote-or-close-6-open-prs-2026-11-21 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T20:35:37Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-13T18:27:53Z",
-      "retry_of": "pm-scrum-master-promote-or-close-6-open-prs-2026-11-21",
       "retry_round": 2
     },
     {
@@ -1530,17 +1454,87 @@
       "retry_round": 1
     },
     {
-      "id": "test-gap-pr-3900-no-regression-test-retry1",
-      "action": "test-gap-pr-3900-no-regression-test [retry 1/2 of failed test-gap-pr-3900-no-regression-test]",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
+      "id": "code-review-ppt-web-ui-my-unit-page-no-i18n-states-retry1",
+      "action": "ppt web ui my unit page no i18n states [retry 1/2 of failed code-review-ppt-web-ui-my-unit-page-no-i18n-states]",
+      "owner_role": "pm-backend",
+      "priority": "low",
       "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-13T20:25:15Z (retry_of=test-gap-pr-3900-no-regression-test reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T18:36:17Z)",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-ppt-web-ui-my-unit-page-no-i18n-states reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T20:39:23Z)",
       "deadline": null,
       "dependency": null,
       "depends_on": [],
-      "first_open_at": "2026-12-13T20:25:15Z",
-      "retry_of": "test-gap-pr-3900-no-regression-test",
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-ppt-web-ui-my-unit-page-no-i18n-states",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-document-hooks-hardcoded-sk-retry2",
+      "action": "ppt web ui document hooks hardcoded sk [retry 2/2 of failed code-review-ppt-web-ui-document-hooks-hardcoded-sk]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-ppt-web-ui-document-hooks-hardcoded-sk reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T22:41:39Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-ppt-web-ui-document-hooks-hardcoded-sk",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-web-agency-slug-i18n-retry2",
+      "action": "reality web agency slug i18n [retry 2/2 of failed code-review-reality-web-agency-slug-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-reality-web-agency-slug-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T22:41:39Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-reality-web-agency-slug-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-api-core-scheduler-no-panic-isolation-retry1",
+      "action": "api core scheduler no panic isolation [retry 1/2 of failed code-review-api-core-scheduler-no-panic-isolation]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-api-core-scheduler-no-panic-isolation reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T02:59:01Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-api-core-scheduler-no-panic-isolation",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-api-core-stmt-upload-no-tx-retry1",
+      "action": "api core stmt upload no tx [retry 1/2 of failed code-review-api-core-stmt-upload-no-tx]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-api-core-stmt-upload-no-tx reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T02:59:01Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-api-core-stmt-upload-no-tx",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-api-core-syndication-worker-missing-retry1",
+      "action": "api core syndication worker missing [retry 1/2 of failed code-review-api-core-syndication-worker-missing]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-api-core-syndication-worker-missing reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T02:59:01Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-api-core-syndication-worker-missing",
       "retry_round": 1
     }
   ],

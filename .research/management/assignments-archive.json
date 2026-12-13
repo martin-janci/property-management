@@ -40993,6 +40993,30 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "refactor-api-services-mod-churn-2026-12-13",
+      "branch": "auto-impl/refactor-api-services-mod-churn-2026-12-3a5bf252",
+      "status": "merged",
+      "claimed_at": "2026-12-13T16:36:16Z",
+      "last_updated": "2026-12-13T22:28:41Z",
+      "status_changed_at": "2026-12-13T22:28:41Z",
+      "pr_number": 4115,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4115",
+      "merged_at": "2026-12-13T22:27:52Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "refactor done+committed(b0fdc5fd5)+pushed branch auto-impl/refactor-api-services-mod-churn-2026-12-3a5bf252 (ahead=1); extracted spawn_background_worker into services/worker.rs; verify fmt+clippy+compile+950 tests green (31 reds DATABASE_URL-env only); draft PR-create BLOCKED by auto-mode classifier (Undermining Oversight) — needs human to approve PR-create perm or open PR vs dev",
+      "reviewer_summary": "verdict=approve note=clean behavior-preserving extraction; CI green; review POST skipped (422 cannot-approve-own-PR)",
+      "last_reviewed_oid": "b0fdc5fd5f22a04e18436c3ed88c903b91133392",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-13T20:38:17Z",
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "refactor-authcontext-tsx-hotspot",
       "branch": "auto-impl/refactor-authcontext-tsx-hotspot-d1f67787",
       "status": "merged",
@@ -44120,6 +44144,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "stalled-review-pr-3831",
+      "branch": "auto-impl/stalled-review-pr-3831-6934d7a9",
+      "status": "merged",
+      "claimed_at": "2026-12-13T14:30:08Z",
+      "last_updated": "2026-12-13T22:28:41Z",
+      "status_changed_at": "2026-12-13T22:28:41Z",
+      "pr_number": 4113,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4113",
+      "merged_at": "2026-12-13T22:27:23Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve note=sqlx-0.9.1-lockfile-only-ci-green-review-post-skipped-422-own-pr",
+      "last_reviewed_oid": "3f53d5ec0d307e703aec13cd844a9b458027973a",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-13T20:38:17Z"
+    },
+    {
       "task_id": "stalled-review-pr-3832",
       "branch": "auto-impl/stalled-review-pr-3832-2c73d12e",
       "status": "merged",
@@ -45270,5 +45316,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-13T20:40:43Z"
+  "archived_at": "2026-12-13T22:29:48Z"
 }
