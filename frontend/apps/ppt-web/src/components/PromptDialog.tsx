@@ -20,9 +20,9 @@ export interface PromptDialogProps {
   title: string;
   /** Dialog message/description shown above the input */
   message: string;
-  /** Label for the submit button */
+  /** Label for the submit button (defaults to the shared `common.confirm` translation) */
   confirmLabel?: string;
-  /** Label for the cancel button */
+  /** Label for the cancel button (defaults to the shared `common.cancel` translation) */
   cancelLabel?: string;
   /** Variant affects styling of the confirm button */
   variant?: 'default' | 'danger';
@@ -46,8 +46,8 @@ export const PromptDialog: React.FC<PromptDialogProps> = ({
   isOpen,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   variant = 'default',
   placeholder,
   defaultValue = '',
@@ -205,7 +205,7 @@ export const PromptDialog: React.FC<PromptDialogProps> = ({
             className="confirmation-dialog-button confirmation-dialog-button--cancel"
             onClick={onCancel}
           >
-            {cancelLabel || t('common.cancel')}
+            {cancelLabel ?? t('common.cancel')}
           </button>
           <button
             type="button"
@@ -213,7 +213,7 @@ export const PromptDialog: React.FC<PromptDialogProps> = ({
             onClick={submit}
             disabled={submitDisabled}
           >
-            {confirmLabel || t('common.confirm')}
+            {confirmLabel ?? t('common.confirm')}
           </button>
         </div>
       </div>
