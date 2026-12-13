@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-13T10:53:57Z",
+  "archived_at": "2026-12-13T16:38:53Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4737,6 +4737,26 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-27T04:34:28Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-fcm-legacy-api-decommissioned-retry1",
+      "action": "api core fcm legacy api decommissioned [retry 1/2 of failed code-review-api-core-fcm-legacy-api-decommissioned]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T02:28:57Z (retry_of=code-review-api-core-fcm-legacy-api-decommissioned reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T04:31:53Z) | dev-reconcile 2026-12-13T16:30:34Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "retry_of": "code-review-api-core-fcm-legacy-api-decommissioned",
+      "retry_round": 1,
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "2831cf3484525703c21db00410c73cb1df0f5898",
+        "subject": "code-review-api-core-fcm-legacy-api-decommissioned-retry1: require FCM v1 OAuth, flag silent misconfig at startup (#4107)",
+        "at": "2026-12-13T16:30:34Z"
       }
     },
     {
@@ -20786,6 +20806,26 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-26T22:23:46Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-drainer-stub-silent-drop-retry1",
+      "action": "reality server drainer stub silent drop [retry 1/2 of failed code-review-reality-server-drainer-stub-silent-drop]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T02:28:57Z (retry_of=code-review-reality-server-drainer-stub-silent-drop reason=failed-no-pr cooldown_ok newest_failure=2026-11-26T21:27:35Z) | dev-reconcile 2026-12-13T16:30:34Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "retry_of": "code-review-reality-server-drainer-stub-silent-drop",
+      "retry_round": 1,
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "8ddbf3ae354487539765cd9cb93f13cc885926f4",
+        "subject": "code-review-reality-server-drainer-stub-silent-drop-retry1: surface saved-search alert attempt-exhaustion (no silent drop) (#4108)",
+        "at": "2026-12-13T16:30:34Z"
       }
     },
     {
@@ -43788,6 +43828,30 @@
       }
     },
     {
+      "id": "refactor-reality-server-sso-tests-churn-2026-12-11",
+      "action": "reality-server sso/tests.rs churn 2026-12-11 — new test module from sso.rs lift",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-13T02:28:57Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-13T16:30:34Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4104,
+        "merged_at": "2026-12-13T14:39:37Z",
+        "at": "2026-12-13T16:30:34Z"
+      }
+    },
+    {
       "id": "refactor-repeated-churn-integrations-webhook",
       "action": "[cloud-build-blocked: api-server unbuildable in cloud runner (utoipa-swagger-ui egress 403, #2966) AND no ppt-bridge MCP configured — structurally unlandable in this runner; not implemented] backend api-server routes/integrations/webhook.rs — repeated-churn (runs_seen=3, 2799 lines this window)",
       "owner_role": "pm-tech-lead",
@@ -43825,6 +43889,30 @@
         "merged_pr": 3005,
         "merged_at": "2026-10-03T20:25:50Z",
         "at": "2026-10-04T00:25:40Z"
+      }
+    },
+    {
+      "id": "refactor-schedules-rs-churn-2026-12-04",
+      "action": "Churn hotspot: backend/servers/api-server/src/routes/reports/schedules.rs — 2 touches this run",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-13T02:28:57Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-13T16:30:34Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4105,
+        "merged_at": "2026-12-13T14:41:33Z",
+        "at": "2026-12-13T16:30:34Z"
       }
     },
     {

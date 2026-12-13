@@ -18346,7 +18346,7 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "signal churn-hotspot-backend/servers/api-server/src/routes/reports/schedules.rs 2026-12-04"
       ],
@@ -18359,7 +18359,12 @@
       ],
       "created_at": "2026-12-04",
       "updated_at": "2026-12-04",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T16:30:36Z",
+        "assignment_status": "merged",
+        "pr_number": 4105
+      }
     },
     {
       "id": "refactor-documents-core-rs-churn-2026-12-04",
@@ -18892,7 +18897,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn-hotspot 2026-12-11 (PR #4000 test-lift sso.rs → sso/{mod,tests}.rs, 1220 lines)"
       ],
@@ -18904,7 +18909,12 @@
       ],
       "created_at": "2026-12-11",
       "updated_at": "2026-12-11",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T16:30:36Z",
+        "assignment_status": "merged",
+        "pr_number": 4103
+      }
     },
     {
       "id": "refactor-reality-server-sso-tests-churn-2026-12-11",
@@ -18912,7 +18922,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn-hotspot 2026-12-11 (PR #4000 test-lift sso.rs → sso/tests.rs, 1222 lines)"
       ],
@@ -18924,7 +18934,12 @@
       ],
       "created_at": "2026-12-11",
       "updated_at": "2026-12-11",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T16:30:36Z",
+        "assignment_status": "merged",
+        "pr_number": 4104
+      }
     },
     {
       "id": "code-review-reality-server-sso-session-401-on-db-error",
