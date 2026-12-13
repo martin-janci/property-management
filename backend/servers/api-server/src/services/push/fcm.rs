@@ -342,9 +342,12 @@ fn token_is_fresh(cached: &CachedAccessToken, now: chrono::DateTime<chrono::Utc>
 }
 
 ///
-/// Holds the current token behind an async `Mutex`; the first caller past the
-/// refresh boundary re-mints while others await, so at most one token exchange
-/// is in flight at a time.
+/// Holds the current token behind an async `Mutex`. The lock is taken only to
+/// read or publish the cached token — never across the OAuth2 token-exchange
+/// HTTP call — so a slow or hung token endpoint cannot serialize concurrent FCM
+/// pushes behind a single in-flight refresh. Callers that cross the refresh
+/// boundary concurrently may each refresh once (a bounded, once-per-TTL
+/// thundering herd); the last writer's freshly-minted token wins.
 struct ServiceAccountTokenSource {
     service_account: FcmServiceAccount,
     /// Shared HTTP client for the OAuth2 token exchange. `None` when the client
@@ -379,16 +382,34 @@ impl ServiceAccountTokenSource {
     /// required but failed (mint or exchange error) and no still-fresh token is
     /// cached.
     async fn access_token(&self) -> Option<String> {
-        let mut guard = self.cache.lock().await;
         let now = chrono::Utc::now();
-        if let Some(cached) = guard.as_ref() {
-            if token_is_fresh(cached, now) {
-                return Some(cached.token.clone());
+
+        // Fast path: read the cached token under the lock, then release the lock
+        // *before* any network work. The guard is intentionally confined to this
+        // block so it is never held across the `refresh` HTTP call below.
+        {
+            let guard = self.cache.lock().await;
+            if let Some(cached) = guard.as_ref() {
+                if token_is_fresh(cached, now) {
+                    return Some(cached.token.clone());
+                }
             }
         }
+
+        // Slow path: mint + exchange a fresh token WITHOUT holding the cache
+        // lock. Holding it across this HTTP POST would serialize every
+        // concurrent FCM push behind a single in-flight refresh, so a slow or
+        // hung Google OAuth endpoint would stall all Android pushes. Releasing
+        // the lock means callers that arrive past the refresh boundary at the
+        // same time may each refresh once — a bounded, once-per-TTL thundering
+        // herd that is far cheaper than serializing the whole fanout.
         match self.refresh(now).await {
             Ok(fresh) => {
                 let token = fresh.token.clone();
+                // Re-acquire only to publish the freshly-minted token into the
+                // cache. Last writer wins; every candidate token is freshly
+                // minted and valid, so an overwrite is harmless.
+                let mut guard = self.cache.lock().await;
                 *guard = Some(fresh);
                 Some(token)
             }
@@ -397,8 +418,8 @@ impl ServiceAccountTokenSource {
                     error = %e,
                     "[8A-3] FCM: failed to refresh OAuth2 access token; Android push will be skipped this attempt"
                 );
-                // Keep any (stale) cached token in place; a still-usable token
-                // would have short-circuited above, so nothing usable is cached.
+                // Leave any cached token untouched; a still-usable token would
+                // have short-circuited on the fast path above.
                 None
             }
         }
@@ -1232,6 +1253,60 @@ BjoqgEdIaMmiy1bJKyDvIng=
             ServiceAccountTokenSource::new(test_service_account(format!("{}/token", server.uri())));
 
         assert!(source.access_token().await.is_none());
+    }
+
+    /// Regression guard (code-review: mutex-held-across-await): `access_token`
+    /// must NOT hold the cache `Mutex` across the OAuth2 token-refresh HTTP POST.
+    /// Holding it serializes every concurrent FCM push behind a single in-flight
+    /// refresh, so a slow or hung Google OAuth endpoint stalls ALL Android
+    /// pushes until that one request returns.
+    ///
+    /// We point the token endpoint at a deliberately slow responder, kick off a
+    /// refresh on a background task, and once that request is in flight assert
+    /// another caller can still acquire the cache lock. Pre-fix the guard was
+    /// held across the `.await`, so `try_lock()` here returned `Err` and this
+    /// test failed; with the fix the lock is released before the HTTP call.
+    #[tokio::test]
+    async fn access_token_does_not_hold_lock_across_refresh() {
+        let server = wiremock::MockServer::start().await;
+        wiremock::Mock::given(wiremock::matchers::method("POST"))
+            .and(wiremock::matchers::path("/token"))
+            .respond_with(
+                wiremock::ResponseTemplate::new(200)
+                    .set_delay(Duration::from_secs(3))
+                    .set_body_json(serde_json::json!({
+                        "access_token": "tok-slow",
+                        "expires_in": 3600,
+                        "token_type": "Bearer"
+                    })),
+            )
+            .mount(&server)
+            .await;
+
+        let source = Arc::new(ServiceAccountTokenSource::new(test_service_account(
+            format!("{}/token", server.uri()),
+        )));
+
+        // Empty cache → this call takes the slow refresh path.
+        let bg = {
+            let source = Arc::clone(&source);
+            tokio::spawn(async move { source.access_token().await })
+        };
+
+        // Give the background task time to pass the fast-path lock scope and
+        // reach the in-flight token-exchange HTTP POST (3s delay << generous).
+        tokio::time::sleep(Duration::from_millis(300)).await;
+
+        // While that refresh is still in flight, another caller must be able to
+        // take the cache lock — i.e. the lock is NOT held across the network call.
+        assert!(
+            source.cache.try_lock().is_ok(),
+            "cache mutex must not be held across the OAuth2 token-refresh HTTP \
+             call (a slow/hung token endpoint would otherwise serialize every \
+             concurrent FCM push)"
+        );
+
+        bg.abort();
     }
 
     // ------------------------------------------------------------------
