@@ -553,6 +553,7 @@
     "view": "View",
     "copied": "Copied",
     "copyErrorMessage": "Copy error message",
+    "copyFailed": "Copy failed",
     "dismissNotification": "Dismiss notification",
     "notifications": "Notifications",
     "saving": "Saving...",

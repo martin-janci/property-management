@@ -548,6 +548,7 @@
     "add": "Přidat",
     "copied": "Zkopírováno",
     "copyErrorMessage": "Kopírovat chybovou zprávu",
+    "copyFailed": "Kopírování selhalo",
     "dismissNotification": "Zavřít oznámení",
     "notifications": "Oznámení",
     "actions": "Actions",

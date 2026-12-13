@@ -547,6 +547,7 @@
     "add": "Hozzáadás",
     "copied": "Másolva",
     "copyErrorMessage": "Hibaüzenet másolása",
+    "copyFailed": "A másolás nem sikerült",
     "dismissNotification": "Értesítés bezárása",
     "notifications": "Értesítések",
     "actions": "Actions",

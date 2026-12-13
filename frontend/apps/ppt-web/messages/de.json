@@ -547,6 +547,7 @@
     "add": "Hinzufügen",
     "copied": "Kopiert",
     "copyErrorMessage": "Fehlermeldung kopieren",
+    "copyFailed": "Kopieren fehlgeschlagen",
     "dismissNotification": "Benachrichtigung schließen",
     "notifications": "Benachrichtigungen",
     "actions": "Actions",
