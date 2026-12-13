@@ -183,6 +183,43 @@ impl FcmConfig {
             .as_deref()
             .unwrap_or("https://fcm.googleapis.com")
     }
+
+    /// Return `true` when an OAuth2 credential source for FCM HTTP v1 is wired.
+    ///
+    /// Distinct from [`is_configured`](Self::is_configured), which only checks
+    /// that a GCP `project_id` is set. A deployment can set `FCM_PROJECT_ID` yet
+    /// wire no usable credentials — in which case every FCM HTTP v1 send is
+    /// skipped per request (there is no legacy `/fcm/send` fallback, Google
+    /// decommissioned it on 2024-06-20). Surfacing this lets startup warn about
+    /// the misconfiguration instead of silently dropping every Android push.
+    pub fn has_oauth_credentials(&self) -> bool {
+        let service_account_json = std::env::var("FCM_SERVICE_ACCOUNT_JSON").ok();
+        let google_app_credentials = std::env::var("GOOGLE_APPLICATION_CREDENTIALS").ok();
+        oauth_credentials_present(
+            self.oauth_token.as_deref(),
+            service_account_json.as_deref(),
+            google_app_credentials.as_deref(),
+        )
+    }
+}
+
+/// Return `true` when at least one FCM HTTP v1 OAuth2 credential source carries
+/// a non-empty value.
+///
+/// FCM HTTP v1 (the only transport since Google decommissioned the legacy
+/// `/fcm/send` server-key API) cannot deliver without an OAuth2 bearer token.
+/// Factored out of [`FcmConfig::has_oauth_credentials`] as a pure function so
+/// the truth table is unit-testable without mutating process-global
+/// environment variables.
+fn oauth_credentials_present(
+    static_oauth_token: Option<&str>,
+    service_account_json: Option<&str>,
+    google_app_credentials_path: Option<&str>,
+) -> bool {
+    let non_empty = |v: Option<&str>| v.is_some_and(|s| !s.trim().is_empty());
+    non_empty(static_oauth_token)
+        || non_empty(service_account_json)
+        || non_empty(google_app_credentials_path)
 }
 
 // ============================================================================
@@ -260,7 +297,8 @@ impl FcmServiceAccount {
     /// Prefers the inline `FCM_SERVICE_ACCOUNT_JSON`; otherwise reads the file
     /// referenced by `GOOGLE_APPLICATION_CREDENTIALS`. Returns `None` when
     /// neither is set; logs and returns `None` on a parse / read error (so the
-    /// server still starts — push just degrades to the legacy / no-op path).
+    /// server still starts — FCM HTTP v1 sends are then skipped, as there is no
+    /// legacy `/fcm/send` fallback since Google decommissioned it).
     pub fn from_env() -> Option<Self> {
         if let Ok(inline) = std::env::var("FCM_SERVICE_ACCOUNT_JSON") {
             if !inline.trim().is_empty() {
@@ -1048,8 +1086,16 @@ mod tests {
     #[test]
     fn oauth_credentials_present_from_any_single_source() {
         assert!(oauth_credentials_present(Some("ya29.token"), None, None));
-        assert!(oauth_credentials_present(None, Some("{\"client_email\":\"x\"}"), None));
-        assert!(oauth_credentials_present(None, None, Some("/etc/gcp/sa.json")));
+        assert!(oauth_credentials_present(
+            None,
+            Some("{\"client_email\":\"x\"}"),
+            None
+        ));
+        assert!(oauth_credentials_present(
+            None,
+            None,
+            Some("/etc/gcp/sa.json")
+        ));
     }
 
     #[test]
