@@ -419,6 +419,11 @@ pub struct ObservabilityGuard {
 }
 
 /// Initialize all observability components.
+// sentry 0.49.6 deprecated `sentry::integrations::tracing::layer()` in favour of the
+// individual SpanLayer/BreadcrumbLayer/ErrorLayer/LogLayer stack. The combined layer still
+// works and preserves current reporting behaviour, so this scoped allow keeps the dependency
+// bump behaviour-preserving. Migrating to the individual layers is tracked as a follow-up.
+#[allow(deprecated)]
 pub fn init_observability(
     otel_config: OtelConfig,
     sentry_config: SentryConfig,
