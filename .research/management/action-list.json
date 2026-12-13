@@ -1100,68 +1100,6 @@
       "source": "pm-analysis 2026-12-12"
     },
     {
-      "id": "pm-scrum-master-shepherd-mobile-coverage-dividend-2026-12-12",
-      "action": "Shepherd the two just-merged mobile RN test adds (PR #4063 sync components, PR #4047 AnnouncementDetailScreen) + the vitest 5 bump (#4054) into a single sprint-note so Track 1 modules-under-watch counter captures the mobile RN test-gap burn-down as a parallel hardening axis.",
-      "owner_role": "pm-scrum-master",
-      "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-12"
-    },
-    {
-      "id": "refactor-mobile-locales-cs-churn-2026-12-12",
-      "action": "mobile-rn locales/cs.json: 2 touches since 2026-12-11 (localization churn)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "refactor-mobile-locales-de-churn-2026-12-12",
-      "action": "mobile-rn locales/de.json: 2 touches since 2026-12-11 (localization churn)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "refactor-mobile-locales-en-churn-2026-12-12",
-      "action": "mobile-rn locales/en.json: 2 touches since 2026-12-11 (localization churn)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
       "id": "refactor-reality-server-sso-mod-churn-2026-12-11",
       "action": "reality-server sso/mod.rs churn 2026-12-11 — track for stability signals (test-lift refactor; not instability)",
       "owner_role": "pm-tech-lead",
@@ -1332,20 +1270,6 @@
       }
     },
     {
-      "id": "code-review-mobile-rn-personmonths-screen-no-i18n-retry2",
-      "action": "mobile rn personmonths screen no i18n [retry 2/2 of failed code-review-mobile-rn-personmonths-screen-no-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-13T02:28:57Z (retry_of=code-review-mobile-rn-personmonths-screen-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-26T12:51:15Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-13T02:28:57Z",
-      "retry_of": "code-review-mobile-rn-personmonths-screen-no-i18n",
-      "retry_round": 2
-    },
-    {
       "id": "code-review-reality-server-drainer-stub-silent-drop-retry1",
       "action": "reality server drainer stub silent drop [retry 1/2 of failed code-review-reality-server-drainer-stub-silent-drop]",
       "owner_role": "pm-backend",
@@ -1360,20 +1284,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-reality-server-pwreset-email-not-wired-retry1",
-      "action": "reality server pwreset email not wired [retry 1/2 of failed code-review-reality-server-pwreset-email-not-wired]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-13T02:28:57Z (retry_of=code-review-reality-server-pwreset-email-not-wired reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T00:33:52Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-13T02:28:57Z",
-      "retry_of": "code-review-reality-server-pwreset-email-not-wired",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-api-core-fcm-legacy-api-decommissioned-retry1",
       "action": "api core fcm legacy api decommissioned [retry 1/2 of failed code-review-api-core-fcm-legacy-api-decommissioned]",
       "owner_role": "pm-backend",
@@ -1385,20 +1295,6 @@
       "depends_on": [],
       "first_open_at": "2026-12-13T02:28:57Z",
       "retry_of": "code-review-api-core-fcm-legacy-api-decommissioned",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-server-inquiries-no-rate-limit-retry1",
-      "action": "reality server inquiries no rate limit [retry 1/2 of failed code-review-reality-server-inquiries-no-rate-limit]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-13T02:28:57Z (retry_of=code-review-reality-server-inquiries-no-rate-limit reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T04:31:53Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-13T02:28:57Z",
-      "retry_of": "code-review-reality-server-inquiries-no-rate-limit",
       "retry_round": 1
     },
     {

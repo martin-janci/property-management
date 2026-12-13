@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-13T10:33:40Z",
+  "archived_at": "2026-12-13T10:53:57Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -11200,6 +11200,27 @@
       "retry_round": 1
     },
     {
+      "id": "code-review-mobile-rn-personmonths-screen-no-i18n-retry2",
+      "action": "mobile rn personmonths screen no i18n [retry 2/2 of failed code-review-mobile-rn-personmonths-screen-no-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T02:28:57Z (retry_of=code-review-mobile-rn-personmonths-screen-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-26T12:51:15Z) | gc1-reconcile 2026-12-13T10:53:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "retry_of": "code-review-mobile-rn-personmonths-screen-no-i18n",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T10:53:57Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-profile-local-only-save",
       "action": "mobile rn profile local only save",
       "owner_role": "pm-backend",
@@ -21262,6 +21283,27 @@
       }
     },
     {
+      "id": "code-review-reality-server-inquiries-no-rate-limit-retry1",
+      "action": "reality server inquiries no rate limit [retry 1/2 of failed code-review-reality-server-inquiries-no-rate-limit]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T02:28:57Z (retry_of=code-review-reality-server-inquiries-no-rate-limit reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T04:31:53Z) | gc1-reconcile 2026-12-13T10:53:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "retry_of": "code-review-reality-server-inquiries-no-rate-limit",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T10:53:57Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-inquiries-no-ratelimit",
       "action": "reality-server: InquiryResult::RateLimited variant is defined but never constructed or matc...",
       "owner_role": "pm-backend",
@@ -21880,6 +21922,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-27T02:27:55Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-pwreset-email-not-wired-retry1",
+      "action": "reality server pwreset email not wired [retry 1/2 of failed code-review-reality-server-pwreset-email-not-wired]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T02:28:57Z (retry_of=code-review-reality-server-pwreset-email-not-wired reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T00:33:52Z) | gc1-reconcile 2026-12-13T10:53:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "retry_of": "code-review-reality-server-pwreset-email-not-wired",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T10:53:57Z"
       }
     },
     {
@@ -41634,6 +41697,24 @@
       "retry_round": 2
     },
     {
+      "id": "pm-scrum-master-shepherd-mobile-coverage-dividend-2026-12-12",
+      "action": "Shepherd the two just-merged mobile RN test adds (PR #4063 sync components, PR #4047 AnnouncementDetailScreen) + the vitest 5 bump (#4054) into a single sprint-note so Track 1 modules-under-watch counter captures the mobile RN test-gap burn-down as a parallel hardening axis.",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12 | gc1-reconcile 2026-12-13T10:53:57Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4100,
+        "merged_at": "2026-12-13T10:38:54Z",
+        "at": "2026-12-13T10:53:57Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-signer-doc-sign-page-84-2",
       "action": "Build signer-facing document-sign page in ppt-web against shipped signing API; flip screen-map ppt/document-sign buildStatus planned to shipped; verify signature-request email delivery (84-2 partial)",
       "owner_role": "pm-frontend",
@@ -43584,6 +43665,78 @@
         "merged_pr": 3980,
         "merged_at": "2026-12-01T02:34:27Z",
         "at": "2026-12-01T04:27:05Z"
+      }
+    },
+    {
+      "id": "refactor-mobile-locales-cs-churn-2026-12-12",
+      "action": "mobile-rn locales/cs.json: 2 touches since 2026-12-11 (localization churn)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-13T10:53:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4098,
+        "merged_at": "2026-12-13T10:30:10Z",
+        "at": "2026-12-13T10:53:57Z"
+      }
+    },
+    {
+      "id": "refactor-mobile-locales-de-churn-2026-12-12",
+      "action": "mobile-rn locales/de.json: 2 touches since 2026-12-11 (localization churn)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-13T10:53:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4102,
+        "merged_at": "2026-12-13T10:39:07Z",
+        "at": "2026-12-13T10:53:57Z"
+      }
+    },
+    {
+      "id": "refactor-mobile-locales-en-churn-2026-12-12",
+      "action": "mobile-rn locales/en.json: 2 touches since 2026-12-11 (localization churn)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-13T10:53:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4101,
+        "merged_at": "2026-12-13T10:39:01Z",
+        "at": "2026-12-13T10:53:57Z"
       }
     },
     {
