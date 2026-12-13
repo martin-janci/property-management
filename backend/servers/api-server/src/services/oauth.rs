@@ -260,8 +260,8 @@ impl OAuthService {
         self.validate_scopes(&request.scopes)?;
 
         // Generate client_id and client_secret
-        let client_id = self.generate_random_b64(16);
-        let client_secret = self.generate_random_b64(32);
+        let client_id = self.generate_random_b64(16)?;
+        let client_secret = self.generate_random_b64(32)?;
         let client_secret_hash = self
             .auth_service
             .hash_password(&client_secret)
@@ -322,7 +322,7 @@ impl OAuthService {
 
     /// Regenerate client secret.
     pub async fn regenerate_client_secret(&self, id: Uuid) -> Result<String, OAuthServiceError> {
-        let client_secret = self.generate_random_b64(32);
+        let client_secret = self.generate_random_b64(32)?;
         let client_secret_hash = self
             .auth_service
             .hash_password(&client_secret)
@@ -447,7 +447,7 @@ impl OAuthService {
         }
 
         // Generate authorization code
-        let code = self.generate_secure_token();
+        let code = self.generate_secure_token()?;
         let code_hash = self.hash_token(&code);
 
         let expires_at = Utc::now() + Duration::seconds(self.config.code_expires_secs);
@@ -853,7 +853,7 @@ impl OAuthService {
         family_id: Option<Uuid>,
         with_refresh: bool,
     ) -> Result<(String, Option<String>), OAuthServiceError> {
-        let access_token = self.generate_secure_token();
+        let access_token = self.generate_secure_token()?;
         let access_token_hash = self.hash_token(&access_token);
         let access_expires = Utc::now() + Duration::seconds(self.config.access_token_expires_secs);
 
@@ -872,7 +872,7 @@ impl OAuthService {
             return Ok((access_token, None));
         }
 
-        let refresh_token = self.generate_secure_token();
+        let refresh_token = self.generate_secure_token()?;
         let refresh_token_hash = self.hash_token(&refresh_token);
         let refresh_expires =
             Utc::now() + Duration::seconds(self.config.refresh_token_expires_secs);
@@ -984,19 +984,25 @@ impl OAuthService {
     ///
     /// Uses `SysRng` directly rather than `thread_rng` so entropy does not
     /// depend on the ChaCha20 thread-local state being seeded first.
-    fn generate_random_b64(&self, n: usize) -> String {
+    ///
+    /// A failure of the OS CSPRNG must not panic the request task: it is mapped
+    /// to `OAuthServiceError::InternalError` so the calling OAuth operation
+    /// returns a clean 500 instead of aborting the task. Mirrors the graceful
+    /// `try_fill_bytes` handling in `totp.rs`.
+    fn generate_random_b64(&self, n: usize) -> Result<String, OAuthServiceError> {
         let mut bytes = vec![0u8; n];
-        rand::rngs::SysRng
-            .try_fill_bytes(&mut bytes)
-            .expect("OS rng failed");
-        URL_SAFE_NO_PAD.encode(&bytes)
+        rand::rngs::SysRng.try_fill_bytes(&mut bytes).map_err(|e| {
+            tracing::error!(error = %e, "OS CSPRNG failed while generating OAuth secret");
+            OAuthServiceError::InternalError
+        })?;
+        Ok(URL_SAFE_NO_PAD.encode(&bytes))
     }
 
     /// Generate a 32-byte secure token (base64url encoded).
     ///
     /// Used for OAuth authorization codes, access tokens, and refresh tokens —
     /// all shared secrets that require CSPRNG-quality entropy.
-    fn generate_secure_token(&self) -> String {
+    fn generate_secure_token(&self) -> Result<String, OAuthServiceError> {
         self.generate_random_b64(32)
     }
 

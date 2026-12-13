@@ -176,7 +176,13 @@ pub async fn register(
     };
 
     // Generate verification token
-    let token = state.auth_service.generate_token();
+    let token = state.auth_service.generate_token().map_err(|_| {
+        err_response(
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "TOKEN_GENERATION_FAILED",
+            "Failed to generate verification token",
+        )
+    })?;
     let token_hash = state.auth_service.hash_token(&token);
 
     // Store verification token
@@ -392,7 +398,13 @@ pub async fn resend_verification(
             invalidation_outcome(state.user_repo.invalidate_user_tokens(user.id).await)?;
 
             // Generate new token
-            let token = state.auth_service.generate_token();
+            let token = state.auth_service.generate_token().map_err(|_| {
+                err_response(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "TOKEN_GENERATION_FAILED",
+                    "Failed to generate verification token",
+                )
+            })?;
             let token_hash = state.auth_service.hash_token(&token);
 
             // Store new token

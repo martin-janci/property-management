@@ -177,11 +177,19 @@ impl AuthService {
     /// so token generation does not depend on the ChaCha20 thread-local state
     /// being correctly seeded — important for one-shot tokens that are used as
     /// a shared secret between email recipient and server.
-    pub fn generate_token(&self) -> String {
+    ///
+    /// A failure of the OS CSPRNG must not panic the request task: it is mapped
+    /// to `AuthError::TokenGenerationFailed` so the caller (email-verification /
+    /// password-reset handlers) returns a clean 500 instead of aborting the
+    /// task. Mirrors the graceful `try_fill_bytes` handling in `totp.rs`.
+    pub fn generate_token(&self) -> Result<String, AuthError> {
         let mut rng = RandSysRng;
         let mut bytes = [0u8; 32];
-        rng.try_fill_bytes(&mut bytes).expect("OS rng failed");
-        hex::encode(bytes)
+        rng.try_fill_bytes(&mut bytes).map_err(|e| {
+            tracing::error!(error = %e, "OS CSPRNG failed while generating token");
+            AuthError::TokenGenerationFailed
+        })?;
+        Ok(hex::encode(bytes))
     }
 
     /// Hash a token for storage (we don't store plain tokens).
@@ -259,8 +267,8 @@ mod tests {
     fn test_token_generation() {
         let _guard = ENV_LOCK.lock().unwrap();
         let service = AuthService::new();
-        let token1 = service.generate_token();
-        let token2 = service.generate_token();
+        let token1 = service.generate_token().unwrap();
+        let token2 = service.generate_token().unwrap();
 
         assert_eq!(token1.len(), 64); // 32 bytes = 64 hex chars
         assert_ne!(token1, token2);
