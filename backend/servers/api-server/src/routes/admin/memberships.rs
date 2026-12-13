@@ -266,7 +266,7 @@ pub async fn invite(
         }
     }
 
-    let token = generate_token();
+    let token = generate_token()?;
     let ttl = chrono::Duration::days(req.ttl_days.unwrap_or(7).max(1));
 
     let repo = UserInviteRepository::new(state.db.clone());
@@ -453,11 +453,18 @@ pub async fn revoke(
 // ====================================================================
 
 /// Generate a 32-byte URL-safe token. Plaintext is shown once at create.
-fn generate_token() -> String {
+///
+/// A failure of the OS CSPRNG must not panic the request thread: it is mapped
+/// to the handler's `(StatusCode, &'static str)` error so the caller returns a
+/// clean `500 Internal Server Error` instead of aborting the task.
+fn generate_token() -> Result<String, (StatusCode, &'static str)> {
     let mut bytes = [0u8; 32];
-    rand::TryRng::try_fill_bytes(&mut rand::rngs::SysRng, &mut bytes).expect("OS rng failed");
+    if let Err(err) = rand::TryRng::try_fill_bytes(&mut rand::rngs::SysRng, &mut bytes) {
+        tracing::error!(error = %err, "OS CSPRNG failed while generating invite token");
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, "token generation failed"));
+    }
     use base64::Engine as _;
-    base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes)
+    Ok(base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes))
 }
 
 /// Map an AuthPolicyError onto the (StatusCode, &'static str) shape this
@@ -479,5 +486,31 @@ fn map_auth_policy_error(err: AuthPolicyError) -> (StatusCode, &'static str) {
             StatusCode::INTERNAL_SERVER_ERROR,
             "auth policy lookup failed",
         ),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Regression guard: `generate_token` must be fallible (returning `Result`)
+    // rather than panicking on a CSPRNG failure. The happy path yields a
+    // 43-char URL-safe, no-pad base64 encoding of 32 random bytes. If the
+    // function ever reverts to a panicking `-> String` signature, this test
+    // stops compiling (the `?`-shaped error mapping and `.unwrap()` below both
+    // depend on the `Result` contract).
+    #[test]
+    fn generate_token_is_fallible_and_well_formed() {
+        let token: Result<String, (StatusCode, &'static str)> = generate_token();
+        let token = token.expect("OS CSPRNG available in test environment");
+        // 32 bytes -> ceil(32/3)*4 = 44 chars, minus 1 pad char dropped by
+        // NO_PAD => 43 characters.
+        assert_eq!(token.len(), 43, "unexpected token length: {token}");
+        assert!(
+            token
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'),
+            "token contains non-url-safe chars: {token}"
+        );
     }
 }
