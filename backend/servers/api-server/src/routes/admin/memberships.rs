@@ -461,10 +461,7 @@ fn generate_token() -> Result<String, (StatusCode, &'static str)> {
     let mut bytes = [0u8; 32];
     if let Err(err) = rand::TryRng::try_fill_bytes(&mut rand::rngs::SysRng, &mut bytes) {
         tracing::error!(error = %err, "OS CSPRNG failed while generating invite token");
-        return Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            "token generation failed",
-        ));
+        return Err((StatusCode::INTERNAL_SERVER_ERROR, "token generation failed"));
     }
     use base64::Engine as _;
     Ok(base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes))
