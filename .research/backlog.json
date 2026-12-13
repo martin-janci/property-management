@@ -18367,7 +18367,7 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "signal churn-hotspot-backend/servers/api-server/src/routes/documents/core.rs 2026-12-04"
       ],
@@ -18380,7 +18380,12 @@
       ],
       "created_at": "2026-12-04",
       "updated_at": "2026-12-04",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T10:26:10Z",
+        "assignment_status": "merged",
+        "pr_number": 4099
+      }
     },
     {
       "id": "stalled-review-pr-3830",

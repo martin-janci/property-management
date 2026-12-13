@@ -1111,23 +1111,6 @@
       "source": "pm-analysis 2026-12-12"
     },
     {
-      "id": "refactor-documents-core-rs-churn-2026-12-04",
-      "action": "Churn hotspot: backend/servers/api-server/src/routes/documents/core.rs — 2 touches this run",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
       "id": "refactor-mobile-locales-cs-churn-2026-12-12",
       "action": "mobile-rn locales/cs.json: 2 touches since 2026-12-11 (localization churn)",
       "owner_role": "pm-tech-lead",
@@ -1430,6 +1413,141 @@
       "depends_on": [],
       "first_open_at": "2026-12-13T02:28:57Z",
       "retry_of": "code-review-ppt-web-ui-sharepanel-i18n",
+      "retry_round": 1
+    },
+    {
+      "id": "refactor-agency-imports-pagination-tests-churn-2026-12-13",
+      "action": "reality-server tests/suites/agency_imports_pagination_tests.rs: 2 touches in 14d (first-run hotspot)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-13T10:26:50Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "refactor-api-services-mod-churn-2026-12-13",
+      "action": "api-server services/mod.rs: 2 touches in 14d (first-run hotspot)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-13T10:26:50Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "refactor-report-worker-churn-2026-12-13",
+      "action": "api-server services/report_worker.rs: 2 touches in 14d (first-run hotspot)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-13T10:26:50Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-voice-timing-cmp-retry1",
+      "action": "api handlers voice timing cmp [retry 1/2 of failed code-review-api-handlers-voice-timing-cmp]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-api-handlers-voice-timing-cmp reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T04:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-api-handlers-voice-timing-cmp",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-server-sso-client-no-timeout-retry1",
+      "action": "reality server sso client no timeout [retry 1/2 of failed code-review-reality-server-sso-client-no-timeout]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-reality-server-sso-client-no-timeout reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T08:36:18Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-reality-server-sso-client-no-timeout",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-registry-page-silent-mutation-errors-retry1",
+      "action": "ppt web ui registry page silent mutation errors [retry 1/2 of failed code-review-ppt-web-ui-registry-page-silent-mutation-errors]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-ppt-web-ui-registry-page-silent-mutation-errors reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T20:35:17Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-ppt-web-ui-registry-page-silent-mutation-errors",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-api-core-accounting-decimal-literal-parse-retry1",
+      "action": "api core accounting decimal literal parse [retry 1/2 of failed code-review-api-core-accounting-decimal-literal-parse]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-api-core-accounting-decimal-literal-parse reason=failed-no-pr cooldown_ok newest_failure=2026-11-27T20:35:30Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-api-core-accounting-decimal-literal-parse",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-forms-feature-i18n-retry1",
+      "action": "ppt web ui forms feature i18n [retry 1/2 of failed code-review-ppt-web-ui-forms-feature-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-ppt-web-ui-forms-feature-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T02:40:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-ppt-web-ui-forms-feature-i18n",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-registry-rules-form-i18n-retry1",
+      "action": "ppt web ui registry rules form i18n [retry 1/2 of failed code-review-ppt-web-ui-registry-rules-form-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-13T10:26:50Z (retry_of=code-review-ppt-web-ui-registry-rules-form-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T02:40:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T10:26:50Z",
+      "retry_of": "code-review-ppt-web-ui-registry-rules-form-i18n",
       "retry_round": 1
     }
   ],
