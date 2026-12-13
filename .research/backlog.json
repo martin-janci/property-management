@@ -18219,7 +18219,7 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3449"
       ],
@@ -18229,7 +18229,12 @@
       "files": [],
       "created_at": "2026-12-02",
       "updated_at": "2026-12-02",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T02:28:17Z",
+        "assignment_status": "merged",
+        "pr_number": 4072
+      }
     },
     {
       "id": "stalled-review-pr-3634",

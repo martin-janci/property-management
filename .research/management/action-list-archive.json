@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-13T00:34:57Z",
+  "archived_at": "2026-12-13T02:35:15Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -13741,6 +13741,30 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-leases-dashboard-ignores-query-errors",
+      "action": "LeasesDashboardPageRoute swallows query errors — API failure renders as zero stats",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=bug) | gc1-reconcile 2026-12-13T02:28:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4088,
+        "merged_at": "2026-12-13T00:27:43Z",
+        "at": "2026-12-13T02:28:16Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-leases-hardcoded-eur-currency",
       "action": "ppt-web lease mappers hardcode EUR for all monetary values, so PLN/HUF markets mislabel amounts",
       "owner_role": "pm-backend",
@@ -15279,6 +15303,25 @@
         "merged_pr": 3392,
         "merged_at": "2026-11-10T14:30:52Z",
         "at": "2026-11-10T16:25:51Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-dashboard-customize-test-mock-drift",
+      "action": "ppt-web CI red across unrelated PRs: DashboardCustomizePage.test.tsx vi.mock of ../dashboard/hooks/useActionQueue omits the isActionQueueAvailable export that the ActionQueue component imports -> vitest 'No isActionQueueAvailable export is defined on the mock' fails the `frontend` + `Test Property Management Web` lanes. Add isActionQueueAvailable (and any other missing exports) to the mock so the checks pass. Confirmed on origin/dev HEAD; blocks e.g. PR #4072.",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-followup-discovery 2026-12-12 (PR #4072 round 2) | gc1-reconcile 2026-12-13T02:28:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T20:37:54Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4090,
+        "merged_at": "2026-12-13T00:27:37Z",
+        "at": "2026-12-13T02:28:16Z"
       }
     },
     {
@@ -24553,6 +24596,30 @@
         "merged_pr": 2890,
         "merged_at": "2026-08-30T16:40:38Z",
         "at": "2026-08-30T18:24:58Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-oauth-error-description-phishing",
+      "action": "reality-web SSO callback renders attacker-controlled error_description under the trusted domain — text phishing on /auth/callback",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=high vector=security) | gc1-reconcile 2026-12-13T02:28:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": "plans/code-review-reality-web-oauth-error-description-phishing.md",
+        "score": 2,
+        "vector": "security"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4087,
+        "merged_at": "2026-12-13T00:27:49Z",
+        "at": "2026-12-13T02:28:16Z"
       }
     },
     {
@@ -40791,6 +40858,24 @@
       }
     },
     {
+      "id": "pm-scrum-master-record-sso-roles-extraction-counter-ack-2026-12-12",
+      "action": "Update current_sprint.development_status.watch-reality-server-routes-sso note to record PR #4053 (extract SSO role-mapping into sso/roles.rs) as the FIRST domain-seam carve on sso.rs — module still in-progress (seam remainder to split), counter stays 2/6 until full decomposition.",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12 | gc1-reconcile 2026-12-13T02:28:16Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4089,
+        "merged_at": "2026-12-13T00:26:48Z",
+        "at": "2026-12-13T02:28:16Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
       "action": "Verify sprint-status modules-under-watch counter reads 2/6 post-#3997 and that watch-backend-repositories-vote is marked done in development_status",
       "owner_role": "pm-scrum-master",
@@ -45703,6 +45788,54 @@
         "merged_pr": 4086,
         "merged_at": "2026-12-12T22:38:23Z",
         "at": "2026-12-13T00:30:28Z"
+      }
+    },
+    {
+      "id": "test-gap-pr-3999-screen-map-drift-ppt",
+      "action": "screen-map drift: PR #3999 touched ppt-web rentals route without updating docs/screens/ppt",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-12-13T02:28:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4084,
+        "merged_at": "2026-12-13T00:27:55Z",
+        "at": "2026-12-13T02:28:16Z"
+      }
+    },
+    {
+      "id": "test-gap-pr-4008-screen-map-drift-ppt",
+      "action": "screen-map drift: PR #4008 touched ppt-web financial-detail route without updating docs/screens/ppt",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-12-13T02:28:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4085,
+        "merged_at": "2026-12-13T00:28:01Z",
+        "at": "2026-12-13T02:28:16Z"
       }
     },
     {
