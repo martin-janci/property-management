@@ -292,11 +292,6 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "rankHint": "Order the options by preference (1 = most preferred).",
-    "eligibilityReason": {
-      "voteNotAcceptingBallots": "Voting is not currently accepting ballots.",
-      "notEligibleInBuilding": "You are not eligible to vote in this building.",
-      "allUnitsVoted": "All of your eligible units have already voted."
-    },
     "activeCount_one": "{{count}} active",
     "activeCount_other": "{{count}} active",
     "ended": "Ended",
@@ -328,6 +323,11 @@
     "youHaveVoted": "You have already voted on this ballot.",
     "notActive": "This vote is not currently active.",
     "votingAs": "Voting as",
+    "eligibilityReason": {
+      "voteNotAcceptingBallots": "Voting is not currently accepting ballots.",
+      "notEligibleInBuilding": "You are not eligible to vote in this building.",
+      "allUnitsVoted": "All of your eligible units have already voted."
+    },
     "status": {
       "active": "Active",
       "closed": "Closed",
@@ -421,14 +421,6 @@
       "renameButton": "Save Name",
       "renameError": "Could not rename folder"
     },
-    "folderMove": {
-      "title": "Move Folder",
-      "destination": "DESTINATION",
-      "rootLabel": "Root (top level)",
-      "noFolders": "No other folders available",
-      "confirm": "Move Here",
-      "errorTitle": "Could not move folder"
-    },
     "move": {
       "title": "Move Document",
       "destination": "DESTINATION",
@@ -476,6 +468,14 @@
         "correspondence": "Correspondence",
         "other": "Other"
       }
+    },
+    "folderMove": {
+      "title": "Move Folder",
+      "destination": "DESTINATION",
+      "rootLabel": "Root (top level)",
+      "noFolders": "No other folders available",
+      "confirm": "Move Here",
+      "errorTitle": "Could not move folder"
     },
     "detailLoadError": "Couldn't load document",
     "openErrorTitle": "Could not open document",
