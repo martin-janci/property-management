@@ -27,15 +27,15 @@
     {
       "task_id": "code-review-api-handlers-memberships-rng-expect",
       "branch": "auto-impl/code-review-api-handlers-memberships-rng-42b620db",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-13T00:33:50Z",
-      "last_updated": "2026-12-13T02:45:49Z",
-      "status_changed_at": "2026-12-13T02:45:49Z",
+      "last_updated": "2026-12-13T03:01:53Z",
+      "status_changed_at": "2026-12-13T03:01:53Z",
       "pr_number": 4095,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4095",
       "merged_at": null,
       "specialist": "rust-backend",
-      "implementer_summary": "pr=4095 status=review specialist=rust-backend scope_drift=false code_reuse_warn=none note=generate_token() returns Result; CSPRNG failure logs+maps to 500 instead of expect() panic; invite handler propagates via ?; unit test added; clippy -p api-server green + test passes; single-commit (CSPRNG not injectable for TDD split) [5.7 respawn: approved but required CI red (fmt-clippy+test+check); rebase onto dev + fix build]",
+      "implementer_summary": "pr=4095 status=review specialist=rust-backend scope_drift=false code_reuse_warn=none note=generate_token() returns Result; CSPRNG failure logs+maps to 500 instead of expect() panic; invite handler propagates via ?; unit test added; clippy -p api-server green + test passes; single-commit (CSPRNG not injectable for TDD split) [5.7 respawn: approved but required CI red (fmt-clippy+test+check); rebase onto dev + fix build] [round1 fixed: rustfmt one-line error-return; fmt-clippy+clippy+unit test green locally; force-pushed; test/check were base-inherited]",
       "reviewer_summary": "verdict=approve note=panic->500 propagation correct; caller consistent; no token logged",
       "last_reviewed_oid": "1525017204955d3f181634b68c483b5ae05dad9c",
       "scope_drift": false,
@@ -69,5 +69,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-13T02:47:25Z"
+  "generated": "2026-12-13T03:01:53Z"
 }
