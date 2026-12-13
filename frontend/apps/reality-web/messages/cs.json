@@ -112,7 +112,19 @@
       "invalidState": "Neplatný stavový token. Zkuste se přihlásit znovu.",
       "returnHome": "Zpět na domovskou stránku",
       "loading": "Načítání...",
-      "completingLogin": "Dokončování přihlášení..."
+      "completingLogin": "Dokončování přihlášení...",
+      "errors": {
+        "invalid_request": "Žádost o přihlášení byla neplatná. Zkuste se přihlásit znovu.",
+        "invalid_client": "Přihlášení se nepodařilo dokončit kvůli problému s konfigurací. Zkuste to později.",
+        "invalid_grant": "Vaše přihlašovací relace již není platná. Zkuste se přihlásit znovu.",
+        "unauthorized_client": "Tato aplikace není oprávněna vás přihlásit. Zkuste to později.",
+        "unsupported_response_type": "Přihlášení se nepodařilo dokončit. Zkuste to později.",
+        "invalid_scope": "Přihlášení se nepodařilo dokončit kvůli neplatným oprávněním. Zkuste to znovu.",
+        "server_error": "Přihlašovací služba narazila na chybu. Zkuste to později.",
+        "temporarily_unavailable": "Přihlašovací služba je dočasně nedostupná. Zkuste to za chvíli znovu.",
+        "access_denied": "Odmítli jste autorizaci přihlášení nebo byl přístup zamítnut. Zkuste to znovu.",
+        "unknown": "Přihlášení selhalo. Zkuste se přihlásit znovu."
+      }
     },
     "menu": {
       "signIn": "Přihlásit se",

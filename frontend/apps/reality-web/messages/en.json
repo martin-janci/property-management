@@ -112,7 +112,19 @@
       "invalidState": "Invalid state token. Please try logging in again.",
       "returnHome": "Return Home",
       "loading": "Loading...",
-      "completingLogin": "Completing login..."
+      "completingLogin": "Completing login...",
+      "errors": {
+        "invalid_request": "The sign-in request was invalid. Please try signing in again.",
+        "invalid_client": "Sign-in could not be completed due to a configuration problem. Please try again later.",
+        "invalid_grant": "Your sign-in session is no longer valid. Please try signing in again.",
+        "unauthorized_client": "This application is not authorized to sign you in. Please try again later.",
+        "unsupported_response_type": "Sign-in could not be completed. Please try again later.",
+        "invalid_scope": "Sign-in could not be completed due to invalid permissions. Please try again.",
+        "server_error": "The sign-in service encountered an error. Please try again later.",
+        "temporarily_unavailable": "The sign-in service is temporarily unavailable. Please try again in a few moments.",
+        "access_denied": "You declined to authorize the sign-in, or access was denied. Please try again.",
+        "unknown": "Sign-in failed. Please try signing in again."
+      }
     },
     "menu": {
       "signIn": "Sign In",

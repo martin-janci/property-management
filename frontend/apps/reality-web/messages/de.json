@@ -112,7 +112,19 @@
       "invalidState": "Ungültiges Status-Token. Bitte versuchen Sie erneut, sich anzumelden.",
       "returnHome": "Zurück zur Startseite",
       "loading": "Wird geladen...",
-      "completingLogin": "Anmeldung wird abgeschlossen..."
+      "completingLogin": "Anmeldung wird abgeschlossen...",
+      "errors": {
+        "invalid_request": "Die Anmeldeanforderung war ungültig. Bitte versuchen Sie erneut, sich anzumelden.",
+        "invalid_client": "Die Anmeldung konnte aufgrund eines Konfigurationsproblems nicht abgeschlossen werden. Bitte versuchen Sie es später erneut.",
+        "invalid_grant": "Ihre Anmeldesitzung ist nicht mehr gültig. Bitte versuchen Sie erneut, sich anzumelden.",
+        "unauthorized_client": "Diese Anwendung ist nicht berechtigt, Sie anzumelden. Bitte versuchen Sie es später erneut.",
+        "unsupported_response_type": "Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuchen Sie es später erneut.",
+        "invalid_scope": "Die Anmeldung konnte aufgrund ungültiger Berechtigungen nicht abgeschlossen werden. Bitte versuchen Sie es erneut.",
+        "server_error": "Beim Anmeldedienst ist ein Fehler aufgetreten. Bitte versuchen Sie es später erneut.",
+        "temporarily_unavailable": "Der Anmeldedienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es in Kürze erneut.",
+        "access_denied": "Sie haben die Anmeldung nicht autorisiert oder der Zugriff wurde verweigert. Bitte versuchen Sie es erneut.",
+        "unknown": "Anmeldung fehlgeschlagen. Bitte versuchen Sie erneut, sich anzumelden."
+      }
     },
     "menu": {
       "signIn": "Anmelden",
