@@ -9,11 +9,13 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { AuthApiError, requestPasswordReset } from '@/lib/auth-api';
+import { useAuthErrorMessage } from '@/lib/auth-error';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ForgotPasswordPage() {
   const t = useTranslations('pages.forgotPassword');
+  const describeAuthError = useAuthErrorMessage();
   const [email, setEmail] = useState('');
   const [emailError, setEmailError] = useState<string>();
   const [generalError, setGeneralError] = useState<string>();
@@ -35,11 +37,11 @@ export default function ForgotPasswordPage() {
     } catch (error) {
       if (error instanceof AuthApiError) {
         if (error.code === 'NOT_IMPLEMENTED' || error.status === 501) {
-          setGeneralError(error.message);
+          setGeneralError(describeAuthError(error, t('serverError')));
         } else if (error.code === 'NETWORK_ERROR') {
           setGeneralError(t('networkError'));
         } else if (error.status >= 500) {
-          setGeneralError(error.message || t('serverError'));
+          setGeneralError(describeAuthError(error, t('serverError')));
         } else {
           // 4xx: don't leak whether an account exists — confirmation screen.
           setSubmitted(true);
