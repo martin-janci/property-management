@@ -275,6 +275,11 @@ impl SearchAlertDrainerConfig {
 pub struct SearchAlertDrainerWorker {
     repo: RealityPortalRepository,
     push_tokens: DevicePushTokenRepository,
+    /// Held for a small read-only observability probe: after a failure is
+    /// recorded (via `repo`), the drainer reads the row's new `notify_attempts`
+    /// to detect — and loudly log — the attempt that exhausts the retry budget,
+    /// so a permanently-undeliverable alert is never dropped silently.
+    pool: DbPool,
     email: Arc<dyn AlertEmailTransport>,
     push: Arc<dyn AlertPushTransport>,
     config: SearchAlertDrainerConfig,
@@ -301,7 +306,8 @@ impl SearchAlertDrainerWorker {
     ) -> Self {
         Self {
             repo: RealityPortalRepository::new(db.clone()),
-            push_tokens: DevicePushTokenRepository::new(db),
+            push_tokens: DevicePushTokenRepository::new(db.clone()),
+            pool: db,
             email,
             push,
             config,
@@ -357,6 +363,7 @@ impl SearchAlertDrainerWorker {
 
         let mut delivered = 0usize;
         let mut pending = 0usize;
+        let mut abandoned = 0usize;
         for alert in alerts {
             let count = alert.matching_listing_ids.len();
             let notification = AlertNotification::localized(
@@ -430,6 +437,20 @@ impl SearchAlertDrainerWorker {
                 DrainOutcome::RecordFailure => {
                     if let Err(e) = self.repo.record_search_alert_notify_failure(alert.id).await {
                         tracing::error!(alert_id = %alert.id, error = %e, "[BIT-139] record-failure failed");
+                    } else if self.failure_exhausted_budget(alert.id).await {
+                        // This failure pushed `notify_attempts` to the budget: the
+                        // row now drops out of `list_undelivered_search_alerts`
+                        // forever. Surface it at error level so a permanently
+                        // undelivered alert is observable/alertable rather than
+                        // silently lost.
+                        abandoned += 1;
+                        tracing::error!(
+                            alert_id = %alert.id,
+                            user_id = %alert.user_id,
+                            max_attempts = self.config.max_attempts,
+                            "[BIT-139] saved-search alert permanently abandoned — delivery \
+                             attempts exhausted; it will NOT be retried and was never delivered"
+                        );
                     }
                 }
                 // Nothing was sent and nothing failed — only no-op stubs ran.
@@ -449,7 +470,46 @@ impl SearchAlertDrainerWorker {
                  (stub transports configured); they will be retried on the next poll"
             );
         }
+        if abandoned > 0 {
+            tracing::error!(
+                abandoned,
+                "[BIT-139] saved-search alerts permanently abandoned this pass — delivery \
+                 attempts exhausted; these alerts were never delivered and will not be retried"
+            );
+        }
         delivered
+    }
+
+    /// Read back a row's `notify_attempts` after a failure was recorded and
+    /// report whether that failure exhausted the retry budget — i.e. the row
+    /// will no longer be returned by
+    /// [`RealityPortalRepository::list_undelivered_search_alerts`].
+    ///
+    /// A read-only observability probe kept local to the drainer: the business
+    /// write (`notify_attempts += 1`) stays in the repository; this only reads
+    /// the resulting count so the terminal give-up can be surfaced loudly. On a
+    /// read error it conservatively returns `false` rather than fabricating an
+    /// abandonment — the underlying failure is already logged on the write path.
+    async fn failure_exhausted_budget(&self, alert_id: uuid::Uuid) -> bool {
+        match sqlx::query_scalar::<_, i32>(
+            "SELECT notify_attempts FROM search_alert_queue WHERE id = $1",
+        )
+        .bind(alert_id)
+        .fetch_optional(&self.pool)
+        .await
+        {
+            Ok(Some(attempts_after)) => {
+                is_terminal_failure(attempts_after, self.config.max_attempts)
+            }
+            Ok(None) => false,
+            Err(e) => {
+                tracing::warn!(
+                    alert_id = %alert_id, error = %e,
+                    "[BIT-139] could not read notify_attempts for exhaustion check"
+                );
+                false
+            }
+        }
     }
 }
 
@@ -478,6 +538,19 @@ fn drain_outcome(any_sent: bool, any_error: bool) -> DrainOutcome {
     }
 }
 
+/// Whether the failure just recorded *exhausted* the row's retry budget.
+///
+/// `attempts_after` is the row's `notify_attempts` read back *after* the failure
+/// was recorded. Once it reaches `max_attempts` the row drops out of
+/// [`RealityPortalRepository::list_undelivered_search_alerts`] forever and is
+/// never retried. Surfacing that moment is the fix for the silent
+/// attempt-exhaustion drop: the permanent abandonment is logged at error level
+/// instead of the alert quietly vanishing from the queue. Kept pure so it is
+/// unit-testable without a DB.
+fn is_terminal_failure(attempts_after: i32, max_attempts: i32) -> bool {
+    attempts_after >= max_attempts
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -492,6 +565,22 @@ mod tests {
         // Nothing sent, nothing failed (stub-only) must NOT mark delivered — the
         // row is left pending for a real transport later. This is the fix.
         assert_eq!(drain_outcome(false, false), DrainOutcome::LeavePending);
+    }
+
+    #[test]
+    fn terminal_failure_fires_only_once_the_budget_is_exhausted() {
+        // `attempts_after` is read back after the failure is recorded. With a
+        // 5-attempt budget, counts 1..=4 are still retryable; once it reaches 5
+        // (== max_attempts) the row drops out of the drain query forever and the
+        // permanent abandonment MUST be surfaced instead of silently dropped.
+        // This is the attempt-exhaustion silent-drop fix.
+        assert!(!is_terminal_failure(1, 5));
+        assert!(!is_terminal_failure(4, 5));
+        assert!(is_terminal_failure(5, 5));
+        // Defensive: a row already over budget is still terminal.
+        assert!(is_terminal_failure(6, 5));
+        // A 1-attempt budget abandons on the very first recorded failure.
+        assert!(is_terminal_failure(1, 1));
     }
 
     #[tokio::test]
