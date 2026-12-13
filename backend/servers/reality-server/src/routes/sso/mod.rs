@@ -450,6 +450,36 @@ fn pm_call_failed_unreachable(err: &anyhow::Error) -> bool {
     })
 }
 
+/// Map a failed PM identity-provider call in the SSO callback — the OAuth
+/// token exchange (`exchange_code_for_tokens`) or the userinfo fetch
+/// (`get_user_info`) — to a sanitized client response.
+///
+/// Both callback PM calls share one policy: a transport *outage* (see
+/// [`pm_call_failed_unreachable`]) is a retryable `503`
+/// `identity_provider_unavailable`, while any other failure (a genuine upstream
+/// rejection — bad/expired auth code) is the caller's problem and stays a `400`
+/// under the step-specific `fallback_code` / `fallback_message`. Either way the
+/// underlying error is logged server-side and never interpolated into the
+/// client body (via [`sso_callback_sanitized_error`]). Consolidated here so the
+/// two call sites cannot drift in how they classify an outage or phrase the
+/// shared 503.
+fn sso_callback_pm_call_error(
+    e: anyhow::Error,
+    fallback_code: &'static str,
+    fallback_message: &'static str,
+) -> (StatusCode, Json<SsoError>) {
+    let (status, code, message) = if pm_call_failed_unreachable(&e) {
+        (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "identity_provider_unavailable",
+            "The identity provider is temporarily unavailable. Please try again.",
+        )
+    } else {
+        (StatusCode::BAD_REQUEST, fallback_code, fallback_message)
+    };
+    sso_callback_sanitized_error(status, code, message, &e)
+}
+
 /// SSO callback - exchanges authorization code for tokens.
 #[utoipa::path(
     get,
@@ -547,21 +577,12 @@ pub async fn sso_callback(
         .await
         .map_err(|e| {
             // Graceful-fail: a PM *outage* (connect refused / timeout) is a
-            // retryable 503, not a 400 — see `pm_call_failed_unreachable`.
-            let (status, code, message) = if pm_call_failed_unreachable(&e) {
-                (
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    "identity_provider_unavailable",
-                    "The identity provider is temporarily unavailable. Please try again.",
-                )
-            } else {
-                (
-                    StatusCode::BAD_REQUEST,
-                    "token_exchange_failed",
-                    "Could not complete sign-in with the identity provider",
-                )
-            };
-            sso_callback_sanitized_error(status, code, message, &e)
+            // retryable 503, not a 400 — see `sso_callback_pm_call_error`.
+            sso_callback_pm_call_error(
+                e,
+                "token_exchange_failed",
+                "Could not complete sign-in with the identity provider",
+            )
         })?;
 
     // Get user info from PM. Same sanitization: `get_user_info` wraps the raw
@@ -570,20 +591,11 @@ pub async fn sso_callback(
         .await
         .map_err(|e| {
             // Graceful-fail: a PM outage during userinfo is likewise a 503.
-            let (status, code, message) = if pm_call_failed_unreachable(&e) {
-                (
-                    StatusCode::SERVICE_UNAVAILABLE,
-                    "identity_provider_unavailable",
-                    "The identity provider is temporarily unavailable. Please try again.",
-                )
-            } else {
-                (
-                    StatusCode::BAD_REQUEST,
-                    "user_info_failed",
-                    "Could not retrieve your profile from the identity provider",
-                )
-            };
-            sso_callback_sanitized_error(status, code, message, &e)
+            sso_callback_pm_call_error(
+                e,
+                "user_info_failed",
+                "Could not retrieve your profile from the identity provider",
+            )
         })?;
 
     // Create or update local portal user
