@@ -20,7 +20,9 @@
     "tryAgain": "Zkusit znovu",
     "errorTitle": "Něco se pokazilo",
     "errorDescription": "Zkuste to prosím znovu. Pokud problém přetrvává, kontaktujte podporu.",
-    "previous": "Předchozí"
+    "previous": "Předchozí",
+    "saveChanges": "Uložit změny",
+    "saving": "Ukládání…"
   },
   "tabs": {
     "home": "Domu",
@@ -100,7 +102,36 @@
       "new": "Nové heslo",
       "confirm": "Potvrďte nové heslo",
       "submit": "Změnit heslo"
-    }
+    },
+    "alreadyHaveAccount": "Už máte účet?",
+    "backToSignIn": "Zpět na přihlášení",
+    "biometricEnableHint": "Zkuste to prosím znovu.",
+    "biometricLogin": "Biometrické přihlášení",
+    "checkInbox": "Zkontrolujte svou e-mailovou schránku",
+    "confirmPassword": "Potvrďte heslo",
+    "createAccount": "Vytvořit účet",
+    "createAccountSubtitle": "Připojte se ke Správě nemovitostí",
+    "emailAlreadyExists": "Účet s tímto e-mailem již existuje.",
+    "firstName": "Jméno",
+    "firstNameRequired": "Jméno je povinné",
+    "lastName": "Příjmení",
+    "lastNameRequired": "Příjmení je povinné",
+    "nameRequired": "Jméno a příjmení jsou povinné.",
+    "passwordsDoNotMatch": "Hesla se neshodují",
+    "profile": "Profil",
+    "profileSaved": "Profil byl aktualizován.",
+    "registrationFailed": "Registrace se nezdařila",
+    "resetEmailSent": "Pokud pro {{email}} existuje účet, poslali jsme pokyny k obnovení hesla.",
+    "resetPasswordSubtitle": "Zadejte svůj e-mail a pošleme vám odkaz pro obnovení hesla.",
+    "resetYourPassword": "Obnovení hesla",
+    "saveProfileFailed": "Profil se nepodařilo uložit",
+    "security": "Zabezpečení",
+    "sendResetLink": "Odeslat odkaz pro obnovení",
+    "serverError": "Chyba serveru. Zkuste to prosím později.",
+    "signOutConfirm": "Opravdu se chcete odhlásit?",
+    "signUp": "Zaregistrovat se",
+    "unexpectedError": "Došlo k chybě",
+    "verificationSent": "Na adresu {{email}} jsme odeslali ověřovací odkaz."
   },
   "dashboard": {
     "title": "Prehled",
@@ -477,7 +508,8 @@
     "pleaseEnterTitle": "Prosim zadejte nazev",
     "pleaseEnterDescription": "Prosim zadejte popis",
     "invalidEmailFormat": "Prosim zadejte platnou e-mailovou adresu",
-    "nothingToSave": "Neni co ulozit"
+    "nothingToSave": "Neni co ulozit",
+    "unknown": "Neznámá chyba"
   },
   "offline": {
     "title": "Jste offline",
