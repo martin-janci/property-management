@@ -842,6 +842,27 @@ pub async fn validate_mobile_sso_token(
 
 // ==================== Session Management ====================
 
+/// Map a [`SessionLookupError`] to the HTTP status the SSO session endpoints
+/// (`get_session` / `refresh_session`) return.
+///
+/// Only a genuinely missing/expired session is a `401 Unauthorized`; a
+/// backend/infrastructure failure (e.g. the database is transiently
+/// unreachable) is a `500 Internal Server Error`. Previously both collapsed to
+/// `401`, so a transient DB error reported every holder of a *valid* session as
+/// unauthenticated and triggered a portal-wide re-authentication storm. The
+/// underlying error is logged server-side; only the status reaches the client.
+///
+/// [`SessionLookupError`]: crate::state::SessionLookupError
+fn session_lookup_status(err: &crate::state::SessionLookupError) -> StatusCode {
+    match err {
+        crate::state::SessionLookupError::NotFound => StatusCode::UNAUTHORIZED,
+        crate::state::SessionLookupError::Backend(e) => {
+            tracing::error!(error = %e, "SSO session lookup failed with a backend error");
+            StatusCode::INTERNAL_SERVER_ERROR
+        }
+    }
+}
+
 /// Get current session information.
 #[utoipa::path(
     get,
@@ -849,7 +870,8 @@ pub async fn validate_mobile_sso_token(
     tag = "SSO",
     responses(
         (status = 200, description = "Session info", body = SessionInfo),
-        (status = 401, description = "Not authenticated")
+        (status = 401, description = "Not authenticated"),
+        (status = 500, description = "Backend error (e.g. database unreachable) — retryable")
     )
 )]
 pub async fn get_session(
@@ -862,7 +884,7 @@ pub async fn get_session(
         .session_service
         .get_session(&session_token)
         .await
-        .map_err(|_| StatusCode::UNAUTHORIZED)?;
+        .map_err(|e| session_lookup_status(&e))?;
 
     Ok(Json(session_info))
 }
@@ -874,7 +896,8 @@ pub async fn get_session(
     tag = "SSO",
     responses(
         (status = 200, description = "Session refreshed", body = SessionInfo),
-        (status = 401, description = "Session expired or invalid")
+        (status = 401, description = "Session expired or invalid"),
+        (status = 500, description = "Backend error (e.g. database unreachable) — retryable")
     )
 )]
 pub async fn refresh_session(
@@ -887,7 +910,7 @@ pub async fn refresh_session(
         .session_service
         .refresh_session(&session_token)
         .await
-        .map_err(|_| StatusCode::UNAUTHORIZED)?;
+        .map_err(|e| session_lookup_status(&e))?;
 
     Ok(Json(session_info))
 }
