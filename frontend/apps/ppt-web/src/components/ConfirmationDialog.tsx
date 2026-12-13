@@ -17,9 +17,15 @@ export interface ConfirmationDialogProps {
   title: string;
   /** Dialog message/description */
   message: string;
-  /** Text for the confirm button */
+  /**
+   * Text for the confirm button.
+   * Defaults to the shared `common.confirm` translation.
+   */
   confirmLabel?: string;
-  /** Text for the cancel button */
+  /**
+   * Text for the cancel button.
+   * Defaults to the shared `common.cancel` translation.
+   */
   cancelLabel?: string;
   /** Variant affects styling of confirm button */
   variant?: 'default' | 'danger';
@@ -40,8 +46,8 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   isOpen,
   title,
   message,
-  confirmLabel = 'Confirm',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   variant = 'default',
   onConfirm,
   onCancel,
@@ -172,7 +178,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
             onClick={onCancel}
             disabled={isLoading}
           >
-            {cancelLabel}
+            {cancelLabel ?? t('common.cancel')}
           </button>
           <button
             type="button"
@@ -180,7 +186,9 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
             onClick={onConfirm}
             disabled={isLoading}
           >
-            {isLoading ? (loadingLabel ?? t('common.processing')) : confirmLabel}
+            {isLoading
+              ? (loadingLabel ?? t('common.processing'))
+              : (confirmLabel ?? t('common.confirm'))}
           </button>
         </div>
       </div>
