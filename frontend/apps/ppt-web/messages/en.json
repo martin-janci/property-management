@@ -5109,6 +5109,7 @@
     },
     "dashboard": {
       "title": "Lease Dashboard",
+      "failedToLoad": "Failed to load dashboard",
       "subtitle": "Overview of leases, applications, and expiration tracking",
       "viewApplications": "View Applications",
       "createLease": "Create Lease",

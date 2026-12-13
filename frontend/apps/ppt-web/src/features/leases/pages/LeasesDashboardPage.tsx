@@ -11,6 +11,11 @@ interface LeasesDashboardPageProps {
   statistics: LeaseStatistics;
   expirationOverview: ExpirationOverview;
   isLoading?: boolean;
+  /** A dashboard query (statistics / expiring leases) failed — render the
+   * error state instead of all-zero stats and empty buckets. */
+  isError?: boolean;
+  /** Retry the failed dashboard queries (refetch). */
+  onRetry?: () => void;
   onNavigateToLease: (id: string) => void;
   onNavigateToLeases: () => void;
   onNavigateToApplications: () => void;
@@ -48,6 +53,8 @@ export function LeasesDashboardPage({
   statistics,
   expirationOverview,
   isLoading,
+  isError,
+  onRetry,
   onNavigateToLease,
   onNavigateToLeases,
   onNavigateToApplications,
@@ -79,6 +86,33 @@ export function LeasesDashboardPage({
     return (
       <div className="flex items-center justify-center py-12">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
+  // A failed dashboard query must surface an error (with retry) rather than
+  // rendering all-zero statistics and empty expiration buckets as if the data
+  // had genuinely loaded.
+  if (isError) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div
+          role="alert"
+          className="text-center py-12 border border-red-200 bg-red-50 rounded-lg text-red-700"
+        >
+          <p className="font-medium">
+            {t('leases.dashboard.failedToLoad', { defaultValue: 'Failed to load dashboard' })}
+          </p>
+          {onRetry && (
+            <button
+              type="button"
+              onClick={onRetry}
+              className="mt-3 px-3 py-1 border border-red-300 rounded text-red-700 hover:bg-red-100"
+            >
+              {t('common.retry', { defaultValue: 'Retry' })}
+            </button>
+          )}
+        </div>
       </div>
     );
   }
