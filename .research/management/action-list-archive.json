@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-13T04:35:02Z",
+  "archived_at": "2026-12-13T08:26:52Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -3742,6 +3742,54 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T22:26:16Z"
+      }
+    },
+    {
+      "id": "closed-not-merged-pr-4011",
+      "action": "PR #4011 closed unmerged — superseded by open PR #4006 (same migration-00252-dup + yanked pin-project-lite fix)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=dx) | gc1-reconcile 2026-12-13T08:25:53Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T08:25:53Z"
+      }
+    },
+    {
+      "id": "closed-not-merged-pr-4023",
+      "action": "PR #4023 closed unmerged: bump yanked pin-project-lite — superseded by #4024 (combined migration rename + lockfile bump)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=dx) | gc1-reconcile 2026-12-13T08:25:53Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T08:25:53Z"
       }
     },
     {
@@ -15892,6 +15940,27 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-automationrules-mutation-no-catch-retry1",
+      "action": "ppt web ui automationrules mutation no catch [retry 1/2 of failed code-review-ppt-web-ui-automationrules-mutation-no-catch]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=code-review-ppt-web-ui-automationrules-mutation-no-catch reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T20:37:26Z) | gc1-reconcile 2026-12-13T08:25:53Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "retry_of": "code-review-ppt-web-ui-automationrules-mutation-no-catch",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T08:25:53Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-ballotquestion-yesno-i18n",
       "action": "ppt web ui ballotquestion yesno i18n",
       "owner_role": "pm-tech-lead",
@@ -25504,6 +25573,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-25T20:23:45Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-profile-mock-noid-retry1",
+      "action": "reality web realtor profile mock noid [retry 1/2 of failed code-review-reality-web-realtor-profile-mock-noid]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=code-review-reality-web-realtor-profile-mock-noid reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T18:34:31Z) | gc1-reconcile 2026-12-13T08:25:53Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "retry_of": "code-review-reality-web-realtor-profile-mock-noid",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T08:25:53Z"
       }
     },
     {
