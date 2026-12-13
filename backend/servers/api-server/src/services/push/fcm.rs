@@ -1035,6 +1035,24 @@ mod tests {
     }
 
     #[test]
+    fn oauth_credentials_absent_when_all_sources_empty_or_missing() {
+        // A deployment with FCM_PROJECT_ID set (is_configured() == true) but no
+        // OAuth2 credential source wired must be reported as credential-less, so
+        // startup can warn instead of silently dropping every Android push —
+        // FCM HTTP v1 is the only transport since Google decommissioned the
+        // legacy /fcm/send server-key API.
+        assert!(!oauth_credentials_present(None, None, None));
+        assert!(!oauth_credentials_present(Some(""), Some("   "), Some("")));
+    }
+
+    #[test]
+    fn oauth_credentials_present_from_any_single_source() {
+        assert!(oauth_credentials_present(Some("ya29.token"), None, None));
+        assert!(oauth_credentials_present(None, Some("{\"client_email\":\"x\"}"), None));
+        assert!(oauth_credentials_present(None, None, Some("/etc/gcp/sa.json")));
+    }
+
+    #[test]
     fn fcm_config_base_url_defaults_to_google() {
         let config = FcmConfig {
             project_id: None,
