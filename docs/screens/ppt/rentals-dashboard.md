@@ -61,6 +61,21 @@ server never implemented):
 ## Notes
 
 ### Specific (recent)
+- 2026-12-12 — **connections + guests lists now surface a load-error state (PR #3999).**
+  `/rentals/connections` (`PlatformConnectionsPage`) and `/rentals/guests`
+  (`GuestRegistrationPage`) previously destructured only `{ data, isLoading }`
+  from their list queries (`listRentalConnections` / `listRentalGuests`), so a
+  failed load silently fell through to the empty state ("No Platform
+  Connections" / "All Guests Registered") with nothing telling the user the
+  load failed. Both route wrappers in `groups/rentals.tsx` now thread
+  `isError` + `onRetry={() => refetch()}` into the page, which renders a
+  `role="alert"` message plus a Retry button — the same error pattern already
+  used by `RentalsDashboardPage`, `BookingsPage` and `CalendarPage`. New i18n
+  keys `rentals.connections.loadFailed` ("Failed to load platform connections")
+  and `rentals.guests.loadFailed` ("Failed to load guest registrations") added
+  in all six locales (en/sk/cs/de/pl/hu). Tests:
+  `pages/PlatformConnectionsPage.test.tsx`, `pages/GuestRegistrationPage.test.tsx`.
+  `buildStatus`/`apiStatus` unchanged — robustness/UX only, no surface change.
 - 2026-11-05 — **routes are `/rentals/*`, not `/bookings/*` — do not "fix" this.**
   The rentals UI routes live under `/rentals` (dashboard, `/connections`,
   `/bookings`, `/bookings/:bookingId`, `/calendar`, `/guests`, `/reports`) and
@@ -144,6 +159,17 @@ server never implemented):
   unmapped in the sitemap + screen-map tree — a follow-up drift item.
 
 ## Agent Log
+- 2026-12-12 — agent: screen-map-drift-pr-3999-ppt — reconciled this anchor with
+  PR #3999 (merged to `dev`), which added a load-error state to the
+  `/rentals/connections` (`PlatformConnectionsPage`) and `/rentals/guests`
+  (`GuestRegistrationPage`) list queries: both route wrappers in
+  `groups/rentals.tsx` now wire `isError` + `onRetry={() => refetch()}` and the
+  pages render a `role="alert"` + Retry (matching the dashboard/bookings error
+  pattern); new `rentals.connections.loadFailed` + `rentals.guests.loadFailed`
+  i18n keys in all six locales. Docs-only screen-map reconcile under Notes >
+  Specific; no route, component, or frontmatter outcome changed
+  (`buildStatus: shipped`, `apiStatus: partial` unchanged). `/screens validate`
+  clean.
 - 2026-11-24 — agent: ppt-web: booking cards only show Edit/Cancel when the page handles them.
 - 2026-11-05 — agent: screen-map-drift-pr-3254-ppt — investigated the drift
   ticket claiming PR #3254 "rewired ppt-web rentals routes to `/bookings/*`".
