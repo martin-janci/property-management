@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-12T04:05:00Z",
-  "last_run_ms": 720000,
-  "last_pr_seen": 4063,
-  "last_issue_seen": 4050,
-  "last_commit_sha": "d647ff3454e12d355b7587c5311bae6afaa415a0",
+  "last_run_iso": "2026-12-13T04:05:00Z",
+  "last_run_ms": 0,
+  "last_pr_seen": 4097,
+  "last_issue_seen": 4075,
+  "last_commit_sha": "eef6ca065ac3f39b59fa9e55a0ac69608c75ca71",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -881,6 +881,21 @@
       "runs_seen": 1,
       "last_seen": "2026-12-12",
       "recent_churn": 2
+    },
+    "backend/servers/reality-server/tests/suites/agency_imports_pagination_tests.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-13",
+      "recent_churn": 2
+    },
+    "backend/servers/api-server/src/services/report_worker.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-13",
+      "recent_churn": 2
+    },
+    "backend/servers/api-server/src/services/mod.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-13",
+      "recent_churn": 2
     }
   },
   "seen_signals": [
@@ -1743,7 +1758,12 @@
     "churn-hotspot-frontend/apps/mobile/src/locales/en.json",
     "stalled-review-pr-4006",
     "code-review-api-handlers-signatures-ssrf-signed-doc",
-    "code-review-api-handlers-memberships-rng-expect"
+    "code-review-api-handlers-memberships-rng-expect",
+    "churn-hotspot-backend/servers/reality-server/tests/suites/agency_imports_pagination_tests.rs",
+    "churn-hotspot-backend/servers/api-server/src/services/report_worker.rs",
+    "churn-hotspot-backend/servers/api-server/src/services/mod.rs",
+    "dep-update-noise-pr-4072",
+    "resolution-pass-2026-12-13"
   ],
   "auto_fix_history": {},
   "review_cursor": {
@@ -1757,8 +1777,8 @@
     "mobile-native-kmp": "2026-12-05"
   },
   "stats": {
-    "runs": 144,
-    "vectors_created": 659,
+    "runs": 145,
+    "vectors_created": 662,
     "plans_created": 41,
     "quiet_days": 8,
     "auto_fix_count": 0

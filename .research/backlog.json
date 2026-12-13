@@ -18388,19 +18388,20 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3830"
       ],
       "evidence": [
         "PR #3830 opened 2026-11-26, now 8 days idle with no reviewDecision",
-        "dependabot gradle-minor-patch group across 1 directory with 5 updates — mobile-native"
+        "dependabot gradle-minor-patch group across 1 directory with 5 updates — mobile-native",
+        "resolved: PR #3830 merged 2026-12-11 — stalled-review path cleared"
       ],
       "files": [
         "mobile-native/gradle/libs.versions.toml"
       ],
       "created_at": "2026-12-04",
-      "updated_at": "2026-12-04",
+      "updated_at": "2026-12-13",
       "plan": null
     },
     {
@@ -18430,19 +18431,20 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3832"
       ],
       "evidence": [
         "PR #3832 opened 2026-11-26, now 8 days idle with no reviewDecision",
-        "dependabot cargo-minor-patch group across 1 directory with 8 updates"
+        "dependabot cargo-minor-patch group across 1 directory with 8 updates",
+        "resolved: PR #3832 closed unmerged 2026-12-10 — stalled-review path cleared"
       ],
       "files": [
         "backend/Cargo.toml"
       ],
       "created_at": "2026-12-04",
-      "updated_at": "2026-12-04",
+      "updated_at": "2026-12-13",
       "plan": null
     },
     {
@@ -18507,21 +18509,22 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4011"
       ],
       "evidence": [
         "PR #4011 opened and closed on 2026-12-04 (martin-janci) — second attempt at the backend pipeline unblock covering duplicate 00252 migration renumber to 00254 and pin-project-lite 0.2.17→0.2.19 bump.",
         "PR #4006 (opened 2026-12-03, still open as of 2026-12-05) already carries the same fix on a different branch; #4011 was closed as superseded. Watch #4006 — if it stalls, the backend pipeline on dev stays red.",
-        "Scoped guidance: no code change needed here; monitor #4006 landing or re-open follow-up if it drags past 7 days."
+        "Scoped guidance: no code change needed here; monitor #4006 landing or re-open follow-up if it drags past 7 days.",
+        "resolved: PR #4011 stayed closed since 2026-12-04; superseding PR #4006 tracked separately — no further action"
       ],
       "files": [
         "backend/crates/db/migrations/00252_automation_engine.sql",
         "backend/Cargo.lock"
       ],
       "created_at": "2026-12-05",
-      "updated_at": "2026-12-05",
+      "updated_at": "2026-12-13",
       "plan": null
     },
     {
@@ -18588,14 +18591,15 @@
         "PR #4023"
       ],
       "evidence": [
-        "PR #4023 (bump yanked pin-project-lite 0.2.17->0.2.19) closed unmerged 2026-12-07T00:38:48Z — superseded by #4024 which combines the migration rename with the same lockfile bump"
+        "PR #4023 (bump yanked pin-project-lite 0.2.17->0.2.19) closed unmerged 2026-12-07T00:38:48Z — superseded by #4024 which combines the migration rename with the same lockfile bump",
+        "resolved: PR #4023 stayed closed since 2026-12-07; superseding PR #4024 landed earlier — no further action"
       ],
       "files": [
         "backend/Cargo.lock"
       ],
       "created_at": "2026-12-07",
-      "updated_at": "2026-12-07",
-      "status": "open",
+      "updated_at": "2026-12-13",
+      "status": "done",
       "plan": null
     },
     {
@@ -18630,17 +18634,19 @@
       "confidence": "medium",
       "score": 1,
       "sources": [
-        "rotating-expert-review 2026-12-07 ppt-web-ui (frontend)"
+        "rotating-expert-review 2026-12-07 ppt-web-ui (frontend)",
+        "PR #4093"
       ],
       "evidence": [
-        "frontend/apps/ppt-web/src/components/PromptDialog.tsx:49-50 — props default to truthy English strings 'Confirm'/'Cancel', so sibling `|| t('common.cancel')` / `|| t('common.confirm')` fallbacks at lines 208 and 216 can never execute; dead i18n fallback"
+        "frontend/apps/ppt-web/src/components/PromptDialog.tsx:49-50 — props default to truthy English strings 'Confirm'/'Cancel', so sibling `|| t('common.cancel')` / `|| t('common.confirm')` fallbacks at lines 208 and 216 can never execute; dead i18n fallback",
+        "resolved: PR #4093 merged 2026-12-13 — route PromptDialog default labels through i18n"
       ],
       "files": [
         "frontend/apps/ppt-web/src/components/PromptDialog.tsx"
       ],
       "created_at": "2026-12-07",
-      "updated_at": "2026-12-07",
-      "status": "open",
+      "updated_at": "2026-12-13",
+      "status": "done",
       "plan": null
     },
     {
@@ -18650,17 +18656,19 @@
       "confidence": "medium",
       "score": 1,
       "sources": [
-        "rotating-expert-review 2026-12-07 ppt-web-ui (frontend)"
+        "rotating-expert-review 2026-12-07 ppt-web-ui (frontend)",
+        "PR #4092"
       ],
       "evidence": [
-        "frontend/apps/ppt-web/src/components/ConfirmationDialog.tsx:43-44,175,183 — default prop values 'Confirm'/'Cancel' render verbatim with no i18n fallback, mirroring the PromptDialog trap; today every caller passes translated labels (no live user impact) but the component has no safety net"
+        "frontend/apps/ppt-web/src/components/ConfirmationDialog.tsx:43-44,175,183 — default prop values 'Confirm'/'Cancel' render verbatim with no i18n fallback, mirroring the PromptDialog trap; today every caller passes translated labels (no live user impact) but the component has no safety net",
+        "resolved: PR #4092 merged 2026-12-13 — localize ConfirmationDialog default confirm/cancel labels"
       ],
       "files": [
         "frontend/apps/ppt-web/src/components/ConfirmationDialog.tsx"
       ],
       "created_at": "2026-12-07",
-      "updated_at": "2026-12-07",
-      "status": "open",
+      "updated_at": "2026-12-13",
+      "status": "done",
       "plan": null
     },
     {
@@ -18670,17 +18678,19 @@
       "confidence": "medium",
       "score": 1,
       "sources": [
-        "rotating-expert-review 2026-12-07 ppt-web-ui (frontend)"
+        "rotating-expert-review 2026-12-07 ppt-web-ui (frontend)",
+        "PR #4091"
       ],
       "evidence": [
-        "frontend/apps/ppt-web/src/components/Toast.tsx:275-277 — document.execCommand('copy') fallback path discards boolean return and unconditionally calls setCopied(true) / scheduleReset(); when fallback reached (clipboard-API throw) and execCommand returns false, user sees 'Copied' checkmark and aria-label even though nothing landed on clipboard"
+        "frontend/apps/ppt-web/src/components/Toast.tsx:275-277 — document.execCommand('copy') fallback path discards boolean return and unconditionally calls setCopied(true) / scheduleReset(); when fallback reached (clipboard-API throw) and execCommand returns false, user sees 'Copied' checkmark and aria-label even though nothing landed on clipboard",
+        "resolved: PR #4091 merged 2026-12-13 — Toast copy-fallback only reports success on genuine execCommand copy"
       ],
       "files": [
         "frontend/apps/ppt-web/src/components/Toast.tsx"
       ],
       "created_at": "2026-12-07",
-      "updated_at": "2026-12-07",
-      "status": "open",
+      "updated_at": "2026-12-13",
+      "status": "done",
       "plan": null
     },
     {
@@ -18714,18 +18724,20 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
-        "rotating-expert-review 2026-12-08 api-core (Phase 1.5 rust, signal: code-review-api-core-fcm-mutex-across-await)"
+        "rotating-expert-review 2026-12-08 api-core (Phase 1.5 rust, signal: code-review-api-core-fcm-mutex-across-await)",
+        "PR #4094"
       ],
       "evidence": [
-        "backend/servers/api-server/src/services/push/fcm.rs:382-404 — ServiceAccountTokenSource::access_token holds the tokio::sync::Mutex guard across self.refresh(now).await (HTTP POST to Google's OAuth token endpoint); a slow or hung token endpoint serializes every concurrent FCM push through that one upstream request, stalling all Android push delivery"
+        "backend/servers/api-server/src/services/push/fcm.rs:382-404 — ServiceAccountTokenSource::access_token holds the tokio::sync::Mutex guard across self.refresh(now).await (HTTP POST to Google's OAuth token endpoint); a slow or hung token endpoint serializes every concurrent FCM push through that one upstream request, stalling all Android push delivery",
+        "resolved: PR #4094 merged 2026-12-13 — don't hold FCM token cache mutex across OAuth refresh"
       ],
       "files": [
         "backend/servers/api-server/src/services/push/fcm.rs"
       ],
       "created_at": "2026-12-08",
-      "updated_at": "2026-12-08",
+      "updated_at": "2026-12-13",
       "plan": null
     },
     {
@@ -18760,16 +18772,17 @@
       "vector": "dep-update",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3945"
       ],
       "evidence": [
-        "PR #3945 (chore(deps): bump the npm-minor-patch group across 1 directory with 29 updates) open 10 days, 0 reviews, dependabot[bot]"
+        "PR #3945 (chore(deps): bump the npm-minor-patch group across 1 directory with 29 updates) open 10 days, 0 reviews, dependabot[bot]",
+        "resolved: PR #3945 closed unmerged 2026-12-10 — stalled-review path cleared"
       ],
       "files": [],
       "created_at": "2026-12-10",
-      "updated_at": "2026-12-10",
+      "updated_at": "2026-12-13",
       "plan": null
     },
     {
@@ -18778,16 +18791,17 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #3987"
       ],
       "evidence": [
-        "PR #3987 (pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39) open 8 days; only COMMENTED by copilot-pull-request-reviewer[bot], no human reviewDecision"
+        "PR #3987 (pm-backend-update-the-sprint-status-yaml-counters-and-notes-to-cover-39) open 8 days; only COMMENTED by copilot-pull-request-reviewer[bot], no human reviewDecision",
+        "resolved: PR #3987 closed unmerged 2026-12-10 — stalled-review path cleared"
       ],
       "files": [],
       "created_at": "2026-12-10",
-      "updated_at": "2026-12-10",
+      "updated_at": "2026-12-13",
       "plan": null
     },
     {
@@ -18796,16 +18810,17 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4000"
       ],
       "evidence": [
-        "PR #4000 (pm-scrum-master-next-watch-module-decompose-2026-12-02) open 7d 11h; 5 COMMENTED entries (4 bot + 1 self) with no APPROVED/CHANGES_REQUESTED decision"
+        "PR #4000 (pm-scrum-master-next-watch-module-decompose-2026-12-02) open 7d 11h; 5 COMMENTED entries (4 bot + 1 self) with no APPROVED/CHANGES_REQUESTED decision",
+        "resolved: PR #4000 merged 2026-12-11 — stalled-review path cleared"
       ],
       "files": [],
       "created_at": "2026-12-10",
-      "updated_at": "2026-12-10",
+      "updated_at": "2026-12-13",
       "plan": null
     },
     {
@@ -18907,19 +18922,21 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
-        "rotating-expert-review 2026-12-11 reality-server (Phase 1.5 rust, signal: code-review-reality-server-sso-session-401-on-db-error)"
+        "rotating-expert-review 2026-12-11 reality-server (Phase 1.5 rust, signal: code-review-reality-server-sso-session-401-on-db-error)",
+        "PR #4096"
       ],
       "evidence": [
-        "backend/servers/reality-server/src/routes/sso/mod.rs:849,874 — get_session and refresh_session map every state.rs service error to 401 UNAUTHORIZED. state.rs:303/311/331/339 already carries distinct \"Database error\" / \"Session not found\" / \"User not found\" strings; collapsing all three into 401 masks a DB outage as mass logout and forces clients into re-auth storm instead of 500/retry."
+        "backend/servers/reality-server/src/routes/sso/mod.rs:849,874 — get_session and refresh_session map every state.rs service error to 401 UNAUTHORIZED. state.rs:303/311/331/339 already carries distinct \"Database error\" / \"Session not found\" / \"User not found\" strings; collapsing all three into 401 masks a DB outage as mass logout and forces clients into re-auth storm instead of 500/retry.",
+        "resolved: PR #4096 merged 2026-12-13 — map SSO session DB errors to 500 not 401"
       ],
       "files": [
         "backend/servers/reality-server/src/routes/sso/mod.rs",
         "backend/servers/reality-server/src/state.rs"
       ],
       "created_at": "2026-12-11",
-      "updated_at": "2026-12-11",
+      "updated_at": "2026-12-13",
       "plan": null
     },
     {
@@ -19056,6 +19073,66 @@
       ],
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
+      "plan": null
+    },
+    {
+      "id": "refactor-agency-imports-pagination-tests-churn-2026-12-13",
+      "title": "reality-server tests/suites/agency_imports_pagination_tests.rs: 2 touches in 14d (first-run hotspot)",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "14-day churn window ending 2026-12-13 (dev)"
+      ],
+      "evidence": [
+        "backend/servers/reality-server/tests/suites/agency_imports_pagination_tests.rs touched 2 times in the 14-day window ending 2026-12-13; top-3 raw churn this run"
+      ],
+      "files": [
+        "backend/servers/reality-server/tests/suites/agency_imports_pagination_tests.rs"
+      ],
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
+      "plan": null
+    },
+    {
+      "id": "refactor-report-worker-churn-2026-12-13",
+      "title": "api-server services/report_worker.rs: 2 touches in 14d (first-run hotspot)",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "14-day churn window ending 2026-12-13 (dev)"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/services/report_worker.rs touched 2 times in the 14-day window ending 2026-12-13; top-3 raw churn this run"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/report_worker.rs"
+      ],
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
+      "plan": null
+    },
+    {
+      "id": "refactor-api-services-mod-churn-2026-12-13",
+      "title": "api-server services/mod.rs: 2 touches in 14d (first-run hotspot)",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "14-day churn window ending 2026-12-13 (dev)"
+      ],
+      "evidence": [
+        "backend/servers/api-server/src/services/mod.rs touched 2 times in the 14-day window ending 2026-12-13; top-3 raw churn this run"
+      ],
+      "files": [
+        "backend/servers/api-server/src/services/mod.rs"
+      ],
+      "created_at": "2026-12-13",
+      "updated_at": "2026-12-13",
       "plan": null
     }
   ],

@@ -1,0 +1,68 @@
+{
+  "run_date": "2026-12-13",
+  "run_start_iso": "2026-12-13T04:05:00Z",
+  "trigger": "scheduled",
+  "signals": [
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/tests/suites/agency_imports_pagination_tests.rs",
+      "type": "churn-hotspot",
+      "source": "14-day churn window ending 2026-12-13 (dev, raw numstat)",
+      "score_delta": 1,
+      "evidence": [
+        "backend/servers/reality-server/tests/suites/agency_imports_pagination_tests.rs touched 2 times in 14d — top-3 raw churn this run",
+        "first-run hotspot (not in hotspot_history before today)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/services/report_worker.rs",
+      "type": "churn-hotspot",
+      "source": "14-day churn window ending 2026-12-13 (dev, raw numstat)",
+      "score_delta": 1,
+      "evidence": [
+        "backend/servers/api-server/src/services/report_worker.rs touched 2 times in 14d — top-3 raw churn this run",
+        "first-run hotspot (not in hotspot_history before today)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/services/mod.rs",
+      "type": "churn-hotspot",
+      "source": "14-day churn window ending 2026-12-13 (dev, raw numstat)",
+      "score_delta": 1,
+      "evidence": [
+        "backend/servers/api-server/src/services/mod.rs touched 2 times in 14d — top-3 raw churn this run",
+        "first-run hotspot (not in hotspot_history before today)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "dep-update-noise-pr-4072",
+      "type": "dep-update-noise",
+      "source": "PR #4072 chore(mobile): bump expo-status-bar 57.0.1->58.0.5",
+      "score_delta": 0,
+      "evidence": [
+        "Dependabot/renovate-style dep-update PR merged 2026-12-13 — logged, not scored."
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "resolution-pass-2026-12-13",
+      "type": "resolution-pass",
+      "source": "merged-PR + evidence-gone sweep against 14 open rows",
+      "score_delta": 0,
+      "evidence": [
+        "12 open items flipped to done: 5 code-review-* items whose titled PR merged (#4091/#4092/#4093/#4094/#4096), 3 stalled-review-* whose PR merged (#3830/#4000), 2 stalled-review-* whose PR closed unmerged (#3832/#3945/#3987 — three closures), 2 closed-not-merged-pr-* kept terminal (#4011 since 2026-12-04, #4023 since 2026-12-07)."
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate — no signal met confidence=high + score>=3 + allowlist (screen-map-drift / screen-map-orphan / fixme-in-merged-code / lockfile-drift / stalled-review stale-ping with score>=3)",
+  "goal_checks": []
+}
