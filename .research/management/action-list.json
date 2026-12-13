@@ -849,23 +849,6 @@
       "last_updated": "2026-12-01T04:31:37Z"
     },
     {
-      "id": "stalled-review-pr-3449",
-      "action": "stalled review: PR #3449 chore(deps) bump expo-status-bar 57.0.1->58.0.5 (19d idle)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-03T00:27:08Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dep-update"
-      }
-    },
-    {
       "id": "pm-qa-worker-supervision-contract-test-2026-12-04",
       "action": "Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route — opened against the #3794 report/automation workers first",
       "owner_role": "pm-qa",
@@ -1162,125 +1145,6 @@
       }
     },
     {
-      "id": "code-review-api-core-fcm-mutex-across-await",
-      "action": "api-server fcm.rs ServiceAccountTokenSource::access_token holds tokio Mutex across OAuth-token refresh HTTP POST — slow/hung Google OAuth endpoint serializes every concurrent FCM push",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "code-review-api-handlers-memberships-rng-expect",
-      "action": "api-handlers: admin/memberships.rs generate_token() panics on OS CSPRNG failure instead of returning 5xx",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "bug"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-confirm-dialog-i18n-defaults",
-      "action": "ppt-web ConfirmationDialog has no i18n safety-net for omitted labels — hardcoded English defaults render verbatim",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-prompt-dialog-dead-i18n-fallback",
-      "action": "ppt-web PromptDialog defaults bypass i18n fallbacks — any caller omitting labels ships English to every locale",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "bug"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-toast-exec-copy-false-success",
-      "action": "ppt-web Toast copy-fallback reports success even when document.execCommand('copy') returns false — silent copy failure",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "bug"
-      }
-    },
-    {
-      "id": "code-review-reality-server-sso-session-401-on-db-error",
-      "action": "reality-server sso/mod.rs get_session/refresh_session collapse DB errors to 401 — mass re-auth instead of 500",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "code-review-reality-web-auth-error-message-bypass",
-      "action": "reality-web 4 auth pages render raw AuthApiError.message instead of useAuthErrorMessage — English-only developer text leaks to users",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "refactor-documents-core-rs-churn-2026-12-04",
       "action": "Churn hotspot: backend/servers/api-server/src/routes/documents/core.rs — 2 touches this run",
       "owner_role": "pm-tech-lead",
@@ -1374,20 +1238,6 @@
       "depends_on": [],
       "first_open_at": "2026-12-12T06:32:07Z",
       "retry_of": "code-review-ppt-web-ui-automationrules-mutation-no-catch",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-server-imports-unclamped-limit-retry1",
-      "action": "reality server imports unclamped limit [retry 1/2 of failed code-review-reality-server-imports-unclamped-limit]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=code-review-reality-server-imports-unclamped-limit reason=failed-no-pr cooldown_ok newest_failure=2026-11-26T08:51:54Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-12T06:32:07Z",
-      "retry_of": "code-review-reality-server-imports-unclamped-limit",
       "retry_round": 1
     },
     {

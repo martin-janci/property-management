@@ -7487,6 +7487,28 @@
       "merge_attempted_at": "2026-08-13T10:39:13Z"
     },
     {
+      "task_id": "code-review-api-handlers-memberships-rng-expect",
+      "branch": "auto-impl/code-review-api-handlers-memberships-rng-42b620db",
+      "status": "merged",
+      "claimed_at": "2026-12-13T00:33:50Z",
+      "last_updated": "2026-12-13T04:31:47Z",
+      "status_changed_at": "2026-12-13T04:31:47Z",
+      "pr_number": 4095,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4095",
+      "merged_at": "2026-12-13T04:30:24Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4095 status=review specialist=rust-backend scope_drift=false code_reuse_warn=none note=generate_token() returns Result; CSPRNG failure logs+maps to 500 instead of expect() panic; invite handler propagates via ?; unit test added; clippy -p api-server green + test passes; single-commit (CSPRNG not injectable for TDD split) [5.7 respawn: approved but required CI red (fmt-clippy+test+check); rebase onto dev + fix build] [round1 fixed: rustfmt one-line error-return; fmt-clippy+clippy+unit test green locally; force-pushed; test/check were base-inherited]",
+      "reviewer_summary": "verdict=approve head_oid=01149e4e251c0a58093515557752faa839c97a94 note=re-reviewed advanced head (fix_rounds=1); generate_token()->Result maps CSPRNG failure to 500, caller uses ?, regression test added; single backend file, CI check+test green, no scope drift",
+      "last_reviewed_oid": "01149e4e251c0a58093515557752faa839c97a94",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 1,
+      "merge_attempted_at": "2026-12-13T02:45:49Z"
+    },
+    {
       "task_id": "code-review-api-handlers-messaging-db-error-leak",
       "branch": "auto-impl/code-review-api-handlers-messaging-db-er-ac2e52c8",
       "status": "merged",
@@ -22758,6 +22780,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-10-18T22:32:32Z"
+    },
+    {
+      "task_id": "code-review-reality-web-auth-error-message-bypass",
+      "branch": "auto-impl/code-review-reality-web-auth-error-messa-ac29a15d",
+      "status": "merged",
+      "claimed_at": "2026-12-13T02:35:01Z",
+      "last_updated": "2026-12-13T04:31:47Z",
+      "status_changed_at": "2026-12-13T04:31:47Z",
+      "pr_number": 4097,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4097",
+      "merged_at": "2026-12-13T04:30:40Z",
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4097 status=done specialist=nextjs-web scope_drift=true: routed 4 reality-web auth pages through useAuthErrorMessage; +4 regression tests; verify green (719 tests); draft PR",
+      "reviewer_summary": "verdict=approve head_oid=9abf31c348e679145381d12696af16f95471efc6 note=routes 4 reality-web auth pages through pre-existing useAuthErrorMessage hook (backend serverMessage or localized fallback, no raw message leak); i18n+error-bypass fix; 8 files in-scope, i18n tests added, CI check+test green",
+      "last_reviewed_oid": "9abf31c348e679145381d12696af16f95471efc6",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-reality-web-auth-nav-drops-locale",
@@ -44496,5 +44540,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-13T02:46:36Z"
+  "archived_at": "2026-12-13T04:34:55Z"
 }

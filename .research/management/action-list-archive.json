@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-13T02:35:15Z",
+  "archived_at": "2026-12-13T04:35:02Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4716,6 +4716,30 @@
       }
     },
     {
+      "id": "code-review-api-core-fcm-mutex-across-await",
+      "action": "api-server fcm.rs ServiceAccountTokenSource::access_token holds tokio Mutex across OAuth-token refresh HTTP POST — slow/hung Google OAuth endpoint serializes every concurrent FCM push",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-13T04:34:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4094,
+        "merged_at": "2026-12-13T02:45:49Z",
+        "at": "2026-12-13T04:34:46Z"
+      }
+    },
+    {
       "id": "code-review-api-core-fcm-oauth-token-not-refreshed",
       "action": "api core fcm oauth token not refreshed",
       "owner_role": "pm-backend",
@@ -7505,6 +7529,29 @@
         "merged_pr": 2747,
         "merged_at": "2026-08-13T10:39:42Z",
         "at": "2026-08-13T12:25:29Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-memberships-rng-expect",
+      "action": "api-handlers: admin/memberships.rs generate_token() panics on OS CSPRNG failure instead of returning 5xx",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=bug) | dev-reconcile 2026-12-13T04:34:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "ab70bf977558547b6e522f15fdbd897ea20ac551",
+        "subject": "code-review-api-handlers-memberships-rng-expect: return 500 instead of panicking on CSPRNG failure (#4095)",
+        "at": "2026-12-13T04:34:46Z"
       }
     },
     {
@@ -16288,6 +16335,30 @@
       "dev_reconciled": "merged via PR #2940 on dev 2026-09-06 (commit 144a02f)"
     },
     {
+      "id": "code-review-ppt-web-ui-confirm-dialog-i18n-defaults",
+      "action": "ppt-web ConfirmationDialog has no i18n safety-net for omitted labels — hardcoded English defaults render verbatim",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-13T04:34:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4092,
+        "merged_at": "2026-12-13T02:45:49Z",
+        "at": "2026-12-13T04:34:46Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-confirm-dialog-static-ids",
       "action": "ppt-web ConfirmationDialog hardcodes DOM ids — two concurrent instances break aria-labelledby/-describedby pairing",
       "owner_role": "pm-backend",
@@ -18732,6 +18803,30 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-prompt-dialog-dead-i18n-fallback",
+      "action": "ppt-web PromptDialog defaults bypass i18n fallbacks — any caller omitting labels ships English to every locale",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=bug) | gc1-reconcile 2026-12-13T04:34:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4093,
+        "merged_at": "2026-12-13T02:45:49Z",
+        "at": "2026-12-13T04:34:46Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-propinput-json-coerce",
       "action": "TenantSectionEditor PropInput silently JSON.parse-coerces every string prop on blur — override payload corrupted (\"true\" -> boolean, \"[]\" -> array)",
       "owner_role": "pm-backend",
@@ -19760,6 +19855,30 @@
         "merged_pr": 3461,
         "merged_at": "2026-11-12T18:37:54Z",
         "at": "2026-11-12T18:40:01Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-toast-exec-copy-false-success",
+      "action": "ppt-web Toast copy-fallback reports success even when document.execCommand('copy') returns false — silent copy failure",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=bug) | gc1-reconcile 2026-12-13T04:34:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4091,
+        "merged_at": "2026-12-13T02:45:49Z",
+        "at": "2026-12-13T04:34:46Z"
       }
     },
     {
@@ -21025,6 +21144,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-26T10:24:19Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-imports-unclamped-limit-retry1",
+      "action": "reality server imports unclamped limit [retry 1/2 of failed code-review-reality-server-imports-unclamped-limit]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-12T06:32:07Z (retry_of=code-review-reality-server-imports-unclamped-limit reason=failed-no-pr cooldown_ok newest_failure=2026-11-26T08:51:54Z) | gc1-reconcile 2026-12-13T04:34:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "retry_of": "code-review-reality-server-imports-unclamped-limit",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-13T04:34:46Z"
       }
     },
     {
@@ -22297,6 +22437,30 @@
       }
     },
     {
+      "id": "code-review-reality-server-sso-session-401-on-db-error",
+      "action": "reality-server sso/mod.rs get_session/refresh_session collapse DB errors to 401 — mass re-auth instead of 500",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-13T04:34:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4096,
+        "merged_at": "2026-12-13T02:45:49Z",
+        "at": "2026-12-13T04:34:46Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-sso-session-invalidate-swallowed",
       "action": "reality-server sync_session swallows invalidate_session error — portal session survives after PM token goes inactive",
       "owner_role": "pm-security",
@@ -23035,6 +23199,29 @@
         "commit": "27e3fb9ed29e5e056960f63fa02332ed8285d7e7",
         "subject": "code-review-reality-web-auth-ctx-transient-logout: don't log out on transient /users/me failure (#3121)",
         "at": "2026-10-18T22:34:35Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-auth-error-message-bypass",
+      "action": "reality-web 4 auth pages render raw AuthApiError.message instead of useAuthErrorMessage — English-only developer text leaks to users",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-12T06:32:07Z (score=1 conf=high vector=bug) | dev-reconcile 2026-12-13T04:34:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-12T06:32:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "6ff12d51af144c10e4608fe16dfebbb7a9647c5f",
+        "subject": "code-review-reality-web-auth-error-message-bypass: localize auth error messages (#4097)",
+        "at": "2026-12-13T04:34:46Z"
       }
     },
     {
@@ -45302,6 +45489,30 @@
         "commit": "426c75790d21fbbdf2d03272cc4ed90728ae115f",
         "subject": "stalled-review-pr-3448: auto PR (#4074)",
         "at": "2026-12-12T14:28:57Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3449",
+      "action": "stalled review: PR #3449 chore(deps) bump expo-status-bar 57.0.1->58.0.5 (19d idle)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-03T00:27:08Z (score=1 conf=high vector=dep-update) | gc1-reconcile 2026-12-13T04:34:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-03T00:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4072,
+        "merged_at": "2026-12-13T02:27:23Z",
+        "at": "2026-12-13T04:34:46Z"
       }
     },
     {

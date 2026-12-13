@@ -18561,7 +18561,7 @@
       "vector": "bug",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-06 reality-web (frontend)"
       ],
@@ -18579,7 +18579,12 @@
       ],
       "created_at": "2026-12-06",
       "updated_at": "2026-12-06",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T04:34:47Z",
+        "assignment_status": "merged",
+        "pr_number": 4097
+      }
     },
     {
       "id": "closed-not-merged-pr-4023",
@@ -19060,7 +19065,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "code-review-api-handlers-2026-12-12"
       ],
@@ -19073,7 +19078,12 @@
       ],
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T04:34:47Z",
+        "assignment_status": "merged",
+        "pr_number": 4095
+      }
     },
     {
       "id": "refactor-agency-imports-pagination-tests-churn-2026-12-13",
