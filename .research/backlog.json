@@ -18955,7 +18955,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4045",
         "PR #4054"
@@ -18969,7 +18969,12 @@
       ],
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T14:25:31Z",
+        "assignment_status": "merged",
+        "pr_number": 4098
+      }
     },
     {
       "id": "refactor-mobile-locales-de-churn-2026-12-12",
@@ -18977,7 +18982,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4045",
         "PR #4054"
@@ -18991,7 +18996,12 @@
       ],
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T14:25:31Z",
+        "assignment_status": "merged",
+        "pr_number": 4102
+      }
     },
     {
       "id": "refactor-mobile-locales-en-churn-2026-12-12",
@@ -18999,7 +19009,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4045",
         "PR #4054"
@@ -19013,7 +19023,12 @@
       ],
       "created_at": "2026-12-12",
       "updated_at": "2026-12-12",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-13T14:25:31Z",
+        "assignment_status": "merged",
+        "pr_number": 4101
+      }
     },
     {
       "id": "stalled-review-pr-4006",
