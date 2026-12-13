@@ -241,8 +241,8 @@ importers:
         specifier: ~55.0.20
         version: 55.0.22(expo@57.0.18)(react-native@0.88.1)(react@19.2.0)
       expo-status-bar:
-        specifier: ~57.0.1
-        version: 57.0.1(expo@57.0.18)(react-native@0.88.1)(react@19.2.0)
+        specifier: ~58.0.5
+        version: 58.0.6(expo@57.0.18)(react-native@0.88.1)(react@19.2.0)
       i18next:
         specifier: ^26.7.1
         version: 26.7.1(typescript@5.9.3)
@@ -7003,8 +7003,8 @@ packages:
       - supports-color
     dev: false
 
-  /expo-status-bar@57.0.1(expo@57.0.18)(react-native@0.88.1)(react@19.2.0):
-    resolution: {integrity: sha512-Xwaq1gAoVRWx5dPG5VhT5RSbnI9OilhZnO5qoPBnUaBAa5VzRzfdS8q0/bsPt0jR2DKLtGuP0bQ6efMJ4RIMDg==}
+  /expo-status-bar@58.0.6(expo@57.0.18)(react-native@0.88.1)(react@19.2.0):
+    resolution: {integrity: sha512-gIIWZtPJlLmVBpsEfNxVZ+w0K0vahcVUxtqEt+JyaZ62hONFljnNVf4OCGUPu6dEaR+Tur9/EkkfYf+Gwynuag==}
     peerDependencies:
       expo: '*'
       react: 19.2.0
