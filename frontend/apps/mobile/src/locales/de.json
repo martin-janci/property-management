@@ -20,7 +20,9 @@
     "tryAgain": "Erneut versuchen",
     "errorTitle": "Etwas ist schiefgelaufen",
     "errorDescription": "Bitte versuchen Sie es erneut. Besteht das Problem weiterhin, wenden Sie sich an den Support.",
-    "previous": "Zurück"
+    "previous": "Zurück",
+    "saveChanges": "Änderungen speichern",
+    "saving": "Wird gespeichert…"
   },
   "tabs": {
     "home": "Startseite",
@@ -100,7 +102,36 @@
       "new": "Neues Passwort",
       "confirm": "Neues Passwort bestätigen",
       "submit": "Passwort ändern"
-    }
+    },
+    "alreadyHaveAccount": "Haben Sie bereits ein Konto?",
+    "backToSignIn": "Zurück zur Anmeldung",
+    "biometricEnableHint": "Bitte versuchen Sie es erneut.",
+    "biometricLogin": "Biometrische Anmeldung",
+    "checkInbox": "Überprüfen Sie Ihren Posteingang",
+    "confirmPassword": "Passwort bestätigen",
+    "createAccount": "Konto erstellen",
+    "createAccountSubtitle": "Treten Sie der Hausverwaltung bei",
+    "emailAlreadyExists": "Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
+    "firstName": "Vorname",
+    "firstNameRequired": "Vorname ist erforderlich",
+    "lastName": "Nachname",
+    "lastNameRequired": "Nachname ist erforderlich",
+    "nameRequired": "Vor- und Nachname sind erforderlich.",
+    "passwordsDoNotMatch": "Passwörter stimmen nicht überein",
+    "profile": "Profil",
+    "profileSaved": "Profil aktualisiert.",
+    "registrationFailed": "Registrierung fehlgeschlagen",
+    "resetEmailSent": "Falls ein Konto für {{email}} existiert, haben wir Anweisungen zum Zurücksetzen Ihres Passworts gesendet.",
+    "resetPasswordSubtitle": "Geben Sie Ihre E-Mail-Adresse ein und wir senden Ihnen einen Link zum Zurücksetzen.",
+    "resetYourPassword": "Passwort zurücksetzen",
+    "saveProfileFailed": "Profil konnte nicht gespeichert werden",
+    "security": "Sicherheit",
+    "sendResetLink": "Link zum Zurücksetzen senden",
+    "serverError": "Serverfehler. Bitte versuchen Sie es später erneut.",
+    "signOutConfirm": "Möchten Sie sich wirklich abmelden?",
+    "signUp": "Registrieren",
+    "unexpectedError": "Ein Fehler ist aufgetreten",
+    "verificationSent": "Wir haben einen Bestätigungslink an {{email}} gesendet."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -416,7 +447,47 @@
     "detailFile": "Datei",
     "detailCreated": "Erstellt",
     "backToList": "← Dokumente",
-    "updatedAt": "Aktualisiert {{date}}"
+    "updatedAt": "Aktualisiert {{date}}",
+    "upload": {
+      "title": "Dokument hochladen",
+      "buttonLabel": "+ Hochladen",
+      "fileLabel": "Datei",
+      "pickFile": "Dateien durchsuchen",
+      "pickPhoto": "Foto auswählen",
+      "fileRequired": "Bitte wählen Sie eine Datei zum Hochladen aus",
+      "fileTooLarge": "Datei ist zu groß (max. {{max}})",
+      "fileTypeNotAllowed": "Dieser Dateityp ist nicht zulässig",
+      "sessionExpired": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+      "titleLabel": "Titel",
+      "titlePlaceholder": "Dokumenttitel",
+      "titleRequired": "Bitte geben Sie einen Titel ein",
+      "categoryLabel": "Kategorie",
+      "categoryRequired": "Bitte wählen Sie eine Kategorie aus",
+      "descriptionLabel": "Beschreibung (optional)",
+      "descriptionPlaceholder": "Kurze Beschreibung dieses Dokuments",
+      "uploading": "Wird hochgeladen...",
+      "uploadingPct": "Wird hochgeladen {{pct}}%...",
+      "submitButton": "Dokument hochladen",
+      "successTitle": "Hochgeladen",
+      "successMessage": "Dokument erfolgreich hochgeladen.",
+      "errorTitle": "Hochladen fehlgeschlagen",
+      "pickFailed": "Dateiauswahl konnte nicht geöffnet werden",
+      "categories": {
+        "contract": "Vertrag",
+        "invoice": "Rechnung",
+        "receipt": "Beleg",
+        "report": "Bericht",
+        "minutes": "Protokoll",
+        "policy": "Richtlinie",
+        "notice": "Mitteilung",
+        "maintenance": "Wartung",
+        "insurance": "Versicherung",
+        "legal": "Rechtliches",
+        "financial": "Finanzen",
+        "correspondence": "Korrespondenz",
+        "other": "Sonstiges"
+      }
+    }
   },
   "settings": {
     "title": "Einstellungen",
@@ -435,7 +506,8 @@
     "pleaseEnterTitle": "Bitte geben Sie einen Titel ein",
     "pleaseEnterDescription": "Bitte geben Sie eine Beschreibung ein",
     "invalidEmailFormat": "Bitte geben Sie eine gultige E-Mail-Adresse ein",
-    "nothingToSave": "Nichts zu speichern"
+    "nothingToSave": "Nichts zu speichern",
+    "unknown": "Unbekannter Fehler"
   },
   "offline": {
     "title": "Sie sind offline",
