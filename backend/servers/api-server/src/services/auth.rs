@@ -266,6 +266,27 @@ mod tests {
         assert_ne!(token1, token2);
     }
 
+    /// Regression (code-review-api-core-rng-expect-panic): `generate_token`
+    /// must thread an OS-CSPRNG failure through its `Result` (as
+    /// `AuthError::TokenGenerationFailed`) rather than abort the request task
+    /// via `.expect("OS rng failed")`. An RNG fault on an email-verification /
+    /// password-reset path must degrade to a handled 500, not a panic. If the
+    /// function ever reverts to a panicking `-> String` signature, the
+    /// `Result<String, AuthError>` annotation below stops compiling, which is
+    /// the fails-before-fix guard for this finding.
+    #[test]
+    fn generate_token_is_fallible_not_panicking() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        let service = AuthService::new();
+        let token: Result<String, AuthError> = service.generate_token();
+        let token = token.expect("OS CSPRNG is available in the test environment");
+        assert_eq!(token.len(), 64, "unexpected token length: {token}");
+        assert!(
+            token.chars().all(|c| c.is_ascii_hexdigit()),
+            "token contains non-hex chars: {token}"
+        );
+    }
+
     /// P1-08: an operator env override below the documented OWASP floor must be
     /// clamped UP, never accepted as-is — otherwise a misconfigured deploy
     /// silently hashes passwords weaker than policy. Fails before the clamp fix
