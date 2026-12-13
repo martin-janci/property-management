@@ -11,7 +11,7 @@
       "pr_url": "https://github.com/martin-janci/property-management/pull/4016",
       "merged_at": null,
       "specialist": "rust-backend",
-      "implementer_summary": "pr=4016 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=worker-supervision contract-test template + spawn_supervised_worker wiring (#3794); impact verify green (fmt/clippy api-server/contract 2/2/common::tasks 4/4); full test band DB-blocked + dev dup-migration-00252 red; IG3 two-commit proof; OVERLAP: touches same #3794 worker source as PR#4015 (deconflict at merge) [dispatcher 12-07: update-branch → fresh CI vs dev (was 26+ behind, stale red)] [update-branch triggered to pull cargo-deny fix from #4041]",
+      "implementer_summary": "pr=4016 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=worker-supervision contract-test template + spawn_supervised_worker wiring (#3794); impact verify green (fmt/clippy api-server/contract 2/2/common::tasks 4/4); full test band DB-blocked + dev dup-migration-00252 red; IG3 two-commit proof; OVERLAP: touches same #3794 worker source as PR#4015 (deconflict at merge) [dispatcher 12-07: update-branch \u2192 fresh CI vs dev (was 26+ behind, stale red)] [update-branch triggered to pull cargo-deny fix from #4041]",
       "reviewer_summary": "verdict=approve head_oid=2f049ce0c2c5d69f279858ba5e6d99ce1ad6bbd1 note=delegates to common::tasks::spawn_supervised (no reimpl); scope-drift justified (#3794 worker source); tests valid vs real primitive; CI check/cargo-deny/test red base-inherited dup-migration-00252; flagged #4015 file overlap (merge-time). posted COMMENT id=6207190411",
       "last_reviewed_oid": "28376ac7d57ed50d367e8880199e793e0493bd6f",
       "scope_drift": true,
@@ -22,7 +22,7 @@
       "fix_rounds": 0,
       "merge_attempted_at": null,
       "quarantined_at": "2026-12-11T08:36:06Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict — needs manual rebase"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict \u2014 needs manual rebase"
     },
     {
       "task_id": "refactor-reality-server-sso-mod-churn-2026-12-11",
@@ -93,18 +93,18 @@
     {
       "task_id": "code-review-api-core-fcm-legacy-api-decommissioned-retry1",
       "branch": "auto-impl/code-review-api-core-fcm-legacy-api-deco-9154c892",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-13T10:33:12Z",
-      "last_updated": "2026-12-13T10:33:12Z",
-      "status_changed_at": "2026-12-13T10:33:12Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-13T12:11:42Z",
+      "status_changed_at": "2026-12-13T12:11:42Z",
+      "pr_number": 4107,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4107",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4107 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=legacy /fcm/send already removed; added FcmConfig::has_oauth_credentials + startup error; 2-commit IG3; fmt+clippy green, push 98/98; local DB sqlx::test fails env-unrelated, CI authoritative",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -137,18 +137,18 @@
     {
       "task_id": "code-review-reality-server-drainer-stub-silent-drop-retry1",
       "branch": "auto-impl/code-review-reality-server-drainer-stub-4f178bde",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-13T10:33:12Z",
-      "last_updated": "2026-12-13T10:33:12Z",
-      "status_changed_at": "2026-12-13T10:33:12Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-13T12:11:42Z",
+      "status_changed_at": "2026-12-13T12:11:42Z",
+      "pr_number": 4108,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4108",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4108 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=surfaced drainer attempt-exhaustion abandonment via error-log+per-pass summary; reality-server-scoped; orig stub-marks-delivered already fixed by #3682; VERIFY OK local PG16 0 fails; IG3 split",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -157,5 +157,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-13T10:53:50Z"
+  "generated": "2026-12-13T12:11:42Z"
 }
