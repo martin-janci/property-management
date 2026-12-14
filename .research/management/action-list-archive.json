@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-14T10:41:10Z",
+  "archived_at": "2026-12-14T12:41:07Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -42272,6 +42272,20 @@
       }
     },
     {
+      "id": "pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded-retry1",
+      "action": "Review and land the open PRs #3982 and #3983 (ppt-web hardcoded-string i18n, both draft) and #3962 (epic-14 gap audit round 17, non-draft) [retry 1/2 of failed pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T14:34:18Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T12:25:17Z",
+      "retry_of": "pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded",
+      "retry_round": 1
+    },
+    {
       "id": "pm-scrum-master-review-decision-pr-435",
       "action": "Get a review decision on PR #435 (security auth/security fixes) and merge to dev",
       "owner_role": "pm-scrum-master",
@@ -42609,6 +42623,20 @@
         "merged_at": null,
         "at": "2026-12-02T16:26:56Z"
       }
+    },
+    {
+      "id": "pm-scrum-master-split-or-review-3985-batch-2026-12-02-retry1",
+      "action": "Split or review #3985 (30 expert reviews, 54 security/correctness fixes) in chunks; resolve #3288 and #3276 in the same pass [retry 1/2 of failed pm-scrum-master-split-or-review-3985-batch-2026-12-02]",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=pm-scrum-master-split-or-review-3985-batch-2026-12-02 reason=failed-no-pr cooldown_ok newest_failure=2026-12-02T14:37:45Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T12:25:17Z",
+      "retry_of": "pm-scrum-master-split-or-review-3985-batch-2026-12-02",
+      "retry_round": 1
     },
     {
       "id": "pm-scrum-master-stalled-accounting-pay-by-square-2559",

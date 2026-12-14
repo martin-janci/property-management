@@ -1439,20 +1439,6 @@
       "last_updated": "2026-12-14T10:31:25Z"
     },
     {
-      "id": "pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded-retry1",
-      "action": "Review and land the open PRs #3982 and #3983 (ppt-web hardcoded-string i18n, both draft) and #3962 (epic-14 gap audit round 17, non-draft) [retry 1/2 of failed pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded]",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T14:34:18Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T12:25:17Z",
-      "retry_of": "pm-scrum-master-review-and-land-the-open-prs-3982-and-3983-ppt-web-hardcoded",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-ppt-web-core-route-groups-no-auth-guard-retry1",
       "action": "ppt web core route groups no auth guard [retry 1/2 of failed code-review-ppt-web-core-route-groups-no-auth-guard]",
       "owner_role": "pm-backend",
@@ -1464,20 +1450,6 @@
       "depends_on": [],
       "first_open_at": "2026-12-14T12:25:17Z",
       "retry_of": "code-review-ppt-web-core-route-groups-no-auth-guard",
-      "retry_round": 1
-    },
-    {
-      "id": "pm-scrum-master-split-or-review-3985-batch-2026-12-02-retry1",
-      "action": "Split or review #3985 (30 expert reviews, 54 security/correctness fixes) in chunks; resolve #3288 and #3276 in the same pass [retry 1/2 of failed pm-scrum-master-split-or-review-3985-batch-2026-12-02]",
-      "owner_role": "pm-security",
-      "priority": "high",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=pm-scrum-master-split-or-review-3985-batch-2026-12-02 reason=failed-no-pr cooldown_ok newest_failure=2026-12-02T14:37:45Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T12:25:17Z",
-      "retry_of": "pm-scrum-master-split-or-review-3985-batch-2026-12-02",
       "retry_round": 1
     },
     {
