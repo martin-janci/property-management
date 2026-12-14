@@ -609,12 +609,13 @@ async fn test_announcement_targeting() {
     // Verify targeting. `target_type` is the `announcement_target_type` enum,
     // so cast it to text — decoding a Postgres enum column straight into Rust
     // `String` fails with ColumnDecode.
-    let ann =
-        sqlx::query("SELECT target_type::text AS target_type, target_ids FROM announcements WHERE id = $1")
-            .bind(announcement_id)
-            .fetch_one(&db.pool)
-            .await
-            .unwrap();
+    let ann = sqlx::query(
+        "SELECT target_type::text AS target_type, target_ids FROM announcements WHERE id = $1",
+    )
+    .bind(announcement_id)
+    .fetch_one(&db.pool)
+    .await
+    .unwrap();
 
     let target_type: String = ann.get("target_type");
     assert_eq!(target_type, "building");
