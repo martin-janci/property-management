@@ -729,7 +729,10 @@ pub struct MobileSsoTokenResponse {
     request_body = CreateMobileSsoTokenRequest,
     responses(
         (status = 200, description = "SSO token created", body = MobileSsoTokenResponse),
-        (status = 401, description = "Invalid PM token", body = SsoError)
+        (status = 400, description = "PM rejected the token introspection (bad/expired PM token)", body = SsoError),
+        (status = 401, description = "PM token is inactive", body = SsoError),
+        (status = 500, description = "Failed to create the user or SSO token (internal)", body = SsoError),
+        (status = 503, description = "Identity provider (PM) unreachable — retryable", body = SsoError)
     )
 )]
 pub async fn create_mobile_sso_token(
@@ -812,7 +815,8 @@ pub struct SessionResponse {
     request_body = ValidateMobileSsoTokenRequest,
     responses(
         (status = 200, description = "Session created", body = SessionResponse),
-        (status = 401, description = "Invalid or expired token", body = SsoError)
+        (status = 401, description = "Invalid or expired token", body = SsoError),
+        (status = 500, description = "Failed to create the user or session (internal)", body = SsoError)
     )
 )]
 pub async fn validate_mobile_sso_token(
@@ -1211,7 +1215,10 @@ pub struct ExchangeTokenResponse {
     request_body = ExchangeTokenRequest,
     responses(
         (status = 200, description = "Token exchanged successfully", body = ExchangeTokenResponse),
-        (status = 401, description = "Invalid PM token", body = SsoError)
+        (status = 400, description = "PM rejected the token introspection (bad/expired PM token)", body = SsoError),
+        (status = 401, description = "PM token is inactive", body = SsoError),
+        (status = 500, description = "Failed to create the user or session (internal)", body = SsoError),
+        (status = 503, description = "Identity provider (PM) unreachable — retryable", body = SsoError)
     )
 )]
 pub async fn exchange_pm_token(
@@ -1375,7 +1382,10 @@ fn inactive_pm_token_response(
     request_body = SyncSessionRequest,
     responses(
         (status = 200, description = "Session synchronized", body = SyncSessionResponse),
-        (status = 401, description = "PM session invalid", body = SsoError)
+        (status = 400, description = "PM rejected the token introspection (bad/expired PM token)", body = SsoError),
+        (status = 401, description = "PM session expired / inactive", body = SsoError),
+        (status = 500, description = "Portal session invalidation or persistence failed (internal)", body = SsoError),
+        (status = 503, description = "Identity provider (PM) unreachable — retryable", body = SsoError)
     )
 )]
 pub async fn sync_session(
