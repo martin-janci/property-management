@@ -32,9 +32,24 @@ registry row count (which can drift ahead of the code; see "Registry hygiene").
 
 ```bash
 python3 .github/workflows/scripts/check-quarantine-age.py --summary
-# QUARANTINE-BURNDOWN total=198 pm-backend=190 pm-devops=6 pm-security=2 \
-#   nearest_due=2027-02-19 days_left=87 weeks_left=12.4 need_per_week=15.9 target=0
+# QUARANTINE-BURNDOWN total=159 pm-backend=157 pm-security=2 \
+#   nearest_due=2027-02-19 days_left=67 weeks_left=9.6 need_per_week=16.6 target=0
+# (snapshot 2026-12-14; pm-devops no longer appears now that it is at 0 — owners
+#  are emitted sorted and zero-row owners are omitted)
 ```
+
+> **Reconciliation note (2026-12-14, pm-scrum-master).** An earlier revision of
+> this example printed the rollout snapshot `total=198 pm-backend=190
+> pm-devops=6 pm-security=2` (as of the 2026-11-21 grandfather-in). The live
+> registry has since burned down and the doc had drifted. Corrected census as of
+> 2026-12-14: **`total=159 pm-backend=157 pm-security=2`** (`pm-devops=0`),
+> confirmed by both `check-quarantine-age.py --summary` and a direct row count of
+> [`registry.toml`](registry.toml) (159 rows). Deltas since rollout: pm-devops
+> fully burned down (6 → 0, converted to gated integration lanes — see the
+> pm-devops first-wave section below), pm-backend 190 → 157 (33 rows closed),
+> pm-security unchanged at 2. The registry is now an honest census (row count ==
+> live `#[ignore]` count, no stale rows). The "At rollout" quota table below is
+> left as the historical 2026-11-21 baseline on purpose.
 
 **Where it surfaces (dispatcher-visible):**
 
@@ -142,14 +157,18 @@ bumping `due`.
 
 ## Registry hygiene (free burn-down)
 
-The metric counts live `#[ignore]`s (198), but the registry has **201** rows —
-**3 stale rows** whose tests have already been released (the gate reports these
-as `WARN: … stale registry row`). Deleting them is free backlog reduction and
-keeps the registry an honest census:
+The metric counts live `#[ignore]`s; the registry should track them 1:1. When
+the registry has *more* rows than the metric counts, the extra rows are **stale**
+— their tests have already been released (the gate reports these as
+`WARN: … stale registry row`). Deleting stale rows is free backlog reduction and
+keeps the registry an honest census.
 
-- `backend/crates/db/tests/suites/rag_similarity_search_tests.rs::rag_retrieval_correctness`
-- `backend/crates/db/tests/suites/rag_similarity_search_tests.rs::search_documents_pgvector_model_filter_provenance`
-- `backend/servers/api-server/tests/suites/integrations_marketplace_reviews_tests.rs::get_feature_stats_returns_200`
+As of **2026-12-14** the registry is clean: **159** rows against **159** live
+`#[ignore]`s — no stale rows. (The 3 stale rows this section previously listed —
+`rag_similarity_search_tests::{rag_retrieval_correctness,
+search_documents_pgvector_model_filter_provenance}` and
+`integrations_marketplace_reviews_tests::get_feature_stats_returns_200` — have
+since been deleted.) Re-check for drift after any batch lands.
 
 Regenerate the registry skeleton after any batch lands:
 
