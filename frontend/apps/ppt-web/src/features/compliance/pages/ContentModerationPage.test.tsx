@@ -229,6 +229,46 @@ describe('ContentModerationPage view-content navigation', () => {
 });
 
 /**
+ * Regression: the error-state "retry" button must re-run the moderation cases
+ * query client-side (TanStack `refetch`) rather than `window.location.reload()`,
+ * a full-page reload that drops SPA state (filters, scroll, query cache) and
+ * flashes the app shell. This is the same full-reload-vs-client-routing finding
+ * as the "View Content" fix above, applied to the load-error affordance.
+ */
+describe('ContentModerationPage error-state retry', () => {
+  const refetchSpy = vi.fn(() => Promise.resolve());
+
+  beforeEach(() => {
+    refetchSpy.mockClear();
+    vi.mocked(useModerationCases).mockReturnValue({
+      data: undefined,
+      isLoading: false,
+      error: new Error('boom'),
+      refetch: refetchSpy,
+    } as unknown as ReturnType<typeof useModerationCases>);
+  });
+
+  afterEach(() => {
+    vi.mocked(useModerationCases).mockReturnValue({
+      data: { cases },
+      isLoading: false,
+      error: null,
+    } as unknown as ReturnType<typeof useModerationCases>);
+    vi.restoreAllMocks();
+  });
+
+  it('refetches the cases query in place instead of a full-page reload', () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /retry/i }));
+
+    // Client-side refetch is wired (fails before the fix, which called
+    // window.location.reload() and never touched the query).
+    expect(refetchSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+/**
  * Toast feedback + dialog-reset behavior shared by BOTH decision mutations
  * (take-action and decide-appeal). The two submit handlers were refactored to
  * share one `decisionMutationCallbacks` helper (dedupe of the #2856 Toast

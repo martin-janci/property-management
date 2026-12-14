@@ -71,6 +71,7 @@ export const ContentModerationPage: React.FC = () => {
     data: casesData,
     isLoading: casesLoading,
     error: casesError,
+    refetch: refetchCases,
   } = useModerationCases({
     status: statusFilter || undefined,
     content_type: contentTypeFilter || undefined,
@@ -296,7 +297,13 @@ export const ContentModerationPage: React.FC = () => {
           {t('moderation.dashboard.loadError', { message: casesError.message })}
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            // Client-side retry: re-run the moderation cases query in place
+            // instead of window.location.reload(), a full-page reload that
+            // drops SPA state (filters, scroll, query cache) and flashes the
+            // app shell (code-review finding — SPA retry, not a hard reload).
+            onClick={() => {
+              void refetchCases();
+            }}
             className="moderation-retry-button"
           >
             {t('moderation.dashboard.retry')}
