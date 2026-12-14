@@ -48301,6 +48301,46 @@
         "by": "dispatcher-verify-noop",
         "evidence": "reclaim respawn confirmed already shipped on dev; pr=none status=done"
       }
+    },
+    {
+      "id": "code-review-reality-server-import-history-trunc-retry1",
+      "action": "[GHOST-DROPPED 2026-12-14: already on dev] reality server import history trunc [retry 1/2 of failed code-review-reality-server-import-history-trunc]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-reality-server-import-history-trunc reason=failed-no-pr cooldown_ok newest_failure=2026-12-02T16:42:21Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T12:25:17Z",
+      "retry_of": "code-review-reality-server-import-history-trunc",
+      "retry_round": 1,
+      "ghost_dropped": {
+        "at": "2026-12-14T20:34:17Z",
+        "by": "dispatcher-phase3-ghost-reconcile",
+        "reason": "retry row for work already landed/resolved on dev (confirmed duplicate/stale); landed under non-id subject so dev-reconcile could not auto-close"
+      },
+      "archived_at": "2026-12-14T20:37:03Z"
+    },
+    {
+      "id": "code-review-ppt-web-ui-moderation-native-prompt-flow-retry2",
+      "action": "[GHOST-DROPPED 2026-12-14: already on dev] ppt web ui moderation native prompt flow [retry 2/2 of failed code-review-ppt-web-ui-moderation-native-prompt-flow]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-ppt-web-ui-moderation-native-prompt-flow reason=failed-no-pr cooldown_ok newest_failure=2026-12-03T12:40:18Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T12:25:17Z",
+      "retry_of": "code-review-ppt-web-ui-moderation-native-prompt-flow",
+      "retry_round": 2,
+      "ghost_dropped": {
+        "at": "2026-12-14T20:34:17Z",
+        "by": "dispatcher-phase3-ghost-reconcile",
+        "reason": "retry row for work already landed/resolved on dev (confirmed duplicate/stale); landed under non-id subject so dev-reconcile could not auto-close"
+      },
+      "archived_at": "2026-12-14T20:37:03Z"
     }
   ]
 }
