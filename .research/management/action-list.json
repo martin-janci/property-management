@@ -1243,6 +1243,306 @@
       "first_open_at": "2026-12-14T12:25:17Z",
       "retry_of": "code-review-ppt-web-ui-moderation-native-prompt-flow",
       "retry_round": 2
+    },
+    {
+      "id": "code-review-ppt-web-core-financial-query-no-error-retry1",
+      "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web core financial query no error [retry 1/2 of failed code-review-ppt-web-core-financial-query-no-error]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T18:27:13Z (retry_of=code-review-ppt-web-core-financial-query-no-error reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T12:38:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:13Z",
+      "retry_of": "code-review-ppt-web-core-financial-query-no-error",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-suggested-q-hardcoded-en-retry1",
+      "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web ui suggested q hardcoded en [retry 1/2 of failed code-review-ppt-web-ui-suggested-q-hardcoded-en]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T18:27:13Z (retry_of=code-review-ppt-web-ui-suggested-q-hardcoded-en reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T12:38:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:13Z",
+      "retry_of": "code-review-ppt-web-ui-suggested-q-hardcoded-en",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-price-map-mode-unvalidated-retry1",
+      "action": "[DUPLICATE-ALREADY-ON-DEV] price map mode unvalidated [retry 1/2 of failed code-review-price-map-mode-unvalidated]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T18:27:13Z (retry_of=code-review-price-map-mode-unvalidated reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T12:38:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:13Z",
+      "retry_of": "code-review-price-map-mode-unvalidated",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-facilities-hardcoded-i18n-retry2",
+      "action": "[STALE: facilities UI already fully i18n (174 keys x6 locales) — verified by implementer] ppt web ui facilities hardcoded i18n [retry 2/2 of failed code-review-ppt-web-ui-facilities-hardcoded-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T18:27:13Z (retry_of=code-review-ppt-web-ui-facilities-hardcoded-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T14:35:17Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:13Z",
+      "retry_of": "code-review-ppt-web-ui-facilities-hardcoded-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-web-compare-button-i18n-retry2",
+      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web compare button i18n [retry 2/2 of failed code-review-reality-web-compare-button-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T18:27:13Z (retry_of=code-review-reality-web-compare-button-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:13Z",
+      "retry_of": "code-review-reality-web-compare-button-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-web-comparison-tray-i18n-retry2",
+      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web comparison tray i18n [retry 2/2 of failed code-review-reality-web-comparison-tray-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T18:27:13Z (retry_of=code-review-reality-web-comparison-tray-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:13Z",
+      "retry_of": "code-review-reality-web-comparison-tray-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-ppt-web-core-iot-ws-token-in-url",
+      "action": "ppt web core iot ws token in url",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-05"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-dispute-draft-crossuser-leak",
+      "action": "ppt web core dispute draft crossuser leak",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d ppt-web-core score=3 vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 3,
+        "vector": "security",
+        "generated": "2026-10-03"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-verify-email-token-nonatomic-consume",
+      "action": "api handlers verify email token nonatomic consume",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-03"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-analytics-datalayer-collision",
+      "action": "ppt web core analytics datalayer collision",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-03"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-cmd-palette-recent-leak",
+      "action": "ppt web core cmd palette recent leak",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-03"
+      }
+    },
+    {
+      "id": "code-review-reality-server-inquiry-list-offset-overflow",
+      "action": "reality server inquiry list offset overflow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-02"
+      }
+    },
+    {
+      "id": "code-review-reality-server-sso-error-detail-leak",
+      "action": "reality server sso error detail leak",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-02"
+      }
+    },
+    {
+      "id": "code-review-reality-server-sso-pending-state-in-memory",
+      "action": "reality server sso pending state in memory",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-02"
+      }
+    },
+    {
+      "id": "code-review-reality-server-sso-token-cache-no-invalidate",
+      "action": "reality server sso token cache no invalidate",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=2 vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "security",
+        "generated": "2026-10-02"
+      }
+    },
+    {
+      "id": "code-review-reality-server-alert-workers-unsupervised",
+      "action": "reality server alert workers unsupervised",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-02"
+      }
+    },
+    {
+      "id": "code-review-reality-server-articles-offset-uncapped",
+      "action": "reality server articles offset uncapped",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-02"
+      }
+    },
+    {
+      "id": "code-review-reality-server-favorite-alerts-no-tests",
+      "action": "reality server favorite alerts no tests",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=1 vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "test-gap",
+        "generated": "2026-10-02"
+      }
     }
   ],
   "generated": "2026-12-14T04:05:00Z"

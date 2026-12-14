@@ -19385,7 +19385,7 @@
       "vector": "bug",
       "confidence": "high",
       "score": 2,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "Phase 1.5 ppt-dev-review 2026-12-14 (reality-server segment)"
       ],
@@ -19400,7 +19400,12 @@
       ],
       "created_at": "2026-12-14",
       "updated_at": "2026-12-14",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-14T18:26:32Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     }
   ],
   "generated": "2026-12-11T04:00:00Z"
