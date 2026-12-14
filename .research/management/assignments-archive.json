@@ -6048,6 +6048,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-api-core-stmt-upload-no-tx-retry1",
+      "branch": "auto-impl/code-review-api-core-stmt-upload-no-tx-r-cba8bac5",
+      "status": "failed",
+      "claimed_at": "2026-12-14T10:31:25Z",
+      "last_updated": "2026-12-14T10:38:40Z",
+      "status_changed_at": "2026-12-14T10:38:40Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend note=finding-not-locatable: stmt upload already transactional on dev (PR #3526); regression test present",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-syndication-jobs-never-drained",
       "branch": "auto-impl/code-review-api-core-syndication-jobs-ne-0742e118",
       "status": "merged",
@@ -36665,6 +36687,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec-retry1",
+      "branch": "auto-impl/pm-backend-audit-every-caller-of-the-int-10587c31",
+      "status": "failed",
+      "claimed_at": "2026-12-14T10:31:25Z",
+      "last_updated": "2026-12-14T10:38:40Z",
+      "status_changed_at": "2026-12-14T10:38:40Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend note=audit-no-change: WorkflowExecutor has no prod callers; api-server ActionRegistry/EmailService used; retries bounded",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-backend-characterize-postsplit-modules-under-watch-2026-11-21",
       "branch": "auto-impl/pm-backend-characterize-postsplit-module-aa2c5b7a",
       "status": "merged",
@@ -40728,6 +40772,28 @@
       "merged_at": null,
       "specialist": "rust-backend",
       "implementer_summary": "pr=none status=blocked specialist=rust-backend note=coordination-task-no-mergeable-code-change; #3288+#3276 already on dev (close candidates); #3444 open mergeable dependabot major-bump; CLAUDE.md jsonwebtoken drift 9.2->10.4",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote-retry1",
+      "branch": "auto-impl/pm-scrum-master-triage-and-merge-or-clos-952399f7",
+      "status": "failed",
+      "claimed_at": "2026-12-14T10:31:25Z",
+      "last_updated": "2026-12-14T10:38:40Z",
+      "status_changed_at": "2026-12-14T10:38:40Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "pm-scrum-master",
+      "implementer_summary": "pr=none status=blocked specialist=pm-scrum-master note=requires-human-pr-merge-decision: #3288 unstable(1 CI fail,stacked base), #3276 dirty(conflicts,stacked base), #3444 already closed-unmerged",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": null,
@@ -45976,5 +46042,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-14T08:46:00Z"
+  "archived_at": "2026-12-14T10:40:53Z"
 }
