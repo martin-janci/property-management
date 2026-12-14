@@ -1335,3 +1335,254 @@ mod sso_persistence_db_error_leak_tests {
         }
     }
 }
+
+// ============ Mobile / exchange / sync PM-call error sanitization ============
+//
+// Security regression (code-review finding
+// `code-review-reality-server-sso-mobile-error-leak`): the mobile SSO JSON
+// handlers — `create_mobile_sso_token`, `exchange_pm_token` and `sync_session`
+// — validate the caller's PM token by calling `introspect_pm_token` /
+// `get_user_info`. On failure those helpers return an `anyhow::Error` that wraps
+// the VERBATIM PM response body (see `introspect_pm_token_inner` /
+// `get_user_info`, which build `anyhow!("Token introspection failed ({status}):
+// {error_text}")` / `anyhow!("Failed to get user info: {error_text}")`).
+//
+// Before the fix each handler built `SsoError::new(code, &e.to_string())` and
+// hard-coded a `401`, so an unauthenticated caller received (a) the raw upstream
+// PM body / anyhow detail in `error_description`, and (b) a non-retryable `401`
+// even when PM was merely *unreachable* (a transient outage that should be a
+// retryable `503`). The handlers now delegate to `sso_callback_pm_call_error`,
+// which logs the detail server-side and returns a `503` for a transport outage
+// or a `400` with a fixed generic message for a genuine PM rejection — matching
+// the OAuth callback's policy.
+//
+// These tests invoke the real handlers against a stubbed PM endpoint. The
+// `AppState` is built with a *lazy* (never-connected) DB pool: every failure
+// path under test returns before any DB access, so no live Postgres is needed
+// and the suite runs under `SQLX_OFFLINE=true cargo test -p reality-server`.
+#[cfg(test)]
+mod mobile_sso_error_leak_tests {
+    use super::super::{
+        create_mobile_sso_token, exchange_pm_token, sync_session, CreateMobileSsoTokenRequest,
+        ExchangeTokenRequest, SyncSessionRequest,
+    };
+    use crate::state::AppState;
+    use axum::http::StatusCode;
+    use axum::routing::{get, post};
+    use axum::{extract::State, Json, Router};
+
+    // A leaky PM response body: carries provider-internal detail that must never
+    // reach an unauthenticated SSO caller.
+    const LEAK: &str = "SECRET_LEAK client secret for client_id reality-portal-prod rejected by \
+         issuer https://pm-oauth.internal/introspect";
+
+    /// Spin a throwaway PM stub on 127.0.0.1 answering `/introspect` (POST) and
+    /// `/userinfo` (GET) with fixed status + body, and return its base URL.
+    async fn spawn_pm_stub(
+        introspect: (StatusCode, &'static str),
+        userinfo: (StatusCode, &'static str),
+    ) -> String {
+        let app = Router::new()
+            .route(
+                "/introspect",
+                post(move || async move { (introspect.0, introspect.1) }),
+            )
+            .route(
+                "/userinfo",
+                get(move || async move { (userinfo.0, userinfo.1) }),
+            );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind PM stub");
+        let addr = listener.local_addr().expect("stub addr");
+        tokio::spawn(async move {
+            let _ = axum::serve(listener, app).await;
+        });
+        format!("http://{addr}")
+    }
+
+    /// Build an `AppState` whose PM OAuth endpoints point at `pm_base` and whose
+    /// DB pool is lazy (parsed, never connected — the paths under test return
+    /// before any DB access).
+    fn state_with_pm(pm_base: &str) -> AppState {
+        // `AppConfig::from_env` panics without secrets unless RUST_ENV=development.
+        // Serialize the env touch against other env-reading tests in this binary.
+        let _guard = crate::util::env_lock();
+        std::env::set_var("RUST_ENV", "development");
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://localhost/reality_mobile_sso_test")
+            .expect("lazy pool");
+        let tenant_cache = std::sync::Arc::new(api_core::middleware::TenantResolutionCache::new(
+            60, 60, 1000,
+        ));
+        let rate_limiters = std::sync::Arc::new(api_core::middleware::TenantRateLimiterSet::new());
+        let mut state =
+            AppState::new(pool, tenant_cache, rate_limiters).expect("build test AppState");
+        state.config.pm_introspect_url = format!("{pm_base}/introspect");
+        state.config.pm_userinfo_url = format!("{pm_base}/userinfo");
+        state
+    }
+
+    fn assert_no_leak(serialized: &str) {
+        for needle in [
+            "SECRET_LEAK",
+            "reality-portal-prod",
+            "pm-oauth.internal",
+            "Token introspection failed",
+            "Failed to get user info",
+        ] {
+            assert!(
+                !serialized.contains(needle),
+                "raw upstream PM error detail `{needle}` leaked into client body: {serialized}"
+            );
+        }
+    }
+
+    /// `create_mobile_sso_token`: a genuine PM introspection rejection (non-2xx
+    /// with a leaky body, no transport source) must become a sanitized `400`,
+    /// not a `401` echoing the PM body.
+    #[tokio::test]
+    async fn create_mobile_token_introspect_rejection_is_sanitized_400() {
+        let pm = spawn_pm_stub(
+            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
+            (StatusCode::OK, "{}"),
+        )
+        .await;
+        let state = state_with_pm(&pm);
+
+        let (status, body) = create_mobile_sso_token(
+            State(state),
+            Json(CreateMobileSsoTokenRequest {
+                pm_access_token: "tok-introspect-reject".to_string(),
+            }),
+        )
+        .await
+        .err()
+        .expect("PM introspection failure must be an Err");
+
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body.0.error, "invalid_token");
+        assert_no_leak(&serde_json::to_string(&body.0).expect("serialize SsoError"));
+    }
+
+    /// `create_mobile_sso_token`: a PM *outage* (nothing listening — connect
+    /// refused) must become a retryable `503 identity_provider_unavailable`, not
+    /// a non-retryable `401`.
+    #[tokio::test]
+    async fn create_mobile_token_introspect_outage_is_503() {
+        // Point at a dead port so the connect is refused at transport.
+        let mut state = state_with_pm("http://127.0.0.1:1");
+        state.config.pm_introspect_url = "http://127.0.0.1:1/introspect".to_string();
+
+        let (status, body) = create_mobile_sso_token(
+            State(state),
+            Json(CreateMobileSsoTokenRequest {
+                pm_access_token: "tok-introspect-outage".to_string(),
+            }),
+        )
+        .await
+        .err()
+        .expect("PM outage must be an Err");
+
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(body.0.error, "identity_provider_unavailable");
+    }
+
+    /// `create_mobile_sso_token`: a PM *userinfo* rejection (introspection OK,
+    /// userinfo non-2xx with a leaky body) must become a sanitized `400`.
+    #[tokio::test]
+    async fn create_mobile_token_userinfo_rejection_is_sanitized_400() {
+        let pm = spawn_pm_stub(
+            (StatusCode::OK, r#"{"active":true,"sub":"u-1"}"#),
+            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
+        )
+        .await;
+        let state = state_with_pm(&pm);
+
+        let (status, body) = create_mobile_sso_token(
+            State(state),
+            Json(CreateMobileSsoTokenRequest {
+                pm_access_token: "tok-userinfo-reject".to_string(),
+            }),
+        )
+        .await
+        .err()
+        .expect("PM userinfo failure must be an Err");
+
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body.0.error, "user_info_failed");
+        assert_no_leak(&serde_json::to_string(&body.0).expect("serialize SsoError"));
+    }
+
+    /// `exchange_pm_token`: a genuine PM introspection rejection must become a
+    /// sanitized `400`, not a `401` echoing the PM body.
+    #[tokio::test]
+    async fn exchange_introspect_rejection_is_sanitized_400() {
+        let pm = spawn_pm_stub(
+            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
+            (StatusCode::OK, "{}"),
+        )
+        .await;
+        let state = state_with_pm(&pm);
+
+        let (status, body) = exchange_pm_token(
+            State(state),
+            Json(ExchangeTokenRequest {
+                pm_access_token: "tok-exchange-reject".to_string(),
+                roles: None,
+            }),
+        )
+        .await
+        .err()
+        .expect("PM introspection failure must be an Err");
+
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body.0.error, "invalid_token");
+        assert_no_leak(&serde_json::to_string(&body.0).expect("serialize SsoError"));
+    }
+
+    /// `sync_session`: a genuine PM introspection rejection must become a
+    /// sanitized `400`, not a `401` echoing the PM body.
+    #[tokio::test]
+    async fn sync_session_introspect_rejection_is_sanitized_400() {
+        let pm = spawn_pm_stub(
+            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
+            (StatusCode::OK, "{}"),
+        )
+        .await;
+        let state = state_with_pm(&pm);
+
+        let (status, body) = sync_session(
+            State(state),
+            Json(SyncSessionRequest {
+                pm_token: "tok-sync-reject".to_string(),
+                portal_session: None,
+            }),
+        )
+        .await
+        .err()
+        .expect("PM introspection failure must be an Err");
+
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body.0.error, "pm_session_invalid");
+        assert_no_leak(&serde_json::to_string(&body.0).expect("serialize SsoError"));
+    }
+
+    /// Source-level regression lock: the four mobile/exchange/sync handlers must
+    /// not reintroduce a `SsoError::new("<pm-call-code>", &e.to_string())` leak.
+    /// Needles are assembled from fragments so this test's own source can never
+    /// match itself.
+    #[test]
+    fn mobile_handlers_do_not_interpolate_raw_pm_error_into_body() {
+        let src = include_str!("mod.rs");
+        let raw_interp = ["&e.", "to_string()"].concat();
+        for code in ["invalid_token", "user_info_failed", "pm_session_invalid"] {
+            let needle = ["SsoError::new(\"", code, "\", ", &raw_interp].concat();
+            assert!(
+                !src.contains(&needle),
+                "raw PM-call error leaked into SsoError body for `{code}` — route it \
+                 through sso_callback_pm_call_error instead of interpolating the error"
+            );
+        }
+    }
+}

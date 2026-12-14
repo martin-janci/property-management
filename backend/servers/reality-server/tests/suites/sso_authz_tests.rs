@@ -13,13 +13,24 @@
 //!   (no session in test DB), so only the unauthenticated direction is asserted.
 //! - Body-validated (PM/SSO token in JSON body): exchange_pm_token, sync_session,
 //!   create_mobile_sso_token, validate_mobile_sso_token — missing body yields 422
-//!   (non-401, proves handler is reached); invalid-token body yields 401 (proves
-//!   PM-token validation rejects garbage).
+//!   (non-401, proves the handler is reached). The PM-token handlers
+//!   (create_mobile_sso_token, exchange_pm_token, sync_session) validate the
+//!   caller's token via `introspect_pm_token`; their PM-call outcome now follows
+//!   the SSO graceful-fail contract (task
+//!   `code-review-reality-server-sso-mobile-error-leak` /
+//!   `...-outage-401`): a genuine PM *rejection* (the introspection endpoint
+//!   answers non-2xx) is a sanitized `400`, and an *unreachable* PM (connect
+//!   refused / timeout) is a retryable `503` — neither is a `401` echoing the
+//!   raw PM body. These are pinned deterministically below against a throwaway
+//!   PM stub (rejection) and a dead port (outage). `validate_mobile_sso_token`
+//!   is different: it consumes a local SSO token (no PM call), so an invalid
+//!   token stays `401`.
 
 use crate::common::make_app_state;
 use axum::{
     body::Body,
     http::{header, Method, Request, StatusCode},
+    routing::post,
     Router,
 };
 use reality_server::routes;
@@ -31,6 +42,40 @@ fn sso_router(pool: PgPool) -> Router {
     Router::new()
         .nest("/api/v1/sso", routes::sso::router())
         .with_state(state)
+}
+
+/// Build the SSO router with the PM OAuth introspection/userinfo endpoints
+/// pointed at `pm_base` (`{pm_base}/introspect`, `{pm_base}/userinfo`).
+///
+/// The PM-token handlers call `introspect_pm_token` against these URLs. Pinning
+/// them to a known stub (or a dead port) makes the PM-call outcome deterministic
+/// instead of depending on whatever the dev-env default PM endpoints happen to
+/// resolve to on the CI runner.
+fn sso_router_with_pm(pool: PgPool, pm_base: &str) -> Router {
+    let mut state = make_app_state(pool);
+    state.config.pm_introspect_url = format!("{pm_base}/introspect");
+    state.config.pm_userinfo_url = format!("{pm_base}/userinfo");
+    Router::new()
+        .nest("/api/v1/sso", routes::sso::router())
+        .with_state(state)
+}
+
+/// Spin a throwaway PM introspection stub on 127.0.0.1 that answers every POST
+/// to `/introspect` with a fixed status + body, and return its base URL. A
+/// non-2xx status models a genuine PM *rejection* (successful transport, bad
+/// token) — distinct from an *outage* (no server listening), which the tests
+/// model with a dead port instead. Mirrors the stub in the handler-level
+/// `mobile_sso_error_leak_tests`.
+async fn spawn_pm_introspect_stub(status: StatusCode, body: &'static str) -> String {
+    let app = Router::new().route("/introspect", post(move || async move { (status, body) }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+        .await
+        .expect("bind PM stub");
+    let addr = listener.local_addr().expect("stub addr");
+    tokio::spawn(async move {
+        let _ = axum::serve(listener, app).await;
+    });
+    format!("http://{addr}")
 }
 
 /// Issue a raw request (no body, optional Bearer token) and return the status.
@@ -141,9 +186,15 @@ async fn create_mobile_sso_token_without_body_returns_non_401(pool: PgPool) {
     );
 }
 
+/// New SSO graceful-fail contract (task
+/// `code-review-reality-server-sso-mobile-error-leak`): when PM *rejects* the
+/// introspection (the endpoint answers non-2xx, a successful transport), the
+/// handler sanitizes it to a `400` — it no longer hard-codes a `401` echoing
+/// the raw PM body.
 #[sqlx::test(migrator = "db::MIGRATOR")]
-async fn create_mobile_sso_token_with_invalid_pm_token_returns_401(pool: PgPool) {
-    let app = sso_router(pool);
+async fn create_mobile_sso_token_with_rejected_pm_token_returns_400(pool: PgPool) {
+    let pm = spawn_pm_introspect_stub(StatusCode::UNAUTHORIZED, "pm rejects this token").await;
+    let app = sso_router_with_pm(pool, &pm);
     let status = raw_send_json(
         &app,
         Method::POST,
@@ -153,8 +204,30 @@ async fn create_mobile_sso_token_with_invalid_pm_token_returns_401(pool: PgPool)
     )
     .await;
     assert_eq!(
-        status, 401,
-        "create_mobile_sso_token with invalid PM token must return 401"
+        status, 400,
+        "a PM introspection rejection must map to a sanitized 400, not 401"
+    );
+}
+
+/// New SSO graceful-fail contract (sibling task `...-outage-401`): when PM is
+/// *unreachable* (connect refused — dead port), the handler returns a retryable
+/// `503`, not a non-retryable `401`.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn create_mobile_sso_token_with_unreachable_pm_returns_503(pool: PgPool) {
+    // Nothing listens on 127.0.0.1:1 → the introspection connect is refused at
+    // transport → classified as a PM outage.
+    let app = sso_router_with_pm(pool, "http://127.0.0.1:1");
+    let status = raw_send_json(
+        &app,
+        Method::POST,
+        "/api/v1/sso/mobile/token",
+        None,
+        serde_json::json!({"pm_access_token": "invalid-garbage-token"}),
+    )
+    .await;
+    assert_eq!(
+        status, 503,
+        "an unreachable PM must map to a retryable 503, not 401"
     );
 }
 
@@ -199,9 +272,12 @@ async fn exchange_pm_token_without_body_returns_non_401(pool: PgPool) {
     );
 }
 
+/// New SSO graceful-fail contract: a PM introspection *rejection* (non-2xx)
+/// sanitizes to a `400` rather than a `401` echoing the PM body.
 #[sqlx::test(migrator = "db::MIGRATOR")]
-async fn exchange_pm_token_with_invalid_pm_token_returns_401(pool: PgPool) {
-    let app = sso_router(pool);
+async fn exchange_pm_token_with_rejected_pm_token_returns_400(pool: PgPool) {
+    let pm = spawn_pm_introspect_stub(StatusCode::UNAUTHORIZED, "pm rejects this token").await;
+    let app = sso_router_with_pm(pool, &pm);
     let status = raw_send_json(
         &app,
         Method::POST,
@@ -211,8 +287,27 @@ async fn exchange_pm_token_with_invalid_pm_token_returns_401(pool: PgPool) {
     )
     .await;
     assert_eq!(
-        status, 401,
-        "exchange_pm_token with invalid PM token must return 401"
+        status, 400,
+        "a PM introspection rejection must map to a sanitized 400, not 401"
+    );
+}
+
+/// New SSO graceful-fail contract: an *unreachable* PM (dead port) returns a
+/// retryable `503`, not a `401`.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn exchange_pm_token_with_unreachable_pm_returns_503(pool: PgPool) {
+    let app = sso_router_with_pm(pool, "http://127.0.0.1:1");
+    let status = raw_send_json(
+        &app,
+        Method::POST,
+        "/api/v1/sso/exchange",
+        None,
+        serde_json::json!({"pm_access_token": "invalid-pm-token"}),
+    )
+    .await;
+    assert_eq!(
+        status, 503,
+        "an unreachable PM must map to a retryable 503, not 401"
     );
 }
 
@@ -225,9 +320,12 @@ async fn sync_session_without_body_returns_non_401(pool: PgPool) {
     assert_ne!(status, 401, "sync_session without body must not return 401");
 }
 
+/// New SSO graceful-fail contract: a PM introspection *rejection* (non-2xx)
+/// sanitizes to a `400` rather than a `401` echoing the PM body.
 #[sqlx::test(migrator = "db::MIGRATOR")]
-async fn sync_session_with_invalid_pm_token_returns_401(pool: PgPool) {
-    let app = sso_router(pool);
+async fn sync_session_with_rejected_pm_token_returns_400(pool: PgPool) {
+    let pm = spawn_pm_introspect_stub(StatusCode::UNAUTHORIZED, "pm rejects this token").await;
+    let app = sso_router_with_pm(pool, &pm);
     let status = raw_send_json(
         &app,
         Method::POST,
@@ -237,8 +335,27 @@ async fn sync_session_with_invalid_pm_token_returns_401(pool: PgPool) {
     )
     .await;
     assert_eq!(
-        status, 401,
-        "sync_session with invalid PM token must return 401"
+        status, 400,
+        "a PM introspection rejection must map to a sanitized 400, not 401"
+    );
+}
+
+/// New SSO graceful-fail contract: an *unreachable* PM (dead port) returns a
+/// retryable `503`, not a `401`.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn sync_session_with_unreachable_pm_returns_503(pool: PgPool) {
+    let app = sso_router_with_pm(pool, "http://127.0.0.1:1");
+    let status = raw_send_json(
+        &app,
+        Method::POST,
+        "/api/v1/sso/sync",
+        None,
+        serde_json::json!({"pm_token": "invalid-pm-token", "portal_session": null}),
+    )
+    .await;
+    assert_eq!(
+        status, 503,
+        "an unreachable PM must map to a retryable 503, not 401"
     );
 }
 
