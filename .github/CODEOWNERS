@@ -35,3 +35,27 @@
 /backend/Cargo.toml    @martin-janci
 /backend/Cargo.lock    @martin-janci
 /backend/deny.toml     @martin-janci
+
+# --------------------------------------------------------------------
+# Push-notification delivery subtree (FCM / APNs / combined worker)
+# --------------------------------------------------------------------
+# backend/servers/api-server/src/services/push/ is the "push-subtree":
+# per-provider senders (fcm.rs, apns.rs), the combined dispatcher
+# (combined.rs), the delivery worker (worker.rs), shared config
+# (config.rs) and the module root (mod.rs). It is a high-churn,
+# provider-contract-sensitive area — see the push-subtree PR wave
+# (#3771 FCM regression coverage, #3772 voice-webhook OAuth, and
+# future APNs work) — so every PR touching it should pull in a backend
+# + QA owner review automatically rather than riding in unreviewed.
+#
+# Intended roles: pm-backend (delivery correctness) + pm-qa (regression
+# coverage). This repo is User-owned, so GitHub team handles
+# (e.g. @org/pm-backend) do not resolve and would attach NO reviewer;
+# the single resolvable code owner (@martin-janci) therefore stands in
+# for both roles. Swap in real team handles here once an org/team split
+# exists.
+#
+# NOTE: as with the entries above, this is only *mandatory* when branch
+# protection on `dev` has "Require review from Code Owners" enabled
+# (see branch-protection-setup.yml / #2127); otherwise it is advisory.
+/backend/servers/api-server/src/services/push/   @martin-janci
