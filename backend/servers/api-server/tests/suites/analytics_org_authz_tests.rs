@@ -534,3 +534,90 @@ async fn owner_portfolio_summary_is_org_scoped(pool: PgPool) {
         .expect("count");
     assert_eq!(n, 0, "no valuation may be written for A's unit by B");
 }
+
+/// `POST /portfolio-analytics/trends` with a well-formed but unknown
+/// `metric_name` must return a typed, non-leaking 400 — not the raw Postgres
+/// foreign-key violation from the NOT VALID `portfolio_trends_metric_name_fkey`
+/// (migration 00255). Regression for #4075 (follow-up to PR #4056).
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn record_trend_unknown_metric_is_typed_400_without_db_internals(pool: PgPool) {
+    let app = TestApp::new(pool.clone()).await;
+    let org = seed_org(&pool, "authz-trend-metric").await;
+    let manager = login_member(&app, org, "manager").await;
+
+    let resp = call(
+        &app,
+        &manager,
+        "POST",
+        "/api/v1/portfolio-analytics/trends",
+        Some(json!({
+            "metric_name": "definitely_not_a_catalog_metric",
+            "recorded_at": "2026-01-31",
+            "value": "42"
+        })),
+    )
+    .await;
+
+    expect(
+        &resp,
+        StatusCode::BAD_REQUEST,
+        "unknown metric_name is rejected",
+    );
+
+    let body = resp.text();
+    // No Postgres schema internals (table / constraint names) may leak.
+    assert!(
+        !body.contains("portfolio_trends_metric_name_fkey"),
+        "response must not leak the FK constraint name: {body}"
+    );
+    assert!(
+        !body.contains("foreign key constraint"),
+        "response must not leak the raw Postgres FK error: {body}"
+    );
+
+    // Typed, actionable error naming the rejected metric.
+    let v = resp.json_value();
+    assert_eq!(
+        v["code"].as_str(),
+        Some("UNKNOWN_METRIC"),
+        "expected typed UNKNOWN_METRIC code: {body}"
+    );
+    assert!(
+        v["message"]
+            .as_str()
+            .is_some_and(|m| m.contains("definitely_not_a_catalog_metric")),
+        "message should name the rejected metric: {body}"
+    );
+
+    // Nothing was written.
+    let written: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM portfolio_trends WHERE organization_id = $1")
+            .bind(org)
+            .fetch_one(&pool)
+            .await
+            .expect("count trends");
+    assert_eq!(
+        written, 0,
+        "no trend row may be written for an unknown metric"
+    );
+
+    // A catalog metric still records successfully through the same path.
+    let ok = call(
+        &app,
+        &manager,
+        "POST",
+        "/api/v1/portfolio-analytics/trends",
+        Some(json!({
+            "metric_name": "occupancy_rate",
+            "recorded_at": "2026-01-31",
+            "value": "91.5"
+        })),
+    )
+    .await;
+    assert!(
+        ok.status.is_success(),
+        "known catalog metric should record: {} {}",
+        ok.status,
+        ok.text()
+    );
+}
