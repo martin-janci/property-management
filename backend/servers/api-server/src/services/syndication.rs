@@ -100,18 +100,23 @@ pub fn spawn_drain_worker(
     })
 }
 
-/// Spawn the syndication drain poll loop.
+/// Spawn the syndication drain poll loop under panic supervision.
 ///
 /// Extracted from [`spawn_drain_worker`] so the supervision wiring is unit
-/// testable without a live DB. `make_future` is the per-attempt loop factory.
-fn spawn_drain_loop<F, Fut>(mut make_future: F) -> tokio::task::JoinHandle<()>
+/// testable without a live DB. The loop runs via
+/// [`spawn_background_worker`](super::spawn_background_worker) ->
+/// [`common::tasks::spawn_supervised`] rather than a bare `tokio::spawn`, so a
+/// panic inside a tick (a bug in `drain_queue` or anything it calls) is caught,
+/// logged + counted (`supervised_worker_panics_total`) and the loop restarted
+/// instead of unwinding into the dropped `JoinHandle` and silently killing
+/// syndication for the rest of the process. `make_future` is the per-attempt
+/// loop factory, re-invoked once per restart.
+fn spawn_drain_loop<F, Fut>(make_future: F) -> tokio::task::JoinHandle<()>
 where
     F: FnMut() -> Fut + Send + 'static,
     Fut: std::future::Future<Output = ()> + Send + 'static,
 {
-    // Bare `tokio::spawn`: a panic on any tick unwinds into the dropped handle
-    // and silently kills the worker for the rest of the process. No restart.
-    tokio::spawn(make_future())
+    super::spawn_background_worker("api-server.syndication-drain", make_future)
 }
 
 /// Portal status mapping from internal status to portal-specific status.
