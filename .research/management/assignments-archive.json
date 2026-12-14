@@ -25904,6 +25904,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-reality-web-report-page-fake-submit-retry2",
+      "branch": "auto-impl/code-review-reality-web-report-page-fake-29d86a2c",
+      "status": "failed",
+      "claimed_at": "2026-12-14T08:30:56Z",
+      "last_updated": "2026-12-14T08:37:02Z",
+      "status_changed_at": "2026-12-14T08:37:02Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=nextjs-web scope_drift=false code_reuse_warn=none note=STALE: /report submit already fully wired to POST /api/v1/reports (useSubmitReport); fixed in PR #3014 +#3046/#3067/#3388/#3695; no fake/no-op remains, nothing to implement",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-report-page-hardcoded-sk",
       "branch": "auto-impl/code-review-reality-web-report-page-hard-74cc877c",
       "status": "merged",
@@ -26082,6 +26104,28 @@
       "merge_attempted_at": null,
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "code-review-reality-web-sell-page-fake-submit-retry2",
+      "branch": "auto-impl/code-review-reality-web-sell-page-fake-s-027407c2",
+      "status": "failed",
+      "claimed_at": "2026-12-14T08:30:56Z",
+      "last_updated": "2026-12-14T08:37:02Z",
+      "status_changed_at": "2026-12-14T08:37:02Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=nextjs-web scope_drift=false code_reuse_warn=none note=stale finding: /sell submit already wired to real createListing POST /api/v1/my/listings in dev (PR #3013, hardened #3056/#3066); no fake/no-op remains, nothing to implement",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-reality-web-share-cmp-unchecked-json",
@@ -36753,6 +36797,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id-retry1",
+      "branch": "auto-impl/pm-backend-resolve-the-stalled-pr-3288-v-c496fdb8",
+      "status": "failed",
+      "claimed_at": "2026-12-14T08:30:56Z",
+      "last_updated": "2026-12-14T08:38:11Z",
+      "status_changed_at": "2026-12-14T08:38:11Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=PR#3288 content ALREADY INTEGRATED on dev (head f1ea2b9f7 ancestor of dev via merge-train 65707412b) + reconciled with vote.rs decomposition (#3988); authz user_may_vote_for_unit reviewed sound; no diff to land; stale PR #3288 recommended for MANUAL CLOSE (subagent close auto-mode-denied)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-backend-retag-4032-4033-pm-frontend-2026-12-10",
       "branch": "auto-impl/pm-backend-retag-4032-4033-pm-frontend-2-60f9cace",
       "status": "failed",
@@ -39361,6 +39427,28 @@
       "merge_attempted_at": "2026-12-04T02:32:48Z"
     },
     {
+      "task_id": "pm-scrum-master-open-a-sprint-status-reconciliation-note-recording-the-quarantine-regi-2026-12-14",
+      "branch": "auto-impl/pm-scrum-master-open-a-sprint-status-rec-1561462a",
+      "status": "merged",
+      "claimed_at": "2026-12-14T06:34:16Z",
+      "last_updated": "2026-12-14T08:45:42Z",
+      "status_changed_at": "2026-12-14T08:45:42Z",
+      "pr_number": 4123,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4123",
+      "merged_at": "2026-12-14T08:42:47Z",
+      "specialist": "generic",
+      "implementer_summary": "pr=4123 status=done specialist=generic scope_drift=true code_reuse_warn=none note=reconciled .github/quarantine/cadence.md to live registry (159 rows: pm-backend=157 pm-security=2 pm-devops=0); updated --summary example + registry-hygiene figures + dated reconciliation note; verify green (docs-only)",
+      "reviewer_summary": "verdict=approve head_oid=d53f0377ed88ce93dfa227f2a879262bb9844089 note=docs-only-cadence-reconciliation-figures-verified-posted-as-COMMENT(self-approve-blocked-single-account)",
+      "last_reviewed_oid": "d53f0377ed88ce93dfa227f2a879262bb9844089",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-14T08:41:04Z"
+    },
+    {
       "task_id": "pm-scrum-master-promote-close-mobile-rn-i18n-drafts-2026-11-25",
       "branch": "auto-impl/pm-scrum-master-promote-close-mobile-rn-359a226d",
       "status": "merged",
@@ -40271,6 +40359,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-shepherd-the-second-domain-seam-carve-on-routes-sso-rs-sso-callback-pe-2026-12-14",
+      "branch": "auto-impl/pm-scrum-master-shepherd-the-second-doma-4868f519",
+      "status": "merged",
+      "claimed_at": "2026-12-14T06:34:16Z",
+      "last_updated": "2026-12-14T08:45:42Z",
+      "status_changed_at": "2026-12-14T08:45:42Z",
+      "pr_number": 4124,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4124",
+      "merged_at": "2026-12-14T08:43:00Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=036f69b3b3347b391d4173fa0d77e46ef7dc74f5 note=verbatim-sso-session-carve-clean-CI-green-posted-as-COMMENT(own-pr)",
+      "last_reviewed_oid": "036f69b3b3347b391d4173fa0d77e46ef7dc74f5",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-14T08:41:04Z"
+    },
+    {
       "task_id": "pm-scrum-master-signer-doc-sign-page-84-2",
       "branch": "auto-impl/pm-scrum-master-signer-doc-sign-page-84-be4673ab",
       "status": "failed",
@@ -40983,6 +41093,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-08-25T08:39:01Z"
+    },
+    {
+      "task_id": "pm-scrum-master-watch-open-pr-aging-nothing-older-than-3-days-in-the-dependabot-pair-k-2026-12-14",
+      "branch": "auto-impl/pm-scrum-master-watch-open-pr-aging-noth-73c277f3",
+      "status": "merged",
+      "claimed_at": "2026-12-14T08:30:56Z",
+      "last_updated": "2026-12-14T08:45:42Z",
+      "status_changed_at": "2026-12-14T08:45:42Z",
+      "pr_number": 4126,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4126",
+      "merged_at": "2026-12-14T08:44:24Z",
+      "specialist": "generic",
+      "implementer_summary": "pr=4126 status=done specialist=generic scope_drift=false code_reuse_warn=none note=docs-only Scrum-Master watch note (docs/process/triage/2026-12-14-open-pr-aging-snapshot.md); dependabot pair #4116/#4110 ~1d old <3d invariant holds; churn cadence steady (#4099/#4105); verify OK; draft PR vs dev",
+      "reviewer_summary": "verdict=approve head_oid=4f63cba365bf26cf6aae45149154d0234fa6b8a9 note=docs-only-snapshot-figures-verified-in-scope-posted-as-COMMENT(self-approve-blocked)",
+      "last_reviewed_oid": "4f63cba365bf26cf6aae45149154d0234fa6b8a9",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-14T08:41:04Z"
     },
     {
       "task_id": "pm-scrum-master-wire-ppt-web-direct-s3-84-1",
@@ -45844,5 +45976,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-14T06:46:54Z"
+  "archived_at": "2026-12-14T08:46:00Z"
 }
