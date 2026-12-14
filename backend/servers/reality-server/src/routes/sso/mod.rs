@@ -736,15 +736,16 @@ pub async fn create_mobile_sso_token(
     State(state): State<AppState>,
     Json(request): Json<CreateMobileSsoTokenRequest>,
 ) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
-    // Validate PM access token by introspecting it
+    // Validate PM access token by introspecting it.
+    //
+    // SECURITY: the introspection error wraps the verbatim PM response body
+    // (see `introspect_pm_token_inner`), which must never reach this
+    // unauthenticated caller. A PM *outage* (connect refused / timeout) is a
+    // retryable 503; a genuine rejection is a 400 — the raw error is logged
+    // server-side only (log-then-generic, see `sso_callback_pm_call_error`).
     let token_info = introspect_pm_token(&state, &request.pm_access_token)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::UNAUTHORIZED,
-                Json(SsoError::new("invalid_token", &e.to_string())),
-            )
-        })?;
+        .map_err(|e| sso_callback_pm_call_error(e, "invalid_token", "Invalid or expired token"))?;
 
     if !token_info.active {
         return Err((
@@ -753,13 +754,15 @@ pub async fn create_mobile_sso_token(
         ));
     }
 
-    // Get user info
+    // Get user info. Same sanitization: `get_user_info` wraps the raw PM
+    // userinfo response body, which must not reach the client.
     let user_info = get_user_info(&state, &request.pm_access_token)
         .await
         .map_err(|e| {
-            (
-                StatusCode::UNAUTHORIZED,
-                Json(SsoError::new("user_info_failed", &e.to_string())),
+            sso_callback_pm_call_error(
+                e,
+                "user_info_failed",
+                "Could not retrieve your profile from the identity provider",
             )
         })?;
 
@@ -769,9 +772,10 @@ pub async fn create_mobile_sso_token(
         .create_mobile_token(&user_info, chrono::Duration::minutes(5))
         .await
         .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(SsoError::new("token_create_failed", &e.to_string())),
+            sso_callback_internal_error(
+                "token_create_failed",
+                "Could not create SSO token at this time",
+                &e,
             )
         })?;
 
@@ -815,15 +819,20 @@ pub async fn validate_mobile_sso_token(
     State(state): State<AppState>,
     Json(request): Json<ValidateMobileSsoTokenRequest>,
 ) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
-    // Validate and consume SSO token (one-time use)
+    // Validate and consume SSO token (one-time use). A failure here means the
+    // token is unknown / already-consumed / expired — a client error (401) —
+    // but the underlying error is logged server-side and only the fixed generic
+    // message is returned, never `e.to_string()` (log-then-generic convention).
     let user_info = state
         .sso_token_service
         .validate_and_consume_token(&request.sso_token)
         .await
         .map_err(|e| {
-            (
+            sso_callback_sanitized_error(
                 StatusCode::UNAUTHORIZED,
-                Json(SsoError::new("invalid_token", &e.to_string())),
+                "invalid_token",
+                "Invalid or expired token",
+                &e,
             )
         })?;
 
@@ -1211,16 +1220,13 @@ pub async fn exchange_pm_token(
 ) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
     tracing::info!("Exchanging PM token for Reality Portal session");
 
-    // Introspect PM token to validate and get user info
+    // Introspect PM token to validate and get user info. The introspection
+    // error wraps the verbatim PM response body and must not reach the caller:
+    // a PM outage is a retryable 503, a genuine rejection a sanitized 400, with
+    // the raw error logged server-side only (see `sso_callback_pm_call_error`).
     let token_info = introspect_pm_token(&state, &request.pm_access_token)
         .await
-        .map_err(|e| {
-            tracing::warn!(error = %e, "Failed to introspect PM token");
-            (
-                StatusCode::UNAUTHORIZED,
-                Json(SsoError::new("invalid_token", &e.to_string())),
-            )
-        })?;
+        .map_err(|e| sso_callback_pm_call_error(e, "invalid_token", "Invalid or expired token"))?;
 
     if !token_info.active {
         return Err((
@@ -1229,14 +1235,15 @@ pub async fn exchange_pm_token(
         ));
     }
 
-    // Get user info from PM
+    // Get user info from PM. Same sanitization: the raw PM userinfo body must
+    // not reach the client.
     let user_info = get_user_info(&state, &request.pm_access_token)
         .await
         .map_err(|e| {
-            tracing::warn!(error = %e, "Failed to get user info from PM");
-            (
-                StatusCode::UNAUTHORIZED,
-                Json(SsoError::new("user_info_failed", &e.to_string())),
+            sso_callback_pm_call_error(
+                e,
+                "user_info_failed",
+                "Could not retrieve your profile from the identity provider",
             )
         })?;
 
@@ -1377,16 +1384,13 @@ pub async fn sync_session(
 ) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
     tracing::info!("Syncing session between PM and Reality Portal");
 
-    // Validate PM token is still active
+    // Validate PM token is still active. The introspection error wraps the
+    // verbatim PM response body and must not reach the caller: a PM outage is a
+    // retryable 503, a genuine rejection a sanitized 400, with the raw error
+    // logged server-side only (see `sso_callback_pm_call_error`).
     let token_info = introspect_pm_token(&state, &request.pm_token)
         .await
-        .map_err(|e| {
-            tracing::warn!(error = %e, "PM token introspection failed during sync");
-            (
-                StatusCode::UNAUTHORIZED,
-                Json(SsoError::new("pm_session_invalid", &e.to_string())),
-            )
-        })?;
+        .map_err(|e| sso_callback_pm_call_error(e, "pm_session_invalid", "PM session is invalid"))?;
 
     // If PM token is inactive, invalidate the portal session. The
     // invalidation error MUST NOT be swallowed: if the portal session cannot
@@ -1413,13 +1417,15 @@ pub async fn sync_session(
         return Err((status, Json(err)));
     }
 
-    // Get current user info
+    // Get current user info. Same sanitization: the raw PM userinfo body must
+    // not reach the client.
     let user_info = get_user_info(&state, &request.pm_token)
         .await
         .map_err(|e| {
-            (
-                StatusCode::UNAUTHORIZED,
-                Json(SsoError::new("user_info_failed", &e.to_string())),
+            sso_callback_pm_call_error(
+                e,
+                "user_info_failed",
+                "Could not retrieve your profile from the identity provider",
             )
         })?;
 
