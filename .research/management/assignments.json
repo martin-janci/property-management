@@ -45,7 +45,29 @@
       "reclaim_attempts": 0,
       "fix_rounds": 2,
       "merge_attempted_at": "2026-12-14T22:27:10Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-core-dispute-draft-crossuser-leak",
+      "branch": "auto-impl/code-review-ppt-web-core-dispute-draft-c-81847d87",
+      "status": "in-progress",
+      "claimed_at": "2026-12-14T22:32:36Z",
+      "last_updated": "2026-12-14T22:32:36Z",
+      "status_changed_at": "2026-12-14T22:32:36Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-14T22:27:10Z"
+  "generated": "2026-12-14T22:32:36Z"
 }
