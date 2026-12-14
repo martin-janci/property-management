@@ -636,6 +636,34 @@ async fn record_trend(
     })?;
     verify_buildings(&s, org_id, req.building_id).await?;
 
+    // Reject metric names outside the catalog up front. The NOT VALID FK
+    // `portfolio_trends_metric_name_fkey` (migration 00255) otherwise fails the
+    // insert with a raw Postgres constraint-violation string (SQLSTATE 23503),
+    // which the generic error arm below would echo back verbatim — leaking the
+    // table/constraint names and telling the caller nothing actionable (#4075).
+    if s.portfolio_analytics_repo
+        .get_metric_catalog_entry(&req.metric_name)
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::internal_error(&e.to_string())),
+            )
+        })?
+        .is_none()
+    {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "UNKNOWN_METRIC",
+                format!(
+                    "metric_name '{}' is not in the portfolio metric catalog",
+                    req.metric_name
+                ),
+            )),
+        ));
+    }
+
     match s.portfolio_analytics_repo.record_trend(org_id, req).await {
         Ok(trend) => Ok(Json(to_json_value(trend)?)),
         Err(e) => Err((
