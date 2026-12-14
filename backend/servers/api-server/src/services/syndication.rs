@@ -73,26 +73,45 @@ pub fn spawn_drain_worker(
     service: SyndicationService,
     config: SyndicationDrainConfig,
 ) -> tokio::task::JoinHandle<()> {
-    tokio::spawn(async move {
-        if !config.enabled {
-            tracing::info!("Syndication drain worker disabled - not starting");
-            return;
-        }
-        tracing::info!(
-            poll_interval_secs = config.poll_interval_secs,
-            "Syndication drain worker started"
-        );
-        let mut ticker =
-            tokio::time::interval(std::time::Duration::from_secs(config.poll_interval_secs));
-        loop {
-            ticker.tick().await;
-            match service.drain_queue(config.batch_limit).await {
-                Ok(0) => {}
-                Ok(n) => tracing::info!(processed = n, "Drained syndication jobs"),
-                Err(e) => tracing::error!(error = %e, "Syndication drain tick failed"),
+    if !config.enabled {
+        tracing::info!("Syndication drain worker disabled - not starting");
+        return tokio::spawn(async {});
+    }
+    tracing::info!(
+        poll_interval_secs = config.poll_interval_secs,
+        "Syndication drain worker started"
+    );
+    spawn_drain_loop(move || {
+        let service = service.clone();
+        let batch_limit = config.batch_limit;
+        let poll_interval_secs = config.poll_interval_secs;
+        async move {
+            let mut ticker =
+                tokio::time::interval(std::time::Duration::from_secs(poll_interval_secs));
+            loop {
+                ticker.tick().await;
+                match service.drain_queue(batch_limit).await {
+                    Ok(0) => {}
+                    Ok(n) => tracing::info!(processed = n, "Drained syndication jobs"),
+                    Err(e) => tracing::error!(error = %e, "Syndication drain tick failed"),
+                }
             }
         }
     })
+}
+
+/// Spawn the syndication drain poll loop.
+///
+/// Extracted from [`spawn_drain_worker`] so the supervision wiring is unit
+/// testable without a live DB. `make_future` is the per-attempt loop factory.
+fn spawn_drain_loop<F, Fut>(mut make_future: F) -> tokio::task::JoinHandle<()>
+where
+    F: FnMut() -> Fut + Send + 'static,
+    Fut: std::future::Future<Output = ()> + Send + 'static,
+{
+    // Bare `tokio::spawn`: a panic on any tick unwinds into the dropped handle
+    // and silently kills the worker for the rest of the process. No restart.
+    tokio::spawn(make_future())
 }
 
 /// Portal status mapping from internal status to portal-specific status.
@@ -516,6 +535,54 @@ impl SyndicationService {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU32, Ordering};
+    use std::sync::{Arc, Mutex};
+
+    /// Regression guard for the syndication drain worker's panic supervision.
+    ///
+    /// The drain poll loop is spawned through [`spawn_drain_loop`], which must
+    /// wrap the loop in panic supervision (`spawn_background_worker` ->
+    /// `common::tasks::spawn_supervised`) so a panic on one tick is caught,
+    /// logged + counted and the loop **restarted**. Under a bare
+    /// `tokio::spawn`, the first panic unwinds into the dropped `JoinHandle`,
+    /// the loop dies silently, the second attempt never runs, and this test
+    /// times out — which is exactly the "worker silently gone, no retry"
+    /// failure this guard pins.
+    #[tokio::test]
+    async fn supervised_drain_restarts_after_a_panicking_tick() {
+        let attempts = Arc::new(AtomicU32::new(0));
+        let (done_tx, done_rx) = tokio::sync::oneshot::channel::<()>();
+        let done_tx = Arc::new(Mutex::new(Some(done_tx)));
+
+        let attempts_f = attempts.clone();
+        let done_f = done_tx.clone();
+        let _handle = spawn_drain_loop(move || {
+            let n = attempts_f.fetch_add(1, Ordering::SeqCst);
+            let done = done_f.clone();
+            async move {
+                if n == 0 {
+                    // First attempt: a panic on the tick, as a buggy
+                    // `drain_queue` (or anything it calls) could raise.
+                    panic!("boom on first syndication drain tick");
+                }
+                // Restarted attempt: signal success, then idle forever so the
+                // supervisor sees a still-running worker (mirrors the real
+                // never-returning poll loop).
+                if let Some(tx) = done.lock().unwrap().take() {
+                    let _ = tx.send(());
+                }
+                std::future::pending::<()>().await;
+            }
+        });
+
+        let got = tokio::time::timeout(std::time::Duration::from_secs(5), done_rx).await;
+        assert!(
+            matches!(got, Ok(Ok(()))),
+            "the supervised drain loop must restart and run a second tick after a \
+             panic — the worker must not silently die (ran {} attempt(s))",
+            attempts.load(Ordering::SeqCst)
+        );
+    }
 
     #[test]
     fn test_get_portal_status() {
