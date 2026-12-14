@@ -195,8 +195,10 @@ async fn test_create_announcement() {
         .await
         .unwrap();
 
-    // Verify announcement was created
-    let row = sqlx::query("SELECT * FROM announcements WHERE id = $1")
+    // Verify announcement was created. `status` is the `announcement_status`
+    // enum, so cast it to text in the query — decoding a Postgres enum column
+    // straight into Rust `String` fails with ColumnDecode.
+    let row = sqlx::query("SELECT title, status::text AS status FROM announcements WHERE id = $1")
         .bind(announcement_id)
         .fetch_one(&db.pool)
         .await
@@ -242,7 +244,7 @@ async fn test_announcement_status_transitions() {
     .await
     .unwrap();
 
-    let row = sqlx::query("SELECT status FROM announcements WHERE id = $1")
+    let row = sqlx::query("SELECT status::text AS status FROM announcements WHERE id = $1")
         .bind(announcement_id)
         .fetch_one(&db.pool)
         .await
@@ -258,7 +260,7 @@ async fn test_announcement_status_transitions() {
         .await
         .unwrap();
 
-    let row = sqlx::query("SELECT status FROM announcements WHERE id = $1")
+    let row = sqlx::query("SELECT status::text AS status FROM announcements WHERE id = $1")
         .bind(announcement_id)
         .fetch_one(&db.pool)
         .await
@@ -604,12 +606,15 @@ async fn test_announcement_targeting() {
 
     let announcement_id: Uuid = row.get("id");
 
-    // Verify targeting
-    let ann = sqlx::query("SELECT target_type, target_ids FROM announcements WHERE id = $1")
-        .bind(announcement_id)
-        .fetch_one(&db.pool)
-        .await
-        .unwrap();
+    // Verify targeting. `target_type` is the `announcement_target_type` enum,
+    // so cast it to text — decoding a Postgres enum column straight into Rust
+    // `String` fails with ColumnDecode.
+    let ann =
+        sqlx::query("SELECT target_type::text AS target_type, target_ids FROM announcements WHERE id = $1")
+            .bind(announcement_id)
+            .fetch_one(&db.pool)
+            .await
+            .unwrap();
 
     let target_type: String = ann.get("target_type");
     assert_eq!(target_type, "building");
