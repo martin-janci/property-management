@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-14T06:34:30Z",
+  "archived_at": "2026-12-14T08:31:26Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -39350,6 +39350,24 @@
       }
     },
     {
+      "id": "pm-devops-cron-the-quarantine-cadence-summary-check-quarantine-age-py-summary-we-2026-12-14",
+      "action": "Cron the quarantine-cadence summary (`check-quarantine-age.py --summary`) weekly on Monday 02:00 UTC, posting the grep-friendly token line into the daily brief so drift can't accumulate silently",
+      "owner_role": "pm-devops",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14 | gc1-reconcile 2026-12-14T08:26:45Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4120,
+        "merged_at": "2026-12-14T06:43:13Z",
+        "at": "2026-12-14T08:26:45Z"
+      }
+    },
+    {
       "id": "pm-devops-dependabot-3441-axum-test-land-2026-11-24",
       "action": "Dependabot #3441 (axum-test 21.0.0 → 21.1.0) open since 2026-11-23 — trivial patch, land with normal gate.",
       "owner_role": "pm-devops",
@@ -39464,6 +39482,24 @@
       }
     },
     {
+      "id": "pm-devops-monitor-research-land-yml-for-silent-drop-carry-the-7-consecutive-day-2026-12-14",
+      "action": "Monitor research-land.yml for silent-drop — carry the 7-consecutive-day no-missed-day gate; rotate alert to Telegram digest if a day is skipped",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14 | gc1-reconcile 2026-12-14T08:26:45Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4121,
+        "merged_at": "2026-12-14T06:45:02Z",
+        "at": "2026-12-14T08:26:45Z"
+      }
+    },
+    {
       "id": "pm-devops-pre-push-fmt-gate-scope",
       "action": "Decide pre-push fmt/clippy gate (#1431 merged) scope — local hook only, mirror as CI status check, or both. Local-only didn't catch the #1426 → #1437 compile regression.",
       "owner_role": "pm-devops",
@@ -39555,6 +39591,42 @@
         "merged_pr": 3774,
         "merged_at": "2026-11-24T10:35:16Z",
         "at": "2026-11-24T12:24:53Z"
+      }
+    },
+    {
+      "id": "pm-devops-reconcile-quarantine-registry-drift-run-python3-github-workflows-scrip-2026-12-14",
+      "action": "Reconcile quarantine registry drift — run `python3 .github/workflows/scripts/check-quarantine-age.py --summary` and update current_sprint.release-248-quarantine-burndown.items_completed from 3 to 201-159=42, plus per-owner bump (pm-devops 6→0, pm-security 2→2, pm-backend 190→157)",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14 | gc1-reconcile 2026-12-14T08:26:45Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4119,
+        "merged_at": "2026-12-14T06:43:25Z",
+        "at": "2026-12-14T08:26:45Z"
+      }
+    },
+    {
+      "id": "pm-devops-review-the-churn-signal-on-backend-servers-reality-server-src-routes-s-2026-12-14",
+      "action": "Review the churn signal on backend/servers/reality-server/src/routes/sso/tests.rs (2 merges this cycle, #4103 + #4104) — confirm the sso/tests.rs dedup pattern is complete or add a follow-up refactor note",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14 | gc1-reconcile 2026-12-14T08:26:45Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4122,
+        "merged_at": "2026-12-14T06:45:06Z",
+        "at": "2026-12-14T08:26:45Z"
       }
     },
     {
@@ -41125,6 +41197,24 @@
       "source": "pm-analysis 2026-11-24",
       "first_open_at": "2026-11-24T10:28:53Z",
       "evidence": "merged by PR #3773 pm-devops-dependabot-3441-axum-test-land 2026-11-24"
+    },
+    {
+      "id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
+      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14 | gc1-reconcile 2026-12-14T08:26:45Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-14T08:26:45Z"
+      }
     },
     {
       "id": "pm-scrum-master-dispatcher-sweep-after-ci-green-2026-12-07",

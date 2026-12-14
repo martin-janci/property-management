@@ -1175,17 +1175,6 @@
       "source": "pm-analysis 2026-12-14"
     },
     {
-      "id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
-      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-14"
-    },
-    {
       "id": "pm-scrum-master-open-a-sprint-status-reconciliation-note-recording-the-quarantine-regi-2026-12-14",
       "action": "Open a sprint-status reconciliation note recording the quarantine registry drift (cadence.md example still prints total=198 pm-devops=6 but registry.toml is at 159 rows, pm-devops=0, pm-security=2, pm-backend=157)",
       "owner_role": "pm-scrum-master",
@@ -1230,54 +1219,10 @@
       "source": "pm-analysis 2026-12-14"
     },
     {
-      "id": "pm-devops-reconcile-quarantine-registry-drift-run-python3-github-workflows-scrip-2026-12-14",
-      "action": "Reconcile quarantine registry drift — run `python3 .github/workflows/scripts/check-quarantine-age.py --summary` and update current_sprint.release-248-quarantine-burndown.items_completed from 3 to 201-159=42, plus per-owner bump (pm-devops 6→0, pm-security 2→2, pm-backend 190→157)",
-      "owner_role": "pm-devops",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-14"
-    },
-    {
-      "id": "pm-devops-cron-the-quarantine-cadence-summary-check-quarantine-age-py-summary-we-2026-12-14",
-      "action": "Cron the quarantine-cadence summary (`check-quarantine-age.py --summary`) weekly on Monday 02:00 UTC, posting the grep-friendly token line into the daily brief so drift can't accumulate silently",
-      "owner_role": "pm-devops",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-14"
-    },
-    {
       "id": "pm-devops-open-a-fresh-cloud-runner-kmp-egress-tracking-issue-per-the-track3-mob-2026-12-14",
       "action": "Open a fresh cloud-runner KMP egress tracking issue per the track3-mobile-native-rescope-out.md re-entry trigger (old #2652 is closed — do not reopen) and attach pm-devops + a 2027-Q1 date",
       "owner_role": "pm-devops",
       "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-14"
-    },
-    {
-      "id": "pm-devops-monitor-research-land-yml-for-silent-drop-carry-the-7-consecutive-day-2026-12-14",
-      "action": "Monitor research-land.yml for silent-drop — carry the 7-consecutive-day no-missed-day gate; rotate alert to Telegram digest if a day is skipped",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-14"
-    },
-    {
-      "id": "pm-devops-review-the-churn-signal-on-backend-servers-reality-server-src-routes-s-2026-12-14",
-      "action": "Review the churn signal on backend/servers/reality-server/src/routes/sso/tests.rs (2 merges this cycle, #4103 + #4104) — confirm the sso/tests.rs dedup pattern is complete or add a follow-up refactor note",
-      "owner_role": "pm-devops",
-      "priority": "low",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
@@ -1438,6 +1383,90 @@
           "from-merged-review"
         ]
       }
+    },
+    {
+      "id": "code-review-reality-web-listing-grid-empty-i18n-retry2",
+      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web listing grid empty i18n [retry 2/2 of failed code-review-reality-web-listing-grid-empty-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-reality-web-listing-grid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "code-review-reality-web-listing-grid-empty-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-ppt-web-ui-faultlist-no-i18n-retry1",
+      "action": "[STALE: already i18n on dev commit a3a123f73] ppt web ui faultlist no i18n [retry 1/2 of failed code-review-ppt-web-ui-faultlist-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-ppt-web-ui-faultlist-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T20:40:04Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "code-review-ppt-web-ui-faultlist-no-i18n",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-server-realtors-err-string-status-retry1",
+      "action": "[SUPERSEDED by PRs #3302,#3345] reality server realtors err string status [retry 1/2 of failed code-review-reality-server-realtors-err-string-status]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-reality-server-realtors-err-string-status reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T20:40:55Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "code-review-reality-server-realtors-err-string-status",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-report-page-fake-submit-retry2",
+      "action": "reality web report page fake submit [retry 2/2 of failed code-review-reality-web-report-page-fake-submit]",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-reality-web-report-page-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T02:33:08Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "code-review-reality-web-report-page-fake-submit",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-web-sell-page-fake-submit-retry2",
+      "action": "reality web sell page fake submit [retry 2/2 of failed code-review-reality-web-sell-page-fake-submit]",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-reality-web-sell-page-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T02:33:08Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "code-review-reality-web-sell-page-fake-submit",
+      "retry_round": 2
+    },
+    {
+      "id": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id-retry1",
+      "action": "Resolve the stalled PR #3288 (vote ballot ownership, 26 days idle). Rebase it and review the authz check. Land it together with the vote.rs decomposition (watch-backend-repositories-vote), the largest repository file at about 103K, so the two do not conflict. [retry 1/2 of failed pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id]",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T08:35:23Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id",
+      "retry_round": 1
     }
   ],
   "generated": "2026-12-14T04:05:00Z"
