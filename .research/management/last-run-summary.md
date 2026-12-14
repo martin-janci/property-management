@@ -1,1 +1,1 @@
-pm-scrum-master, pm-frontend
+pm-scrum-master, pm-devops

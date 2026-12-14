@@ -19204,6 +19204,198 @@
         "assignment_status": "merged",
         "pr_number": 4115
       }
+    },
+    {
+      "id": "stalled-review-pr-4018",
+      "title": "stalled review: PR #4018 fix(backend) migration 00252 collision + yanked pin-project-lite (9d idle, superseded on dev)",
+      "vector": "dx",
+      "confidence": "medium",
+      "score": 1,
+      "status": "needs-human-judgement",
+      "sources": [
+        "PR #4018"
+      ],
+      "evidence": [
+        "open since 2026-12-05, 9 days idle, no reviewDecision (only copilot bot COMMENTED 2026-12-06)",
+        "migration collision resolved on dev: 00252_reconcile_portfolio_trends_and_comparisons / 00253_invoice_number_unique_issued_only / 00254_automation_engine — all three files distinct on dev",
+        "pin-project-lite yanked-version bump also landed via the cargo-minor-patch re-land path (PR #4114)",
+        "recommendation: close as superseded; keep open only if a different concern remains"
+      ],
+      "files": [],
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-4019",
+      "title": "stalled review: PR #4019 fix(db) renumber migration 00252_automation_engine->00254 (8d idle, already on dev)",
+      "vector": "dx",
+      "confidence": "medium",
+      "score": 1,
+      "status": "needs-human-judgement",
+      "sources": [
+        "PR #4019"
+      ],
+      "evidence": [
+        "open since 2026-12-06, 8 days idle, no reviewDecision (only copilot bot COMMENTED 2026-12-06)",
+        "renumber already landed on dev: 00254_automation_engine.sql exists; 00252 slot occupied by portfolio_trends reconcile",
+        "recommendation: close as superseded"
+      ],
+      "files": [],
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-4024",
+      "title": "stalled review: PR #4024 fix(backend) unblock dev CI — 00252 dup + yanked pin-project-lite (7d idle, both root causes resolved)",
+      "vector": "dx",
+      "confidence": "medium",
+      "score": 1,
+      "status": "needs-human-judgement",
+      "sources": [
+        "PR #4024"
+      ],
+      "evidence": [
+        "open since 2026-12-07, 7 days idle, no reviewDecision (only copilot bot COMMENTED 2026-12-07)",
+        "both root causes resolved on dev (migration renumber + pin-project-lite bump via #4114)",
+        "recommendation: close as superseded"
+      ],
+      "files": [],
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "plan": null
+    },
+    {
+      "id": "closed-not-merged-pr-3831",
+      "title": "PR #3831 closed unmerged (sqlx 0.9.0->0.9.1 dependabot) — re-landed as PR #4113 same run",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "PR #3831",
+        "PR #4113"
+      ],
+      "evidence": [
+        "closed unmerged 2026-12-13 22:29 after PR #4113 (manual re-land of the same bump) merged 2026-12-13 22:27",
+        "no residual action: dependabot will close #3831 automatically on next run; backlog ledger closed"
+      ],
+      "files": [],
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "plan": null
+    },
+    {
+      "id": "closed-not-merged-pr-4042",
+      "title": "PR #4042 closed unmerged (cargo-minor-patch 12-update group) — re-landed partial as PR #4114 same run",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "PR #4042",
+        "PR #4114"
+      ],
+      "evidence": [
+        "closed unmerged 2026-12-13 20:45 after PR #4114 (8 bumps + sentry 0.49.6 deprecation fix) merged 2026-12-13 20:39",
+        "4 bumps excluded from re-land captured elsewhere in the dependabot group rotation"
+      ],
+      "files": [],
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "plan": null
+    },
+    {
+      "id": "closed-not-merged-pr-4059",
+      "title": "PR #4059 closed unmerged (npm-minor-patch 33-update group) — re-landed partial as PR #4109 same run (27/29, excl. biome + axe-playwright)",
+      "vector": "dep-update",
+      "confidence": "high",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "PR #4059",
+        "PR #4109",
+        "PR #4110"
+      ],
+      "evidence": [
+        "closed unmerged 2026-12-13 16:52 after PR #4109 (27/29 partial re-land) merged 2026-12-13 16:38",
+        "remaining 2 bumps (biome + axe-playwright) tracked via follow-up PR #4110 — still open"
+      ],
+      "files": [],
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "plan": null
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "title": "reality-server routes/sso/tests.rs: runs_seen=2 across routine runs (instability proxy post test-lift)",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn-hotspot 2026-12-11 (PR #4000 test-lift)",
+        "churn-hotspot 2026-12-14 (PR #4104 Path= dedup)"
+      ],
+      "evidence": [
+        "first cycle 2026-12-11: new test module from sso.rs lift, 1222 lines added",
+        "second cycle 2026-12-14: PR #4104 dedup Path= extraction in sso cookie tests",
+        "repeated churn on a test module ~2wk after it was created — tracking for stability signal; not actionable yet unless a third cycle lands"
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/tests.rs"
+      ],
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "plan": null
+    },
+    {
+      "id": "code-review-reality-server-sso-mobile-error-leak",
+      "title": "reality-server routes/sso/mod.rs: create_mobile_sso_token / validate_mobile_sso_token / exchange_pm_token / sync_session echo raw PM response body + sqlx errors via SsoError::new(code, &e.to_string()) — bypasses PR #4103 sanitized_error convention",
+      "vector": "security",
+      "confidence": "high",
+      "score": 3,
+      "status": "ready",
+      "sources": [
+        "Phase 1.5 ppt-dev-review 2026-12-14 (reality-server segment)"
+      ],
+      "evidence": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs:745,762,774 — create_mobile_sso_token 3 branches use SsoError::new(..., &e.to_string())",
+        "backend/servers/reality-server/src/routes/sso/mod.rs:826 — validate_mobile_sso_token leaks validate_and_consume_token sqlx error",
+        "backend/servers/reality-server/src/routes/sso/mod.rs:1221,1239,1387,1422 — exchange_pm_token + sync_session repeat the pattern",
+        "mod.rs:416-425 doc explicitly declares the sanitized_error helper is 'used by every SSO JSON handler that persists via a DB-backed service' — the migration never landed on these four handlers",
+        "upstream errors carry PM response body verbatim: introspect_pm_token at mod.rs:1143-1145 formats error_text into anyhow!, same for get_user_info at mod.rs:1064-1069"
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs"
+      ],
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "plan": "plans/code-review-reality-server-sso-mobile-error-leak.md"
+    },
+    {
+      "id": "code-review-reality-server-sso-mobile-outage-401",
+      "title": "reality-server routes/sso/mod.rs: create_mobile_sso_token / validate / exchange / sync return 401 invalid_token on PM transport failure instead of 503 identity_provider_unavailable (callback was fixed in PR #4103, mobile not)",
+      "vector": "bug",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "Phase 1.5 ppt-dev-review 2026-12-14 (reality-server segment)"
+      ],
+      "evidence": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs:743-747,759-764 — create_mobile_sso_token returns 401 invalid_token on PM introspect/userinfo transport failure (should be 503)",
+        "backend/servers/reality-server/src/routes/sso/mod.rs:1217-1223,1235-1241,1383-1389,1419-1424 — exchange_pm_token + sync_session repeat the same misclassification",
+        "mod.rs:436-439 explicitly documents the regression (fixed only on callback in PR #4103)",
+        "will be resolved alongside the companion security-leak fix (same closures) via plans/code-review-reality-server-sso-mobile-error-leak.md"
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs"
+      ],
+      "created_at": "2026-12-14",
+      "updated_at": "2026-12-14",
+      "plan": null
     }
   ],
   "generated": "2026-12-11T04:00:00Z"

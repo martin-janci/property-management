@@ -270,3 +270,11 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - **DN-2026-12-12-b** — Approve either the 18–24 rows/wk quarantine surge target for W4–W10, or activate the 17/wk-with-re-triage fallback for the ~28-row slip. Decision needed before W1 ends (2026-12-19). Owner: pm-scrum-master.
 - **DN-2026-12-12-c** — Track-3 (mobile-native) rescope-vs-unblock-date: assign a concrete pm-devops owner-and-date for #2652/#2966 OR formally re-scope the 4 KMP items out of this sprint (blocked ~21 days). Owner: pm-scrum-master.
 - **DN-2026-12-12-d** — Whether the SSO decomposition counter should carry a "first-seam carved" partial-done signal (PR #4053 extracted role-mapping into sso/roles.rs but did not complete sso.rs decomposition). Owner: pm-tech-lead.
+
+## 2026-12-14 — Phase 1.6 (pm-scrum-master + pm-devops)
+
+- [ ] Approve quarantine-cadence cron placement — owner: pm-devops
+- [ ] Approve 'seam carve' partial-credit rule for Track-1 modules-under-watch counter — owner: pm-tech-lead
+- [ ] Approve closing mobile-native-disposition + re-evaluate-track-3 open actions now that rescope is formalized — owner: pm-scrum-master
+- [ ] Approve a weekly quarantine-cadence cron workflow — owner: pm-devops
+- [ ] Approve opening a fresh cloud-runner KMP egress tracking issue (replacing the closed #2652) with owner=pm-devops + 2027-Q1 date — owner: pm-scrum-master

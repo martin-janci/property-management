@@ -1,1 +1,1 @@
-pm-frontend rotation 2026-12-11; coverage upkeep epic-8a (idx 11→12); 7 new action items; 4 new risks; cargo-deny unblock landed via #4041
+pm-devops rotation 2026-12-14; coverage upkeep epic-10a (idx 0→1); 12 new action items; 7 new risks; 5 existing actions resolved done (3 stalled-review re-lands + 2 mobile-native dispositions); quarantine drift surfaced (sprint-status 198 vs registry 159).

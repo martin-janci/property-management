@@ -1,63 +1,66 @@
-# pm-scrum-master — 2026-12-12
-
-> Always-on. Synthesized by the Phase 1.6 orchestrator from Phase 1 inputs + sprint-status.yaml + coverage.json (Task tool not available in this cloud session; scope-limited static analysis per skill contract).
+# pm-scrum-master — 2026-12-14
 
 ## Summary
 
-Sprint "Hardening & Refactor" ships a 17-PR cycle: first SSO decomposition seam (#4053 roles.rs extract, counter stays 2/6 until sso.rs is fully split), two mobile-RN test gaps closed (#4063 sync components, #4047 AnnouncementDetailScreen), vitest 4→5 workspace bump (#4054), reality→PM client retry hardening (#4055), portfolio KPI catalog (#4056), quarantine 10-week slice plan (#4057), fix-to-test map for #3985 (#4058, exposes 35 untested P1 fixes), webhook SSRF hardening (#4060), QR silent-no-op fix (#4062), and 00252 migration repair runbook (#4052 open). The cycle is **not quiet** — it surfaced a high-impact QA finding (35 untested P1 security/auth/money fixes) and crossed the first SSO decomposition line.
+Steady 19-PR hardening cycle — 5 code-review retries landed on dev, three stalled dependabot re-lands cleared backlog (sqlx 0.9.1 #4113, cargo-minor-patch #4114, npm-minor-patch partial #4109), and mobile-locale parity was restored cs/de/en (#4098/#4101/#4102). Track-1 (modules under watch) saw a second SSO-tests seam carve (#4104 Path= extraction + #4103 SSO-callback error-mapping dedup) but the 2/6 counter stays put until sso.rs itself is split. Track-3 (mobile-native) is now formally rescoped-out per #4100 shepherd note.
 
 ## Next actions
 
-| # | Action | Priority | Dependency | Definition of done |
-|---|---|---|---|---|
-| 1 | Shepherd the P1 regression-test back-fill track (#3985 fix-to-test-map) — one authz cluster PR this week | high | pm-qa capacity | Covered-fraction moves from 15/52 by ≥3 clusters in-sprint |
-| 2 | Keep the rebase-merge cadence tight once dev base is green (PR #4052) — feed #4013 + #4016 through the dispatcher fast-path | high | pm-qa dev-base-green gate (action 3 of pm-qa) | Approved queue drains; worker-supervision contract test running on CI |
-| 3 | Record the SSO roles.rs extraction in `sprint-status.yaml` (`current_sprint.development_status.watch-reality-server-routes-sso` note) — DO NOT flip the 2/6 counter | low | none | yaml note added; counter preserved; sprint-status reconciles with coverage |
-| 4 | Decide track-3 (mobile-native, 4 blocked items) rescope-vs-unblock-date — assign a concrete pm-devops owner-and-date for #2652/#2966 OR formally re-scope out of this sprint | medium | pm-devops availability | Decision recorded in `decisions.md` and reflected in `current_sprint.workstreams.mobile-native-backlog.status` |
-| 5 | Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter, non-mechanical conflict) | medium | none | Issue closed with either a merged counter PR or an explicit abandonment note |
-| 6 | Fold the #4063/#4047/#4054 mobile RN test-add dividend into a single sprint-note as a parallel hardening axis to Track 1 | low | none | sprint-status.yaml carries one note linking the three merges; action-list item `pm-scrum-master-shepherd-mobile-coverage-dividend-2026-12-12` closed |
+1. **[high]** Shepherd the second domain-seam carve on routes/sso.rs (SSO callback persistence or session eviction) now that roles.rs + tests.rs dedup are both landed — dep: *pm-backend* — DoD: One behavior-preserving sso/<module>.rs extraction PR opened + reviewed; counter still 2/6 but sprint-status Track 1 note records the second seam
+2. **[high]** Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner — dep: *pm-devops* — DoD: Both PRs green on required workflows + auto-merged; no fresh stalled-review follow-up issue opened
+3. **[high]** Open a sprint-status reconciliation note recording the quarantine registry drift (cadence.md example still prints total=198 pm-devops=6 but registry.toml is at 159 rows, pm-devops=0, pm-security=2, pm-backend=157) — dep: *pm-devops* — DoD: sprint-status.yaml current_sprint.workstreams.release-248-quarantine-burndown.items_completed reflects true delta; burndown-series.jsonl gets a 2026-12-14 row per owner
+4. **[medium]** Mark the two mobile-native disposition action-list items done (track-3 rescope-out was formalized 2026-12-12 via decision note + PR #4100) — dep: *none* — DoD: pm-devops-mobile-native-disposition-decide-2026-12-05 + pm-tech-lead-re-evaluate-track-3-… moved to done; action-list.md regenerated
+5. **[medium]** Watch open-PR aging — nothing older than 3 days in the dependabot pair; keep churn-driven refactor cadence (doc core.rs #4099, report-schedule RBAC #4105) steady — dep: *none* — DoD: No stalled-review follow-up issue filed this week
+6. **[low]** Fold the sso/tests.rs multi-touch pattern into Track-1 notes as a 'test-deduplication seam' sub-pattern — one note, no new workstream — dep: *none* — DoD: sprint-status.yaml carries one line linking #4103 + #4104; no new counter stood up
 
 ## Risks
 
 | Risk | P | I | Mitigation |
 |---|---|---|---|
-| Dev base CI red (00252 + yanked crate) blocks the approved-queue rebase chain | high | high | Block rebases until one green dev run post-#4052; see pm-qa action 3 |
-| Mobile-native track 3 (4 items) remains blocked ~21 days with no owner-and-date | med | med | Force a rescope-vs-unblock decision this cycle (action 4) |
-| SSO decomposition stalls at "first-seam carved" — pattern risk now that a partial carve exists | med | med | Pre-plan second/third seam targets in sprint-status Track 1 notes before next cycle |
+| SSO decomposition stalls at 'tests + error-mapping carved' — sso.rs module split is now 2 bites deep without a commit to the generation-vs-authentication seam | medium | medium | Pre-plan the next seam target in sprint-status Track-1 note before next cycle (SSO callback persistence most likely) |
+| Quarantine registry drift (cadence says 198, registry.toml is 159) risks pm-devops over-reporting burn-down and masking the pm-backend long pole (157 rows) | high | medium | Reconcile sprint-status + cadence.md with actual registry today; schedule a weekly `check-quarantine-age.py --summary` dispatch as a dispatcher cron |
+| Dependabot re-land cycle is swallowing dispatcher capacity — 3 stalled-review re-lands this cycle alone | medium | low | Tighten auto-approve-pr.yml to merge trusted-author dep groups once CI is green (if not already) |
 
 ## Open questions
 
-- Should the SSO decomposition counter definition include "first-seam carved" as a partial-done signal, or stay strictly binary?
-- Is #4052 the right landing place for the dev-base-green signal, or should it also carry the yanked-crate lockfile bump?
+- Should track-1 modules-under-watch count 'seam carves' as partial (0.5/1) to show incremental progress, or stay strictly binary?
+- Does pm-devops want the quarantine-cadence cron to live on research-land.yml or as a separate workflow?
 
 ## Decisions needed
 
-- Adopt the pm-qa hot-path test-coverage ratchet on backend.yml — owner: pm-tech-lead
-- Track-3 rescope-vs-unblock-date — owner: pm-scrum-master (this role; stake it in next planning)
-- Quarantine surge cadence approval (18–24/wk W4–W10) — owner: pm-scrum-master
+- Approve quarantine-cadence cron placement — owner: pm-devops
+- Approve 'seam carve' partial-credit rule for Track-1 modules-under-watch counter — owner: pm-tech-lead
+- Approve closing mobile-native-disposition + re-evaluate-track-3 open actions now that rescope is formalized — owner: pm-scrum-master
 
 ## Shipped since last run (for digest)
 
-- #4063 code-review-mobile-rn-sync-components (30 jest cases, offline-sync UI covered)
-- #4062 gh-issue-4033 QR contact/building_access silent no-op fix
-- #4060 gh-issue-4050 webhook SSRF hardening (fail closed)
-- #4058 pm-qa 3985-fix-to-test-map (35 P1 back-fills queued)
-- #4057 pm-qa quarantine weekly slice plan
-- #4056 pm-data portfolio-metric-catalog + trends currency NOT NULL
-- #4055 pm-integration reality→PM client bounded retries
-- #4054 pm-frontend vitest 4→5 workspace bump
-- #4053 pm-scrum-master SSO roles.rs extract (first seam)
-- #4052 pm-backend 00252 duplicate-migration repair runbook (open)
-- plus 7 lower-impact merges
+- #4118 code-review-ppt-web-ui-moderation-full-reload-nav-retry1 (client-side refetch)
+- #4117 code-review-api-core-rng-expect-panic (propagate CSPRNG failure)
+- #4115 refactor(api-server): extract spawn_background_worker into services/worker.rs
+- #4114 stalled-review-pr-3832 re-land: cargo-minor-patch 8 bumps + sentry 0.49.6
+- #4113 chore(deps): sqlx 0.9.0 → 0.9.1
+- #4112 test(reality-server): share fixtures in agency import pagination suite
+- #4111 refactor(api-server): centralize report-worker RLS cleanup
+- #4109 chore(frontend): npm-minor-patch dep group (partial)
+- #4108 code-review-reality-server-drainer-stub-silent-drop-retry1
+- #4107 code-review-api-core-fcm-legacy-api-decommissioned-retry1 (require FCM v1 OAuth)
+- #4106 test(UC-documents): guard DocumentSharePanel i18n regression
+- #4105 refactor(api-server): dedup report-schedule RBAC + update validation
+- #4104 refactor-reality-server-sso-tests-churn-2026-12-11 (dedup Path= extraction)
+- #4103 refactor(reality-server): dedup SSO callback PM-call error mapping
+- #4102 refactor(mobile): de.json locale parity
+- #4101 refactor(mobile): en.json locale ordering
+- #4100 docs(epic-sprint): shepherd mobile RN test-gap burn-down as parallel hardening axis
+- #4099 refactor(api-server): dedup documents core.rs handlers
+- #4098 fix(mobile): cs.json locale parity
 
 ## Sprint progress
 
-- sprint: "Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down, Mobile-native Backlog"
-- epics_done: 0 (tracks: 0/3)
-- epics_total: 3 (workstreams)
+- sprint: "Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down (Track 3 KMP rescoped-out 2026-12-12)"
+- epics_done: 0 (workstreams)
+- epics_total: 2 (active workstreams; Track-3 KMP rescoped-out)
 
 ## Blockers
 
-- mobile-native-kmp track 3 — blocked on #2652/#2966 cloud-runner egress — owner: pm-devops
-- Stalled-pr follow-up #4034 — PR #3987 sprint-status counter — owner: pm-backend
-- Dev base CI red — 00252 duplicate migration + yanked crate — owner: pm-backend (#4052 open)
+- **Quarantine registry vs sprint-status drift (159 real rows vs 198 reported)** — cadence.md + sprint-status still print 2026-11-28 snapshot; pm-devops 6→0 + pm-backend 190→157 not reconciled — owner: pm-devops
+- **Track-1 SSO decomposition momentum** — Two carves in without a dedicated sso.rs split PR; sso.rs itself unchanged — owner: pm-backend

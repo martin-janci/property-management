@@ -1,0 +1,332 @@
+{
+  "run_date": "2026-12-14",
+  "signals": [
+    {
+      "id": "stalled-review-pr-4018",
+      "type": "stalled-review",
+      "source": "PR #4018",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4018 fix(backend) 00252 migration collision + yanked pin-project-lite — open since 2026-12-05, 9 days idle, no reviewDecision (only copilot bot COMMENTED)",
+        "migration collision resolved on dev already: 00252/00253/00254 all distinct (reconcile_portfolio_trends_and_comparisons / invoice_number_unique_issued_only / automation_engine); this PR is effectively superseded"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "dx",
+      "files": [],
+      "status_hint": "needs-human-judgement: close as superseded"
+    },
+    {
+      "id": "stalled-review-pr-4019",
+      "type": "stalled-review",
+      "source": "PR #4019",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4019 fix(db) renumber migration 00252_automation_engine->00254 — open since 2026-12-06, 8 days idle, no reviewDecision (only copilot bot COMMENTED)",
+        "renumber already landed on dev: 00254_automation_engine.sql exists; this PR is superseded"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "dx",
+      "files": [],
+      "status_hint": "needs-human-judgement: close as superseded"
+    },
+    {
+      "id": "stalled-review-pr-4024",
+      "type": "stalled-review",
+      "source": "PR #4024",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4024 fix(backend) unblock dev CI — duplicate migration 00252 + yanked pin-project-lite — open since 2026-12-07, 7 days idle, no reviewDecision (only copilot bot COMMENTED)",
+        "both root causes resolved on dev (00252 renumber + pin-project-lite bump); PR is superseded"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "dx",
+      "files": [],
+      "status_hint": "needs-human-judgement: close as superseded"
+    },
+    {
+      "id": "dep-update-noise-pr-4116",
+      "type": "dep-update-noise",
+      "source": "PR #4116",
+      "score_delta": 0,
+      "evidence": [
+        "Dependabot open PR: cargo-minor-patch group across 1 directory with 7 updates (updated 2026-12-13 22:30, post stalled-review-pr-3832 re-land)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "files": []
+    },
+    {
+      "id": "dep-update-noise-pr-4110",
+      "type": "dep-update-noise",
+      "source": "PR #4110",
+      "score_delta": 0,
+      "evidence": [
+        "Dependabot open PR: npm-minor-patch group across 1 directory with 11 updates (updated 2026-12-13 16:53, follow-up to #4109 partial re-land excluding biome + axe-playwright)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "files": []
+    },
+    {
+      "id": "closed-not-merged-pr-3831",
+      "type": "closed-not-merged-pr",
+      "source": "PR #3831",
+      "score_delta": 1,
+      "evidence": [
+        "PR #3831 (sqlx 0.9.0->0.9.1 dependabot) closed unmerged 2026-12-13 22:29 — re-landed as PR #4113 same run (merged 2026-12-13 22:27)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "files": []
+    },
+    {
+      "id": "closed-not-merged-pr-4042",
+      "type": "closed-not-merged-pr",
+      "source": "PR #4042",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4042 (cargo-minor-patch 12-update group) closed unmerged 2026-12-13 20:45 — re-landed as PR #4114 (8 bumps + sentry 0.49.6 deprecation fix) same run"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "files": []
+    },
+    {
+      "id": "closed-not-merged-pr-4059",
+      "type": "closed-not-merged-pr",
+      "source": "PR #4059",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4059 (npm-minor-patch 33-update group) closed unmerged 2026-12-13 16:52 — re-landed partial as PR #4109 (27/29 bumps, excl. biome + axe-playwright) same run; follow-up #4110 open"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "files": []
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "churn-hotspot",
+      "source": "churn 2026-12-14",
+      "score_delta": 0,
+      "evidence": [
+        "cumulative re-emit: touched by PR #4104 (dedup Path= extraction) and the sso-tests churn refactor PRs this run; hotspot_history.runs_seen=1 before this run, now 2"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/tests.rs"
+      ]
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "repeated-churn",
+      "source": "churn 2026-12-14",
+      "score_delta": 1,
+      "evidence": [
+        "reality-server/src/routes/sso/tests.rs now runs_seen=2 across routine runs — instability proxy after test-lift churn; first cycle was 2026-12-11 (PR #4096 et al), second cycle is 2026-12-13 (PR #4104 dedup Path= extraction)"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/tests.rs"
+      ]
+    },
+    {
+      "id": "code-review-reality-server-sso-mobile-error-leak",
+      "type": "code-review-finding",
+      "source": "ppt-dev-review 2026-12-14 (segment reality-server)",
+      "score_delta": 3,
+      "evidence": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs:745 — create_mobile_sso_token: SsoError::new(\"invalid_token\", &e.to_string()) echoes introspect error (which wraps verbatim PM 5xx response body at mod.rs:1143-1145) to an unauthenticated client",
+        "backend/servers/reality-server/src/routes/sso/mod.rs:762,774 — create_mobile_sso_token likewise leaks get_user_info response body (mod.rs:1066) and the token-create sqlx error via e.to_string()",
+        "backend/servers/reality-server/src/routes/sso/mod.rs:826 — validate_mobile_sso_token leaks validate_and_consume_token error (DB path) to anonymous caller",
+        "backend/servers/reality-server/src/routes/sso/mod.rs:1221,1239,1387,1422 — exchange_pm_token / sync_session do the same across introspect + userinfo; all four handlers bypass the sso_callback_sanitized_error log-then-generic convention documented at mod.rs:386-425 and applied in PR #4103 only to the callback"
+      ],
+      "confidence": "high",
+      "candidate_vector": "security",
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs"
+      ]
+    },
+    {
+      "id": "code-review-reality-server-sso-mobile-outage-401",
+      "type": "code-review-finding",
+      "source": "ppt-dev-review 2026-12-14 (segment reality-server)",
+      "score_delta": 2,
+      "evidence": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs:743-747,759-764 — create_mobile_sso_token returns 401 invalid_token on PM introspect / userinfo transport failure instead of 503, unlike the callback which uses sso_callback_pm_call_error + pm_call_failed_unreachable (mod.rs:466-481, 445-451)",
+        "backend/servers/reality-server/src/routes/sso/mod.rs:1217-1223,1235-1241 — exchange_pm_token has the same misclassification; mod.rs:1383-1389,1419-1424 — sync_session likewise",
+        "mod.rs:436-439 explicitly records the regression (task pm-integration-pm-api-client-timeout): 'a PM outage looked like a client error — telling the browser the sign-in request itself was malformed and not to retry'. The fix in PR #4103 landed only on the callback; mobile + exchange + sync handlers still exhibit the regression."
+      ],
+      "confidence": "high",
+      "candidate_vector": "bug",
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs"
+      ]
+    }
+  ],
+  "auto_fix_actions": [],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/<today>.md && first line matches # <today>",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state advanced vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no non-cumulative signal re-counted",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-cap",
+      "passed": true,
+      "command": "score <= 8",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-decay",
+      "passed": true,
+      "command": "no open items older than 14d (0 found)",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "each new plan annotated in brief with adversarial pass",
+      "observed": "1/1 annotated",
+      "expected": "all annotated"
+    },
+    {
+      "goal": "G7-count",
+      "passed": true,
+      "command": "new plans <= 2",
+      "observed": "1",
+      "expected": "<=2"
+    },
+    {
+      "goal": "G7-metadata",
+      "passed": true,
+      "command": "4 metadata fields present",
+      "observed": "4/4",
+      "expected": "4/4"
+    },
+    {
+      "goal": "G7-headings",
+      "passed": true,
+      "command": "11 required headings present",
+      "observed": "11/11",
+      "expected": "11/11"
+    },
+    {
+      "goal": "G7-capability",
+      "passed": true,
+      "command": ">=1 ticked",
+      "observed": "2",
+      "expected": ">=1"
+    },
+    {
+      "goal": "G7-mode",
+      "passed": true,
+      "command": "Mode declared",
+      "observed": "cloud-ok",
+      "expected": "declared"
+    },
+    {
+      "goal": "G7-files",
+      "passed": true,
+      "command": "all files resolve",
+      "observed": "2/2 resolve",
+      "expected": "all resolve"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "no app code in diff",
+      "observed": "0 outside .research/",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets/private hosts",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md matches regen",
+      "observed": "byte-identical",
+      "expected": "byte-identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "phases that failed listed truthfully",
+      "observed": "none",
+      "expected": "none"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "all prior plans still present or archived",
+      "observed": "0 missing",
+      "expected": "0"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count >= HEAD",
+      "observed": "24 >= 24",
+      "expected": ">=HEAD"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md matches regen",
+      "observed": "byte-identical",
+      "expected": "byte-identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix caps + idempotency",
+      "observed": "0 actions, idempotent",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid; coverage_cursor advanced",
+      "observed": "13 epics, cc:0->1, pm:4->5",
+      "expected": "valid"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram secret",
+      "observed": "0",
+      "expected": "0"
+    }
+  ]
+}
