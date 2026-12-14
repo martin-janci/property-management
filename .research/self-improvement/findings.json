@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T10:50:07Z",
+  "generated_at": "2026-12-14T02:43:02Z",
   "generated_by": "6e47b447f7b85d4f06bddce3f5551dc474682cb0",
   "findings": [
     {
@@ -804,11 +804,11 @@
       "finding_id": "dev-truth-blind-to-non-id-prefixed-merge",
       "title": "Out-of-band fix landing on dev under a non-id-prefixed squash subject is invisible to dev-reconcile + retry-remint, so Tier-1c re-mints a GHOST retry that burns a full implementer claim confirming already-done work",
       "first_seen": "2026-07-12T02:17:50Z",
-      "last_seen": "2026-08-13T10:45:31Z",
-      "recurrence": 5,
-      "severity": "medium",
+      "last_seen": "2026-12-14T02:43:02Z",
+      "recurrence": 6,
+      "severity": "high",
       "category": "infra",
-      "symptom": "Phase 3 claimed a Tier-1c retry (code-review-mobile-native-kmp-search-stale-response-race-retry1) for a pr=null original; the implementer's verify-first found the SearchScreen stale-response race ALREADY FIXED on dev (SearchState.shouldApplyResponse guard + tests) and returned pr=none status=blocked note=already-fixed-no-change. A full implementer claim+spawn was spent to confirm no-op work. Same ghost pattern hit the prior run on a different task (deeplink retry, fix already on dev via #1155).",
+      "symptom": "Phase 3 claimed a Tier-1c retry (code-review-mobile-native-kmp-search-stale-response-race-retry1) for a pr=null original; the implementer's verify-first found the SearchScreen stale-response race ALREADY FIXED on dev (SearchState.shouldApplyResponse guard + tests) and returned pr=none status=blocked note=already-fixed-no-change. A full implementer claim+spawn was spent to confirm no-op work. Same ghost pattern hit the prior run on a different task (deeplink retry, fix already on dev via #1155). | 2026-12-14 run: 14/17 claimable rows were stale ghost work already on dev — 8 carried [DUPLICATE-ALREADY-ON-DEV]/[STALE]/[DUP] annotations (dropped), and all 6 genuine-looking claims spawned implementers that each returned already-on-dev (cited commits d8121221d/cd3093ebf/070b54ad5 + PRs #3225/#3155/#3961/#4029/#3484) — 6 subagent-runs wasted. dev-reconcile joins by <id>: subject prefix only, so cross-id landings (code-review-*-retryN whose fix merged under a different slug) are never closed; retry-remint then keeps the ghosts alive.",
       "evidence": [
         ".research/dev-reconcile.sh:72-73 anchored match `^[0-9a-f]+\\t${id}:` — a squash whose subject does NOT begin with `<id>:` (i.e. the real descriptive PR title) is never joined, so the action-list row is never closed.",
         ".research/retry-remint.sh:167 dev-truth guard uses the SAME `capture(\"^(?<p>[^:\\\\s]+):\")` subject-prefix join for $dev_landed_stems — so it too is blind to the non-id-prefixed landing and legitimately re-mints the drained pr=null original.",
