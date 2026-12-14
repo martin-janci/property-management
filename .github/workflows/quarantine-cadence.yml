@@ -1,0 +1,80 @@
+name: Quarantine-cadence summary (weekly)
+
+# Why this exists
+# ---------------
+# `quarantine-age-gate.yml` enforces the contract (every `#[ignore]` has an
+# owner + unexpired deadline) and already surfaces the `--summary` burn-down to
+# its own daily step summary. That gate is PR/push/code-scheduled, so its number
+# only moves the dispatcher when a run happens to fire — and the weekly operating
+# rhythm in `.github/quarantine/cadence.md` wants a *fixed, predictable* beat the
+# pm-devops rotation can rely on.
+#
+# This workflow is that beat: a dedicated WEEKLY cron (Monday 02:00 UTC) that
+# runs the quarantine-cadence metric and emits the grep-friendly
+# `QUARANTINE-BURNDOWN …` token line so it lands in the dispatcher's daily brief
+# every week, deterministically, instead of only when code happens to churn.
+#
+# How the token line reaches the daily brief
+# -------------------------------------------
+# The ppt-research dispatcher runs as a cloud CCR agent and reads workflow runs
+# over MCP (`mcp__github__actions_*` / `get_job_logs`) — see cadence.md
+# "Where it surfaces (dispatcher-visible)". CI itself CANNOT write the brief:
+# `.research/` is owned by the research routine and `dev` rejects CI pushes with
+# GH006 (see version-bump.yml / quarantine-age-gate.yml headers). So this job
+# makes the one line maximally liftable by putting it in two dispatcher-visible
+# places:
+#   1. a single `::notice::QUARANTINE-BURNDOWN …` annotation (grep-friendly in
+#      the run log / job summary over MCP), and
+#   2. the top of `$GITHUB_STEP_SUMMARY`, followed by the human markdown table.
+# The dispatcher lifts the `QUARANTINE-BURNDOWN …` line verbatim into the daily
+# brief (and the pm-devops rotation note in project-state.md), so week-over-week
+# drift can't accumulate silently.
+#
+# Metric: check-quarantine-age.py --summary. It is a REPORT, never a gate — it
+# always exits 0, so a rising backlog is visible but never red here (the
+# fail-cliff is owned by quarantine-age-gate.yml).
+#
+# Cadence: .github/quarantine/cadence.md   Policy: docs/quarantine-policy.md
+
+on:
+  # Weekly beat: every Monday at 02:00 UTC.
+  schedule:
+    - cron: '0 2 * * 1'
+  # Manual trigger so pm-devops can refresh the number on demand (and so the
+  # "one green run observed" DoD can be satisfied without waiting for Monday).
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # One cadence run at a time; a manual dispatch supersedes a stale queued one.
+  group: quarantine-cadence
+  cancel-in-progress: true
+
+jobs:
+  quarantine-cadence-summary:
+    name: Weekly quarantine burn-down token line
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Emit quarantine-cadence summary (token line + table)
+        run: |
+          set -euo pipefail
+          SUMMARY="$(python3 .github/workflows/scripts/check-quarantine-age.py --summary)"
+
+          # The grep-friendly token line is always the first line of --summary.
+          TOKEN_LINE="$(printf '%s\n' "$SUMMARY" | head -n 1)"
+
+          # 1) Dispatcher-visible annotation — one liftable line in the run log.
+          echo "::notice title=quarantine-burndown::${TOKEN_LINE}"
+
+          # 2) Step summary — token line first (so the dispatcher can grep it out
+          #    of the job summary over MCP), then the full human table.
+          {
+            echo '```'
+            echo "${TOKEN_LINE}"
+            echo '```'
+            printf '%s\n' "$SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"

@@ -38,11 +38,15 @@ python3 .github/workflows/scripts/check-quarantine-age.py --summary
 
 **Where it surfaces (dispatcher-visible):**
 
-1. **CI step summary — automatic, weekly.** The `quarantine-age-gate` workflow
-   runs `--summary` on its daily schedule and appends the table to
-   `$GITHUB_STEP_SUMMARY`. The dispatcher reads workflow runs over MCP
-   (`mcp__github__actions_*` / `get_job_logs`), so the number is visible without
-   anyone editing a doc.
+1. **CI step summary — automatic, weekly.** The dedicated
+   [`quarantine-cadence`](../workflows/quarantine-cadence.yml) workflow runs
+   `--summary` on a fixed weekly beat (Monday 02:00 UTC) and emits the
+   `QUARANTINE-BURNDOWN …` token line both as a `::notice::` annotation and at
+   the top of `$GITHUB_STEP_SUMMARY` (the `quarantine-age-gate` gate also
+   surfaces the same metric on its daily/PR schedule). The dispatcher reads
+   workflow runs over MCP (`mcp__github__actions_*` / `get_job_logs`) and lifts
+   the token line into the daily brief, so the number is visible every week
+   without anyone editing a doc.
 2. **pm-devops rotation — weekly.** When the pm-devops role comes up in the
    project-management rotation, lift the `QUARANTINE-BURNDOWN …` token line
    verbatim into `.research/management/project-state.md` under the pm-devops
