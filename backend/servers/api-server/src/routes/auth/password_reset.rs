@@ -93,7 +93,13 @@ pub async fn forgot_password(
             )?;
 
             // Generate reset token (1 hour expiry)
-            let token = state.auth_service.generate_token();
+            let token = state.auth_service.generate_token().map_err(|_| {
+                err_response(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "TOKEN_GENERATION_FAILED",
+                    "Failed to generate reset token",
+                )
+            })?;
             let token_hash = state.auth_service.hash_token(&token);
             let expires_at = chrono::Utc::now() + chrono::Duration::hours(1);
 
