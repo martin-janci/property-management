@@ -15,7 +15,15 @@ name: Monitor research-land replay cadence
 # on any missing-day gap. The per-day last-routine-commit SHA ledger is written
 # to the job summary on every run, so the cadence is recorded even when green.
 #
-# It is read-only: contents: read, no push, no repo-state writes.
+# On a skipped day the same alert is ALSO rotated to a Telegram digest
+# (scripts/research-land-telegram-digest.sh) so a silent drop pushes a message
+# to a human instead of only reddening a tab nobody is watching. That channel
+# is best-effort (continue-on-error) and needs the TELEGRAM_BOT_TOKEN +
+# TELEGRAM_CHAT_ID repo/org secrets; absent them the composer prints the digest
+# to the log and exits 0 — the red CI gate below is always the hard signal.
+#
+# It is read-only: contents: read, no push, no repo-state writes (the Telegram
+# POST is an outbound notification, not a repo mutation).
 
 on:
   schedule:
@@ -46,6 +54,7 @@ jobs:
           fetch-depth: 0
 
       - name: Check per-day routine-commit cadence on dev
+        id: mon
         env:
           DAYS: ${{ github.event.inputs.days || '7' }}
         run: |
@@ -54,11 +63,13 @@ jobs:
           git fetch origin dev --quiet
 
           # Capture JSON for the summary; let the human/banner output flow to the log.
+          # Persist the JSON to a file so the Telegram-digest step can consume it.
           set +e
           JSON="$(REF=origin/dev DAYS="$DAYS" \
             bash scripts/research-land-monitor.sh --json 2>monitor.log)"
           RC=$?
           set -e
+          printf '%s' "$JSON" > monitor.json
 
           cat monitor.log
 
@@ -82,5 +93,31 @@ jobs:
 
           if [ "$RC" -ne 0 ]; then
             echo "::error::research-land replay has a missing-day gap: $(jq -r '.missingDays | join(", ")' <<<"$JSON")"
+            echo "breached=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "breached=0" >> "$GITHUB_OUTPUT"
           fi
-          exit "$RC"
+          # Do NOT exit here — let the Telegram-digest alert fire first; the
+          # final "Fail on silent-drop gap" step carries the red CI gate.
+
+      - name: Rotate alert to Telegram digest on a skipped day
+        # Only on a gap. Best-effort push channel in ADDITION to the red gate:
+        # continue-on-error so a Telegram outage (or absent creds) can never
+        # mask the hard signal from the final gate step. If the secrets are not
+        # provisioned, the composer prints the digest and exits 0 (see script).
+        if: steps.mon.outputs.breached == '1'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          bash scripts/research-land-telegram-digest.sh --json-file monitor.json
+
+      - name: Fail on silent-drop gap
+        # Carry the 7-consecutive-day no-missed-day gate: a gap is a red CI
+        # failure, independent of whether the Telegram digest was delivered.
+        if: steps.mon.outputs.breached == '1'
+        run: |
+          echo "research-land replay has a missing-day gap — see the job summary." >&2
+          exit 1
