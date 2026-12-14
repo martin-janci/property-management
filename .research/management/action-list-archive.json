@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-14T12:41:07Z",
+  "archived_at": "2026-12-14T14:47:41Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -12447,6 +12447,21 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-widgetsettings-i18n-retry1",
+      "action": "mobile rn widgetsettings i18n [retry 1/2 of failed code-review-mobile-rn-widgetsettings-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T00:25:58Z (retry_of=code-review-mobile-rn-widgetsettings-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T14:36:28Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T00:25:58Z",
+      "retry_of": "code-review-mobile-rn-widgetsettings-i18n",
+      "retry_round": 1,
+      "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
+    },
+    {
       "id": "code-review-ppt-web-aml-review-decision-untrusted-cast",
       "action": "AmlDashboardPage casts raw window.prompt text into the review-decision union — a typo submits an invalid AML decision",
       "owner_role": "pm-backend",
@@ -14995,6 +15010,21 @@
         "merged_at": null,
         "at": "2026-12-02T16:26:56Z"
       }
+    },
+    {
+      "id": "code-review-ppt-web-core-route-groups-no-auth-guard-retry1",
+      "action": "ppt web core route groups no auth guard [retry 1/2 of failed code-review-ppt-web-core-route-groups-no-auth-guard]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-ppt-web-core-route-groups-no-auth-guard reason=failed-no-pr cooldown_ok newest_failure=2026-12-02T14:37:45Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T12:25:17Z",
+      "retry_of": "code-review-ppt-web-core-route-groups-no-auth-guard",
+      "retry_round": 1,
+      "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
     },
     {
       "id": "code-review-ppt-web-core-route-groups-no-protectedroute",
@@ -17620,6 +17650,21 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-faulttimeline-no-i18n-retry1",
+      "action": "ppt web ui faulttimeline no i18n [retry 1/2 of failed code-review-ppt-web-ui-faulttimeline-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T10:27:06Z (retry_of=code-review-ppt-web-ui-faulttimeline-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T10:38:27Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T10:27:06Z",
+      "retry_of": "code-review-ppt-web-ui-faulttimeline-no-i18n",
+      "retry_round": 1,
+      "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
+    },
+    {
       "id": "code-review-ppt-web-ui-faulttimeline-rating-repeat-crash",
       "action": "ppt web ui faulttimeline rating repeat crash",
       "owner_role": "pm-backend",
@@ -18901,6 +18946,21 @@
         "merged_at": null,
         "at": "2026-12-01T12:27:19Z"
       }
+    },
+    {
+      "id": "code-review-ppt-web-ui-paymentmatch-no-i18n-retry1",
+      "action": "ppt web ui paymentmatch no i18n [retry 1/2 of failed code-review-ppt-web-ui-paymentmatch-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T10:27:06Z (retry_of=code-review-ppt-web-ui-paymentmatch-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T10:38:27Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T10:27:06Z",
+      "retry_of": "code-review-ppt-web-ui-paymentmatch-no-i18n",
+      "retry_round": 1,
+      "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
     },
     {
       "id": "code-review-ppt-web-ui-paymentmatch-silent-err",
@@ -20833,6 +20893,21 @@
       }
     },
     {
+      "id": "code-review-reality-server-branding-color-no-validation-retry1",
+      "action": "reality server branding color no validation [retry 1/2 of failed code-review-reality-server-branding-color-no-validation]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-reality-server-branding-color-no-validation reason=failed-no-pr cooldown_ok newest_failure=2026-12-02T16:41:40Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T12:25:17Z",
+      "retry_of": "code-review-reality-server-branding-color-no-validation",
+      "retry_round": 1,
+      "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
+    },
+    {
       "id": "code-review-reality-server-branding-color-unvalidated",
       "action": "reality server branding color unvalidated",
       "owner_role": "pm-backend",
@@ -22430,6 +22505,21 @@
       }
     },
     {
+      "id": "code-review-reality-server-realtors-err-string-status-retry1",
+      "action": "[SUPERSEDED by PRs #3302,#3345] reality server realtors err string status [retry 1/2 of failed code-review-reality-server-realtors-err-string-status]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-reality-server-realtors-err-string-status reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T20:40:55Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "code-review-reality-server-realtors-err-string-status",
+      "retry_round": 1,
+      "dropped_evidence": "dispatcher backlog-honesty 2026-12-14T14:35:22Z: action annotated already-on-dev/stale/superseded/dup — no remaining work"
+    },
+    {
       "id": "code-review-reality-server-record-view-no-check",
       "action": "reality-server record_view: comment claims existence check but handler does not verify + no per-IP throttle",
       "owner_role": "pm-backend",
@@ -22899,6 +22989,48 @@
         "merged_at": "2026-08-30T16:40:51Z",
         "at": "2026-08-30T18:24:58Z"
       }
+    },
+    {
+      "id": "code-review-reality-server-sso-mobile-error-leak",
+      "action": "reality-server routes/sso/mod.rs: create_mobile_sso_token / validate_mobile_sso_token / exchange_pm_token / sync_session echo raw PM response body + sqlx errors via SsoError::new(code, &e.to_string()) — bypasses PR #4103 sanitized_error convention",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-14T04:26:33Z (score=3 conf=high vector=security) | gc1-reconcile 2026-12-14T14:28:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T04:26:33Z",
+      "backlog_ref": {
+        "plan": "plans/code-review-reality-server-sso-mobile-error-leak.md",
+        "score": 3,
+        "vector": "security"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4125,
+        "merged_at": "2026-12-14T12:32:54Z",
+        "at": "2026-12-14T14:28:44Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-sso-mobile-outage-401",
+      "action": "reality-server routes/sso/mod.rs: create_mobile_sso_token / validate / exchange / sync return 401 invalid_token on PM transport failure instead of 503 identity_provider_unavailable (callback was fixed in PR #4103, mobile not)",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-14T04:26:33Z (score=2 conf=high vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T04:26:33Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
     },
     {
       "id": "code-review-reality-server-sso-per-call-client-no-timeout",
@@ -38838,6 +38970,33 @@
         "merged_pr": 4060,
         "merged_at": "2026-12-11T20:26:18Z",
         "at": "2026-12-11T22:26:29Z"
+      }
+    },
+    {
+      "id": "gh-issue-4075",
+      "action": "Follow-up: record_trend leaks raw Postgres FK error for unknown metric_name (PR #4056) (Closes #4075)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-12-14T06:29:31Z (#4075) | gc1-reconcile 2026-12-14T14:28:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T06:29:31Z",
+      "issue_ref": {
+        "number": 4075,
+        "url": "https://github.com/martin-janci/property-management/issues/4075",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4127,
+        "merged_at": "2026-12-14T12:36:38Z",
+        "at": "2026-12-14T14:28:44Z"
       }
     },
     {

@@ -19356,7 +19356,7 @@
       "vector": "security",
       "confidence": "high",
       "score": 3,
-      "status": "ready",
+      "status": "done",
       "sources": [
         "Phase 1.5 ppt-dev-review 2026-12-14 (reality-server segment)"
       ],
@@ -19372,7 +19372,12 @@
       ],
       "created_at": "2026-12-14",
       "updated_at": "2026-12-14",
-      "plan": "plans/code-review-reality-server-sso-mobile-error-leak.md"
+      "plan": "plans/code-review-reality-server-sso-mobile-error-leak.md",
+      "reconciled": {
+        "at": "2026-12-14T14:28:46Z",
+        "assignment_status": "merged",
+        "pr_number": 4125
+      }
     },
     {
       "id": "code-review-reality-server-sso-mobile-outage-401",

@@ -1137,20 +1137,6 @@
       "last_updated": "2026-12-14T10:31:25Z"
     },
     {
-      "id": "code-review-mobile-rn-widgetsettings-i18n-retry1",
-      "action": "mobile rn widgetsettings i18n [retry 1/2 of failed code-review-mobile-rn-widgetsettings-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T00:25:58Z (retry_of=code-review-mobile-rn-widgetsettings-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T14:36:28Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T00:25:58Z",
-      "retry_of": "code-review-mobile-rn-widgetsettings-i18n",
-      "retry_round": 1
-    },
-    {
       "id": "pm-scrum-master-mark-the-two-mobile-native-disposition-action-list-items-done-track-3-2026-12-14",
       "action": "Mark the two mobile-native disposition action-list items done (track-3 rescope-out was formalized 2026-12-12 via decision note + PR #4100)",
       "owner_role": "pm-scrum-master",
@@ -1184,40 +1170,6 @@
       "source": "pm-analysis 2026-12-14"
     },
     {
-      "id": "code-review-reality-server-sso-mobile-error-leak",
-      "action": "reality-server routes/sso/mod.rs: create_mobile_sso_token / validate_mobile_sso_token / exchange_pm_token / sync_session echo raw PM response body + sqlx errors via SsoError::new(code, &e.to_string()) — bypasses PR #4103 sanitized_error convention",
-      "owner_role": "pm-security",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-14T04:26:33Z (score=3 conf=high vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T04:26:33Z",
-      "backlog_ref": {
-        "plan": "plans/code-review-reality-server-sso-mobile-error-leak.md",
-        "score": 3,
-        "vector": "security"
-      }
-    },
-    {
-      "id": "code-review-reality-server-sso-mobile-outage-401",
-      "action": "reality-server routes/sso/mod.rs: create_mobile_sso_token / validate / exchange / sync return 401 invalid_token on PM transport failure instead of 503 identity_provider_unavailable (callback was fixed in PR #4103, mobile not)",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-14T04:26:33Z (score=2 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T04:26:33Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
       "action": "reality-server routes/sso/tests.rs: runs_seen=2 across routine runs (instability proxy post test-lift)",
       "owner_role": "pm-tech-lead",
@@ -1235,152 +1187,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-core-financial-query-no-error-retry1",
-      "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web core financial query no error [retry 1/2 of failed code-review-ppt-web-core-financial-query-no-error]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T04:26:38Z (retry_of=code-review-ppt-web-core-financial-query-no-error reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T12:38:29Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T04:26:38Z",
-      "retry_of": "code-review-ppt-web-core-financial-query-no-error",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-ppt-web-ui-suggested-q-hardcoded-en-retry1",
-      "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web ui suggested q hardcoded en [retry 1/2 of failed code-review-ppt-web-ui-suggested-q-hardcoded-en]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T04:26:38Z (retry_of=code-review-ppt-web-ui-suggested-q-hardcoded-en reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T12:38:29Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T04:26:38Z",
-      "retry_of": "code-review-ppt-web-ui-suggested-q-hardcoded-en",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-price-map-mode-unvalidated-retry1",
-      "action": "[DUPLICATE-ALREADY-ON-DEV] price map mode unvalidated [retry 1/2 of failed code-review-price-map-mode-unvalidated]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T04:26:38Z (retry_of=code-review-price-map-mode-unvalidated reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T12:38:29Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T04:26:38Z",
-      "retry_of": "code-review-price-map-mode-unvalidated",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-ppt-web-ui-facilities-hardcoded-i18n-retry2",
-      "action": "[STALE: facilities UI already fully i18n (174 keys x6 locales) — verified by implementer] ppt web ui facilities hardcoded i18n [retry 2/2 of failed code-review-ppt-web-ui-facilities-hardcoded-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T04:26:38Z (retry_of=code-review-ppt-web-ui-facilities-hardcoded-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T14:35:17Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T04:26:38Z",
-      "retry_of": "code-review-ppt-web-ui-facilities-hardcoded-i18n",
-      "retry_round": 2
-    },
-    {
-      "id": "code-review-reality-web-compare-button-i18n-retry2",
-      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web compare button i18n [retry 2/2 of failed code-review-reality-web-compare-button-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T04:26:38Z (retry_of=code-review-reality-web-compare-button-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T04:26:38Z",
-      "retry_of": "code-review-reality-web-compare-button-i18n",
-      "retry_round": 2
-    },
-    {
-      "id": "code-review-reality-web-comparison-tray-i18n-retry2",
-      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web comparison tray i18n [retry 2/2 of failed code-review-reality-web-comparison-tray-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T04:26:38Z (retry_of=code-review-reality-web-comparison-tray-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T04:26:38Z",
-      "retry_of": "code-review-reality-web-comparison-tray-i18n",
-      "retry_round": 2
-    },
-    {
-      "id": "gh-issue-4075",
-      "action": "Follow-up: record_trend leaks raw Postgres FK error for unknown metric_name (PR #4056) (Closes #4075)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-14T06:29:31Z (#4075)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T06:29:31Z",
-      "issue_ref": {
-        "number": 4075,
-        "url": "https://github.com/martin-janci/property-management/issues/4075",
-        "labels": [
-          "follow-up",
-          "from-merged-review"
-        ]
-      }
-    },
-    {
-      "id": "code-review-reality-web-listing-grid-empty-i18n-retry2",
-      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web listing grid empty i18n [retry 2/2 of failed code-review-reality-web-listing-grid-empty-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-reality-web-listing-grid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T08:27:43Z",
-      "retry_of": "code-review-reality-web-listing-grid-empty-i18n",
-      "retry_round": 2
-    },
-    {
-      "id": "code-review-ppt-web-ui-faultlist-no-i18n-retry1",
-      "action": "[STALE: already i18n on dev commit a3a123f73] ppt web ui faultlist no i18n [retry 1/2 of failed code-review-ppt-web-ui-faultlist-no-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-ppt-web-ui-faultlist-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T20:40:04Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T08:27:43Z",
-      "retry_of": "code-review-ppt-web-ui-faultlist-no-i18n",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-server-realtors-err-string-status-retry1",
-      "action": "[SUPERSEDED by PRs #3302,#3345] reality server realtors err string status [retry 1/2 of failed code-review-reality-server-realtors-err-string-status]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-reality-server-realtors-err-string-status reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T20:40:55Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T08:27:43Z",
-      "retry_of": "code-review-reality-server-realtors-err-string-status",
-      "retry_round": 1
-    },
-    {
       "id": "pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req-retry1",
       "action": "Continue the quarantine burn-down: convert the pm-backend 'requires Postgres' rows to a gated integration lane and delete their rows. Start the 2 pm-security rows, which are ready-for-dev. [retry 1/2 of failed pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req]",
       "owner_role": "pm-scrum-master",
@@ -1396,34 +1202,6 @@
       "last_updated": "2026-12-14T10:31:25Z"
     },
     {
-      "id": "code-review-ppt-web-ui-faulttimeline-no-i18n-retry1",
-      "action": "ppt web ui faulttimeline no i18n [retry 1/2 of failed code-review-ppt-web-ui-faulttimeline-no-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T10:27:06Z (retry_of=code-review-ppt-web-ui-faulttimeline-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T10:38:27Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T10:27:06Z",
-      "retry_of": "code-review-ppt-web-ui-faulttimeline-no-i18n",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-ppt-web-ui-paymentmatch-no-i18n-retry1",
-      "action": "ppt web ui paymentmatch no i18n [retry 1/2 of failed code-review-ppt-web-ui-paymentmatch-no-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T10:27:06Z (retry_of=code-review-ppt-web-ui-paymentmatch-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T10:38:27Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T10:27:06Z",
-      "retry_of": "code-review-ppt-web-ui-paymentmatch-no-i18n",
-      "retry_round": 1
-    },
-    {
       "id": "pm-devops-push-subtree-codeowners-2026-11-24-retry2",
       "action": "Add a push/* CODEOWNERS entry (pm-backend + pm-qa) so push-subtree PRs (#3771 fcm, #3772 voice-webhook, future apns) get automatic reviewer attachment. [retry 2/2 of failed pm-devops-push-subtree-codeowners-2026-11-24]",
       "owner_role": "pm-devops",
@@ -1437,34 +1215,6 @@
       "retry_of": "pm-devops-push-subtree-codeowners-2026-11-24",
       "retry_round": 2,
       "last_updated": "2026-12-14T10:31:25Z"
-    },
-    {
-      "id": "code-review-ppt-web-core-route-groups-no-auth-guard-retry1",
-      "action": "ppt web core route groups no auth guard [retry 1/2 of failed code-review-ppt-web-core-route-groups-no-auth-guard]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-ppt-web-core-route-groups-no-auth-guard reason=failed-no-pr cooldown_ok newest_failure=2026-12-02T14:37:45Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T12:25:17Z",
-      "retry_of": "code-review-ppt-web-core-route-groups-no-auth-guard",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-server-branding-color-no-validation-retry1",
-      "action": "reality server branding color no validation [retry 1/2 of failed code-review-reality-server-branding-color-no-validation]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-reality-server-branding-color-no-validation reason=failed-no-pr cooldown_ok newest_failure=2026-12-02T16:41:40Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T12:25:17Z",
-      "retry_of": "code-review-reality-server-branding-color-no-validation",
-      "retry_round": 1
     },
     {
       "id": "code-review-reality-server-import-history-trunc-retry1",
