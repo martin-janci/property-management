@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-14T08:31:26Z",
+  "archived_at": "2026-12-14T10:31:40Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -26315,6 +26315,27 @@
       }
     },
     {
+      "id": "code-review-reality-web-report-page-fake-submit-retry2",
+      "action": "reality web report page fake submit [retry 2/2 of failed code-review-reality-web-report-page-fake-submit]",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-reality-web-report-page-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T02:33:08Z) | gc1-reconcile 2026-12-14T10:26:24Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "code-review-reality-web-report-page-fake-submit",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-14T10:26:24Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-report-page-hardcoded-sk",
       "action": "reality web report page hardcoded sk",
       "owner_role": "pm-backend",
@@ -26522,6 +26543,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-01T04:27:05Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-sell-page-fake-submit-retry2",
+      "action": "reality web sell page fake submit [retry 2/2 of failed code-review-reality-web-sell-page-fake-submit]",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=code-review-reality-web-sell-page-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T02:33:08Z) | gc1-reconcile 2026-12-14T10:26:24Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "code-review-reality-web-sell-page-fake-submit",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-14T10:26:24Z"
       }
     },
     {
@@ -39009,6 +39051,27 @@
       }
     },
     {
+      "id": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id-retry1",
+      "action": "Resolve the stalled PR #3288 (vote ballot ownership, 26 days idle). Rebase it and review the authz check. Land it together with the vote.rs decomposition (watch-backend-repositories-vote), the largest repository file at about 103K, so the two do not conflict. [retry 1/2 of failed pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id]",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T08:27:43Z (retry_of=pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T08:35:23Z) | gc1-reconcile 2026-12-14T10:26:24Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T08:27:43Z",
+      "retry_of": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-14T10:26:24Z"
+      }
+    },
+    {
       "id": "pm-backend-retag-4032-4033-pm-frontend-2026-12-10",
       "action": "Re-tag gh-issue-4032 (NFC validFrom lower bound) and gh-issue-4033 (QR scan silent no-op) to owner_role=pm-frontend and set priority=medium. Both are React Native mobile (frontend/apps/mobile/), not backend; current pm-backend tag queues them against the KMP cloud-runner block.",
       "owner_role": "pm-scrum-master",
@@ -41551,6 +41614,24 @@
       }
     },
     {
+      "id": "pm-scrum-master-open-a-sprint-status-reconciliation-note-recording-the-quarantine-regi-2026-12-14",
+      "action": "Open a sprint-status reconciliation note recording the quarantine registry drift (cadence.md example still prints total=198 pm-devops=6 but registry.toml is at 159 rows, pm-devops=0, pm-security=2, pm-backend=157)",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14 | gc1-reconcile 2026-12-14T10:26:24Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4123,
+        "merged_at": "2026-12-14T08:42:47Z",
+        "at": "2026-12-14T10:26:24Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-pick-one-ci-unblock-pr-4028-covers-both-the-advisories-and-migration-252-2026-12-09",
       "action": "Pick one CI-unblock PR (#4028 covers both the advisories and migration 252; #4027 and #4030 overlap it), merge it, and close the others as superseded",
       "owner_role": "pm-scrum-master",
@@ -42404,6 +42485,24 @@
       }
     },
     {
+      "id": "pm-scrum-master-shepherd-the-second-domain-seam-carve-on-routes-sso-rs-sso-callback-pe-2026-12-14",
+      "action": "Shepherd the second domain-seam carve on routes/sso.rs (SSO callback persistence or session eviction) now that roles.rs + tests.rs dedup are both landed",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14 | gc1-reconcile 2026-12-14T10:26:24Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4124,
+        "merged_at": "2026-12-14T08:43:00Z",
+        "at": "2026-12-14T10:26:24Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-signer-doc-sign-page-84-2",
       "action": "Build signer-facing document-sign page in ppt-web against shipped signing API; flip screen-map ppt/document-sign buildStatus planned to shipped; verify signature-request email delivery (84-2 partial)",
       "owner_role": "pm-frontend",
@@ -43004,6 +43103,24 @@
         "merged_pr": 2844,
         "merged_at": "2026-08-25T08:43:37Z",
         "at": "2026-08-25T10:23:31Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-watch-open-pr-aging-nothing-older-than-3-days-in-the-dependabot-pair-k-2026-12-14",
+      "action": "Watch open-PR aging — nothing older than 3 days in the dependabot pair; keep churn-driven refactor cadence (doc core.rs #4099, report-schedule RBAC #4105) steady",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14 | gc1-reconcile 2026-12-14T10:26:24Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4126,
+        "merged_at": "2026-12-14T08:44:24Z",
+        "at": "2026-12-14T10:26:24Z"
       }
     },
     {
