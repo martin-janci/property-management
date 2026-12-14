@@ -30,6 +30,29 @@ impl TestDb {
         Ok(Self { pool })
     }
 
+    /// Self-gating connect for the gated Postgres integration-test lane.
+    ///
+    /// Returns `None` when `TEST_DATABASE_URL` is unset, so the de-quarantined
+    /// tests no-op (pass trivially) in the sharded `test` job and in local
+    /// `just verify` — neither sets `TEST_DATABASE_URL`, and the sharded job's
+    /// Postgres is non-migrated. The dedicated `pg-integration-lane` in
+    /// `.github/workflows/backend.yml` sets it against a freshly-migrated
+    /// Postgres, where these tests do real work. Mirrors
+    /// `repository_tests::TestDb::connect_gated` and the REDIS_URL self-gate of
+    /// the Redis integration-test lane (issue #681).
+    async fn connect_gated() -> Option<Self> {
+        let database_url = std::env::var("TEST_DATABASE_URL").ok()?;
+
+        let pool = PgPoolOptions::new()
+            .max_connections(5)
+            .acquire_timeout(Duration::from_secs(5))
+            .connect(&database_url)
+            .await
+            .expect("connect to TEST_DATABASE_URL");
+
+        Some(Self { pool })
+    }
+
     async fn set_request_context(
         &self,
         org_id: Option<Uuid>,
@@ -152,9 +175,12 @@ impl TestDb {
 
 /// Test creating an announcement
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_create_announcement() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -187,9 +213,12 @@ async fn test_create_announcement() {
 
 /// Test announcement status transitions
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_announcement_status_transitions() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -243,9 +272,12 @@ async fn test_announcement_status_transitions() {
 
 /// Test scheduled publishing
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_scheduled_announcement() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -290,9 +322,12 @@ async fn test_scheduled_announcement() {
 
 /// Test marking announcement as read
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_mark_announcement_read() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -341,9 +376,12 @@ async fn test_mark_announcement_read() {
 
 /// Test acknowledging announcement
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_acknowledge_announcement() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -400,9 +438,12 @@ async fn test_acknowledge_announcement() {
 
 /// Test adding attachment to announcement
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_announcement_attachments() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -449,8 +490,20 @@ async fn test_announcement_attachments() {
 
 /// Test that announcements are isolated by organization
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
+// Stays `#[ignore]`d while its 10 sibling CRUD/catalog tests were de-quarantined
+// into the backend.yml `pg-integration-lane`: this test binds
+// `is_super_admin=false` and asserts cross-org RLS *filtering*
+// (`!visible_ids.contains(&ann_b_id)`), which the lane's SUPERUSER (`postgres`)
+// pool bypasses entirely — Postgres exempts superusers from RLS. It needs the
+// non-superuser `rls_test_runner` role of the dedicated RLS lanes, exactly like
+// `repository_tests::test_building_repository_rls_isolation`. Run with
+// `--ignored --test-threads=1` against a non-superuser TEST_DATABASE_URL.
+#[ignore = "asserts RLS filtering of `announcements`, which the pg-integration-lane superuser pool bypasses; needs the non-superuser rls_test_runner role (RLS lane). The 10 sibling CRUD/catalog tests were de-quarantined into pg-integration-lane. Run with --ignored --test-threads=1"]
 async fn test_announcement_rls_isolation() {
+    // Stays `#[ignore]`d, so it keeps the eager `TestDb::new()` constructor
+    // (also keeping `new()` referenced): it only runs via an explicit
+    // `--ignored` invocation against a non-superuser TEST_DATABASE_URL, never
+    // in the sharded `test` job, so the connect_gated no-op is unnecessary here.
     let db = TestDb::new().await.expect("Failed to connect to test DB");
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
@@ -516,9 +569,12 @@ async fn test_announcement_rls_isolation() {
 
 /// Test announcement targeting validation
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_announcement_targeting() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -563,9 +619,12 @@ async fn test_announcement_targeting() {
 
 /// Test pinning announcement
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_pin_announcement() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -606,11 +665,14 @@ async fn test_pin_announcement() {
 /// Issue #972.7: announcements pinned longer than the cutoff are auto-unpinned
 /// by `auto_unpin_expired`, while recently-pinned ones are left untouched.
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_auto_unpin_expired() {
     use db::repositories::AnnouncementRepository;
 
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
     db.cleanup().await.unwrap();
     db.setup_as_super_admin().await.unwrap();
 
@@ -685,9 +747,12 @@ async fn test_auto_unpin_expired() {
 
 /// Verify announcements tables have RLS enabled
 #[tokio::test]
-#[ignore = "requires Postgres test database; run with --ignored --test-threads=1"]
 async fn test_announcement_rls_coverage() {
-    let db = TestDb::new().await.expect("Failed to connect to test DB");
+    let Some(db) = TestDb::connect_gated().await else {
+        // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op; the
+        // real run is the backend.yml pg-integration-lane.
+        return;
+    };
 
     let announcement_tables = vec![
         "announcements",
