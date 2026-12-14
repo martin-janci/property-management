@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-14T00:29:21Z",
+  "archived_at": "2026-12-14T02:32:19Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -5699,6 +5699,27 @@
       }
     },
     {
+      "id": "code-review-api-core-rng-expect-panic-retry1",
+      "action": "api core rng expect panic [retry 1/2 of failed code-review-api-core-rng-expect-panic]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T14:26:16Z (retry_of=code-review-api-core-rng-expect-panic reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T10:45:17Z) | gc1-reconcile 2026-12-14T02:25:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T14:26:16Z",
+      "retry_of": "code-review-api-core-rng-expect-panic",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4117,
+        "merged_at": "2026-12-14T00:33:57Z",
+        "at": "2026-12-14T02:25:46Z"
+      }
+    },
+    {
       "id": "code-review-api-core-sched-notify-swallow",
       "action": "backend/servers/api-server/src/services/scheduler.rs:322-324 — self.get_announcement_target_users(announcement).await.unwrap_or_default() collapses any DB/query error into an empty Vec, so on a transient failure the just-published announcem",
       "owner_role": "pm-backend",
@@ -10037,6 +10058,27 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-faults-screen-no-i18n-retry2",
+      "action": "mobile rn faults screen no i18n [retry 2/2 of failed code-review-mobile-rn-faults-screen-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T18:27:53Z (retry_of=code-review-mobile-rn-faults-screen-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T10:39:31Z) | gc1-reconcile 2026-12-14T02:25:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T18:27:53Z",
+      "retry_of": "code-review-mobile-rn-faults-screen-no-i18n",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-14T02:25:46Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-faultslist-i18n-gap",
       "action": "mobile rn faultslist i18n gap",
       "owner_role": "pm-backend",
@@ -13606,6 +13648,21 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-financial-query-no-error-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-14: annotated already-on-dev/stale/dup by prior run; no remaining work — not claiming] [DUPLICATE-ALREADY-ON-DEV] ppt web core financial query no error [retry 1/2 of failed code-review-ppt-web-core-financial-query-no-error]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T20:25:15Z (retry_of=code-review-ppt-web-core-financial-query-no-error reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T12:38:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T20:25:15Z",
+      "retry_of": "code-review-ppt-web-core-financial-query-no-error",
+      "retry_round": 1,
+      "last_updated": "2026-12-14T02:31:58Z"
+    },
+    {
       "id": "code-review-ppt-web-core-financial-query-silent-error",
       "action": "ppt web core financial query silent error",
       "owner_role": "pm-backend",
@@ -15068,6 +15125,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-29T12:25:14Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-tokens-localstorage-xss-retry1",
+      "action": "ppt web core tokens localstorage xss [retry 1/2 of failed code-review-ppt-web-core-tokens-localstorage-xss]",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T18:27:53Z (retry_of=code-review-ppt-web-core-tokens-localstorage-xss reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T10:39:31Z) | gc1-reconcile 2026-12-14T02:25:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T18:27:53Z",
+      "retry_of": "code-review-ppt-web-core-tokens-localstorage-xss",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-14T02:25:46Z"
       }
     },
     {
@@ -17324,6 +17402,21 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-facilities-hardcoded-i18n-retry2",
+      "action": "[DISPATCHER-DROP 2026-12-14: annotated already-on-dev/stale/dup by prior run; no remaining work — not claiming] [STALE: facilities UI already fully i18n (174 keys x6 locales) — verified by implementer] ppt web ui facilities hardcoded i18n [retry 2/2 of failed code-review-ppt-web-ui-facilities-hardcoded-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T20:25:15Z (retry_of=code-review-ppt-web-ui-facilities-hardcoded-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T14:35:17Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T20:25:15Z",
+      "retry_of": "code-review-ppt-web-ui-facilities-hardcoded-i18n",
+      "retry_round": 2,
+      "last_updated": "2026-12-14T02:31:58Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-facilities-ismanager-hardcoded-true",
       "action": "ppt web ui facilities ismanager hardcoded true",
       "owner_role": "pm-backend",
@@ -17440,6 +17533,21 @@
         "vector": "i18n",
         "generated": "2026-10-14"
       }
+    },
+    {
+      "id": "code-review-ppt-web-ui-faultlist-no-i18n-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-14: annotated already-on-dev/stale/dup by prior run; no remaining work — not claiming] [STALE: already i18n on dev commit a3a123f73] ppt web ui faultlist no i18n [retry 1/2 of failed code-review-ppt-web-ui-faultlist-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T00:25:58Z (retry_of=code-review-ppt-web-ui-faultlist-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T20:40:04Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T00:25:58Z",
+      "retry_of": "code-review-ppt-web-ui-faultlist-no-i18n",
+      "retry_round": 1,
+      "last_updated": "2026-12-14T02:31:58Z"
     },
     {
       "id": "code-review-ppt-web-ui-faulttimeline-no-i18n",
@@ -20050,6 +20158,21 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-suggested-q-hardcoded-en-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-14: annotated already-on-dev/stale/dup by prior run; no remaining work — not claiming] [DUPLICATE-ALREADY-ON-DEV] ppt web ui suggested q hardcoded en [retry 1/2 of failed code-review-ppt-web-ui-suggested-q-hardcoded-en]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T20:25:15Z (retry_of=code-review-ppt-web-ui-suggested-q-hardcoded-en reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T12:38:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T20:25:15Z",
+      "retry_of": "code-review-ppt-web-ui-suggested-q-hardcoded-en",
+      "retry_round": 1,
+      "last_updated": "2026-12-14T02:31:58Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-toast-copy-timer-no-cleanup",
       "action": "ppt web ui toast copy timer no cleanup",
       "owner_role": "pm-backend",
@@ -20330,6 +20453,21 @@
         "vector": "bug",
         "generated": "2026-11-01"
       }
+    },
+    {
+      "id": "code-review-price-map-mode-unvalidated-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-14: annotated already-on-dev/stale/dup by prior run; no remaining work — not claiming] [DUPLICATE-ALREADY-ON-DEV] price map mode unvalidated [retry 1/2 of failed code-review-price-map-mode-unvalidated]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T20:25:15Z (retry_of=code-review-price-map-mode-unvalidated reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T12:38:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T20:25:15Z",
+      "retry_of": "code-review-price-map-mode-unvalidated",
+      "retry_round": 1,
+      "last_updated": "2026-12-14T02:31:58Z"
     },
     {
       "id": "code-review-price-map-unthrottled-agg-dos",
@@ -23713,6 +23851,21 @@
       "dup_closed": "ab98ecf comparison-i18n-gap (dispatcher 2026-11-30)"
     },
     {
+      "id": "code-review-reality-web-compare-button-i18n-retry2",
+      "action": "[DISPATCHER-DROP 2026-12-14: annotated already-on-dev/stale/dup by prior run; no remaining work — not claiming] [DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web compare button i18n [retry 2/2 of failed code-review-reality-web-compare-button-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T00:25:58Z (retry_of=code-review-reality-web-compare-button-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T00:25:58Z",
+      "retry_of": "code-review-reality-web-compare-button-i18n",
+      "retry_round": 2,
+      "last_updated": "2026-12-14T02:31:58Z"
+    },
+    {
       "id": "code-review-reality-web-compare-url-unvalidated-body",
       "action": "reality web compare url unvalidated body",
       "owner_role": "pm-backend",
@@ -23939,6 +24092,21 @@
       "retry_of": "code-review-reality-web-comparison-tray-i18n",
       "retry_round": 1,
       "dup_closed": "ab98ecf comparison-i18n-gap (dispatcher 2026-11-30)"
+    },
+    {
+      "id": "code-review-reality-web-comparison-tray-i18n-retry2",
+      "action": "[DISPATCHER-DROP 2026-12-14: annotated already-on-dev/stale/dup by prior run; no remaining work — not claiming] [DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web comparison tray i18n [retry 2/2 of failed code-review-reality-web-comparison-tray-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T00:25:58Z (retry_of=code-review-reality-web-comparison-tray-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T00:25:58Z",
+      "retry_of": "code-review-reality-web-comparison-tray-i18n",
+      "retry_round": 2,
+      "last_updated": "2026-12-14T02:31:58Z"
     },
     {
       "id": "code-review-reality-web-comparison-unchecked-cast",
@@ -24849,6 +25017,21 @@
       "retry_of": "code-review-reality-web-listing-grid-empty-i18n",
       "retry_round": 1,
       "dup_closed": "ab98ecf comparison-i18n-gap (dispatcher 2026-11-30)"
+    },
+    {
+      "id": "code-review-reality-web-listing-grid-empty-i18n-retry2",
+      "action": "[DISPATCHER-DROP 2026-12-14: annotated already-on-dev/stale/dup by prior run; no remaining work — not claiming] [DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web listing grid empty i18n [retry 2/2 of failed code-review-reality-web-listing-grid-empty-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T00:25:58Z (retry_of=code-review-reality-web-listing-grid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T00:25:58Z",
+      "retry_of": "code-review-reality-web-listing-grid-empty-i18n",
+      "retry_round": 2,
+      "last_updated": "2026-12-14T02:31:58Z"
     },
     {
       "id": "code-review-reality-web-listing-page-ssr-crash",
@@ -41176,6 +41359,27 @@
       "dropped_reason": "not implementer-suitable (.research/ planning deliverable); re-route to research-routine planner; target hotspots already merged"
     },
     {
+      "id": "pm-scrum-master-promote-hotspot-refactor-plans-2026-11-30-retry1",
+      "action": "Promote refactor-listings-rs-hotspot + refactor-notification-rs-hotspot to score ≥3 so Phase 3 writes split plans — both patched iteratively without a decomposition commitment [retry 1/2 of failed pm-scrum-master-promote-hotspot-refactor-plans-2026-11-30]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-14T00:25:58Z (retry_of=pm-scrum-master-promote-hotspot-refactor-plans-2026-11-30 reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:38:00Z) | gc1-reconcile 2026-12-14T02:25:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T00:25:58Z",
+      "retry_of": "pm-scrum-master-promote-hotspot-refactor-plans-2026-11-30",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-14T02:25:46Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-promote-or-close-6-open-prs-2026-11-21",
       "action": "Promote-or-close the 6 open PRs (#3668 dependabot cargo group rebase, #3687/#3688 pm-integration drafts, #3676/#3677 mobile-rn i18n drafts, #3682 search-drainer) within 48h",
       "owner_role": "pm-scrum-master",
@@ -41768,6 +41972,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-28T18:24:09Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-review-draft-prs-3582-3585-3586-2026-11-17-retry2",
+      "action": "Review draft PRs #3582 (T33 quarantine tests), #3585 and #3586 (ppt-web locale churn plans), then mark ready or close [retry 2/2 of failed pm-scrum-master-review-draft-prs-3582-3585-3586-2026-11-17]",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T14:26:16Z (retry_of=pm-scrum-master-review-draft-prs-3582-3585-3586-2026-11-17 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T16:33:21Z) | gc1-reconcile 2026-12-14T02:25:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T14:26:16Z",
+      "retry_of": "pm-scrum-master-review-draft-prs-3582-3585-3586-2026-11-17",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-14T02:25:46Z"
       }
     },
     {
@@ -46013,6 +46238,27 @@
       "first_open_at": "2026-11-27T06:25:40Z",
       "retry_of": "stalled-review-pr-3380",
       "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-3380-retry2",
+      "action": "Stalled review: PR #3380 (reality-web analytics i18n) — 8d, no reviewDecision [retry 2/2 of failed stalled-review-pr-3380]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T18:27:53Z (retry_of=stalled-review-pr-3380 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T16:33:21Z) | gc1-reconcile 2026-12-14T02:25:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T18:27:53Z",
+      "retry_of": "stalled-review-pr-3380",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-14T02:25:46Z"
+      }
     },
     {
       "id": "stalled-review-pr-3443",
