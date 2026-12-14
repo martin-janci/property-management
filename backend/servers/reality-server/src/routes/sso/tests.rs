@@ -1,3 +1,26 @@
+// ============ Shared test support ============
+
+#[cfg(test)]
+mod test_support {
+    /// Assert that the serialized SSO error `body` contains none of `needles`.
+    ///
+    /// The SSO JSON error surface must never echo raw upstream / provider / DB
+    /// detail back to an unauthenticated caller. Every "no-leak" regression test
+    /// serializes the response body and asserts each sensitive fragment is
+    /// absent; factored here so the call sites across the sanitization,
+    /// pm-call-error and persistence modules share one assertion instead of each
+    /// re-spelling the serialize + `!contains` dance.
+    pub(super) fn assert_body_omits<T: serde::Serialize>(body: &T, needles: &[&str]) {
+        let serialized = serde_json::to_string(body).expect("serialize SsoError");
+        for needle in needles {
+            assert!(
+                !serialized.contains(needle),
+                "raw error detail `{needle}` leaked into client body: {serialized}"
+            );
+        }
+    }
+}
+
 // ============ Pending-session prune tests ============
 
 #[cfg(test)]
@@ -442,13 +465,14 @@ mod sso_callback_error_sanitization_tests {
             Some("Could not complete sign-in with the identity provider"),
         );
         // ...and no fragment of the raw upstream error reaches the client body.
-        let serialized = serde_json::to_string(&body.0).expect("serialize SsoError");
-        assert!(
-            !serialized.contains("invalid_client")
-                && !serialized.contains("client secret")
-                && !serialized.contains("reality-portal-prod")
-                && !serialized.contains("pm-oauth.internal"),
-            "raw upstream/provider error detail leaked into client body: {serialized}"
+        super::test_support::assert_body_omits(
+            &body.0,
+            &[
+                "invalid_client",
+                "client secret",
+                "reality-portal-prod",
+                "pm-oauth.internal",
+            ],
         );
     }
 
@@ -478,13 +502,7 @@ mod sso_callback_error_sanitization_tests {
             Some("Failed to create or update user"),
         );
         // ...and no fragment of the raw DB error reaches the client body.
-        let serialized = serde_json::to_string(&body.0).expect("serialize SsoError");
-        assert!(
-            !serialized.contains("portal_users")
-                && !serialized.contains("not-null")
-                && !serialized.contains("column"),
-            "raw DB error detail leaked into client body: {serialized}"
-        );
+        super::test_support::assert_body_omits(&body.0, &["portal_users", "not-null", "column"]);
     }
 }
 
@@ -718,11 +736,7 @@ mod sso_callback_pm_call_error_tests {
             body.0.error_description.as_deref(),
             Some("Could not retrieve your profile from the identity provider"),
         );
-        let serialized = serde_json::to_string(&body.0).expect("serialize SsoError");
-        assert!(
-            !serialized.contains("invalid_token") && !serialized.contains("pm-oauth.internal"),
-            "raw upstream error detail leaked into client body: {serialized}"
-        );
+        super::test_support::assert_body_omits(&body.0, &["invalid_token", "pm-oauth.internal"]);
     }
 }
 
@@ -1288,19 +1302,16 @@ mod sso_persistence_db_error_leak_tests {
         );
 
         // No fragment of the raw DB error may reach the client body.
-        let serialized = serde_json::to_string(&body.0).expect("serialize SsoError");
-        for needle in [
-            "portal_sessions",
-            "portal_sessions_user_id_fkey",
-            "constraint",
-            "foreign key",
-            "error returned from database",
-        ] {
-            assert!(
-                !serialized.contains(needle),
-                "raw DB error detail `{needle}` leaked into client body: {serialized}"
-            );
-        }
+        super::test_support::assert_body_omits(
+            &body.0,
+            &[
+                "portal_sessions",
+                "portal_sessions_user_id_fkey",
+                "constraint",
+                "foreign key",
+                "error returned from database",
+            ],
+        );
     }
 
     /// Source-level regression lock mirroring the grep guard the db-error-leak
