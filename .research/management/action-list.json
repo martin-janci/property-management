@@ -1241,17 +1241,6 @@
       "source": "pm-analysis 2026-12-14"
     },
     {
-      "id": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
-      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch) — verify required CI contexts are green, then let auto-approve-pr.yml merge them",
-      "owner_role": "pm-devops",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-14"
-    },
-    {
       "id": "pm-devops-cron-the-quarantine-cadence-summary-check-quarantine-age-py-summary-we-2026-12-14",
       "action": "Cron the quarantine-cadence summary (`check-quarantine-age.py --summary`) weekly on Monday 02:00 UTC, posting the grep-friendly token line into the daily brief so drift can't accumulate silently",
       "owner_role": "pm-devops",
@@ -1429,6 +1418,26 @@
       "first_open_at": "2026-12-14T04:26:38Z",
       "retry_of": "code-review-reality-web-comparison-tray-i18n",
       "retry_round": 2
+    },
+    {
+      "id": "gh-issue-4075",
+      "action": "Follow-up: record_trend leaks raw Postgres FK error for unknown metric_name (PR #4056) (Closes #4075)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-14T06:29:31Z (#4075)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T06:29:31Z",
+      "issue_ref": {
+        "number": 4075,
+        "url": "https://github.com/martin-janci/property-management/issues/4075",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
     }
   ],
   "generated": "2026-12-14T04:05:00Z"

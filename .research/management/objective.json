@@ -5,7 +5,7 @@
   "last_action": "keep",
   "reason": "current target still has claimable work",
   "stats_at_selection": {
-    "open": 7,
-    "claimable": 7
+    "open": 6,
+    "claimable": 2
   }
 }
