@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-14T02:32:19Z",
+  "archived_at": "2026-12-14T02:40:46Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -5812,6 +5812,21 @@
         "merged_at": null,
         "at": "2026-11-30T04:24:43Z"
       }
+    },
+    {
+      "id": "code-review-api-core-scheduler-no-panic-isolation-retry1",
+      "action": "[DISPATCHER-DONE 2026-12-14: implementer verified already-on-dev; resolved out of band] api core scheduler no panic isolation [retry 1/2 of failed code-review-api-core-scheduler-no-panic-isolation]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-api-core-scheduler-no-panic-isolation reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T02:59:01Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-api-core-scheduler-no-panic-isolation",
+      "retry_round": 1,
+      "last_updated": "2026-12-14T02:40:07Z"
     },
     {
       "id": "code-review-api-core-scheduler-no-panic-supervision",
@@ -17009,6 +17024,21 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-document-hooks-hardcoded-sk-retry2",
+      "action": "[DISPATCHER-DONE 2026-12-14: implementer verified already-on-dev; resolved out of band] ppt web ui document hooks hardcoded sk [retry 2/2 of failed code-review-ppt-web-ui-document-hooks-hardcoded-sk]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-ppt-web-ui-document-hooks-hardcoded-sk reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T22:41:39Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-ppt-web-ui-document-hooks-hardcoded-sk",
+      "retry_round": 2,
+      "last_updated": "2026-12-14T02:40:07Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-documents-hardcoded-sk",
       "action": "ppt web ui documents hardcoded sk",
       "owner_role": "pm-tech-lead",
@@ -18649,6 +18679,21 @@
         "merged_at": null,
         "at": "2026-11-29T22:29:17Z"
       }
+    },
+    {
+      "id": "code-review-ppt-web-ui-my-unit-page-no-i18n-states-retry1",
+      "action": "[DISPATCHER-DONE 2026-12-14: implementer verified already-on-dev; resolved out of band] ppt web ui my unit page no i18n states [retry 1/2 of failed code-review-ppt-web-ui-my-unit-page-no-i18n-states]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-ppt-web-ui-my-unit-page-no-i18n-states reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T20:39:23Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-ppt-web-ui-my-unit-page-no-i18n-states",
+      "retry_round": 1,
+      "last_updated": "2026-12-14T02:40:07Z"
     },
     {
       "id": "code-review-ppt-web-ui-native-confirm-dialogs",
@@ -23454,6 +23499,21 @@
       }
     },
     {
+      "id": "code-review-reality-web-agency-slug-i18n-retry2",
+      "action": "[DISPATCHER-DONE 2026-12-14: implementer verified already-on-dev; resolved out of band] reality web agency slug i18n [retry 2/2 of failed code-review-reality-web-agency-slug-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-reality-web-agency-slug-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T22:41:39Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-reality-web-agency-slug-i18n",
+      "retry_round": 2,
+      "last_updated": "2026-12-14T02:40:07Z"
+    },
+    {
       "id": "code-review-reality-web-agency-slug-no-i18n",
       "action": "reality web agency slug no i18n",
       "owner_role": "pm-backend",
@@ -25782,6 +25842,21 @@
       }
     },
     {
+      "id": "code-review-reality-web-realtor-flow-no-i18n-retry1",
+      "action": "[DISPATCHER-DONE 2026-12-14: implementer verified already-on-dev; resolved out of band] reality web realtor flow no i18n [retry 1/2 of failed code-review-reality-web-realtor-flow-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T18:27:53Z (retry_of=code-review-reality-web-realtor-flow-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T10:39:31Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T18:27:53Z",
+      "retry_of": "code-review-reality-web-realtor-flow-no-i18n",
+      "retry_round": 1,
+      "last_updated": "2026-12-14T02:40:07Z"
+    },
+    {
       "id": "code-review-reality-web-realtor-hub-analytics-i18n",
       "action": "reality web realtor hub analytics i18n",
       "owner_role": "pm-backend",
@@ -25851,6 +25926,21 @@
         "merged_at": null,
         "at": "2026-11-29T16:23:40Z"
       }
+    },
+    {
+      "id": "code-review-reality-web-realtor-id-mock-data-retry1",
+      "action": "[DISPATCHER-DONE 2026-12-14: implementer verified already-on-dev; resolved out of band] reality web realtor id mock data [retry 1/2 of failed code-review-reality-web-realtor-id-mock-data]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T20:25:15Z (retry_of=code-review-reality-web-realtor-id-mock-data reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T14:35:17Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T20:25:15Z",
+      "retry_of": "code-review-reality-web-realtor-id-mock-data",
+      "retry_round": 1,
+      "last_updated": "2026-12-14T02:40:07Z"
     },
     {
       "id": "code-review-reality-web-realtor-id-no-i18n",
