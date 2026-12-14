@@ -1362,8 +1362,7 @@ mod mobile_sso_error_leak_tests {
 
     // A leaky PM response body: carries provider-internal detail that must never
     // reach an unauthenticated SSO caller.
-    const LEAK: &str =
-        "SECRET_LEAK client secret for client_id reality-portal-prod rejected by \
+    const LEAK: &str = "SECRET_LEAK client secret for client_id reality-portal-prod rejected by \
          issuer https://pm-oauth.internal/introspect";
 
     /// Spin a throwaway PM stub on 127.0.0.1 answering `/introspect` (POST) and
@@ -1402,8 +1401,9 @@ mod mobile_sso_error_leak_tests {
         let pool = sqlx::postgres::PgPoolOptions::new()
             .connect_lazy("postgres://localhost/reality_mobile_sso_test")
             .expect("lazy pool");
-        let tenant_cache =
-            std::sync::Arc::new(api_core::middleware::TenantResolutionCache::new(60, 60, 1000));
+        let tenant_cache = std::sync::Arc::new(api_core::middleware::TenantResolutionCache::new(
+            60, 60, 1000,
+        ));
         let rate_limiters = std::sync::Arc::new(api_core::middleware::TenantRateLimiterSet::new());
         let mut state =
             AppState::new(pool, tenant_cache, rate_limiters).expect("build test AppState");

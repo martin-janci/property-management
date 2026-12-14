@@ -1390,7 +1390,9 @@ pub async fn sync_session(
     // logged server-side only (see `sso_callback_pm_call_error`).
     let token_info = introspect_pm_token(&state, &request.pm_token)
         .await
-        .map_err(|e| sso_callback_pm_call_error(e, "pm_session_invalid", "PM session is invalid"))?;
+        .map_err(|e| {
+            sso_callback_pm_call_error(e, "pm_session_invalid", "PM session is invalid")
+        })?;
 
     // If PM token is inactive, invalidate the portal session. The
     // invalidation error MUST NOT be swallowed: if the portal session cannot
