@@ -13173,6 +13173,28 @@
       "merge_attempted_at": "2026-09-27T14:30:58Z"
     },
     {
+      "task_id": "code-review-ppt-web-core-dispute-draft-crossuser-leak",
+      "branch": "auto-impl/code-review-ppt-web-core-dispute-draft-c-81847d87",
+      "status": "merged",
+      "claimed_at": "2026-12-14T22:32:36Z",
+      "last_updated": "2026-12-15T00:33:53Z",
+      "status_changed_at": "2026-12-15T00:33:53Z",
+      "pr_number": 4132,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4132",
+      "merged_at": "2026-12-15T00:33:37Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4132 status=done specialist=react-web scope_drift=true code_reuse_warn=none note=dispute-filing draft used a global localStorage key (ppt-dispute-filing-draft) leaking User A draft into User B form on non-logout session ends; fixed by namespacing per-user key disputeFilingDraftKey(user.id); IG3 two-commit test/fix; verify OK b522578",
+      "reviewer_summary": "verdict=approve head_oid=0d7f7243c8026771c994f8048903e8ffe454ff66 note=per-user namespacing fix for dispute-draft localStorage cross-user leak + regression test; CI green; scope clean",
+      "last_reviewed_oid": "0d7f7243c8026771c994f8048903e8ffe454ff66",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-15T00:33:00Z"
+    },
+    {
       "task_id": "code-review-ppt-web-core-disputes-uidispute-nonnull-crash",
       "branch": "auto-impl/code-review-ppt-web-core-disputes-uidisp-c6b87608",
       "status": "failed",
@@ -46350,5 +46372,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-15T00:28:36Z"
+  "archived_at": "2026-12-15T00:33:53Z"
 }
