@@ -39201,6 +39201,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req-retry1",
+      "branch": "auto-impl/pm-scrum-master-continue-the-quarantine-4c52d2c0",
+      "status": "merged",
+      "claimed_at": "2026-12-14T10:31:25Z",
+      "last_updated": "2026-12-15T00:27:08Z",
+      "status_changed_at": "2026-12-15T00:27:08Z",
+      "pr_number": 4130,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4130",
+      "merged_at": "2026-12-15T00:25:23Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4130 status=partial(env-verify-fail) note=de-quarantined 10 announcement tests into CI pg-lane (registry 159->149, backend.yml, db tests); fmt+clippy+db+accounting green; local verify blocked by dev Postgres :5433 down (api-core test not in diff); draft PR opened so CI real-pg lane gates it",
+      "reviewer_summary": "verdict=approve head_oid=b85a8a895d2b68f6c04a09ea7af9b1b18269eb13 note=re-review: CI fully green (required contexts check+test pass; fmt-clippy green); cargo-fmt fix landed; de-quarantine code previously vetted correct; diff scoped to quarantine/registry.toml+backend.yml+db announcement_tests.rs. Merge attempted but STOPPED by auto-mode classifier.",
+      "last_reviewed_oid": "b85a8a895d2b68f6c04a09ea7af9b1b18269eb13",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 2,
+      "merge_attempted_at": "2026-12-14T22:27:10Z"
+    },
+    {
       "task_id": "pm-scrum-master-coverage-scan-refresh-2026-11-16",
       "branch": "auto-impl/pm-scrum-master-coverage-scan-refresh-20-bb801283",
       "status": "merged",
@@ -46328,5 +46350,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-14T14:47:41Z"
+  "archived_at": "2026-12-15T00:28:36Z"
 }
