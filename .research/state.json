@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-14T04:05:00Z",
-  "last_run_ms": 300000,
-  "last_pr_seen": 4118,
+  "last_run_iso": "2026-12-15T04:05:00Z",
+  "last_run_ms": 1380000,
+  "last_pr_seen": 4132,
   "last_issue_seen": 4075,
-  "last_commit_sha": "33aae39d3703eb3e2f3b4fc45a8705e9c5cadeae",
+  "last_commit_sha": "5215daf1b0bd07d01df2ecd5371257f075680f38",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -858,14 +858,14 @@
       "recent_churn": 72
     },
     "backend/servers/reality-server/src/routes/sso/tests.rs": {
-      "runs_seen": 2,
-      "last_seen": "2026-12-14",
-      "recent_churn": 1222
+      "runs_seen": 3,
+      "last_seen": "2026-12-15",
+      "recent_churn": 1548
     },
     "backend/servers/reality-server/src/routes/sso/mod.rs": {
-      "runs_seen": 1,
-      "last_seen": "2026-12-11",
-      "recent_churn": 1220
+      "runs_seen": 2,
+      "last_seen": "2026-12-15",
+      "recent_churn": 1586
     },
     "frontend/apps/mobile/src/locales/cs.json": {
       "runs_seen": 1,
@@ -896,6 +896,11 @@
       "runs_seen": 1,
       "last_seen": "2026-12-13",
       "recent_churn": 2
+    },
+    "backend/servers/reality-server/src/routes/sso/sessions.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-15",
+      "recent_churn": 280
     }
   },
   "seen_signals": [
@@ -1005,6 +1010,7 @@
     "churn-hotspot-backend/servers/reality-server/src/routes/price_map.rs",
     "churn-hotspot-backend/servers/reality-server/src/routes/sso.rs",
     "churn-hotspot-backend/servers/reality-server/src/routes/sso/mod.rs",
+    "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs",
     "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
     "churn-hotspot-backend/servers/reality-server/src/services/search_alert_drainer.rs",
     "churn-hotspot-backend/servers/reality-server/src/util/errors.rs",
@@ -1368,6 +1374,7 @@
     "code-review-reality-server-sso-per-call-client-no-timeout",
     "code-review-reality-server-sso-session-401-on-db-error",
     "code-review-reality-server-submit-report-no-rate-limit",
+    "code-review-reality-server-sync-backend-err-dupe-session",
     "code-review-reality-web-agency-errorstate-i18n",
     "code-review-reality-web-agency-gradient-color-unsanitized",
     "code-review-reality-web-agency-href-scheme-xss",
@@ -1704,9 +1711,11 @@
     "stalled-review-pr-3987",
     "stalled-review-pr-4000",
     "stalled-review-pr-4006",
+    "stalled-review-pr-4016",
     "stalled-review-pr-4018",
     "stalled-review-pr-4019",
     "stalled-review-pr-4024",
+    "stalled-review-pr-4025",
     "stalled-review-pr-988",
     "standing-scan-admin-web-noop-save-paths",
     "standing-scan-aml-review-decision-cast",
@@ -1780,7 +1789,7 @@
   "review_cursor": {
     "api-handlers": "2026-12-12",
     "api-core": "2026-12-08",
-    "reality-server": "2026-12-14",
+    "reality-server": "2026-12-15",
     "ppt-web-ui": "2026-12-07",
     "ppt-web-core": "2026-12-09",
     "reality-web": "2026-12-06",
@@ -1788,8 +1797,8 @@
     "mobile-native-kmp": "2026-12-05"
   },
   "stats": {
-    "runs": 146,
-    "vectors_created": 671,
+    "runs": 147,
+    "vectors_created": 675,
     "plans_created": 42,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1805,20 +1814,20 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 5,
+    "next_index": 6,
     "role_last_run": {
       "pm-tech-lead": "2026-12-09",
       "pm-backend": "2026-12-10",
       "pm-frontend": "2026-12-11",
       "pm-qa": "2026-12-12",
       "pm-devops": "2026-12-14",
-      "pm-security": "2026-12-06",
+      "pm-security": "2026-12-15",
       "pm-data": "2026-12-07",
       "pm-integration": "2026-12-08",
-      "pm-scrum-master": "2026-12-14"
+      "pm-scrum-master": "2026-12-15"
     }
   },
   "coverage_cursor": {
-    "next_index": 1
+    "next_index": 2
   }
 }

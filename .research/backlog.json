@@ -19336,18 +19336,20 @@
       "status": "open",
       "sources": [
         "churn-hotspot 2026-12-11 (PR #4000 test-lift)",
-        "churn-hotspot 2026-12-14 (PR #4104 Path= dedup)"
+        "churn-hotspot 2026-12-14 (PR #4104 Path= dedup)",
+        "churn-hotspot 2026-12-15 (PRs #4122 #4125 #4131)"
       ],
       "evidence": [
         "first cycle 2026-12-11: new test module from sso.rs lift, 1222 lines added",
         "second cycle 2026-12-14: PR #4104 dedup Path= extraction in sso cookie tests",
-        "repeated churn on a test module ~2wk after it was created — tracking for stability signal; not actionable yet unless a third cycle lands"
+        "repeated churn on a test module ~2wk after it was created — tracking for stability signal; not actionable yet unless a third cycle lands",
+        "repeated-churn 2026-12-15 — runs_seen=2→3 (PRs #4122 #4125 #4131 — 326 LOC of churn; test-dedup seam still live post-sanitize cycle, Track-1 note in #4131 acknowledged the sub-pattern)"
       ],
       "files": [
         "backend/servers/reality-server/src/routes/sso/tests.rs"
       ],
       "created_at": "2026-12-14",
-      "updated_at": "2026-12-14",
+      "updated_at": "2026-12-15",
       "plan": null
     },
     {
@@ -19406,6 +19408,88 @@
         "assignment_status": "failed",
         "pr_number": null
       }
+    },
+    {
+      "id": "stalled-review-pr-4025",
+      "title": "stalled review: PR #4025 fix(backend) migration 00252 collision + yanked pin-project-lite (7d idle, both root causes resolved on dev)",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "status": "needs-human-judgement",
+      "sources": [
+        "PR #4025",
+        "stalled-review 2026-12-15"
+      ],
+      "evidence": [
+        "PR #4025 created 2026-12-07T08:31:13Z, 7 days open, reviewDecision=null, author=martin-janci — 5th near-duplicate migration-collision retry (also #4006 #4018 #4019 #4024). Root causes both already resolved on dev (00252 renumber via #3996-equivalent landed, pin-project-lite yank addressed in cargo lockfile bumps). Needs close-vs-rebase decision."
+      ],
+      "files": [],
+      "created_at": "2026-12-15",
+      "updated_at": "2026-12-15",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-4016",
+      "title": "stalled review: PR #4016 pm-qa worker-supervision contract test template (9d idle, template possibly obsoleted by #4129 syndication drain supervision)",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4016",
+        "stalled-review 2026-12-15"
+      ],
+      "evidence": [
+        "PR #4016 created 2026-12-05T09:25:49Z, 9 days open, reviewDecision=null, author=martin-janci — worker-supervision contract test template for #3794 report/automation workers. PR #4129 (merged 2026-12-14) already supervised the syndication drain worker; #4016 may need rebase or be partly obsolete."
+      ],
+      "files": [],
+      "created_at": "2026-12-15",
+      "updated_at": "2026-12-15",
+      "plan": null
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs",
+      "title": "reality-server routes/sso/sessions.rs: 280 LOC first-run churn (initial extraction via PR #4124 pending SSO session store carve)",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4124",
+        "churn-hotspot 2026-12-15"
+      ],
+      "evidence": [
+        "churn-hotspot 2026-12-15 — first-run hotspot (280 LOC, new file). Extracted from sso/mod.rs via #4124 to carve pending SSO session store bounds. Not yet repeated — baseline only. Watch for runs_seen≥2 before scoring further."
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/sessions.rs"
+      ],
+      "created_at": "2026-12-15",
+      "updated_at": "2026-12-15",
+      "plan": null
+    },
+    {
+      "id": "code-review-reality-server-sync-backend-err-dupe-session",
+      "title": "reality-server sync_session mints a duplicate live session on refresh_session SessionLookupError::Backend (DB outage) — PR #4125 backend-outage-not-401 hardening only applied to get_session/refresh_session",
+      "vector": "bug",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "ppt-dev-review 2026-12-15 (segment reality-server)"
+      ],
+      "evidence": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs:1336-1366 — sync_session matches refresh_session(portal_session) with Err(_) and unconditionally mints a NEW mobile session via create_mobile_session. A SessionLookupError::Backend (transient DB outage) is silently converted into a duplicate live session instead of a 500; when the DB recovers the original portal_session may still be valid, leaving two live sessions for the same user (the opposite of the invariant inactive_pm_token_response protects at :1237-1262).",
+        "backend/servers/reality-server/src/routes/sso/mod.rs:771-779 — session_lookup_status already distinguishes NotFound (401) from Backend (500) and is wired into get_session/refresh_session (lines 802, 828). The sync_session branch does not consult it, so the PR #4125 backend-outage-not-401 hardening was only applied partially.",
+        "backend/servers/reality-server/src/routes/sso/tests.rs — no test exercises sync_session when refresh_session returns SessionLookupError::Backend; sync_session_invalidation_tests (:349-) only covers the PM-inactive invalidation branch. The regression cannot be caught by the existing suite (test-gap)."
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs",
+        "backend/servers/reality-server/src/routes/sso/tests.rs"
+      ],
+      "created_at": "2026-12-15",
+      "updated_at": "2026-12-15",
+      "plan": null
     }
   ],
   "generated": "2026-12-11T04:00:00Z"

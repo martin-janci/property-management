@@ -800,10 +800,12 @@
       "priority": "medium",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-11-30",
-      "first_open_at": "2026-11-30T04:13:05Z"
+      "first_open_at": "2026-11-30T04:13:05Z",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "Track-3 rescoped-out via #4100 2026-12-12 — kmp-variant backlog dispositioned; dedup no longer load-bearing"
     },
     {
       "id": "code-review-reality-server-import-jobs-total-pagelen",
@@ -830,10 +832,12 @@
       "priority": "medium",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-01",
-      "first_open_at": "2026-12-01T04:13:46Z"
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "Track-3 formally declared out-of-scope via #4100 rescope note 2026-12-12 — row closable as \"declared\""
     },
     {
       "id": "pm-backend-add-a-regression-test-for-3975-covering-the-scheduler-s-skip",
@@ -1126,7 +1130,7 @@
       "action": "api core syndication worker missing [retry 1/2 of failed code-review-api-core-syndication-worker-missing]",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-api-core-syndication-worker-missing reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T02:59:01Z)",
       "deadline": null,
       "dependency": null,
@@ -1134,7 +1138,9 @@
       "first_open_at": "2026-12-13T22:24:57Z",
       "retry_of": "code-review-api-core-syndication-worker-missing",
       "retry_round": 1,
-      "last_updated": "2026-12-14T10:31:25Z"
+      "last_updated": "2026-12-14T10:31:25Z",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "PR #4129 (supervise syndication drain worker) — merged 2026-12-14"
     },
     {
       "id": "pm-scrum-master-mark-the-two-mobile-native-disposition-action-list-items-done-track-3-2026-12-14",
@@ -1143,9 +1149,11 @@
       "priority": "medium",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "done",
       "deadline": null,
-      "source": "pm-analysis 2026-12-14"
+      "source": "pm-analysis 2026-12-14",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "Executed this run — see new mark-done items for the two kmp-unblock duplicates"
     },
     {
       "id": "pm-scrum-master-fold-the-sso-tests-rs-multi-touch-pattern-into-track-1-notes-as-a-test-2026-12-14",
@@ -1154,9 +1162,11 @@
       "priority": "low",
       "dependency": "none",
       "depends_on": [],
-      "status": "in-progress",
+      "status": "done",
       "deadline": null,
-      "source": "pm-analysis 2026-12-14"
+      "source": "pm-analysis 2026-12-14",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "PR #4131 (record sso/tests.rs test-dedup seam in Track-1 notes) — merged 2026-12-14"
     },
     {
       "id": "pm-devops-open-a-fresh-cloud-runner-kmp-egress-tracking-issue-per-the-track3-mob-2026-12-14",
@@ -1206,7 +1216,7 @@
       "action": "Add a push/* CODEOWNERS entry (pm-backend + pm-qa) so push-subtree PRs (#3771 fcm, #3772 voice-webhook, future apns) get automatic reviewer attachment. [retry 2/2 of failed pm-devops-push-subtree-codeowners-2026-11-24]",
       "owner_role": "pm-devops",
       "priority": "medium",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-retry-remint 2026-12-14T10:27:06Z (retry_of=pm-devops-push-subtree-codeowners-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T12:37:19Z)",
       "deadline": null,
       "dependency": null,
@@ -1214,7 +1224,9 @@
       "first_open_at": "2026-12-14T10:27:06Z",
       "retry_of": "pm-devops-push-subtree-codeowners-2026-11-24",
       "retry_round": 2,
-      "last_updated": "2026-12-14T10:31:25Z"
+      "last_updated": "2026-12-14T10:31:25Z",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "PR #4128 (push-subtree CODEOWNERS entry retry2) — merged 2026-12-14"
     },
     {
       "id": "code-review-ppt-web-core-iot-ws-token-in-url",
@@ -1239,7 +1251,7 @@
       "action": "ppt web core dispute draft crossuser leak",
       "owner_role": "pm-security",
       "priority": "medium",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d ppt-web-core score=3 vector=security)",
       "deadline": null,
       "dependency": null,
@@ -1250,7 +1262,9 @@
         "score": 3,
         "vector": "security",
         "generated": "2026-10-03"
-      }
+      },
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "PR #4132 (namespace dispute draft per user) — merged 2026-12-15"
     },
     {
       "id": "code-review-api-handlers-verify-email-token-nonatomic-consume",
@@ -1515,7 +1529,139 @@
       "first_open_at": "2026-12-14T22:29:32Z",
       "retry_of": "code-review-reality-web-comparison-tray-i18n",
       "retry_round": 2
+    },
+    {
+      "id": "pm-scrum-master-shepherd-the-third-ssors-seam-carve-sso-callback-persistence-seam-now-th-2026-12-15",
+      "action": "Shepherd the THIRD sso.rs seam carve (SSO callback-persistence seam, now that #4124 carved pending-session storage and #4053 carved role-mapping — mod.rs itself must be reduced before the modules-under-watch counter can flip from 2/6 to 3/6)",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-verify-pr-4130s-de-quarantined-announcement-tests-lower-the-registry-row-2026-12-15",
+      "action": "Verify PR #4130's de-quarantined announcement tests lower the registry row count accordingly (registry.toml should drop N announcement rows) and re-run check-quarantine-age.py --summary to confirm the pm-backend 157 pole updates",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-close-out-the-mark-the-two-mobile-native-disposition-action-list-items-d-2026-12-15",
+      "action": "Close out the 'mark the two mobile-native disposition action-list items done' row now that track-3 is formally rescoped-out (#4100 2026-12-12) AND the follow-up pm-devops fresh-cloud-runner-KMP-egress issue is pending",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15",
+      "action": "Dispatch the 4 stalled dependabot bumps (~32d) + still-open #4116/#4110 through the 2-min auto-approve gate, same cadence as the past week's #4113/#4114/#4109 re-lands",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15",
+      "action": "Watch migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025, 7–12d, carbon-copies) — pick one canonical PR, close the other four pointing at it; schedule the CI duplicate-migration-prefix guard (pm-backend-add-ci-guard-* action-list row) ahead of them",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-audit-the-fire-and-forget-workers-now-that-4129-supervised-syndication-d-2026-12-15",
+      "action": "Audit the fire-and-forget workers now that #4129 supervised syndication_drain: list every other spawn site, confirm each either uses the worker supervisor OR has an explicit rationale in sprint-status Track-1 notes",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-security-security-sweep-of-the-new-sso-sessionsrs-pr-4124-280-loc-audit-pending-s-2026-12-15",
+      "action": "Security sweep of the new sso/sessions.rs (PR #4124, 280 LoC) — audit pending-session store upper bound per IP/tenant, pending-session TTL vs cleanup cadence, and that eviction cannot drop a legitimate session held by a concurrent exchange call",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-security-harden-the-dispute-draft-crossuser-leak-regression-pr-4132-added-filedis-2026-12-15",
+      "action": "Harden the dispute-draft crossuser-leak regression (PR #4132 added FileDisputePageRoute.crossuser-draft.test.tsx 113 LoC on ppt-web side) with a reality-server-side counterpart — the same crossuser surface may exist on the public inquiry/listing-draft endpoint",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-security-sweep-all-pm-call-error-paths-outside-sso-for-the-typed-400-sanitize-pat-2026-12-15",
+      "action": "Sweep all PM-call error paths outside SSO for the typed-400/sanitize pattern (#4125 sso/mobile/exchange/sync + #4127 record_trend FK) — financial.rs, lease.rs, llm_document.rs are the next watch-module hotspots",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-security-plan-the-2-pm-security-owned-rls-penetration-quarantine-rows-unchanged-s-2026-12-15",
+      "action": "Plan the 2 pm-security-owned RLS/penetration quarantine rows (unchanged since the 2026-12-06 role run) for a dedicated FIX+DELETE PR well ahead of the 2027-02-19 (66 days) deadline — prefer a smaller boundary assertion over bumping `due`",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-security-promote-the-record-trend-typed-400-4127-into-a-cross-server-policy-any-u-2026-12-15",
+      "action": "Promote the record_trend typed-400 (#4127) into a cross-server policy — any 'unknown FK' from a validated input must become a typed 400, not a 500 or raw body",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z"
     }
   ],
-  "generated": "2026-12-14T04:05:00Z"
+  "generated": "2026-12-15T04:05:00Z"
 }

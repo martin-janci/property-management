@@ -1,0 +1,216 @@
+{
+  "generated": "2026-12-15T04:05:00Z",
+  "signals": [
+    {
+      "id": "stalled-review-pr-4025",
+      "type": "stalled-review",
+      "source": "PR #4025",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4025 fix(backend): unblock dev CI — migration 252 collision + pin-project-lite yank — created 2026-12-07T08:31:13Z, 7 days open, reviewDecision=null, author=martin-janci; one of 5 near-duplicate migration-collision retry PRs sitting idle on dev (#4006, #4018, #4019, #4024, #4025 — same root cause already fixed on dev)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dx"
+    },
+    {
+      "id": "stalled-review-pr-4016",
+      "type": "stalled-review",
+      "source": "PR #4016",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4016 pm-qa-worker-supervision-contract-test-2026-12-04: worker-supervision contract test template (#3794 report/automation workers) — created 2026-12-05T09:25:49Z, 9 days open with no reviewDecision; the worker-supervision pattern was further extended by PR #4129 (merged today supervising syndication drain) so this template PR may now be redundant or need rebase"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dx"
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs",
+      "type": "churn-hotspot",
+      "source": "commit log 2026-12-14 → 2026-12-15 (PR #4124)",
+      "score_delta": 1,
+      "evidence": [
+        "churn-hotspot 2026-12-15: new file 280 LOC (initial extraction via #4124 — pending SSO session store carved out of sso/mod.rs); first-run hotspot"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/mod.rs",
+      "type": "churn-hotspot",
+      "source": "commit log 2026-12-14 → 2026-12-15 (PRs #4122 #4124 #4125)",
+      "score_delta": 0,
+      "evidence": [
+        "churn-hotspot 2026-12-15 (PRs #4122 #4124 #4125 — 366 LOC): cumulative re-emit; sso/mod.rs runs_seen will advance 1→2 (dedup/sanitize + session-extract cycle)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "cumulative_reemit": true
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "churn-hotspot",
+      "source": "commit log 2026-12-14 → 2026-12-15 (PRs #4122 #4125 #4131)",
+      "score_delta": 0,
+      "evidence": [
+        "churn-hotspot 2026-12-15 (PRs #4122 #4125 #4131 — 326 LOC): cumulative re-emit; sso/tests.rs runs_seen will advance 2→3 (test-dedup seam still live; pm-scrum-master Track-1 note landed in #4131)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "cumulative_reemit": true
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "repeated-churn",
+      "source": "hotspot_history runs_seen=2 → 3 (PRs #4000 test-lift, #4104 Path= dedup, #4125 sanitize + #4131 Track-1 note)",
+      "score_delta": 0,
+      "evidence": [
+        "repeated-churn 2026-12-15: hotspot_history runs_seen=2 at entry → will advance to 3; cumulative re-emit (no new score_delta)"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "cumulative_reemit": true
+    },
+    {
+      "id": "code-review-reality-server-sync-backend-err-dupe-session",
+      "type": "code-review-finding",
+      "source": "ppt-dev-review 2026-12-15 (segment reality-server, churn-aligned)",
+      "score_delta": 2,
+      "evidence": [
+        "backend/servers/reality-server/src/routes/sso/mod.rs:1336-1366 — sync_session matches refresh_session(portal_session) with Err(_) and unconditionally mints a NEW mobile session via create_mobile_session. A SessionLookupError::Backend (transient DB outage) is silently converted into a duplicate live session instead of a 500; when the DB recovers the original portal_session may still be valid, leaving two live sessions for the same user (the opposite of the invariant inactive_pm_token_response protects at :1237-1262).",
+        "backend/servers/reality-server/src/routes/sso/mod.rs:771-779 — session_lookup_status already distinguishes NotFound (401) from Backend (500) and is wired into get_session/refresh_session (lines 802, 828). The sync_session branch does not consult it, so the PR #4125 backend-outage-not-401 hardening was only applied partially.",
+        "backend/servers/reality-server/src/routes/sso/tests.rs — no test exercises sync_session when refresh_session returns SessionLookupError::Backend; sync_session_invalidation_tests (:349-) only covers the PM-inactive invalidation branch. The regression cannot be caught by the existing suite (test-gap)."
+      ],
+      "confidence": "high",
+      "candidate_vector": "bug"
+    }
+  ],
+  "auto_fix_actions": [],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f brief && head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "staged state advanced vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "unique backlog ids",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no non-cumulative re-emit with nonzero score",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-cap",
+      "passed": true,
+      "command": "no score > 8",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5-decay",
+      "passed": true,
+      "command": "no open items older than 14d (decay vacuously ok)",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "no new plans this run",
+      "observed": "0 plans",
+      "expected": "0 plans"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "new plans <= 2",
+      "observed": "0 new plans",
+      "expected": "<= 2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "only .research/ staged",
+      "observed": "0 files outside",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets/private hosts",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md byte-identical to regen",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "phase-failure honesty",
+      "observed": "no failures recorded",
+      "expected": "match"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior plans present",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive only grows",
+      "observed": "24 >= 24",
+      "expected": ">= HEAD"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "triage digest byte-identical to regen",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix discipline",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts + cursors valid",
+      "observed": "AL=0 RK=0 PS=0 PC=0 CC_NOW=2<13",
+      "expected": "all ok"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram secret",
+      "observed": "0",
+      "expected": "0"
+    }
+  ]
+}

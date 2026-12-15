@@ -1,66 +1,64 @@
-# pm-scrum-master — 2026-12-14
+# pm-scrum-master — 2026-12-15
+
+> Rotating-run co-synthesis (always-on). Last run 2026-12-15 supersedes 2026-12-14.
 
 ## Summary
 
-Steady 19-PR hardening cycle — 5 code-review retries landed on dev, three stalled dependabot re-lands cleared backlog (sqlx 0.9.1 #4113, cargo-minor-patch #4114, npm-minor-patch partial #4109), and mobile-locale parity was restored cs/de/en (#4098/#4101/#4102). Track-1 (modules under watch) saw a second SSO-tests seam carve (#4104 Path= extraction + #4103 SSO-callback error-mapping dedup) but the 2/6 counter stays put until sso.rs itself is split. Track-3 (mobile-native) is now formally rescoped-out per #4100 shepherd note.
+Steady 14-PR hardening cycle — quarantine drift reconciled end-to-end (#4119 counter sync, #4120 weekly cron, #4123 cadence-doc align), a second SSO decomposition seam landed (#4124 pending-session store → sso/sessions.rs, counter still 2/6 pending a mod.rs split), and worker-supervision extended to syndication drain (#4129). Track-3 bookkeeping closed (#4132 dispute-draft namespace per-user; the two mobile-native disposition rows now cleanly closable).
 
-## Next actions
+## Shipped since last run (14 PRs)
 
-1. **[high]** Shepherd the second domain-seam carve on routes/sso.rs (SSO callback persistence or session eviction) now that roles.rs + tests.rs dedup are both landed — dep: *pm-backend* — DoD: One behavior-preserving sso/<module>.rs extraction PR opened + reviewed; counter still 2/6 but sprint-status Track 1 note records the second seam
-2. **[high]** Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner — dep: *pm-devops* — DoD: Both PRs green on required workflows + auto-merged; no fresh stalled-review follow-up issue opened
-3. **[high]** Open a sprint-status reconciliation note recording the quarantine registry drift (cadence.md example still prints total=198 pm-devops=6 but registry.toml is at 159 rows, pm-devops=0, pm-security=2, pm-backend=157) — dep: *pm-devops* — DoD: sprint-status.yaml current_sprint.workstreams.release-248-quarantine-burndown.items_completed reflects true delta; burndown-series.jsonl gets a 2026-12-14 row per owner
-4. **[medium]** Mark the two mobile-native disposition action-list items done (track-3 rescope-out was formalized 2026-12-12 via decision note + PR #4100) — dep: *none* — DoD: pm-devops-mobile-native-disposition-decide-2026-12-05 + pm-tech-lead-re-evaluate-track-3-… moved to done; action-list.md regenerated
-5. **[medium]** Watch open-PR aging — nothing older than 3 days in the dependabot pair; keep churn-driven refactor cadence (doc core.rs #4099, report-schedule RBAC #4105) steady — dep: *none* — DoD: No stalled-review follow-up issue filed this week
-6. **[low]** Fold the sso/tests.rs multi-touch pattern into Track-1 notes as a 'test-deduplication seam' sub-pattern — one note, no new workstream — dep: *none* — DoD: sprint-status.yaml carries one line linking #4103 + #4104; no new counter stood up
-
-## Risks
-
-| Risk | P | I | Mitigation |
-|---|---|---|---|
-| SSO decomposition stalls at 'tests + error-mapping carved' — sso.rs module split is now 2 bites deep without a commit to the generation-vs-authentication seam | medium | medium | Pre-plan the next seam target in sprint-status Track-1 note before next cycle (SSO callback persistence most likely) |
-| Quarantine registry drift (cadence says 198, registry.toml is 159) risks pm-devops over-reporting burn-down and masking the pm-backend long pole (157 rows) | high | medium | Reconcile sprint-status + cadence.md with actual registry today; schedule a weekly `check-quarantine-age.py --summary` dispatch as a dispatcher cron |
-| Dependabot re-land cycle is swallowing dispatcher capacity — 3 stalled-review re-lands this cycle alone | medium | low | Tighten auto-approve-pr.yml to merge trusted-author dep groups once CI is green (if not already) |
-
-## Open questions
-
-- Should track-1 modules-under-watch count 'seam carves' as partial (0.5/1) to show incremental progress, or stay strictly binary?
-- Does pm-devops want the quarantine-cadence cron to live on research-land.yml or as a separate workflow?
-
-## Decisions needed
-
-- Approve quarantine-cadence cron placement — owner: pm-devops
-- Approve 'seam carve' partial-credit rule for Track-1 modules-under-watch counter — owner: pm-tech-lead
-- Approve closing mobile-native-disposition + re-evaluate-track-3 open actions now that rescope is formalized — owner: pm-scrum-master
-
-## Shipped since last run (for digest)
-
-- #4118 code-review-ppt-web-ui-moderation-full-reload-nav-retry1 (client-side refetch)
-- #4117 code-review-api-core-rng-expect-panic (propagate CSPRNG failure)
-- #4115 refactor(api-server): extract spawn_background_worker into services/worker.rs
-- #4114 stalled-review-pr-3832 re-land: cargo-minor-patch 8 bumps + sentry 0.49.6
-- #4113 chore(deps): sqlx 0.9.0 → 0.9.1
-- #4112 test(reality-server): share fixtures in agency import pagination suite
-- #4111 refactor(api-server): centralize report-worker RLS cleanup
-- #4109 chore(frontend): npm-minor-patch dep group (partial)
-- #4108 code-review-reality-server-drainer-stub-silent-drop-retry1
-- #4107 code-review-api-core-fcm-legacy-api-decommissioned-retry1 (require FCM v1 OAuth)
-- #4106 test(UC-documents): guard DocumentSharePanel i18n regression
-- #4105 refactor(api-server): dedup report-schedule RBAC + update validation
-- #4104 refactor-reality-server-sso-tests-churn-2026-12-11 (dedup Path= extraction)
-- #4103 refactor(reality-server): dedup SSO callback PM-call error mapping
-- #4102 refactor(mobile): de.json locale parity
-- #4101 refactor(mobile): en.json locale ordering
-- #4100 docs(epic-sprint): shepherd mobile RN test-gap burn-down as parallel hardening axis
-- #4099 refactor(api-server): dedup documents core.rs handlers
-- #4098 fix(mobile): cs.json locale parity
+- **#4119** reconcile quarantine counter to live registry
+- **#4120** weekly quarantine cadence cron
+- **#4121** rotate research-land silent-drop alert to Telegram digest
+- **#4122** dedup SSO no-leak body assertion
+- **#4123** reconcile quarantine cadence doc with registry
+- **#4124** extract pending SSO session store bounds into `sso/sessions.rs` (2nd seam carve, mod.rs still at 366 LoC)
+- **#4125** sanitize SSO mobile/exchange/sync PM-call errors
+- **#4126** record 2026-12-14 open-PR aging snapshot
+- **#4127** sanitize `record_trend` FK error (unknown metric_name → typed 400) · **closes issue #4075**
+- **#4128** push-subtree CODEOWNERS entry retry2
+- **#4129** supervise syndication drain worker (worker-supervision pattern extended)
+- **#4130** de-quarantine announcement tests into CI pg lane
+- **#4131** record sso/tests.rs test-dedup seam in Track-1 notes
+- **#4132** namespace dispute draft per user (crossuser-leak regression test, 113 LoC)
 
 ## Sprint progress
 
-- sprint: "Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down (Track 3 KMP rescoped-out 2026-12-12)"
-- epics_done: 0 (workstreams)
-- epics_total: 2 (active workstreams; Track-3 KMP rescoped-out)
+- **Active sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down (Track 3 rescoped-out 2026-12-12).
+- **Modules-under-watch:** 2/6 (sso.rs has now TWO seam carves — roles.rs #4053 + sessions.rs #4124 — counter stays 2/6 until mod.rs itself drops below 250 LoC). Remaining: sso / financial / lease / llm_document.
+- **Quarantine burn-down:** registry.toml = 159 open rows (pm-backend 157 / pm-security 2 / pm-devops 0). PR #4130 may reduce the pm-backend pole further once registry counter is refreshed.
+
+## Next actions (top 6)
+
+- **[high]** Shepherd the THIRD sso.rs seam carve (SSO callback-persistence seam, now that #4124 carved pending-session storage and #4053 carved role-mapping — mod.rs itself must be reduced before the modules-under-watch counter can flip from 2/6 to 3/6) — dep: pm-backend — DoD: A dedicated PR extracts the SSO callback persistence/state-mapping into sso/callback.rs; mod.rs drops below 250 LoC; modules-under-watch counter advances 2→3/6.
+- **[high]** Verify PR #4130's de-quarantined announcement tests lower the registry row count accordingly (registry.toml should drop N announcement rows) and re-run check-quarantine-age.py --summary to confirm the pm-backend 157 pole updates — dep: pm-devops — DoD: Updated workstreams.release-248-quarantine-burndown.items_completed in sprint-status.yaml; the next weekly cadence cron run reflects the drop.
+- **[medium]** Close out the 'mark the two mobile-native disposition action-list items done' row now that track-3 is formally rescoped-out (#4100 2026-12-12) AND the follow-up pm-devops fresh-cloud-runner-KMP-egress issue is pending — dep: none — DoD: The two legacy unblock-kmp-* action-list rows flipped to done or merged into pm-devops-open-a-fresh-cloud-runner item; action-list KMP count stabilises.
+- **[high]** Dispatch the 4 stalled dependabot bumps (~32d) + still-open #4116/#4110 through the 2-min auto-approve gate, same cadence as the past week's #4113/#4114/#4109 re-lands — dep: pm-devops — DoD: Dependabot queue down from 6 open → ≤2; auto-approve-pr.yml logs show each PR cleared the 2-min window.
+- **[medium]** Watch migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025, 7–12d, carbon-copies) — pick one canonical PR, close the other four pointing at it; schedule the CI duplicate-migration-prefix guard (pm-backend-add-ci-guard-* action-list row) ahead of them — dep: pm-backend — DoD: One canonical migration-collision PR picked (the one that also lands the ci guard); other four closed-as-duplicate with a link; buffer-health refill.
+- **[medium]** Audit the fire-and-forget workers now that #4129 supervised syndication_drain: list every other spawn site, confirm each either uses the worker supervisor OR has an explicit rationale in sprint-status Track-1 notes — dep: pm-backend — DoD: A single markdown table in sprint-status.yaml notes or docs/process/triage/ lists each tokio::spawn site + its supervisor status; deltas filed as follow-up actions.
+
+## Risks
+
+- **[high/medium]** sso.rs mod.rs stays monolithic after two seam carves (#4053 roles + #4124 sessions) — modules-under-watch counter stuck at 2/6 risks demoralising Track-1 velocity and masks that the top-file churn is unchanged (366 LoC still landing on sso/mod.rs this cycle) — mitigation: Make the third seam (callback persistence) a dedicated PR with explicit mod.rs LoC target in the description; set a 2026-12-22 soft deadline before holiday freeze.
+- **[medium/medium]** Migration-collision retry cluster (5 carbon-copy PRs 7–12d old) saturates review bandwidth and signals a pattern the dispatcher is not catching early — mitigation: Land the duplicate-migration-prefix CI guard (pm-backend-add-ci-guard-* row) ahead of any new migration PRs.
+- **[medium/low]** Open-PR aging — 4 dependabot bumps stalled ~32d + 2 very old (#2555/#2559 invoice/pay-by-square 139d) create backlog gravity around the auto-approve gate — mitigation: Quick triage: close #2555/#2559 or move them to next-sprint explicitly; batch-dispatch the 4 dependabot bumps today.
+- **[medium/medium]** PR #4130 moved announcement tests into a CI pg lane — if the quarantine registry counter is not synced same-day, next week's cadence cron (#4120) reports a stale row count AGAIN, re-introducing drift we just closed — mitigation: Run check-quarantine-age.py --summary right after #4130 lands; add a unit assertion that registry.toml row count matches sprint-status.yaml items_completed within ±1.
 
 ## Blockers
 
-- **Quarantine registry vs sprint-status drift (159 real rows vs 198 reported)** — cadence.md + sprint-status still print 2026-11-28 snapshot; pm-devops 6→0 + pm-backend 190→157 not reconciled — owner: pm-devops
-- **Track-1 SSO decomposition momentum** — Two carves in without a dedicated sso.rs split PR; sso.rs itself unchanged — owner: pm-backend
+- **sso.rs third-seam decomposition** (pm-backend) — Two seam carves landed (#4053 roles, #4124 sessions) but mod.rs itself still 366 LoC with no planned next-seam PR; counter stays 2/6 until the mod.rs split lands
+- **Migration-collision retry cluster (5 PRs: #4006/#4018/#4019/#4024/#4025)** (pm-backend) — Carbon-copy PRs 7–12 days old — one must be picked as canonical, the rest closed; the ci-guard row should land FIRST to prevent re-occurrence
+- **Legacy stale PRs #2555/#2559 (invoice / pay-by-square, 139d)** (pm-scrum-master) — Open 139d with no recent review or rebase — need an explicit close or next-sprint push to free review attention
+
+## Open questions
+
+- Does PR #4130's announcement test re-admission actually delete the row from registry.toml, or just un-ignore the test? (determines whether workstreams.release-248-quarantine-burndown.items_completed moves)
+- Who owns the third sso.rs seam PR — pm-backend direct, or dispatcher-queued via a fresh plan file?
+- Is the 2-min auto-approve gate tunable to a longer window for the 4 stalled dependabot bumps, or do they need manual re-run?
+
+## Decisions needed
+
+- Pick canonical migration-collision PR among #4006/#4018/#4019/#4024/#4025 and close the other four — owner: pm-backend
+- Formally close or move legacy #2555/#2559 (invoice/pay-by-square, 139d stale) — owner: pm-scrum-master
+- Confirm quarantine registry.toml ↔ sprint-status items_completed invariant (hard ±1 CI assert) — owner: pm-devops

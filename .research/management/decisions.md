@@ -278,3 +278,11 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - [ ] Approve closing mobile-native-disposition + re-evaluate-track-3 open actions now that rescope is formalized — owner: pm-scrum-master
 - [ ] Approve a weekly quarantine-cadence cron workflow — owner: pm-devops
 - [ ] Approve opening a fresh cloud-runner KMP egress tracking issue (replacing the closed #2652) with owner=pm-devops + 2027-Q1 date — owner: pm-scrum-master
+
+## 2026-12-15 — Phase 1.6 (pm-scrum-master + pm-security)
+
+- [ ] Pick canonical migration-collision PR among #4006/#4018/#4019/#4024/#4025 and close the other four — owner: pm-backend
+- [ ] Formally close or move legacy #2555/#2559 (invoice/pay-by-square, 139d stale) — owner: pm-scrum-master
+- [ ] Confirm quarantine `registry.toml` ↔ sprint-status `items_completed` invariant (hard ±1 CI assert) — owner: pm-devops
+- [ ] Approve 'unknown-FK → typed 400' as a cross-server sanitization policy (docs/api/error-sanitize-policy.md) — owner: pm-tech-lead
+- [ ] Slot the 2 pm-security RLS quarantine rows into the pm-qa W2 slice (2026-12-19 → 2026-12-26) OR formally bump `due` with pm-security sign-off — owner: pm-scrum-master
