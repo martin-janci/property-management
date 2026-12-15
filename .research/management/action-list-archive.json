@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-14T14:47:41Z",
+  "archived_at": "2026-12-15T04:29:39Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -6146,6 +6146,23 @@
         "merged_at": null,
         "at": "2026-11-30T04:24:43Z"
       }
+    },
+    {
+      "id": "code-review-api-core-syndication-worker-missing-retry1",
+      "action": "api core syndication worker missing [retry 1/2 of failed code-review-api-core-syndication-worker-missing]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-13T22:24:57Z (retry_of=code-review-api-core-syndication-worker-missing reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T02:59:01Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T22:24:57Z",
+      "retry_of": "code-review-api-core-syndication-worker-missing",
+      "retry_round": 1,
+      "last_updated": "2026-12-14T10:31:25Z",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "PR #4129 (supervise syndication drain worker) — merged 2026-12-14"
     },
     {
       "id": "code-review-api-core-tenant-filter-dead-stub",
@@ -13295,6 +13312,26 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-dispute-draft-crossuser-leak",
+      "action": "ppt web core dispute draft crossuser leak",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d ppt-web-core score=3 vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 3,
+        "vector": "security",
+        "generated": "2026-10-03"
+      },
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "PR #4132 (namespace dispute draft per user) — merged 2026-12-15"
+    },
+    {
       "id": "code-review-ppt-web-core-disputes-uidispute-nonnull-crash",
       "action": "ppt web core disputes uidispute nonnull crash",
       "owner_role": "pm-backend",
@@ -18623,6 +18660,26 @@
       "retry_round": 1
     },
     {
+      "id": "code-review-ppt-web-ui-moderation-native-prompt-flow-retry2",
+      "action": "[GHOST-DROPPED 2026-12-14: already on dev] ppt web ui moderation native prompt flow [retry 2/2 of failed code-review-ppt-web-ui-moderation-native-prompt-flow]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-ppt-web-ui-moderation-native-prompt-flow reason=failed-no-pr cooldown_ok newest_failure=2026-12-03T12:40:18Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T12:25:17Z",
+      "retry_of": "code-review-ppt-web-ui-moderation-native-prompt-flow",
+      "retry_round": 2,
+      "ghost_dropped": {
+        "at": "2026-12-14T20:34:17Z",
+        "by": "dispatcher-phase3-ghost-reconcile",
+        "reason": "retry row for work already landed/resolved on dev (confirmed duplicate/stale); landed under non-id subject so dev-reconcile could not auto-close"
+      },
+      "archived_at": "2026-12-14T20:37:03Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-moderation-no-i18n",
       "action": "ppt-web moderation page renders hardcoded English strings — no i18n on user-facing surface",
       "owner_role": "pm-backend",
@@ -21438,6 +21495,26 @@
         "note": "already fixed on dev; stale signal-promote item",
         "at": "2026-12-02T16:42:21Z"
       }
+    },
+    {
+      "id": "code-review-reality-server-import-history-trunc-retry1",
+      "action": "[GHOST-DROPPED 2026-12-14: already on dev] reality server import history trunc [retry 1/2 of failed code-review-reality-server-import-history-trunc]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-reality-server-import-history-trunc reason=failed-no-pr cooldown_ok newest_failure=2026-12-02T16:42:21Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T12:25:17Z",
+      "retry_of": "code-review-reality-server-import-history-trunc",
+      "retry_round": 1,
+      "ghost_dropped": {
+        "at": "2026-12-14T20:34:17Z",
+        "by": "dispatcher-phase3-ghost-reconcile",
+        "reason": "retry row for work already landed/resolved on dev (confirmed duplicate/stale); landed under non-id subject so dev-reconcile could not auto-close"
+      },
+      "archived_at": "2026-12-14T20:37:03Z"
     },
     {
       "id": "code-review-reality-server-import-jobs-limit-unclamped",
@@ -39808,6 +39885,23 @@
       }
     },
     {
+      "id": "pm-devops-push-subtree-codeowners-2026-11-24-retry2",
+      "action": "Add a push/* CODEOWNERS entry (pm-backend + pm-qa) so push-subtree PRs (#3771 fcm, #3772 voice-webhook, future apns) get automatic reviewer attachment. [retry 2/2 of failed pm-devops-push-subtree-codeowners-2026-11-24]",
+      "owner_role": "pm-devops",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-14T10:27:06Z (retry_of=pm-devops-push-subtree-codeowners-2026-11-24 reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T12:37:19Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T10:27:06Z",
+      "retry_of": "pm-devops-push-subtree-codeowners-2026-11-24",
+      "retry_round": 2,
+      "last_updated": "2026-12-14T10:31:25Z",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "PR #4128 (push-subtree CODEOWNERS entry retry2) — merged 2026-12-14"
+    },
+    {
       "id": "pm-devops-quarantine-burn-pm-devops-rows-2026-12-05",
       "action": "Burn down the 6 pm-devops-owned rows in .github/quarantine/registry.toml (74 days to 2027-02-19 shared deadline). Convert the flaky/infra-gated tests to a gated integration-test lane and delete their rows. Prefer FIX+DELETE over bumping `due`",
       "owner_role": "pm-devops",
@@ -41438,6 +41532,20 @@
       }
     },
     {
+      "id": "pm-scrum-master-dedupe-action-list-kmp-variants-2026-11-30",
+      "action": "Dedupe action-list rows for KMP cloud-runner unblock — 5 pm-scrum-master-* variants saturate top-5 priority slots; collapse to canonical pm-devops row",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-30",
+      "first_open_at": "2026-11-30T04:13:05Z",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "Track-3 rescoped-out via #4100 2026-12-12 — kmp-variant backlog dispositioned; dedup no longer load-bearing"
+    },
+    {
       "id": "pm-scrum-master-dependabot-3441-axum-test-2026-11-24",
       "action": "Dependabot #3441 (axum-test 21.0.0 → 21.1.0) open since 2026-11-23 — trivial patch bump, land next cycle.",
       "owner_role": "pm-scrum-master",
@@ -41528,6 +41636,19 @@
         "merged_at": "2026-11-17T10:39:06Z",
         "at": "2026-11-17T10:40:29Z"
       }
+    },
+    {
+      "id": "pm-scrum-master-fold-the-sso-tests-rs-multi-touch-pattern-into-track-1-notes-as-a-test-2026-12-14",
+      "action": "Fold the sso/tests.rs multi-touch pattern into Track-1 notes as a 'test-deduplication seam' sub-pattern — one note, no new workstream",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "PR #4131 (record sso/tests.rs test-dedup seam in Track-1 notes) — merged 2026-12-14"
     },
     {
       "id": "pm-scrum-master-formal-track3-rescope-or-owner-date-2026-12-10",
@@ -41694,6 +41815,19 @@
       "source": "pm-analysis 2026-11-16",
       "resolved_at": "2026-11-19",
       "resolution": "ongoing routine behavior; picked up by daily routine Phase 1.6"
+    },
+    {
+      "id": "pm-scrum-master-mark-the-two-mobile-native-disposition-action-list-items-done-track-3-2026-12-14",
+      "action": "Mark the two mobile-native disposition action-list items done (track-3 rescope-out was formalized 2026-12-12 via decision note + PR #4100)",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "Executed this run — see new mark-done items for the two kmp-unblock duplicates"
     },
     {
       "id": "pm-scrum-master-merge-4006-dup-migration-00252-2026-12-04",
@@ -43261,6 +43395,20 @@
         "merged_at": "2026-11-26T04:38:41Z",
         "at": "2026-11-26T06:25:11Z"
       }
+    },
+    {
+      "id": "pm-scrum-master-unblock-kmp-cloud-builds-2652-2966-or-declare-the-mobile-nat",
+      "action": "Unblock KMP cloud builds (#2652, #2966) or declare the mobile-native track out of cloud scope for this sprint",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "resolved_at": "2026-12-15T04:05:00Z",
+      "resolution": "Track-3 formally declared out-of-scope via #4100 rescope note 2026-12-12 — row closable as \"declared\""
     },
     {
       "id": "pm-scrum-master-upgrade-refresh-token-confidence-2026-11-09",
@@ -48301,46 +48449,6 @@
         "by": "dispatcher-verify-noop",
         "evidence": "reclaim respawn confirmed already shipped on dev; pr=none status=done"
       }
-    },
-    {
-      "id": "code-review-reality-server-import-history-trunc-retry1",
-      "action": "[GHOST-DROPPED 2026-12-14: already on dev] reality server import history trunc [retry 1/2 of failed code-review-reality-server-import-history-trunc]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "dropped",
-      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-reality-server-import-history-trunc reason=failed-no-pr cooldown_ok newest_failure=2026-12-02T16:42:21Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T12:25:17Z",
-      "retry_of": "code-review-reality-server-import-history-trunc",
-      "retry_round": 1,
-      "ghost_dropped": {
-        "at": "2026-12-14T20:34:17Z",
-        "by": "dispatcher-phase3-ghost-reconcile",
-        "reason": "retry row for work already landed/resolved on dev (confirmed duplicate/stale); landed under non-id subject so dev-reconcile could not auto-close"
-      },
-      "archived_at": "2026-12-14T20:37:03Z"
-    },
-    {
-      "id": "code-review-ppt-web-ui-moderation-native-prompt-flow-retry2",
-      "action": "[GHOST-DROPPED 2026-12-14: already on dev] ppt web ui moderation native prompt flow [retry 2/2 of failed code-review-ppt-web-ui-moderation-native-prompt-flow]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "dropped",
-      "source": "dispatcher-retry-remint 2026-12-14T12:25:17Z (retry_of=code-review-ppt-web-ui-moderation-native-prompt-flow reason=failed-no-pr cooldown_ok newest_failure=2026-12-03T12:40:18Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T12:25:17Z",
-      "retry_of": "code-review-ppt-web-ui-moderation-native-prompt-flow",
-      "retry_round": 2,
-      "ghost_dropped": {
-        "at": "2026-12-14T20:34:17Z",
-        "by": "dispatcher-phase3-ghost-reconcile",
-        "reason": "retry row for work already landed/resolved on dev (confirmed duplicate/stale); landed under non-id subject so dev-reconcile could not auto-close"
-      },
-      "archived_at": "2026-12-14T20:37:03Z"
     }
   ]
 }
