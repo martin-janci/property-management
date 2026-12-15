@@ -23,10 +23,13 @@ import { DraftSavedIndicator } from '../components/DraftSavedIndicator';
 import { useDraftStorage } from '../hooks/useDraftStorage';
 
 /**
- * localStorage key for the in-progress dispute-filing draft (AC-4).
+ * Base localStorage key prefix for the in-progress dispute-filing draft (AC-4).
  *
- * Re-exported from `lib/storage` so the draft key has a single source of truth
- * shared with `AUTHED_LOCAL_STORAGE_KEYS` (which `AuthContext.logout` purges).
+ * Re-exported from `lib/storage` so the draft key prefix has a single source of
+ * truth shared with `AUTHED_LOCAL_STORAGE_KEY_PREFIXES` (which
+ * `AuthContext.logout` purges). The route passes a per-user key
+ * (`disputeFilingDraftKey(user.id)`) via the `draftKey` prop so one user's
+ * draft is never restored into another user's form on a shared workstation.
  */
 export const DISPUTE_DRAFT_KEY = DISPUTE_FILING_DRAFT_KEY;
 
@@ -129,6 +132,13 @@ interface FileDisputePageProps {
   isSubmitting?: boolean;
   /** Called when the user submits the complete form */
   onSubmit: (payload: FileDisputeSubmitPayload) => void | Promise<void>;
+  /**
+   * localStorage key the auto-saved draft is persisted under. The route passes
+   * a per-user key (`disputeFilingDraftKey(user.id)`) so one user's in-progress
+   * dispute is never restored into another user's form on a shared
+   * workstation. Defaults to the bare prefix for standalone usage.
+   */
+  draftKey?: string;
 }
 
 // ============================================
@@ -140,6 +150,7 @@ export function FileDisputePage({
   respondents = [],
   isSubmitting = false,
   onSubmit,
+  draftKey = DISPUTE_DRAFT_KEY,
 }: FileDisputePageProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -147,8 +158,9 @@ export function FileDisputePage({
   // AC-4: draft auto-save. Restore any previously-typed draft synchronously so
   // it can seed the form's default values, and persist edits (debounced) so an
   // accidental tab close / navigation doesn't lose a long dispute description.
-  const { restored, savedAt, save, clear } =
-    useDraftStorage<Partial<DisputeFormValues>>(DISPUTE_DRAFT_KEY);
+  // `draftKey` is namespaced per user by the route so a draft never crosses a
+  // user boundary on a shared workstation.
+  const { restored, savedAt, save, clear } = useDraftStorage<Partial<DisputeFormValues>>(draftKey);
 
   // The route wrapper renders this page only once units have loaded, so the
   // schema choice is stable for the life of the form.

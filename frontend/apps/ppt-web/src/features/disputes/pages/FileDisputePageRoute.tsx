@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { AuthRequiredGate, useToast } from '../../../components';
 import { Spinner } from '../../../components/Spinner';
 import { useAuth } from '../../../contexts';
+import { disputeFilingDraftKey } from '../../../lib/storage';
 import {
   type DisputeTypeValue,
   FileDisputePage,
@@ -93,6 +94,14 @@ export function FileDisputePageRoute() {
   };
 
   return (
-    <FileDisputePage units={units} onSubmit={handleSubmit} isSubmitting={createDispute.isPending} />
+    <FileDisputePage
+      units={units}
+      onSubmit={handleSubmit}
+      isSubmitting={createDispute.isPending}
+      // Namespace the auto-saved draft per user so one user's in-progress
+      // dispute is never restored into another user's form on a shared
+      // workstation (cross-user draft leak).
+      draftKey={disputeFilingDraftKey(user.id)}
+    />
   );
 }
