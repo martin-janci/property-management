@@ -130,71 +130,17 @@ owner = "pm-backend"
 due = "2027-02-19"
 reason = "requires non-superuser TEST_DATABASE_URL (rls_test_runner); run with --ignored"
 
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_acknowledge_announcement"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_announcement_attachments"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_announcement_rls_coverage"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
+# announcement_tests.rs: 10 CRUD/catalog tests de-quarantined into the
+# backend.yml `pg-integration-lane` (they self-seed and run as super_admin or
+# read pg catalog, so the lane's superuser pool runs them correctly). The one
+# row below stays quarantined because it asserts RLS *filtering*, which the
+# superuser pool bypasses — same reason as
+# repository_tests::test_building_repository_rls_isolation.
 [[quarantine]]
 test = "backend/crates/db/tests/suites/announcement_tests.rs::test_announcement_rls_isolation"
 owner = "pm-backend"
 due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_announcement_status_transitions"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_announcement_targeting"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_auto_unpin_expired"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_create_announcement"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_mark_announcement_read"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_pin_announcement"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/crates/db/tests/suites/announcement_tests.rs::test_scheduled_announcement"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database; run with --ignored --test-threads=1"
+reason = "asserts RLS filtering of `announcements`, which the pg-integration-lane superuser pool bypasses; needs the non-superuser rls_test_runner role (RLS lane). The 10 sibling CRUD/catalog tests were de-quarantined into pg-integration-lane. Run with --ignored --test-threads=1"
 
 [[quarantine]]
 test = "backend/crates/db/tests/suites/portal_user_merge_tests.rs::collision_writes_collision_row_no_silent_merge"
