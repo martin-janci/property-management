@@ -137,18 +137,18 @@
     {
       "task_id": "code-review-reality-server-sso-error-detail-leak",
       "branch": "auto-impl/code-review-reality-server-sso-error-det-57922432",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-16T12:33:26Z",
-      "last_updated": "2026-12-16T12:33:26Z",
-      "status_changed_at": "2026-12-16T12:33:26Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-16T13:24:24Z",
+      "status_changed_at": "2026-12-16T13:24:24Z",
+      "pr_number": 4152,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4152",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4152 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=sso_login redirect_uri rejection was echoed into client body; now log-then-generic via invalid_redirect_uri_response; clippy+538 unit tests green incl regression; 3 pre-existing DB-integration tests need Postgres (CI covers)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -157,5 +157,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-16T13:12:09Z"
+  "generated": "2026-12-16T13:24:24Z"
 }
