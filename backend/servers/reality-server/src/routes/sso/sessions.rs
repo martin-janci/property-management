@@ -200,8 +200,35 @@ pub(super) fn enforce_pending_sso_session_per_ip_cap(
     ip_bucket: uuid::Uuid,
     max_per_ip: usize,
 ) {
-    // Stub — real eviction logic lands in the following `fix:` commit. The
-    // per-IP regression test fails against this no-op (it does not cap the
-    // bucket), proving the guard is what closes the gap.
-    let _ = (sessions, ip_bucket, max_per_ip);
+    if max_per_ip == 0 {
+        // Defensive: hold no pending session for this bucket. Other buckets
+        // are untouched.
+        sessions.retain(|_, s| s.ip_bucket != ip_bucket);
+        return;
+    }
+    // Post-call per-bucket size must stay at most `max_per_ip - 1` so the
+    // caller's next insert for this bucket lands at <= max_per_ip.
+    let target = max_per_ip - 1;
+
+    // Collect only this bucket's `created_at` stamps (`Copy`, no key clone).
+    let mut ages: Vec<chrono::DateTime<chrono::Utc>> = sessions
+        .values()
+        .filter(|s| s.ip_bucket == ip_bucket)
+        .map(|s| s.created_at)
+        .collect();
+    if ages.len() <= target {
+        return;
+    }
+
+    // Partition so the `evict` oldest occupy the low end; `evict >= 1` because
+    // `ages.len() > target`. O(n) average, no full sort.
+    let evict = ages.len() - target;
+    ages.select_nth_unstable(evict - 1);
+    let threshold = ages[evict - 1];
+
+    // Drop this bucket's sessions at or older than the threshold; every entry
+    // in a *different* bucket is retained unconditionally, so a flooding source
+    // can only ever evict its own sessions. Ties at the threshold may remove a
+    // few extra of this bucket's oldest — harmless and still leaves `<= target`.
+    sessions.retain(|_, s| s.ip_bucket != ip_bucket || s.created_at > threshold);
 }
