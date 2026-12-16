@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "pm-devops-unblock-mobile-native-cloud-builds",
-      "action": "Unblock mobile-native/KMP builds in the cloud runner (issue #2652) — still 5+ open backlog items structurally unclaimable in cloud; now compounded by #2966 so claimable=9/72 (buffer-low)",
+      "action": "Unblock mobile-native/KMP builds in the cloud runner (issue #2652) \u2014 still 5+ open backlog items structurally unclaimable in cloud; now compounded by #2966 so claimable=9/72 (buffer-low)",
       "owner_role": "pm-devops",
       "priority": "high",
       "dependency": "none",
@@ -23,7 +23,7 @@
     },
     {
       "id": "code-review-mobile-native-kmp-create-listing-not-wired",
-      "action": "KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded",
+      "action": "KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub \u2014 form data discarded",
       "owner_role": "pm-backend",
       "priority": "medium",
       "status": "open",
@@ -40,7 +40,7 @@
     },
     {
       "id": "code-review-mobile-native-kmp-inquiries-response-contract",
-      "action": "mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` — MissingFieldException on every real /inquiries + /realtors/inquiries call",
+      "action": "mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` \u2014 MissingFieldException on every real /inquiries + /realtors/inquiries call",
       "owner_role": "pm-backend",
       "priority": "medium",
       "status": "open",
@@ -91,7 +91,7 @@
     },
     {
       "id": "code-review-mobile-native-kmp-sso-error-body-unguarded",
-      "action": "KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response",
+      "action": "KMP realtor SSO error-body parsing is unguarded \u2014 crashes on non-JSON response",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",
@@ -247,7 +247,7 @@
     },
     {
       "id": "pm-scrum-master-unblock-kmp-swagger-ui-egress-2652-2966-2026-11-21",
-      "action": "Unblock KMP + swagger-ui egress in the cloud runner (#2652, #2966) — claimable still ≈9/72",
+      "action": "Unblock KMP + swagger-ui egress in the cloud runner (#2652, #2966) \u2014 claimable still \u22489/72",
       "owner_role": "pm-scrum-master",
       "priority": "high",
       "dependency": "none",
@@ -273,7 +273,7 @@
     },
     {
       "id": "pm-scrum-master-unblock-mobile-native-kmp-swagger-ui-egress-in-the-cloud-run-2026-11-22",
-      "action": "Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurally unclaimable",
+      "action": "Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) \u2014 4 KMP backlog items still structurally unclaimable",
       "owner_role": "pm-scrum-master",
       "priority": "high",
       "dependency": "none",
@@ -304,7 +304,7 @@
     },
     {
       "id": "code-review-api-core-idempotency-tx-across-handler",
-      "action": "[NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgres — out of rust-backend scope] api core idempotency tx across handler",
+      "action": "[NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgres \u2014 out of rust-backend scope] api core idempotency tx across handler",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "in-progress",
@@ -323,7 +323,7 @@
     },
     {
       "id": "pm-scrum-master-unblock-kmp-and-swagger-ui-egress-2652-2966-2026-11-24",
-      "action": "Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurally unclaimable.",
+      "action": "Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) \u2014 4 KMP backlog items still structurally unclaimable.",
       "owner_role": "pm-devops",
       "priority": "high",
       "dependency": "none",
@@ -679,7 +679,7 @@
     },
     {
       "id": "pm-integration-notification-retention-contract-2026-11-29",
-      "action": "Verify #3911 nil-id notification-group retention + cohort metric — check for wire-contract changes or backfill needs",
+      "action": "Verify #3911 nil-id notification-group retention + cohort metric \u2014 check for wire-contract changes or backfill needs",
       "owner_role": "pm-integration",
       "priority": "low",
       "dependency": "none",
@@ -690,7 +690,7 @@
     },
     {
       "id": "gh-issue-3941",
-      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (approved PR #3916 — non-mechanical conflict) (Closes #3941)",
+      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (approved PR #3916 \u2014 non-mechanical conflict) (Closes #3941)",
       "owner_role": "pm-tech-lead",
       "priority": "medium",
       "status": "in-progress",
@@ -725,7 +725,7 @@
     },
     {
       "id": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry1",
-      "action": "Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 1/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22]",
+      "action": "Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h \u2014 both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 1/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22]",
       "owner_role": "pm-frontend",
       "priority": "high",
       "status": "in-progress",
@@ -767,7 +767,7 @@
     },
     {
       "id": "pm-tech-lead-watch-module-graduation-rule-2026-11-30",
-      "action": "Define watch-module graduation rule (<800 LoC AND characterization tests AND runs_seen resets to 0 for 14d) — ratify or counter never ticks",
+      "action": "Define watch-module graduation rule (<800 LoC AND characterization tests AND runs_seen resets to 0 for 14d) \u2014 ratify or counter never ticks",
       "owner_role": "pm-tech-lead",
       "priority": "high",
       "dependency": "pm-scrum-master",
@@ -781,7 +781,7 @@
     },
     {
       "id": "pm-tech-lead-draft-pr-surge-audit-2026-11-30",
-      "action": "Draft-PR surge audit — 11 drafts open, 5 in last 2h; confirm these are legitimate dispatcher auto-opens, not a verdict=changes retry loop",
+      "action": "Draft-PR surge audit \u2014 11 drafts open, 5 in last 2h; confirm these are legitimate dispatcher auto-opens, not a verdict=changes retry loop",
       "owner_role": "pm-tech-lead",
       "priority": "medium",
       "dependency": "dispatcher owner",
@@ -826,7 +826,7 @@
     },
     {
       "id": "pm-qa-worker-supervision-contract-test-2026-12-04",
-      "action": "Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route — opened against the #3794 report/automation workers first",
+      "action": "Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route \u2014 opened against the #3794 report/automation workers first",
       "owner_role": "pm-qa",
       "priority": "high",
       "dependency": "none",
@@ -838,7 +838,7 @@
     },
     {
       "id": "pm-security-shepherd-4010-voice-webhook-rls-release-2026-12-06",
-      "action": "Shepherd PR #4010 (api-handlers voice-webhook RLS no release on error) through merge — security gate: RLS connection must be released on panic AND Err paths so tenant context does not leak to the next pooled borrower. Pair review with pm-qa's panic-path assertion (pm-qa-4010-voice-webhook-rls-release-test-2026-12-04).",
+      "action": "Shepherd PR #4010 (api-handlers voice-webhook RLS no release on error) through merge \u2014 security gate: RLS connection must be released on panic AND Err paths so tenant context does not leak to the next pooled borrower. Pair review with pm-qa's panic-path assertion (pm-qa-4010-voice-webhook-rls-release-test-2026-12-04).",
       "owner_role": "pm-security",
       "priority": "high",
       "dependency": "pm-qa",
@@ -880,7 +880,7 @@
     },
     {
       "id": "pm-scrum-master-decompose-watch-sso-financial-lease-llm-2026-12-06",
-      "action": "Continue Track-1 watch-module decomposition — sso / financial / lease / llm_document, one per PR, behavior-preserving. 2/6 done (reports, vote); 4 modules remain.",
+      "action": "Continue Track-1 watch-module decomposition \u2014 sso / financial / lease / llm_document, one per PR, behavior-preserving. 2/6 done (reports, vote); 4 modules remain.",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "dependency": "pm-backend",
@@ -894,7 +894,7 @@
     },
     {
       "id": "gh-issue-4026",
-      "action": "ci: cargo-deny red on all backend PRs — serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes #4026) [handled out-of-band by hotfix PR #4028 — dep bump serde_json 1.0.157 + pin-project-lite 0.2.19]",
+      "action": "ci: cargo-deny red on all backend PRs \u2014 serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes #4026) [handled out-of-band by hotfix PR #4028 \u2014 dep bump serde_json 1.0.157 + pin-project-lite 0.2.19]",
       "owner_role": "pm-security",
       "priority": "high",
       "status": "in-progress",
@@ -942,7 +942,7 @@
     },
     {
       "id": "gh-issue-4033",
-      "action": "Follow-up: QR scan contact & building_access payloads have no wired consumer — silent no-op (PR #3957) (Closes #4033)",
+      "action": "Follow-up: QR scan contact & building_access payloads have no wired consumer \u2014 silent no-op (PR #3957) (Closes #4033)",
       "owner_role": "pm-tech-lead",
       "priority": "medium",
       "status": "in-progress",
@@ -1002,7 +1002,7 @@
     },
     {
       "id": "pm-scrum-master-resolve-4034-stalled-pr-follow-up-2026-12-11",
-      "action": "Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter update quarantined by SLA) — reopen with current counters or close with explicit skip rationale",
+      "action": "Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter update quarantined by SLA) \u2014 reopen with current counters or close with explicit skip rationale",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "dependency": "pm-backend",
@@ -1027,7 +1027,7 @@
     },
     {
       "id": "pm-qa-launch-w1-quarantine-burndown-batch-2026-12-12",
-      "action": "Launch W1 of the 2026-12-04 quarantine weekly slice plan (docs/process/triage/2026-12-04-quarantine-burndown-slice-plan.md). Target the front-loaded devops/security tracks first (6 pm-devops self-gated + 2 pm-security RLS rows) as whole-suite PRs; registry.toml snapshot is 189 live (not 190) — reconcile against the W10 buffer.",
+      "action": "Launch W1 of the 2026-12-04 quarantine weekly slice plan (docs/process/triage/2026-12-04-quarantine-burndown-slice-plan.md). Target the front-loaded devops/security tracks first (6 pm-devops self-gated + 2 pm-security RLS rows) as whole-suite PRs; registry.toml snapshot is 189 live (not 190) \u2014 reconcile against the W10 buffer.",
       "owner_role": "pm-qa",
       "priority": "high",
       "dependency": "none",
@@ -1099,7 +1099,7 @@
     },
     {
       "id": "pm-devops-open-a-fresh-cloud-runner-kmp-egress-tracking-issue-per-the-track3-mob-2026-12-14",
-      "action": "Open a fresh cloud-runner KMP egress tracking issue per the track3-mobile-native-rescope-out.md re-entry trigger (old #2652 is closed — do not reopen) and attach pm-devops + a 2027-Q1 date",
+      "action": "Open a fresh cloud-runner KMP egress tracking issue per the track3-mobile-native-rescope-out.md re-entry trigger (old #2652 is closed \u2014 do not reopen) and attach pm-devops + a 2027-Q1 date",
       "owner_role": "pm-devops",
       "priority": "medium",
       "dependency": "none",
@@ -1382,7 +1382,7 @@
     },
     {
       "id": "code-review-ppt-web-ui-facilities-hardcoded-i18n-retry2",
-      "action": "[STALE: facilities UI already fully i18n (174 keys x6 locales) — verified by implementer] ppt web ui facilities hardcoded i18n [retry 2/2 of failed code-review-ppt-web-ui-facilities-hardcoded-i18n]",
+      "action": "[STALE: facilities UI already fully i18n (174 keys x6 locales) \u2014 verified by implementer] ppt web ui facilities hardcoded i18n [retry 2/2 of failed code-review-ppt-web-ui-facilities-hardcoded-i18n]",
       "owner_role": "pm-tech-lead",
       "priority": "low",
       "status": "open",
@@ -1424,7 +1424,7 @@
     },
     {
       "id": "pm-scrum-master-shepherd-the-third-ssors-seam-carve-sso-callback-persistence-seam-now-th-2026-12-15",
-      "action": "Shepherd the THIRD sso.rs seam carve (SSO callback-persistence seam, now that #4124 carved pending-session storage and #4053 carved role-mapping — mod.rs itself must be reduced before the modules-under-watch counter can flip from 2/6 to 3/6)",
+      "action": "Shepherd the THIRD sso.rs seam carve (SSO callback-persistence seam, now that #4124 carved pending-session storage and #4053 carved role-mapping \u2014 mod.rs itself must be reduced before the modules-under-watch counter can flip from 2/6 to 3/6)",
       "owner_role": "pm-scrum-master",
       "priority": "high",
       "dependency": "none",
@@ -1472,7 +1472,7 @@
     },
     {
       "id": "pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15",
-      "action": "Watch migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025, 7–12d, carbon-copies) — pick one canonical PR, close the other four pointing at it; schedule the CI duplicate-migration-prefix guard (pm-backend-add-ci-guard-* action-list row) ahead of them",
+      "action": "Watch migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025, 7\u201312d, carbon-copies) \u2014 pick one canonical PR, close the other four pointing at it; schedule the CI duplicate-migration-prefix guard (pm-backend-add-ci-guard-* action-list row) ahead of them",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "dependency": "none",
@@ -1496,7 +1496,7 @@
     },
     {
       "id": "pm-security-security-sweep-of-the-new-sso-sessionsrs-pr-4124-280-loc-audit-pending-s-2026-12-15",
-      "action": "Security sweep of the new sso/sessions.rs (PR #4124, 280 LoC) — audit pending-session store upper bound per IP/tenant, pending-session TTL vs cleanup cadence, and that eviction cannot drop a legitimate session held by a concurrent exchange call",
+      "action": "Security sweep of the new sso/sessions.rs (PR #4124, 280 LoC) \u2014 audit pending-session store upper bound per IP/tenant, pending-session TTL vs cleanup cadence, and that eviction cannot drop a legitimate session held by a concurrent exchange call",
       "owner_role": "pm-security",
       "priority": "high",
       "dependency": "none",
@@ -1508,7 +1508,7 @@
     },
     {
       "id": "pm-security-harden-the-dispute-draft-crossuser-leak-regression-pr-4132-added-filedis-2026-12-15",
-      "action": "Harden the dispute-draft crossuser-leak regression (PR #4132 added FileDisputePageRoute.crossuser-draft.test.tsx 113 LoC on ppt-web side) with a reality-server-side counterpart — the same crossuser surface may exist on the public inquiry/listing-draft endpoint",
+      "action": "Harden the dispute-draft crossuser-leak regression (PR #4132 added FileDisputePageRoute.crossuser-draft.test.tsx 113 LoC on ppt-web side) with a reality-server-side counterpart \u2014 the same crossuser surface may exist on the public inquiry/listing-draft endpoint",
       "owner_role": "pm-security",
       "priority": "high",
       "dependency": "none",
@@ -1520,7 +1520,7 @@
     },
     {
       "id": "pm-security-sweep-all-pm-call-error-paths-outside-sso-for-the-typed-400-sanitize-pat-2026-12-15",
-      "action": "Sweep all PM-call error paths outside SSO for the typed-400/sanitize pattern (#4125 sso/mobile/exchange/sync + #4127 record_trend FK) — financial.rs, lease.rs, llm_document.rs are the next watch-module hotspots",
+      "action": "Sweep all PM-call error paths outside SSO for the typed-400/sanitize pattern (#4125 sso/mobile/exchange/sync + #4127 record_trend FK) \u2014 financial.rs, lease.rs, llm_document.rs are the next watch-module hotspots",
       "owner_role": "pm-security",
       "priority": "medium",
       "dependency": "none",
@@ -1532,7 +1532,7 @@
     },
     {
       "id": "pm-security-plan-the-2-pm-security-owned-rls-penetration-quarantine-rows-unchanged-s-2026-12-15",
-      "action": "Plan the 2 pm-security-owned RLS/penetration quarantine rows (unchanged since the 2026-12-06 role run) for a dedicated FIX+DELETE PR well ahead of the 2027-02-19 (66 days) deadline — prefer a smaller boundary assertion over bumping `due`",
+      "action": "Plan the 2 pm-security-owned RLS/penetration quarantine rows (unchanged since the 2026-12-06 role run) for a dedicated FIX+DELETE PR well ahead of the 2027-02-19 (66 days) deadline \u2014 prefer a smaller boundary assertion over bumping `due`",
       "owner_role": "pm-security",
       "priority": "medium",
       "dependency": "none",
@@ -1544,7 +1544,7 @@
     },
     {
       "id": "pm-security-promote-the-record-trend-typed-400-4127-into-a-cross-server-policy-any-u-2026-12-15",
-      "action": "Promote the record_trend typed-400 (#4127) into a cross-server policy — any 'unknown FK' from a validated input must become a typed 400, not a 500 or raw body",
+      "action": "Promote the record_trend typed-400 (#4127) into a cross-server policy \u2014 any 'unknown FK' from a validated input must become a typed 400, not a 500 or raw body",
       "owner_role": "pm-security",
       "priority": "low",
       "dependency": "none",
@@ -1553,7 +1553,128 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-15",
       "first_open_at": "2026-12-15T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-reconcile-sprint-status-yaml-flip-quarantine-burndown-pm-security-from",
+      "action": "Reconcile sprint-status.yaml: flip quarantine-burndown-pm-security from ready-for-dev to done if registry.toml shows 0 pm-security rows after #4138, and re-count pm-backend rows (157 as of 2026-12-14) after #4130 and #4138",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-scrum-master-decide-whether-4139-closes-the-sso-mod-rs-decomposition-re-measure-mod",
+      "action": "Decide whether #4139 closes the sso/mod.rs decomposition. Re-measure mod.rs LoC (366 before this run; threshold below 250). If still >= 250, name the next seam; if below, move modules-under-watch from 2/6 to 3/6",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-scrum-master-review-and-merge-open-pr-4133-parallel-expert-review-fixes-across-back",
+      "action": "Review and merge open PR #4133 (parallel expert review fixes across backend, web and mobile). It is broad in scope, so split it or check it against the new sso/ and lease_abstraction changes before merge",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-scrum-master-start-the-next-watch-module-seam-on-lease-lease-abstraction-rs-253-lin",
+      "action": "Start the next watch-module seam on lease (lease_abstraction.rs 253-line churn, now a hotspot) and on financial/llm_document, which pm-security found already compliant on typed-400. Pick one as the next decomposition target",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4",
+      "action": "Carry over from 2026-12-15: dispatch the stalled dependabot bumps and #4116/#4110 through the auto-approve gate, and pick one canonical PR from the migration-collision cluster (#4006/#4018/#4019/#4024/#4025), closing the other four",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-data-confirm-the-00256-delete-legacy-portfolio-trends-rows-with-end-value-i",
+      "action": "Confirm the 00256 DELETE (legacy portfolio_trends rows with end_value IS NULL) is acceptable for prod. Record the affected row count and a backup or export note, since the delete cannot be undone",
+      "owner_role": "pm-data",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-data-plan-validation-of-the-not-valid-fk-on-portfolio-trends-metric-name-po",
+      "action": "Plan validation of the NOT VALID FK on portfolio_trends.metric_name -> portfolio_metric_catalog. Query for existing free-form metric_name values, map or add them to the catalog, then run VALIDATE CONSTRAINT",
+      "owner_role": "pm-data",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-data-re-check-whether-the-100-row-cap-on-portfolio-analytics-and-reality-my",
+      "action": "Re-check whether the 100-row cap on portfolio analytics and Reality MyListings is still open, and whether total_count is returned in the response. Open or advance a story if not",
+      "owner_role": "pm-data",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-data-add-sqlx-test-contract-smoke-tests-for-each-analytics-repository-metho",
+      "action": "Add sqlx::test contract smoke tests for each analytics repository method (get_trends, record_trend and the comparisons). Cover the prev==0 change_pct branch and the catalog FK on new writes",
+      "owner_role": "pm-data",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-data-audit-retention-and-pii-for-workflow-automation-logs-trigger-data-and",
+      "action": "Audit retention and PII for workflow_automation_logs.trigger_data and report-execution history. Check whether the false-success fixes in #3972/#3973 changed what gets logged",
+      "owner_role": "pm-data",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
+    },
+    {
+      "id": "pm-data-propose-an-optional-product-usage-kpi-story-announcement-read-and-ackn",
+      "action": "Propose an optional product-usage KPI story (announcement read and acknowledge rates, onboarding completion, notification opt-outs) with an event spec of name, trigger, properties and owner, for the next sprint. Do not slot it into the current hardening sprint",
+      "owner_role": "pm-data",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16"
     }
   ],
-  "generated": "2026-12-15T04:05:00Z"
+  "generated": "2026-12-16T04:05:00Z"
 }

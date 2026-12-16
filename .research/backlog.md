@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-15 04:05 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-16 04:05 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -236,7 +236,7 @@
 | 2 | bug | api-handlers file_appeal has no status guard → owner can re-file after a final appeal decision | `backend/servers/api-server/src/routes/aml_dsa/moderation.rs` (+1) | rotating-expert-review [api-handlers] 2026-10-28 (dispatcher tier-1d) | 2026-10-28 | done | — |
 | 2 | bug | ppt-web AccountingInvoiceForm persists stale item.vatRate=21 while UI shows country/type-derived rate — financial drift | `frontend/apps/ppt-web/src/features/accounting/components/AccountingInvoiceForm.tsx` | rotating-expert-review [ppt-web-ui] 2026-10-28 (dispatcher tier-1d) | 2026-10-28 | done | — |
 | 2 | bug | ppt-web AccountingInvoiceForm parseFloat on qty/unitPrice yields NaN, bypasses handleSubmit guard → NaN totals persisted | `frontend/apps/ppt-web/src/features/accounting/components/AccountingInvoiceForm.tsx` | rotating-expert-review [ppt-web-ui] 2026-10-28 (dispatcher tier-1d) | 2026-10-28 | done | — |
-| 2 | bug | reality-web listing edit handleSave coerces empty price to 0 via `Number(form.price) || 0` — silent price=0 persist | `frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.tsx` | rotating-expert-review [reality-web] 2026-10-28 (dispatcher tier-1d) | 2026-10-28 | done | — |
+| 2 | bug | reality-web listing edit handleSave coerces empty price to 0 via `Number(form.price) \|\| 0` — silent price=0 persist | `frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.tsx` | rotating-expert-review [reality-web] 2026-10-28 (dispatcher tier-1d) | 2026-10-28 | done | — |
 | 2 | test-gap | Screen-map drift: PR #3212 extracted _status helper on reality-web account/listing-edit route without touching docs/screens/reality/account-listing-edit.md | `frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.tsx` (+1) | PR #3212 | 2026-11-02 | done | — |
 | 2 | bug | code-review ppt-web-ui: entire community feature (posts, groups, events, marketplace, comments) is shipped English-only — only PostCard.tsx uses useTranslation | `frontend/apps/ppt-web/src/features/community/` | dispatcher Tier-1d rotating-expert-review 2026-11-02 (ppt-web-ui segment) | 2026-11-02 | done | — |
 | 2 | bug | mobile VotingScreen renders "Invalid Date" as every vote card's start date | `frontend/apps/mobile/src/screens/voting/VotingScreen.tsx` | rotating-expert-review [mobile-rn] | 2026-11-03 | done | — |
@@ -697,10 +697,15 @@
 | 1 | dep-update | PR #3831 closed unmerged (sqlx 0.9.0->0.9.1 dependabot) — re-landed as PR #4113 same run | — | PR #3831 (+1) | 2026-12-14 | done | — |
 | 1 | dep-update | PR #4042 closed unmerged (cargo-minor-patch 12-update group) — re-landed partial as PR #4114 same run | — | PR #4042 (+1) | 2026-12-14 | done | — |
 | 1 | dep-update | PR #4059 closed unmerged (npm-minor-patch 33-update group) — re-landed partial as PR #4109 same run (27/29, excl. biome + axe-playwright) | — | PR #4059 (+2) | 2026-12-14 | done | — |
-| 1 | refactor | reality-server routes/sso/tests.rs: runs_seen=2 across routine runs (instability proxy post test-lift) | `backend/servers/reality-server/src/routes/sso/tests.rs` | churn-hotspot 2026-12-11 (PR #4000 test-lift) (+2) | 2026-12-15 | open | — |
 | 1 | dx | stalled review: PR #4025 fix(backend) migration 00252 collision + yanked pin-project-lite (7d idle, both root causes resolved on dev) | — | PR #4025 (+1) | 2026-12-15 | needs-human-judgement | — |
 | 1 | dx | stalled review: PR #4016 pm-qa worker-supervision contract test template (9d idle, template possibly obsoleted by #4129 syndication drain supervision) | — | PR #4016 (+1) | 2026-12-15 | open | — |
-| 1 | refactor | reality-server routes/sso/sessions.rs: 280 LOC first-run churn (initial extraction via PR #4124 pending SSO session store carve) | `backend/servers/reality-server/src/routes/sso/sessions.rs` | PR #4124 (+1) | 2026-12-15 | open | — |
+| 1 | refactor | reality-server routes/sso/tests.rs: runs_seen=2 across routine runs (instability proxy post test-lift) | `backend/servers/reality-server/src/routes/sso/tests.rs` | churn-hotspot 2026-12-11 (PR #4000 test-lift) (+3) | 2026-12-16 | open | — |
+| 1 | refactor | reality-server routes/sso/sessions.rs: 280 LOC first-run churn (initial extraction via PR #4124 pending SSO session store carve) | `backend/servers/reality-server/src/routes/sso/sessions.rs` | PR #4124 (+2) | 2026-12-16 | open | — |
+| 1 | refactor | api-server routes/lease_abstraction.rs: 253 LOC first-run churn (PR #4135 pm-security typed-400 sweep) | `backend/servers/api-server/src/routes/lease_abstraction.rs` | churn-hotspot 2026-12-16 | 2026-12-16 | open | — |
+| 1 | refactor | reality-server routes/sso/sessions.rs: runs_seen=1→2 (first repeated-churn trigger post-#4124 extraction) | `backend/servers/reality-server/src/routes/sso/sessions.rs` | repeated-churn 2026-12-16 | 2026-12-16 | open | — |
+| 1 | refactor | reality-server routes/sso/mod.rs: runs_seen=2→3 (repeated-churn; decomposition progression, mod.rs LoC not re-measured) | `backend/servers/reality-server/src/routes/sso/mod.rs` | repeated-churn 2026-12-16 | 2026-12-16 | open | — |
+| 1 | dx | stalled review: PR #4028 fix(backend): unblock dev CI — migration 00252 collision + pin-project-lite yank (8d idle, part of 5-PR collision retry cluster) | — | PR #4028 | 2026-12-16 | open | — |
+| 1 | refactor | api-server routes/lease_abstraction.rs:736,816 — anti-idiomatic `is_none() \|\| as_ref().unwrap()` short-circuit pattern (refactor smell, no correctness risk) | `backend/servers/api-server/src/routes/lease_abstraction.rs` | code-review-finding 2026-12-16 | 2026-12-16 | open | — |
 | 0 | dx | Portfolio dashboard: alert mark-read/resolve mutations + property-card click navigation are no-op stubs | `frontend/apps/ppt-web/src/features/portfolio-performance/pages/PortfolioDashboardPage.tsx` | PR #328 (+1) | 2026-06-04 | dropped | — |
 | 0 | bug | Announcer: untracked clear-then-set timeouts can resurrect a stale screen-reader message | `frontend/apps/ppt-web/src/components/Announcer.tsx` | code-review ppt-web-ui 2026-05-24 (+1) | 2026-06-07 | dropped | — |
 | 0 | triage | Issue #779 (no labels, OPEN): Current dev review: consolidated priority rollup (origin/dev snapshot) | — | #779 | 2026-06-13 | dropped | — |
@@ -749,3 +754,5 @@
 | 0 | bug | Reality mobile MyListings + portfolio analytics silently cap at 100 listings (no pagination) | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/realtor/PortalListingsRepository.kt` (+1) | rotating-expert-review [mobile-native-kmp] | 2026-11-09 | dropped | — |
 | 0 | bug | Shared Ktor HttpClient has no HttpTimeout - mobile API calls can hang indefinitely | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/api/HttpClientProvider.kt` | rotating-expert-review [mobile-native-kmp] | 2026-11-23 | dropped | — |
 | 0 | bug | KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/` | rotating-expert-review 2026-11-03 mobile-native-kmp (dispatcher Tier-1d) | 2026-12-04 | dropped | — |
+| 0 | refactor | reality-server routes/sso/tests.rs: churn-hotspot (cumulative re-emit, runs_seen=3→4) | `backend/servers/reality-server/src/routes/sso/tests.rs` | churn-hotspot 2026-12-16 | 2026-12-16 | open | — |
+| 0 | refactor | reality-server routes/sso/mod.rs: churn-hotspot (cumulative re-emit, runs_seen=2→3; 3rd seam carved via #4139) | `backend/servers/reality-server/src/routes/sso/mod.rs` | churn-hotspot 2026-12-16 | 2026-12-16 | open | — |

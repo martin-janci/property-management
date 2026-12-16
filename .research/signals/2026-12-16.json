@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "date": "2026-12-16",
+  "signals": [
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 0,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "churn-hotspot 2026-12-16 — cumulative re-emit (runs_seen=3→4). PRs #4136/#4137/#4139 added 525 LOC of churn (per-IP cap tests #4136, test colocation #4137, callback-errors seam #4139). Test-dedup seam still live; test module continues to churn even after the #4137 colocation move."
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 0,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "churn-hotspot 2026-12-16 — cumulative re-emit (runs_seen=1→2). PRs #4136 (per-IP cap, +268 LOC) + #4137 (test colocation, +381 LOC) added 475 LOC net. Hits the repeated-churn threshold this run (see repeated-churn-* signal)."
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/mod.rs",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 0,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "churn-hotspot 2026-12-16 — cumulative re-emit (runs_seen=2→3). PRs #4136 (re-export) + #4139 (extract errors seam) net 135 LOC churn. Third seam carved out this run; mod.rs LoC not re-measured."
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/lease_abstraction.rs",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "churn-hotspot 2026-12-16 — first-run hotspot (253 LOC churn, PR #4135 pm-security typed-400 sweep). Baseline; watch for runs_seen>=2 before scoring further. Scrum-master flagged this file as the next watch-module seam candidate."
+      ]
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/sessions.rs",
+      "type": "repeated-churn",
+      "source": "churn-analysis",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "repeated-churn 2026-12-16 — first time crossing the runs_seen>=2 threshold (1→2). 475 LOC churn across PRs #4136 (per-IP cap) and #4137 (test colocation). Instability proxy after the #4124 extraction; may stabilize once pm-backend freezes further edits."
+      ]
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/mod.rs",
+      "type": "repeated-churn",
+      "source": "churn-analysis",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "repeated-churn 2026-12-16 — first time crossing the runs_seen>=2 threshold (2→3). 135 LOC churn across PRs #4136 and #4139 — third SSO seam carve this run. mod.rs continues to churn as decomposition progresses; counter 2/6 holds until LoC drops below 250."
+      ]
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "repeated-churn",
+      "source": "churn-analysis",
+      "score_delta": 0,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "repeated-churn 2026-12-16 — cumulative re-emit (runs_seen=3→4). PRs #4136/#4137/#4139 added 525 LOC. The #4137 test colocation did NOT quiet this file — continuing instability on test-dedup seam."
+      ]
+    },
+    {
+      "id": "stalled-review-pr-4028",
+      "type": "stalled-review",
+      "source": "PR #4028",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "dx",
+      "evidence": [
+        "PR #4028 created 2026-12-08T20:36:08Z, 8 days open, author=martin-janci, title 'fix: unblock backend CI on dev — serde_json/pin-project-lite advisories (#4026) + duplicate migration 00252 (#3996)'. updated_at 2026-12-08T20:45Z (no activity since creation). reviewDecision unavailable in cloud (GraphQL blocked). Part of the migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025/#4028) flagged by pm-scrum-master — pick one canonical and close the rest."
+      ]
+    },
+    {
+      "id": "code-review-api-core-lease-abstraction-is-none-unwrap",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-core",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "backend/servers/api-server/src/routes/lease_abstraction.rs:736,816 — anti-idiomatic 'if x.is_none() || x.as_ref().unwrap().field != ...' short-circuit pattern. The unwrap() is logically safe due to short-circuit on is_none(), but it's a style smell; idiomatic alternative is `matches!(building, Some(b) if b.organization_id != org_id)` or `.filter(...).is_none()`. Zero correctness risk, low refactor priority. The rest of api-core is clean after PR #4135's typed-400 sweep — no unsafe unwraps/expects or raw-DB-error leaks found in the churn targets (signatures.rs, portfolio_analytics.rs, syndication.rs)."
+      ],
+      "expert": "rust"
+    }
+  ],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f brief && head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state.json cursors vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no non-cumulative double-count",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "no item score > 8; no open>14d to decay",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "no new plans this run; brief annotations N/A",
+      "observed": "no new plans",
+      "expected": "ok"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "<= 2 new plans",
+      "observed": "0",
+      "expected": "<=2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "only .research/ paths staged",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets/private hostnames",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "diff backlog.md vs regen",
+      "observed": "identical",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "no phases failed, cursors advanced",
+      "observed": "no failures",
+      "expected": "ok"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "no prior-run plans silently deleted",
+      "observed": "no changes to plans/",
+      "expected": "ok"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive files HEAD=24 -> now=24",
+      "observed": "24>=24",
+      "expected": ">=HEAD"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "diff IDEAS_TRIAGE.md vs regen",
+      "observed": "identical",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix_actions count check",
+      "observed": "true (0 actions)",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts + cursors valid",
+      "observed": "all checks pass; CC 2->3; PM 6->7",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram token value",
+      "observed": "0",
+      "expected": "0"
+    }
+  ],
+  "auto_fix_actions": []
+}
