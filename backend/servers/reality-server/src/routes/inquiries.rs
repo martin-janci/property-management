@@ -649,7 +649,7 @@ pub async fn list_my_inquiries(
 ) -> Result<Json<InquiryListResponse>, (axum::http::StatusCode, String)> {
     let page = query.page.unwrap_or(1).max(1);
     let limit = query.limit.unwrap_or(20).clamp(1, 100);
-    let offset = (page - 1) * limit;
+    let offset = crate::util::page_offset_i32(page, limit);
 
     // Run the page query and the matching COUNT in parallel — the count
     // must use the same filter as the page so clients can compute
@@ -701,7 +701,7 @@ pub async fn list_buyer_inquiries(
 ) -> Result<Json<InquiryListResponse>, (axum::http::StatusCode, String)> {
     let page = query.page.unwrap_or(1).max(1);
     let limit = query.limit.unwrap_or(20).clamp(1, 100);
-    let offset = (page - 1) * limit;
+    let offset = crate::util::page_offset_i32(page, limit);
 
     // Page query and matching COUNT run in parallel; both use the same filter
     // so `total / limit` paginates correctly.
