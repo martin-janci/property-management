@@ -37465,6 +37465,28 @@
       "merge_attempted_at": "2026-11-28T10:45:17Z"
     },
     {
+      "task_id": "pm-data-plan-validation-of-the-not-valid-fk-on-portfolio-trends-metric-name-po",
+      "branch": "auto-impl/pm-data-plan-validation-of-the-not-valid-410f769f",
+      "status": "merged",
+      "claimed_at": "2026-12-16T04:29:39Z",
+      "last_updated": "2026-12-16T10:28:10Z",
+      "status_changed_at": "2026-12-16T10:28:10Z",
+      "pr_number": 4143,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4143",
+      "merged_at": "2026-12-16T10:26:46Z",
+      "specialist": "db-migration",
+      "implementer_summary": "pr=4143 status=done specialist=db-migration scope_drift=false code_reuse_warn=none note=migration 00263 registers orphan metric_names inactive then VALIDATE CONSTRAINT; fmt+clippy clean, db tests green, IG3 proven; draft CI authoritative",
+      "reviewer_summary": "verdict=approve head_oid=b7129db4af5ded2ae3b4bc536fc3e8e28c8510cb note=migration-00263-correct-idempotent-nondestructive-no-00256-mutation-ig3-proven; comment(no-self-approve); backend.yml in_progress authoritative",
+      "last_reviewed_oid": "b7129db4af5ded2ae3b4bc536fc3e8e28c8510cb",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-16T10:28:10Z"
+    },
+    {
       "task_id": "pm-data-portfolio-metric-catalog-2026-12-07",
       "branch": "auto-impl/pm-data-portfolio-metric-catalog-2026-12-52d0d956",
       "status": "merged",
@@ -39313,6 +39335,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "pm-scrum-master-decide-whether-4139-closes-the-sso-mod-rs-decomposition-re-measure-mod",
+      "branch": "auto-impl/pm-scrum-master-decide-whether-4139-clos-9f187745",
+      "status": "merged",
+      "claimed_at": "2026-12-16T04:29:39Z",
+      "last_updated": "2026-12-16T10:28:10Z",
+      "status_changed_at": "2026-12-16T10:28:10Z",
+      "pr_number": 4140,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4140",
+      "merged_at": "2026-12-16T10:26:40Z",
+      "specialist": "pm-scrum-master",
+      "implementer_summary": "pr=4140 status=done specialist=pm-scrum-master scope_drift=false code_reuse_warn=none note=sso/mod.rs=1340/899 LoC >>250; #4139 does NOT close decomposition; counter 2/6; next seam sso/pm_client.rs; docs/YAML only; VERIFY OK",
+      "reviewer_summary": "verdict=approve head_oid=b2bc3bd5921d3724ab1b354333fd2755c41a09d4 note=loc-1340/899-verified,4-carves+next-seam,counter-2/6; posted-as-comment(self-approve-422)",
+      "last_reviewed_oid": "b2bc3bd5921d3724ab1b354333fd2755c41a09d4",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-16T10:28:10Z"
+    },
+    {
       "task_id": "pm-scrum-master-decompose-sso-mod-rs-next-watch-module-2026-12-11",
       "branch": "auto-impl/pm-scrum-master-decompose-sso-mod-rs-nex-83680c62",
       "status": "merged",
@@ -40175,6 +40219,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-12-01T12:40:24Z"
+    },
+    {
+      "task_id": "pm-scrum-master-reconcile-sprint-status-yaml-flip-quarantine-burndown-pm-security-from",
+      "branch": "auto-impl/pm-scrum-master-reconcile-sprint-status-f964000d",
+      "status": "merged",
+      "claimed_at": "2026-12-16T04:29:39Z",
+      "last_updated": "2026-12-16T10:28:10Z",
+      "status_changed_at": "2026-12-16T10:28:10Z",
+      "pr_number": 4142,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4142",
+      "merged_at": "2026-12-16T10:26:18Z",
+      "specialist": "pm-scrum-master",
+      "implementer_summary": "pr=4142 status=done specialist=pm-scrum-master scope_drift=false code_reuse_warn=none note=reconciled-to-live-registry-147-rows; flipped quarantine-burndown-pm-security done, pm-backend 157->147, release-248 items_completed 42->54; VERIFY OK docs-only",
+      "reviewer_summary": "verdict=approve head_oid=dc58fef9842e3704ca90c851ee5c9d1fe00bf9d1 note=counts-match-live-registry-147-pm-backend; posted-as-comment(no-self-approve)",
+      "last_reviewed_oid": "dc58fef9842e3704ca90c851ee5c9d1fe00bf9d1",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-16T10:28:10Z"
     },
     {
       "task_id": "pm-scrum-master-record-3988-counter-reconcile-2026-12-02",
@@ -46570,5 +46636,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-16T06:24:36Z"
+  "archived_at": "2026-12-16T10:35:25Z"
 }
