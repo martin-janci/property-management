@@ -8512,6 +8512,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-api-handlers-verify-email-token-nonatomic-consume",
+      "branch": "auto-impl/code-review-api-handlers-verify-email-to-575100f4",
+      "status": "merged",
+      "claimed_at": "2026-12-16T10:35:01Z",
+      "last_updated": "2026-12-16T12:43:27Z",
+      "status_changed_at": "2026-12-16T12:43:27Z",
+      "pr_number": 4148,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4148",
+      "merged_at": "2026-12-16T12:42:34Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=979bd60574ae0a7a271f1c54b0fea29c9b78eb05 note=atomic-consume verified (single conditional UPDATE primitive); 3 tests; CI green",
+      "last_reviewed_oid": "979bd60574ae0a7a271f1c54b0fea29c9b78eb05",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-16T12:40:51Z"
+    },
+    {
       "branch": "auto-impl/code-review-api-handlers-violations-miss-35c4456f",
       "claimed_at": "2026-10-12T18:38:31Z",
       "code_reuse_warn": null,
@@ -39223,6 +39245,28 @@
       "merge_attempted_at": "2026-11-24T12:57:21Z"
     },
     {
+      "task_id": "pm-scrum-master-audit-the-fire-and-forget-workers-now-that-4129-supervised-syndication-d-2026-12-15",
+      "branch": "auto-impl/pm-scrum-master-audit-the-fire-and-forge-6cb0d5bf",
+      "status": "merged",
+      "claimed_at": "2026-12-16T10:35:01Z",
+      "last_updated": "2026-12-16T12:43:27Z",
+      "status_changed_at": "2026-12-16T12:43:27Z",
+      "pr_number": 4146,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4146",
+      "merged_at": "2026-12-16T12:42:29Z",
+      "specialist": "generic",
+      "implementer_summary": "pr=4146 status=done specialist=generic scope_drift=false code_reuse_warn=none note=audit+docs only; draft PR #4146; flagged 4 unsupervised loops as pm-backend follow-up",
+      "reviewer_summary": "verdict=approve head_oid=733ad3ff1b18fed0b9a7240577f25d55d10fe5e0 note=audit-docs-only; findings verified; CI green; draft (needs ready before merge)",
+      "last_reviewed_oid": "733ad3ff1b18fed0b9a7240577f25d55d10fe5e0",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-16T12:40:51Z"
+    },
+    {
       "task_id": "pm-scrum-master-characterize-push-voice-hotspots-2026-11-24",
       "branch": "auto-impl/pm-scrum-master-characterize-push-voice-f910b034",
       "status": "merged",
@@ -46658,5 +46702,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-16T10:56:49Z"
+  "archived_at": "2026-12-16T13:12:09Z"
 }
