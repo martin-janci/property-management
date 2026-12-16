@@ -369,13 +369,31 @@ pub async fn sso_callback(
         ));
     }
 
-    // Retrieve and remove pending session
+    // Retrieve and remove pending session.
+    //
+    // Durability note (finding
+    // `code-review-reality-server-sso-pending-state-in-memory`): the pending
+    // store is in-process (see `AppState::sso_sessions`). We reach here only
+    // after the `sso_state` cookie matched `state`, i.e. this IS the browser
+    // that started the flow — so an absent entry means the server-side state
+    // was lost between the two legs: a reality-server restart, a callback
+    // routed to a different instance (non-sticky LB), or TTL/capacity eviction.
+    // The client response is deliberately the same generic `invalid_state` as a
+    // genuinely-forged callback (do not disclose which), but we log the likely
+    // operational cause server-side so this failure mode is diagnosable. The
+    // flow degrades cleanly: the browser just restarts login.
     let pending_session = state
         .sso_sessions
         .lock()
         .await
         .remove(&session_id)
         .ok_or_else(|| {
+            tracing::warn!(
+                "SSO callback presented a browser-bound state with no matching pending \
+                 session; the in-memory pending-SSO store was likely lost on restart or \
+                 the callback hit a different instance (sticky routing required until the \
+                 shared-store follow-up lands)"
+            );
             (
                 StatusCode::BAD_REQUEST,
                 Json(SsoError::new("invalid_state", "Invalid or expired session")),
@@ -803,6 +821,12 @@ pub struct SessionInfo {
 }
 
 /// Pending SSO session for PKCE flow.
+///
+/// DURABILITY: these live in the in-process `AppState::sso_sessions` map,
+/// which is not shared across instances nor durable across a restart — see
+/// that field's doc for the sticky-routing requirement, the graceful
+/// `invalid_state` degradation, and the deferred shared-store follow-up
+/// (finding `code-review-reality-server-sso-pending-state-in-memory`).
 ///
 /// SECURITY (H1): no `state: Option<String>` field — the OAuth `state`
 /// parameter on the upstream authorize URL is the **server-generated

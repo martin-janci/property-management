@@ -1074,7 +1074,41 @@ pub struct AppState {
     pub password_reset_mailer: Arc<dyn crate::services::PasswordResetMailer>,
     /// Application configuration
     pub config: AppConfig,
-    /// Pending SSO sessions (OAuth flow state)
+    /// Pending PKCE SSO login sessions (the `sso_login` -> `sso_callback`
+    /// OAuth-flow state), keyed by the server-generated session id threaded
+    /// through the OAuth `state` param.
+    ///
+    /// ## Durability (code-review finding
+    /// `code-review-reality-server-sso-pending-state-in-memory` — deliberate
+    /// follow-up)
+    ///
+    /// Pending state lives in an in-process `Mutex<HashMap>`, so — exactly like
+    /// the sibling [`SsoTokenService`] mobile-token store — it is **not durable
+    /// across a reality-server restart and not shared across instances**. The
+    /// web SSO flow therefore requires the `/sso/login` mint and the
+    /// `/sso/callback` redeem to hit the same live instance (sticky routing);
+    /// a restart or a callback routed to a different instance between the two
+    /// legs makes the pending session absent.
+    ///
+    /// This degrades **gracefully**: an absent pending session is redeemed as
+    /// `None` and `sso_callback` returns a clean, retryable `400 invalid_state`
+    /// (the browser simply restarts the login) — never a panic, a `500`, or a
+    /// security downgrade. The state held here is pre-authentication only (a
+    /// PKCE verifier + the validated redirect target), so loss leaks nothing and
+    /// cannot be used to forge a session; the login-CSRF binding is enforced
+    /// separately via the `sso_state` browser cookie. This graceful-degradation
+    /// contract is locked by a regression test (see `routes::sso::tests`,
+    /// `sso_pending_state_tests`).
+    ///
+    /// Migrating this store to a shared backend (the Postgres `portal_*` tables
+    /// that already back [`SessionService`], or Redis) so the flow survives a
+    /// restart and works behind a non-sticky load balancer is tracked as the
+    /// same deferred follow-up as the mobile-token store: reality-server has no
+    /// Redis dependency today, and a Postgres-backed pending-session table is a
+    /// schema/migration change out of scope for this correctness-guard task.
+    ///
+    /// [`SsoTokenService`]: crate::state::SsoTokenService
+    /// [`SessionService`]: crate::state::SessionService
     pub sso_sessions: Arc<Mutex<HashMap<String, PendingSsoSession>>>,
     /// User service for portal users
     pub user_service: UserService,
