@@ -49,18 +49,18 @@
     {
       "task_id": "pm-security-harden-the-dispute-draft-crossuser-leak-regression-pr-4132-added-filedis-2026-12-15",
       "branch": "auto-impl/pm-security-harden-the-dispute-draft-cro-e8ff8d91",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-16T00:30:54Z",
-      "last_updated": "2026-12-16T00:30:54Z",
-      "status_changed_at": "2026-12-16T00:30:54Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-16T00:49:03Z",
+      "status_changed_at": "2026-12-16T00:49:03Z",
+      "pr_number": 4134,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4134",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4134 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=audit: reality-server listing-draft (portal_get_listing SECURITY DEFINER) + buyer/realtor inquiry read paths already user-scoped; no guard missing. Added 4 sqlx regression tests pinning cross-user draft/inquiry read returns None. fmt+clippy -p db green; DB-backed sqlx::test runs in CI Postgres lane. scope_drift: audit lives in db reality_portal repo not auth-scoped (flagged in PR body).",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -91,5 +91,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-16T00:33:09Z"
+  "generated": "2026-12-16T00:49:03Z"
 }
