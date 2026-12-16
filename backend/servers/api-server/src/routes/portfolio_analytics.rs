@@ -292,6 +292,10 @@ async fn delete_benchmark(
 struct PropertyMetricsQuery {
     building_id: Option<Uuid>,
     period_type: Option<AggregationPeriod>,
+    /// Page size (default 50, clamped to 1..=100).
+    limit: Option<i64>,
+    /// Row offset (default 0, floored at 0).
+    offset: Option<i64>,
 }
 
 async fn list_property_metrics(
@@ -306,17 +310,46 @@ async fn list_property_metrics(
         )
     })?;
 
-    match s
+    // Explicit pagination replaces the former hard-coded `LIMIT 100` that
+    // silently truncated large portfolios. `total_count` lets the caller tell
+    // when more pages exist (issue: 100-row analytics cap).
+    let limit = query.limit.unwrap_or(50).clamp(1, 100);
+    let offset = query.offset.unwrap_or(0).max(0);
+
+    let metrics = s
         .portfolio_analytics_repo
-        .list_property_metrics(org_id, query.building_id, query.period_type)
+        .list_property_metrics(
+            org_id,
+            query.building_id,
+            query.period_type.clone(),
+            limit,
+            offset,
+        )
         .await
-    {
-        Ok(metrics) => Ok(Json(json!({ "metrics": metrics }))),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
-    }
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::internal_error(&e.to_string())),
+            )
+        })?;
+
+    let total_count = s
+        .portfolio_analytics_repo
+        .count_property_metrics(org_id, query.building_id, query.period_type)
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::internal_error(&e.to_string())),
+            )
+        })?;
+
+    Ok(Json(json!({
+        "metrics": metrics,
+        "total_count": total_count,
+        "limit": limit,
+        "offset": offset,
+    })))
 }
 
 async fn upsert_property_metrics(

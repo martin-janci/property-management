@@ -273,11 +273,19 @@ impl PortfolioAnalyticsRepository {
         Ok(metrics)
     }
 
+    /// List a page of property performance metrics for the org.
+    ///
+    /// Pagination is explicit (`limit`/`offset`) so a portfolio with more than
+    /// the former hard-coded 100 rows is no longer silently truncated — the
+    /// companion [`Self::count_property_metrics`] exposes the un-paged total so
+    /// callers can page through every row (issue: 100-row analytics cap).
     pub async fn list_property_metrics(
         &self,
         org_id: Uuid,
         building_id: Option<Uuid>,
         period_type: Option<AggregationPeriod>,
+        limit: i64,
+        offset: i64,
     ) -> Result<Vec<PropertyPerformanceMetrics>, AppError> {
         let metrics = sqlx::query_as::<_, PropertyPerformanceMetrics>(
             r#"
@@ -294,17 +302,50 @@ impl PortfolioAnalyticsRepository {
               AND ($2::UUID IS NULL OR ppm.building_id = $2)
               AND ($3::aggregation_period IS NULL OR ppm.period_type = $3)
             ORDER BY ppm.period_start DESC
-            LIMIT 100
+            LIMIT $4 OFFSET $5
             "#,
         )
         .bind(org_id)
         .bind(building_id)
         .bind(period_type)
+        .bind(limit)
+        .bind(offset)
         .fetch_all(&self.pool)
         .await
         .map_err(|e| AppError::Database(e.to_string()))?;
 
         Ok(metrics)
+    }
+
+    /// Count all property performance metrics matching the same filters as
+    /// [`Self::list_property_metrics`] (ignoring `limit`/`offset`).
+    ///
+    /// Returned as `total_count` so a client can tell when more pages exist
+    /// beyond the current page.
+    pub async fn count_property_metrics(
+        &self,
+        org_id: Uuid,
+        building_id: Option<Uuid>,
+        period_type: Option<AggregationPeriod>,
+    ) -> Result<i64, AppError> {
+        let total = sqlx::query_scalar::<_, i64>(
+            r#"
+            SELECT COUNT(*)
+            FROM property_performance_metrics ppm
+            JOIN buildings b ON b.id = ppm.building_id
+            WHERE b.organization_id = $1
+              AND ($2::UUID IS NULL OR ppm.building_id = $2)
+              AND ($3::aggregation_period IS NULL OR ppm.period_type = $3)
+            "#,
+        )
+        .bind(org_id)
+        .bind(building_id)
+        .bind(period_type)
+        .fetch_one(&self.pool)
+        .await
+        .map_err(|e| AppError::Database(e.to_string()))?;
+
+        Ok(total)
     }
 
     // ======================== Portfolio Metrics (Story 140.3) ========================
