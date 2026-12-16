@@ -1406,3 +1406,138 @@ mod mobile_sso_error_leak_tests {
         }
     }
 }
+
+// ============ Pending-SSO-state durability / graceful-degradation ============
+//
+// Correctness guard for code-review finding
+// `code-review-reality-server-sso-pending-state-in-memory`: the pending PKCE
+// login store (`AppState::sso_sessions`) is an in-process `Mutex<HashMap>`, so
+// it is lost on a reality-server restart and not shared across instances. The
+// finding's concern is that this "breaks the SSO callback in a multi-instance
+// or post-restart scenario".
+//
+// A full migration to a shared/durable store is a deliberately-deferred
+// follow-up (reality-server has no Redis dependency, and a Postgres-backed
+// pending-session table is a schema/migration change) — identical to the
+// accepted deferral already documented on the sibling `SsoTokenService`
+// mobile-token store (issue #820). What matters for correctness until then is
+// that the loss degrades *gracefully*: a callback that arrives from the
+// browser that started the flow (so its `sso_state` cookie matches `state`) but
+// whose server-side pending session is gone must return a clean, retryable
+// `400 invalid_state` — NOT a panic, a `500`, or any DB access. These tests
+// lock that contract so a future refactor cannot turn the pending-state-loss
+// path into a hard failure.
+//
+// The handler returns on the pending-session lookup miss *before* any PM or DB
+// call, so the `AppState` is built with a lazy (never-connected) DB pool and
+// the suite runs under `SQLX_OFFLINE=true cargo test -p reality-server`.
+#[cfg(test)]
+mod sso_pending_state_tests {
+    use super::super::{sso_callback, SsoCallbackQuery};
+    use crate::state::AppState;
+    use axum::extract::{Query, State};
+    use axum::http::{header, HeaderMap, StatusCode};
+
+    /// Build an `AppState` with an empty pending-SSO store (the post-restart /
+    /// wrong-instance condition) and a lazy, never-connected DB pool. The paths
+    /// under test return before any DB or PM access, so no live Postgres is
+    /// needed.
+    fn fresh_state() -> AppState {
+        // `AppConfig::from_env` panics without secrets unless RUST_ENV=development.
+        // Serialize the env touch against other env-reading tests in this binary.
+        let _guard = crate::util::env_lock();
+        std::env::set_var("RUST_ENV", "development");
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://localhost/reality_pending_sso_test")
+            .expect("lazy pool");
+        let tenant_cache = std::sync::Arc::new(api_core::middleware::TenantResolutionCache::new(
+            60, 60, 1000,
+        ));
+        let rate_limiters = std::sync::Arc::new(api_core::middleware::TenantRateLimiterSet::new());
+        AppState::new(pool, tenant_cache, rate_limiters).expect("build test AppState")
+    }
+
+    /// Build the callback request headers carrying the one-shot `sso_state`
+    /// browser-binding cookie set by `sso_login`, so the login-CSRF check
+    /// passes and the handler proceeds to the (empty) pending-session lookup —
+    /// exactly what a legitimate browser does after a server restart, since the
+    /// cookie survives the restart even though the server-side state does not.
+    fn headers_with_sso_state_cookie(state_value: &str) -> HeaderMap {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            header::COOKIE,
+            format!("sso_state={state_value}")
+                .parse()
+                .expect("valid cookie header"),
+        );
+        headers
+    }
+
+    /// Core regression: the browser that started the flow completes the callback
+    /// (its `sso_state` cookie matches `state`) but the in-memory pending
+    /// session is gone (server restarted, or the callback hit a different
+    /// instance). The handler must degrade to a clean, retryable
+    /// `400 invalid_state`, never a panic or a `500`.
+    #[tokio::test]
+    async fn callback_with_lost_pending_session_degrades_to_invalid_state_400() {
+        let state_value = "pending-lost-after-restart-123";
+        let st = fresh_state();
+
+        // Precondition: post-restart the pending store is empty.
+        assert!(
+            st.sso_sessions.lock().await.is_empty(),
+            "a freshly-started instance holds no pending SSO sessions"
+        );
+
+        let (status, body) = sso_callback(
+            State(st),
+            headers_with_sso_state_cookie(state_value),
+            Query(SsoCallbackQuery {
+                code: Some("auth-code-from-pm".to_string()),
+                state: Some(state_value.to_string()),
+                error: None,
+                error_description: None,
+            }),
+        )
+        .await
+        .err()
+        .expect("a callback whose pending session was lost must be an Err, not a success");
+
+        assert_eq!(
+            status,
+            StatusCode::BAD_REQUEST,
+            "pending-state loss must be a clean, retryable client 400 — not a 500/panic",
+        );
+        assert_eq!(
+            body.0.error, "invalid_state",
+            "the client sees the generic invalid_state code (cause not disclosed)",
+        );
+    }
+
+    /// A callback whose `sso_state` cookie does NOT match `state` is rejected at
+    /// the login-CSRF check, before the pending-session lookup — also a clean
+    /// `400 invalid_state`. This pins that the cookie binding is enforced and
+    /// that a forged callback and a lost-state callback are indistinguishable to
+    /// the client (no cause disclosure).
+    #[tokio::test]
+    async fn callback_with_mismatched_state_cookie_is_invalid_state_400() {
+        let st = fresh_state();
+
+        let (status, body) = sso_callback(
+            State(st),
+            headers_with_sso_state_cookie("cookie-value"),
+            Query(SsoCallbackQuery {
+                code: Some("auth-code".to_string()),
+                state: Some("different-state-value".to_string()),
+                error: None,
+                error_description: None,
+            }),
+        )
+        .await
+        .err()
+        .expect("a state/cookie mismatch must be an Err");
+
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body.0.error, "invalid_state");
+    }
+}
