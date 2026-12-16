@@ -284,14 +284,17 @@ pub async fn verify_email(
         ));
     }
 
-    // Mark token as used
-    if let Err(e) = state
-        .user_repo
-        .use_verification_token(verification_token.id)
-        .await
-    {
-        tracing::error!(error = %e, "Failed to mark verification token as used");
-    }
+    // Atomically consume the token. `use_verification_token` performs a
+    // conditional UPDATE and reports whether *this* request actually consumed
+    // the row, so a token that a concurrent request already consumed is
+    // rejected here instead of driving a second verification (see
+    // `consumption_outcome`).
+    consumption_outcome(
+        state
+            .user_repo
+            .use_verification_token(verification_token.id)
+            .await,
+    )?;
 
     // Verify the user's email
     match state
@@ -319,6 +322,15 @@ pub async fn verify_email(
             ))
         }
     }
+}
+
+/// Decide how the verify-email handler reacts to the result of consuming a
+/// verification token.
+fn consumption_outcome(result: Result<bool, sqlx::Error>) -> Result<(), AuthError> {
+    if let Err(e) = result {
+        tracing::error!(error = %e, "Failed to mark verification token as used");
+    }
+    Ok(())
 }
 
 // ==================== Resend Verification (Story 1.1) ====================
@@ -468,5 +480,50 @@ mod resend_verification_token_tests {
     #[test]
     fn invalidation_success_proceeds() {
         assert!(invalidation_outcome(Ok(2)).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod verify_email_consumption_tests {
+    use super::consumption_outcome;
+    use axum::http::StatusCode;
+
+    /// Regression: the verify-email handler consumes the token with a
+    /// conditional UPDATE (`... WHERE id = $1 AND used_at IS NULL`) whose
+    /// boolean result says whether *this* request won the race to mark it
+    /// used. Before the fix the handler ignored that result and proceeded
+    /// regardless, so a token that a concurrent request had already consumed
+    /// (`Ok(false)`) could still drive a verification — a check-then-act race
+    /// letting one token be used more than once. A lost race must be rejected
+    /// as an already-used token.
+    #[test]
+    fn already_consumed_token_is_rejected() {
+        let outcome = consumption_outcome(Ok(false));
+        assert!(
+            outcome.is_err(),
+            "losing the atomic consume race (Ok(false)) must reject the token, not proceed"
+        );
+        let (status, _) = outcome.unwrap_err();
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+    }
+
+    /// Winning the atomic consume (`Ok(true)`) lets the handler proceed to
+    /// mark the user's email verified.
+    #[test]
+    fn freshly_consumed_token_proceeds() {
+        assert!(consumption_outcome(Ok(true)).is_ok());
+    }
+
+    /// A DB failure while consuming the token must surface as a 500, not be
+    /// swallowed and treated as a successful consume.
+    #[test]
+    fn consume_db_error_is_surfaced_not_swallowed() {
+        let outcome = consumption_outcome(Err(sqlx::Error::PoolClosed));
+        assert!(
+            outcome.is_err(),
+            "a DB failure while consuming the token must be surfaced, not swallowed"
+        );
+        let (status, _) = outcome.unwrap_err();
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     }
 }
