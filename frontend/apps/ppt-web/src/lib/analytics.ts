@@ -64,10 +64,14 @@ export function trackEvent(event: string, properties: Record<string, unknown> = 
   };
 
   // 1. GTM-style dataLayer (deploy-time tag manager), if present.
+  //    `event` and `timestamp` are reserved top-level keys of the dataLayer
+  //    record, so they are spread LAST — a caller property named `event` or
+  //    `timestamp` must never clobber the canonical values the data team's tag
+  //    manager keys the cross-app funnel on.
   try {
     const dl = (globalThis as DataLayerWindow).dataLayer;
     if (Array.isArray(dl)) {
-      dl.push({ event, ...properties, timestamp: payload.timestamp });
+      dl.push({ ...properties, event, timestamp: payload.timestamp });
     }
   } catch {
     // Never let analytics transport break the caller.
