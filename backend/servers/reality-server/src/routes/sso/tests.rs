@@ -200,8 +200,53 @@ mod session_lookup_status_tests {
 
 #[cfg(test)]
 mod sso_callback_error_sanitization_tests {
-    use super::super::{sso_callback_internal_error, sso_callback_sanitized_error};
+    use super::super::{
+        invalid_redirect_uri_response, sso_callback_internal_error, sso_callback_sanitized_error,
+    };
     use axum::http::StatusCode;
+
+    /// Security regression (code-review finding
+    /// `code-review-reality-server-sso-error-detail-leak`): the `/api/v1/sso/login`
+    /// redirect-uri guard must NOT echo the rejection reason to the client.
+    ///
+    /// Before the fix the handler built
+    /// `SsoError::new("invalid_redirect_uri", &err)`, where `err` is the raw
+    /// reason from `check_redirect_uri_allowed`. That reason reflects the
+    /// attacker-supplied redirect input (raw scheme/origin), wraps the
+    /// underlying `url`-crate parse error for a malformed URL
+    /// (`invalid URL: <ParseError>`), and discloses that an allowlist governs
+    /// post-SSO redirects — none of which may reach an unauthenticated caller.
+    /// The sanitized mapping must log the full reason server-side and return
+    /// ONLY a fixed, generic message under the stable `invalid_redirect_uri` code.
+    #[test]
+    fn rejected_redirect_uri_detail_is_not_leaked_to_client_body() {
+        // Representative rejection reason exactly as `check_redirect_uri_allowed`
+        // produces it for an off-allowlist absolute redirect target.
+        let reason = "origin 'https://evil.attacker.example' is not in the allowlist".to_string();
+
+        let (status, body) = invalid_redirect_uri_response(&reason);
+
+        // Status/code are preserved for the client...
+        assert_eq!(status, StatusCode::BAD_REQUEST);
+        assert_eq!(body.0.error, "invalid_redirect_uri");
+        // ...the generic client message is returned verbatim...
+        assert_eq!(
+            body.0.error_description.as_deref(),
+            Some("The requested redirect target is not permitted."),
+        );
+        // ...and no fragment of the rejection reason reaches the client body
+        // (reflected origin, allowlist-mechanism disclosure, url-parse detail).
+        super::test_support::assert_body_omits(
+            &body.0,
+            &[
+                "evil.attacker.example",
+                "allowlist",
+                "origin",
+                "invalid URL",
+                "not allowed",
+            ],
+        );
+    }
 
     /// Security regression (code-review finding
     /// `code-review-reality-server-sso-cb-upstream-err-leak`): the two upstream

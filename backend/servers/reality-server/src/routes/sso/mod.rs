@@ -55,7 +55,8 @@ use sessions::{
 /// classifier stays module-private and its test reaches it via `errors::`.
 mod errors;
 use errors::{
-    sso_callback_internal_error, sso_callback_pm_call_error, sso_callback_sanitized_error,
+    invalid_redirect_uri_response, sso_callback_internal_error, sso_callback_pm_call_error,
+    sso_callback_sanitized_error,
 };
 
 /// Create SSO router.
@@ -123,10 +124,11 @@ pub async fn sso_login(
     // would persist an attacker-controlled URL to be served by the callback.
     if let Some(uri) = params.redirect_uri.as_deref() {
         if let Err(err) = ensure_redirect_uri_allowed(&state, uri) {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(SsoError::new("invalid_redirect_uri", &err)),
-            ));
+            // SECURITY: the rejection reason reflects the attacker-supplied
+            // redirect input and underlying url-parse detail — log it
+            // server-side and return only a generic message to the caller
+            // (log-then-generic convention, see `invalid_redirect_uri_response`).
+            return Err(invalid_redirect_uri_response(&err));
         }
     }
 
