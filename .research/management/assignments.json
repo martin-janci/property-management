@@ -27,18 +27,18 @@
     {
       "task_id": "pm-security-security-sweep-of-the-new-sso-sessionsrs-pr-4124-280-loc-audit-pending-s-2026-12-15",
       "branch": "auto-impl/pm-security-security-sweep-of-the-new-ss-492a4da9",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-16T00:30:54Z",
-      "last_updated": "2026-12-16T00:30:54Z",
-      "status_changed_at": "2026-12-16T00:30:54Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-16T01:08:33Z",
+      "status_changed_at": "2026-12-16T01:08:33Z",
+      "pr_number": 4136,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4136",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4136 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=per-IP cap for pending SSO sessions (reality-server sso/sessions.rs); concerns 2+3 audited sound, concern 1 (no per-IP bound; /login unauth+unthrottled -> global oldest-first eviction can drop other users in-flight sessions) FIXED via per-IP cap reusing client_ip_bucket; IG3 two-commit proof green; fmt+clippy green; lib+main unit 263/0 & 265/0; DB-backed test expected-blocked (no DATABASE_URL). scope_drift: reality-server SSO not in pm-security api-server map (task-directed)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -91,5 +91,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-16T01:00:12Z"
+  "generated": "2026-12-16T01:08:33Z"
 }
