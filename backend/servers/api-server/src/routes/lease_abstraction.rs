@@ -9,7 +9,7 @@ use axum::{
     routing::{delete, get, post},
     Json, Router,
 };
-use common::errors::ErrorResponse;
+use common::errors::{sanitized_db_error, ErrorResponse};
 use db::models::lease_abstraction::{
     ApproveExtraction, CreateExtractionCorrection, CreateLeaseDocument, CreateLeaseExtraction,
     ImportExtractionRequest, LeaseDocumentQuery, ProcessDocumentRequest, RejectExtraction,
@@ -39,11 +39,12 @@ fn require_manager(user: &AuthUser) -> ApiResult<()> {
 /// Serialize a value to `serde_json::Value`, mapping failures to a 500 response.
 fn to_json_value<T: Serialize>(value: T) -> ApiResult<serde_json::Value> {
     serde_json::to_value(value).map_err(|e| {
+        tracing::error!(error = %e, context = "lease_abstraction", "response serialization failed");
         (
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&format!(
-                "Failed to serialize response: {e}"
-            ))),
+            Json(ErrorResponse::internal_error(
+                "Failed to serialize response",
+            )),
         )
     })
 }
@@ -91,10 +92,7 @@ async fn list_documents(
 
     match s.lease_abstraction_repo.list_documents(org_id, query).await {
         Ok(documents) => Ok(Json(json!({ "documents": documents }))),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }
 
@@ -128,24 +126,18 @@ async fn upload_document(
 
     // Validate unit belongs to organization if provided
     if let Some(unit_id) = req.unit_id {
-        let unit = s.unit_repo.find_by_id(unit_id).await.map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?;
+        let unit = s
+            .unit_repo
+            .find_by_id(unit_id)
+            .await
+            .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
         if let Some(unit) = unit {
             let building = s
                 .building_repo
                 .find_by_id(unit.building_id)
                 .await
-                .map_err(|e| {
-                    (
-                        StatusCode::INTERNAL_SERVER_ERROR,
-                        Json(ErrorResponse::internal_error(&e.to_string())),
-                    )
-                })?;
+                .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
             if let Some(building) = building {
                 if building.organization_id != org_id {
@@ -176,10 +168,15 @@ async fn upload_document(
         .await
     {
         Ok(doc) => Ok(Json(to_json_value(doc)?)),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => {
+            tracing::error!(error = %e, context = "lease_abstraction", "request could not be processed");
+            Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::bad_request(
+                    "The request could not be processed",
+                )),
+            ))
+        }
     }
 }
 
@@ -202,10 +199,7 @@ async fn get_document(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Document not found")),
         )),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }
 
@@ -229,10 +223,7 @@ async fn delete_document(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Document not found")),
         )),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }
 
@@ -256,12 +247,7 @@ async fn process_document(
         .lease_abstraction_repo
         .get_document(id, org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -283,12 +269,7 @@ async fn process_document(
     s.lease_abstraction_repo
         .update_document_status(id, "processing", None)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?;
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
     info!("Processing lease document {} with AI extraction", id);
 
@@ -302,12 +283,7 @@ async fn process_document(
                 .lease_abstraction_repo
                 .create_extraction(extraction_data)
                 .await
-                .map_err(|e| {
-                    (
-                        StatusCode::INTERNAL_SERVER_ERROR,
-                        Json(ErrorResponse::internal_error(&e.to_string())),
-                    )
-                })?;
+                .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
             // Update document status based on extraction confidence
             let overall_confidence = extraction.overall_confidence.unwrap_or_default();
@@ -320,12 +296,7 @@ async fn process_document(
             s.lease_abstraction_repo
                 .update_document_status(id, new_status, None)
                 .await
-                .map_err(|e| {
-                    (
-                        StatusCode::INTERNAL_SERVER_ERROR,
-                        Json(ErrorResponse::internal_error(&e.to_string())),
-                    )
-                })?;
+                .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
             Ok(Json(json!({
                 "status": "processed",
@@ -347,10 +318,7 @@ async fn process_document(
 
             Err((
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&format!(
-                    "AI extraction failed: {}",
-                    error_msg
-                ))),
+                Json(ErrorResponse::internal_error("AI extraction failed")),
             ))
         }
     }
@@ -426,12 +394,7 @@ async fn list_extractions(
         .lease_abstraction_repo
         .get_document(document_id, org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?;
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
     if doc.is_none() {
         return Err((
@@ -442,10 +405,7 @@ async fn list_extractions(
 
     match s.lease_abstraction_repo.list_extractions(document_id).await {
         Ok(extractions) => Ok(Json(json!({ "extractions": extractions }))),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }
 
@@ -472,10 +432,7 @@ async fn get_extraction(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Extraction not found")),
         )),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }
 
@@ -502,10 +459,7 @@ async fn get_extraction_fields(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Extraction not found")),
         )),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }
 
@@ -534,12 +488,7 @@ async fn approve_extraction(
         .lease_abstraction_repo
         .get_extraction_for_org(id, org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -560,12 +509,7 @@ async fn approve_extraction(
         s.lease_abstraction_repo
             .add_correction(id, user_id, correction.clone())
             .await
-            .map_err(|e| {
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(ErrorResponse::internal_error(&e.to_string())),
-                )
-            })?;
+            .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
     }
 
     // Approve extraction
@@ -582,10 +526,15 @@ async fn approve_extraction(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Extraction not found")),
         )),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => {
+            tracing::error!(error = %e, context = "lease_abstraction", "request could not be processed");
+            Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::bad_request(
+                    "The request could not be processed",
+                )),
+            ))
+        }
     }
 }
 
@@ -610,12 +559,7 @@ async fn reject_extraction(
         .lease_abstraction_repo
         .get_extraction_for_org(id, org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -647,10 +591,15 @@ async fn reject_extraction(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Extraction not found")),
         )),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => {
+            tracing::error!(error = %e, context = "lease_abstraction", "request could not be processed");
+            Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::bad_request(
+                    "The request could not be processed",
+                )),
+            ))
+        }
     }
 }
 
@@ -681,10 +630,7 @@ async fn list_corrections(
 
     match s.lease_abstraction_repo.list_corrections(id).await {
         Ok(corrections) => Ok(Json(json!({ "corrections": corrections }))),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }
 
@@ -722,10 +668,15 @@ async fn add_correction(
         .await
     {
         Ok(correction) => Ok(Json(to_json_value(correction)?)),
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => {
+            tracing::error!(error = %e, context = "lease_abstraction", "request could not be processed");
+            Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::bad_request(
+                    "The request could not be processed",
+                )),
+            ))
+        }
     }
 }
 
@@ -754,12 +705,7 @@ async fn validate_import(
         .lease_abstraction_repo
         .get_extraction_for_org(id, org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -768,12 +714,11 @@ async fn validate_import(
         })?;
 
     // Verify unit belongs to organization
-    let unit = s.unit_repo.find_by_id(req.unit_id).await.map_err(|e| {
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )
-    })?;
+    let unit = s
+        .unit_repo
+        .find_by_id(req.unit_id)
+        .await
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
     let unit = unit.ok_or_else(|| {
         (
@@ -786,12 +731,7 @@ async fn validate_import(
         .building_repo
         .find_by_id(unit.building_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?;
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
     if building.is_none() || building.as_ref().unwrap().organization_id != org_id {
         return Err((
@@ -809,10 +749,7 @@ async fn validate_import(
         .await
     {
         Ok(result) => Ok(Json(to_json_value(result)?)),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }
 
@@ -838,12 +775,7 @@ async fn import_to_lease(
         .lease_abstraction_repo
         .get_extraction_for_org(id, org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -862,12 +794,11 @@ async fn import_to_lease(
     }
 
     // Verify unit belongs to organization
-    let unit = s.unit_repo.find_by_id(req.unit_id).await.map_err(|e| {
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )
-    })?;
+    let unit = s
+        .unit_repo
+        .find_by_id(req.unit_id)
+        .await
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
     let unit = unit.ok_or_else(|| {
         (
@@ -880,12 +811,7 @@ async fn import_to_lease(
         .building_repo
         .find_by_id(unit.building_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
-            )
-        })?;
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
     if building.is_none() || building.as_ref().unwrap().organization_id != org_id {
         return Err((
@@ -909,10 +835,15 @@ async fn import_to_lease(
             );
             Ok(Json(to_json_value(result)?))
         }
-        Err(e) => Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
-        )),
+        Err(e) => {
+            tracing::error!(error = %e, context = "lease_abstraction", "request could not be processed");
+            Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::bad_request(
+                    "The request could not be processed",
+                )),
+            ))
+        }
     }
 }
 
@@ -930,10 +861,7 @@ async fn list_imports(
 
     match s.lease_abstraction_repo.list_imports(org_id).await {
         Ok(imports) => Ok(Json(json!({ "imports": imports }))),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }
 
@@ -956,9 +884,6 @@ async fn get_import(
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Import not found")),
         )),
-        Err(e) => Err((
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
-        )),
+        Err(e) => Err(sanitized_db_error("lease_abstraction", e)),
     }
 }

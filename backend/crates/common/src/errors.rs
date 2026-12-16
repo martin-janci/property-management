@@ -63,6 +63,32 @@ impl ErrorResponse {
     }
 }
 
+/// Map a repository / database ("PM-call") error to a sanitized `500` response.
+///
+/// Raw `sqlx`/repository errors can carry internal SQL text, schema, column or
+/// constraint names — detail that must never reach an API client. This logs the
+/// full error server-side (via `tracing::error`) for operators and returns a
+/// fixed, generic body. Handlers MUST route PM-call (DB/repo) errors through
+/// this helper instead of putting `e.to_string()` in the response body.
+///
+/// Extracted from the per-module `db_error_response` helper first introduced in
+/// `api-server/src/routes/signatures.rs` (code-review finding
+/// `code-review-api-handlers-signatures-raw-db-err-leak`) so that other
+/// handlers reuse one canonical sanitizer rather than reimplementing it.
+pub fn sanitized_db_error(
+    context: &str,
+    e: impl std::fmt::Display,
+) -> (axum::http::StatusCode, axum::Json<ErrorResponse>) {
+    tracing::error!(error = %e, context = context, "sanitized database error");
+    (
+        axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+        axum::Json(ErrorResponse::new(
+            "DATABASE_ERROR",
+            "A database error occurred",
+        )),
+    )
+}
+
 /// Validation error detail.
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 pub struct ValidationError {
