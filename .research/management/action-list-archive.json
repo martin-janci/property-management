@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-16T14:43:50Z",
+  "archived_at": "2026-12-16T18:26:45Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -23208,6 +23208,31 @@
         "vector": "bug"
       },
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
+    },
+    {
+      "id": "code-review-reality-server-sso-pending-state-in-memory",
+      "action": "reality server sso pending state in memory",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=2 vector=bug) | gc1-reconcile 2026-12-16T18:26:14Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-02"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4153,
+        "merged_at": "2026-12-16T16:38:17Z",
+        "at": "2026-12-16T18:26:14Z"
+      }
     },
     {
       "id": "code-review-reality-server-sso-per-call-client-no-timeout",
