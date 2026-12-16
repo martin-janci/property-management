@@ -654,12 +654,15 @@ async fn test_mfa_setup_conflicts_when_already_enabled(pool: PgPool) {
 /// Issue #487: brute-force protection on the MFA verify endpoint.
 ///
 /// A 6-digit TOTP code has 10⁶ possibilities; without per-account rate
-/// limiting an attacker can enumerate all of them in under a minute.
-/// This test is `#[ignore]`d until rate-limiting middleware lands on
-/// `/api/v1/auth/mfa/verify` — at which point flip the assertion to
-/// expect 429 (or whatever the chosen lockout response is).
+/// limiting an attacker can enumerate all of them in under a minute. The
+/// per-user limiter landed with issue #2159 (`setup_verify_attempt_allowed`
+/// in `routes/mfa.rs`, `MFA_SETUP_VERIFY_MAX_ATTEMPTS = 10` per rolling
+/// window), which runs before any DB/crypto work on `POST
+/// /api/v1/auth/mfa/verify`, so this test is no longer quarantined: it is the
+/// endpoint-level boundary assertion that the (max + 1)th attempt trips 429.
+/// nextest runs each test in its own process, so the process-global limiter
+/// starts fresh here and the assertion is deterministic.
 #[sqlx::test(migrator = "db::MIGRATOR")]
-#[ignore = "Awaiting rate-limit middleware on /auth/mfa/verify — issue #487"]
 async fn test_mfa_verify_rate_limited(pool: PgPool) {
     let app = TestApp::new(pool.clone()).await;
     let user = TestUser::new();
@@ -668,7 +671,10 @@ async fn test_mfa_verify_rate_limited(pool: PgPool) {
     let (access_token, org_id) = create_authenticated_user_with_org(&app, &user, "ratelim").await;
     setup_and_enable_mfa(&app, &access_token, org_id).await;
 
-    // Hammer the verify endpoint with wrong codes.
+    // Hammer the verify endpoint with wrong codes. The limiter caps attempts at
+    // MFA_SETUP_VERIFY_MAX_ATTEMPTS (10) per window; the 11th is denied. Earlier
+    // attempts return 409 (MFA_ALREADY_ENABLED) because the throttle check runs
+    // before the enabled check — either way the final status is the 429 lockout.
     let mut final_status: StatusCode = StatusCode::OK;
     for _ in 0..11 {
         let req = Request::builder()

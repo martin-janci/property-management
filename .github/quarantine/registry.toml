@@ -191,12 +191,6 @@ due = "2027-02-19"
 reason = "requires database with migrations; run with --ignored"
 
 [[quarantine]]
-test = "backend/servers/api-server/tests/suites/admin_mfa_recovery_tests.rs::concurrent_double_consume_skipped"
-owner = "pm-security"
-due = "2027-02-19"
-reason = "concurrent TOCTOU test not yet implemented — see comment"
-
-[[quarantine]]
 test = "backend/servers/api-server/tests/suites/admin_mfa_recovery_tests.rs::happy_path_consumes_code_and_opens_window"
 owner = "pm-backend"
 due = "2027-02-19"
@@ -735,13 +729,6 @@ owner = "pm-backend"
 due = "2027-02-19"
 ticket = "BIT-440"
 reason = "BIT-440: quarantined — fails on dev (workspace hostage); see BIT-440"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/mfa_e2e_tests.rs::test_mfa_verify_rate_limited"
-owner = "pm-security"
-due = "2027-02-19"
-ticket = "#487"
-reason = "Awaiting rate-limit middleware on /auth/mfa/verify — issue #487"
 
 [[quarantine]]
 test = "backend/servers/api-server/tests/suites/notification_prefs_granular_tests.rs::update_event_preference_returns_ok"
