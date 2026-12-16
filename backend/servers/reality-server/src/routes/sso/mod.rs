@@ -154,7 +154,11 @@ pub async fn sso_login(
     // so without this a flood could evict other users' legitimate in-flight
     // sessions. Bound this bucket's footprint first so only its own oldest
     // entries are evicted to make room for the insert.
-    enforce_pending_sso_session_per_ip_cap(&mut sessions, ip_bucket, MAX_PENDING_SSO_SESSIONS_PER_IP);
+    enforce_pending_sso_session_per_ip_cap(
+        &mut sessions,
+        ip_bucket,
+        MAX_PENDING_SSO_SESSIONS_PER_IP,
+    );
     // Capacity cap (defense in depth over the TTL sweep): a flood of /login
     // requests within the TTL window are all still live, so the sweep above
     // evicts none of them. Enforce a hard cap so such a burst can never grow

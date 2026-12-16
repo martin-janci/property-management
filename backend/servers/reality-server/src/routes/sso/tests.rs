@@ -304,10 +304,7 @@ mod pending_session_per_ip_tests {
 
         // The victim's legitimate session is OLDER than the attacker's flood,
         // so a naive global oldest-first eviction would drop it first.
-        sessions.insert(
-            "victim".to_string(),
-            session_for(now, 120, victim),
-        );
+        sessions.insert("victim".to_string(), session_for(now, 120, victim));
         // Attacker hammers /login: 6 live sessions in one bucket, newer than the
         // victim's. a0 newest … a5 oldest (but all newer than `victim`).
         for i in 0..6 {
@@ -323,7 +320,10 @@ mod pending_session_per_ip_tests {
             "a flood in another bucket must never evict the victim's session"
         );
         // The attacker's bucket is trimmed to max_per_ip - 1 = 3.
-        let attacker_remaining = sessions.values().filter(|s| s.ip_bucket == attacker).count();
+        let attacker_remaining = sessions
+            .values()
+            .filter(|s| s.ip_bucket == attacker)
+            .count();
         assert_eq!(
             attacker_remaining, 3,
             "the flooding bucket is capped to max_per_ip - 1"
@@ -360,12 +360,18 @@ mod pending_session_per_ip_tests {
         enforce_pending_sso_session_per_ip_cap(&mut sessions, bucket_a, 3);
 
         assert_eq!(
-            sessions.values().filter(|s| s.ip_bucket == bucket_a).count(),
+            sessions
+                .values()
+                .filter(|s| s.ip_bucket == bucket_a)
+                .count(),
             2,
             "targeted bucket trimmed to max_per_ip - 1"
         );
         assert_eq!(
-            sessions.values().filter(|s| s.ip_bucket == bucket_b).count(),
+            sessions
+                .values()
+                .filter(|s| s.ip_bucket == bucket_b)
+                .count(),
             5,
             "an untargeted bucket is left entirely alone"
         );
