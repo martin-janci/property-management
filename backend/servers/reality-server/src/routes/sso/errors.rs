@@ -64,6 +64,29 @@ pub(super) fn sso_callback_internal_error(
     sso_callback_sanitized_error(StatusCode::INTERNAL_SERVER_ERROR, code, client_message, e)
 }
 
+/// Map a rejected SSO `redirect_uri` (the `Err` reason from
+/// `check_redirect_uri_allowed`, surfaced by the `/api/v1/sso/login` handler)
+/// into a sanitized `400` client response under the stable `invalid_redirect_uri`
+/// code.
+///
+/// SECURITY: the rejection `reason` must never reach the unauthenticated caller
+/// — it carries the attacker-reflected redirect input (the raw scheme/origin),
+/// the underlying `url`-crate parse error (`invalid URL: <ParseError>`), and
+/// discloses that an allowlist governs post-SSO redirects. We log the full
+/// reason server-side (so operators can diagnose a misconfigured allowlist) and
+/// return only a fixed, generic message in the body — the same log-then-generic
+/// policy the callback / mobile / sync handlers use via
+/// [`sso_callback_sanitized_error`]. A rejected redirect is a client error, so
+/// it logs at `warn!` (not `error!`) and is not a server fault.
+pub(super) fn invalid_redirect_uri_response(
+    reason: &dyn std::fmt::Display,
+) -> (StatusCode, Json<SsoError>) {
+    (
+        StatusCode::BAD_REQUEST,
+        Json(SsoError::new("invalid_redirect_uri", &reason.to_string())),
+    )
+}
+
 /// Classify whether a PM OAuth/SSO call failure means the PM identity provider
 /// was *unreachable* — the TCP connect was refused, DNS/TLS failed, or the
 /// connect-/request-timeout fired — as opposed to PM actively *rejecting* the
