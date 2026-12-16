@@ -13826,6 +13826,28 @@
       "task_id": "code-review-ppt-web-core-iot-ws-reconnect-no-backoff"
     },
     {
+      "task_id": "code-review-ppt-web-core-iot-ws-token-in-url",
+      "branch": "auto-impl/code-review-ppt-web-core-iot-ws-token-in-c4d6b48c",
+      "status": "failed",
+      "claimed_at": "2026-12-16T10:35:01Z",
+      "last_updated": "2026-12-16T10:56:34Z",
+      "status_changed_at": "2026-12-16T10:56:34Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web scope_drift=false code_reuse_warn=none note=already-resolved-on-dev (fixed by #3404, commit 6b8de69bf; regression test present)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-core-iot-ws-unbounded-reconnect",
       "branch": "auto-impl/code-review-ppt-web-core-iot-ws-unbounde-f2f7372b",
       "status": "failed",
@@ -46636,5 +46658,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-16T10:35:25Z"
+  "archived_at": "2026-12-16T10:56:49Z"
 }

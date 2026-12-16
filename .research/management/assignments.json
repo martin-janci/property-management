@@ -49,18 +49,18 @@
     {
       "task_id": "pm-scrum-master-audit-the-fire-and-forget-workers-now-that-4129-supervised-syndication-d-2026-12-15",
       "branch": "auto-impl/pm-scrum-master-audit-the-fire-and-forge-6cb0d5bf",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-16T10:35:01Z",
-      "last_updated": "2026-12-16T10:35:01Z",
-      "status_changed_at": "2026-12-16T10:35:01Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-16T10:56:34Z",
+      "status_changed_at": "2026-12-16T10:56:34Z",
+      "pr_number": 4146,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4146",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=4146 status=done specialist=generic scope_drift=false code_reuse_warn=none note=audit+docs only; draft PR #4146; flagged 4 unsupervised loops as pm-backend follow-up",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -71,28 +71,6 @@
     {
       "task_id": "pm-data-add-sqlx-test-contract-smoke-tests-for-each-analytics-repository-metho",
       "branch": "auto-impl/pm-data-add-sqlx-test-contract-smoke-tes-9ff20d0a",
-      "status": "in-progress",
-      "claimed_at": "2026-12-16T10:35:01Z",
-      "last_updated": "2026-12-16T10:35:01Z",
-      "status_changed_at": "2026-12-16T10:35:01Z",
-      "pr_number": null,
-      "pr_url": null,
-      "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": null,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
-    },
-    {
-      "task_id": "code-review-ppt-web-core-iot-ws-token-in-url",
-      "branch": "auto-impl/code-review-ppt-web-core-iot-ws-token-in-c4d6b48c",
       "status": "in-progress",
       "claimed_at": "2026-12-16T10:35:01Z",
       "last_updated": "2026-12-16T10:35:01Z",
@@ -157,5 +135,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-16T10:36:02Z"
+  "generated": "2026-12-16T10:56:34Z"
 }
