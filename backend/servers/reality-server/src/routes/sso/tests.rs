@@ -222,8 +222,7 @@ mod sso_callback_error_sanitization_tests {
     fn rejected_redirect_uri_detail_is_not_leaked_to_client_body() {
         // Representative rejection reason exactly as `check_redirect_uri_allowed`
         // produces it for an off-allowlist absolute redirect target.
-        let reason =
-            "origin 'https://evil.attacker.example' is not in the allowlist".to_string();
+        let reason = "origin 'https://evil.attacker.example' is not in the allowlist".to_string();
 
         let (status, body) = invalid_redirect_uri_response(&reason);
 

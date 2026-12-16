@@ -81,9 +81,13 @@ pub(super) fn sso_callback_internal_error(
 pub(super) fn invalid_redirect_uri_response(
     reason: &dyn std::fmt::Display,
 ) -> (StatusCode, Json<SsoError>) {
+    tracing::warn!(reason = %reason, code = "invalid_redirect_uri", "SSO login rejected redirect_uri");
     (
         StatusCode::BAD_REQUEST,
-        Json(SsoError::new("invalid_redirect_uri", &reason.to_string())),
+        Json(SsoError::new(
+            "invalid_redirect_uri",
+            "The requested redirect target is not permitted.",
+        )),
     )
 }
 
