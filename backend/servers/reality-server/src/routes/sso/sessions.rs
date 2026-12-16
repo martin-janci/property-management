@@ -232,3 +232,384 @@ pub(super) fn enforce_pending_sso_session_per_ip_cap(
     // few extra of this bucket's oldest — harmless and still leaves `<= target`.
     sessions.retain(|_, s| s.ip_bucket != ip_bucket || s.created_at > threshold);
 }
+
+#[cfg(test)]
+mod tests {
+    //! Unit tests for the pending-session store bounds defined in this
+    //! module (TTL prune, global capacity cap, per-IP cap). Kept beside the
+    //! code they cover so a change to the bounds logic no longer churns the
+    //! shared `sso/tests.rs` monolith (moved verbatim out of it).
+    // ============ Pending-session prune tests ============
+
+    #[cfg(test)]
+    mod pending_session_prune_tests {
+        use super::super::{
+            prune_expired_sso_sessions, PendingSsoSession, PENDING_SSO_SESSION_TTL_MINUTES,
+        };
+        use std::collections::HashMap;
+
+        fn session(created_at: chrono::DateTime<chrono::Utc>) -> PendingSsoSession {
+            PendingSsoSession {
+                code_verifier: "verifier".to_string(),
+                redirect_uri: None,
+                created_at,
+                ip_bucket: uuid::Uuid::nil(),
+            }
+        }
+
+        /// Abandoned sessions older than the TTL are dropped while still-live ones
+        /// are kept — the core bound on unbounded in-memory growth.
+        #[test]
+        fn prunes_expired_keeps_live() {
+            let now = chrono::Utc::now();
+            let mut sessions = HashMap::new();
+            sessions.insert(
+                "fresh".to_string(),
+                session(now - chrono::Duration::minutes(1)),
+            );
+            sessions.insert(
+                "stale".to_string(),
+                session(now - chrono::Duration::minutes(PENDING_SSO_SESSION_TTL_MINUTES + 5)),
+            );
+
+            prune_expired_sso_sessions(&mut sessions, now);
+
+            assert!(sessions.contains_key("fresh"), "live session must survive");
+            assert!(
+                !sessions.contains_key("stale"),
+                "abandoned session past the TTL must be pruned"
+            );
+        }
+
+        /// A session exactly at the TTL boundary is retained (`<=`), matching the
+        /// callback's own `> TTL` expiry check so a session is never pruned while
+        /// the callback would still accept it; one second past is pruned.
+        #[test]
+        fn boundary_is_inclusive() {
+            let now = chrono::Utc::now();
+            let mut sessions = HashMap::new();
+            sessions.insert(
+                "at_ttl".to_string(),
+                session(now - chrono::Duration::minutes(PENDING_SSO_SESSION_TTL_MINUTES)),
+            );
+            sessions.insert(
+                "just_past".to_string(),
+                session(
+                    now - chrono::Duration::minutes(PENDING_SSO_SESSION_TTL_MINUTES)
+                        - chrono::Duration::seconds(1),
+                ),
+            );
+
+            prune_expired_sso_sessions(&mut sessions, now);
+
+            assert!(
+                sessions.contains_key("at_ttl"),
+                "a session exactly at the TTL must still be redeemable"
+            );
+            assert!(
+                !sessions.contains_key("just_past"),
+                "a session one second past the TTL must be pruned"
+            );
+        }
+
+        /// Pruning an empty map is a no-op (no panic, stays empty).
+        #[test]
+        fn empty_map_is_noop() {
+            let mut sessions: HashMap<String, PendingSsoSession> = HashMap::new();
+            prune_expired_sso_sessions(&mut sessions, chrono::Utc::now());
+            assert!(sessions.is_empty());
+        }
+    }
+
+    // ============ Pending-session capacity-cap tests ============
+
+    #[cfg(test)]
+    mod pending_session_capacity_tests {
+        use super::super::{enforce_pending_sso_session_capacity, PendingSsoSession};
+        use std::collections::HashMap;
+
+        /// Build a session created `age_secs` seconds before `base` so tests can
+        /// order entries by age deterministically.
+        fn session_at(base: chrono::DateTime<chrono::Utc>, age_secs: i64) -> PendingSsoSession {
+            PendingSsoSession {
+                code_verifier: "verifier".to_string(),
+                redirect_uri: None,
+                created_at: base - chrono::Duration::seconds(age_secs),
+                ip_bucket: uuid::Uuid::nil(),
+            }
+        }
+
+        /// Below the cap, the capacity enforcement is a no-op — every live session
+        /// is kept (the TTL sweep is the only thing that removes entries here).
+        #[test]
+        fn under_capacity_keeps_all() {
+            let now = chrono::Utc::now();
+            let mut sessions = HashMap::new();
+            for i in 0..2 {
+                sessions.insert(format!("s{i}"), session_at(now, i));
+            }
+
+            enforce_pending_sso_session_capacity(&mut sessions, 5);
+
+            assert_eq!(sessions.len(), 2, "below the cap nothing is evicted");
+        }
+
+        /// The core bound: a flood of *still-live* sessions (none TTL-expired) must
+        /// not grow the map past the cap. When the map is at the cap, enforcing it
+        /// leaves room for one more insert (reduces to `max - 1`) by evicting the
+        /// OLDEST entries, so the post-insert size can never exceed `max`.
+        #[test]
+        fn at_capacity_evicts_oldest_to_make_room() {
+            let now = chrono::Utc::now();
+            let mut sessions = HashMap::new();
+            // 5 live sessions, distinct ages: s0 newest … s4 oldest.
+            for i in 0..5 {
+                sessions.insert(format!("s{i}"), session_at(now, i));
+            }
+
+            enforce_pending_sso_session_capacity(&mut sessions, 5);
+
+            // Reduced to max - 1 = 4 so the caller's next insert lands at <= max.
+            assert_eq!(sessions.len(), 4, "at the cap, make room for one insert");
+            // The single oldest (s4) must be the one evicted; the 4 newest survive.
+            assert!(
+                !sessions.contains_key("s4"),
+                "oldest session is evicted first"
+            );
+            for i in 0..4 {
+                assert!(
+                    sessions.contains_key(&format!("s{i}")),
+                    "newer session s{i} must survive capacity eviction"
+                );
+            }
+        }
+
+        /// Over the cap (e.g. a cap lowered at runtime, or many inserts raced the
+        /// lock) the oldest entries are evicted until `max - 1` remain.
+        #[test]
+        fn over_capacity_trims_to_room_for_one() {
+            let now = chrono::Utc::now();
+            let mut sessions = HashMap::new();
+            for i in 0..10 {
+                sessions.insert(format!("s{i}"), session_at(now, i));
+            }
+
+            enforce_pending_sso_session_capacity(&mut sessions, 4);
+
+            assert_eq!(sessions.len(), 3, "trimmed to max - 1");
+            // The 3 newest (smallest age) survive: s0, s1, s2.
+            for i in 0..3 {
+                assert!(sessions.contains_key(&format!("s{i}")));
+            }
+            for i in 3..10 {
+                assert!(!sessions.contains_key(&format!("s{i}")));
+            }
+        }
+
+        /// Regression (issue #3738): at a realistic cap, hitting capacity must trim
+        /// a *batch* down to a low-water mark (`max - max/8`), not a single entry.
+        ///
+        /// The old implementation evicted down to exactly `max - 1`, so once the map
+        /// sat at the cap *every* subsequent mint re-ran a full O(n·log n) sort +
+        /// all-keys clone under the lock — the pathological case during a `/login`
+        /// flood. Trimming a batch means the expensive scan runs only once per
+        /// ~`max/8` inserts (the cheap `len <= target` early-return handles the rest),
+        /// giving amortized O(1) per mint. This test pins the batch (>1) eviction so
+        /// the per-mint regression can't silently return.
+        #[test]
+        fn at_capacity_trims_a_batch_for_amortization() {
+            let now = chrono::Utc::now();
+            let max = 64usize;
+            let mut sessions = HashMap::new();
+            // Fill exactly to the cap with distinct ages: s0 newest … s63 oldest.
+            for i in 0..max {
+                sessions.insert(format!("s{i}"), session_at(now, i as i64));
+            }
+
+            enforce_pending_sso_session_capacity(&mut sessions, max);
+
+            // batch = max/8 = 8 → low_water = (max - 1) - (batch - 1) = max - batch.
+            let batch = max / 8;
+            let low_water = max - batch;
+            assert_eq!(
+                sessions.len(),
+                low_water,
+                "hitting the cap trims a batch down to the low-water mark, not one entry"
+            );
+            assert!(
+                batch > 1,
+                "the batch must be >1 so a later mint can insert without re-scanning"
+            );
+            // The `batch` oldest (largest age) are the ones evicted; the rest survive.
+            for i in 0..low_water {
+                assert!(
+                    sessions.contains_key(&format!("s{i}")),
+                    "newer session s{i} must survive the batch trim"
+                );
+            }
+            for i in low_water..max {
+                assert!(
+                    !sessions.contains_key(&format!("s{i}")),
+                    "oldest session s{i} must be evicted in the batch"
+                );
+            }
+        }
+
+        /// A zero cap clears the map (defensive — no entry may be held).
+        #[test]
+        fn zero_cap_clears() {
+            let now = chrono::Utc::now();
+            let mut sessions = HashMap::new();
+            sessions.insert("s0".to_string(), session_at(now, 0));
+            enforce_pending_sso_session_capacity(&mut sessions, 0);
+            assert!(sessions.is_empty());
+        }
+    }
+
+    // ============ Pending-session per-IP cap tests ============
+
+    #[cfg(test)]
+    mod pending_session_per_ip_tests {
+        use super::super::{enforce_pending_sso_session_per_ip_cap, PendingSsoSession};
+        use std::collections::HashMap;
+        use uuid::Uuid;
+
+        /// A pending session for `ip_bucket`, created `age_secs` before `base` so
+        /// tests can order a bucket's entries by age deterministically.
+        fn session_for(
+            base: chrono::DateTime<chrono::Utc>,
+            age_secs: i64,
+            ip_bucket: Uuid,
+        ) -> PendingSsoSession {
+            PendingSsoSession {
+                code_verifier: "verifier".to_string(),
+                redirect_uri: None,
+                created_at: base - chrono::Duration::seconds(age_secs),
+                ip_bucket,
+            }
+        }
+
+        /// Below the per-IP cap nothing is evicted — the enforcement is a no-op.
+        #[test]
+        fn under_cap_keeps_all() {
+            let now = chrono::Utc::now();
+            let attacker = Uuid::from_u128(1);
+            let mut sessions = HashMap::new();
+            for i in 0..2 {
+                sessions.insert(format!("a{i}"), session_for(now, i, attacker));
+            }
+
+            enforce_pending_sso_session_per_ip_cap(&mut sessions, attacker, 5);
+
+            assert_eq!(sessions.len(), 2, "below the per-IP cap nothing is evicted");
+        }
+
+        /// The core guard: a single source flooding `/login` is bounded to its own
+        /// `max_per_ip - 1` slots, and the eviction removes ONLY that bucket's
+        /// oldest sessions — never a different client's legitimate in-flight session.
+        ///
+        /// Regression for the login-availability DoS: the global cap evicts the
+        /// globally-oldest entry regardless of origin, so without a per-IP cap an
+        /// attacker's flood could evict a victim's pending session and break its
+        /// callback. Here the victim's (older) session MUST survive while the
+        /// attacker's bucket is trimmed.
+        #[test]
+        fn floods_own_bucket_without_evicting_other_clients() {
+            let now = chrono::Utc::now();
+            let attacker = Uuid::from_u128(0xA);
+            let victim = Uuid::from_u128(0xB);
+            let mut sessions = HashMap::new();
+
+            // The victim's legitimate session is OLDER than the attacker's flood,
+            // so a naive global oldest-first eviction would drop it first.
+            sessions.insert("victim".to_string(), session_for(now, 120, victim));
+            // Attacker hammers /login: 6 live sessions in one bucket, newer than the
+            // victim's. a0 newest … a5 oldest (but all newer than `victim`).
+            for i in 0..6 {
+                sessions.insert(format!("a{i}"), session_for(now, i, attacker));
+            }
+
+            // Cap the attacker's bucket at 4 (room for the 7th insert).
+            enforce_pending_sso_session_per_ip_cap(&mut sessions, attacker, 4);
+
+            // The victim's session — a different bucket — is untouched.
+            assert!(
+                sessions.contains_key("victim"),
+                "a flood in another bucket must never evict the victim's session"
+            );
+            // The attacker's bucket is trimmed to max_per_ip - 1 = 3.
+            let attacker_remaining = sessions
+                .values()
+                .filter(|s| s.ip_bucket == attacker)
+                .count();
+            assert_eq!(
+                attacker_remaining, 3,
+                "the flooding bucket is capped to max_per_ip - 1"
+            );
+            // ...and it is the attacker's OLDEST that were evicted (a0..a2 survive).
+            for i in 0..3 {
+                assert!(
+                    sessions.contains_key(&format!("a{i}")),
+                    "the flooding bucket's newest entries survive"
+                );
+            }
+            for i in 3..6 {
+                assert!(
+                    !sessions.contains_key(&format!("a{i}")),
+                    "the flooding bucket's oldest entries are evicted"
+                );
+            }
+        }
+
+        /// Only the targeted bucket is scanned/evicted even when several buckets sit
+        /// over the cap: enforcing for one bucket leaves the others at their current
+        /// size.
+        #[test]
+        fn evicts_only_the_targeted_bucket() {
+            let now = chrono::Utc::now();
+            let bucket_a = Uuid::from_u128(0xA);
+            let bucket_b = Uuid::from_u128(0xB);
+            let mut sessions = HashMap::new();
+            for i in 0..5 {
+                sessions.insert(format!("a{i}"), session_for(now, i, bucket_a));
+                sessions.insert(format!("b{i}"), session_for(now, i, bucket_b));
+            }
+
+            enforce_pending_sso_session_per_ip_cap(&mut sessions, bucket_a, 3);
+
+            assert_eq!(
+                sessions
+                    .values()
+                    .filter(|s| s.ip_bucket == bucket_a)
+                    .count(),
+                2,
+                "targeted bucket trimmed to max_per_ip - 1"
+            );
+            assert_eq!(
+                sessions
+                    .values()
+                    .filter(|s| s.ip_bucket == bucket_b)
+                    .count(),
+                5,
+                "an untargeted bucket is left entirely alone"
+            );
+        }
+
+        /// A zero per-IP cap drops every session for that bucket (defensive) while
+        /// leaving other buckets intact.
+        #[test]
+        fn zero_cap_clears_only_that_bucket() {
+            let now = chrono::Utc::now();
+            let bucket_a = Uuid::from_u128(0xA);
+            let bucket_b = Uuid::from_u128(0xB);
+            let mut sessions = HashMap::new();
+            sessions.insert("a0".to_string(), session_for(now, 0, bucket_a));
+            sessions.insert("b0".to_string(), session_for(now, 0, bucket_b));
+
+            enforce_pending_sso_session_per_ip_cap(&mut sessions, bucket_a, 0);
+
+            assert!(!sessions.contains_key("a0"), "zero cap clears the bucket");
+            assert!(sessions.contains_key("b0"), "other buckets are untouched");
+        }
+    }
+}
