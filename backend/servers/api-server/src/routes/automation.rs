@@ -272,6 +272,10 @@ pub async fn list_rules(
     Path(path): Path<OrgIdPath>,
 ) -> ApiResult<Json<Vec<WorkflowAutomationRule>>> {
     enforce_org_match(&principal, path.org_id)?;
+    // Rule definitions carry webhook URLs + headers (often credentials) and
+    // recipient lists, so reads are manager-only like the mutations and the
+    // execution views. Bare org membership (a resident) is not enough.
+    require_manager(&state, &principal, path.org_id).await?;
 
     let rules = state
         .automation_repo
@@ -338,6 +342,7 @@ pub async fn get_rule(
     Path(path): Path<RuleIdPath>,
 ) -> ApiResult<Json<WorkflowAutomationRule>> {
     let org_id = require_tenant_id(&principal)?;
+    require_manager(&state, &principal, org_id).await?;
 
     let rule = state
         .automation_repo
@@ -474,11 +479,27 @@ pub async fn toggle_rule(
         .await
         .map_err(db_error("Failed to toggle rule"))?;
 
-    if toggled {
-        Ok(StatusCode::OK)
-    } else {
-        Err(not_found("Rule"))
+    if !toggled {
+        return Err(not_found("Rule"));
     }
+
+    // Recompute `next_run_at` for the new state. Without this a schedule rule
+    // re-enabled after a pause kept its stale (past) `next_run_at` and fired
+    // off-schedule on the very next worker poll; pausing now clears it.
+    let engine = AutomationEngine::from_state(&state);
+    match engine.find_rule(path.id, org_id).await {
+        Ok(Some(rule)) => {
+            if let Err(e) = engine.reschedule(&rule).await {
+                tracing::warn!(rule_id = %rule.id, error = %e, "Failed to reschedule toggled automation rule");
+            }
+        }
+        Ok(None) => {}
+        Err(e) => {
+            tracing::warn!(rule_id = %path.id, error = %e, "Failed to reload toggled automation rule");
+        }
+    }
+
+    Ok(StatusCode::OK)
 }
 
 /// Get execution logs for a rule.
@@ -502,6 +523,7 @@ pub async fn get_rule_logs(
     Query(query): Query<RuleLogsQuery>,
 ) -> ApiResult<Json<Vec<WorkflowAutomationLog>>> {
     let org_id = require_tenant_id(&principal)?;
+    require_manager(&state, &principal, org_id).await?;
 
     let logs = state
         .automation_repo

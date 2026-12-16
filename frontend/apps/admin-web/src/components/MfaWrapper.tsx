@@ -2,7 +2,8 @@
  * MfaWrapper (admin-web port).
  *
  * Mounts `<MfaChallengeProvider>` from `@ppt/admin-ui` so the api-client's
- * mfa_required interceptor has somewhere to send the challenge. Adapted
+ * mfa_required interceptor — and `fetchWithMfa` (lib/mfaFetch) for pages that
+ * call `fetch` directly — have somewhere to send the challenge. Adapted
  * from ppt-web's MfaWrapper — uses `useAdminAuth().token` for the bearer
  * instead of ppt-web's `AuthContext.getAccessToken`.
  *
@@ -18,11 +19,11 @@
  */
 
 import { MfaChallengeProvider } from '@ppt/admin-ui';
-import { setMfaChallengeHandler } from '@ppt/api-client';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAdminAuth } from '../auth/AdminAuthContext';
+import { registerMfaChallengeHandler } from '../lib/mfaFetch';
 
 export function MfaWrapper({ children }: { children: ReactNode }) {
   const { token } = useAdminAuth();
@@ -43,7 +44,7 @@ export function MfaWrapper({ children }: { children: ReactNode }) {
 
   return (
     <MfaChallengeProvider
-      registerHandler={setMfaChallengeHandler}
+      registerHandler={registerMfaChallengeHandler}
       labels={mfaLabels}
       verify={async (code: string) => {
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };

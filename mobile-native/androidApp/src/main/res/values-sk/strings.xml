@@ -218,6 +218,12 @@
     <string name="realtor_create_validation_postal_code_required">Vyžaduje sa PSČ</string>
     <string name="realtor_create_validation_currency_invalid">Použite EUR alebo CZK</string>
     <string name="realtor_analytics_title">Štatistika</string>
+    <string name="realtor_analytics_metric_views">Zobrazenia spolu</string>
+    <string name="realtor_analytics_metric_inquiries">Dopyty</string>
+    <string name="realtor_analytics_metric_favorites">Uložené</string>
+    <string name="realtor_analytics_metric_listings">Inzeráty</string>
+    <string name="realtor_analytics_metric_active">Aktívne</string>
+    <string name="detail_section_unavailable">Sekcia nie je dostupná</string>
     <string name="realtor_create_validation_title_required">Vyžaduje sa názov</string>
     <string name="realtor_create_validation_city_required">Vyžaduje sa mesto</string>
     <string name="realtor_create_validation_price_invalid">Zadajte kladnú cenu</string>
@@ -414,6 +420,7 @@
     <string name="profile_edit_about_placeholder">Povedzte maklérom, čo hľadáte…</string>
     <string name="profile_edit_email_locked">Pre zmenu emailu kontaktujte podporu.</string>
     <string name="profile_edit_save">Uložiť zmeny</string>
+    <string name="profile_edit_saved">Profil bol aktualizovaný.</string>
     <string name="profile_edit_signin_required_title">Vyžaduje sa prihlásenie</string>
     <string name="profile_edit_signin_required_body">Pre úpravu profilu sa prosím prihláste.</string>
     <string name="notification_listing_updates">Aktualizácie ponúk</string>

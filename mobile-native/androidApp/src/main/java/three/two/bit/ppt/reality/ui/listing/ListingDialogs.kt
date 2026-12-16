@@ -1,5 +1,10 @@
 package three.two.bit.ppt.reality.ui.listing
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -7,9 +12,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import three.two.bit.ppt.reality.BuildConfig
 import three.two.bit.ppt.reality.R
 import three.two.bit.ppt.reality.listing.*
 
@@ -152,6 +159,9 @@ internal fun InquiryDialog(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ShareListingSheet(listing: ListingDetail, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    // reality-web resolves `/listings/{id}` for a bare listing id as well as the SEO slug.
+    val shareUrl = BuildConfig.WEB_BASE_URL.trimEnd('/') + "/listings/" + listing.id
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
             Text(
@@ -163,12 +173,28 @@ internal fun ShareListingSheet(listing: ListingDetail, onDismiss: () -> Unit) {
             ListItem(
                 headlineContent = { Text(stringResource(R.string.action_share_link)) },
                 leadingContent = { Icon(Icons.Default.Link, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier.fillMaxWidth().clickable {
+                        val clipboard =
+                            context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                        clipboard?.setPrimaryClip(ClipData.newPlainText(listing.title, shareUrl))
+                        onDismiss()
+                    },
             )
             ListItem(
                 headlineContent = { Text(stringResource(R.string.share_via)) },
                 leadingContent = { Icon(Icons.Default.Share, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier =
+                    Modifier.fillMaxWidth().clickable {
+                        val send =
+                            Intent(Intent.ACTION_SEND)
+                                .setType("text/plain")
+                                .putExtra(Intent.EXTRA_SUBJECT, listing.title)
+                                .putExtra(Intent.EXTRA_TEXT, shareUrl)
+                        // No app able to receive plain text is not worth a crash.
+                        runCatching { context.startActivity(Intent.createChooser(send, null)) }
+                        onDismiss()
+                    },
             )
             Spacer(modifier = Modifier.height(32.dp))
         }

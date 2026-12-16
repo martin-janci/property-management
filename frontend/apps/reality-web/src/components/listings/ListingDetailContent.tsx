@@ -173,7 +173,7 @@ export function ListingDetailContent({ listing, jsonLd, layout }: ListingDetailC
             <div className="sidebar">
               {agentContactSection?.presentation === 'placeholder' ? (
                 <Placeholder />
-              ) : agentContactSection?.presentation === 'visible' && listing.agent ? (
+              ) : agentContactSection?.presentation === 'visible' ? (
                 <ContactForm listingId={listing.id} agent={listing.agent} />
               ) : null}
             </div>

@@ -137,5 +137,6 @@ UC-39 emergency contact directory. Manager-side CRUD; resident-side read (rezide
 
 <!-- newest entries on top -->
 
+- 2026-12-16 — agent: parallel-review-fixes — Add/Edit/Delete only for emergency managers (mirrors server `is_emergency_manager`); read-only otherwise.
 - 2026-05-09 — agent: design analyzed (pages/ppt-emergency-contacts.html — 7 artboards: loaded-8 / inline-edit / add-drawer empty+filled / delete-confirm / empty / loading / error); flipped ppt-web redesignStatus → in-progress; attached designSource; populated functionality checklist (10 sections), 7 states, design-specific notes (manager-chrome decision + 8-state pill tokens + drawer-vs-modal split + phone-input E.164 normalisation); declared 9 sharedComponents
 - 2026-05-08 — init: created from scan (source: sitemap)

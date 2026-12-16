@@ -306,8 +306,9 @@ pub async fn list_organization_members(
         .find_by_org_and_user(id, user_id)
         .await
     {
-        Ok(Some(_)) => {}
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => {}
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(
@@ -1004,6 +1005,12 @@ pub async fn remove_organization_member(
                 "You do not have permission to remove members",
             )),
         ));
+    }
+
+    // SECURITY: a pending or suspended member keeps no management rights; they
+    // may only remove themselves (leave / decline the invitation).
+    if target_user_id != admin_user_id {
+        require_active_membership(&admin_membership.status)?;
     }
 
     // Find the membership to remove

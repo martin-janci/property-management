@@ -3724,6 +3724,18 @@
       "runQueued": "Spuštění sestavy je zařazeno. Brzy se zobrazí v historii.",
       "runFailed": "Spuštění sestavy se nepodařilo."
     },
+    "scheduleList": {
+      "empty": "Žádné naplánované reporty",
+      "emptyHint": "Vytvořte plán a automatizujte doručování reportů",
+      "enable": "Zapnout plán",
+      "disable": "Vypnout plán",
+      "notScheduled": "Nenaplánováno",
+      "overdue": "Po termínu",
+      "today": "Dnes",
+      "tomorrow": "Zítra",
+      "runNow": "Spustit nyní",
+      "viewHistory": "Zobrazit historii"
+    },
     "builtin": {
       "faults": "Statistika závad",
       "voting": "Účast na hlasování",
@@ -6305,6 +6317,7 @@
       "emptyBody": "Podmínky filtrují, kdy se automatizace spustí. Bez podmínek se spustí pro všechny odpovídající spouštěče.",
       "and": "A",
       "selectPlaceholder": "Vyberte...",
+      "valuePlaceholder": "Hodnota",
       "removeCondition": "Odstranit podmínku",
       "allMustBeTrue": "Aby se automatizace spustila, musí být splněny všechny podmínky.",
       "fieldFaultCategory": "Kategorie poruchy",
@@ -7446,6 +7459,7 @@
     "newInvoice": "Nová faktura",
     "createFailed": "Fakturu se nepodařilo vytvořit",
     "deleteFailed": "Fakturu se nepodařilo smazat",
+    "loadFailed": "Faktury se nepodařilo načíst. Zkuste to znovu.",
     "deleteConfirmTitle": "Smazat fakturu",
     "deleteConfirmMessage": "Opravdu chcete smazat tuto fakturu?",
     "emptyTitle": "Nebyly nalezeny žádné faktury",
@@ -9392,8 +9406,12 @@
         "pending": "Čeká",
         "processing": "Zpracovává se",
         "completed": "Dokončen",
-        "failed": "Selhal"
-      }
+        "failed": "Selhal",
+        "ready": "Připraven ke stažení",
+        "downloaded": "Stažen",
+        "expired": "Platnost vypršela"
+      },
+      "downloadFailed": "Stažení exportu selhalo"
     },
     "deletion": {
       "title": "Odstranění účtu",

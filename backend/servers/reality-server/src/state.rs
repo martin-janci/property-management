@@ -205,8 +205,8 @@ impl UserService {
             }
             Err(UnifiedPortalError::Collision { existing_user_id }) => {
                 Err(anyhow::anyhow!(
-                    "SSO upsert refused: email '{}' already belongs to non-public principal {} (collision queued)",
-                    info.email,
+                    "SSO upsert refused: email (hash {}) already belongs to non-public principal {} (collision queued)",
+                    common::email_log_hash(&info.email),
                     existing_user_id
                 ))
             }
@@ -402,6 +402,30 @@ impl SessionService {
             .await
             .map_err(|e| anyhow::anyhow!("Failed to invalidate session: {}", e))?;
         Ok(())
+    }
+
+    /// Revoke every session of `user_id` except the one identified by
+    /// `keep_token` (the caller's current session), e.g. after a password
+    /// change. With `keep_token = None` all of the user's sessions are revoked.
+    pub async fn invalidate_other_sessions(
+        &self,
+        user_id: uuid::Uuid,
+        keep_token: Option<&str>,
+    ) -> Result<u64, anyhow::Error> {
+        let keep_hash = keep_token.map(Self::hash_token);
+        // SAFETY: intentionally cross-tenant — `portal_sessions` is a global
+        // identity table keyed by the portal user id (same scope as
+        // `PortalRepository::delete_user_sessions`).
+        let result = sqlx::query(
+            "DELETE FROM portal_sessions \
+             WHERE user_id = $1 AND ($2::text IS NULL OR token_hash <> $2)",
+        )
+        .bind(user_id)
+        .bind(keep_hash)
+        .execute(self.repo.pool())
+        .await
+        .map_err(|e| anyhow::anyhow!("Failed to invalidate sessions: {}", e))?;
+        Ok(result.rows_affected())
     }
 
     /// Clean up expired sessions (call periodically).

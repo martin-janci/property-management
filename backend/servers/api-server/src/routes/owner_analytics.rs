@@ -354,10 +354,17 @@ async fn get_portfolio_summary(
     TenantAuthUser(user): TenantAuthUser,
     Query(p): Query<PortfolioParams>,
 ) -> ApiResult<Json<serde_json::Value>> {
+    // Only managers may view another owner's (or the whole organization's)
+    // portfolio; everyone else is pinned to the units they own themselves.
+    let owner_id = if require_manager(&user).is_ok() {
+        p.owner_id
+    } else {
+        Some(user.user_id)
+    };
     match s
         .owner_analytics_repo
         .get_portfolio_summary(OwnerPropertiesQuery {
-            owner_id: p.owner_id,
+            owner_id,
             organization_id: user.tenant_id,
         })
         .await

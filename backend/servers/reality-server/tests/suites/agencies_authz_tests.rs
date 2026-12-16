@@ -314,7 +314,7 @@ async fn create_invitation_unauthenticated_returns_401(pool: PgPool) {
         Method::POST,
         &format!("/api/v1/agencies/{id}/invitations"),
         None,
-        json!({"email": "invite@example.com", "role": "agent"}),
+        json!({"email": "invite@example.com", "role": "realtor"}),
     )
     .await;
     assert_eq!(
@@ -334,7 +334,7 @@ async fn create_invitation_authenticated_unknown_agency_returns_non_401(pool: Pg
         Method::POST,
         &format!("/api/v1/agencies/{id}/invitations"),
         Some(&token),
-        json!({"email": "invite@example.com", "role": "agent"}),
+        json!({"email": "invite@example.com", "role": "realtor"}),
     )
     .await;
     assert_ne!(
@@ -361,7 +361,7 @@ async fn create_invitation_non_member_returns_403(pool: PgPool) {
         Method::POST,
         &format!("/api/v1/agencies/{agency_id}/invitations"),
         Some(&token),
-        json!({"email": "invite@example.com", "role": "agent"}),
+        json!({"email": "invite@example.com", "role": "realtor"}),
     )
     .await;
     assert_eq!(
@@ -384,7 +384,7 @@ async fn create_invitation_member_not_forbidden(pool: PgPool) {
         Method::POST,
         &format!("/api/v1/agencies/{agency_id}/invitations"),
         Some(&token),
-        json!({"email": "invite@example.com", "role": "agent"}),
+        json!({"email": "invite@example.com", "role": "realtor"}),
     )
     .await;
     assert_ne!(

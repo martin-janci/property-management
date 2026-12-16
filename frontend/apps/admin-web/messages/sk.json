@@ -31,7 +31,13 @@
       "suspendDialog": {
         "title": "Pozastaviť {{name}}?"
       },
-      "helpTooltip": "Agentúry združujú používateľov a budovy pod jednou organizáciou nájomcu. Pozastavením agentúry okamžite zablokujete všetky prihlásenia."
+      "helpTooltip": "Agentúry združujú používateľov a budovy pod jednou organizáciou nájomcu. Pozastavením agentúry okamžite zablokujete všetky prihlásenia.",
+      "pagination": {
+        "label": "Stránkovanie",
+        "previous": "Predchádzajúca",
+        "next": "Ďalšia",
+        "pageOf": "Strana {{page}} z {{totalPages}}"
+      }
     },
     "audit": {
       "columns": {
@@ -220,7 +226,8 @@
         "updateError": "Klienta sa nepodarilo aktualizovať",
         "updateSuccess": "Klient bol aktualizovaný"
       },
-      "helpTooltip": "OAuth klienti umožňujú aplikáciám tretích strán získať prístupové tokeny. Ak bol tajný kľúč kompromitovaný, okamžite ho vygenerujte nanovo — staré kľúče sa ihneď zneplatnia."
+      "helpTooltip": "OAuth klienti umožňujú aplikáciám tretích strán získať prístupové tokeny. Ak bol tajný kľúč kompromitovaný, okamžite ho vygenerujte nanovo — staré kľúče sa ihneď zneplatnia.",
+      "redirectUrisUnavailable": "Server nevrátil presmerovacie URI tohto klienta, preto zostanú nezmenené."
     },
     "oauthConsent": {
       "title": "Autorizovať aplikáciu",
@@ -575,6 +582,7 @@
         "purgedMessage": "{{name}} bol natrvalo vymazaný.",
         "mfaRequiredTitle": "Vyžaduje sa MFA",
         "mfaRequiredMessage": "Znovu overte MFA a skúste znova.",
+        "totpRejectedMessage": "Kód z autentifikátora nebol prijatý. Zadajte nový kód.",
         "purgeFailedTitle": "Vymazanie zlyhalo ({{status}})",
         "networkErrorTitle": "Chyba siete",
         "networkErrorMessage": "Nepodarilo sa spojiť so serverom. Skontrolujte pripojenie a skúste znova."
@@ -743,7 +751,14 @@
         "revokedTitle": "Členstvo zrušené"
       },
       "helpTooltip": "Členstvo spája používateľa s agentúrou alebo budovou s konkrétnou rolou. Zrušenie členstva sa prejaví pri ďalšej požiadavke používateľa na API.",
-      "title": "Členstvá"
+      "title": "Členstvá",
+      "revokeDialog": {
+        "title": "Zrušiť členstvo používateľa {{email}}?",
+        "body": "Používateľ stratí prístup k tejto organizácii pri ďalšej požiadavke. Z konzoly sa to nedá vrátiť späť; musel by byť pozvaný znova.",
+        "confirmLabel": "Na potvrdenie zadajte e-mail"
+      },
+      "invalidOrgIdTitle": "Neplatné ID organizácie",
+      "invalidOrgIdMessage": "ID organizácie musí byť UUID."
     },
     "mobile": {
       "fields": {

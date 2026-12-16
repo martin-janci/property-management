@@ -423,6 +423,7 @@ impl VoteRepository {
                           AND d.delegate_user_id = $3
                           AND d.status = 'active'
                           AND (d.scopes && ARRAY['voting','all']::delegation_scope[])
+                          AND d.start_date <= CURRENT_DATE
                           AND (d.end_date IS NULL OR d.end_date >= CURRENT_DATE)
                     ))
                   )
@@ -463,6 +464,19 @@ impl VoteRepository {
 
         let is_delegated = data.delegation_id.is_some();
 
+        // Whether this unit already has a ballot on this vote decides the audit
+        // action below: the upsert replaces an existing ballot, and that must be
+        // logged as `ballot_updated`. (The action used to be derived from
+        // `is_delegated`, so a first delegated ballot was logged as an update
+        // and an owner changing their ballot as a fresh cast.)
+        let already_voted: bool = sqlx::query_scalar(
+            "SELECT EXISTS (SELECT 1 FROM vote_responses WHERE vote_id = $1 AND unit_id = $2)",
+        )
+        .bind(data.vote_id)
+        .bind(data.unit_id)
+        .fetch_one(&mut *executor)
+        .await?;
+
         // Fold the ownership-weight lookup into the INSERT as a scalar subquery so
         // the stored vote_weight reflects the unit's ownership_share (Story 5.2),
         // mirroring the legacy `COALESCE(ownership_share, 1.0)` semantics. The
@@ -500,7 +514,7 @@ impl VoteRepository {
         .await?;
 
         // Write the immutable audit entry on the SAME RLS executor (Story 5.7).
-        let audit_action = if is_delegated {
+        let audit_action = if already_voted {
             audit_action::BALLOT_UPDATED
         } else {
             audit_action::BALLOT_CAST

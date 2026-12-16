@@ -239,6 +239,22 @@ describe('apiRequest', () => {
     await expect(apiRequest('https://api.test/v1/buildings')).rejects.toThrow('HTTP 500');
   });
 
+  it('returns undefined for a bare-status 200 with an empty body (content-length: 0)', async () => {
+    primeToken(makeJwt({ tenant_id: 'org-42' }));
+    const json = jest.fn(async () => {
+      throw new SyntaxError('Unexpected end of JSON input');
+    });
+    fetchMock.mockResolvedValueOnce({
+      ...fakeResponse({ status: 200, json }),
+      headers: { get: (name: string) => (name === 'content-length' ? '0' : null) },
+    });
+
+    await expect(
+      apiRequest('/api/v1/announcements/a-1/acknowledge', { method: 'POST' })
+    ).resolves.toBeUndefined();
+    expect(json).not.toHaveBeenCalled();
+  });
+
   it('returns undefined for a 204 No-Content response without parsing a body', async () => {
     primeToken(makeJwt({ tenant_id: 'org-42' }));
     const json = jest.fn();

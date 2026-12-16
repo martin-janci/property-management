@@ -322,11 +322,14 @@ impl AccAccountsRepository {
         user_id: Uuid,
         role_type: &str,
         invited_by: Uuid,
-    ) -> Result<Uuid, sqlx::Error>
+    ) -> Result<Option<Uuid>, sqlx::Error>
     where
         E: Executor<'e, Database = Postgres>,
     {
         // UC-ACC-01.4/.5 — scoped membership with an explicit role.
+        // An ACTIVE membership is never touched (the conflict-update is
+        // filtered out and `None` is returned): re-inviting an existing member
+        // must not downgrade them to `pending` or rewrite their role.
         let id = sqlx::query_scalar::<_, Uuid>(
             r#"
             INSERT INTO organization_members
@@ -339,6 +342,7 @@ impl AccAccountsRepository {
                 invited_at = NOW(),
                 joined_at = NULL,
                 updated_at = NOW()
+            WHERE organization_members.status <> 'active'
             RETURNING id
             "#,
         )
@@ -346,7 +350,7 @@ impl AccAccountsRepository {
         .bind(user_id)
         .bind(role_type)
         .bind(invited_by)
-        .fetch_one(executor)
+        .fetch_optional(executor)
         .await?;
 
         Ok(id)

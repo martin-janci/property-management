@@ -69,3 +69,28 @@ describe('buildListingMetadata', () => {
     expect(buildListingMetadata(noPhoto).openGraph?.images).toEqual([]);
   });
 });
+
+describe('buildListingMetadata canonical', () => {
+  // The parent `listings/layout.tsx` sets `alternates.canonical = /listings`;
+  // Next inherits it unless the page sets its own, which made every listing
+  // detail page canonicalize to the search index.
+  it('emits a self-referencing canonical (unprefixed for the default locale)', () => {
+    const meta = buildListingMetadata(validListing, 'sk');
+    expect(meta.alternates?.canonical).toBe(`/listings/${validListing.slug}`);
+  });
+
+  it('prefixes the canonical for a non-default locale and lists hreflang alternates', () => {
+    const meta = buildListingMetadata(validListing, 'de');
+    expect(meta.alternates?.canonical).toBe(`/de/listings/${validListing.slug}`);
+    expect(meta.alternates?.languages).toMatchObject({
+      sk: `/listings/${validListing.slug}`,
+      en: `/en/listings/${validListing.slug}`,
+    });
+  });
+
+  it('marks the not-found fallback noindex and drops the inherited canonical', () => {
+    const meta = buildListingMetadata(null, 'sk');
+    expect(meta.robots).toEqual({ index: false, follow: true });
+    expect(meta.alternates?.canonical).toBeNull();
+  });
+});

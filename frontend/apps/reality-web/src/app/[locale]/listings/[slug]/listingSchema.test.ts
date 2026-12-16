@@ -153,3 +153,83 @@ describe('parseListingDetail', () => {
     expect(parsed?.photos).toEqual([]);
   });
 });
+
+/**
+ * Contract guard: reality-server's `GET /api/v1/listings/{id}` returns a flat
+ * snake_case `ListingDetail` DTO (see `routes/listings.rs`), NOT the nested
+ * client model. Before the wire mapper, `parseListingDetail` rejected every
+ * real response (no `slug`, string `address`) and the detail page 404'd.
+ */
+describe('parseListingDetail — reality-server wire shape', () => {
+  const id = '11111111-2222-3333-4444-555555555555';
+  const wire = {
+    id,
+    title: '3-izbový byt, Bratislava!',
+    description: null,
+    price: 150000,
+    currency: 'EUR',
+    area: 75,
+    rooms: 3,
+    bathrooms: null,
+    floor: 2,
+    total_floors: 5,
+    address: 'Hlavná 1, 81101 Bratislava',
+    city: 'Bratislava',
+    country: 'SK',
+    latitude: 48.14,
+    longitude: 17.1,
+    property_type: 'apartment',
+    transaction_type: 'sale',
+    photos: ['https://cdn.example.com/a.jpg', 'https://cdn.example.com/b.jpg'],
+    features: ['balcony', 'air_conditioning', 'Pet friendly', 'unknown-tag'],
+    published_at: '2026-01-01T00:00:00+00:00',
+    view_count: 7,
+  };
+
+  it('maps the flat DTO into a renderable ListingDetail', () => {
+    const parsed = parseListingDetail(wire);
+    expect(parsed).not.toBeNull();
+    expect(parsed?.slug).toBe(`3-izbov-byt-bratislava-${id}`);
+    expect(parsed?.address).toMatchObject({
+      street: 'Hlavná 1',
+      postalCode: '81101',
+      city: 'Bratislava',
+      country: 'SK',
+    });
+    expect(parsed?.propertyType).toBe('apartment');
+    expect(parsed?.transactionType).toBe('sale');
+    expect(parsed?.status).toBe('active');
+    expect(parsed?.totalFloors).toBe(5);
+    expect(parsed?.bathrooms).toBeUndefined();
+    expect(parsed?.description).toBe('');
+    expect(parsed?.viewCount).toBe(7);
+    expect(parsed?.createdAt).toBe('2026-01-01T00:00:00+00:00');
+  });
+
+  it('maps string photos to photo objects and picks the first as primary', () => {
+    const parsed = parseListingDetail(wire);
+    expect(parsed?.photos.map((p) => p.url)).toEqual(wire.photos);
+    expect(parsed?.photos[0]?.isPrimary).toBe(true);
+    expect(parsed?.primaryPhoto?.url).toBe('https://cdn.example.com/a.jpg');
+  });
+
+  it('maps feature tags to known boolean keys and drops unknown ones', () => {
+    const parsed = parseListingDetail(wire);
+    expect(parsed?.features).toEqual({
+      balcony: true,
+      airConditioning: true,
+      petFriendly: true,
+    });
+  });
+
+  it('degrades to the bare UUID slug when the title slugifies to nothing', () => {
+    expect(parseListingDetail({ ...wire, title: '---' })?.slug).toBe(id);
+  });
+
+  it('tolerates missing / wrong-typed collections', () => {
+    const parsed = parseListingDetail({ ...wire, photos: null, features: 'x' });
+    expect(parsed?.photos).toEqual([]);
+    expect(parsed?.features).toEqual({});
+    expect(parsed?.primaryPhoto).toBeUndefined();
+  });
+});

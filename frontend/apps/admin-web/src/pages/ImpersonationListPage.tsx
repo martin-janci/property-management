@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../auth/AdminAuthContext';
 import { useToast } from '../components/Toast';
 import { HelpTooltip } from '../features/help';
+import { fetchWithMfa } from '../lib/mfaFetch';
 
 /** Wire row of `GET /admin/impersonation/active` (`ActiveImpersonationRow`). */
 interface ActiveSession {
@@ -61,7 +62,7 @@ export default function ImpersonationListPage() {
     queryFn: async () => {
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch('/api/v1/admin/impersonation/active', {
+      const res = await fetchWithMfa('/api/v1/admin/impersonation/active', {
         headers,
         credentials: 'include',
       });
@@ -79,7 +80,7 @@ export default function ImpersonationListPage() {
     mutationFn: async (tokenId: string) => {
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(`/api/v1/admin/impersonation/${tokenId}`, {
+      const res = await fetchWithMfa(`/api/v1/admin/impersonation/${tokenId}`, {
         method: 'DELETE',
         headers,
         credentials: 'include',

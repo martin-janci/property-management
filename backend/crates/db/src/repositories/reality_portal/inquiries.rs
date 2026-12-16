@@ -421,6 +421,10 @@ impl RealityPortalRepository {
                 $3, COALESCE($4, 30), $5
             FROM listing_inquiries li
             WHERE li.id = $1 AND li.realtor_id = $2
+              -- A closed inquiry is one the buyer cancelled (or that was
+              -- otherwise ended): never book (and email a reminder for) a
+              -- viewing on it.
+              AND li.status <> 'closed'
             RETURNING *
             "#,
         )

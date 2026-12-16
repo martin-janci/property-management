@@ -6183,6 +6183,18 @@
       "runQueued": "Report run queued. It will appear in the history shortly.",
       "runFailed": "Failed to start the report run."
     },
+    "scheduleList": {
+      "empty": "No scheduled reports",
+      "emptyHint": "Create a schedule to automate report delivery",
+      "enable": "Enable schedule",
+      "disable": "Disable schedule",
+      "notScheduled": "Not scheduled",
+      "overdue": "Overdue",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "runNow": "Run now",
+      "viewHistory": "View history"
+    },
     "builtin": {
       "faults": "Fault statistics",
       "voting": "Voting participation",
@@ -8117,6 +8129,7 @@
       "emptyBody": "Conditions filter when the automation runs. Without conditions, it runs for all matching triggers.",
       "and": "AND",
       "selectPlaceholder": "Select...",
+      "valuePlaceholder": "Value",
       "removeCondition": "Remove condition",
       "allMustBeTrue": "All conditions must be true for the automation to run.",
       "fieldFaultCategory": "Fault Category",
@@ -8953,6 +8966,7 @@
     "newInvoice": "New Invoice",
     "createFailed": "Failed to create invoice",
     "deleteFailed": "Failed to delete invoice",
+    "loadFailed": "Could not load invoices. Please try again.",
     "deleteConfirmTitle": "Delete invoice",
     "deleteConfirmMessage": "Are you sure you want to delete this invoice?",
     "emptyTitle": "No invoices found",
@@ -9204,8 +9218,12 @@
         "pending": "Pending",
         "processing": "Processing",
         "completed": "Completed",
-        "failed": "Failed"
-      }
+        "failed": "Failed",
+        "ready": "Ready to download",
+        "downloaded": "Downloaded",
+        "expired": "Expired"
+      },
+      "downloadFailed": "Failed to download the export"
     },
     "deletion": {
       "title": "Delete account",

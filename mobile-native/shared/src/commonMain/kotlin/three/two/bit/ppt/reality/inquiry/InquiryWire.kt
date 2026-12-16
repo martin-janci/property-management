@@ -129,6 +129,8 @@ internal fun WireListingInquiry.toDomain(
                         createdAt = it.createdAt,
                     )
                 },
+        contactName = name,
+        contactEmail = email,
     )
 
 /**

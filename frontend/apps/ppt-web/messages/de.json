@@ -3890,6 +3890,18 @@
       "runQueued": "Berichtsausführung eingeplant. Sie erscheint in Kürze im Verlauf.",
       "runFailed": "Berichtsausführung konnte nicht gestartet werden."
     },
+    "scheduleList": {
+      "empty": "Keine geplanten Berichte",
+      "emptyHint": "Erstellen Sie einen Zeitplan, um den Berichtsversand zu automatisieren",
+      "enable": "Zeitplan aktivieren",
+      "disable": "Zeitplan deaktivieren",
+      "notScheduled": "Nicht geplant",
+      "overdue": "Überfällig",
+      "today": "Heute",
+      "tomorrow": "Morgen",
+      "runNow": "Jetzt ausführen",
+      "viewHistory": "Verlauf anzeigen"
+    },
     "builtin": {
       "faults": "Störungsstatistik",
       "voting": "Abstimmungsbeteiligung",
@@ -6373,6 +6385,7 @@
       "emptyBody": "Bedingungen filtern, wann die Automatisierung ausgeführt wird. Ohne Bedingungen wird sie für alle passenden Auslöser ausgeführt.",
       "and": "UND",
       "selectPlaceholder": "Auswählen...",
+      "valuePlaceholder": "Wert",
       "removeCondition": "Bedingung entfernen",
       "allMustBeTrue": "Alle Bedingungen müssen erfüllt sein, damit die Automatisierung ausgeführt wird.",
       "fieldFaultCategory": "Störungskategorie",
@@ -7502,6 +7515,7 @@
     "newInvoice": "Neue Rechnung",
     "createFailed": "Rechnung konnte nicht erstellt werden",
     "deleteFailed": "Rechnung konnte nicht gelöscht werden",
+    "loadFailed": "Rechnungen konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
     "deleteConfirmTitle": "Rechnung löschen",
     "deleteConfirmMessage": "Möchten Sie diese Rechnung wirklich löschen?",
     "emptyTitle": "Keine Rechnungen gefunden",
@@ -8659,8 +8673,12 @@
         "pending": "Ausstehend",
         "processing": "In Bearbeitung",
         "completed": "Abgeschlossen",
-        "failed": "Fehlgeschlagen"
-      }
+        "failed": "Fehlgeschlagen",
+        "ready": "Bereit zum Herunterladen",
+        "downloaded": "Heruntergeladen",
+        "expired": "Abgelaufen"
+      },
+      "downloadFailed": "Export konnte nicht heruntergeladen werden"
     },
     "deletion": {
       "title": "Konto löschen",

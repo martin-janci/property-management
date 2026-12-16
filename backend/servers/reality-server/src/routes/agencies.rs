@@ -299,10 +299,9 @@ pub async fn update_agency(
                 axum::http::StatusCode::NOT_FOUND,
                 "Agency not found".to_string(),
             ),
-            other => (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to update agency: {}", other),
-            ),
+            // Never echo the raw driver error (schema / constraint names) to
+            // the client — log it server-side and answer generically.
+            other => crate::util::errors::db_error("update agency", other),
         })?;
 
     Ok(Json(AgencyResponse { agency }))
@@ -435,16 +434,32 @@ pub async fn create_invitation(
     Json(data): Json<CreateAgencyInvitation>,
 ) -> Result<(axum::http::StatusCode, Json<RealityAgencyInvitation>), (axum::http::StatusCode, String)>
 {
-    // SECURITY (invite-authz): gate on active membership of the target agency
-    // via the shared helper — single source of truth for "is this user allowed
-    // to mutate this agency's data?". Returns 404 (unknown agency) / 403
-    // (non-member) before any invitation is created.
-    let mut conn = state
-        .acquire_public_conn()
-        .await
-        .map_err(|e| crate::util::errors::db_error("acquire db connection", e))?;
-    super::agency_imports::check_agency_membership(&mut conn, agency_id, principal.user_id).await?;
-    drop(conn);
+    // Validate the payload before any DB work. The role is copied verbatim
+    // onto the membership row when the invitation is accepted, so it must be
+    // one of the real member roles (same allow-list as `update_member`).
+    if let Some(role) = data.role.as_deref() {
+        if !super::agency_insights::MEMBER_ROLES.contains(&role) {
+            return Err((
+                axum::http::StatusCode::BAD_REQUEST,
+                "role must be one of: owner, manager, realtor".to_string(),
+            ));
+        }
+    }
+    let email = data.email.trim();
+    if email.len() > 254 || !email.contains('@') || email.contains(char::is_whitespace) {
+        return Err((
+            axum::http::StatusCode::BAD_REQUEST,
+            "A valid email address is required".to_string(),
+        ));
+    }
+
+    // SECURITY (invite-authz): inviting IS member management — the invitation
+    // mints a membership with a caller-chosen role — so it needs the same
+    // owner/manager gate as `update_member` / `remove_member`. A plain
+    // membership check let any realtor invite a second account as `owner` and
+    // take over the agency. Returns 404 (unknown agency) / 403 (non-member or
+    // not a manager) before any invitation is created.
+    super::agency_insights::require_manager(&state, agency_id, principal.user_id).await?;
 
     let invitation = state
         .reality_portal_repo

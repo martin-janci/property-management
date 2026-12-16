@@ -35,14 +35,21 @@ export function AccountingInvoiceManagementPage() {
 
   // Auth (Authorization + X-Tenant-ID) is injected centrally by the api-client
   // request interceptor (#1522) — no per-call headers / casts needed here.
-  const { data: invoices, isLoading: invoicesLoading } = useQuery({
+  // `throwOnError` is required: without it the generated client resolves
+  // `{ error }` on a 4xx/5xx, the query "succeeds" with no data and a failed
+  // load rendered as the "No invoices found" empty state.
+  const {
+    data: invoices,
+    isLoading: invoicesLoading,
+    isError: invoicesError,
+  } = useQuery({
     queryKey: queryKeys.accounting.invoices(),
-    queryFn: () => invoicesApiList(),
+    queryFn: () => invoicesApiList({ throwOnError: true }),
   });
 
   const { data: contacts, isLoading: contactsLoading } = useQuery({
     queryKey: queryKeys.accounting.contacts(),
-    queryFn: () => contactsApiList(),
+    queryFn: () => contactsApiList({ throwOnError: true }),
   });
 
   const isLoading = invoicesLoading || contactsLoading;
@@ -135,7 +142,12 @@ export function AccountingInvoiceManagementPage() {
         {!isCreating && (
           <button
             type="button"
-            onClick={() => setIsCreating(true)}
+            onClick={() => {
+              // Leave an open invoice detail, otherwise it keeps rendering and
+              // the button appears to do nothing.
+              setSelectedId(null);
+              setIsCreating(true);
+            }}
             className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700"
           >
             {t('accounting.createInvoice')}
@@ -165,6 +177,10 @@ export function AccountingInvoiceManagementPage() {
             isSubmitting={createMutation.isPending}
           />
         </div>
+      ) : invoicesError ? (
+        <p className="text-sm text-red-600 font-medium text-center py-8" role="alert">
+          {t('accounting.loadFailed')}
+        </p>
       ) : (
         <AccountingInvoiceList
           invoices={invoices?.data || []}

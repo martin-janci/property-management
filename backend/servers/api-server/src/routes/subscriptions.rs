@@ -214,10 +214,15 @@ fn db_error(e: sqlx::Error) -> (StatusCode, Json<ErrorResponse>) {
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::new("NOT_FOUND", "Resource not found")),
         ),
-        _ => (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::new("DB_ERROR", e.to_string())),
-        ),
+        _ => {
+            // Never echo the raw `sqlx::Error` (schema / constraint names) to
+            // the client; log it and answer generically.
+            tracing::error!(error = %e, "Subscription database error");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
+            )
+        }
     }
 }
 
@@ -1058,6 +1063,7 @@ async fn get_invoice(
 ) -> Result<Json<SubscriptionInvoice>, (StatusCode, Json<ErrorResponse>)> {
     // RLS scopes the by-id read to the caller's org: a cross-tenant invoice
     // is indistinguishable from a missing one (404).
+    let org_id = rls.tenant_id();
     let invoice = state
         .subscription_repo
         .find_invoice_by_id(&mut **rls.conn(), id)
@@ -1066,12 +1072,16 @@ async fn get_invoice(
 
     rls.release().await;
 
-    let invoice = invoice.ok_or_else(|| {
-        (
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new("NOT_FOUND", "Invoice not found")),
-        )
-    })?;
+    // Explicit org predicate: isolation must not rest on RLS alone (a
+    // BYPASSRLS / owner pool would otherwise serve another org's invoice).
+    let invoice = invoice
+        .filter(|inv| inv.organization_id == org_id)
+        .ok_or_else(|| {
+            (
+                StatusCode::NOT_FOUND,
+                Json(ErrorResponse::new("NOT_FOUND", "Invoice not found")),
+            )
+        })?;
 
     Ok(Json(invoice))
 }
@@ -1095,13 +1105,15 @@ async fn get_invoice_line_items(
 ) -> Result<Json<Vec<InvoiceLineItem>>, (StatusCode, Json<ErrorResponse>)> {
     // Resolve the invoice first so a cross-tenant (RLS-invisible) id keeps
     // returning 404 rather than an empty list.
+    let org_id = rls.tenant_id();
     let invoice = state
         .subscription_repo
         .find_invoice_by_id(&mut **rls.conn(), id)
         .await
         .map_err(db_error)?;
 
-    if invoice.is_none() {
+    // Explicit org predicate in addition to RLS (see `get_invoice`).
+    if !invoice.is_some_and(|inv| inv.organization_id == org_id) {
         rls.release().await;
         return Err((
             StatusCode::NOT_FOUND,
@@ -1388,10 +1400,19 @@ async fn create_coupon(
     tag = "Subscriptions"
 )]
 async fn list_coupons(
+    headers: HeaderMap,
     State(state): State<AppState>,
     mut rls: RlsConnection,
     Query(query): Query<ListCouponsQuery>,
 ) -> Result<Json<Vec<SubscriptionCoupon>>, (StatusCode, Json<ErrorResponse>)> {
+    // SECURITY: coupon codes are bearer secrets issued by the platform. The
+    // catalogue is platform-operator only (like create/update); otherwise any
+    // tenant member could enumerate every active discount code and have a
+    // manager redeem it.
+    if let Err(e) = require_super_admin(&headers, &state).await {
+        rls.release().await;
+        return Err(e);
+    }
     let coupons = state
         .subscription_repo
         .list_coupons(&mut **rls.conn(), query.active_only.unwrap_or(true))
@@ -1476,6 +1497,41 @@ async fn redeem_coupon(
                 )),
             )
         })?;
+
+    // The lookup only filters on `is_active`; enforce the validity window
+    // here so an expired (or not-yet-valid) coupon cannot be redeemed.
+    let now = Utc::now();
+    if coupon.valid_from.is_some_and(|from| now < from)
+        || coupon.valid_until.is_some_and(|until| now > until)
+    {
+        rls.release().await;
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "COUPON_NOT_VALID",
+                "Coupon is expired or not yet valid",
+            )),
+        ));
+    }
+
+    // One redemption per organization: without this an org could redeem the
+    // same code repeatedly, stacking the discount and burning the coupon's
+    // `max_redemptions` budget.
+    let already_redeemed = state
+        .subscription_repo
+        .has_redeemed_coupon(&mut **rls.conn(), coupon.id, org_id)
+        .await
+        .map_err(db_error)?;
+    if already_redeemed {
+        rls.release().await;
+        return Err((
+            StatusCode::CONFLICT,
+            Json(ErrorResponse::new(
+                "COUPON_ALREADY_REDEEMED",
+                "This coupon has already been redeemed by your organization",
+            )),
+        ));
+    }
 
     // Get subscription for org
     let subscription = state

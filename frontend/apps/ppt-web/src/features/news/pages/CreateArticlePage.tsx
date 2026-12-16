@@ -43,7 +43,7 @@ export function CreateArticlePage() {
       setError(null);
 
       try {
-        const payload: CreateArticleRequest = {
+        const request: CreateArticleRequest = {
           title: title.trim(),
           content: content.trim(),
           excerpt: excerpt.trim() || undefined,
@@ -51,6 +51,18 @@ export function CreateArticlePage() {
           status,
           commentsEnabled,
           reactionsEnabled,
+        };
+        // The server's CreateArticleRequest is snake_case; camelCase keys were
+        // silently ignored, so the cover image was dropped and disabling
+        // comments/reactions had no effect (both default to true server-side).
+        const payload = {
+          title: request.title,
+          content: request.content,
+          excerpt: request.excerpt,
+          cover_image_url: request.coverImageUrl,
+          status: request.status,
+          comments_enabled: request.commentsEnabled,
+          reactions_enabled: request.reactionsEnabled,
         };
 
         // Route through the shared axios client so the request is authenticated

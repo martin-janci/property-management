@@ -42,6 +42,12 @@ pub struct InvoiceAmounts {
     pub total: Decimal,
 }
 
+/// Round a monetary amount to cents, half away from zero (the rounding
+/// Postgres applies when storing into a `DECIMAL(15,2)` column).
+fn round_money(value: Decimal) -> Decimal {
+    value.round_dp_with_strategy(2, rust_decimal::RoundingStrategy::MidpointAwayFromZero)
+}
+
 /// Compute invoice line and document totals from request items. Returns `None`
 /// when any multiplication/addition overflows the `Decimal` range (request
 /// supplied `quantity * unit_price` must never panic the server).
@@ -51,9 +57,13 @@ pub fn compute_invoice_amounts(items: &[CreateInvoiceItem]) -> Option<InvoiceAmo
     let mut subtotal = Decimal::ZERO;
     let mut tax_amount = Decimal::ZERO;
     for item in items {
-        let amount = item.quantity.checked_mul(item.unit_price)?;
+        // Round every line to cents *before* summing. The columns are
+        // DECIMAL(15,2), so Postgres rounds each stored line anyway; summing
+        // the unrounded values made the stored subtotal/tax/total drift from
+        // the sum of the stored lines by a cent or more.
+        let amount = round_money(item.quantity.checked_mul(item.unit_price)?);
         let tax = match item.tax_rate {
-            Some(rate) => Some(amount.checked_mul(rate)?.checked_div(hundred)?),
+            Some(rate) => Some(round_money(amount.checked_mul(rate)?.checked_div(hundred)?)),
             None => None,
         };
         subtotal = subtotal.checked_add(amount)?;
@@ -359,14 +369,13 @@ impl FinancialRepository {
         user_id: Uuid,
         data: CreateTransaction,
     ) -> Result<AccountTransaction, SqlxError> {
-        // Get current balance
-        let account = self.get_account(data.account_id).await?;
-        let current_balance = account.map(|a| a.balance).unwrap_or_default();
-
-        // Calculate new balance
-        let new_balance = match data.transaction_type {
-            TransactionType::Debit => current_balance - data.amount,
-            TransactionType::Credit => current_balance + data.amount,
+        // Signed change applied to the balance. The new balance is computed
+        // by the UPDATE itself (`balance + delta`, row-locked) rather than from
+        // a prior SELECT: two concurrent postings used to read the same balance
+        // and the later write silently discarded the earlier one.
+        let delta = match data.transaction_type {
+            TransactionType::Debit => -data.amount,
+            TransactionType::Credit => data.amount,
         };
 
         let transaction_date = data
@@ -378,18 +387,20 @@ impl FinancialRepository {
         let transaction = sqlx::query_as::<_, AccountTransaction>(
             r#"
             WITH balance_update AS (
-                UPDATE financial_accounts SET balance = $1 WHERE id = $2
+                UPDATE financial_accounts SET balance = balance + $1 WHERE id = $2
+                RETURNING balance
             )
             INSERT INTO account_transactions (
                 account_id, amount, transaction_type, category, description,
                 reference_id, counterpart_account_id, invoice_id, payment_id,
                 balance_after, transaction_date, recorded_by, notes
             )
-            VALUES ($2, $3, $4, $5, $6, $7, $8, $9, $10, $1, $11, $12, $13)
+            SELECT $2, $3, $4, $5, $6, $7, $8, $9, $10, bu.balance, $11, $12, $13
+            FROM balance_update bu
             RETURNING *
             "#,
         )
-        .bind(new_balance)
+        .bind(delta)
         .bind(data.account_id)
         .bind(data.amount)
         .bind(data.transaction_type)
@@ -595,6 +606,10 @@ impl FinancialRepository {
         let tax_amount = amounts.tax_amount;
         let total = amounts.total;
 
+        // Header and lines are written atomically: a failing line insert used
+        // to leave a committed invoice with a full balance and missing lines.
+        let mut tx = self.pool.begin().await?;
+
         // Create invoice with generated invoice number
         let invoice = sqlx::query_as::<_, Invoice>(
             r#"
@@ -619,7 +634,7 @@ impl FinancialRepository {
         .bind(&data.currency)
         .bind(&data.notes)
         .bind(user_id)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await?;
 
         // Create invoice items
@@ -647,11 +662,13 @@ impl FinancialRepository {
             .bind(item_data.fee_schedule_id)
             .bind(item_data.meter_reading_id)
             .bind(idx as i32)
-            .fetch_one(&self.pool)
+            .fetch_one(&mut *tx)
             .await?;
 
             items.push(item);
         }
+
+        tx.commit().await?;
 
         Ok(InvoiceResponse {
             invoice,
@@ -897,6 +914,7 @@ impl FinancialRepository {
                 r#"
                 SELECT * FROM invoices
                 WHERE unit_id = $1 AND organization_id = $2 AND balance_due > 0
+                  AND status NOT IN ('cancelled', 'void')
                 ORDER BY due_date ASC
                 FOR UPDATE
                 "#,
@@ -935,7 +953,8 @@ impl FinancialRepository {
                 // Only invoices of the payment's own organization can be
                 // settled by it; foreign ids are skipped.
                 let invoice = sqlx::query_as::<_, Invoice>(
-                    "SELECT * FROM invoices WHERE id = $1 AND organization_id = $2 FOR UPDATE",
+                    "SELECT * FROM invoices WHERE id = $1 AND organization_id = $2 \
+                     AND status NOT IN ('cancelled', 'void') FOR UPDATE",
                 )
                 .bind(invoice_id)
                 .bind(org_id)
@@ -1210,6 +1229,7 @@ impl FinancialRepository {
             FROM payments p
             LEFT JOIN payment_allocations pa ON pa.payment_id = p.id
             WHERE p.organization_id = $1
+              AND p.status = 'completed'
             GROUP BY p.id
             HAVING p.amount - COALESCE(SUM(pa.amount), 0) > 0
             ORDER BY p.payment_date DESC, p.created_at DESC
@@ -1241,7 +1261,8 @@ impl FinancialRepository {
         // Lock the payment (and invoice) so concurrent allocations serialize
         // and cannot over-allocate the payment's remaining balance.
         let payment = sqlx::query_as::<_, Payment>(
-            "SELECT * FROM payments WHERE id = $1 AND organization_id = $2 FOR UPDATE",
+            "SELECT * FROM payments WHERE id = $1 AND organization_id = $2 \
+             AND status = 'completed' FOR UPDATE",
         )
         .bind(payment_id)
         .bind(organization_id)
@@ -1252,7 +1273,8 @@ impl FinancialRepository {
         };
 
         let invoice = sqlx::query_as::<_, Invoice>(
-            "SELECT * FROM invoices WHERE id = $1 AND organization_id = $2 FOR UPDATE",
+            "SELECT * FROM invoices WHERE id = $1 AND organization_id = $2 \
+             AND status NOT IN ('cancelled', 'void') FOR UPDATE",
         )
         .bind(invoice_id)
         .bind(organization_id)
@@ -1303,6 +1325,7 @@ impl FinancialRepository {
             FROM payments p
             LEFT JOIN payment_allocations pa ON pa.payment_id = p.id
             WHERE p.organization_id = $1
+              AND p.status = 'completed'
             GROUP BY p.id
             HAVING p.amount - COALESCE(SUM(pa.amount), 0) > 0
             ORDER BY p.payment_date ASC
@@ -1336,6 +1359,7 @@ impl FinancialRepository {
                 r#"
                 SELECT * FROM invoices
                 WHERE unit_id = $1 AND organization_id = $2 AND balance_due > 0
+                  AND status NOT IN ('cancelled', 'void')
                 ORDER BY due_date ASC, created_at ASC
                 FOR UPDATE
                 "#,
@@ -1560,18 +1584,33 @@ impl FinancialRepository {
         .fetch_one(&mut *tx)
         .await?;
 
-        let allocation_amount = session.amount.min(invoice.balance_due);
-        sqlx::query(
-            r#"
-            INSERT INTO payment_allocations (payment_id, invoice_id, amount)
-            VALUES ($1, $2, $3)
-            "#,
-        )
-        .bind(payment.id)
-        .bind(invoice.id)
-        .bind(allocation_amount)
-        .execute(&mut *tx)
-        .await?;
+        // Re-read the balance under a row lock: `invoice` was loaded before
+        // this transaction, so a manual payment recorded in between would make
+        // the stale `balance_due` over-allocate (negative balance). Whatever the
+        // invoice no longer owes is kept as unit credit instead of vanishing.
+        let balance_due: Decimal =
+            sqlx::query_scalar("SELECT balance_due FROM invoices WHERE id = $1 FOR UPDATE")
+                .bind(invoice.id)
+                .fetch_one(&mut *tx)
+                .await?;
+        let allocation_amount = session.amount.min(balance_due).max(Decimal::ZERO);
+        if allocation_amount > Decimal::ZERO {
+            sqlx::query(
+                r#"
+                INSERT INTO payment_allocations (payment_id, invoice_id, amount)
+                VALUES ($1, $2, $3)
+                "#,
+            )
+            .bind(payment.id)
+            .bind(invoice.id)
+            .bind(allocation_amount)
+            .execute(&mut *tx)
+            .await?;
+        }
+        let surplus = session.amount - allocation_amount;
+        if surplus > Decimal::ZERO {
+            Self::add_credit_balance(&mut tx, invoice.unit_id, surplus, &session.currency).await?;
+        }
 
         // Status was already set to 'completed' by the atomic claim above; here
         // we only link the freshly-recorded payment back to the session.
@@ -1635,7 +1674,7 @@ impl FinancialRepository {
             r#"
             SELECT * FROM invoices
             WHERE organization_id = $1
-            AND status IN ('sent', 'partial')
+            AND status IN ('sent', 'partial', 'overdue')
             AND due_date < CURRENT_DATE
             AND balance_due > 0
             AND ($2::uuid IS NULL OR unit_id IN (SELECT id FROM units WHERE building_id = $2))
@@ -1674,6 +1713,8 @@ impl FinancialRepository {
             FROM units u
             JOIN buildings b ON u.building_id = b.id
             LEFT JOIN invoices i ON i.unit_id = u.id AND i.balance_due > 0
+                AND i.organization_id = $1
+                AND i.status NOT IN ('cancelled', 'void')
             WHERE b.organization_id = $1
             AND ($2::uuid IS NULL OR b.id = $2)
             GROUP BY u.id, u.designation
@@ -2083,6 +2124,26 @@ mod invoice_amount_tests {
         assert_eq!(a.subtotal, Decimal::from(110));
         assert_eq!(a.tax_amount, Decimal::from(20));
         assert_eq!(a.total, Decimal::from(130));
+    }
+
+    #[test]
+    fn totals_equal_the_sum_of_rounded_lines() {
+        // 3 x 0.335 = 1.005 -> 1.01 per line; unrounded the subtotal would be
+        // 2.01 while the two stored lines sum to 2.02.
+        let qty = Decimal::from(3);
+        let price = Decimal::new(335, 3);
+        let a = compute_invoice_amounts(&[
+            item(qty, price, Some(Decimal::from(20))),
+            item(qty, price, Some(Decimal::from(20))),
+        ])
+        .unwrap();
+        assert_eq!(
+            a.lines[0],
+            (Decimal::new(101, 2), Some(Decimal::new(20, 2)))
+        );
+        assert_eq!(a.subtotal, Decimal::new(202, 2));
+        assert_eq!(a.tax_amount, Decimal::new(40, 2));
+        assert_eq!(a.total, Decimal::new(242, 2));
     }
 
     #[test]

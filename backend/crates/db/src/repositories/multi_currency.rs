@@ -392,6 +392,12 @@ impl MultiCurrencyRepository {
         &self,
         req: CreateExchangeRate,
     ) -> Result<ExchangeRate, AppError> {
+        // `Decimal` division panics on zero; a non-positive rate is invalid.
+        if req.rate <= Decimal::ZERO {
+            return Err(AppError::BadRequest(
+                "Exchange rate must be greater than zero".to_string(),
+            ));
+        }
         let inverse_rate = Decimal::ONE / req.rate;
 
         let rate = sqlx::query_as::<_, ExchangeRate>(
@@ -426,6 +432,12 @@ impl MultiCurrencyRepository {
         user_id: Uuid,
         req: OverrideExchangeRate,
     ) -> Result<ExchangeRate, AppError> {
+        // `Decimal` division panics on zero; a non-positive rate is invalid.
+        if req.rate <= Decimal::ZERO {
+            return Err(AppError::BadRequest(
+                "Exchange rate must be greater than zero".to_string(),
+            ));
+        }
         let inverse_rate = Decimal::ONE / req.rate;
 
         let rate = sqlx::query_as::<_, ExchangeRate>(
@@ -543,25 +555,57 @@ impl MultiCurrencyRepository {
     ) -> Result<MultiCurrencyTransaction, AppError> {
         let rate_date = req.rate_date.unwrap_or_else(|| Utc::now().date_naive());
 
+        if req.override_rate.is_some_and(|r| r <= Decimal::ZERO) {
+            return Err(AppError::BadRequest(
+                "Exchange rate must be greater than zero".to_string(),
+            ));
+        }
+
         // Get exchange rate
         let exchange_rate = if let Some(override_rate) = req.override_rate {
             override_rate
         } else if req.original_currency == base_currency {
             Decimal::ONE
         } else {
-            let rate = self
-                .get_latest_exchange_rate(req.original_currency, base_currency)
-                .await?
-                .ok_or_else(|| {
-                    AppError::BadRequest(format!(
-                        "No exchange rate found for {:?} to {:?}",
-                        req.original_currency, base_currency
-                    ))
-                })?;
-            rate.rate
+            // Convert at the rate in force on the transaction's `rate_date`
+            // (the newest rate on or before it). The lookup used to ignore
+            // the date entirely, so a back-dated transaction was converted at
+            // today's — or even a future-dated — rate. Only when no rate
+            // exists on or before the date do we fall back to the latest one.
+            let as_of: Option<Decimal> = sqlx::query_scalar(
+                r#"
+                SELECT rate FROM exchange_rates
+                WHERE from_currency = $1 AND to_currency = $2 AND rate_date <= $3
+                ORDER BY rate_date DESC, is_override DESC, created_at DESC
+                LIMIT 1
+                "#,
+            )
+            .bind(req.original_currency)
+            .bind(base_currency)
+            .bind(rate_date)
+            .fetch_optional(&self.pool)
+            .await
+            .map_err(|e| AppError::Database(e.to_string()))?;
+            match as_of {
+                Some(rate) => rate,
+                None => {
+                    self.get_latest_exchange_rate(req.original_currency, base_currency)
+                        .await?
+                        .ok_or_else(|| {
+                            AppError::BadRequest(format!(
+                                "No exchange rate found for {:?} to {:?}",
+                                req.original_currency, base_currency
+                            ))
+                        })?
+                        .rate
+                }
+            }
         };
 
-        let converted_amount = req.original_amount * exchange_rate;
+        let converted_amount = req
+            .original_amount
+            .checked_mul(exchange_rate)
+            .ok_or_else(|| AppError::BadRequest("Converted amount is out of range".to_string()))?;
 
         let tx = sqlx::query_as::<_, MultiCurrencyTransaction>(
             r#"
@@ -679,7 +723,15 @@ impl MultiCurrencyRepository {
         }
         let current = current.unwrap();
 
-        let new_converted_amount = current.original_amount * req.new_rate;
+        if req.new_rate <= Decimal::ZERO {
+            return Err(AppError::BadRequest(
+                "Exchange rate must be greater than zero".to_string(),
+            ));
+        }
+        let new_converted_amount = current
+            .original_amount
+            .checked_mul(req.new_rate)
+            .ok_or_else(|| AppError::BadRequest("Converted amount is out of range".to_string()))?;
 
         // Update transaction
         let tx = sqlx::query_as::<_, MultiCurrencyTransaction>(

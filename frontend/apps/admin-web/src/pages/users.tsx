@@ -20,6 +20,7 @@ import { AuditReasonPrompt, useAuditReasonValid } from '../components/AuditReaso
 import { useToast } from '../components/Toast';
 import { useFocusTrap } from '../components/useFocusTrap';
 import { HelpTooltip } from '../features/help';
+import { fetchWithMfa } from '../lib/mfaFetch';
 
 interface UserRow {
   id: string;
@@ -102,7 +103,7 @@ function ImpersonateDialog({
           You are about to impersonate <strong>{user.email}</strong>. Provide an audit reason.
         </p>
         <AuditReasonPrompt
-          action="principal_kind_escalate"
+          action="user_impersonate"
           minLength={30}
           value={reason}
           onChange={setReason}
@@ -203,7 +204,7 @@ const UsersPage: React.FC = () => {
       if (debouncedQuery) params.set('q', debouncedQuery);
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(`/api/v1/admin/principals?${params.toString()}`, {
+      const res = await fetchWithMfa(`/api/v1/admin/principals?${params.toString()}`, {
         headers,
         credentials: 'include',
       });
@@ -231,7 +232,7 @@ const UsersPage: React.FC = () => {
       try {
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (token) headers.Authorization = `Bearer ${token}`;
-        const res = await fetch('/api/v1/admin/impersonation/start', {
+        const res = await fetchWithMfa('/api/v1/admin/impersonation/start', {
           method: 'POST',
           headers,
           credentials: 'include',

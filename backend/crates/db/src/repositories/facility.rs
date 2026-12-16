@@ -231,10 +231,23 @@ impl FacilityRepository {
         user_id: Uuid,
         data: CreateFacilityBooking,
     ) -> Result<FacilityBooking, SqlxError> {
-        // Get facility to check if requires approval
-        let facility = self.find_by_id(data.facility_id).await?;
-        let status = match facility {
-            Some(f) if f.requires_approval => "pending",
+        // The availability check and the INSERT must be atomic. The route's
+        // `check_availability` pre-check and this INSERT used to be two
+        // independent statements, so two concurrent requests for the same slot
+        // both passed the check and both inserted (double booking). Locking the
+        // facility row serializes bookings per facility, and the
+        // `WHERE NOT EXISTS` re-checks the overlap under that lock. A lost race
+        // inserts nothing and surfaces as `RowNotFound` (the route maps it to
+        // 409 NOT_AVAILABLE).
+        let mut tx = self.pool.begin().await?;
+
+        let requires_approval: Option<bool> =
+            sqlx::query_scalar("SELECT requires_approval FROM facilities WHERE id = $1 FOR UPDATE")
+                .bind(data.facility_id)
+                .fetch_optional(&mut *tx)
+                .await?;
+        let status = match requires_approval {
+            Some(true) => "pending",
             _ => "approved",
         };
 
@@ -244,7 +257,14 @@ impl FacilityRepository {
                 facility_id, user_id, unit_id, start_time, end_time,
                 status, purpose, attendees, notes
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+            SELECT $1, $2, $3, $4, $5, $6::text::booking_status, $7, $8, $9
+            WHERE NOT EXISTS (
+                SELECT 1 FROM facility_bookings b
+                WHERE b.facility_id = $1
+                  AND b.status IN ('pending', 'approved')
+                  AND b.start_time < $5
+                  AND b.end_time > $4
+            )
             RETURNING {FACILITY_BOOKING_RETURNING}
             "#
         )))
@@ -257,8 +277,11 @@ impl FacilityRepository {
         .bind(&data.purpose)
         .bind(data.attendees)
         .bind(&data.notes)
-        .fetch_one(&self.pool)
-        .await?;
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(SqlxError::RowNotFound)?;
+
+        tx.commit().await?;
 
         Ok(booking)
     }

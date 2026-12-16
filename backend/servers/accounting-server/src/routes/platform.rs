@@ -47,6 +47,8 @@ use crate::state::AppState;
 const AUDIT_PAGE_LIMIT: i64 = 500;
 /// Number of one-time recovery codes issued on 2FA enrollment (UC-ACC-16.1).
 const RECOVERY_CODE_COUNT: usize = 10;
+/// Upper bound for a share link's lifetime (10 years).
+const MAX_SHARE_LINK_TTL_SECS: i64 = 10 * 365 * 24 * 60 * 60;
 
 /// Request to create a share link for an invoice (UC-ACC-05.11).
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
@@ -272,7 +274,9 @@ pub async fn create_share_link(
     let expires_at = req
         .expires_in_secs
         .filter(|s| *s > 0)
-        .map(|s| chrono::Utc::now() + chrono::Duration::seconds(s));
+        // Clamp to 10 years: an unbounded value overflows chrono's Duration /
+        // DateTime arithmetic, which panics.
+        .map(|s| chrono::Utc::now() + chrono::Duration::seconds(s.min(MAX_SHARE_LINK_TTL_SECS)));
 
     let link = AccShareLink {
         id: Uuid::nil(), // DB-defaulted
@@ -289,6 +293,21 @@ pub async fn create_share_link(
         tracing::error!("Failed to begin tx: {e}");
         StatusCode::INTERNAL_SERVER_ERROR
     })?;
+
+    // The invoice must exist in the ACTIVE company (RLS-scoped read). The FK
+    // alone is not tenant-aware, so without this a link could be minted for an
+    // unknown / foreign id (500 on FK failure, or a dead link).
+    let invoice = state
+        .accounting_repo
+        .find_invoice_rls(&mut *tx, req.invoice_id)
+        .await
+        .map_err(|e| {
+            tracing::error!("Failed to load invoice for share link: {e}");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?;
+    if invoice.is_none() {
+        return Err(StatusCode::NOT_FOUND);
+    }
 
     let saved = state
         .platform_repo

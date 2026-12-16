@@ -668,6 +668,35 @@ impl AutomationRepository {
         Ok(())
     }
 
+    /// Compare-and-swap advance of a due schedule rule (tenant context
+    /// required). Moves `next_run_at` from the value the worker read
+    /// (`expected`) to `next_run_at` and reports whether this caller won.
+    /// With several api-server replicas polling the same table, an
+    /// unconditional update let every replica "advance" and then run the same
+    /// due rule, duplicating its e-mails / notifications / webhooks.
+    pub async fn claim_next_run_in<'e, E>(
+        &self,
+        executor: E,
+        id: Uuid,
+        expected: Option<chrono::DateTime<Utc>>,
+        next_run_at: chrono::DateTime<Utc>,
+    ) -> Result<bool, SqlxError>
+    where
+        E: sqlx::Executor<'e, Database = sqlx::Postgres>,
+    {
+        let result = sqlx::query(
+            "UPDATE workflow_automation_rules SET next_run_at = $2 \
+             WHERE id = $1 AND is_active = true \
+               AND next_run_at IS NOT DISTINCT FROM $3",
+        )
+        .bind(id)
+        .bind(next_run_at)
+        .bind(expected)
+        .execute(executor)
+        .await?;
+        Ok(result.rows_affected() > 0)
+    }
+
     /// Open a `running` log row for a rule run (tenant context required).
     pub async fn start_log_in<'e, E>(
         &self,

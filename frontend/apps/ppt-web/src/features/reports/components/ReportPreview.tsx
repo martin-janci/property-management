@@ -17,16 +17,16 @@ function formatValue(value: unknown, type: ReportField['type'], currency = 'EUR'
 
   switch (type) {
     case 'currency':
-      return new Intl.NumberFormat('en-US', {
+      return new Intl.NumberFormat(getActiveLocale(), {
         style: 'currency',
         currency: currency,
       }).format(value as number);
     case 'percentage':
       return `${(value as number).toFixed(2)}%`;
     case 'number':
-      return new Intl.NumberFormat('en-US').format(value as number);
+      return new Intl.NumberFormat(getActiveLocale()).format(value as number);
     case 'date':
-      return new Date(value as string).toLocaleDateString('en-US', {
+      return new Date(value as string).toLocaleDateString(getActiveLocale(), {
         year: 'numeric',
         month: 'short',
         day: 'numeric',

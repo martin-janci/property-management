@@ -1338,6 +1338,20 @@ async fn cast_vote(
         ));
     }
 
+    // The scheduler closes expired votes only on its next tick, so `active`
+    // alone is not enough: a ballot submitted after the deadline must not be
+    // counted even if the status has not been flipped to `closed` yet.
+    if existing.end_at <= Utc::now() {
+        rls.release().await;
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "VOTING_ENDED",
+                "Voting period has ended",
+            )),
+        ));
+    }
+
     // Re-validate the delegation at cast time (Story 5.4): a delegation that was
     // active when eligibility was loaded may have since been revoked or expired.
     // Run the check on the same RLS connection so it sees the same tenant context.
@@ -1351,7 +1365,9 @@ async fn cast_vote(
                   AND delegate_user_id = $2
                   AND unit_id = $3
                   AND status = 'active'
+                  AND status = 'active'
                   AND (scopes && ARRAY['voting','all']::delegation_scope[])
+                  AND start_date <= CURRENT_DATE
                   AND (end_date IS NULL OR end_date >= CURRENT_DATE)
             )
             "#,

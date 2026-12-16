@@ -84,6 +84,45 @@ impl AccInvoicingRepository {
             .await
     }
 
+    /// Find a single invoice and take a row lock on it (`FOR UPDATE`). Used by
+    /// the draft edit/delete flows so their "is it still a draft?" check cannot
+    /// be raced by a concurrent issue. MUST be called inside a transaction.
+    pub async fn find_invoice_ext_for_update_rls<'e, E>(
+        &self,
+        executor: E,
+        id: Uuid,
+    ) -> Result<Option<AccInvoiceExt>, sqlx::Error>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        let sql = format!("SELECT {INVOICE_EXT_COLUMNS} FROM invoice WHERE id = $1 FOR UPDATE");
+        sqlx::query_as::<_, AccInvoiceExt>(sqlx::AssertSqlSafe(sql.as_str()))
+            .bind(id)
+            .fetch_optional(executor)
+            .await
+    }
+
+    /// Clear the FX rate + base-currency amount of a draft (UC-ACC-05.4), used
+    /// when the draft's currency changes and the stored rate no longer applies.
+    pub async fn clear_exchange_rate_rls<'e, E>(
+        &self,
+        executor: E,
+        id: Uuid,
+    ) -> Result<(), sqlx::Error>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        sqlx::query(
+            "UPDATE invoice \
+             SET exchange_rate = NULL, base_currency_amount = NULL, updated_at = NOW() \
+             WHERE id = $1 AND status = 'draft'",
+        )
+        .bind(id)
+        .execute(executor)
+        .await?;
+        Ok(())
+    }
+
     /// Issue a draft: set the allocated number, doc_type, numbering series id and
     /// status = 'issued' (UC-ACC-05.1). The number itself is allocated by
     /// BE-Config's atomic `allocate_next_number_rls` inside the caller's

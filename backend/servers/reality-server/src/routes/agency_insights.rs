@@ -52,7 +52,11 @@ async fn require_member(state: &AppState, agency_id: Uuid, user_id: Uuid) -> Res
     super::agency_imports::check_agency_membership(&mut conn, agency_id, user_id).await
 }
 
-async fn require_manager(state: &AppState, agency_id: Uuid, user_id: Uuid) -> Result<(), ApiError> {
+pub(super) async fn require_manager(
+    state: &AppState,
+    agency_id: Uuid,
+    user_id: Uuid,
+) -> Result<(), ApiError> {
     require_member(state, agency_id, user_id).await?;
     let mut conn = state
         .acquire_public_conn()
@@ -564,7 +568,7 @@ pub struct UpdateMemberRequest {
     pub is_active: Option<bool>,
 }
 
-const MEMBER_ROLES: &[&str] = &["owner", "manager", "realtor"];
+pub(super) const MEMBER_ROLES: &[&str] = &["owner", "manager", "realtor"];
 
 /// Change a member's role or active flag (owners/managers only).
 #[utoipa::path(

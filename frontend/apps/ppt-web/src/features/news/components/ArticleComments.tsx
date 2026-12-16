@@ -13,6 +13,8 @@ interface ArticleCommentsProps {
   onEditComment: (commentId: string, content: string) => Promise<void>;
   onDeleteComment: (commentId: string) => Promise<void>;
   onLoadReplies?: (commentId: string) => Promise<void>;
+  /** Loaded replies keyed by their top-level parent comment id. */
+  replies?: Record<string, CommentWithAuthor[]>;
   currentUserId?: string;
   disabled?: boolean;
 }
@@ -42,7 +44,7 @@ function CommentItem({
   const [replyContent, setReplyContent] = useState('');
   const [editContent, setEditContent] = useState(comment.content);
 
-  const isOwnComment = currentUserId === comment.userId;
+  const isOwnComment = !!currentUserId && currentUserId === comment.userId;
   const isDeleted = comment.deletedAt !== null;
 
   const handleSubmitReply = () => {
@@ -78,7 +80,7 @@ function CommentItem({
           ) : (
             <div className="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center">
               <span className="text-xs font-semibold text-gray-600">
-                {comment.authorName.charAt(0).toUpperCase()}
+                {(comment.authorName ?? '').charAt(0).toUpperCase()}
               </span>
             </div>
           )}
@@ -208,6 +210,7 @@ export function ArticleComments({
   onEditComment,
   onDeleteComment,
   onLoadReplies,
+  replies,
   currentUserId,
   disabled = false,
 }: ArticleCommentsProps) {
@@ -262,18 +265,38 @@ export function ArticleComments({
 
       <div className="space-y-1 divide-y divide-gray-200">
         {comments.map((comment) => (
-          <CommentItem
-            key={comment.id}
-            comment={comment}
-            currentUserId={currentUserId}
-            onReply={(content) => onAddComment(content, comment.id)}
-            onEdit={(content) => onEditComment(comment.id, content)}
-            onDelete={() => onDeleteComment(comment.id)}
-            onShowReplies={
-              comment.replyCount > 0 && onLoadReplies ? () => onLoadReplies(comment.id) : undefined
-            }
-            disabled={disabled}
-          />
+          <div key={comment.id}>
+            <CommentItem
+              comment={comment}
+              currentUserId={currentUserId}
+              onReply={(content) => onAddComment(content, comment.id)}
+              onEdit={(content) => onEditComment(comment.id, content)}
+              onDelete={() => onDeleteComment(comment.id)}
+              onShowReplies={
+                comment.replyCount > 0 && onLoadReplies
+                  ? () => onLoadReplies(comment.id)
+                  : undefined
+              }
+              disabled={disabled}
+            />
+            {(replies?.[comment.id]?.length ?? 0) > 0 && (
+              <div className="ml-11 border-l border-gray-200 pl-3">
+                {replies?.[comment.id]?.map((reply) => (
+                  <CommentItem
+                    key={reply.id}
+                    comment={reply}
+                    currentUserId={currentUserId}
+                    // Threads are one level deep: a reply to a reply stays in
+                    // the same top-level thread.
+                    onReply={(content) => onAddComment(content, comment.id)}
+                    onEdit={(content) => onEditComment(reply.id, content)}
+                    onDelete={() => onDeleteComment(reply.id)}
+                    disabled={disabled}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         ))}
       </div>
 

@@ -17,8 +17,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../auth/AdminAuthContext';
+import { DestructiveConfirmDialog } from '../components/DestructiveConfirmDialog';
 import { useToast } from '../components/Toast';
 import { HelpTooltip } from '../features/help';
+import { fetchWithMfa } from '../lib/mfaFetch';
 
 interface MembershipRow {
   user_id: string;
@@ -69,6 +71,9 @@ export default function MembershipsPage() {
 
   const [orgId, setOrgId] = useState('');
   const [loadedOrgId, setLoadedOrgId] = useState('');
+  // Revoking cuts a user off from the tenant, so it goes through a typed
+  // confirmation instead of firing on a single click.
+  const [revokeTarget, setRevokeTarget] = useState<MembershipRow | null>(null);
 
   const { data, isLoading, isError, error } = useQuery<MembershipsResponse>({
     queryKey: ['admin', 'memberships', loadedOrgId],
@@ -78,7 +83,7 @@ export default function MembershipsPage() {
       if (token) headers.Authorization = `Bearer ${token}`;
       // Operator roster endpoint: gated by the platform `memberships_revoke`
       // capability, so it works for tenants the operator is not a member of.
-      const res = await fetch(
+      const res = await fetchWithMfa(
         `/api/v1/admin/memberships/organizations/${encodeURIComponent(loadedOrgId)}/members`,
         {
           headers,
@@ -120,7 +125,7 @@ export default function MembershipsPage() {
         'Content-Type': 'application/json',
       };
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(`/api/v1/admin/memberships/${userId}`, {
+      const res = await fetchWithMfa(`/api/v1/admin/memberships/${userId}`, {
         method: 'DELETE',
         headers,
         credentials: 'include',
@@ -153,13 +158,17 @@ export default function MembershipsPage() {
     if (!UUID_RE.test(id)) {
       showToast({
         type: 'error',
-        title: 'Invalid organisation id',
-        message: 'Organisation id must be a UUID.',
+        title: t('admin.memberships.invalidOrgIdTitle', {
+          defaultValue: 'Invalid organisation ID',
+        }),
+        message: t('admin.memberships.invalidOrgIdMessage', {
+          defaultValue: 'The organisation ID must be a UUID.',
+        }),
       });
       return;
     }
     setLoadedOrgId(id);
-  }, [orgId, showToast]);
+  }, [orgId, showToast, t]);
 
   const items = data?.items ?? [];
 
@@ -353,7 +362,7 @@ export default function MembershipsPage() {
                       <button
                         type="button"
                         disabled={revokeMutation.isPending}
-                        onClick={() => revokeMutation.mutate(row.user_id)}
+                        onClick={() => setRevokeTarget(row)}
                         style={{
                           padding: '4px 10px',
                           borderRadius: 8,
@@ -375,6 +384,33 @@ export default function MembershipsPage() {
           </table>
         </div>
       )}
+
+      <DestructiveConfirmDialog
+        open={revokeTarget !== null}
+        title={t('admin.memberships.revokeDialog.title', {
+          email: revokeTarget?.email ?? '',
+          defaultValue: 'Revoke membership of {{email}}?',
+        })}
+        body={t('admin.memberships.revokeDialog.body', {
+          defaultValue:
+            'The user loses access to this organization on their next request. This cannot be undone from the console; they would have to be invited again.',
+        })}
+        confirmText={revokeTarget?.email ?? ''}
+        confirmLabel={t('admin.memberships.revokeDialog.confirmLabel', {
+          defaultValue: 'Type the e-mail to confirm',
+        })}
+        onConfirm={async () => {
+          if (!revokeTarget) return;
+          try {
+            await revokeMutation.mutateAsync(revokeTarget.user_id);
+          } catch {
+            // The mutation's onError already surfaced the failure toast.
+          } finally {
+            setRevokeTarget(null);
+          }
+        }}
+        onCancel={() => setRevokeTarget(null)}
+      />
     </section>
   );
 }

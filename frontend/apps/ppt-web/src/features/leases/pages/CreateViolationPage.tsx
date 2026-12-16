@@ -5,6 +5,7 @@
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toLocalIsoDate } from '../../financial/utils/formatting';
 import type { CreateViolationData, LeaseSummary, ViolationSeverity, ViolationType } from '../types';
 
 interface CreateViolationPageProps {
@@ -230,7 +231,7 @@ export function CreateViolationPage({
             type="date"
             value={violationDate}
             onChange={(e) => setViolationDate(e.target.value)}
-            max={new Date().toISOString().split('T')[0]}
+            max={toLocalIsoDate(new Date())}
             className={`block w-full py-2 px-3 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm ${
               errors.violationDate ? 'border-red-300' : 'border-gray-300'
             }`}

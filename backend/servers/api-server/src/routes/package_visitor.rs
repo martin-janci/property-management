@@ -298,6 +298,10 @@ async fn get_package(
     tenant: api_core::ValidatedTenantExtractor,
     Path(id): Path<Uuid>,
 ) -> Result<Json<PackageDetailResponse>, (StatusCode, Json<ErrorResponse>)> {
+    // Reads follow the same rule as writes: a package is visible to its
+    // resident and to staff only (it used to be readable by every org member).
+    require_package_resident_or_staff(&state, &tenant, id).await?;
+
     let package = state
         .package_visitor_repo
         .get_package_with_details(tenant.tenant_id, id)
@@ -342,8 +346,13 @@ async fn get_package(
 async fn list_packages(
     State(state): State<AppState>,
     tenant: api_core::ValidatedTenantExtractor,
-    Query(query): Query<PackageQuery>,
+    Query(mut query): Query<PackageQuery>,
 ) -> Result<Json<PackageListResponse>, (StatusCode, Json<ErrorResponse>)> {
+    // Non-staff callers only ever list their own packages.
+    if !is_staff_in_org(&state, &tenant).await? {
+        query.resident_id = Some(tenant.user_id);
+    }
+
     let (packages, total) = state
         .package_visitor_repo
         .list_packages(tenant.tenant_id, query)
@@ -669,6 +678,10 @@ async fn get_visitor(
     tenant: api_core::ValidatedTenantExtractor,
     Path(id): Path<Uuid>,
 ) -> Result<Json<VisitorDetailResponse>, (StatusCode, Json<ErrorResponse>)> {
+    // The response carries the visitor's door access code, so it is limited
+    // to the host and staff — any org member could read it before.
+    require_visitor_host_or_staff(&state, &tenant, id).await?;
+
     let visitor = state
         .package_visitor_repo
         .get_visitor_with_details(tenant.tenant_id, id)
@@ -714,8 +727,14 @@ async fn get_visitor(
 async fn list_visitors(
     State(state): State<AppState>,
     tenant: api_core::ValidatedTenantExtractor,
-    Query(query): Query<VisitorQuery>,
+    Query(mut query): Query<VisitorQuery>,
 ) -> Result<Json<VisitorListResponse>, (StatusCode, Json<ErrorResponse>)> {
+    // The list carries every visitor's access code. Non-staff callers only
+    // ever see the visitors they host themselves.
+    if !is_staff_in_org(&state, &tenant).await? {
+        query.host_id = Some(tenant.user_id);
+    }
+
     let (visitors, total) = state
         .package_visitor_repo
         .list_visitors(tenant.tenant_id, query)
@@ -964,6 +983,11 @@ async fn verify_access_code(
     tenant: api_core::ValidatedTenantExtractor,
     Json(data): Json<VerifyAccessCode>,
 ) -> Result<Json<AccessCodeVerification>, (StatusCode, Json<ErrorResponse>)> {
+    // Verifying a code is the reception / security desk's check. Open to every
+    // member it is an oracle for guessing other residents' visitor codes (a
+    // hit returns the visitor, host and unit).
+    require_staff_in_org(&state, &tenant).await?;
+
     let verification = state
         .package_visitor_repo
         .verify_access_code(tenant.tenant_id, data.building_id, &data.access_code)

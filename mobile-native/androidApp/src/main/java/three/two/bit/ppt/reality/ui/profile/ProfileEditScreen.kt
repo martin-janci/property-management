@@ -75,6 +75,8 @@ fun ProfileEditScreen(
 
     val networkErrorMsg = stringResource(R.string.error_network)
     val saveFailedMsg = stringResource(R.string.error_generic)
+    val nameRequiredMsg = stringResource(R.string.auth_validation_name_required)
+    val profileSavedMsg = stringResource(R.string.profile_edit_saved)
     val scope = rememberAuthScope()
 
     Scaffold(
@@ -107,7 +109,7 @@ fun ProfileEditScreen(
                     onCancel = onBackClick,
                     onSave = {
                         if (displayName.isBlank()) {
-                            displayNameError = "Display name is required"
+                            displayNameError = nameRequiredMsg
                             return@EditProfileBottomBar
                         }
                         isSaving = true
@@ -117,7 +119,7 @@ fun ProfileEditScreen(
                             val result = onSubmit(displayName.trim())
                             isSaving = false
                             result.fold(
-                                onSuccess = { savedMessage = "Profile updated." },
+                                onSuccess = { savedMessage = profileSavedMsg },
                                 onFailure = {
                                     generalError =
                                         if (it.isNetworkError()) networkErrorMsg else saveFailedMsg

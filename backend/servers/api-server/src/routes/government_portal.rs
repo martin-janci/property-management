@@ -24,6 +24,14 @@ use uuid::Uuid;
 
 use crate::state::AppState;
 
+/// Opaque 500 body for a failed query. The raw SQLx `Display` output (table /
+/// column names, SQL fragments, connection details) is logged for operators
+/// and never returned to the caller.
+fn db_error_body(e: &dyn std::fmt::Display) -> Json<ErrorResponse> {
+    tracing::error!(error = %e, "government portal database query failed");
+    Json(ErrorResponse::new("DATABASE_ERROR", "Database error"))
+}
+
 /// Create router for government portal endpoints.
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -165,12 +173,7 @@ async fn list_connections(
         .government_portal_repo
         .list_connections(tenant.tenant_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(connections))
 }
@@ -186,12 +189,7 @@ async fn get_connection(
         .government_portal_repo
         .get_connection(id, tenant.tenant_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -217,12 +215,7 @@ async fn create_connection(
         .government_portal_repo
         .create_connection(tenant.tenant_id, request, auth.user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         user_id = %auth.user_id,
@@ -257,12 +250,7 @@ async fn update_connection(
             request.test_mode,
         )
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -294,12 +282,7 @@ async fn delete_connection(
         .government_portal_repo
         .delete_connection(id, tenant.tenant_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     if !deleted {
         return Err((
@@ -335,12 +318,7 @@ async fn test_connection(
         .government_portal_repo
         .record_connection_test(id, true, tenant.tenant_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     if !exists {
         return Err((
@@ -392,12 +370,7 @@ async fn list_templates(
         .government_portal_repo
         .list_templates(query.portal_type, query.country_code.as_deref())
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(templates))
 }
@@ -412,12 +385,7 @@ async fn get_template(
         .government_portal_repo
         .get_template(id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -454,12 +422,7 @@ async fn list_submissions(
             query.offset,
         )
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(submissions))
 }
@@ -490,12 +453,7 @@ async fn create_submission(
         .government_portal_repo
         .create_submission(tenant.tenant_id, request, auth.user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     // Create audit entry - log errors but don't fail the request
     // Compliance audit is critical so we log at error level
@@ -746,12 +704,7 @@ async fn get_submission_audit(
         .government_portal_repo
         .get_submission_audit(id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(audit))
 }
@@ -771,12 +724,7 @@ async fn list_attachments(
         .government_portal_repo
         .get_submission_attachments(id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(attachments))
 }
@@ -795,12 +743,7 @@ async fn add_attachment(
         .government_portal_repo
         .add_attachment(id, request)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         user_id = %auth.user_id,
@@ -830,12 +773,7 @@ async fn delete_attachment(
         .government_portal_repo
         .delete_attachment(path.attachment_id, path.submission_id, tenant.tenant_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     if !deleted {
         return Err((
@@ -871,12 +809,7 @@ async fn list_schedules(
         .government_portal_repo
         .list_schedules(tenant.tenant_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(schedules))
 }
@@ -892,12 +825,7 @@ async fn get_schedule(
         .government_portal_repo
         .list_schedules(tenant.tenant_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let schedule = schedules.into_iter().find(|s| s.id == id).ok_or_else(|| {
         (
@@ -925,12 +853,7 @@ async fn create_schedule(
         .government_portal_repo
         .create_schedule(tenant.tenant_id, request, auth.user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         user_id = %auth.user_id,
@@ -994,12 +917,7 @@ async fn delete_schedule(
         .government_portal_repo
         .delete_schedule(id, tenant.tenant_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     if !deleted {
         return Err((
@@ -1034,12 +952,7 @@ async fn get_stats(
         .government_portal_repo
         .get_stats(tenant.tenant_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(stats))
 }

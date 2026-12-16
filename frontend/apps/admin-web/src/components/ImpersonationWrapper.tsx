@@ -19,6 +19,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useAdminAuth } from '../auth/AdminAuthContext';
+import { fetchWithMfa } from '../lib/mfaFetch';
 import { useToast } from './Toast';
 
 const STORAGE_KEY = 'ppt_impersonation';
@@ -89,7 +90,7 @@ export function ImpersonationWrapper({
       } else {
         const headers: Record<string, string> = {};
         if (token) headers.Authorization = `Bearer ${token}`;
-        const res = await fetch(`/api/v1/admin/impersonation/${current.tokenId}`, {
+        const res = await fetchWithMfa(`/api/v1/admin/impersonation/${current.tokenId}`, {
           method: 'DELETE',
           headers,
         });

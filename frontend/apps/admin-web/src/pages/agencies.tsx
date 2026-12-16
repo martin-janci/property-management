@@ -24,15 +24,21 @@ import { useAdminAuth } from '../auth/AdminAuthContext';
 import { AuditReasonPrompt, useAuditReasonValid } from '../components/AuditReasonPrompt';
 import { useToast } from '../components/Toast';
 import { HelpTooltip } from '../features/help';
+import { fetchWithMfa } from '../lib/mfaFetch';
 
 const SUSPEND_REASON_MIN = 20;
+// Server clamps `page_size` to 100; 50 keeps the table scannable.
+const PAGE_SIZE = 50;
 
 const AgenciesPage: React.FC = () => {
   const { t } = useTranslation();
   const { showToast } = useToast();
   const { token } = useAdminAuth();
   const queryClient = useQueryClient();
-  const query = useAgencies({ page: 1, page_size: 50 });
+  // The list used to request page 1 only and render no pager, so agencies
+  // past the first 50 could not be reached from the console at all.
+  const [page, setPage] = useState(1);
+  const query = useAgencies({ page, page_size: PAGE_SIZE });
   // Suspend needs a justification (`{ reason }` is required server-side).
   const [suspendTarget, setSuspendTarget] = useState<Agency | null>(null);
   const [suspendReason, setSuspendReason] = useState('');
@@ -120,7 +126,7 @@ const AgenciesPage: React.FC = () => {
       try {
         const headers: Record<string, string> = { 'Content-Type': 'application/json' };
         if (token) headers.Authorization = `Bearer ${token}`;
-        const res = await fetch(`/api/v1/admin/agencies/${agency.id}/domains`, {
+        const res = await fetchWithMfa(`/api/v1/admin/agencies/${agency.id}/domains`, {
           method: 'POST',
           headers,
           credentials: 'include',
@@ -196,6 +202,8 @@ const AgenciesPage: React.FC = () => {
   }
 
   const items = query.data?.items ?? [];
+  const total = query.data?.total ?? items.length;
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <section>
@@ -231,6 +239,34 @@ const AgenciesPage: React.FC = () => {
           },
         ]}
       />
+      {totalPages > 1 && (
+        <nav
+          aria-label={t('admin.agencies.pagination.label', { defaultValue: 'Pagination' })}
+          style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12, fontSize: 13 }}
+        >
+          <button
+            type="button"
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            disabled={page <= 1 || query.isFetching}
+          >
+            {t('admin.agencies.pagination.previous', { defaultValue: 'Previous' })}
+          </button>
+          <span>
+            {t('admin.agencies.pagination.pageOf', {
+              page,
+              totalPages,
+              defaultValue: 'Page {{page}} of {{totalPages}}',
+            })}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            disabled={page >= totalPages || query.isFetching}
+          >
+            {t('admin.agencies.pagination.next', { defaultValue: 'Next' })}
+          </button>
+        </nav>
+      )}
       {suspendTarget && (
         <div
           role="dialog"

@@ -796,9 +796,45 @@ impl MarketplaceRepository {
         // org) must never be awardable, even if a caller reaches this method
         // without the route-level ownership check. Return `Ok(None)` (surfaced
         // as 404) rather than awarding a foreign quote.
-        let provider_id = match self.find_quote_by_id(quote_id).await? {
-            Some(q) if q.rfq_id == id => Some(q.provider_id),
-            _ => return Ok(None),
+        //
+        // The whole award runs in one transaction with the RFQ row locked, and
+        // is state-guarded: only a still-open RFQ can be awarded, and only to
+        // a live (`submitted`) quote. Previously the three updates ran
+        // unguarded on separate pool connections, so an already awarded or
+        // cancelled RFQ could be re-awarded (leaving two `accepted` quotes), a
+        // withdrawn/rejected quote could be accepted, and a failure midway
+        // left the RFQ awarded with the quotes un-updated.
+        let mut tx = self.pool.begin().await?;
+
+        let open: Option<(Uuid,)> = sqlx::query_as(
+            r#"
+            SELECT id FROM rfqs
+            WHERE id = $1 AND status NOT IN ('awarded', 'cancelled', 'expired')
+            FOR UPDATE
+            "#,
+        )
+        .bind(id)
+        .fetch_optional(&mut *tx)
+        .await?;
+        if open.is_none() {
+            return Ok(None);
+        }
+
+        // Accept the winning quote; this also proves it belongs to THIS rfq
+        // and has not been withdrawn / rejected / expired in the meantime.
+        let provider: Option<(Uuid,)> = sqlx::query_as(
+            r#"
+            UPDATE provider_quotes SET status = 'accepted', updated_at = NOW()
+            WHERE id = $1 AND rfq_id = $2 AND status = 'submitted'
+            RETURNING provider_id
+            "#,
+        )
+        .bind(quote_id)
+        .bind(id)
+        .fetch_optional(&mut *tx)
+        .await?;
+        let Some((provider_id,)) = provider else {
+            return Ok(None);
         };
 
         // Update RFQ
@@ -817,33 +853,22 @@ impl MarketplaceRepository {
         .bind(id)
         .bind(provider_id)
         .bind(quote_id)
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *tx)
         .await?;
 
-        // Update the winning quote status
-        if rfq.is_some() {
-            sqlx::query(
-                r#"
-                UPDATE provider_quotes SET status = 'accepted', updated_at = NOW()
-                WHERE id = $1
-                "#,
-            )
-            .bind(quote_id)
-            .execute(&self.pool)
-            .await?;
+        // Reject other quotes
+        sqlx::query(
+            r#"
+            UPDATE provider_quotes SET status = 'rejected', updated_at = NOW()
+            WHERE rfq_id = $1 AND id != $2 AND status = 'submitted'
+            "#,
+        )
+        .bind(id)
+        .bind(quote_id)
+        .execute(&mut *tx)
+        .await?;
 
-            // Reject other quotes
-            sqlx::query(
-                r#"
-                UPDATE provider_quotes SET status = 'rejected', updated_at = NOW()
-                WHERE rfq_id = $1 AND id != $2 AND status = 'submitted'
-                "#,
-            )
-            .bind(id)
-            .bind(quote_id)
-            .execute(&self.pool)
-            .await?;
-        }
+        tx.commit().await?;
 
         Ok(rfq)
     }

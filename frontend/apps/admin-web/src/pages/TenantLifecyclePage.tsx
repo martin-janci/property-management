@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { useAdminAuth } from '../auth/AdminAuthContext';
 import { AuditReasonPrompt, useAuditReasonValid } from '../components/AuditReasonPrompt';
 import { useToast } from '../components/Toast';
+import { fetchWithMfa } from '../lib/mfaFetch';
 
 // ---------------------------------------------------------------------------
 // Demo tenant (hard-coded until :id param iteration)
@@ -55,7 +56,7 @@ export async function lookupTenantBySlug(
   slug: string,
   token: string | null
 ): Promise<TenantInfo | null> {
-  const resp = await fetch(
+  const resp = await fetchWithMfa(
     `/api/v1/platform-admin/organizations?search=${encodeURIComponent(slug)}&page_size=100`,
     { headers: token ? { Authorization: `Bearer ${token}` } : {}, credentials: 'include' }
   );
@@ -333,7 +334,35 @@ export function PurgeWizard({ tenant, onCancel }: PurgeWizardProps) {
     if (isPending) return;
     setIsPending(true);
     try {
-      const resp = await fetch(`/api/v1/admin/tenants/${tenant.id}/purge`, {
+      // The typed authenticator code used to be collected and then dropped:
+      // the purge went out with a decorative `X-MFA-Recent` header the server
+      // ignores, so any six digits "verified". Step up for real first — a
+      // successful verify opens the MFA recency window that the
+      // `tenant_purge` capability gate checks.
+      const verifyResp = await fetch('/api/v1/admin/mfa/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token ?? ''}`,
+        },
+        body: JSON.stringify({ code: totp.join('') }),
+      });
+      if (!verifyResp.ok) {
+        setTotp(['', '', '', '', '', '']);
+        totpRefs.current[0]?.focus();
+        showToast({
+          type: 'error',
+          title: t('admin.tenantLifecycle.wizard.mfaRequiredTitle', {
+            defaultValue: 'MFA required',
+          }),
+          message: t('admin.tenantLifecycle.wizard.totpRejectedMessage', {
+            defaultValue: 'The authenticator code was not accepted. Enter a fresh code.',
+          }),
+        });
+        return;
+      }
+
+      const resp = await fetchWithMfa(`/api/v1/admin/tenants/${tenant.id}/purge`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -387,7 +416,7 @@ export function PurgeWizard({ tenant, onCancel }: PurgeWizardProps) {
     } finally {
       setIsPending(false);
     }
-  }, [isPending, tenant, reason, token, showToast, onCancel, t]);
+  }, [isPending, tenant, reason, totp, token, showToast, onCancel, t]);
 
   return (
     <div
@@ -724,7 +753,7 @@ export default function TenantLifecyclePage() {
     if (isExporting) return;
     setIsExporting(true);
     try {
-      const resp = await fetch(`/api/v1/admin/tenants/${tenant.id}/export`, {
+      const resp = await fetchWithMfa(`/api/v1/admin/tenants/${tenant.id}/export`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${token ?? ''}` },
       });
@@ -771,7 +800,7 @@ export default function TenantLifecyclePage() {
     try {
       const formData = new FormData();
       formData.append('tarball', restoreFile);
-      const resp = await fetch('/api/v1/admin/tenants/restore', {
+      const resp = await fetchWithMfa('/api/v1/admin/tenants/restore', {
         method: 'POST',
         // Note: do NOT set Content-Type — the browser must add the multipart
         // boundary itself.

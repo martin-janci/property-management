@@ -374,7 +374,9 @@ async fn request_data_deletion(
         .ok_or((StatusCode::NOT_FOUND, "User not found".to_string()))?;
 
     // Confirmation must match email
-    if req.confirmation != db_user.email {
+    // Emails are case-insensitive everywhere else (`find_by_email` lowers
+    // both sides), so compare the same way here.
+    if !req.confirmation.trim().eq_ignore_ascii_case(&db_user.email) {
         return Err((
             StatusCode::BAD_REQUEST,
             "Confirmation text must match your email address".to_string(),

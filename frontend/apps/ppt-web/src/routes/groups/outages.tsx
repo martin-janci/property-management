@@ -24,7 +24,7 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, Route, useNavigate, useParams } from 'react-router-dom';
-import { AuthRequiredGate, ProtectedRoute, useToast } from '../../components';
+import { AuthRequiredGate, ProtectedRoute, usePromptDialog, useToast } from '../../components';
 import { useAuth } from '../../contexts';
 import type { ListOutagesParams, OutageDetail } from '../../features/outages';
 import { CreateOutagePage, EditOutagePage, OutagesPage, ViewOutagePage } from '../lazyRoutes';
@@ -158,7 +158,11 @@ function ViewOutagePageRoute() {
   const { outageId } = useParams<{ outageId: string }>();
   const { showToast } = useToast();
 
-  const { data: outageData, isLoading } = useOutage(outageId ?? '');
+  const { user } = useAuth();
+  const isManager = isManagerRole(user?.role);
+  const { prompt, promptDialog } = usePromptDialog();
+
+  const { data: outageData, isLoading, isError } = useOutage(outageId ?? '');
   const startOutage = useStartOutage();
   const resolveOutage = useResolveOutage();
   const cancelOutage = useCancelOutage();
@@ -188,9 +192,21 @@ function ViewOutagePageRoute() {
     }
   };
 
-  const handleResolve = async (notes: string) => {
+  const handleResolve = async () => {
+    // Resolution notes are optional on the server, so an empty value is
+    // allowed; cancelling the dialog aborts the transition.
+    const notes = await prompt({
+      title: t('outages.markResolved'),
+      message: t('outages.resolutionNotes'),
+      multiline: true,
+      requireValue: false,
+    });
+    if (notes === null) return;
     try {
-      await resolveOutage.mutateAsync({ id: outageId, data: { resolutionNotes: notes } });
+      await resolveOutage.mutateAsync({
+        id: outageId,
+        data: { resolutionNotes: notes.trim() || undefined },
+      });
       showToast({ type: 'success', title: t('outages.resolved'), message: '' });
     } catch (error) {
       showToast({
@@ -201,9 +217,18 @@ function ViewOutagePageRoute() {
     }
   };
 
-  const handleCancel = async (reason: string) => {
+  const handleCancel = async () => {
+    // Cancelling an outage is irreversible, so require an explicit
+    // confirmation with a reason instead of firing on a single click.
+    const reason = await prompt({
+      title: t('outages.cancelOutage'),
+      message: t('outages.cancelReason'),
+      variant: 'danger',
+      multiline: true,
+    });
+    if (reason === null) return;
     try {
-      await cancelOutage.mutateAsync({ id: outageId, data: { reason } });
+      await cancelOutage.mutateAsync({ id: outageId, data: { reason: reason.trim() } });
       showToast({ type: 'success', title: t('outages.cancelled'), message: '' });
     } catch (error) {
       showToast({
@@ -215,6 +240,18 @@ function ViewOutagePageRoute() {
   };
 
   const handleBack = () => navigate('/outages');
+
+  // A failed load (404 / no access / network) used to fall through to the
+  // spinner below forever, because `outageData` stays undefined on error.
+  if (isError) {
+    return (
+      <div className="error-page">
+        <h1>{t('outages.errors.outageNotFound')}</h1>
+        <p>{t('outages.errors.outageNotFoundDesc')}</p>
+        <Link to="/outages">{t('common.backToOutages')}</Link>
+      </div>
+    );
+  }
 
   if (isLoading || !outageData) {
     return (
@@ -248,15 +285,18 @@ function ViewOutagePageRoute() {
   };
 
   return (
-    <ViewOutagePage
-      outage={outage}
-      isLoading={isLoading}
-      onEdit={handleEdit}
-      onStart={handleStart}
-      onResolve={handleResolve}
-      onCancel={handleCancel}
-      onBack={handleBack}
-    />
+    <>
+      <ViewOutagePage
+        outage={outage}
+        isLoading={isLoading}
+        onEdit={isManager ? handleEdit : undefined}
+        onStart={isManager ? handleStart : undefined}
+        onResolve={isManager ? handleResolve : undefined}
+        onCancel={isManager ? handleCancel : undefined}
+        onBack={handleBack}
+      />
+      {promptDialog}
+    </>
   );
 }
 
@@ -269,13 +309,17 @@ function EditOutagePageRoute() {
   const { outageId } = useParams<{ outageId: string }>();
   const { showToast } = useToast();
 
-  const { data: outageData, isLoading: isLoadingOutage } = useOutage(outageId ?? '');
+  const {
+    data: outageData,
+    isLoading: isLoadingOutage,
+    isError: isOutageError,
+  } = useOutage(outageId ?? '');
   const updateOutage = useUpdateOutage();
 
   // Fetch buildings from API
   const { data: buildingsData, isLoading: isLoadingBuildings } = useBuildings();
 
-  if (!outageId) {
+  if (!outageId || isOutageError) {
     return (
       <div className="error-page">
         <h1>{t('outages.errors.outageNotFound')}</h1>

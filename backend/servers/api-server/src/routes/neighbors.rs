@@ -55,6 +55,14 @@ pub struct UpdatePrivacySettingsRequest {
 // Router
 // ============================================================================
 
+/// Opaque 500 body for a failed query. The raw SQLx `Display` output (table /
+/// column names, SQL fragments, connection details) is logged for operators
+/// and never returned to the caller.
+fn db_error_body(e: &dyn std::fmt::Display) -> Json<ErrorResponse> {
+    tracing::error!(error = %e, "neighbors database query failed");
+    Json(ErrorResponse::new("DB_ERROR", "Database error"))
+}
+
 /// Create the neighbors router.
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -133,10 +141,7 @@ async fn list_neighbors(
         .await
         .map_err(|e| {
             tracing::error!("Failed to get neighbors: {:?}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
-            )
+            (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e))
         })?;
 
     let total = repo
@@ -144,10 +149,7 @@ async fn list_neighbors(
         .await
         .map_err(|e| {
             tracing::error!("Failed to count neighbors: {:?}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
-            )
+            (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e))
         })?;
 
     // Release RLS context before returning connection to pool
@@ -185,10 +187,7 @@ async fn get_privacy_settings(
         .await
         .map_err(|e| {
             tracing::error!("Failed to get privacy settings: {:?}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
-            )
+            (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e))
         })?;
 
     Ok(Json(PrivacySettingsResponse { settings }))
@@ -224,10 +223,7 @@ async fn update_privacy_settings(
         .await
         .map_err(|e| {
             tracing::error!("Failed to update privacy settings: {:?}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
-            )
+            (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e))
         })?;
 
     Ok(Json(PrivacySettingsResponse { settings }))

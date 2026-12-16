@@ -93,6 +93,10 @@ export function AdminLayout() {
 
   // PLATFORM
   const canSiteSettingsWrite = useCapability('site_settings_write');
+  // Settings + announcements are readable with `site_settings_read` (the
+  // server gates their GETs on it) and render read-only without the write cap.
+  const canSiteSettingsRead = useCapability('site_settings_read');
+  const canSiteSettingsView = canSiteSettingsRead || canSiteSettingsWrite;
   const canMobileConfigWrite = useCapability('mobile_config_write');
   const canHealthRead = useCapability('audit_read');
   const canSupportDataRead = useCapability('audit_read');
@@ -160,7 +164,7 @@ export function AdminLayout() {
                 label={t('admin.organizations.navLabel', 'Organizations')}
               />
             ) : null}
-            {canSiteSettingsWrite ? (
+            {canSiteSettingsView ? (
               <NavItem to="/platform/settings" label={t('admin.platform.title', 'Settings')} />
             ) : null}
             {canMobileConfigWrite ? (
@@ -169,7 +173,7 @@ export function AdminLayout() {
             {canHealthRead ? (
               <NavItem to="/platform/health" label={t('admin.health.navLabel', 'Health')} />
             ) : null}
-            {canSiteSettingsWrite ? (
+            {canSiteSettingsView ? (
               <NavItem
                 to="/platform/announcements"
                 label={t('admin.announcements.navLabel', 'Announcements')}

@@ -663,6 +663,11 @@ function EditDialog({ open, client, onClose }: EditDialogProps) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [redirectUris, setRedirectUris] = useState<string[]>(['']);
+  // `GET /admin/oauth/clients` returns `OAuthClientSummary`, which carries no
+  // redirect URIs. Reading `client.redirectUris.length` then threw and took
+  // the whole page down on "Edit". When the server did not send them we leave
+  // them untouched (omitted from the PATCH) instead of editing a blank list.
+  const [redirectUrisKnown, setRedirectUrisKnown] = useState(false);
   const [scopes, setScopes] = useState<string[]>([]);
   const [originalScopes, setOriginalScopes] = useState<string[]>([]);
   const [isActive, setIsActive] = useState(true);
@@ -672,9 +677,13 @@ function EditDialog({ open, client, onClose }: EditDialogProps) {
     if (client) {
       setName(client.name);
       setDescription(client.description ?? '');
-      setRedirectUris(client.redirectUris.length > 0 ? client.redirectUris : ['']);
-      setScopes(client.scopes);
-      setOriginalScopes(client.scopes);
+      const serverUris: string[] | undefined = Array.isArray(client.redirectUris)
+        ? client.redirectUris
+        : undefined;
+      setRedirectUrisKnown(serverUris !== undefined);
+      setRedirectUris(serverUris && serverUris.length > 0 ? serverUris : ['']);
+      setScopes(client.scopes ?? []);
+      setOriginalScopes(client.scopes ?? []);
       setIsActive(client.isActive);
       setAuditReason('');
     }
@@ -689,17 +698,19 @@ function EditDialog({ open, client, onClose }: EditDialogProps) {
   const submitDisabled =
     updateMutation.isPending ||
     !name.trim() ||
-    cleanedRedirectUris.length === 0 ||
+    (redirectUrisKnown && cleanedRedirectUris.length === 0) ||
     (hasScopeChange && !auditReasonValid);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (hasScopeChange && !auditReasonValid) return;
-    if (cleanedRedirectUris.length === 0) return;
+    if (redirectUrisKnown && cleanedRedirectUris.length === 0) return;
     const req: UpdateOAuthClientRequest = {
       name: name.trim(),
       description: description.trim() || undefined,
-      redirectUris: cleanedRedirectUris,
+      // Omitted (→ unchanged server-side) when the server never told us the
+      // current list; sending `[]` would wipe the client's redirect URIs.
+      redirectUris: redirectUrisKnown ? cleanedRedirectUris : undefined,
       scopes,
       isActive,
       auditReason: hasScopeChange && auditReason.trim() ? auditReason.trim() : undefined,
@@ -785,7 +796,16 @@ function EditDialog({ open, client, onClose }: EditDialogProps) {
         </div>
         <div className="ppt-oc-field">
           <span className="ppt-oc-label">Redirect URIs *</span>
-          <RedirectUriEditor uris={redirectUris} onChange={setRedirectUris} />
+          {redirectUrisKnown ? (
+            <RedirectUriEditor uris={redirectUris} onChange={setRedirectUris} />
+          ) : (
+            <p className="ppt-oc-hint" style={{ margin: 0, fontSize: 12 }}>
+              {t('admin.oauthClients.redirectUrisUnavailable', {
+                defaultValue:
+                  'The server did not return the redirect URIs for this client, so they stay unchanged.',
+              })}
+            </p>
+          )}
         </div>
         <div className="ppt-oc-field">
           <span className="ppt-oc-label">Scopes</span>

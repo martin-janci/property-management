@@ -20,7 +20,7 @@ import { parseListingDetail } from './listingSchema';
 import { buildListingMetadata } from './metadata';
 
 interface PageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ locale: string; slug: string }>;
 }
 
 /**
@@ -37,31 +37,52 @@ async function resolveHost(): Promise<string> {
   }
 }
 
+/** reality-server answered with a retryable failure (5xx / 429). */
+class UpstreamListingError extends Error {
+  constructor(status: number) {
+    super(`Listing API unavailable (status ${status})`);
+    this.name = 'UpstreamListingError';
+  }
+}
+
 async function getListing(slug: string, host: string): Promise<ListingDetail | null> {
+  // C2: include host in cache tags so per-tenant ISR invalidation works:
+  //   revalidateTag('host:agency.example.com:listing:my-flat-slug')
+  // busts only that tenant's cached entry.
+  const tags = host
+    ? [`host:${host}:listings`, `host:${host}:listing:${slug}`]
+    : ['listings', `listing:${slug}`];
+  const apiBase = resolveApiBase(host);
+
+  let response: Response;
   try {
-    // C2: include host in cache tags so per-tenant ISR invalidation works:
-    //   revalidateTag('host:agency.example.com:listing:my-flat-slug')
-    // busts only that tenant's cached entry.  The `host` part of the
-    // cache key is implicit in the fetch URL (Host header) but Next.js
-    // data-cache does NOT automatically key on request headers — explicit
-    // `tags` are required.
-    const tags = host
-      ? [`host:${host}:listings`, `host:${host}:listing:${slug}`]
-      : ['listings', `listing:${slug}`];
-    const apiBase = resolveApiBase(host);
-    const response = await fetch(`${apiBase}/api/v1/listings/${slug}`, {
+    // `slug` is the (already URL-decoded) route param — encode it so `/`, `?`,
+    // `#` or `..` in a crafted URL can't re-target the upstream request to a
+    // different reality-server path.
+    response = await fetch(`${apiBase}/api/v1/listings/${encodeURIComponent(slug)}`, {
       headers: host ? { Host: host } : {},
       next: { revalidate: 60, tags },
     });
-    if (!response.ok) return null;
-    // A 200 does not guarantee a well-formed body: an upstream/proxy partial
-    // response or a malformed listing is truthy but may be missing required
-    // nested fields (`address.city`, …) or carry wrong-typed collection fields
-    // (`features: "x"`, `photos: {}`). Rendering such a body crashes SSR with a
-    // 500. `parseListingDetail` is the single normalizer that validates the
-    // required shape once and coerces `features`/`photos` — a bad body falls
-    // back to `ListingNotFound` (404-style), and a good one is guaranteed-shape
-    // for every consumer downstream (metadata, JSON-LD, ListingDetailContent).
+  } catch {
+    // Network failure (API unreachable / timeout) — an outage, not a 404.
+    throw new UpstreamListingError(0);
+  }
+
+  // Only "this listing does not exist" may become a 404 page. A 5xx / 429 from
+  // the API is an outage, not a missing listing: answering 404 for it tells
+  // crawlers to de-index every live listing during a backend blip. Throw
+  // instead so the route's error boundary renders with a 5xx status.
+  if (response.status >= 500 || response.status === 429) {
+    throw new UpstreamListingError(response.status);
+  }
+  if (!response.ok) return null;
+
+  try {
+    // A 200 does not guarantee a well-formed body. `parseListingDetail` maps
+    // reality-server's flat wire DTO into the client `ListingDetail`, validates
+    // the required shape once and coerces `features`/`photos` — a bad body
+    // falls back to `notFound()` (404), and a good one is guaranteed-shape for
+    // every consumer downstream (metadata, JSON-LD, ListingDetailContent).
     const body: unknown = await response.json();
     return parseListingDetail(body);
   } catch {
@@ -70,11 +91,11 @@ async function getListing(slug: string, host: string): Promise<ListingDetail | n
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const { locale, slug } = await params;
   const host = await resolveHost();
   const listing = await getListing(slug, host);
 
-  return buildListingMetadata(listing);
+  return buildListingMetadata(listing, locale);
 }
 
 export default async function ListingDetailPage({ params }: PageProps) {

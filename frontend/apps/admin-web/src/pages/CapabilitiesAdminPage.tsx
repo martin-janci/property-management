@@ -27,6 +27,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useAdminAuth } from '../auth/AdminAuthContext';
 import { AuditReasonPrompt, useAuditReasonValid } from '../components/AuditReasonPrompt';
 import { HelpTooltip } from '../features/help';
+import { fetchWithMfa } from '../lib/mfaFetch';
 
 // ---------------------------------------------------------------------------
 // Constants & helpers
@@ -544,7 +545,7 @@ export function HoldersList({ capability, token, onViewUser }: HoldersListProps)
     queryFn: async () => {
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(
+      const res = await fetchWithMfa(
         `/api/v1/admin/capabilities/${encodeURIComponent(capability)}/holders`,
         { headers, credentials: 'include' }
       );
@@ -601,7 +602,7 @@ function RegistryView({ onViewUser, token }: RegistryViewProps) {
     queryFn: async () => {
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch('/api/v1/admin/capabilities/registry', {
+      const res = await fetchWithMfa('/api/v1/admin/capabilities/registry', {
         headers,
         credentials: 'include',
       });
@@ -709,11 +710,11 @@ function UserView({ userId, token, onSwitchToRegistry }: UserViewProps) {
         : `/api/v1/admin/capabilities/users/${userId}`;
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(url, { headers, credentials: 'include' });
+      const res = await fetchWithMfa(url, { headers, credentials: 'include' });
       if (!res.ok) {
         // Try fallback to /me on 404
         if (!isMe && res.status === 404) {
-          const fallback = await fetch('/api/v1/admin/capabilities/me', {
+          const fallback = await fetchWithMfa('/api/v1/admin/capabilities/me', {
             headers,
             credentials: 'include',
           });
@@ -1101,7 +1102,7 @@ function GrantDrawer({ userId, token, onClose, onSuccess }: GrantDrawerProps) {
       }
       if (requiresReason && reason) body.reason = reason;
 
-      const res = await fetch(`/api/v1/admin/capabilities/users/${userId}/grant`, {
+      const res = await fetchWithMfa(`/api/v1/admin/capabilities/users/${userId}/grant`, {
         method: 'POST',
         headers,
         credentials: 'include',

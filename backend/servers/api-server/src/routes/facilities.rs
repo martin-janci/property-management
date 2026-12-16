@@ -907,10 +907,13 @@ pub async fn create_booking(
     authorize_building(&state, &mut rls, auth.user_id, building_id, false).await?;
 
     // The facility must belong to the path building (nested-id scoping).
-    if let Err(e) = facility_in_building(&state, facility_id, building_id).await {
-        rls.release().await;
-        return Err(e);
-    }
+    let facility = match facility_in_building(&state, facility_id, building_id).await {
+        Ok(f) => f,
+        Err(e) => {
+            rls.release().await;
+            return Err(e);
+        }
+    };
 
     // A unit referenced by the booking must be in the same building.
     if let Some(unit_id) = req.unit_id {
@@ -951,7 +954,8 @@ pub async fn create_booking(
         ));
     }
 
-    if req.start_time < Utc::now() {
+    let now = Utc::now();
+    if req.start_time < now {
         return Err((
             StatusCode::BAD_REQUEST,
             Json(ErrorResponse::new(
@@ -959,6 +963,52 @@ pub async fn create_booking(
                 "Cannot book in the past",
             )),
         ));
+    }
+
+    // Enforce the facility's own booking rules. They were stored and shown to
+    // users but never checked, so a facility switched to non-bookable (or
+    // deactivated) could still be booked, for any duration, any time ahead.
+    if !facility.is_active || !facility.is_bookable {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "NOT_BOOKABLE",
+                "This facility cannot be booked",
+            )),
+        ));
+    }
+    if let Some(max_hours) = facility.max_booking_hours.filter(|h| *h > 0) {
+        if req.end_time - req.start_time > chrono::Duration::hours(i64::from(max_hours)) {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "BOOKING_TOO_LONG",
+                    format!("Bookings for this facility are limited to {max_hours} hours"),
+                )),
+            ));
+        }
+    }
+    if let Some(min_hours) = facility.min_advance_hours.filter(|h| *h > 0) {
+        if req.start_time < now + chrono::Duration::hours(i64::from(min_hours)) {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "BOOKING_TOO_SOON",
+                    format!("This facility must be booked at least {min_hours} hours in advance"),
+                )),
+            ));
+        }
+    }
+    if let Some(max_days) = facility.max_advance_days.filter(|d| *d > 0) {
+        if req.start_time > now + chrono::Duration::days(i64::from(max_days)) {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "BOOKING_TOO_FAR_AHEAD",
+                    format!("This facility can be booked at most {max_days} days in advance"),
+                )),
+            ));
+        }
     }
 
     // Check availability
@@ -998,12 +1048,22 @@ pub async fn create_booking(
         .facility_repo
         .create_booking(auth.user_id, create_data)
         .await
-        .map_err(|e| {
-            tracing::error!(error = %e, "Failed to create booking");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", "Failed to create booking")),
-            )
+        .map_err(|e| match e {
+            // Lost the race for the slot against a concurrent booking.
+            sqlx::Error::RowNotFound => (
+                StatusCode::CONFLICT,
+                Json(ErrorResponse::new(
+                    "NOT_AVAILABLE",
+                    "The requested time slot is not available",
+                )),
+            ),
+            e => {
+                tracing::error!(error = %e, "Failed to create booking");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new("DB_ERROR", "Failed to create booking")),
+                )
+            }
         })?;
 
     tracing::info!(
@@ -1213,10 +1273,32 @@ pub async fn update_booking(
         ));
     }
 
+    // Only a live booking can be edited. Rejected / cancelled / completed
+    // bookings are terminal records.
+    if existing.status != "pending" && existing.status != "approved" {
+        return Err((
+            StatusCode::CONFLICT,
+            Json(ErrorResponse::new(
+                "INVALID_STATUS",
+                "Only pending or approved bookings can be updated",
+            )),
+        ));
+    }
+
     // Check if time is being changed and validate availability
     if req.start_time.is_some() || req.end_time.is_some() {
         let new_start = req.start_time.unwrap_or(existing.start_time);
         let new_end = req.end_time.unwrap_or(existing.end_time);
+
+        if new_start != existing.start_time && new_start < Utc::now() {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "INVALID_TIME",
+                    "Cannot move a booking into the past",
+                )),
+            ));
+        }
 
         if new_end <= new_start {
             return Err((

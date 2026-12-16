@@ -3890,6 +3890,18 @@
       "runQueued": "A kimutatás futtatása sorba állítva. Hamarosan megjelenik az előzményekben.",
       "runFailed": "Nem sikerült elindítani a kimutatás futtatását."
     },
+    "scheduleList": {
+      "empty": "Nincsenek ütemezett jelentések",
+      "emptyHint": "Hozzon létre ütemezést a jelentések automatikus kézbesítéséhez",
+      "enable": "Ütemezés bekapcsolása",
+      "disable": "Ütemezés kikapcsolása",
+      "notScheduled": "Nincs ütemezve",
+      "overdue": "Lejárt",
+      "today": "Ma",
+      "tomorrow": "Holnap",
+      "runNow": "Futtatás most",
+      "viewHistory": "Előzmények megtekintése"
+    },
     "builtin": {
       "faults": "Hibastatisztika",
       "voting": "Szavazási részvétel",
@@ -5832,6 +5844,7 @@
       "emptyBody": "A feltételek szűrik, mikor fut az automatizálás. Feltételek nélkül minden megfelelő kiváltóra lefut.",
       "and": "ÉS",
       "selectPlaceholder": "Válasszon...",
+      "valuePlaceholder": "Érték",
       "removeCondition": "Feltétel eltávolítása",
       "allMustBeTrue": "Az automatizálás futásához minden feltételnek teljesülnie kell.",
       "fieldFaultCategory": "Hiba kategóriája",
@@ -7502,6 +7515,7 @@
     "newInvoice": "Új számla",
     "createFailed": "A számla létrehozása nem sikerült",
     "deleteFailed": "A számla törlése nem sikerült",
+    "loadFailed": "A számlákat nem sikerült betölteni. Próbálja újra.",
     "deleteConfirmTitle": "Számla törlése",
     "deleteConfirmMessage": "Biztosan törli ezt a számlát?",
     "emptyTitle": "Nem található számla",
@@ -8659,8 +8673,12 @@
         "pending": "Függőben",
         "processing": "Feldolgozás alatt",
         "completed": "Kész",
-        "failed": "Sikertelen"
-      }
+        "failed": "Sikertelen",
+        "ready": "Letölthető",
+        "downloaded": "Letöltve",
+        "expired": "Lejárt"
+      },
+      "downloadFailed": "Az export letöltése sikertelen"
     },
     "deletion": {
       "title": "Fiók törlése",

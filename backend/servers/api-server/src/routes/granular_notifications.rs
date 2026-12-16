@@ -28,6 +28,14 @@ use uuid::Uuid;
 
 use crate::state::AppState;
 
+/// Opaque 500 body for a failed query. The raw SQLx `Display` output (table /
+/// column names, SQL fragments, connection details) is logged for operators
+/// and never returned to the caller.
+fn db_error_body(e: &dyn std::fmt::Display) -> Json<ErrorResponse> {
+    tracing::error!(error = %e, "granular notifications database query failed");
+    Json(ErrorResponse::new("DATABASE_ERROR", "Database error"))
+}
+
 /// Create router for granular notification preference endpoints.
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -77,12 +85,7 @@ pub async fn list_event_preferences(
         .granular_notification_repo
         .get_user_event_preferences(user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     // Group by category for summary
     let mut category_map: std::collections::HashMap<NotificationEventCategory, (i32, i32)> =
@@ -136,7 +139,10 @@ pub async fn update_event_preference(
         )
         .await
         .map_err(|e| {
-            if e.to_string().contains("RowNotFound") {
+            // Match the variant, not the text: `RowNotFound`'s `Display` is
+            // "no rows returned by a query...", so a string search for
+            // "RowNotFound" never matched and unknown event types got a 500.
+            if matches!(e, sqlx::Error::RowNotFound) {
                 (
                     StatusCode::NOT_FOUND,
                     Json(ErrorResponse::new(
@@ -145,10 +151,7 @@ pub async fn update_event_preference(
                     )),
                 )
             } else {
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-                )
+                (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e))
             }
         })?;
 
@@ -157,12 +160,7 @@ pub async fn update_event_preference(
         .granular_notification_repo
         .get_user_event_preferences(user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let updated = preferences
         .into_iter()
@@ -197,12 +195,7 @@ pub async fn reset_event_preferences(
         .granular_notification_repo
         .reset_event_preferences(user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         user_id = %user_id,
@@ -251,12 +244,7 @@ pub async fn update_category_preferences(
             request.in_app_enabled,
         )
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         user_id = %user_id,
@@ -283,12 +271,7 @@ pub async fn get_schedule(
         .granular_notification_repo
         .get_user_schedule(user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     match schedule {
         Some(s) => {
@@ -412,12 +395,7 @@ pub async fn update_schedule(
             request.digest_day_of_week,
         )
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let is_currently_quiet = check_quiet_hours(&schedule);
 
@@ -462,12 +440,7 @@ pub async fn list_role_defaults(
         .granular_notification_repo
         .get_role_defaults(organization_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(RoleDefaultsListResponse { role_defaults }))
 }
@@ -485,12 +458,7 @@ pub async fn get_role_defaults(
         .granular_notification_repo
         .get_role_default(organization_id, &role)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -563,12 +531,7 @@ pub async fn update_role_defaults(
             created_by,
         )
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         organization_id = %organization_id,
@@ -604,12 +567,7 @@ pub async fn delete_role_defaults(
         .granular_notification_repo
         .delete_role_defaults(organization_id, &role)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         organization_id = %organization_id,
@@ -634,12 +592,7 @@ pub async fn apply_role_defaults(
         .granular_notification_repo
         .apply_role_defaults_to_user(user_id, organization_id, &role)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         user_id = %user_id,
@@ -682,23 +635,13 @@ pub async fn list_notification_groups(
         .granular_notification_repo
         .get_grouped_notifications(user_id, query.limit, query.offset, query.include_read)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let total_unread = state
         .granular_notification_repo
         .get_unread_group_count(user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(GroupedNotificationsResponse {
         groups,
@@ -718,12 +661,7 @@ pub async fn get_notification_group(
         .granular_notification_repo
         .get_grouped_notifications(user_id, 100, 0, true)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let group = groups
         .into_iter()
@@ -753,12 +691,7 @@ pub async fn delete_notification_group(
         .granular_notification_repo
         .delete_group(user_id, group_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     if !deleted {
         return Err((
@@ -791,12 +724,7 @@ pub async fn mark_group_read(
         .granular_notification_repo
         .mark_group_read(user_id, group_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         user_id = %user_id,
@@ -825,12 +753,7 @@ pub async fn mark_all_groups_read(
         .granular_notification_repo
         .mark_all_groups_read(user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     info!(
         user_id = %user_id,
@@ -869,12 +792,7 @@ pub async fn list_digests(
         .granular_notification_repo
         .get_user_digests(user_id, query.limit)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     Ok(Json(digests))
 }

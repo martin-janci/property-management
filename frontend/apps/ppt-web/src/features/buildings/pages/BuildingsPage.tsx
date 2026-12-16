@@ -7,7 +7,6 @@
  * @see Story 81.2 - Wire buildings page to API
  */
 
-import type { BuildingStatus, BuildingType, ListBuildingsParams } from '@ppt/api-client';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BuildingList } from '../components/BuildingList';
@@ -27,11 +26,12 @@ export function BuildingsPage({
   const { t } = useTranslation();
   const [page, setPage] = useState(1);
   const [pageSize] = useState(12);
-  const [filters, setFilters] = useState<Omit<ListBuildingsParams, 'page' | 'pageSize'>>({});
 
-  // Query buildings from API
+  // Query buildings from API. No status / type filters: api-server's
+  // `GET /api/v1/buildings` accepts only `search` + `include_archived`, so the
+  // former dropdowns sent ignored `status=` / `type=` params and never
+  // narrowed the list (and the server has no building type at all).
   const { data, isLoading, error } = useBuildings({
-    ...filters,
     page,
     pageSize,
   });
@@ -49,16 +49,6 @@ export function BuildingsPage({
 
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
-  };
-
-  const handleStatusFilter = (status?: BuildingStatus) => {
-    setFilters((prev) => ({ ...prev, status }));
-    setPage(1);
-  };
-
-  const handleTypeFilter = (type?: BuildingType) => {
-    setFilters((prev) => ({ ...prev, type }));
-    setPage(1);
   };
 
   // Show error state
@@ -97,8 +87,6 @@ export function BuildingsPage({
         pageSize={pageSize}
         isLoading={isLoading}
         onPageChange={handlePageChange}
-        onStatusFilter={handleStatusFilter}
-        onTypeFilter={handleTypeFilter}
         onView={onNavigateToView}
         onEdit={onNavigateToEdit}
         onCreate={onNavigateToCreate}

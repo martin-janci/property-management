@@ -83,7 +83,7 @@ impl PackageVisitorRepository {
                 tenant_id, building_id, unit_id, resident_id, tracking_number,
                 carrier, carrier_name, description, expected_date, notes
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            VALUES ($1, $2, $3, $4, $5, $6::text::package_carrier, $7, $8, $9, $10)
             RETURNING {PACKAGE_COLUMNS}
             "#
         )))
@@ -174,8 +174,8 @@ impl PackageVisitorRepository {
                 AND ($2::uuid IS NULL OR p.building_id = $2)
                 AND ($3::uuid IS NULL OR p.unit_id = $3)
                 AND ($4::uuid IS NULL OR p.resident_id = $4)
-                AND ($5::text IS NULL OR p.status = $5)
-                AND ($6::text IS NULL OR p.carrier = $6)
+                AND ($5::text IS NULL OR p.status::text = $5::text)
+                AND ($6::text IS NULL OR p.carrier::text = $6::text)
                 AND ($7::date IS NULL OR p.created_at::date >= $7)
                 AND ($8::date IS NULL OR p.created_at::date <= $8)
             ORDER BY p.created_at DESC
@@ -202,8 +202,8 @@ impl PackageVisitorRepository {
                 AND ($2::uuid IS NULL OR p.building_id = $2)
                 AND ($3::uuid IS NULL OR p.unit_id = $3)
                 AND ($4::uuid IS NULL OR p.resident_id = $4)
-                AND ($5::text IS NULL OR p.status = $5)
-                AND ($6::text IS NULL OR p.carrier = $6)
+                AND ($5::text IS NULL OR p.status::text = $5::text)
+                AND ($6::text IS NULL OR p.carrier::text = $6::text)
                 AND ($7::date IS NULL OR p.created_at::date >= $7)
                 AND ($8::date IS NULL OR p.created_at::date <= $8)
             "#,
@@ -233,7 +233,7 @@ impl PackageVisitorRepository {
             r#"
             UPDATE packages SET
                 tracking_number = COALESCE($3, tracking_number),
-                carrier = COALESCE($4, carrier),
+                carrier = COALESCE($4::text::package_carrier, carrier),
                 carrier_name = COALESCE($5, carrier_name),
                 description = COALESCE($6, description),
                 expected_date = COALESCE($7, expected_date),
@@ -268,7 +268,7 @@ impl PackageVisitorRepository {
         sqlx::query_as(sqlx::AssertSqlSafe(format!(
             r#"
             UPDATE packages SET
-                status = $3,
+                status = $3::text::package_status,
                 received_at = NOW(),
                 received_by = $4,
                 storage_location = COALESCE($5, storage_location),
@@ -302,7 +302,7 @@ impl PackageVisitorRepository {
         sqlx::query_as(sqlx::AssertSqlSafe(format!(
             r#"
             UPDATE packages SET
-                status = $3,
+                status = $3::text::package_status,
                 picked_up_at = NOW(),
                 picked_up_by = $4,
                 notes = COALESCE($5, notes),
@@ -474,7 +474,7 @@ impl PackageVisitorRepository {
                 access_code, access_code_expires_at, expected_arrival, expected_departure,
                 vehicle_license_plate, notes
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::text::visitor_purpose, $10, $11, $12, $13, $14, $15, $16)
             RETURNING {VISITOR_COLUMNS}
             "#
         )))
@@ -583,8 +583,8 @@ impl PackageVisitorRepository {
                 AND ($2::uuid IS NULL OR v.building_id = $2)
                 AND ($3::uuid IS NULL OR v.unit_id = $3)
                 AND ($4::uuid IS NULL OR v.host_id = $4)
-                AND ($5::text IS NULL OR v.status = $5)
-                AND ($6::text IS NULL OR v.purpose = $6)
+                AND ($5::text IS NULL OR v.status::text = $5::text)
+                AND ($6::text IS NULL OR v.purpose::text = $6::text)
                 AND ($7::timestamptz IS NULL OR v.expected_arrival >= $7)
                 AND ($8::timestamptz IS NULL OR v.expected_arrival <= $8)
                 AND ($9::timestamp IS NULL OR v.expected_arrival::date = $9::date)
@@ -615,8 +615,8 @@ impl PackageVisitorRepository {
                 AND ($2::uuid IS NULL OR v.building_id = $2)
                 AND ($3::uuid IS NULL OR v.unit_id = $3)
                 AND ($4::uuid IS NULL OR v.host_id = $4)
-                AND ($5::text IS NULL OR v.status = $5)
-                AND ($6::text IS NULL OR v.purpose = $6)
+                AND ($5::text IS NULL OR v.status::text = $5::text)
+                AND ($6::text IS NULL OR v.purpose::text = $6::text)
                 AND ($7::timestamptz IS NULL OR v.expected_arrival >= $7)
                 AND ($8::timestamptz IS NULL OR v.expected_arrival <= $8)
                 AND ($9::timestamp IS NULL OR v.expected_arrival::date = $9::date)
@@ -653,7 +653,7 @@ impl PackageVisitorRepository {
                 visitor_email = COALESCE($4, visitor_email),
                 visitor_phone = COALESCE($5, visitor_phone),
                 company_name = COALESCE($6, company_name),
-                purpose = COALESCE($7, purpose),
+                purpose = COALESCE($7::text::visitor_purpose, purpose),
                 purpose_notes = COALESCE($8, purpose_notes),
                 expected_arrival = COALESCE($9, expected_arrival),
                 expected_departure = COALESCE($10, expected_departure),
@@ -691,7 +691,7 @@ impl PackageVisitorRepository {
         sqlx::query_as(sqlx::AssertSqlSafe(format!(
             r#"
             UPDATE visitors SET
-                status = $3,
+                status = $3::text::visitor_status,
                 checked_in_at = NOW(),
                 checked_in_by = $4,
                 updated_at = NOW()
@@ -718,7 +718,7 @@ impl PackageVisitorRepository {
         sqlx::query_as(sqlx::AssertSqlSafe(format!(
             r#"
             UPDATE visitors SET
-                status = $3,
+                status = $3::text::visitor_status,
                 checked_out_at = NOW(),
                 checked_out_by = $4,
                 updated_at = NOW()
@@ -743,7 +743,7 @@ impl PackageVisitorRepository {
         sqlx::query_as(sqlx::AssertSqlSafe(format!(
             r#"
             UPDATE visitors SET
-                status = $3,
+                status = $3::text::visitor_status,
                 updated_at = NOW()
             WHERE id = $1 AND tenant_id = $2 AND status = 'pending'
             RETURNING {VISITOR_COLUMNS}

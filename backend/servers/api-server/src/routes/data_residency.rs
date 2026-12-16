@@ -48,6 +48,16 @@ pub fn router() -> Router<AppState> {
 // ============================================================================
 
 /// Check if two regions are in the same compliance zone.
+/// Log a backend failure and answer a generic 500 — the raw error text
+/// (`sqlx` table / column / constraint names) must not reach the client.
+fn internal_error(err: impl std::fmt::Display) -> (StatusCode, String) {
+    tracing::error!(error = %err, "Data residency handler error");
+    (
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "An internal error occurred. Please try again later.".to_string(),
+    )
+}
+
 fn is_same_compliance_zone(region1: &DataRegion, region2: &DataRegion) -> bool {
     let zone1 = get_compliance_zone(region1);
     let zone2 = get_compliance_zone(region2);
@@ -237,7 +247,7 @@ async fn get_residency_config_impl(
         .data_residency_repo
         .get_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(internal_error)?
     {
         Some(c) => c,
         // Reads are open to every org member, but persisting the default is a
@@ -255,7 +265,7 @@ async fn get_residency_config_impl(
                 .data_residency_repo
                 .upsert_config(&mut **rls.conn(), org_id, default_payload, user_id)
                 .await
-                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+                .map_err(internal_error)?
         }
     };
 
@@ -298,7 +308,7 @@ async fn do_configure_residency(
         .data_residency_repo
         .get_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
     let previous_state =
         previous_config.map(|c| serde_json::to_value(c).unwrap_or(serde_json::Value::Null));
 
@@ -307,7 +317,7 @@ async fn do_configure_residency(
         .data_residency_repo
         .upsert_config(&mut **rls.conn(), org_id, payload.clone(), user_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     // Create audit entry
     let new_state = serde_json::to_value(&config).ok();
@@ -375,7 +385,7 @@ async fn list_available_regions_impl(
         .data_residency_repo
         .list_available_regions(&mut **rls.conn())
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     Ok(Json(AvailableRegionsResponse { regions }))
 }
@@ -408,7 +418,7 @@ async fn get_routing_status_impl(
         .data_residency_repo
         .get_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     let (primary_region, backup_region) = match config_opt {
         Some(ref c) => (
@@ -454,7 +464,7 @@ async fn get_routing_status_impl(
         .data_residency_repo
         .count_recent_cross_region_accesses(&mut **rls.conn(), org_id, 30)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     Ok(Json(DataRoutingStatus {
         organization_id: org_id,
@@ -495,7 +505,7 @@ async fn log_cross_region_access_impl(
         .data_residency_repo
         .log_cross_region_access(&mut **rls.conn(), org_id, user_id, payload, None)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     Ok(Json(log))
 }
@@ -525,7 +535,7 @@ async fn list_access_logs_impl(
         .data_residency_repo
         .list_access_logs(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     Ok(Json(logs))
 }
@@ -562,7 +572,7 @@ async fn run_compliance_verification_impl(
         .data_residency_repo
         .get_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     let primary_region = match config_opt {
         Some(ref c) => string_to_data_region(&c.primary_region),
@@ -608,7 +618,7 @@ async fn run_compliance_verification_impl(
             user_id,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     let _ = state
         .data_residency_repo
@@ -674,7 +684,7 @@ async fn get_verification_result_impl(
         .data_residency_repo
         .get_verification_result(&mut **rls.conn(), org_id, id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     match result_opt {
         Some(result) => {
@@ -757,13 +767,13 @@ async fn list_audit_logs_impl(
         .data_residency_repo
         .list_audit_logs(rls.conn(), org_id, query_params)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     let verification = state
         .data_residency_repo
         .verify_audit_chain(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
     let chain_valid = verification["chain_valid"].as_bool().unwrap_or(true);
 
     let display_entries: Vec<AuditLogEntry> = entries
@@ -851,7 +861,7 @@ async fn get_audit_entry_impl(
         .data_residency_repo
         .get_audit_entry(&mut **rls.conn(), org_id, id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     match log_opt {
         Some(log) => {
@@ -910,7 +920,7 @@ async fn verify_audit_chain_impl(
         .data_residency_repo
         .verify_audit_chain(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     Ok(Json(result))
 }
@@ -944,7 +954,7 @@ async fn get_residency_dashboard_impl(
         .data_residency_repo
         .get_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(internal_error)?
     {
         Some(c) => c,
         // Reads are open to every org member, but persisting the default is a
@@ -962,7 +972,7 @@ async fn get_residency_dashboard_impl(
                 .data_residency_repo
                 .upsert_config(&mut **rls.conn(), org_id, default_payload, user_id)
                 .await
-                .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+                .map_err(internal_error)?
         }
     };
 
@@ -973,7 +983,7 @@ async fn get_residency_dashboard_impl(
         .data_residency_repo
         .get_latest_verification_result(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(internal_error)?
     {
         Some(result) => {
             let data_locations: Vec<DataLocationSummary> =
@@ -1015,7 +1025,7 @@ async fn get_residency_dashboard_impl(
         .data_residency_repo
         .list_audit_logs(rls.conn(), org_id, query)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(internal_error)?;
 
     let recent_events: Vec<AuditLogEntry> = entries
         .into_iter()

@@ -184,7 +184,9 @@ export function App() {
                 <Route
                   path="platform/settings"
                   element={
-                    <ProtectedRoute requiredCapability="site_settings_write">
+                    <ProtectedRoute
+                      requiredCapability={['site_settings_read', 'site_settings_write']}
+                    >
                       <PlatformPage />
                     </ProtectedRoute>
                   }
@@ -208,7 +210,9 @@ export function App() {
                 <Route
                   path="platform/announcements"
                   element={
-                    <ProtectedRoute requiredCapability="site_settings_write">
+                    <ProtectedRoute
+                      requiredCapability={['site_settings_read', 'site_settings_write']}
+                    >
                       <SystemAnnouncementsPage />
                     </ProtectedRoute>
                   }

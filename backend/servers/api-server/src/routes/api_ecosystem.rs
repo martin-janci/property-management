@@ -412,12 +412,21 @@ pub struct OAuthUrlResponse {
 
 // Helper to create error response
 fn error_response(code: &str, message: &str) -> (StatusCode, Json<ErrorResponse>) {
-    let status = if code == "DATABASE_ERROR" {
-        StatusCode::INTERNAL_SERVER_ERROR
-    } else {
-        StatusCode::BAD_REQUEST
-    };
-    (status, Json(ErrorResponse::new(code, message)))
+    if code == "DATABASE_ERROR" {
+        // SECURITY: every `DATABASE_ERROR` call site passes the raw
+        // `sqlx::Error` text (table / column / constraint names, sometimes the
+        // offending values) — and several of these routes are public. Log it
+        // server-side and answer with a generic message instead.
+        tracing::error!(error = %message, "api_ecosystem database error");
+        return (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new(code, "A database error occurred")),
+        );
+    }
+    (
+        StatusCode::BAD_REQUEST,
+        Json(ErrorResponse::new(code, message)),
+    )
 }
 
 fn not_found(entity: &str, id: impl std::fmt::Display) -> (StatusCode, Json<ErrorResponse>) {

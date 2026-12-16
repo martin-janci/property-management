@@ -1558,6 +1558,11 @@ impl LeaseRepository {
                 paid_amount = $3,
                 payment_method = $4,
                 payment_reference = $5,
+                -- Late = paid after the due date plus the lease's grace period.
+                -- `is_late` was never written, so every payment read as on time.
+                is_late = COALESCE($2, NOW())::date > due_date + COALESCE(
+                    (SELECT l.late_fee_grace_days FROM leases l
+                     WHERE l.id = lease_payments.lease_id), 0),
                 updated_at = NOW()
             WHERE id = $1
             RETURNING *

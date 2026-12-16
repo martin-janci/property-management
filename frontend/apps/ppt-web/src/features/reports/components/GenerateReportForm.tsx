@@ -9,6 +9,7 @@
 
 import { type FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toLocalIsoDate } from '../../financial/utils/formatting';
 import { BUILTIN_REPORTS, type BuiltinReport } from '../builtinReports';
 
 export type GenerateReportFormat = 'pdf' | 'excel' | 'csv';
@@ -28,7 +29,9 @@ interface GenerateReportFormProps {
 const FORMATS: GenerateReportFormat[] = ['pdf', 'excel', 'csv'];
 
 function isoDate(date: Date): string {
-  return date.toISOString().slice(0, 10);
+  // Local calendar day: the range is computed with local `setDate`, and
+  // `toISOString()` (UTC) would end it yesterday just after local midnight.
+  return toLocalIsoDate(date);
 }
 
 function defaultRange(): { fromDate: string; toDate: string } {

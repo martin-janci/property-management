@@ -26,6 +26,7 @@ import {
 import { useToast } from '../components/Toast';
 import { useFocusTrap } from '../components/useFocusTrap';
 import { HelpTooltip } from '../features/help';
+import { fetchWithMfa } from '../lib/mfaFetch';
 
 import {
   type BackendFeatureFlag,
@@ -230,7 +231,7 @@ function FeatureFlagOverridesPanel({ flag }: OverridesPanelProps) {
   const detailQuery = useQuery<FeatureFlagWithOverrides>({
     queryKey: detailKey,
     queryFn: async () => {
-      const res = await fetch(
+      const res = await fetchWithMfa(
         `/api/v1/platform-admin/feature-flags/${encodeURIComponent(flag.id)}`,
         { headers: authHeaders(), credentials: 'include' }
       );
@@ -260,7 +261,7 @@ function FeatureFlagOverridesPanel({ flag }: OverridesPanelProps) {
     async (_reason: string) => {
       setPending(true);
       try {
-        const res = await fetch(
+        const res = await fetchWithMfa(
           `/api/v1/platform-admin/feature-flags/${encodeURIComponent(flag.id)}/overrides`,
           {
             method: 'POST',
@@ -314,7 +315,7 @@ function FeatureFlagOverridesPanel({ flag }: OverridesPanelProps) {
   const handleRemove = useCallback(
     async (overrideId: string) => {
       try {
-        const res = await fetch(
+        const res = await fetchWithMfa(
           `/api/v1/platform-admin/feature-flags/${encodeURIComponent(
             flag.id
           )}/overrides/${encodeURIComponent(overrideId)}`,
@@ -619,7 +620,7 @@ const FeatureFlagsPage: React.FC = () => {
     queryFn: async () => {
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch('/api/v1/platform-admin/feature-flags', {
+      const res = await fetchWithMfa('/api/v1/platform-admin/feature-flags', {
         headers,
         credentials: 'include',
       });
@@ -696,7 +697,7 @@ const FeatureFlagsPage: React.FC = () => {
           // Explicit set (PUT with the target value), not the /toggle
           // endpoint: toggling would invert a concurrent change made by
           // another operator since our baseline was loaded.
-          const res = await fetch(
+          const res = await fetchWithMfa(
             `/api/v1/platform-admin/feature-flags/${encodeURIComponent(meta.id)}`,
             {
               method: 'PUT',

@@ -8,8 +8,9 @@
 
 'use client';
 
-import { Button, Spinner, Table } from '@ppt/ui-kit';
+import { Alert, Button, Spinner, Table } from '@ppt/ui-kit';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { useRouter } from '@/i18n/routing';
 import { useDuplicateInvoice, useInvoice, useInvoiceItems, useIssueInvoice } from './api';
 import styles from './app.module.css';
@@ -26,6 +27,9 @@ export function InvoiceDetail({ id, locale }: { id: string; locale: string }) {
   const itemsQuery = useInvoiceItems(id);
   const duplicate = useDuplicateInvoice();
   const issue = useIssueInvoice();
+  // A rejected issue / duplicate used to be an unhandled promise rejection
+  // with nothing on screen, so the button simply appeared to do nothing.
+  const [actionError, setActionError] = useState<string | null>(null);
 
   if (invoiceQuery.isLoading) {
     return (
@@ -50,11 +54,21 @@ export function InvoiceDetail({ id, locale }: { id: string; locale: string }) {
   const currency = inv.currency;
 
   async function onDuplicate() {
-    const copy = await duplicate.mutateAsync(inv.id);
-    router.push(`/invoices/${copy.id}`);
+    setActionError(null);
+    try {
+      const copy = await duplicate.mutateAsync(inv.id);
+      router.push(`/invoices/${copy.id}`);
+    } catch {
+      setActionError(tc('error'));
+    }
   }
   async function onIssue() {
-    await issue.mutateAsync({ id: inv.id, body: {} });
+    setActionError(null);
+    try {
+      await issue.mutateAsync({ id: inv.id, body: {} });
+    } catch {
+      setActionError(tc('error'));
+    }
   }
 
   return (
@@ -82,6 +96,8 @@ export function InvoiceDetail({ id, locale }: { id: string; locale: string }) {
           </Button>
         </div>
       </header>
+
+      {actionError && <Alert variant="danger">{actionError}</Alert>}
 
       <div className={styles.formGrid}>
         <div className={styles.field}>

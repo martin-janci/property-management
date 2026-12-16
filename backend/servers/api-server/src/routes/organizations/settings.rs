@@ -87,8 +87,9 @@ pub async fn get_organization_settings(
         .find_by_org_and_user_rls(&mut **rls.conn(), id, user_id)
         .await
     {
-        Ok(Some(_)) => {}
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => {}
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             rls.release().await;
             return Err((
                 StatusCode::FORBIDDEN,
@@ -183,8 +184,9 @@ pub async fn update_organization_settings(
         .find_by_org_and_user_rls(&mut **rls.conn(), id, user_id)
         .await
     {
-        Ok(Some(m)) => m,
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => m,
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             rls.release().await;
             return Err((
                 StatusCode::FORBIDDEN,
@@ -351,8 +353,9 @@ pub async fn get_organization_branding(
         .find_by_org_and_user_rls(&mut **rls.conn(), id, user_id)
         .await
     {
-        Ok(Some(_)) => {}
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => {}
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             rls.release().await;
             return Err((
                 StatusCode::FORBIDDEN,
@@ -464,8 +467,9 @@ pub async fn update_organization_branding(
         .find_by_org_and_user_rls(&mut **rls.conn(), id, user_id)
         .await
     {
-        Ok(Some(m)) => m,
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => m,
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             rls.release().await;
             return Err((
                 StatusCode::FORBIDDEN,
@@ -728,8 +732,9 @@ pub async fn export_organization_data(
         .find_by_org_and_user_rls(&mut **rls.conn(), id, user_id)
         .await
     {
-        Ok(Some(m)) => m,
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => m,
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(
@@ -1158,8 +1163,9 @@ pub async fn list_organization_features(
         .find_by_org_and_user_rls(&mut **rls.conn(), id, user_id)
         .await
     {
-        Ok(Some(m)) => m,
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => m,
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(
@@ -1266,8 +1272,9 @@ pub async fn bulk_update_organization_features(
         .find_by_org_and_user_rls(&mut **rls.conn(), id, user_id)
         .await
     {
-        Ok(Some(m)) => m,
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => m,
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(
@@ -1419,8 +1426,9 @@ pub async fn toggle_organization_feature(
         .find_by_org_and_user_rls(&mut **rls.conn(), id, user_id)
         .await
     {
-        Ok(Some(m)) => m,
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => m,
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(

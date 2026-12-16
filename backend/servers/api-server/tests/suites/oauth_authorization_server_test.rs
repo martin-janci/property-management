@@ -303,14 +303,13 @@ mod authorize_errors {
 mod consent_quirks {
     use super::*;
 
-    /// SHIPPED QUIRK (pinned, not fixed): the consent POST
-    /// (`create_authorization_code`) re-validates scopes against the client
-    /// grant but does NOT re-validate `redirect_uri`. So a consent POST whose
-    /// `redirect_uri` differs from the one the client registered still issues a
-    /// code at /authorize. The redirect-URI binding is only enforced later at
-    /// /token (RFC 6749 §5.2). This test pins that a code IS issued here.
+    /// The consent POST (`create_authorization_code`) re-validates
+    /// `redirect_uri` against the client's registered URIs, like the GET leg.
+    /// It used to bind the code to whatever the form supplied and rely on the
+    /// /token check alone; a consent POST with an unregistered URI must now be
+    /// rejected with 400 `invalid_request` and issue no code.
     #[sqlx::test(migrator = "db::MIGRATOR")]
-    async fn test_consent_does_not_revalidate_redirect_uri(pool: PgPool) {
+    async fn test_consent_rejects_unregistered_redirect_uri(pool: PgPool) {
         let app = TestApp::new(pool.clone()).await;
         let user = TestUser::new();
         let (access_token, _) = create_authenticated_user(&app, &user).await;
@@ -335,13 +334,15 @@ mod consent_quirks {
             .await;
         assert_eq!(
             resp.status,
-            StatusCode::OK,
-            "consent POST issues a code without re-validating redirect_uri (shipped quirk). body={}",
+            StatusCode::BAD_REQUEST,
+            "consent POST must reject an unregistered redirect_uri. body={}",
             resp.text()
         );
+        let body = resp.json_value();
+        assert_eq!(body["error"], "invalid_request");
         assert!(
-            !resp.json_value()["code"].as_str().unwrap_or("").is_empty(),
-            "an authorization code must be returned"
+            body["code"].as_str().unwrap_or("").is_empty(),
+            "no authorization code may be issued"
         );
     }
 

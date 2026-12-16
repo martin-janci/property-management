@@ -446,6 +446,28 @@ impl OAuthService {
             }
         }
 
+        // SECURITY: the consent POST also takes `redirect_uri` straight from
+        // the submitted form. `validate_authorize_request` only guards the GET
+        // (consent page) leg, so without re-checking here a crafted consent
+        // submission could bind a code to an unregistered, attacker-controlled
+        // redirect URI — and the token endpoint only compares against the
+        // value stored with the code. Exact-match against the client's
+        // registered URIs before issuing.
+        if !client.is_redirect_uri_allowed(redirect_uri) {
+            return Err(OAuthServiceError::InvalidRedirectUri);
+        }
+
+        // PKCE is mandatory (see `validate_authorize_request`); never mint a
+        // code that could not be exchanged anyway.
+        match code_challenge.as_deref() {
+            Some(challenge) if !challenge.is_empty() => {}
+            _ => {
+                return Err(OAuthServiceError::InvalidRequest(
+                    "PKCE code_challenge is required for the authorization-code flow".to_string(),
+                ));
+            }
+        }
+
         // Generate authorization code
         let code = self.generate_secure_token()?;
         let code_hash = self.hash_token(&code);

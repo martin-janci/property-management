@@ -17,8 +17,14 @@ interface BuildingListProps {
   pageSize: number;
   isLoading?: boolean;
   onPageChange: (page: number) => void;
-  onStatusFilter: (status?: BuildingStatus) => void;
-  onTypeFilter: (type?: BuildingType) => void;
+  /**
+   * Optional status / type filters. Only rendered when a handler is supplied:
+   * api-server's `GET /buildings` has no `status` / `type` query params (only
+   * `search` + `include_archived`), so the page must not offer them until the
+   * backend can actually filter.
+   */
+  onStatusFilter?: (status?: BuildingStatus) => void;
+  onTypeFilter?: (type?: BuildingType) => void;
   onView: (id: string) => void;
   onEdit?: (id: string) => void;
   onCreate?: () => void;
@@ -86,33 +92,43 @@ export function BuildingList({
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-4">
-        <select
-          className="block w-40 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          onChange={(e) => onStatusFilter(e.target.value as BuildingStatus | undefined)}
-          aria-label={t('buildings.list.statusFilter')}
-          defaultValue=""
-        >
-          {STATUS_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {t(option.labelKey)}
-            </option>
-          ))}
-        </select>
+      {(onStatusFilter || onTypeFilter) && (
+        <div className="flex flex-wrap gap-4">
+          {onStatusFilter && (
+            <select
+              className="block w-40 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              onChange={(e) =>
+                onStatusFilter((e.target.value || undefined) as BuildingStatus | undefined)
+              }
+              aria-label={t('buildings.list.statusFilter')}
+              defaultValue=""
+            >
+              {STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {t(option.labelKey)}
+                </option>
+              ))}
+            </select>
+          )}
 
-        <select
-          className="block w-40 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-          onChange={(e) => onTypeFilter(e.target.value as BuildingType | undefined)}
-          aria-label={t('buildings.list.typeFilter')}
-          defaultValue=""
-        >
-          {TYPE_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {t(option.labelKey)}
-            </option>
-          ))}
-        </select>
-      </div>
+          {onTypeFilter && (
+            <select
+              className="block w-40 rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
+              onChange={(e) =>
+                onTypeFilter((e.target.value || undefined) as BuildingType | undefined)
+              }
+              aria-label={t('buildings.list.typeFilter')}
+              defaultValue=""
+            >
+              {TYPE_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {t(option.labelKey)}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
+      )}
 
       {/* Loading State */}
       {isLoading && (

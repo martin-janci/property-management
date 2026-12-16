@@ -415,19 +415,6 @@ pub async fn login(
         }
     };
 
-    // Check if user can log in
-    if user.status == "suspended" {
-        let _ = state
-            .session_repo
-            .record_login_attempt(&req.email, &ip_address, false)
-            .await;
-        return Err(err_response(
-            StatusCode::UNAUTHORIZED,
-            "ACCOUNT_SUSPENDED",
-            "Account suspended. Contact support.",
-        ));
-    }
-
     // Verify password
     let password_valid = match state
         .auth_service
@@ -462,6 +449,22 @@ pub async fn login(
             StatusCode::UNAUTHORIZED,
             "INVALID_CREDENTIALS",
             "Invalid email or password",
+        ));
+    }
+
+    // Suspension gate. Like the email-verification gate below this MUST come
+    // *after* the password check: answering ACCOUNT_SUSPENDED before verifying
+    // the password let anyone probe which emails belong to suspended accounts
+    // without knowing the password (account-status enumeration oracle).
+    if user.status == "suspended" {
+        let _ = state
+            .session_repo
+            .record_login_attempt(&req.email, &ip_address, false)
+            .await;
+        return Err(err_response(
+            StatusCode::UNAUTHORIZED,
+            "ACCOUNT_SUSPENDED",
+            "Account suspended. Contact support.",
         ));
     }
 

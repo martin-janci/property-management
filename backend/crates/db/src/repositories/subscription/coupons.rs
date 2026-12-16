@@ -125,6 +125,25 @@ impl SubscriptionRepository {
         .await
     }
 
+    /// Whether `org_id` already holds a redemption of `coupon_id`.
+    pub async fn has_redeemed_coupon<'e, E>(
+        &self,
+        executor: E,
+        coupon_id: Uuid,
+        org_id: Uuid,
+    ) -> Result<bool, sqlx::Error>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        sqlx::query_scalar::<_, bool>(
+            "SELECT EXISTS (SELECT 1 FROM coupon_redemptions WHERE coupon_id = $1 AND organization_id = $2)",
+        )
+        .bind(coupon_id)
+        .bind(org_id)
+        .fetch_one(executor)
+        .await
+    }
+
     /// Redeem a coupon.
     ///
     /// Uses a transaction (on the caller's context-set connection) with

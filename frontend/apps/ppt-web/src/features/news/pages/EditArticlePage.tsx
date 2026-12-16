@@ -42,7 +42,10 @@ export function EditArticlePage() {
           params: { organization_id: organizationId },
         });
 
-        const data = response.data;
+        // GET /news/{id} returns `{ article, media, user_reaction,
+        // reaction_counts }`; reading the fields off the envelope left the
+        // whole form blank. Tolerate a bare article object as well.
+        const data = response.data?.article ?? response.data;
         const article: NewsArticle = {
           id: data.id,
           organizationId: data.organization_id,
@@ -103,7 +106,7 @@ export function EditArticlePage() {
       setError(null);
 
       try {
-        const payload: UpdateArticleRequest = {
+        const request: UpdateArticleRequest = {
           title: title.trim(),
           content: content.trim(),
           excerpt: excerpt.trim() || undefined,
@@ -111,6 +114,17 @@ export function EditArticlePage() {
           status,
           commentsEnabled,
           reactionsEnabled,
+        };
+        // The server's UpdateArticleRequest is snake_case (camelCase keys were
+        // silently ignored).
+        const payload = {
+          title: request.title,
+          content: request.content,
+          excerpt: request.excerpt,
+          cover_image_url: request.coverImageUrl,
+          status: request.status,
+          comments_enabled: request.commentsEnabled,
+          reactions_enabled: request.reactionsEnabled,
         };
 
         await getApiClient().put(`/news/${id}`, payload, {

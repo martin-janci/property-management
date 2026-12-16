@@ -7,6 +7,7 @@ import DOMPurify from 'dompurify';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../../contexts';
 import { useOrganization } from '../../../hooks';
 import { getApiClient } from '../../../lib/api';
 import { ArticleComments, ArticleReactions } from '../components';
@@ -21,9 +22,39 @@ interface ArticleWithAuthor extends NewsArticle {
   authorAvatarUrl: string | null;
 }
 
+/** Map a snake_case comment row from the news API to the UI comment type. */
+function mapComment(c: Record<string, unknown>, fallbackAuthorName = ''): ArticleCommentWithAuthor {
+  return {
+    id: c.id as string,
+    articleId: c.article_id as string,
+    userId: c.user_id as string,
+    parentId: (c.parent_id as string | null | undefined) ?? null,
+    content: c.content as string,
+    isModerated: Boolean(c.is_moderated),
+    moderatedAt: (c.moderated_at as string | null | undefined) ?? null,
+    moderatedBy: (c.moderated_by as string | null | undefined) ?? null,
+    moderationReason: (c.moderation_reason as string | null | undefined) ?? null,
+    deletedAt: (c.deleted_at as string | null | undefined) ?? null,
+    deletedBy: (c.deleted_by as string | null | undefined) ?? null,
+    likeCount: (c.like_count as number | undefined) ?? 0,
+    createdAt: c.created_at as string,
+    updatedAt: c.updated_at as string,
+    // POST /news/{id}/comments returns the bare comment row (no author join),
+    // so fall back to the caller-supplied name for freshly created comments.
+    authorName: (c.author_name as string | undefined) ?? fallbackAuthorName,
+    authorAvatarUrl: (c.author_avatar_url as string | null | undefined) ?? null,
+    replyCount: (c.reply_count as number | undefined) ?? 0,
+  };
+}
+
 export function ArticleDetailPage({ articleId }: ArticleDetailPageProps) {
   const { t, i18n } = useTranslation();
   const { organizationId } = useOrganization();
+  const { user } = useAuth();
+  const currentUserName =
+    [user?.firstName, user?.lastName].filter(Boolean).join(' ') || user?.email || '';
+  // Replies are loaded lazily per top-level comment (GET …/comments/{id}/replies).
+  const [replies, setReplies] = useState<Record<string, ArticleCommentWithAuthor[]>>({});
   const [article, setArticle] = useState<ArticleWithAuthor | null>(null);
   const [reactionCounts, setReactionCounts] = useState<ReactionCounts | null>(null);
   const [comments, setComments] = useState<ArticleCommentWithAuthor[]>([]);
@@ -106,27 +137,7 @@ export function ArticleDetailPage({ articleId }: ArticleDetailPageProps) {
         const commentsData = Array.isArray(commentsBody)
           ? commentsBody
           : (commentsBody?.comments ?? []);
-        setComments(
-          commentsData.map((c: Record<string, unknown>) => ({
-            id: c.id,
-            articleId: c.article_id,
-            userId: c.user_id,
-            parentId: c.parent_id,
-            content: c.content,
-            isModerated: c.is_moderated,
-            moderatedAt: c.moderated_at,
-            moderatedBy: c.moderated_by,
-            moderationReason: c.moderation_reason,
-            deletedAt: c.deleted_at,
-            deletedBy: c.deleted_by,
-            likeCount: c.like_count,
-            createdAt: c.created_at,
-            updatedAt: c.updated_at,
-            authorName: c.author_name,
-            authorAvatarUrl: c.author_avatar_url,
-            replyCount: c.reply_count || 0,
-          }))
-        );
+        setComments(commentsData.map((c: Record<string, unknown>) => mapComment(c)));
       }
 
       // Record view (fire and forget)
@@ -151,17 +162,24 @@ export function ArticleDetailPage({ articleId }: ArticleDetailPageProps) {
       try {
         const response = await getApiClient().post(`/news/${articleId}/reactions`, {
           organization_id: organizationId,
-          reaction_type: reactionType,
+          // The server's ToggleReactionRequest field is `reaction`; sending
+          // `reaction_type` failed deserialization (422) on every click.
+          reaction: reactionType,
         });
 
         const result = response.data;
         setUserReaction(result.added ? reactionType : null);
 
-        // Reload reaction counts
-        const countsRes = await getApiClient().get(`/news/${articleId}/reactions/counts`, {
-          params: { organization_id: organizationId },
-        });
-        setReactionCounts(countsRes.data);
+        // The toggle response already carries the fresh counts; only fall back
+        // to a separate read if an older server omits them.
+        if (result.reaction_counts) {
+          setReactionCounts(result.reaction_counts);
+        } else {
+          const countsRes = await getApiClient().get(`/news/${articleId}/reactions/counts`, {
+            params: { organization_id: organizationId },
+          });
+          setReactionCounts(countsRes.data);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : t('news.errors.reactionFailed'));
       }
@@ -180,29 +198,43 @@ export function ArticleDetailPage({ articleId }: ArticleDetailPageProps) {
           parent_id: parentId,
         });
 
-        const newCommentData = response.data;
-        const newComment: ArticleCommentWithAuthor = {
-          id: newCommentData.id,
-          articleId: newCommentData.article_id,
-          userId: newCommentData.user_id,
-          parentId: newCommentData.parent_id,
-          content: newCommentData.content,
-          isModerated: newCommentData.is_moderated,
-          moderatedAt: newCommentData.moderated_at,
-          moderatedBy: newCommentData.moderated_by,
-          moderationReason: newCommentData.moderation_reason,
-          deletedAt: newCommentData.deleted_at,
-          deletedBy: newCommentData.deleted_by,
-          likeCount: newCommentData.like_count,
-          createdAt: newCommentData.created_at,
-          updatedAt: newCommentData.updated_at,
-          authorName: newCommentData.author_name,
-          authorAvatarUrl: newCommentData.author_avatar_url,
-          replyCount: 0,
-        };
-        setComments((prev) => [...prev, newComment]);
+        const newComment = mapComment(response.data, currentUserName);
+        if (parentId) {
+          // A reply belongs under its parent, not in the top-level list (the
+          // list endpoint only returns top-level comments, so it would vanish
+          // on reload). Show it in the parent's thread and bump the counter.
+          setReplies((prev) => ({ ...prev, [parentId]: [...(prev[parentId] ?? []), newComment] }));
+          setComments((prev) =>
+            prev.map((c) => (c.id === parentId ? { ...c, replyCount: c.replyCount + 1 } : c))
+          );
+        } else {
+          setComments((prev) => [...prev, newComment]);
+        }
       } catch (err) {
         setError(err instanceof Error ? err.message : t('news.errors.commentPostFailed'));
+      }
+    },
+    [organizationId, articleId, currentUserName, t]
+  );
+
+  const handleLoadReplies = useCallback(
+    async (commentId: string) => {
+      if (!organizationId || !articleId) return;
+
+      try {
+        const response = await getApiClient().get(
+          `/news/${articleId}/comments/${commentId}/replies`,
+          { params: { organization_id: organizationId } }
+        );
+        // Same `{ comments, count }` envelope as the top-level list.
+        const body = response.data;
+        const rows = Array.isArray(body) ? body : (body?.comments ?? []);
+        setReplies((prev) => ({
+          ...prev,
+          [commentId]: rows.map((c: Record<string, unknown>) => mapComment(c)),
+        }));
+      } catch (err) {
+        setError(err instanceof Error ? err.message : t('news.errors.loadFailed'));
       }
     },
     [organizationId, articleId, t]
@@ -219,16 +251,13 @@ export function ArticleDetailPage({ articleId }: ArticleDetailPageProps) {
         });
 
         const updatedData = response.data;
-        setComments((prev) =>
-          prev.map((c) =>
-            c.id === commentId
-              ? {
-                  ...c,
-                  content: updatedData.content,
-                  updatedAt: updatedData.updated_at,
-                }
-              : c
-          )
+        const applyEdit = (c: ArticleCommentWithAuthor): ArticleCommentWithAuthor =>
+          c.id === commentId
+            ? { ...c, content: updatedData.content, updatedAt: updatedData.updated_at }
+            : c;
+        setComments((prev) => prev.map(applyEdit));
+        setReplies((prev) =>
+          Object.fromEntries(Object.entries(prev).map(([id, list]) => [id, list.map(applyEdit)]))
         );
       } catch (err) {
         setError(err instanceof Error ? err.message : t('news.errors.commentUpdateFailed'));
@@ -247,6 +276,11 @@ export function ArticleDetailPage({ articleId }: ArticleDetailPageProps) {
         });
 
         setComments((prev) => prev.filter((c) => c.id !== commentId));
+        setReplies((prev) =>
+          Object.fromEntries(
+            Object.entries(prev).map(([id, list]) => [id, list.filter((c) => c.id !== commentId)])
+          )
+        );
       } catch (err) {
         setError(err instanceof Error ? err.message : t('news.errors.commentDeleteFailed'));
       }
@@ -362,7 +396,9 @@ export function ArticleDetailPage({ articleId }: ArticleDetailPageProps) {
             onAddComment={handleAddComment}
             onEditComment={handleEditComment}
             onDeleteComment={handleDeleteComment}
-            currentUserId=""
+            onLoadReplies={handleLoadReplies}
+            replies={replies}
+            currentUserId={user?.id}
           />
         </section>
       )}
