@@ -22,6 +22,7 @@ import {
   addComment,
   addWorkNote,
   createFault,
+  deleteAttachment,
   getFault,
   getFaultTimeline,
   listFaultComments,
@@ -78,8 +79,32 @@ describe('faults api client — request wiring contract', () => {
     expect(url.split('?')[0]).toBe('/api/v1/faults');
     expect(qs.get('building_id')).toBe('b-1');
     expect(qs.get('status')).toBe('new');
-    expect(qs.get('page')).toBe('2');
+    // `ListFaultsQuery` paginates with limit/offset; `page` is not a server
+    // param and must be translated instead of sent.
+    expect(qs.has('page')).toBe(false);
+    expect(qs.get('offset')).toBe('25');
     expect(qs.get('limit')).toBe('25');
+  });
+
+  it('updateFault unwraps the `FaultActionResponse { message, fault }` envelope', async () => {
+    const fault = { id: FAULT_ID, title: 'Leak' };
+    vi.mocked(fetch).mockResolvedValueOnce(okJson({ message: 'Fault updated', fault }));
+    await expect(updateFault(FAULT_ID, { title: 'Leak' })).resolves.toEqual(fault);
+  });
+
+  it('deleteAttachment resolves on 204 No Content without parsing a body', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce({
+      ok: true,
+      status: 204,
+      json: async () => {
+        throw new SyntaxError('Unexpected end of JSON input');
+      },
+    } as unknown as Response);
+    await expect(deleteAttachment(FAULT_ID, 'a-1')).resolves.toBeUndefined();
+    expect(lastCall()).toEqual({
+      url: `/api/v1/faults/${FAULT_ID}/attachments/a-1`,
+      method: 'DELETE',
+    });
   });
 
   it('createFault → POST /api/v1/faults', async () => {

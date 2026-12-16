@@ -4,7 +4,7 @@
  * Client functions for facility management and booking.
  */
 
-import { authenticatedFetch } from '../lib/fetch';
+import { ApiError, authenticatedFetch } from '../lib/fetch';
 import type {
   AvailabilityQuery,
   AvailableSlot,
@@ -40,17 +40,31 @@ async function fetchApi<T>(url: string, options?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     let errorMessage = `HTTP ${response.status}`;
+    let errorCode: string | undefined;
     try {
       const error = await response.json();
       errorMessage = error.message || errorMessage;
+      if (typeof error.code === 'string') errorCode = error.code;
     } catch {
       // Non-JSON response, use status text
       errorMessage = response.statusText || errorMessage;
     }
-    throw new Error(errorMessage);
+    throw new ApiError(response.status, errorMessage, errorCode);
   }
 
   return response.json();
+}
+
+/**
+ * Request whose success response has no body (bare `200 OK` / `204`), so
+ * there is nothing to parse — `fetchApi` would reject on the empty body.
+ */
+async function fetchNoContent(url: string, options?: RequestInit): Promise<void> {
+  const response = await authenticatedFetch(url, options);
+  if (!response.ok) {
+    const error = (await response.json().catch(() => ({}))) as { message?: string };
+    throw new Error(error.message || response.statusText || `HTTP ${response.status}`);
+  }
 }
 
 // ============================================================================
@@ -188,7 +202,8 @@ export async function updateFacility(
  * Delete a facility.
  */
 export async function deleteFacility(buildingId: string, facilityId: string): Promise<void> {
-  await fetchApi(`${API_BASE}/buildings/${buildingId}/facilities/${facilityId}`, {
+  // The server answers a bare `200 OK` (no JSON body).
+  await fetchNoContent(`${API_BASE}/buildings/${buildingId}/facilities/${facilityId}`, {
     method: 'DELETE',
   });
 }

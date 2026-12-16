@@ -179,6 +179,36 @@ pub(crate) async fn create_signature_request_for_document(
         ));
     }
 
+    // Every signer needs a usable, distinct address. The signing link binds
+    // the signer by e-mail, so two entries with the same address can never
+    // both complete (the second stays pending and the request never closes).
+    let mut seen_emails: Vec<String> = Vec::with_capacity(request.signers.len());
+    for signer in &request.signers {
+        let email = signer.email.trim().to_lowercase();
+        let valid = email
+            .split_once('@')
+            .is_some_and(|(local, domain)| !local.is_empty() && !domain.is_empty());
+        if !valid {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "VALIDATION_ERROR",
+                    "Every signer needs a valid email address",
+                )),
+            ));
+        }
+        if seen_emails.contains(&email) {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "VALIDATION_ERROR",
+                    "Each signer email may appear only once",
+                )),
+            ));
+        }
+        seen_emails.push(email);
+    }
+
     // Get the document to verify it exists and get organization_id
     let document = match state
         .document_repo
@@ -556,8 +586,11 @@ pub async fn cancel_signature_request(
         .cancel(id, request.reason.as_deref())
         .await
         .map_err(|e| {
-            let err_msg = e.to_string();
-            if err_msg.contains("RowNotFound") {
+            // Match the variant, not the message: `RowNotFound` displays as
+            // "no rows returned by a query…", so the old substring test never
+            // matched and cancelling a completed / already-cancelled request
+            // answered 500 instead of this 400.
+            if matches!(e, db::SqlxError::RowNotFound) {
                 (
                     StatusCode::BAD_REQUEST,
                     Json(ErrorResponse::new(
@@ -1410,6 +1443,19 @@ async fn verify_and_load(
             Json(ErrorResponse::new(
                 "REQUEST_NOT_OPEN",
                 "This signature request is no longer open for signing.",
+            )),
+        ));
+    }
+
+    // (5b) The request's own deadline. The status only flips to `expired`
+    // when the periodic sweep runs, so until then an overdue request still
+    // reads `pending` / `in_progress` and could be signed after its deadline.
+    if request.is_expired() {
+        return Err((
+            StatusCode::GONE,
+            Json(ErrorResponse::new(
+                "SIGNING_LINK_EXPIRED",
+                "This signing link has expired. Ask the sender for a new one.",
             )),
         ));
     }

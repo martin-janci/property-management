@@ -696,14 +696,29 @@ impl PortfolioPerformanceRepository {
             .get_investment_values(portfolio_id, req.property_id, &req)
             .await?;
 
+        // Cap rate, cash-on-cash, DSCR and GRM are annual ratios: they compare
+        // income with a property value / a full year of debt service. The
+        // income above covers only the requested period (a month, a quarter,
+        // year-to-date, ...), so scale it to twelve months first; otherwise a
+        // one-month period reports a twelfth of the real cap rate and sets a
+        // single month of NOI against a whole year of mortgage payments.
+        let period_months = ((req.period_end.year() - req.period_start.year()) * 12
+            + req.period_end.month() as i32
+            - req.period_start.month() as i32
+            + 1)
+        .max(1);
+        let annualize = |amount: Decimal| amount * Decimal::from(12) / Decimal::from(period_months);
+        let annual_noi = annualize(noi);
+        let annual_gross_income = annualize(gross_income);
+
         // Calculate metrics
         let cap_rate = if property_value > Decimal::ZERO {
-            Some((noi / property_value) * Decimal::from(100))
+            Some((annual_noi / property_value) * Decimal::from(100))
         } else {
             None
         };
 
-        let annual_cash_flow = noi - annual_debt_service.unwrap_or(Decimal::ZERO);
+        let annual_cash_flow = annual_noi - annual_debt_service.unwrap_or(Decimal::ZERO);
         let cash_on_cash = if total_equity > Decimal::ZERO {
             Some((annual_cash_flow / total_equity) * Decimal::from(100))
         } else {
@@ -711,12 +726,12 @@ impl PortfolioPerformanceRepository {
         };
 
         let dscr = match annual_debt_service {
-            Some(debt) if debt > Decimal::ZERO => Some(noi / debt),
+            Some(debt) if debt > Decimal::ZERO => Some(annual_noi / debt),
             _ => None,
         };
 
-        let grm = if gross_income > Decimal::ZERO {
-            Some(property_value / gross_income)
+        let grm = if annual_gross_income > Decimal::ZERO {
+            Some(property_value / annual_gross_income)
         } else {
             None
         };
@@ -727,6 +742,34 @@ impl PortfolioPerformanceRepository {
         } else {
             None
         };
+
+        let mut tx = self
+            .pool
+            .begin()
+            .await
+            .map_err(|e| AppError::Database(e.to_string()))?;
+
+        // `uq_financial_metrics_period` includes the nullable `property_id`,
+        // and NULLs are distinct in a unique constraint, so the upsert below
+        // never matches an existing portfolio-level row: every recalculation
+        // would add another copy. Replace that row explicitly.
+        if req.property_id.is_none() {
+            sqlx::query(
+                r#"
+                DELETE FROM financial_metrics
+                WHERE portfolio_id = $1 AND property_id IS NULL
+                  AND period_type = $2::metric_period
+                  AND period_start = $3 AND period_end = $4
+                "#,
+            )
+            .bind(portfolio_id)
+            .bind(&req.period_type)
+            .bind(req.period_start)
+            .bind(req.period_end)
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| AppError::Database(e.to_string()))?;
+        }
 
         let metrics = sqlx::query_as::<_, FinancialMetrics>(
             r#"
@@ -745,6 +788,7 @@ impl PortfolioPerformanceRepository {
                 gross_income = EXCLUDED.gross_income,
                 effective_gross_income = EXCLUDED.effective_gross_income,
                 vacancy_loss = EXCLUDED.vacancy_loss,
+                other_income = EXCLUDED.other_income,
                 operating_expenses = EXCLUDED.operating_expenses,
                 total_debt_service = EXCLUDED.total_debt_service,
                 net_operating_income = EXCLUDED.net_operating_income,
@@ -791,9 +835,13 @@ impl PortfolioPerformanceRepository {
         .bind(total_equity)
         .bind(annual_debt_service)
         .bind("EUR")
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await
         .map_err(|e| AppError::Database(e.to_string()))?;
+
+        tx.commit()
+            .await
+            .map_err(|e| AppError::Database(e.to_string()))?;
 
         Ok(metrics)
     }
@@ -870,9 +918,10 @@ impl PortfolioPerformanceRepository {
             )
             .bind(portfolio_id)
             .bind(property_id)
-            .fetch_one(&self.pool)
+            .fetch_optional(&self.pool)
             .await
-            .map_err(|e| AppError::Database(e.to_string()))?;
+            .map_err(|e| AppError::Database(e.to_string()))?
+            .ok_or_else(|| AppError::NotFound("Property not found in portfolio".to_string()))?;
 
             Ok((
                 req.property_value
@@ -887,7 +936,7 @@ impl PortfolioPerformanceRepository {
                 r#"
                 SELECT
                     COALESCE(SUM(current_value), 0) as property_value,
-                    COALESCE(SUM(total_acquisition_cost), 0) as total_investment,
+                    COALESCE(SUM(COALESCE(total_acquisition_cost, acquisition_price)), 0) as total_investment,
                     COALESCE(SUM(current_equity), 0) as total_equity,
                     SUM(COALESCE(monthly_payment, 0) * 12) as annual_debt_service
                 FROM portfolio_properties_perf
@@ -945,11 +994,12 @@ impl PortfolioPerformanceRepository {
     pub async fn get_portfolio_metrics_summary(
         &self,
         portfolio_id: Uuid,
+        org_id: Uuid,
         period_start: NaiveDate,
         period_end: NaiveDate,
     ) -> Result<PortfolioMetricsSummary, AppError> {
         let portfolio = self
-            .get_portfolio(portfolio_id, Uuid::nil())
+            .get_portfolio(portfolio_id, org_id)
             .await?
             .ok_or_else(|| AppError::NotFound("Portfolio not found".into()))?;
 
@@ -1331,10 +1381,11 @@ impl PortfolioPerformanceRepository {
     pub async fn get_dashboard_summary(
         &self,
         portfolio_id: Uuid,
+        org_id: Uuid,
         as_of_date: NaiveDate,
     ) -> Result<DashboardSummary, AppError> {
         let portfolio = self
-            .get_portfolio(portfolio_id, Uuid::nil())
+            .get_portfolio(portfolio_id, org_id)
             .await?
             .ok_or_else(|| AppError::NotFound("Portfolio not found".into()))?;
 

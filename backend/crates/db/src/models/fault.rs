@@ -228,7 +228,7 @@ impl CreateFault {
         if self.title.is_empty() {
             return Err("Title is required");
         }
-        if self.title.len() > 255 {
+        if self.title.chars().count() > 255 {
             return Err("Title must be 255 characters or less");
         }
         if self.description.is_empty() {

@@ -163,7 +163,7 @@ export function EditScheduleModal({
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
             <div>
               <h2 id="edit-schedule-title" className="text-lg font-semibold text-gray-900">
-                Edit Schedule
+                {t('reports.schedule.edit.title')}
               </h2>
               <p className="mt-0.5 text-sm text-gray-500 truncate max-w-xs">{schedule.name}</p>
             </div>
@@ -189,11 +189,13 @@ export function EditScheduleModal({
             {/* ── 1. Enabled toggle ── */}
             <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200">
               <div>
-                <p className="text-sm font-medium text-gray-900">Schedule enabled</p>
+                <p className="text-sm font-medium text-gray-900">
+                  {t('reports.schedule.edit.enabledLabel')}
+                </p>
                 <p className="text-xs text-gray-500 mt-0.5">
                   {enabled
-                    ? 'Reports will be delivered on the configured schedule.'
-                    : 'Schedule is paused — no reports will be sent.'}
+                    ? t('reports.schedule.edit.enabledHint')
+                    : t('reports.schedule.edit.disabledHint')}
                 </p>
               </div>
               {/* Toggle switch */}
@@ -223,7 +225,7 @@ export function EditScheduleModal({
             {/* ── 2. Cron picker ── */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Schedule (cron)
+                {t('reports.schedule.edit.cronLabel')}
                 <span className="ml-1 text-red-500" aria-hidden="true">
                   *
                 </span>
@@ -239,7 +241,7 @@ export function EditScheduleModal({
             {/* ── 3. Recipients ── */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Recipients
+                {t('reports.schedule.form.recipientsLabel')}
                 <span className="ml-1 text-red-500" aria-hidden="true">
                   *
                 </span>
@@ -261,7 +263,7 @@ export function EditScheduleModal({
               className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300
                 rounded-md hover:bg-gray-50 disabled:opacity-50"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               type="submit"
@@ -270,7 +272,7 @@ export function EditScheduleModal({
               className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md
                 hover:bg-blue-700 disabled:opacity-50"
             >
-              {isSubmitting ? 'Saving…' : 'Save changes'}
+              {isSubmitting ? t('common.saving') : t('reports.schedule.edit.saveChanges')}
             </button>
           </div>
         </div>

@@ -5,7 +5,18 @@
  */
 
 // Property Types
-export type PropertyType = 'apartment' | 'house' | 'land' | 'commercial' | 'office' | 'garage';
+// The `listings.property_type` vocabulary reality-server stores and filters on
+// by exact match (`ALLOWED_PROPERTY_TYPES` in `routes/portal_listings.rs`, DB
+// CHECK `listings_property_type_check`). The former `office` / `garage` values
+// are not in that set, so filtering by them could only return zero results.
+export type PropertyType =
+  | 'apartment'
+  | 'house'
+  | 'land'
+  | 'commercial'
+  | 'parking'
+  | 'storage'
+  | 'other';
 
 export type TransactionType = 'sale' | 'rent';
 
@@ -94,7 +105,8 @@ export interface ListingDetail extends ListingSummary {
   description: string;
   features: ListingFeatures;
   photos: ListingPhoto[];
-  agent: ListingAgent;
+  /** Absent on reality-server's detail DTO, which carries no agent block. */
+  agent?: ListingAgent;
   yearBuilt?: number;
   energyRating?: string;
   monthlyCharges?: number;

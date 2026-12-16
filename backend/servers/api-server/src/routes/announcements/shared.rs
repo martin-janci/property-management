@@ -610,6 +610,48 @@ pub(crate) fn sanitize_markdown(content: &str) -> String {
 // Org-scope helpers
 // ============================================================================
 
+/// Like [`load_announcement_in_org`], but additionally answers 404 to a
+/// non-manager when the announcement is not published / archived.
+///
+/// `get_announcement` already hid drafts and scheduled items from residents,
+/// but the by-id sub-resources (attachments, comments, read / acknowledge) did
+/// not, so a resident holding the id could read a draft's attachments and
+/// comment thread or record a read / acknowledgment before publication.
+///
+/// On error the `RlsConnection` is released before returning.
+pub(crate) async fn load_visible_announcement_in_org(
+    state: &crate::state::AppState,
+    rls: &mut api_core::extractors::RlsConnection,
+    org_id: Uuid,
+    is_manager: bool,
+    id: Uuid,
+) -> Result<
+    Announcement,
+    (
+        axum::http::StatusCode,
+        axum::Json<common::errors::ErrorResponse>,
+    ),
+> {
+    use db::models::announcement_status;
+    let announcement = load_announcement_in_org(state, rls, org_id, id).await?;
+    if !is_manager
+        && !matches!(
+            announcement.status.as_str(),
+            announcement_status::PUBLISHED | announcement_status::ARCHIVED
+        )
+    {
+        rls.release().await;
+        return Err((
+            axum::http::StatusCode::NOT_FOUND,
+            axum::Json(common::errors::ErrorResponse::new(
+                "NOT_FOUND",
+                "Announcement not found",
+            )),
+        ));
+    }
+    Ok(announcement)
+}
+
 /// Load an announcement by id, returning 404 unless it belongs to `org_id`.
 ///
 /// `announcements` (and its child tables) are ENABLE-only RLS, not FORCE, and

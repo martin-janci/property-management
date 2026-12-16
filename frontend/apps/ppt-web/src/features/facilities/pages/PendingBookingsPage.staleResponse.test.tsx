@@ -11,6 +11,7 @@ import { PendingBookingsPage } from './PendingBookingsPage';
 
 const mockListPendingBookings = vi.fn();
 vi.mock('@ppt/api-client', () => ({
+  listFacilities: () => Promise.resolve({ items: [], total: 0 }),
   listPendingBookings: (...args: unknown[]) => mockListPendingBookings(...args),
   approveBooking: vi.fn(),
   rejectBooking: vi.fn(),

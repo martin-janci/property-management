@@ -1667,15 +1667,21 @@ async fn vote_on_resolution(
         })
         .await
         .map(Json)
-        .map_err(|e| {
-            tracing::error!("Failed to vote on resolution: {:?}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "DB_ERROR",
-                    "Failed to vote on resolution",
-                )),
-            )
+        .map_err(|e| match e {
+            common::errors::AppError::Conflict(msg) => (
+                StatusCode::CONFLICT,
+                Json(ErrorResponse::new("VOTING_CLOSED", &msg)),
+            ),
+            e => {
+                tracing::error!("Failed to vote on resolution: {:?}", e);
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new(
+                        "DB_ERROR",
+                        "Failed to vote on resolution",
+                    )),
+                )
+            }
         })
 }
 
@@ -1692,15 +1698,21 @@ async fn accept_resolution(
         .accept_resolution(resolution_id, user.user_id)
         .await
         .map(Json)
-        .map_err(|e| {
-            tracing::error!("Failed to accept resolution: {:?}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "DB_ERROR",
-                    "Failed to accept resolution",
-                )),
-            )
+        .map_err(|e| match e {
+            common::errors::AppError::Conflict(msg) => (
+                StatusCode::CONFLICT,
+                Json(ErrorResponse::new("INVALID_TRANSITION", &msg)),
+            ),
+            e => {
+                tracing::error!("Failed to accept resolution: {:?}", e);
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new(
+                        "DB_ERROR",
+                        "Failed to accept resolution",
+                    )),
+                )
+            }
         })
 }
 
@@ -1717,15 +1729,21 @@ async fn implement_resolution(
         .implement_resolution(resolution_id, user.user_id)
         .await
         .map(Json)
-        .map_err(|e| {
-            tracing::error!("Failed to implement resolution: {:?}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new(
-                    "DB_ERROR",
-                    "Failed to implement resolution",
-                )),
-            )
+        .map_err(|e| match e {
+            common::errors::AppError::Conflict(msg) => (
+                StatusCode::CONFLICT,
+                Json(ErrorResponse::new("INVALID_TRANSITION", &msg)),
+            ),
+            e => {
+                tracing::error!("Failed to implement resolution: {:?}", e);
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new(
+                        "DB_ERROR",
+                        "Failed to implement resolution",
+                    )),
+                )
+            }
         })
 }
 

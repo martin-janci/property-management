@@ -6,7 +6,7 @@
  * the `faults` module: a shared `fetchApi<T>` helper + `buildQueryString`.
  */
 
-import { authenticatedFetch } from '../lib/fetch';
+import { ApiError, authenticatedFetch } from '../lib/fetch';
 import type {
   AddCommentRequest,
   AddQuestionRequest,
@@ -59,7 +59,11 @@ async function fetchApi<T>(url: string, options?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ message: 'Request failed' }));
-    throw new Error(error.message || `HTTP ${response.status}`);
+    throw new ApiError(
+      response.status,
+      error.message || `HTTP ${response.status}`,
+      typeof error.code === 'string' ? error.code : undefined
+    );
   }
 
   // 204 No Content

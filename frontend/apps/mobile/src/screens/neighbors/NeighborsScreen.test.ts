@@ -6,6 +6,7 @@ import {
   type NeighborsResponse,
   type NeighborView,
   selectBuilding,
+  selectOwnBuilding,
 } from './NeighborsScreen';
 
 // ---------------------------------------------------------------------------
@@ -374,5 +375,44 @@ describe('NeighborsResponse shape (data integrity)', () => {
     const tenant = neighbor({ user_id: 'u-t', resident_type: 'tenant', is_visible: true });
     const visible = filterVisible([tenant]);
     expect(visible[0].resident_type).toBe('tenant');
+  });
+});
+
+describe("selectOwnBuilding (neighbours are only listed for the caller's own building)", () => {
+  const orgBuildings = {
+    buildings: [
+      { id: 'b-newest', name: 'Newest' },
+      { id: 'b-mine', name: 'Mine' },
+    ],
+    total: 2,
+  };
+  const unit = (buildingId: string, name: string | null, isActive = true) => ({
+    association: { isActive },
+    unit: { id: `u-${buildingId}`, buildingId },
+    building: { id: buildingId, name },
+  });
+
+  it("prefers the building of the caller's unit over the organization's first building", () => {
+    expect(selectOwnBuilding([unit('b-mine', 'Mine')], orgBuildings)).toEqual({
+      buildingId: 'b-mine',
+      buildingName: 'Mine',
+    });
+  });
+
+  it('prefers an active association over an ended one', () => {
+    expect(
+      selectOwnBuilding([unit('b-old', 'Old', false), unit('b-mine', 'Mine')], orgBuildings)
+        .buildingId
+    ).toBe('b-mine');
+    expect(selectOwnBuilding([unit('b-old', null, false)], orgBuildings)).toEqual({
+      buildingId: 'b-old',
+      buildingName: undefined,
+    });
+  });
+
+  it("falls back to the organization's first building when the caller has no unit", () => {
+    expect(selectOwnBuilding([], orgBuildings).buildingId).toBe('b-newest');
+    expect(selectOwnBuilding(undefined, orgBuildings).buildingId).toBe('b-newest');
+    expect(selectOwnBuilding([{ unit: {} }, null], undefined).buildingId).toBeUndefined();
   });
 });

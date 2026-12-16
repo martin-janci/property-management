@@ -1,5 +1,7 @@
 import {
   formatMessageTime,
+  latestPageOffset,
+  MESSAGE_PAGE_SIZE,
   parseThreadDetail,
   threadTitle,
   toUiMessages,
@@ -125,5 +127,23 @@ describe('formatMessageTime', () => {
     ['garbage', 'not-a-date'],
   ])('returns an empty string rather than "Invalid Date" for %s', (_label, input) => {
     expect(formatMessageTime(input)).toBe('');
+  });
+});
+
+describe('latestPageOffset (thread detail pages oldest-first)', () => {
+  it('is null when the first page already holds the whole thread', () => {
+    expect(latestPageOffset({ messages: [], messageCount: 0 })).toBeNull();
+    expect(latestPageOffset({ messages: [], messageCount: MESSAGE_PAGE_SIZE })).toBeNull();
+  });
+
+  it('points at the newest page of a long thread', () => {
+    expect(latestPageOffset({ messages: [], messageCount: MESSAGE_PAGE_SIZE + 1 })).toBe(1);
+    expect(latestPageOffset({ messages: [], messageCount: 357 })).toBe(257);
+  });
+
+  it('is null for a body without a usable messageCount', () => {
+    expect(latestPageOffset(undefined)).toBeNull();
+    expect(latestPageOffset({ messages: [] })).toBeNull();
+    expect(latestPageOffset({ messageCount: 'many' })).toBeNull();
   });
 });

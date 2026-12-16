@@ -224,10 +224,8 @@ export function DashboardScreen({ onNavigate }: DashboardScreenProps) {
                 <Text style={styles.quickActionIcon}>📊</Text>
                 <Text style={styles.quickActionLabel}>{t('dashboard.meterReading')}</Text>
               </Pressable>
-              <Pressable style={styles.quickAction} onPress={() => onNavigate?.('Payments')}>
-                <Text style={styles.quickActionIcon}>💳</Text>
-                <Text style={styles.quickActionLabel}>{t('dashboard.payments')}</Text>
-              </Pressable>
+              {/* No "Payments" shortcut: the app has no payments screen, so the
+                  tile was a dead button (the router fell through to Dashboard). */}
             </View>
           </View>
 

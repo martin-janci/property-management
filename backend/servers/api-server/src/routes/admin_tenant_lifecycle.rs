@@ -22,13 +22,13 @@
 // /admin/tenants/{id}/operations/{job_id} so long-running export/purge/restore
 // jobs can be observed without holding the HTTP request open.
 
-use admin_core::{require_capability, Capability, RequireCapability};
+use admin_core::{require_capability, AdminDeps, AuditOutcome, Capability, RequireCapability};
 use api_core::extractors::principal::RequestPrincipal;
 use axum::{
     extract::{Path, State},
-    http::StatusCode,
+    http::{HeaderMap, StatusCode},
     routing::post,
-    Json, Router,
+    Extension, Json, Router,
 };
 use axum_extra::extract::Multipart;
 use serde::{Deserialize, Serialize};
@@ -144,16 +144,92 @@ impl From<PurgeReport> for PurgeResponse {
     }
 }
 
+/// Literal the operator must type (and the client must send) to confirm an
+/// irreversible purge.
+const PURGE_CONFIRM_PHRASE: &str = "DELETE-PERMANENT";
+
+/// Body of `POST /tenants/{id}/purge`.
+#[derive(Debug, Deserialize)]
+pub struct PurgeRequest {
+    /// Must equal [`PURGE_CONFIRM_PHRASE`].
+    #[serde(default)]
+    pub confirm: String,
+    /// Operator-supplied justification, stored verbatim in the audit row.
+    #[serde(default)]
+    pub reason: Option<String>,
+}
+
+/// Validate the purge body: the confirmation phrase must match exactly and a
+/// non-blank reason is mandatory. Returns the normalised reason.
+fn validate_purge_request(body: Option<PurgeRequest>) -> Result<String, (StatusCode, String)> {
+    let body = body.ok_or((
+        StatusCode::BAD_REQUEST,
+        "purge requires a JSON body with `confirm` and `reason`".to_string(),
+    ))?;
+    if body.confirm != PURGE_CONFIRM_PHRASE {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            format!("confirm must equal \"{PURGE_CONFIRM_PHRASE}\""),
+        ));
+    }
+    admin_core::normalize_audit_reason(body.reason.as_deref()).ok_or((
+        StatusCode::BAD_REQUEST,
+        "reason is required for a tenant purge".to_string(),
+    ))
+}
+
 async fn purge_handler(
     _cap: RequireCapability,
     principal: RequestPrincipal,
     State(state): State<AppState>,
+    Extension(deps): Extension<AdminDeps>,
+    headers: HeaderMap,
     Path(org_id): Path<Uuid>,
+    body: Option<Json<PurgeRequest>>,
 ) -> Result<Json<PurgeResponse>, (StatusCode, String)> {
+    let reason = validate_purge_request(body.map(|Json(b)| b))?;
     let manifest = load_manifest()?;
+
+    // The capability gate already wrote an untargeted audit row before the
+    // body was parsed (and `audit_logs` is append-only), so record the
+    // targeted purge — with the operator's reason — as its own entry. Written
+    // BEFORE the purge and fail-closed: an irreversible purge must never run
+    // without its justification on record.
+    let payload = serde_json::json!({ "confirm": PURGE_CONFIRM_PHRASE });
+    let user_agent = headers
+        .get(axum::http::header::USER_AGENT)
+        .and_then(|h| h.to_str().ok());
+    if let Err(e) = deps
+        .audit
+        .record_with_reason(
+            Some(principal.user_id),
+            Capability::TenantPurge,
+            AuditOutcome::Allowed,
+            Some("organization"),
+            Some(org_id),
+            Some(&payload),
+            Some(&reason),
+            admin_core::audit::client_ip_from_headers(&headers),
+            user_agent,
+        )
+        .await
+    {
+        tracing::error!(org = %org_id, error = %e, "tenant purge: audit write failed; purge aborted");
+        return Err((
+            StatusCode::INTERNAL_SERVER_ERROR,
+            INTERNAL_ERROR_BODY.to_string(),
+        ));
+    }
+
     let report = purge_tenant(&state.db, org_id, &manifest)
         .await
-        .map_err(internal)?;
+        .map_err(|e| match e {
+            // An unknown tenant id is a client error, not a server fault.
+            tenant_ops::TenantOpsError::NotFound(_) => {
+                (StatusCode::NOT_FOUND, "organization not found".to_string())
+            }
+            other => internal(other),
+        })?;
     tracing::warn!(
         actor = %principal.user_id,
         org = %org_id,
@@ -549,6 +625,43 @@ mod tests {
         assert!(
             !body.contains('/'),
             "client body still contains a path-like component: {body:?}"
+        );
+    }
+
+    // The purge body is mandatory: exact confirmation phrase + non-blank reason.
+    #[test]
+    fn purge_request_requires_confirm_phrase_and_reason() {
+        let req = |confirm: &str, reason: Option<&str>| {
+            Some(PurgeRequest {
+                confirm: confirm.to_string(),
+                reason: reason.map(str::to_string),
+            })
+        };
+        assert_eq!(
+            validate_purge_request(None).unwrap_err().0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            validate_purge_request(req("delete-permanent", Some("gdpr request")))
+                .unwrap_err()
+                .0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            validate_purge_request(req(PURGE_CONFIRM_PHRASE, Some("   ")))
+                .unwrap_err()
+                .0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            validate_purge_request(req(PURGE_CONFIRM_PHRASE, None))
+                .unwrap_err()
+                .0,
+            StatusCode::BAD_REQUEST
+        );
+        assert_eq!(
+            validate_purge_request(req(PURGE_CONFIRM_PHRASE, Some("  gdpr request  "))).unwrap(),
+            "gdpr request"
         );
     }
 

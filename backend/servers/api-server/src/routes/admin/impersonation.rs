@@ -109,7 +109,14 @@ async fn list_active(
     )
     .fetch_all(&state.db)
     .await
-    .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    .map_err(|e| {
+        // Never return the raw sqlx error (schema/constraint detail) to the client.
+        tracing::error!(error = %e, "impersonation/active query failed");
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Failed to list active impersonation sessions".to_string(),
+        )
+    })?;
 
     // Derive the client IP via the shared helper (first X-Forwarded-For hop,
     // truncated to the `audit_logs.ip_address` VARCHAR(45) width) — the same
@@ -188,6 +195,12 @@ async fn start(
     headers: HeaderMap,
     Json(body): Json<StartBody>,
 ) -> Result<Json<StartResponse>, (StatusCode, String)> {
+    if body.target_user_id == auth.user_id {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            "Cannot impersonate yourself".to_string(),
+        ));
+    }
     let issued = svc
         .start_impersonation(
             auth.user_id,
@@ -195,7 +208,15 @@ async fn start(
             Capability::UsersImpersonate,
         )
         .await
-        .map_err(|e| (StatusCode::BAD_REQUEST, e.to_string()))?;
+        .map_err(|e| {
+            // The service error embeds the raw sqlx error (e.g. the FK
+            // violation for an unknown target); log it, keep the body generic.
+            tracing::warn!(error = %e, target_user_id = %body.target_user_id, "impersonation start failed");
+            (
+                StatusCode::BAD_REQUEST,
+                "Could not start impersonation for that user".to_string(),
+            )
+        })?;
 
     let ip = super::audit_ip_from_headers(&headers);
     let ua = headers
@@ -204,16 +225,19 @@ async fn start(
     let payload = serde_json::json!({
         "impersonation_token_id": issued.record.id,
         "target_user_id": body.target_user_id,
-        "reason": body.reason,
     });
+    // The payload is only stored as a hash, so a reason placed inside it was
+    // never readable in the audit trail; `record_with_reason` stores it
+    // verbatim in `details.reason`.
     if let Err(e) = audit
-        .record(
+        .record_with_reason(
             Some(auth.user_id),
             Capability::UsersImpersonate,
             AuditOutcome::Allowed,
             Some("impersonation_start"),
             Some(body.target_user_id),
             Some(&payload),
+            body.reason.as_deref(),
             ip,
             ua,
         )
@@ -235,7 +259,13 @@ async fn stop(
     let ended = svc
         .end_impersonation(token_id, auth.user_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(|e| {
+            tracing::error!(error = %e, token_id = %token_id, "impersonation stop failed");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Failed to end impersonation session".to_string(),
+            )
+        })?;
     if !ended {
         // Unknown id, already ended, or started by another operator (the
         // service only ends the caller's own sessions). 404 either way so the

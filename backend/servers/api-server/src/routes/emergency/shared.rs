@@ -61,6 +61,15 @@ pub(super) fn manager_required_response() -> axum::response::Response {
         .into_response()
 }
 
+/// Opaque `500` body for a failed emergency repository call.
+///
+/// Logs the underlying error server-side; the raw `sqlx` text (constraint, table
+/// and column names) must never reach the client.
+pub(super) fn db_error_body(e: &dyn std::fmt::Display) -> axum::Json<common::ErrorResponse> {
+    tracing::error!(error = %e, "emergency database query failed");
+    axum::Json(common::ErrorResponse::new("DB_ERROR", "Database error"))
+}
+
 /// True if `role` may perform manager-gated emergency actions (broadcast +
 /// incident lifecycle, protocols, contacts, drills and the acknowledgment
 /// roster — issue #827 / audit4).

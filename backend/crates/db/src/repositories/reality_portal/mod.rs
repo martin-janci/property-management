@@ -47,6 +47,7 @@ mod agencies_test;
 #[cfg(test)]
 mod tests;
 
+pub use agencies::AgencyMemberProfile;
 pub use searches::{
     FavoriteAlertReadOutcome, FavoriteError, SavedSearchError, MAX_SAVED_SEARCHES_PER_USER,
 };

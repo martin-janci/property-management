@@ -6,6 +6,25 @@ use chrono::Utc;
 use sqlx::Error as SqlxError;
 use uuid::Uuid;
 
+/// Agency member row joined with the member's user profile.
+///
+/// A superset of [`RealityAgencyMember`]: the same snake_case membership
+/// fields plus `name`, `email` and `photo_url`, so existing consumers of
+/// `GET /api/v1/agencies/{id}/members` keep working (additive fields only).
+#[derive(Debug, Clone, sqlx::FromRow, serde::Serialize, serde::Deserialize, utoipa::ToSchema)]
+pub struct AgencyMemberProfile {
+    pub id: Uuid,
+    pub agency_id: Uuid,
+    pub user_id: Uuid,
+    pub role: String,
+    pub is_active: bool,
+    pub joined_at: chrono::DateTime<Utc>,
+    pub left_at: Option<chrono::DateTime<Utc>>,
+    pub name: Option<String>,
+    pub email: Option<String>,
+    pub photo_url: Option<String>,
+}
+
 impl RealityPortalRepository {
     // ========================================================================
     // Reality Agencies (Story 32.1, 32.4)
@@ -211,13 +230,29 @@ impl RealityPortalRepository {
     // Agency Members (Story 32.2)
     // ========================================================================
 
-    /// Get agency members.
+    /// Get agency members together with the profile fields every client
+    /// renders (name, e-mail, photo).
+    ///
+    /// The membership row alone carries only ids, so the web roster and the
+    /// KMP `AgencyMember.name/email/photoUrl` rendered blanks. The photo is
+    /// the realtor-profile photo when one exists, else the account avatar.
     pub async fn get_agency_members(
         &self,
         agency_id: Uuid,
-    ) -> Result<Vec<RealityAgencyMember>, SqlxError> {
-        sqlx::query_as::<_, RealityAgencyMember>(
-            "SELECT * FROM reality_agency_members WHERE agency_id = $1 ORDER BY joined_at",
+    ) -> Result<Vec<AgencyMemberProfile>, SqlxError> {
+        sqlx::query_as::<_, AgencyMemberProfile>(
+            r#"
+            SELECT m.id, m.agency_id, m.user_id, m.role, m.is_active,
+                   m.joined_at, m.left_at,
+                   u.name AS name,
+                   u.email AS email,
+                   COALESCE(rp.photo_url, u.profile_image_url) AS photo_url
+            FROM reality_agency_members m
+            LEFT JOIN users u ON u.id = m.user_id
+            LEFT JOIN realtor_profiles rp ON rp.user_id = m.user_id
+            WHERE m.agency_id = $1
+            ORDER BY m.joined_at
+            "#,
         )
         .bind(agency_id)
         .fetch_all(&self.pool)

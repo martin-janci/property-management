@@ -65,13 +65,23 @@ describe('listBuildings', () => {
   });
 
   it('sends the required organization_id and offset/limit pagination', async () => {
-    await listBuildings({ page: 2, pageSize: 2, status: 'active' });
+    await listBuildings({
+      page: 2,
+      pageSize: 2,
+      status: 'active',
+      search: ' hlavna ',
+      includeArchived: true,
+    });
     const url = new URL(String(vi.mocked(fetch).mock.calls[0][0]), 'http://o.invalid');
     expect(url.pathname).toBe('/api/v1/buildings');
     expect(url.searchParams.get('organization_id')).toBe(ORG);
     expect(url.searchParams.get('offset')).toBe('2');
     expect(url.searchParams.get('limit')).toBe('2');
-    expect(url.searchParams.get('status')).toBe('active');
+    // The server has no status/type filter: they must not be sent, while the
+    // filters it does read go out under their server names.
+    expect(url.searchParams.has('status')).toBe(false);
+    expect(url.searchParams.get('search')).toBe('hlavna');
+    expect(url.searchParams.get('include_archived')).toBe('true');
     expect(url.searchParams.has('page')).toBe(false);
   });
 

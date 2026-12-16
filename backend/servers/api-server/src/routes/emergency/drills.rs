@@ -58,7 +58,7 @@ async fn create_drill(
             tracing::error!("Failed to create drill: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -82,7 +82,7 @@ async fn list_drills(
             tracing::error!("Failed to list drills: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -112,7 +112,7 @@ async fn get_upcoming_drills(
             tracing::error!("Failed to get upcoming drills: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -142,7 +142,7 @@ async fn get_drill(
             tracing::error!("Failed to get drill: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -177,7 +177,7 @@ async fn update_drill(
             tracing::error!("Failed to update drill: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -215,7 +215,7 @@ async fn start_drill(
             tracing::error!("Failed to start drill: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -261,7 +261,7 @@ async fn complete_drill(
             tracing::error!("Failed to complete drill: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -299,7 +299,7 @@ async fn cancel_drill(
             tracing::error!("Failed to cancel drill: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -337,7 +337,7 @@ async fn delete_drill(
             tracing::error!("Failed to delete drill: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }

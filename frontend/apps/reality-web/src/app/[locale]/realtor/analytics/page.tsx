@@ -11,8 +11,16 @@ import { useEffect, useState } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { Footer, Header } from '@/components/ui';
 import { formatNumber } from '@/lib/format';
-import { getMyRealtorAnalytics, type RealtorAnalytics } from '@/lib/realtor-api';
+import { getMyRealtorAnalytics, type RealtorAnalytics, RealtorApiError } from '@/lib/realtor-api';
 import { useRealtorErrorMessage } from '@/lib/realtor-error';
+
+const EMPTY_ANALYTICS: RealtorAnalytics = {
+  totalListings: 0,
+  activeListings: 0,
+  totalViews: 0,
+  totalInquiries: 0,
+  conversionRate: 0,
+};
 
 function StatCard({ label, value }: { label: string; value: string }) {
   return (
@@ -51,7 +59,15 @@ function AnalyticsContent() {
         if (!cancelled) setAnalytics(value);
       })
       .catch((err) => {
-        if (!cancelled) setLoadError(err);
+        if (cancelled) return;
+        // A signed-in user without a realtor profile (e.g. a private seller
+        // who only used the /sell wizard) has no counters yet: that is an
+        // empty state, not a "Request failed (404)" load error.
+        if (err instanceof RealtorApiError && err.status === 404) {
+          setAnalytics(EMPTY_ANALYTICS);
+          return;
+        }
+        setLoadError(err);
       })
       .finally(() => {
         if (!cancelled) setIsLoading(false);

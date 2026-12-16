@@ -87,7 +87,10 @@ pub fn router() -> Router<AppState> {
 
 /// Build an internal-error response from a repository error.
 fn db_error(e: impl std::fmt::Display) -> Response {
-    (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()).into_response()
+    // Log server-side; never echo the raw `sqlx` text (constraint, table and
+    // column names) to the client.
+    tracing::error!(error = %e, "predictive maintenance database query failed");
+    (StatusCode::INTERNAL_SERVER_ERROR, "Database error").into_response()
 }
 
 /// Require a manager-tier role (resolved from DB membership by

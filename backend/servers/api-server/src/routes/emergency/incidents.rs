@@ -69,7 +69,7 @@ async fn create_incident(
             tracing::error!("Failed to create incident: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -93,7 +93,7 @@ async fn list_incidents(
             tracing::error!("Failed to list incidents: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -117,7 +117,7 @@ async fn get_active_incidents(
             tracing::error!("Failed to get active incidents: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -147,7 +147,7 @@ async fn get_incident(
             tracing::error!("Failed to get incident: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -182,7 +182,7 @@ async fn update_incident(
             tracing::error!("Failed to update incident: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -226,7 +226,7 @@ async fn acknowledge_incident(
             tracing::error!("Failed to acknowledge incident: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -267,7 +267,7 @@ async fn resolve_incident(
             tracing::error!("Failed to resolve incident: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -305,7 +305,7 @@ async fn close_incident(
             tracing::error!("Failed to close incident: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -344,7 +344,7 @@ async fn add_incident_attachment(
             rls.release().await;
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response();
         }
@@ -360,7 +360,7 @@ async fn add_incident_attachment(
             tracing::error!("Failed to add incident attachment: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -393,7 +393,7 @@ async fn list_incident_attachments(
             rls.release().await;
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response();
         }
@@ -409,7 +409,7 @@ async fn list_incident_attachments(
             tracing::error!("Failed to list incident attachments: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -444,7 +444,7 @@ async fn add_incident_update(
             rls.release().await;
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response();
         }
@@ -460,7 +460,7 @@ async fn add_incident_update(
             tracing::error!("Failed to add incident update: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -493,7 +493,7 @@ async fn list_incident_updates(
             rls.release().await;
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response();
         }
@@ -509,7 +509,7 @@ async fn list_incident_updates(
             tracing::error!("Failed to list incident updates: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }

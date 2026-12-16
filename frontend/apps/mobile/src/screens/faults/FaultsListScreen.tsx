@@ -207,7 +207,8 @@ export function FaultsListScreen({ onNavigate }: FaultsListScreenProps) {
 
   const { data, isLoading, error, refetch, isFetching } = useApiQuery<ApiFaultListResponse>(
     ['faults', 'list'],
-    '/api/v1/faults',
+    // The list pages (default 50, max 100); ask for the largest page.
+    '/api/v1/faults?limit=100',
     { staleTime: 30_000 }
   );
 

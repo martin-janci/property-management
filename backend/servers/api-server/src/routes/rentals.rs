@@ -508,6 +508,13 @@ pub async fn create_booking(
     // caller's org (404 otherwise) before anything is written against it.
     ensure_unit_in_org(&state, tenant.tenant_id, data.unit_id).await?;
 
+    if data.check_out <= data.check_in {
+        return Err((
+            axum::http::StatusCode::BAD_REQUEST,
+            "check_out must be after check_in".to_string(),
+        ));
+    }
+
     // Check availability first
     let available = state
         .rental_repo
@@ -591,6 +598,43 @@ pub async fn update_booking(
     Json(data): Json<UpdateBooking>,
 ) -> Result<Json<RentalBooking>, (axum::http::StatusCode, String)> {
     require_rental_manager(&state, &tenant).await?;
+
+    // Re-dating a booking moves its calendar block, so the new range needs the
+    // same checks as a new booking: a positive stay and no overlap with any
+    // other block on the unit (the booking's own block is ignored).
+    if data.check_in.is_some() || data.check_out.is_some() {
+        let Some(current) = state
+            .rental_repo
+            .find_booking_for_org(tenant.tenant_id, id)
+            .await
+            .map_err(|e| db_err("Failed to get booking", e))?
+        else {
+            return Err((
+                axum::http::StatusCode::NOT_FOUND,
+                "Booking not found".to_string(),
+            ));
+        };
+        let check_in = data.check_in.unwrap_or(current.check_in);
+        let check_out = data.check_out.unwrap_or(current.check_out);
+        if check_out <= check_in {
+            return Err((
+                axum::http::StatusCode::BAD_REQUEST,
+                "check_out must be after check_in".to_string(),
+            ));
+        }
+        let available = state
+            .rental_repo
+            .check_availability_excluding_booking(current.unit_id, check_in, check_out, id)
+            .await
+            .map_err(|e| db_err("Failed to check availability", e))?;
+        if !available {
+            return Err((
+                axum::http::StatusCode::CONFLICT,
+                "Unit is not available for selected dates".to_string(),
+            ));
+        }
+    }
+
     // SECURITY (#804): org-scoped update — cross-tenant ids return 404.
     let booking = state
         .rental_repo
@@ -627,6 +671,24 @@ pub async fn update_booking_status(
     Json(data): Json<UpdateBookingStatus>,
 ) -> Result<Json<RentalBooking>, (axum::http::StatusCode, String)> {
     require_rental_manager(&state, &tenant).await?;
+    // An unknown value fails the `rental_booking_status` enum cast in SQL and
+    // would surface as a 500.
+    const BOOKING_STATUSES: &[&str] = &[
+        db::models::rental::booking_status::PENDING,
+        db::models::rental::booking_status::CONFIRMED,
+        db::models::rental::booking_status::CHECKED_IN,
+        db::models::rental::booking_status::CHECKED_OUT,
+        db::models::rental::booking_status::CANCELLED,
+        db::models::rental::booking_status::NO_SHOW,
+    ];
+    if !BOOKING_STATUSES.contains(&data.status.as_str()) {
+        return Err((
+            axum::http::StatusCode::BAD_REQUEST,
+            "status must be one of: pending, confirmed, checked_in, checked_out, cancelled, \
+             no_show"
+                .to_string(),
+        ));
+    }
     // SECURITY (#804): org-scoped status update — cross-tenant ids return 404.
     let booking = state
         .rental_repo

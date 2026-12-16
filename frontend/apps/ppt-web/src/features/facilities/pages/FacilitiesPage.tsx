@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../../contexts';
 import { isManagerRole } from '../../../routes/shared';
+import { pageLocally } from '../bookingUtils';
 import { FacilityList } from '../components';
 
 const PAGE_SIZE = 10;
@@ -45,8 +46,21 @@ export function FacilitiesPage() {
         limit: PAGE_SIZE,
         offset,
       });
-      setFacilities(response.items);
-      setTotal(response.total);
+      // The endpoint returns every facility of the building and ignores the
+      // filter and paging query, so apply both here.
+      const matching = response.items.filter(
+        (facility) =>
+          (!filters.facility_type || facility.facility_type === filters.facility_type) &&
+          (filters.is_bookable === undefined || facility.is_bookable === filters.is_bookable)
+      );
+      const filtered = matching.length !== response.items.length;
+      const paged = pageLocally(
+        { items: matching, total: filtered ? matching.length : response.total },
+        page,
+        PAGE_SIZE
+      );
+      setFacilities(paged.items);
+      setTotal(paged.total);
     } catch (error) {
       // A fetch failure must be distinguishable from an empty result — clear
       // any stale rows and flag the error so the list renders a dedicated

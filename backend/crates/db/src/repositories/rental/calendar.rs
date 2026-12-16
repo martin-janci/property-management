@@ -212,4 +212,35 @@ impl RentalRepository {
 
         Ok(!has_conflict)
     }
+
+    /// [`Self::check_availability`] for re-dating an existing booking: the
+    /// booking's own calendar block is ignored, every other block still
+    /// conflicts.
+    pub async fn check_availability_excluding_booking(
+        &self,
+        unit_id: Uuid,
+        start_date: NaiveDate,
+        end_date: NaiveDate,
+        booking_id: Uuid,
+    ) -> Result<bool, SqlxError> {
+        let (has_conflict,): (bool,) = sqlx::query_as(
+            r#"
+            SELECT EXISTS(
+                SELECT 1 FROM rental_calendar_blocks
+                WHERE unit_id = $1
+                    AND block_start < $3
+                    AND block_end > $2
+                    AND booking_id IS DISTINCT FROM $4
+            )
+            "#,
+        )
+        .bind(unit_id)
+        .bind(start_date)
+        .bind(end_date)
+        .bind(booking_id)
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(!has_conflict)
+    }
 }

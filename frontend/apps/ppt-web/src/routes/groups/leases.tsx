@@ -1611,7 +1611,13 @@ function CreateViolationPageRoute() {
       onBack={() => navigate('/leases/violations')}
       onSubmit={async (formData: CreateViolationData) => {
         try {
+          // Carry the selected lease's unit and tenant onto the violation;
+          // without them the record has no unit or violator.
+          const lease = leases.find((l) => l.id === formData.leaseId);
           const body: CreateViolationRequest = {
+            unit_id: lease?.unitId || undefined,
+            violator_name: lease?.tenantName || undefined,
+            violator_unit: lease?.unitNumber || undefined,
             category: mapViolationCategory(formData.violationType),
             severity: mapSeverityToApi(formData.severity),
             title: t(`leases.violations.type.${formData.violationType}`),

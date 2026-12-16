@@ -171,11 +171,46 @@ async fn suspend_agency(
     // attributes the suspension to the admin, not the target org. The old code
     // here passed `id` (the target org id) as the actor — a passive audit-trail
     // forgery vulnerability.
-    state
+    let suspended = state
         .platform_admin_repo
         .suspend_organization(id, principal.user_id, &body.reason)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(|e| {
+            tracing::error!(org_id = %id, error = %e, "Failed to suspend agency");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Failed to suspend agency".to_string(),
+            )
+        })?;
+
+    // `suspend_organization` only flips an ACTIVE org and returns `None`
+    // otherwise. That result used to be discarded, so an unknown id answered
+    // 204 "suspended". Distinguish: unknown → 404; already suspended → fall
+    // through so the (idempotent) session cascade below can be retried after
+    // a partial failure; any other state → 409.
+    if suspended.is_none() {
+        let existing = state
+            .platform_admin_repo
+            .get_organization_detail(id)
+            .await
+            .map_err(|e| {
+                tracing::error!(org_id = %id, error = %e, "Failed to load agency for suspend");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Failed to suspend agency".to_string(),
+                )
+            })?;
+        match existing {
+            None => return Err((StatusCode::NOT_FOUND, "Agency not found".to_string())),
+            Some(org) if org.status == "suspended" => {}
+            Some(_) => {
+                return Err((
+                    StatusCode::CONFLICT,
+                    "Agency is not active and cannot be suspended".to_string(),
+                ))
+            }
+        }
+    }
 
     // Cascade the suspension: revoke every org member's sessions so the block
     // takes effect immediately rather than waiting for token expiry. Shares the
@@ -266,7 +301,8 @@ async fn add_domain(
             (StatusCode::BAD_REQUEST, e.to_string())
         })?;
 
-    let ip = headers.get("x-forwarded-for").and_then(|h| h.to_str().ok());
+    // First XFF hop, truncated to fit `audit_logs.ip_address` (VARCHAR(45)).
+    let ip = super::audit_ip_from_headers(&headers);
     let ua = headers
         .get(axum::http::header::USER_AGENT)
         .and_then(|h| h.to_str().ok());

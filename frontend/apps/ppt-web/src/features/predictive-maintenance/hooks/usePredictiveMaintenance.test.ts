@@ -36,7 +36,7 @@ describe('mapMaintenancePrediction', () => {
     const ui = mapMaintenancePrediction({
       id: 'p1',
       equipment_id: 'e1',
-      risk_score: 0.82,
+      risk_score: 82,
       predicted_failure_date: '2026-12-01',
       confidence: 0.7,
       recommendation: 'Replace bearings',
@@ -47,7 +47,7 @@ describe('mapMaintenancePrediction', () => {
       created_at: '2026-06-01T00:00:00Z',
       updated_at: '2026-06-02T00:00:00Z',
     });
-    expect(ui.riskScore).toBe(0.82);
+    expect(ui.riskScore).toBe(82);
     expect(ui.equipmentId).toBe('e1');
     expect(ui.predictedFailureDate).toBe('2026-12-01');
     expect(ui.createdAt).toBe('2026-06-01T00:00:00Z');

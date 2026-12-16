@@ -746,7 +746,8 @@
       "subtitle": "How we keep listings, payments and your data safe — and what to watch out for.",
       "title": "Security",
       "h1": "Your security is our priority",
-      "scenariosHeading": "Common fraud scenarios"
+      "scenariosHeading": "Common fraud scenarios",
+      "description": "Tudja meg, hogyan védjük a hirdetéseket, a fizetéseket és az Ön adatait a Reality Portalon."
     },
     "sell": {
       "steps": {
@@ -780,6 +781,8 @@
       "publish": "Publish listing",
       "publishing": "Publishing…",
       "submitFailed": "Publishing failed, please try again.",
+      "signInRequired": "A hirdetés közzétételéhez jelentkezzen be.",
+      "signInCta": "Bejelentkezés",
       "submittedTitle": "Your listing has been submitted!",
       "submittedBody": "After review it will be published within 2 hours.",
       "submittedCta": "Add another listing",
@@ -951,6 +954,12 @@
       "requestNew": "Request a new reset link",
       "goToSignIn": "Go to sign in",
       "genericError": "Could not reset password. Please try again."
+    },
+    "compare": {
+      "title": "Ingatlanok összehasonlítása",
+      "description": "Hasonlítsa össze az ingatlanokat egymás mellett, és találja meg az ideális otthont.",
+      "h1": "Ingatlanok összehasonlítása",
+      "subtitle": "Nézze meg, hogyan teljesítenek egymáshoz képest a kiválasztott ingatlanok."
     },
     "priceAlerts": {
       "title": "Árriasztások",
@@ -1597,6 +1606,7 @@
     "errorNetwork": "Hálózati hiba. Kérjük, próbálja újra.",
     "errorMalformed": "A szerver váratlan választ adott. Kérjük, próbálja újra.",
     "errorRequestFailed": "A kérés sikertelen ({status}). Kérjük, próbálja újra.",
-    "errorNotImplemented": "Ez a funkció még nem érhető el. Kérjük, lépjen kapcsolatba az ügyfélszolgálattal."
+    "errorNotImplemented": "Ez a funkció még nem érhető el. Kérjük, lépjen kapcsolatba az ügyfélszolgálattal.",
+    "errorTooManyAttempts": "Túl sok próbálkozás. Várjon egy percet, majd próbálja újra."
   }
 }

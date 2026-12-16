@@ -12,7 +12,7 @@
  *   DELETE /api/v1/buildings/{b}/units/{u}/residents/{id}
  */
 
-import { authenticatedFetchJson } from '../lib/fetch';
+import { ApiError, authenticatedFetch, authenticatedFetchJson } from '../lib/fetch';
 import type {
   AddOrgMemberRequest,
   AddUnitResidentRequest,
@@ -89,13 +89,21 @@ export function endUnitResidency(
   );
 }
 
-export function removeUnitResident(
+export async function removeUnitResident(
   buildingId: string,
   unitId: string,
   residentId: string
 ): Promise<unknown> {
-  return authenticatedFetchJson(
+  // `remove_resident` answers a bare `200 OK` with no body, so this must not
+  // go through `authenticatedFetchJson` (parsing the empty body as JSON would
+  // reject a successful removal).
+  const response = await authenticatedFetch(
     `${residentsBase(buildingId, unitId)}/${encodeURIComponent(residentId)}`,
     { method: 'DELETE' }
   );
+  if (!response.ok) {
+    const err = (await response.json().catch(() => ({}))) as { code?: string; message?: string };
+    throw new ApiError(response.status, err.message || `HTTP ${response.status}`, err.code);
+  }
+  return undefined;
 }

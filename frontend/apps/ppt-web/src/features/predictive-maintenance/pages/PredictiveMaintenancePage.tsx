@@ -13,7 +13,7 @@ export interface PredictiveMaintenancePageProps {
   equipment: Equipment[];
   equipmentLoading: boolean;
   selectedEquipmentId: string | null;
-  onSelectEquipment: (id: string) => void;
+  onSelectEquipment: (id: string | null) => void;
   predictions: MaintenancePrediction[];
   predictionsLoading: boolean;
   pendingAcknowledgeId: string | null;
@@ -33,7 +33,7 @@ export function PredictiveMaintenancePage({
   const { t } = useTranslation();
 
   const needsMaintenance = equipment.filter((e) => e.status === 'needs_maintenance').length;
-  const highRisk = predictions.filter((p) => p.riskScore >= 0.75 && !p.acknowledged).length;
+  const highRisk = predictions.filter((p) => p.riskScore >= 75 && !p.acknowledged).length;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">

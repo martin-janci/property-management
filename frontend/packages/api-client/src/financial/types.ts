@@ -469,6 +469,8 @@ export interface ListInvoicesParams {
 }
 
 export interface ListFeeSchedulesParams {
+  /** Owning organization; defaults to the active organization. */
+  organization_id?: string;
   building_id: string;
   active_only?: boolean;
 }

@@ -572,6 +572,12 @@ async fn end_motion_voting_succeeds(pool: PgPool) {
     let ctx = setup(pool, "motend").await;
     let meeting = ctx.create_meeting().await;
     let motion = ctx.create_motion(meeting).await;
+    // Voting can only be closed on a motion whose voting is open.
+    ctx.assert_ok(ctx.post(
+        &format!("/api/v1/board-meetings/motions/{motion}/start-voting"),
+        json!({}),
+    ))
+    .await;
     ctx.assert_ok(ctx.post(
         &format!("/api/v1/board-meetings/motions/{motion}/end-voting"),
         json!({}),

@@ -22,14 +22,22 @@ interface ThreadDetailPageProps {
   onBack: () => void;
 }
 
-function getParticipantNames(thread: ThreadWithMessages, excludeUserId: string): string {
-  const otherParticipants = thread.participants.filter((p) => p.userId !== excludeUserId);
-  if (otherParticipants.length === 0) return 'Unknown';
-  if (otherParticipants.length === 1) return otherParticipants[0].userName;
-  if (otherParticipants.length === 2) {
-    return `${otherParticipants[0].userName} and ${otherParticipants[1].userName}`;
-  }
-  return `${otherParticipants[0].userName} and ${otherParticipants.length - 1} others`;
+/**
+ * Header label for a thread without a subject. Kept language-neutral (comma
+ * list + "+N", like the thread list) so no English glue words leak into the
+ * other locales; `unknownLabel` is the translated fallback.
+ */
+function getParticipantNames(
+  thread: ThreadWithMessages,
+  excludeUserId: string,
+  unknownLabel: string
+): string {
+  const names = thread.participants
+    .filter((p) => p.userId !== excludeUserId)
+    .map((p) => p.userName);
+  if (names.length === 0) return unknownLabel;
+  if (names.length <= 2) return names.join(', ');
+  return `${names[0]} +${names.length - 1}`;
 }
 
 function shouldShowDateSeparator(currentDate: string, previousDate?: string): boolean {
@@ -183,7 +191,7 @@ export function ThreadDetailPage({
           )}
           <div className="min-w-0">
             <h1 className="font-semibold text-gray-900 truncate">
-              {thread.subject || getParticipantNames(thread, currentUserId)}
+              {thread.subject || getParticipantNames(thread, currentUserId, t('common.unknown'))}
             </h1>
             <p className="text-sm text-gray-500">
               {thread.participantCount}{' '}

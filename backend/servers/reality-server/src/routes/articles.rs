@@ -174,7 +174,10 @@ pub async fn list_articles(
 ) -> Result<Json<ArticlesListResponse>, (axum::http::StatusCode, String)> {
     let per_page = query.per_page.unwrap_or(20).clamp(1, 100);
     let page = query.page.unwrap_or(1).max(1);
-    let offset = (page - 1) * per_page;
+    // Bound the offset like every other list endpoint: an unclamped
+    // `?page=<huge>` overflowed `i64` (panic in debug, negative OFFSET -> 500
+    // in release) and otherwise forced an arbitrarily deep scan.
+    let offset = crate::util::clamp_offset(Some((page - 1).saturating_mul(per_page)));
     let search_pattern = query.search.as_ref().map(|s| search_like_pattern(s));
 
     let mut conn = state

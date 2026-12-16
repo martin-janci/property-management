@@ -20,7 +20,7 @@
 
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useApiQuery } from '../../hooks/useApi';
 import { formatDate } from '../../i18n/format';
 import { warnIfListDegraded } from '../shared/parserWarnings';
@@ -98,7 +98,7 @@ interface FormsScreenProps {
   onNavigate?: (screen: string, params?: Record<string, unknown>) => void;
 }
 
-export function FormsScreen({ onNavigate }: FormsScreenProps) {
+export function FormsScreen(_props: FormsScreenProps) {
   const { t } = useTranslation();
   const { data, isLoading, error, refetch, isFetching } = useApiQuery<unknown>(
     ['forms', 'available'],
@@ -142,11 +142,10 @@ export function FormsScreen({ onNavigate }: FormsScreenProps) {
           </View>
         ) : (
           forms.map((form) => (
-            <Pressable
-              key={form.id}
-              style={s.card}
-              onPress={() => onNavigate?.('FormFill', { formId: form.id })}
-            >
+            // Not pressable: the app has no form-filling screen yet, and the old
+            // `FormFill` target is not a registered route, so a tap dropped the
+            // user on the Dashboard.
+            <View key={form.id} style={s.card}>
               <View style={s.cardHeader}>
                 <Text style={s.cardTitle} numberOfLines={2}>
                   {form.title}
@@ -167,7 +166,7 @@ export function FormsScreen({ onNavigate }: FormsScreenProps) {
                   </Text>
                 )}
               </View>
-            </Pressable>
+            </View>
           ))
         )}
 

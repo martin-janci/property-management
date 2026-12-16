@@ -73,6 +73,25 @@ fn forbidden(msg: &'static str) -> (StatusCode, Json<ErrorResponse>) {
     )
 }
 
+/// Build a `400` response.
+fn bad_request(msg: &'static str) -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::BAD_REQUEST,
+        Json(ErrorResponse::new("BAD_REQUEST", msg)),
+    )
+}
+
+/// Statuses a review may move a claim to. `draft`/`submitted` are set by the
+/// claimant, `paid` only by recording a payment, and anything else would fail
+/// the table's `valid_claim_status` CHECK as a `500`.
+const REVIEW_OUTCOMES: &[&str] = &[
+    db::models::insurance::claim_status::UNDER_REVIEW,
+    db::models::insurance::claim_status::INFORMATION_REQUESTED,
+    db::models::insurance::claim_status::APPROVED,
+    db::models::insurance::claim_status::PARTIALLY_APPROVED,
+    db::models::insurance::claim_status::DENIED,
+];
+
 /// Whether an update payload touches manager-only review/payout fields.
 fn touches_privileged_claim_fields(data: &UpdateInsuranceClaim) -> bool {
     data.status.is_some()
@@ -611,6 +630,23 @@ async fn create_claim(
 ) -> Result<Json<InsuranceClaim>, (StatusCode, Json<ErrorResponse>)> {
     let org_id = rls.tenant_id();
     let user_id = rls.user_id();
+    // The `policy_id` FK is checked without RLS, so confirm the policy is one
+    // of this organization's before filing a claim against it.
+    match state
+        .insurance_repo
+        .find_policy_by_id(&mut **rls.conn(), org_id, payload.data.policy_id)
+        .await
+    {
+        Ok(Some(_)) => {}
+        Ok(None) => {
+            rls.release().await;
+            return Err(not_found("Policy not found"));
+        }
+        Err(e) => {
+            rls.release().await;
+            return Err(db_error("Failed to get policy", e));
+        }
+    }
     let out = state
         .insurance_repo
         .create_claim(&mut **rls.conn(), org_id, user_id, payload.data)
@@ -664,6 +700,10 @@ async fn submit_claim(
     mut rls: RlsConnection,
     Path(claim_id): Path<Uuid>,
 ) -> Result<Json<InsuranceClaim>, (StatusCode, Json<ErrorResponse>)> {
+    // Managers may submit any draft; other members only their own, otherwise
+    // any member could file (and take over `submitted_by` of) someone else's
+    // draft claim.
+    authorize_claim_write(&state, &mut rls, claim_id, false).await?;
     let org_id = rls.tenant_id();
     let user_id = rls.user_id();
     let out = state
@@ -687,6 +727,20 @@ async fn review_claim(
     Json(payload): Json<ReviewClaimRequest>,
 ) -> Result<Json<InsuranceClaim>, (StatusCode, Json<ErrorResponse>)> {
     crate::routes::rls_authz::require_manager_rls(&mut rls).await?;
+    if !REVIEW_OUTCOMES.contains(&payload.status.as_str()) {
+        rls.release().await;
+        return Err(bad_request(
+            "status must be one of: under_review, information_requested, approved, \
+             partially_approved, denied",
+        ));
+    }
+    if payload
+        .approved_amount
+        .is_some_and(|a| a < rust_decimal::Decimal::ZERO)
+    {
+        rls.release().await;
+        return Err(bad_request("approved_amount must not be negative"));
+    }
     let org_id = rls.tenant_id();
     let user_id = rls.user_id();
     let out = state
@@ -716,6 +770,10 @@ async fn record_claim_payment(
     Json(payload): Json<RecordClaimPaymentRequest>,
 ) -> Result<Json<InsuranceClaim>, (StatusCode, Json<ErrorResponse>)> {
     crate::routes::rls_authz::require_manager_rls(&mut rls).await?;
+    if payload.payment_amount <= rust_decimal::Decimal::ZERO {
+        rls.release().await;
+        return Err(bad_request("payment_amount must be greater than zero"));
+    }
     let org_id = rls.tenant_id();
     let out = state
         .insurance_repo

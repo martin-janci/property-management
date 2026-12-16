@@ -28,3 +28,15 @@ export function resolveOptionalNumber(
   const n = typeof value === 'number' ? value : Number(value);
   return Number.isFinite(n) ? n : undefined;
 }
+
+/**
+ * {@link resolveOptionalNumber} for the integer-typed wire fields (`rooms`,
+ * `floor`, `totalFloors` are `i32` server-side): rounds to the nearest integer
+ * so a fractional entry cannot 422 the PATCH.
+ */
+export function resolveOptionalInteger(
+  value: number | string | null | undefined
+): number | undefined {
+  const n = resolveOptionalNumber(value);
+  return n === undefined ? undefined : Math.round(n);
+}

@@ -16,6 +16,11 @@ impl RentalRepository {
     // ========================================================================
 
     /// Generate report preview.
+    ///
+    /// A stay belongs to the period its arrival (`check_in`) falls in. Requiring
+    /// the whole stay inside the period dropped every stay that crosses a
+    /// period boundary from all reports. Cancelled and no-show bookings are
+    /// excluded: those guests were never accommodated.
     pub async fn generate_report_preview(
         &self,
         org_id: Uuid,
@@ -43,7 +48,8 @@ impl RentalRepository {
             WHERE b.organization_id = $1
                 AND u.building_id = $2
                 AND b.check_in >= $3
-                AND b.check_out <= $4
+                AND b.check_in <= $4
+                AND b.status NOT IN ('cancelled', 'no_show')
                 AND g.status IN ('registered', 'reported')
             GROUP BY g.nationality
             "#,
@@ -83,7 +89,8 @@ impl RentalRepository {
             WHERE b.organization_id = $1
                 AND u.building_id = $2
                 AND b.check_in >= $3
-                AND b.check_out <= $4
+                AND b.check_in <= $4
+                AND b.status NOT IN ('cancelled', 'no_show')
             "#,
         )
         .bind(org_id)
@@ -231,7 +238,8 @@ impl RentalRepository {
                     WHERE r.id = $1
                         AND b.organization_id = r.organization_id
                         AND b.check_in >= r.period_start
-                        AND b.check_out <= r.period_end
+                        AND b.check_in <= r.period_end
+                        AND b.status NOT IN ('cancelled', 'no_show')
                 )
                 AND organization_id = (SELECT organization_id FROM rental_guest_reports WHERE id = $1)
                 AND status = 'registered'
@@ -280,7 +288,8 @@ impl RentalRepository {
                 JOIN rental_guest_reports r ON r.building_id = u.building_id
                 WHERE r.id = $1
                     AND b.check_in >= r.period_start
-                    AND b.check_out <= r.period_end
+                    AND b.check_in <= r.period_end
+                    AND b.status NOT IN ('cancelled', 'no_show')
             )
             AND status = 'registered'
             "#,

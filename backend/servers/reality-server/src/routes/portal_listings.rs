@@ -112,6 +112,77 @@ fn validate_price(price: Decimal) -> Result<(), (axum::http::StatusCode, String)
     Ok(())
 }
 
+/// Column widths of the free-text `listings` columns (migration 00049).
+const MAX_TITLE_LEN: usize = 255;
+const MAX_STREET_LEN: usize = 255;
+const MAX_CITY_LEN: usize = 100;
+const MAX_POSTAL_CODE_LEN: usize = 20;
+const MAX_COUNTRY_LEN: usize = 3;
+/// `listings.description` is unbounded TEXT; cap it so a single listing cannot
+/// carry a megabyte-sized body onto every public detail page.
+const MAX_DESCRIPTION_LEN: usize = 20_000;
+
+/// Validate an optional free-text field: when present it must fit its column
+/// and, if `required`, must not be blank.
+///
+/// Without this an empty title/street/city was stored as a blank listing, and
+/// an over-long value (e.g. `country: "Slovakia"` into `VARCHAR(3)`) reached
+/// the DB and surfaced as an opaque `500` instead of a `400`.
+fn validate_text(
+    field: &str,
+    value: Option<&str>,
+    max_len: usize,
+    required: bool,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    if let Some(v) = value {
+        if required && v.trim().is_empty() {
+            return Err((
+                axum::http::StatusCode::BAD_REQUEST,
+                format!("Invalid {field}: must not be empty"),
+            ));
+        }
+        if v.chars().count() > max_len {
+            return Err((
+                axum::http::StatusCode::BAD_REQUEST,
+                format!("Invalid {field}: at most {max_len} characters allowed"),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Validate the optional numeric dimensions of a listing.
+///
+/// `size_sqm` is `DECIMAL(10, 2)` and must be positive; `rooms` and
+/// `total_floors` cannot be negative (`floor` may be: basement levels).
+fn validate_dimensions(
+    size_sqm: Option<Decimal>,
+    rooms: Option<i32>,
+    total_floors: Option<i32>,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    if let Some(size) = size_sqm {
+        if size <= Decimal::ZERO || size >= Decimal::from(100_000_000_i64) {
+            return Err((
+                axum::http::StatusCode::BAD_REQUEST,
+                "Invalid sizeSqm: must be greater than zero and below 100000000".to_string(),
+            ));
+        }
+    }
+    if rooms.is_some_and(|r| r < 0) {
+        return Err((
+            axum::http::StatusCode::BAD_REQUEST,
+            "Invalid rooms: must not be negative".to_string(),
+        ));
+    }
+    if total_floors.is_some_and(|f| f < 0) {
+        return Err((
+            axum::http::StatusCode::BAD_REQUEST,
+            "Invalid totalFloors: must not be negative".to_string(),
+        ));
+    }
+    Ok(())
+}
+
 /// Request body for creating a portal listing.
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -241,6 +312,23 @@ pub async fn create_listing(
     )?;
     validate_enum("currency", body.currency.as_deref(), ALLOWED_CURRENCIES)?;
     validate_price(body.price)?;
+    validate_text("title", Some(body.title.as_str()), MAX_TITLE_LEN, true)?;
+    validate_text(
+        "description",
+        body.description.as_deref(),
+        MAX_DESCRIPTION_LEN,
+        false,
+    )?;
+    validate_text("street", Some(body.street.as_str()), MAX_STREET_LEN, true)?;
+    validate_text("city", Some(body.city.as_str()), MAX_CITY_LEN, true)?;
+    validate_text(
+        "postalCode",
+        Some(body.postal_code.as_str()),
+        MAX_POSTAL_CODE_LEN,
+        true,
+    )?;
+    validate_text("country", body.country.as_deref(), MAX_COUNTRY_LEN, true)?;
+    validate_dimensions(body.size_sqm, body.rooms, body.total_floors)?;
     // NOTE: `status` is intentionally NOT accepted on create — `portal_create_listing`
     // (migration 00186) hard-codes it to 'draft'. If a `status` field is ever added to
     // `CreatePortalListingRequest`, it must also be guarded here via
@@ -357,6 +445,23 @@ pub async fn update_listing(
     if let Some(price) = body.price {
         validate_price(price)?;
     }
+    validate_text("title", body.title.as_deref(), MAX_TITLE_LEN, true)?;
+    validate_text(
+        "description",
+        body.description.as_deref(),
+        MAX_DESCRIPTION_LEN,
+        false,
+    )?;
+    validate_text("street", body.street.as_deref(), MAX_STREET_LEN, true)?;
+    validate_text("city", body.city.as_deref(), MAX_CITY_LEN, true)?;
+    validate_text(
+        "postalCode",
+        body.postal_code.as_deref(),
+        MAX_POSTAL_CODE_LEN,
+        true,
+    )?;
+    validate_text("country", body.country.as_deref(), MAX_COUNTRY_LEN, true)?;
+    validate_dimensions(body.size_sqm, body.rooms, body.total_floors)?;
 
     let listing = state
         .reality_portal_repo
@@ -632,9 +737,26 @@ pub async fn get_my_listing_analytics(
 
 #[cfg(test)]
 mod tests {
-    use super::validate_price;
+    use super::*;
     use axum::http::StatusCode;
     use rust_decimal::Decimal;
+
+    #[test]
+    fn rejects_blank_and_overlong_text() {
+        assert!(validate_text("title", Some("   "), MAX_TITLE_LEN, true).is_err());
+        assert!(validate_text("country", Some("Slovakia"), MAX_COUNTRY_LEN, true).is_err());
+        assert!(validate_text("country", Some("SK"), MAX_COUNTRY_LEN, true).is_ok());
+        assert!(validate_text("description", Some(""), MAX_DESCRIPTION_LEN, false).is_ok());
+        assert!(validate_text("title", None, MAX_TITLE_LEN, true).is_ok());
+    }
+
+    #[test]
+    fn rejects_non_positive_size_and_negative_counts() {
+        assert!(validate_dimensions(Some(Decimal::ZERO), None, None).is_err());
+        assert!(validate_dimensions(None, Some(-1), None).is_err());
+        assert!(validate_dimensions(None, None, Some(-1)).is_err());
+        assert!(validate_dimensions(Some(Decimal::new(555, 1)), Some(0), Some(3)).is_ok());
+    }
 
     #[test]
     fn rejects_zero_price() {

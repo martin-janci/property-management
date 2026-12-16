@@ -62,19 +62,28 @@ const EMPTY_VALUES: SensorFormValues = {
   status: 'active',
 };
 
-/** Common sensor types — offered as suggestions, free text still allowed. */
-const SENSOR_TYPE_OPTIONS = [
+/**
+ * Sensor types the database accepts (`sensors.sensor_type` CHECK, migration
+ * 00048). The field used to be free text with suggestions that included
+ * `electricity` and `gas`; neither is in the CHECK list, so creating such a
+ * sensor failed with a 500. It is now a closed select of the accepted values.
+ */
+export const SENSOR_TYPE_OPTIONS = [
   'temperature',
   'humidity',
+  'motion',
   'co2',
   'water_leak',
-  'electricity',
-  'gas',
-  'motion',
-  'door',
+  'energy',
   'smoke',
+  'door',
+  'window',
+  'light',
   'pressure',
-];
+  'noise',
+  'air_quality',
+  'occupancy',
+] as const;
 
 const STATUS_OPTIONS = ['active', 'offline', 'error', 'maintenance'];
 
@@ -209,21 +218,26 @@ export function SensorFormPage({
               {t('iot.fieldType', { defaultValue: 'Sensor type' })}
               <span className="text-red-500"> *</span>
             </label>
-            <input
+            <select
               id="sensor-type"
-              type="text"
-              list="sensor-type-options"
               className={fieldClass}
               value={values.sensorType}
               disabled={isEdit}
               onChange={(e) => setField('sensorType', e.target.value)}
               required
-            />
-            <datalist id="sensor-type-options">
+            >
+              <option value="">{t('common.select', { defaultValue: 'Select' })}</option>
+              {/* Keep an existing sensor's stored type selectable in edit mode. */}
+              {values.sensorType &&
+                !(SENSOR_TYPE_OPTIONS as readonly string[]).includes(values.sensorType) && (
+                  <option value={values.sensorType}>{values.sensorType}</option>
+                )}
               {SENSOR_TYPE_OPTIONS.map((opt) => (
-                <option key={opt} value={opt} />
+                <option key={opt} value={opt}>
+                  {opt.replace(/_/g, ' ')}
+                </option>
               ))}
-            </datalist>
+            </select>
           </div>
 
           {isEdit && (

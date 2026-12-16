@@ -453,11 +453,21 @@ impl WorkOrderRepository {
         id: Uuid,
         user_id: Uuid,
     ) -> Result<WorkOrder, sqlx::Error> {
+        // Load the previous status so the audit trail records the real
+        // transition (a job may be started from `open`, `assigned` or
+        // `on_hold`, not only `assigned`).
+        let old = self
+            .find_by_id(&mut *conn, id)
+            .await?
+            .ok_or(sqlx::Error::RowNotFound)?;
+
+        // `started_at` is kept on resume-from-hold so the original start time
+        // is not lost.
         let updated: WorkOrder = sqlx::query_as(
             r#"
             UPDATE work_orders SET
                 status = 'in_progress',
-                started_at = NOW(),
+                started_at = COALESCE(started_at, NOW()),
                 updated_at = NOW()
             WHERE id = $1
             RETURNING *
@@ -473,7 +483,7 @@ impl WorkOrderRepository {
             user_id,
             "status_change",
             "Work started",
-            Some("assigned"),
+            Some(&old.status),
             Some("in_progress"),
         )
         .await?;
@@ -492,6 +502,11 @@ impl WorkOrderRepository {
         actual_cost: Option<rust_decimal::Decimal>,
         resolution_notes: Option<&str>,
     ) -> Result<WorkOrder, sqlx::Error> {
+        let old = self
+            .find_by_id(&mut *conn, id)
+            .await?
+            .ok_or(sqlx::Error::RowNotFound)?;
+
         let updated: WorkOrder = sqlx::query_as(
             r#"
             UPDATE work_orders SET
@@ -516,7 +531,7 @@ impl WorkOrderRepository {
             user_id,
             "status_change",
             "Work completed",
-            Some("in_progress"),
+            Some(&old.status),
             Some("completed"),
         )
         .await?;

@@ -18,8 +18,15 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Footer, Header } from '@/components/ui';
 import { Link } from '@/i18n/routing';
+import { useAuth } from '@/lib/auth-context';
 import { formatPrice } from '@/lib/format';
-import { createListing, type ListingDraft, RealtorApiError } from '@/lib/realtor-api';
+import {
+  createListing,
+  type ListingDraft,
+  RealtorApiError,
+  updateListing,
+} from '@/lib/realtor-api';
+import { useRealtorErrorMessage } from '@/lib/realtor-error';
 import { INITIAL_FORM_DATA, PROPERTY_TYPES, SELL_STEPS, type SellFormData } from './_mock';
 
 // TODO: replace stepper with @ppt/ui-kit/Stepper once available
@@ -145,6 +152,12 @@ function validateStep(step: number, form: SellFormData, tKey: (k: string) => str
 export default function SellPage() {
   const t = useTranslations('pages.sell');
   const locale = useLocale();
+  const describeError = useRealtorErrorMessage();
+  // `POST /api/v1/my/listings` requires a signed-in portal user. The wizard is
+  // a public page, so tell anonymous visitors up front instead of letting them
+  // fill five steps and fail with a 401 on Publish.
+  const { isAuthenticated, isLoading: isAuthLoading } = useAuth();
+  const needsSignIn = !isAuthLoading && !isAuthenticated;
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<SellFormData>(INITIAL_FORM_DATA);
   const [errors, setErrors] = useState<StepErrors>({});
@@ -188,14 +201,38 @@ export default function SellPage() {
         // (POST /api/v1/my/listings). Map it here so the measure is not
         // silently dropped (#3052).
         sizeSqm: form.area === '' ? undefined : Number(form.area),
-        rooms: form.rooms === '' ? undefined : Number(form.rooms),
-        floor: form.floor === '' ? undefined : Number(form.floor),
+        // `rooms` / `floor` / `totalFloors` are integer columns (`i32` in
+        // `CreatePortalListingRequest`); a fractional value 422s the POST.
+        rooms: form.rooms === '' ? undefined : Math.round(Number(form.rooms)),
+        floor: form.floor === '' ? undefined : Math.round(Number(form.floor)),
+        totalFloors: form.totalFloors === '' ? undefined : Math.round(Number(form.totalFloors)),
         isNegotiable: form.priceNegotiable,
       };
-      await createListing(payload);
+      const created = await createListing(payload);
+      // `isNegotiable` is not part of the create contract (the server ignores
+      // it on POST and stores `false`); it is only settable via PATCH.
+      // Best-effort: the listing already exists, so a failure here must not
+      // report the publish as failed.
+      if (form.priceNegotiable && created?.id) {
+        try {
+          await updateListing(created.id, { isNegotiable: true });
+        } catch {
+          // The owner can still set the flag from the listing editor.
+        }
+      }
       setSubmitted(true);
     } catch (err) {
-      setSubmitError(err instanceof RealtorApiError ? err.message : t('submitFailed'));
+      if (err instanceof RealtorApiError && err.status === 401) {
+        setSubmitError(t('signInRequired'));
+      } else {
+        // Translate off the error code; never render the developer-facing
+        // English `message` ("Request failed (500)").
+        setSubmitError(
+          err instanceof RealtorApiError
+            ? describeError(err, 'errorCreateListing')
+            : t('submitFailed')
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -308,6 +345,26 @@ export default function SellPage() {
                 stepTitle: currentStepTitle,
               })}
             </p>
+
+            {needsSignIn && (
+              <div
+                role="note"
+                style={{
+                  marginBottom: 24,
+                  padding: '12px 14px',
+                  borderRadius: 8,
+                  background: 'var(--ppt-bg-app)',
+                  border: '1px solid var(--ppt-border-default, #e5e7eb)',
+                  color: 'var(--ppt-fg-secondary)',
+                  fontSize: '0.875rem',
+                }}
+              >
+                {t('signInRequired')}{' '}
+                <Link href="/auth/login?redirect=/sell" style={{ fontWeight: 600 }}>
+                  {t('signInCta')}
+                </Link>
+              </div>
+            )}
 
             {/* TODO: replace with @ppt/ui-kit/Stepper once available */}
             <StepIndicator current={step} />

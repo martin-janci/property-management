@@ -62,7 +62,7 @@ async fn create_broadcast(
             tracing::error!("Failed to create broadcast: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -90,7 +90,7 @@ async fn list_broadcasts(
             tracing::error!("Failed to list broadcasts: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -120,7 +120,7 @@ async fn get_broadcast(
             tracing::error!("Failed to get broadcast: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -161,7 +161,7 @@ async fn deactivate_broadcast(
             tracing::error!("Failed to deactivate broadcast: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -175,6 +175,25 @@ async fn acknowledge_broadcast(
     Query(_): Query<OrgQuery>,
     Json(data): Json<AcknowledgeBroadcast>,
 ) -> impl IntoResponse {
+    // The safety roster counts acknowledgments by exact status
+    // (`get_acknowledgment_counts`), and the column has no CHECK constraint, so
+    // an unknown value (e.g. `needs_help`) would be stored and silently left out
+    // of the "need help" tally. Reject it up front.
+    {
+        use db::models::emergency::acknowledgment_status as ack;
+        const ALLOWED: [&str; 4] = [ack::SAFE, ack::NEED_HELP, ack::EVACUATED, ack::OTHER];
+        if !ALLOWED.contains(&data.status.as_str()) {
+            rls.release().await;
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "VALIDATION_ERROR",
+                    format!("Invalid status; expected one of: {}", ALLOWED.join(", ")),
+                )),
+            )
+                .into_response();
+        }
+    }
     let org = rls.tenant_id();
     let user = rls.user_id();
     // The acknowledgments table is RLS-scoped via the parent broadcast but keys
@@ -199,7 +218,7 @@ async fn acknowledge_broadcast(
             rls.release().await;
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response();
         }
@@ -215,7 +234,7 @@ async fn acknowledge_broadcast(
             tracing::error!("Failed to acknowledge broadcast: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -253,7 +272,7 @@ async fn list_broadcast_acknowledgments(
             rls.release().await;
             return (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response();
         }
@@ -269,7 +288,7 @@ async fn list_broadcast_acknowledgments(
             tracing::error!("Failed to list broadcast acknowledgments: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }

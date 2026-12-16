@@ -321,8 +321,11 @@ export interface FaultListQuery {
   priority?: FaultPriority;
   assigned_to?: string;
   search?: string;
+  /** 1-based page; sent as `offset = (page - 1) * limit` (needs `limit`). */
   page?: number;
   limit?: number;
+  /** Row offset (server `offset`); wins over `page`. */
+  offset?: number;
 }
 
 /**
@@ -340,6 +343,10 @@ export interface MyFaultsQuery {
 /** Fault list response */
 export interface FaultListResponse {
   faults: FaultSummary[];
+  /**
+   * Number of faults in THIS page (`faults.len()` server-side), not the total
+   * matching the filter — the server does not report a grand total.
+   */
   count: number;
 }
 

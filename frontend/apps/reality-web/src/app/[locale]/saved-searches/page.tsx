@@ -61,7 +61,9 @@ function SavedSearchCard({ search }: { search: SavedSearch }) {
   const searchUrl = `/listings?${new URLSearchParams(
     Object.entries(search.filters)
       .filter(([, v]) => v !== undefined)
-      .map(([k, v]) => [k, Array.isArray(v) ? v.join(',') : String(v)])
+      // The listings page reads the free-text filter from `q`, not `query`;
+      // every other filter key matches its URL param name.
+      .map(([k, v]) => [k === 'query' ? 'q' : k, Array.isArray(v) ? v.join(',') : String(v)])
   ).toString()}`;
 
   return (

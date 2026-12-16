@@ -61,6 +61,25 @@ async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T>
   return response.json();
 }
 
+/**
+ * Translate the client's page-based list params onto api-server's
+ * `ListBuildingsQuery` (`organization_id`, `offset`, `limit`, `search`,
+ * `include_archived`). The deprecated `status` / `type` filters have no server
+ * counterpart and are dropped instead of being sent as ignored params.
+ */
+function buildingListQuery(params: ListBuildingsParams | undefined, orgId?: string): string {
+  const { page, pageSize, search, includeArchived } = params ?? {};
+  const limit = pageSize ?? 50;
+  const term = search?.trim();
+  return buildQueryString({
+    organization_id: orgId,
+    offset: page && page > 1 ? (page - 1) * limit : undefined,
+    limit: pageSize,
+    search: term ? term : undefined,
+    include_archived: includeArchived ? true : undefined,
+  });
+}
+
 function buildQueryString(params: object): string {
   const searchParams = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -238,14 +257,7 @@ export async function listBuildings(
   params?: ListBuildingsParams,
   signal?: AbortSignal
 ): Promise<BuildingsPaginatedResponse<Building>> {
-  const { page, pageSize, ...filters } = params ?? {};
-  const limit = pageSize ?? 50;
-  const qs = buildQueryString({
-    organization_id: getOrg() ?? undefined,
-    offset: page && page > 1 ? (page - 1) * limit : undefined,
-    limit: pageSize,
-    ...filters,
-  });
+  const qs = buildingListQuery(params, getOrg() ?? undefined);
   const response = await apiRequest<unknown>(`${API_BASE}${qs}`, { signal });
   return normalizeBuildingList(response);
 }
@@ -275,11 +287,18 @@ export async function listBuildingUnits(
 // Factory-based API Client (legacy pattern)
 // ============================================
 
-const buildHeaders = (config: ApiConfig): HeadersInit => ({
-  'Content-Type': 'application/json',
-  ...(config.accessToken && { Authorization: `Bearer ${config.accessToken}` }),
-  ...(config.tenantId && { 'X-Tenant-ID': config.tenantId }),
-});
+// Fall back to the active org for `X-Tenant-ID`: every buildings route sits
+// behind `RlsConnection`, which answers 400 without the header on hosts that
+// do not pin a tenant, and `list` already sends the same org as
+// `organization_id` (the server rejects a mismatch between the two).
+const buildHeaders = (config: ApiConfig): HeadersInit => {
+  const tenantId = config.tenantId ?? getOrg() ?? undefined;
+  return {
+    'Content-Type': 'application/json',
+    ...(config.accessToken && { Authorization: `Bearer ${config.accessToken}` }),
+    ...(tenantId && { 'X-Tenant-ID': tenantId }),
+  };
+};
 
 /** Page size for unit pagination (the backend caps `limit` at 100). */
 const UNIT_PAGE_SIZE = 100;
@@ -309,14 +328,7 @@ export const createBuildingsApi = (config: ApiConfig) => {
      * List buildings with optional filters.
      */
     list: async (params?: ListBuildingsParams): Promise<BuildingsPaginatedResponse<Building>> => {
-      const { page, pageSize, ...filters } = params ?? {};
-      const limit = pageSize ?? 50;
-      const qs = buildQueryString({
-        organization_id: config.tenantId ?? getOrg() ?? undefined,
-        offset: page && page > 1 ? (page - 1) * limit : undefined,
-        limit: pageSize,
-        ...filters,
-      });
+      const qs = buildingListQuery(params, config.tenantId ?? getOrg() ?? undefined);
       const response = await fetch(`${baseUrl}${qs}`, { headers });
       return normalizeBuildingList(await handleResponse<unknown>(response));
     },

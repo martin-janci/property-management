@@ -20,7 +20,9 @@
     "tryAgain": "Próbáld újra",
     "errorTitle": "Valami hiba történt",
     "errorDescription": "Kérjük, próbálja újra. Ha a probléma továbbra is fennáll, forduljon az ügyfélszolgálathoz.",
-    "previous": "Előző"
+    "previous": "Előző",
+    "saveChanges": "Módosítások mentése",
+    "saving": "Mentés…"
   },
   "tabs": {
     "home": "Fooldal",
@@ -100,7 +102,36 @@
       "new": "Új jelszó",
       "confirm": "Új jelszó megerősítése",
       "submit": "Jelszó módosítása"
-    }
+    },
+    "alreadyHaveAccount": "Már van fiókja?",
+    "backToSignIn": "Vissza a bejelentkezéshez",
+    "biometricEnableHint": "Kérjük, próbálja újra.",
+    "biometricLogin": "Biometrikus bejelentkezés",
+    "checkInbox": "Ellenőrizze a postafiókját",
+    "confirmPassword": "Jelszó megerősítése",
+    "createAccount": "Fiók létrehozása",
+    "createAccountSubtitle": "Csatlakozzon a Property Management rendszerhez",
+    "emailAlreadyExists": "Ezzel az e-mail-címmel már létezik fiók.",
+    "firstName": "Keresztnév",
+    "firstNameRequired": "A keresztnév megadása kötelező",
+    "lastName": "Vezetéknév",
+    "lastNameRequired": "A vezetéknév megadása kötelező",
+    "nameRequired": "A keresztnév és a vezetéknév megadása kötelező.",
+    "passwordsDoNotMatch": "A jelszavak nem egyeznek",
+    "profile": "Profil",
+    "profileSaved": "A profil frissítve.",
+    "registrationFailed": "A regisztráció sikertelen",
+    "resetEmailSent": "Ha létezik fiók a(z) {{email}} címhez, elküldtük a jelszó-visszaállítási útmutatót.",
+    "resetPasswordSubtitle": "Adja meg e-mail-címét, és küldünk egy visszaállítási linket.",
+    "resetYourPassword": "Jelszó visszaállítása",
+    "saveProfileFailed": "A profil mentése nem sikerült",
+    "security": "Biztonság",
+    "sendResetLink": "Visszaállítási link küldése",
+    "serverError": "Szerverhiba. Kérjük, próbálja újra később.",
+    "signOutConfirm": "Biztosan ki szeretne jelentkezni?",
+    "signUp": "Regisztráció",
+    "unexpectedError": "Hiba történt",
+    "verificationSent": "Megerősítő linket küldtünk a(z) {{email}} címre."
   },
   "dashboard": {
     "title": "Iranyitopult",
@@ -416,7 +447,47 @@
     "detailFile": "Fájl",
     "detailCreated": "Létrehozva",
     "backToList": "← Dokumentumok",
-    "updatedAt": "Frissítve: {{date}}"
+    "updatedAt": "Frissítve: {{date}}",
+    "upload": {
+      "buttonLabel": "+ Feltöltés",
+      "categories": {
+        "contract": "Szerződés",
+        "correspondence": "Levelezés",
+        "financial": "Pénzügyi",
+        "insurance": "Biztosítás",
+        "invoice": "Számla",
+        "legal": "Jogi",
+        "maintenance": "Karbantartás",
+        "minutes": "Jegyzőkönyv",
+        "notice": "Értesítés",
+        "other": "Egyéb",
+        "policy": "Szabályzat",
+        "receipt": "Nyugta",
+        "report": "Jelentés"
+      },
+      "categoryLabel": "Kategória",
+      "categoryRequired": "Kérjük, válasszon kategóriát",
+      "descriptionLabel": "Leírás (nem kötelező)",
+      "descriptionPlaceholder": "A dokumentum rövid leírása",
+      "errorTitle": "A feltöltés sikertelen",
+      "fileLabel": "Fájl",
+      "fileRequired": "Kérjük, válasszon feltöltendő fájlt",
+      "fileTooLarge": "A fájl túl nagy (max. {{max}})",
+      "fileTypeNotAllowed": "Ez a fájltípus nem engedélyezett",
+      "pickFailed": "A fájlválasztó megnyitása nem sikerült",
+      "pickFile": "Fájlok tallózása",
+      "pickPhoto": "Fénykép kiválasztása",
+      "sessionExpired": "A munkamenet lejárt. Kérjük, jelentkezzen be újra.",
+      "submitButton": "Dokumentum feltöltése",
+      "successMessage": "A dokumentum sikeresen feltöltve.",
+      "successTitle": "Feltöltve",
+      "title": "Dokumentum feltöltése",
+      "titleLabel": "Cím",
+      "titlePlaceholder": "A dokumentum címe",
+      "titleRequired": "Kérjük, adja meg a címet",
+      "uploading": "Feltöltés...",
+      "uploadingPct": "Feltöltés {{pct}}%..."
+    }
   },
   "settings": {
     "title": "Beallitasok",
@@ -435,7 +506,8 @@
     "pleaseEnterTitle": "Kerem adjon meg cimet",
     "pleaseEnterDescription": "Kerem adjon meg leirast",
     "invalidEmailFormat": "Kerem adjon meg ervenyes e-mail cimet",
-    "nothingToSave": "Nincs mit menteni"
+    "nothingToSave": "Nincs mit menteni",
+    "unknown": "Ismeretlen hiba"
   },
   "offline": {
     "title": "Offline",

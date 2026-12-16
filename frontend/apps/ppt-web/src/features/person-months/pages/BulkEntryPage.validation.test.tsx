@@ -77,3 +77,51 @@ it('monthName uses Intl and capitalizes', () => {
   expect(monthName(1, 'de')).toBe('Januar');
   expect(monthName(11, 'cs')).toBe('Listopad');
 });
+
+it('saves only edited units for a period whose counts are not loaded', () => {
+  // The loaded counts belong to 2026-11. Switching to October must not write
+  // November's counts for every unit into October.
+  const { container, onSubmit } = renderPage();
+  fireEvent.change(container.querySelector('#bulk-month') as HTMLSelectElement, {
+    target: { value: '10' },
+  });
+
+  const submit = container.querySelector('button[type="submit"]') as HTMLButtonElement;
+  expect(submit.disabled).toBe(true);
+
+  const inputs = container.querySelectorAll('input[type="number"]');
+  expect((inputs[1] as HTMLInputElement).value).toBe('0');
+  fireEvent.change(inputs[0], { target: { value: '4' } });
+  expect(submit.disabled).toBe(false);
+
+  fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+  const buttons = screen.getAllByRole('button');
+  fireEvent.click(buttons[buttons.length - 1]);
+  expect(onSubmit).toHaveBeenCalledWith({
+    year: 2026,
+    month: 10,
+    entries: [{ unitId: 'u1', unitDesignation: 'A-1', personCount: 4 }],
+  });
+});
+
+it('reports period changes to a parent that reloads the counts', () => {
+  const onPeriodChange = vi.fn();
+  const { container } = render(
+    <BulkEntryPage
+      buildingName="Building"
+      units={units}
+      initialYear={2026}
+      initialMonth={11}
+      onSubmit={() => {}}
+      onBack={() => {}}
+      onPeriodChange={onPeriodChange}
+    />
+  );
+  fireEvent.change(container.querySelector('#bulk-month') as HTMLSelectElement, {
+    target: { value: '10' },
+  });
+  expect(onPeriodChange).toHaveBeenCalledWith(2026, 10);
+  // Counts stay those the parent supplies.
+  const inputs = container.querySelectorAll('input[type="number"]');
+  expect((inputs[1] as HTMLInputElement).value).toBe('3');
+});

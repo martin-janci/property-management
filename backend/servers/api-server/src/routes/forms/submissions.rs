@@ -302,8 +302,10 @@ pub(super) async fn list_submissions(
             Json(SubmissionListResponse {
                 submissions,
                 total,
-                page: query.page.unwrap_or(1),
-                per_page: query.per_page.unwrap_or(20),
+                // Echo the values the repository actually paged with (it
+                // clamps to page >= 1 and 1..=100 rows), not the raw input.
+                page: query.page.unwrap_or(1).max(1),
+                per_page: query.per_page.unwrap_or(20).clamp(1, 100),
             })
         })
         .map_err(|e| {
@@ -340,7 +342,7 @@ pub(super) async fn list_submissions(
 pub(super) async fn get_submission(
     State(state): State<AppState>,
     mut rls: RlsConnection,
-    Path((_id, submission_id)): Path<(Uuid, Uuid)>,
+    Path((id, submission_id)): Path<(Uuid, Uuid)>,
 ) -> Result<Json<SubmissionDetailResponse>, (StatusCode, Json<ErrorResponse>)> {
     let org_id = rls.tenant_id();
     let user_id = rls.user_id();
@@ -369,6 +371,13 @@ pub(super) async fn get_submission(
             })
         })
         .and_then(|submission| {
+            // Nested id: the submission must belong to the form in the path.
+            if submission.submission.form_id != id {
+                return Err((
+                    StatusCode::NOT_FOUND,
+                    Json(ErrorResponse::new("NOT_FOUND", "Submission not found")),
+                ));
+            }
             // Non-managers can only view their own submissions
             if !is_manager && submission.submission.submitted_by != user_id {
                 Err((
@@ -408,7 +417,7 @@ pub(super) async fn get_submission(
 pub(super) async fn review_submission(
     State(state): State<AppState>,
     mut rls: RlsConnection,
-    Path((_id, submission_id)): Path<(Uuid, Uuid)>,
+    Path((id, submission_id)): Path<(Uuid, Uuid)>,
     Json(req): Json<ReviewSubmissionRequest>,
 ) -> Result<Json<SubmissionDetailResponse>, (StatusCode, Json<ErrorResponse>)> {
     if !rls.role().is_manager() {
@@ -443,6 +452,33 @@ pub(super) async fn review_submission(
         review_notes: req.review_notes,
     };
 
+    // Nested id: the submission must belong to the form in the path (and to
+    // this organization) before it is updated.
+    match repo
+        .get_submission(&mut **rls.conn(), org_id, submission_id)
+        .await
+    {
+        Ok(Some(existing)) if existing.submission.form_id == id => {}
+        Ok(_) => {
+            rls.release().await;
+            return Err((
+                StatusCode::NOT_FOUND,
+                Json(ErrorResponse::new("NOT_FOUND", "Submission not found")),
+            ));
+        }
+        Err(e) => {
+            tracing::error!("Failed to get submission: {:?}", e);
+            rls.release().await;
+            return Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "INTERNAL_ERROR",
+                    "Failed to get submission",
+                )),
+            ));
+        }
+    }
+
     if let Err(e) = repo
         .review_submission(
             &mut **rls.conn(),
@@ -455,10 +491,22 @@ pub(super) async fn review_submission(
     {
         tracing::error!("Failed to review submission: {:?}", e);
         rls.release().await;
-        return Err((
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::new("NOT_FOUND", "Submission not found")),
-        ));
+        // Only a vanished row is a 404; a real database failure used to be
+        // reported as "Submission not found" too.
+        return Err(if matches!(e, sqlx::Error::RowNotFound) {
+            (
+                StatusCode::NOT_FOUND,
+                Json(ErrorResponse::new("NOT_FOUND", "Submission not found")),
+            )
+        } else {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "INTERNAL_ERROR",
+                    "Failed to review submission",
+                )),
+            )
+        });
     }
 
     // Get updated submission

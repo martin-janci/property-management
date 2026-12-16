@@ -51,7 +51,7 @@ async fn create_protocol(
             tracing::error!("Failed to create protocol: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -75,7 +75,7 @@ async fn list_protocols(
             tracing::error!("Failed to list protocols: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -105,7 +105,7 @@ async fn get_protocol(
             tracing::error!("Failed to get protocol: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -140,7 +140,7 @@ async fn update_protocol(
             tracing::error!("Failed to update protocol: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -175,7 +175,7 @@ async fn delete_protocol(
             tracing::error!("Failed to delete protocol: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }

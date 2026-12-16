@@ -18,6 +18,12 @@ interface BulkEntryPageProps {
   onSubmit: (data: BulkEntryFormData) => void;
   onBack: () => void;
   onDismissResults?: () => void;
+  /**
+   * Called when the manager picks another year/month. A parent that reloads
+   * `units[].currentPersonCount` for that period should pass it; without it
+   * the page only knows the counts of the initial period (see `periodLoaded`).
+   */
+  onPeriodChange?: (year: number, month: number) => void;
 }
 
 const currentYear = new Date().getFullYear();
@@ -49,6 +55,7 @@ export function BulkEntryPage({
   onSubmit,
   onBack,
   onDismissResults,
+  onPeriodChange,
 }: BulkEntryPageProps) {
   const { t, i18n } = useTranslation();
   const [year, setYear] = useState(initialYear ?? currentYear);
@@ -58,13 +65,36 @@ export function BulkEntryPage({
   // seeding a map once at mount left late-loading units without a count and
   // flagged them as invalid.
   const [entries, setEntries] = useState<Map<string, number>>(() => new Map());
+  const [errors, setErrors] = useState<Map<string, string>>(new Map());
+
+  // `units[].currentPersonCount` describes ONE period: the initial one, unless
+  // the parent reloads it via `onPeriodChange`. For any other period those
+  // counts are not that period's data, so they must be neither shown as the
+  // "current value" nor written back — submitting every unit used to overwrite
+  // the whole building's history for the picked month with the initial
+  // month's counts. There, only the units the manager edited are saved.
+  const periodLoaded =
+    onPeriodChange !== undefined ||
+    (year === (initialYear ?? currentYear) && month === (initialMonth ?? currentMonth));
+
   const countFor = (unitId: string): number => {
     const edited = entries.get(unitId);
     if (edited !== undefined) return edited;
+    if (!periodLoaded) return 0;
     const unit = units.find((u) => u.unitId === unitId);
     return unit?.currentPersonCount ?? unit?.personCount ?? 0;
   };
-  const [errors, setErrors] = useState<Map<string, string>>(new Map());
+
+  const submitUnits = periodLoaded ? units : units.filter((u) => entries.has(u.unitId));
+
+  const changePeriod = (nextYear: number, nextMonth: number) => {
+    setYear(nextYear);
+    setMonth(nextMonth);
+    // Edits belong to the period they were typed for.
+    setEntries(new Map());
+    setErrors(new Map());
+    onPeriodChange?.(nextYear, nextMonth);
+  };
   const [showConfirmation, setShowConfirmation] = useState(false);
 
   const handlePersonCountChange = (unitId: string, value: string) => {
@@ -121,7 +151,7 @@ export function BulkEntryPage({
     const data: BulkEntryFormData = {
       year,
       month,
-      entries: units.map((unit) => ({
+      entries: submitUnits.map((unit) => ({
         unitId: unit.unitId,
         unitDesignation: unit.unitDesignation,
         personCount: countFor(unit.unitId),
@@ -220,6 +250,14 @@ export function BulkEntryPage({
       {/* Description */}
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
         <p className="text-sm text-blue-800">{t('personMonths.bulkEntryDescription')}</p>
+        {!periodLoaded && (
+          <p className="mt-2 text-sm font-medium text-blue-900" role="status">
+            {t('personMonths.bulkEntryOtherPeriodNotice', {
+              month: monthName(initialMonth ?? currentMonth, i18n.language),
+              year: initialYear ?? currentYear,
+            })}
+          </p>
+        )}
       </div>
 
       {/* Form */}
@@ -234,7 +272,7 @@ export function BulkEntryPage({
               <select
                 id="bulk-year"
                 value={year}
-                onChange={(e) => setYear(Number.parseInt(e.target.value, 10))}
+                onChange={(e) => changePeriod(Number.parseInt(e.target.value, 10), month)}
                 disabled={isSubmitting}
                 className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50"
               >
@@ -252,7 +290,7 @@ export function BulkEntryPage({
               <select
                 id="bulk-month"
                 value={month}
-                onChange={(e) => setMonth(Number.parseInt(e.target.value, 10))}
+                onChange={(e) => changePeriod(year, Number.parseInt(e.target.value, 10))}
                 disabled={isSubmitting}
                 className="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50"
               >
@@ -317,7 +355,7 @@ export function BulkEntryPage({
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span className="text-sm text-gray-500">
-                          {unit.currentPersonCount !== undefined
+                          {periodLoaded && unit.currentPersonCount !== undefined
                             ? unit.currentPersonCount
                             : t('personMonths.noDataShort')}
                         </span>
@@ -402,7 +440,7 @@ export function BulkEntryPage({
           </button>
           <button
             type="submit"
-            disabled={isSubmitting || units.length === 0}
+            disabled={isSubmitting || submitUnits.length === 0}
             className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
           >
             {isSubmitting && (
@@ -422,7 +460,7 @@ export function BulkEntryPage({
             </h3>
             <p className="text-gray-600 mb-4">
               {t('personMonths.bulkEntryConfirmMessage', {
-                count: units.length,
+                count: submitUnits.length,
                 month: monthName(month, i18n.language),
                 year,
               })}
@@ -430,7 +468,7 @@ export function BulkEntryPage({
             <div className="bg-gray-50 rounded p-3 mb-4">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-600">{t('personMonths.bulkEntryUnitsCount')}</span>
-                <span className="font-medium">{units.length}</span>
+                <span className="font-medium">{submitUnits.length}</span>
               </div>
               <div className="flex justify-between text-sm mt-1">
                 <span className="text-gray-600">{t('personMonths.totalPersons')}</span>

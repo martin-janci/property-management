@@ -31,15 +31,9 @@ interface ApiFaultStatistics {
   statistics?: { open_count?: number | null; in_progress_count?: number | null };
 }
 
-interface ApiAnnouncementListResponse {
-  announcements: Array<{
-    id: string;
-    title: string;
-    status: string;
-    pinned: boolean;
-    published_at?: string | null;
-    created_at: string;
-  }>;
+/** `GET /api/v1/announcements/unread-count` (`UnreadCountResponse`, snake_case). */
+interface ApiAnnouncementUnreadCount {
+  unread_count?: number | null;
 }
 
 interface ApiUnreadMessages {
@@ -59,10 +53,13 @@ export function DashboardStatsSection({ mode: _mode, props: _props }: SectionCom
   const { t } = useTranslation();
   const onNavigate = useContext(NavigateContext);
 
-  const announcementsQuery = useApiQuery<ApiAnnouncementListResponse>(
-    ['dashboard', 'announcements'],
-    // The resident-readable list; `GET /announcements` is manager-only (403).
-    '/api/v1/announcements/published',
+  // The "new announcements" card shows the caller's UNREAD published
+  // announcements. It used to show the length of the first three published
+  // announcements, i.e. a number capped at 3 that never dropped after reading.
+  // The key matches the one AnnouncementDetailScreen invalidates on mark-read.
+  const announcementsUnreadQuery = useApiQuery<ApiAnnouncementUnreadCount>(
+    ['announcements', 'unread-count'],
+    '/api/v1/announcements/unread-count',
     { staleTime: 60_000 }
   );
   const faultsStatsQuery = useApiQuery<ApiFaultStatistics>(
@@ -79,13 +76,11 @@ export function DashboardStatsSection({ mode: _mode, props: _props }: SectionCom
     { staleTime: 30_000 }
   );
 
-  const announcements = (announcementsQuery.data?.announcements ?? []).slice(0, 3);
-
   const stats: DashboardStats = {
     pendingFaults:
       (faultsStatsQuery.data?.statistics?.open_count ?? 0) +
       (faultsStatsQuery.data?.statistics?.in_progress_count ?? 0),
-    unreadAnnouncements: announcements.length,
+    unreadAnnouncements: announcementsUnreadQuery.data?.unread_count ?? 0,
     activeVotes: parseVoteSummaries(votesQuery.data).filter((v) => v.status === 'active').length,
     unreadMessages:
       unreadMessagesQuery.data?.unreadCount ??

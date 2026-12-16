@@ -27,6 +27,8 @@ interface FormErrors {
   items?: string;
 }
 
+type NumericItemField = 'quantity' | 'unit_price' | 'tax_rate';
+
 /**
  * A line item plus a stable client-side row id. The id keys the editable list
  * so React reconciles rows by identity (not by array position); it is stripped
@@ -36,7 +38,23 @@ interface FormErrors {
  */
 interface InvoiceFormItem extends CreateInvoiceItem {
   _rowId: string;
+  /**
+   * The numeric inputs' text exactly as typed. Binding the inputs to the parsed
+   * numbers (`value={item.quantity || ''}` + `parseFloat(v) || 1`) rewrote the
+   * field while typing: "0" snapped to "1", so a quantity such as 0.5 could
+   * only be entered as 1.5, and a cleared field refilled itself.
+   */
+  _raw: Record<NumericItemField, string>;
 }
+
+const numberToText = (value: number | undefined): string =>
+  value === undefined || value === null || value === 0 ? '' : String(value);
+
+/** Parse a typed decimal; empty / invalid text is 0. Accepts a decimal comma. */
+const parseAmount = (text: string): number => {
+  const parsed = Number.parseFloat(text.replace(',', '.'));
+  return Number.isFinite(parsed) ? parsed : 0;
+};
 
 let rowIdSeq = 0;
 const makeRowId = (): string => {
@@ -48,7 +66,15 @@ const makeRowId = (): string => {
   return `row-${rowIdSeq}`;
 };
 
-const toFormItem = (item: CreateInvoiceItem): InvoiceFormItem => ({ ...item, _rowId: makeRowId() });
+const toFormItem = (item: CreateInvoiceItem): InvoiceFormItem => ({
+  ...item,
+  _rowId: makeRowId(),
+  _raw: {
+    quantity: numberToText(item.quantity),
+    unit_price: numberToText(item.unit_price),
+    tax_rate: numberToText(item.tax_rate),
+  },
+});
 
 export function InvoiceForm({
   units,
@@ -82,8 +108,15 @@ export function InvoiceForm({
       newErrors.due_date = t('financial.invoiceForm.dueDateRequired');
     }
 
-    if (items.length === 0 || items.every((item) => !item.description)) {
+    const describedItems = items.filter((item) => item.description.trim());
+    if (describedItems.length === 0) {
       newErrors.items = t('financial.invoiceForm.itemsRequired');
+    } else if (
+      describedItems.some(
+        (item) => !((item.quantity ?? 0) > 0) || item.unit_price < 0 || (item.tax_rate ?? 0) < 0
+      )
+    ) {
+      newErrors.items = t('financial.invoiceForm.itemAmountsInvalid');
     }
 
     setErrors(newErrors);
@@ -99,7 +132,7 @@ export function InvoiceForm({
 
     const validItems = items
       .filter((item) => item.description.trim())
-      .map(({ _rowId, ...item }) => item);
+      .map(({ _rowId, _raw, ...item }) => item);
 
     onSubmit({
       unit_id: unitId,
@@ -128,9 +161,22 @@ export function InvoiceForm({
     setItems(newItems);
   };
 
+  /** Keep the typed text for the input and the parsed number for totals/submit. */
+  const updateNumericItem = (index: number, field: NumericItemField, text: string) => {
+    const newItems = [...items];
+    const current = newItems[index];
+    newItems[index] = {
+      ...current,
+      [field]: parseAmount(text),
+      _raw: { ...current._raw, [field]: text },
+    };
+    setItems(newItems);
+    setErrors((prev) => ({ ...prev, items: undefined }));
+  };
+
   const calculateSubtotal = () => {
     return items.reduce((sum, item) => {
-      const quantity = item.quantity || 1;
+      const quantity = item.quantity ?? 0;
       const price = item.unit_price || 0;
       return sum + quantity * price;
     }, 0);
@@ -138,7 +184,7 @@ export function InvoiceForm({
 
   const calculateTax = () => {
     return items.reduce((sum, item) => {
-      const quantity = item.quantity || 1;
+      const quantity = item.quantity ?? 0;
       const price = item.unit_price || 0;
       const taxRate = item.tax_rate || 0;
       return sum + quantity * price * (taxRate / 100);
@@ -272,10 +318,8 @@ export function InvoiceForm({
                   type="number"
                   placeholder={t('financial.invoiceDetail.quantity')}
                   aria-label={t('financial.invoiceDetail.quantity')}
-                  value={item.quantity || ''}
-                  onChange={(e) =>
-                    updateItem(index, 'quantity', Number.parseFloat(e.target.value) || 1)
-                  }
+                  value={item._raw.quantity}
+                  onChange={(e) => updateNumericItem(index, 'quantity', e.target.value)}
                   min="0"
                   step="0.01"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
@@ -286,10 +330,8 @@ export function InvoiceForm({
                   type="number"
                   placeholder={t('financial.invoiceDetail.unitPrice')}
                   aria-label={t('financial.invoiceDetail.unitPrice')}
-                  value={item.unit_price || ''}
-                  onChange={(e) =>
-                    updateItem(index, 'unit_price', Number.parseFloat(e.target.value) || 0)
-                  }
+                  value={item._raw.unit_price}
+                  onChange={(e) => updateNumericItem(index, 'unit_price', e.target.value)}
                   min="0"
                   step="0.01"
                   className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
@@ -300,10 +342,8 @@ export function InvoiceForm({
                   type="number"
                   placeholder={t('financial.invoiceForm.taxRatePlaceholder')}
                   aria-label={t('financial.invoiceForm.taxRatePlaceholder')}
-                  value={item.tax_rate || ''}
-                  onChange={(e) =>
-                    updateItem(index, 'tax_rate', Number.parseFloat(e.target.value) || 0)
-                  }
+                  value={item._raw.tax_rate}
+                  onChange={(e) => updateNumericItem(index, 'tax_rate', e.target.value)}
                   min="0"
                   max="100"
                   step="0.1"

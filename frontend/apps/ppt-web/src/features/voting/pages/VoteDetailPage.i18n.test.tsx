@@ -36,6 +36,12 @@ vi.mock('@ppt/api-client', () => ({
   useAddVoteComment: () => h.mutation(),
 }));
 
+// The administration toolbar is manager-only; render as a manager.
+vi.mock('../../../contexts', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../contexts')>()),
+  useAuth: () => ({ user: { role: 'manager' } }),
+}));
+
 function renderPage() {
   return render(
     <ToastProvider>

@@ -84,7 +84,9 @@ export function HelpCenterScreen({ onNavigate }: HelpCenterScreenProps) {
                         userVote === 'helpful' && styles.feedbackActiveText,
                       ]}
                     >
-                      👍 {faq.helpful}
+                      {/* No count: the per-FAQ tallies are local seed values, not
+                          real aggregated votes, so they must not be shown as data. */}
+                      👍
                     </Text>
                   </Pressable>
                   <Pressable
@@ -100,7 +102,7 @@ export function HelpCenterScreen({ onNavigate }: HelpCenterScreenProps) {
                         userVote === 'not_helpful' && styles.feedbackActiveText,
                       ]}
                     >
-                      👎 {faq.notHelpful}
+                      👎
                     </Text>
                   </Pressable>
                 </View>

@@ -52,6 +52,14 @@ export interface AgencyDetail {
 export interface ListAgenciesParams {
   page?: number;
   page_size?: number;
+  /** Search by name or slug (server `ListQuery.search`). */
+  search?: string;
+  /** Filter by status (active | suspended). */
+  status?: string;
+  /**
+   * @deprecated The server reads `search`, not `q`. `listAgencies` still
+   * accepts `q` and forwards it as `search`.
+   */
   q?: string;
 }
 
@@ -60,7 +68,11 @@ export interface AdminPaginatedResponse<T> {
   total: number;
   page: number;
   page_size: number;
-  total_pages: number;
+  /**
+   * @deprecated Never sent by the server (`AgencyListResponse` is
+   * `{ items, total, page, page_size }`); derive it from `total / page_size`.
+   */
+  total_pages?: number;
 }
 
 // ============================================================

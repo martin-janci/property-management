@@ -12,6 +12,7 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 // ─────────────────────────────────────────────────────────────
 // Types & constants
@@ -29,26 +30,40 @@ export interface CronPickerProps {
 
 type SimplePreset = 'daily' | 'weekly' | 'monthly' | 'custom';
 
+/** i18n keys for a preset's tab label and its one-line description. */
 interface PresetDefinition {
-  label: string;
-  description: string;
+  labelKey: string;
+  descriptionKey: string;
 }
 
 const PRESETS: Record<SimplePreset, PresetDefinition> = {
-  daily: { label: 'Daily', description: 'Every day at the chosen time' },
-  weekly: { label: 'Weekly', description: 'Once a week on the chosen day' },
-  monthly: { label: 'Monthly', description: 'Once a month on the chosen day' },
-  custom: { label: 'Custom', description: 'Enter a cron expression manually' },
+  daily: {
+    labelKey: 'reports.schedule.form.frequencies.daily',
+    descriptionKey: 'reports.schedule.edit.cron.descDaily',
+  },
+  weekly: {
+    labelKey: 'reports.schedule.form.frequencies.weekly',
+    descriptionKey: 'reports.schedule.edit.cron.descWeekly',
+  },
+  monthly: {
+    labelKey: 'reports.schedule.form.frequencies.monthly',
+    descriptionKey: 'reports.schedule.edit.cron.descMonthly',
+  },
+  custom: {
+    labelKey: 'reports.schedule.edit.cron.custom',
+    descriptionKey: 'reports.schedule.edit.cron.descCustom',
+  },
 };
 
+/** Cron day-of-week values with their `reports.schedule.form.daysOfWeek.*` keys. */
 const DAYS_OF_WEEK = [
-  { value: '0', label: 'Sunday' },
-  { value: '1', label: 'Monday' },
-  { value: '2', label: 'Tuesday' },
-  { value: '3', label: 'Wednesday' },
-  { value: '4', label: 'Thursday' },
-  { value: '5', label: 'Friday' },
-  { value: '6', label: 'Saturday' },
+  { value: '0', labelKey: 'reports.schedule.form.daysOfWeek.sunday' },
+  { value: '1', labelKey: 'reports.schedule.form.daysOfWeek.monday' },
+  { value: '2', labelKey: 'reports.schedule.form.daysOfWeek.tuesday' },
+  { value: '3', labelKey: 'reports.schedule.form.daysOfWeek.wednesday' },
+  { value: '4', labelKey: 'reports.schedule.form.daysOfWeek.thursday' },
+  { value: '5', labelKey: 'reports.schedule.form.daysOfWeek.friday' },
+  { value: '6', labelKey: 'reports.schedule.form.daysOfWeek.saturday' },
 ];
 
 const HOURS = Array.from({ length: 24 }, (_, i) => ({
@@ -184,6 +199,7 @@ function parseCronDom(cron: string): string {
 // ─────────────────────────────────────────────────────────────
 
 export function CronPicker({ value, onChange, error, disabled }: CronPickerProps) {
+  const { t } = useTranslation();
   const [preset, setPreset] = useState<SimplePreset>(() => (value ? detectPreset(value) : 'daily'));
   const [hour, setHour] = useState(() => parseCronTime(value).hour);
   const [minute, setMinute] = useState(() => parseCronTime(value).minute);
@@ -298,13 +314,13 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
                   : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
           >
-            {PRESETS[p].label}
+            {t(PRESETS[p].labelKey)}
           </button>
         ))}
       </div>
 
       {/* Description */}
-      <p className="text-xs text-gray-500">{PRESETS[preset].description}</p>
+      <p className="text-xs text-gray-500">{t(PRESETS[preset].descriptionKey)}</p>
 
       {/* Simple preset controls */}
       {preset !== 'custom' && (
@@ -312,7 +328,7 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
           {/* Hour */}
           <div>
             <label htmlFor="cron-hour" className="block text-xs font-medium text-gray-700 mb-1">
-              Hour
+              {t('reports.schedule.edit.cron.hour')}
             </label>
             <select
               id="cron-hour"
@@ -332,7 +348,7 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
           {/* Minute */}
           <div>
             <label htmlFor="cron-minute" className="block text-xs font-medium text-gray-700 mb-1">
-              Minute
+              {t('reports.schedule.edit.cron.minute')}
             </label>
             <select
               id="cron-minute"
@@ -353,7 +369,7 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
           {preset === 'weekly' && (
             <div className="col-span-2">
               <label htmlFor="cron-dow" className="block text-xs font-medium text-gray-700 mb-1">
-                Day of week
+                {t('reports.schedule.form.dayOfWeekLabel')}
               </label>
               <select
                 id="cron-dow"
@@ -364,7 +380,7 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
               >
                 {DAYS_OF_WEEK.map((d) => (
                   <option key={d.value} value={d.value}>
-                    {d.label}
+                    {t(d.labelKey)}
                   </option>
                 ))}
               </select>
@@ -375,7 +391,7 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
           {preset === 'monthly' && (
             <div className="col-span-2">
               <label htmlFor="cron-dom" className="block text-xs font-medium text-gray-700 mb-1">
-                Day of month (1 – 31)
+                {t('reports.schedule.edit.cron.dayOfMonthRange')}
               </label>
               <input
                 id="cron-dom"
@@ -388,7 +404,7 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
                 className={`${selectClass} ${disabled ? '' : 'bg-white'}`}
               />
               <p className="mt-1 text-xs text-gray-400">
-                For shorter months the schedule runs on the last available day.
+                {t('reports.schedule.edit.cron.lastDayHint')}
               </p>
             </div>
           )}
@@ -402,9 +418,9 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
             htmlFor="cron-custom-expr"
             className="block text-xs font-medium text-gray-700 mb-1"
           >
-            Cron expression{' '}
+            {t('reports.schedule.edit.cron.expressionLabel')}{' '}
             <span className="text-gray-400 font-normal">
-              (minute hour day-of-month month day-of-week)
+              {t('reports.schedule.edit.cron.fieldsHint')}
             </span>
           </label>
           <input
@@ -421,13 +437,16 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
           />
           {!customValid && customExpr && (
             <p className="mt-1 text-xs text-red-600">
-              Invalid cron — use 5 fields, e.g. <code className="font-mono">0 8 * * 1</code>
+              {t('reports.schedule.edit.cron.invalid', { example: '0 8 * * 1' })}
             </p>
           )}
           <p className="mt-1 text-xs text-gray-400">
-            Examples: <code className="font-mono">0 8 * * *</code> (daily 8am) &nbsp;·&nbsp;{' '}
-            <code className="font-mono">30 17 * * 5</code> (Fri 17:30) &nbsp;·&nbsp;{' '}
-            <code className="font-mono">0 6 1 * *</code> (1st of month 6am)
+            {t('reports.schedule.edit.cron.examples')} <code className="font-mono">0 8 * * *</code>{' '}
+            ({t('reports.schedule.edit.cron.exDaily')}) &nbsp;·&nbsp;{' '}
+            <code className="font-mono">30 17 * * 5</code> (
+            {t('reports.schedule.edit.cron.exFriday')}) &nbsp;·&nbsp;{' '}
+            <code className="font-mono">0 6 1 * *</code> (
+            {t('reports.schedule.edit.cron.exMonthly')})
           </p>
         </div>
       )}
@@ -435,7 +454,7 @@ export function CronPicker({ value, onChange, error, disabled }: CronPickerProps
       {/* Expression preview */}
       {previewCron && (
         <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 rounded-md border border-gray-200">
-          <span className="text-xs text-gray-500">Expression:</span>
+          <span className="text-xs text-gray-500">{t('reports.schedule.edit.cron.preview')}</span>
           <code className="text-xs font-mono text-gray-800">{previewCron}</code>
         </div>
       )}

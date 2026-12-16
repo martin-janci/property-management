@@ -26,8 +26,14 @@ import SellPage from './page';
 // the network call.
 vi.mock('@/lib/realtor-api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/realtor-api')>();
-  return { ...actual, createListing: vi.fn() };
+  return { ...actual, createListing: vi.fn(), updateListing: vi.fn() };
 });
+
+// The wizard reads the auth state to warn anonymous visitors up front; the
+// submit flow under test runs as a signed-in user.
+vi.mock('@/lib/auth-context', () => ({
+  useAuth: () => ({ isAuthenticated: true, isLoading: false }),
+}));
 
 // Override the global next-intl mock (src/test/setup.tsx) to add `t.rich`,
 // which the step-5 terms label uses — the setup mock's `t` has no `.rich`.
@@ -155,7 +161,10 @@ describe('SellPage — Publish persists the listing', () => {
     fireEvent.click(screen.getByRole('button', { name: 'publish' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('nope');
+    // Translated off the error code (`realtor.errorRequestFailed`), never the
+    // developer-facing English `message`.
+    expect(alert).toHaveTextContent('errorRequestFailed');
+    expect(alert).not.toHaveTextContent('nope');
     // Wizard remains — the success screen was NOT shown.
     expect(screen.queryByText('submittedTitle')).not.toBeInTheDocument();
   });
@@ -234,10 +243,22 @@ describe('SellPage — Publish persists the listing', () => {
     fillWizardToPublish();
 
     fireEvent.click(screen.getByRole('button', { name: 'publish' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('boom');
+    expect(await screen.findByRole('alert')).toHaveTextContent('errorRequestFailed');
 
     fireEvent.click(screen.getByRole('button', { name: 'publish' }));
     expect(await screen.findByText('submittedTitle')).toBeInTheDocument();
     expect(mockCreateListing).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks the visitor to sign in when the POST answers 401', async () => {
+    mockCreateListing.mockRejectedValue(new RealtorApiError('Request failed (401)', 401));
+    render(<SellPage />);
+    fillWizardToPublish();
+
+    fireEvent.click(screen.getByRole('button', { name: 'publish' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('signInRequired');
+    expect(alert).not.toHaveTextContent('401');
   });
 });

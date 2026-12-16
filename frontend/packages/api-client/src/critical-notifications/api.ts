@@ -15,6 +15,7 @@ const API_BASE = '/api/v1';
 
 interface FetchOptions {
   accessToken: string;
+  /** @deprecated Ignored: the server no longer reads `X-Tenant-Context`. */
   tenantContext?: string;
 }
 
@@ -23,9 +24,9 @@ function getHeaders(options: FetchOptions): HeadersInit {
     'Content-Type': 'application/json',
     Authorization: `Bearer ${options.accessToken}`,
   };
-  if (options.tenantContext) {
-    headers['X-Tenant-Context'] = options.tenantContext;
-  }
+  // `options.tenantContext` is intentionally not sent: the server deleted the
+  // client-supplied `X-Tenant-Context` header (it let callers forge tenancy)
+  // and resolves the tenant from the request Host + verified JWT instead.
   return headers;
 }
 
@@ -35,7 +36,9 @@ function getHeaders(options: FetchOptions): HeadersInit {
 async function getErrorMessage(response: Response, defaultMessage: string): Promise<string> {
   try {
     const error = await response.json();
-    return error.error?.message || defaultMessage;
+    // Backend `ErrorResponse` is `{ code, message }`; keep the legacy nested
+    // `{ error: { message } }` shape as a fallback.
+    return error.message || error.error?.message || defaultMessage;
   } catch {
     return defaultMessage;
   }

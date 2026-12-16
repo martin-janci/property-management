@@ -5,6 +5,7 @@
  */
 
 import { AgencyDashboard } from '@/components/agency';
+import { ProtectedRoute } from '@/components/auth';
 import { Footer, Header } from '@/components/ui';
 
 export default function AgencyPage() {
@@ -12,7 +13,11 @@ export default function AgencyPage() {
     <div className="page">
       <Header />
       <main>
-        <AgencyDashboard />
+        {/* Signed-in only: anonymous visitors get the sign-in prompt instead
+            of a generic "failed to load" from the 401 on /agencies/me. */}
+        <ProtectedRoute>
+          <AgencyDashboard />
+        </ProtectedRoute>
       </main>
       <Footer />
     </div>

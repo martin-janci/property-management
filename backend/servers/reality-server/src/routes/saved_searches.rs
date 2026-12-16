@@ -48,6 +48,54 @@ pub struct RunSavedSearchResponse {
     pub listings: Vec<PublicListingSummary>,
 }
 
+/// `portal_saved_searches.name` is `VARCHAR(255)`.
+const MAX_SAVED_SEARCH_NAME_LEN: usize = 255;
+/// Upper bound on the serialised `criteria` JSON. Real criteria are a dozen
+/// scalar filters; the cap stops an account from parking arbitrary blobs that
+/// the alert worker then loads on every poll.
+const MAX_SAVED_SEARCH_CRITERIA_BYTES: usize = 8 * 1024;
+/// Cadences the alert worker understands (`services::saved_search_alerts`).
+const ALLOWED_ALERT_FREQUENCIES: &[&str] = &["instant", "daily", "weekly"];
+
+/// Validate the user-supplied fields of a saved search (create and update).
+///
+/// Without this a blank name was stored, an over-long name or frequency hit
+/// the column width and surfaced as an opaque `500`, an unknown frequency was
+/// stored and silently treated as `daily`, and `criteria` accepted any JSON of
+/// any size.
+fn validate_saved_search_fields(
+    name: Option<&str>,
+    criteria: Option<&serde_json::Value>,
+    alert_frequency: Option<&str>,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    let bad_request = |msg: &str| (axum::http::StatusCode::BAD_REQUEST, msg.to_string());
+
+    if let Some(name) = name {
+        if name.trim().is_empty() {
+            return Err(bad_request("name must not be empty"));
+        }
+        if name.chars().count() > MAX_SAVED_SEARCH_NAME_LEN {
+            return Err(bad_request("name is too long (max 255 characters)"));
+        }
+    }
+    if let Some(criteria) = criteria {
+        if !criteria.is_object() {
+            return Err(bad_request("criteria must be a JSON object"));
+        }
+        if criteria.to_string().len() > MAX_SAVED_SEARCH_CRITERIA_BYTES {
+            return Err(bad_request("criteria is too large"));
+        }
+    }
+    if let Some(frequency) = alert_frequency {
+        if !ALLOWED_ALERT_FREQUENCIES.contains(&frequency) {
+            return Err(bad_request(
+                "alert_frequency must be one of: instant, daily, weekly",
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Map a typed [`SavedSearchError`] to a client-facing `(status, body)`.
 ///
 /// The HTTP status is derived from the **enum discriminant**, never from the
@@ -114,6 +162,12 @@ pub async fn create_saved_search(
     principal: PortalPrincipal,
     Json(data): Json<CreatePortalSavedSearch>,
 ) -> Result<(axum::http::StatusCode, Json<PortalSavedSearch>), (axum::http::StatusCode, String)> {
+    validate_saved_search_fields(
+        Some(data.name.as_str()),
+        Some(&data.criteria),
+        Some(data.alert_frequency.as_str()),
+    )?;
+
     let search = state
         .reality_portal_repo
         .create_saved_search(principal.user_id, data)
@@ -177,6 +231,12 @@ pub async fn update_saved_search(
     Path(id): Path<Uuid>,
     Json(data): Json<UpdatePortalSavedSearch>,
 ) -> Result<Json<PortalSavedSearch>, (axum::http::StatusCode, String)> {
+    validate_saved_search_fields(
+        data.name.as_deref(),
+        data.criteria.as_ref(),
+        data.alert_frequency.as_deref(),
+    )?;
+
     let search = state
         .reality_portal_repo
         .update_saved_search(id, principal.user_id, data)

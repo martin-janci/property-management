@@ -253,15 +253,47 @@ pub async fn suspend_organization(
         .suspend_organization(org_id, admin_id, &req.reason)
         .await
     {
-        Ok(Some(org)) => org,
+        Ok(Some(org)) => Some(org),
         Ok(None) => {
-            return Err((
-                StatusCode::NOT_FOUND,
-                Json(ErrorResponse::new(
-                    "ORG_NOT_FOUND",
-                    "Organization not found or already suspended",
-                )),
-            ));
+            // Not an active org. If it is ALREADY suspended, fall through to
+            // the session cascade instead of answering 404: a cascade that
+            // partially failed tells the operator to "retry the suspension",
+            // and that retry could never re-run the cascade before.
+            let existing = state
+                .platform_admin_repo
+                .get_organization_detail(org_id)
+                .await
+                .map_err(|e| {
+                    tracing::error!(error = %e, "Failed to load organization for suspend");
+                    (
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                        Json(ErrorResponse::new(
+                            "DATABASE_ERROR",
+                            "Failed to suspend organization",
+                        )),
+                    )
+                })?;
+            match existing {
+                Some(org) if org.status == "suspended" => None,
+                Some(_) => {
+                    return Err((
+                        StatusCode::CONFLICT,
+                        Json(ErrorResponse::new(
+                            "ORG_NOT_ACTIVE",
+                            "Organization is not active and cannot be suspended",
+                        )),
+                    ));
+                }
+                None => {
+                    return Err((
+                        StatusCode::NOT_FOUND,
+                        Json(ErrorResponse::new(
+                            "ORG_NOT_FOUND",
+                            "Organization not found",
+                        )),
+                    ));
+                }
+            }
         }
         Err(e) => {
             tracing::error!(error = %e, "Failed to suspend organization");

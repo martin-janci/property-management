@@ -366,12 +366,20 @@ pub(super) async fn verify_edd_document(
             req.rejection_reason.as_deref(),
         )
         .await
-        .map_err(|e| {
-            tracing::error!("Failed to verify EDD document: {}", e);
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                "Failed to verify document".to_string(),
-            )
+        .map_err(|e| match e {
+            // The update is keyed on (doc_id, edd_id): no row means the document
+            // does not exist under this EDD record — a client error, not a 500.
+            sqlx::Error::RowNotFound => (
+                StatusCode::NOT_FOUND,
+                format!("EDD document {} not found", doc_id),
+            ),
+            e => {
+                tracing::error!("Failed to verify EDD document: {}", e);
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "Failed to verify document".to_string(),
+                )
+            }
         })?;
 
     write_compliance_audit(
@@ -495,7 +503,7 @@ pub(super) async fn complete_edd(
     ))?;
 
     // Verify the EDD record exists and belongs to the caller's organization
-    state
+    let existing = state
         .edd_repo
         .get_edd(edd_id, org_id)
         .await
@@ -510,6 +518,16 @@ pub(super) async fn complete_edd(
             StatusCode::NOT_FOUND,
             format!("EDD record {} not found", edd_id),
         ))?;
+
+    // Completion is a one-way transition: re-completing would overwrite the
+    // original `completed_at` / `completed_by` attribution (and re-approve the
+    // linked AML assessment), falsifying the compliance trail.
+    if existing.status == db::models::compliance::EddStatus::Completed {
+        return Err((
+            StatusCode::CONFLICT,
+            "EDD record is already completed".to_string(),
+        ));
+    }
 
     let edd = state
         .edd_repo

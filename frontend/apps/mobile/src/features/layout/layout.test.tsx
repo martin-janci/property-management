@@ -499,21 +499,13 @@ describe('DashboardStatsSection stat arithmetic', () => {
   it('computes rendered stat values from mocked per-endpoint query results', async () => {
     // Wire up useApiQuery to return distinct data per endpoint key.
     // Call order matches DashboardStatsSection's 4 useApiQuery calls:
-    //   1. ['dashboard', 'announcements']   → /api/v1/announcements
+    //   1. ['announcements', 'unread-count'] → /api/v1/announcements/unread-count
     //   2. ['dashboard', 'faults-stats']    → /api/v1/faults/statistics
     //   3. ['dashboard', 'votes']           → /api/v1/voting
     //   4. ['dashboard', 'unread-messages'] → /api/v1/messages/unread-count
 
-    // 3 announcements → unreadAnnouncements = 3
-    const announcementsResult = queryResult({
-      data: {
-        announcements: [
-          { id: '1', title: 'Ann A', status: 'published', pinned: false, created_at: '2026-01-01' },
-          { id: '2', title: 'Ann B', status: 'published', pinned: false, created_at: '2026-01-02' },
-          { id: '3', title: 'Ann C', status: 'published', pinned: false, created_at: '2026-01-03' },
-        ],
-      },
-    });
+    // unread_count = 3 → unreadAnnouncements = 3
+    const announcementsResult = queryResult({ data: { unread_count: 3 } });
     // open=2, in_progress=1 → pendingFaults = 3
     const faultsResult = queryResult({
       data: { statistics: { open_count: 2, in_progress_count: 1 } },
@@ -544,7 +536,7 @@ describe('DashboardStatsSection stat arithmetic', () => {
     await render(<DashboardStatsSection />);
 
     // pendingFaults = open_count(2) + in_progress_count(1) = 3
-    // unreadAnnouncements = announcements.slice(0,3).length = 3
+    // unreadAnnouncements = unread_count = 3
     // Both show '3'; getAllByText confirms at least two cards with that value
     expect(screen.getAllByText('3').length).toBeGreaterThanOrEqual(1);
 

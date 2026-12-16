@@ -608,6 +608,7 @@ async fn get_metrics_summary(
     Query(query): Query<MetricsSummaryQuery>,
 ) -> ApiResult<Json<PortfolioMetricsSummary>> {
     verify_portfolio(&state, &auth, portfolio_id).await?;
+    let org_id = get_org_id(&auth)?;
     let period_start =
         chrono::NaiveDate::parse_from_str(&query.period_start, "%Y-%m-%d").map_err(|_| {
             (
@@ -631,7 +632,7 @@ async fn get_metrics_summary(
 
     let summary = state
         .portfolio_performance_repo
-        .get_portfolio_metrics_summary(portfolio_id, period_start, period_end)
+        .get_portfolio_metrics_summary(portfolio_id, org_id, period_start, period_end)
         .await
         .map_err(internal_error)?;
 
@@ -789,6 +790,7 @@ async fn get_dashboard_summary(
     Query(query): Query<DashboardQuery>,
 ) -> ApiResult<Json<DashboardSummary>> {
     verify_portfolio(&state, &auth, portfolio_id).await?;
+    let org_id = get_org_id(&auth)?;
     let as_of_date = query
         .as_of_date
         .and_then(|s| chrono::NaiveDate::parse_from_str(&s, "%Y-%m-%d").ok())
@@ -796,7 +798,7 @@ async fn get_dashboard_summary(
 
     let summary = state
         .portfolio_performance_repo
-        .get_dashboard_summary(portfolio_id, as_of_date)
+        .get_dashboard_summary(portfolio_id, org_id, as_of_date)
         .await
         .map_err(internal_error)?;
 

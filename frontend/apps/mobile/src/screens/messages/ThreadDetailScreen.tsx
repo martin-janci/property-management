@@ -161,6 +161,23 @@ export function toUiMessages(
     });
 }
 
+/** Page size requested from `GET .../threads/{id}` (the api-server caps at 100). */
+export const MESSAGE_PAGE_SIZE = 100;
+
+/**
+ * Offset of the newest page of a thread, or `null` when the first page already
+ * holds every message (or the body carries no usable `messageCount`).
+ * Exported for unit testing.
+ */
+export function latestPageOffset(data: unknown): number | null {
+  if (typeof data !== 'object' || data === null) return null;
+  const count = (data as Record<string, unknown>)[
+    'messageCount' satisfies keyof ThreadDetailResponse
+  ];
+  if (typeof count !== 'number' || !Number.isFinite(count)) return null;
+  return count > MESSAGE_PAGE_SIZE ? Math.floor(count) - MESSAGE_PAGE_SIZE : null;
+}
+
 interface ThreadDetailScreenProps {
   threadId?: string;
   participantName?: string;
@@ -176,11 +193,42 @@ export function ThreadDetailScreen({
   const { user } = useAuth();
   const [draft, setDraft] = useState('');
 
-  const { data, isLoading, error, refetch, isFetching } = useApiQuery<unknown>(
+  // `GET .../threads/{id}` pages messages OLDEST-first (`ORDER BY created_at
+  // ASC LIMIT ? OFFSET ?`, default 50, max 100). Reading only the first page
+  // froze a long conversation on its oldest messages: anything past the page
+  // size — including the message the user just sent — never rendered. Read the
+  // first page for `messageCount`, and when the thread is longer than a page
+  // read the LAST page instead.
+  const firstPage = useApiQuery<unknown>(
     ['messages', 'thread', threadId],
-    `/api/v1/messages/threads/${threadId ?? ''}`,
+    `/api/v1/messages/threads/${threadId ?? ''}?limit=${MESSAGE_PAGE_SIZE}`,
     { staleTime: 15_000, enabled: !!threadId }
   );
+  const tailOffset = latestPageOffset(firstPage.data);
+  const tailPage = useApiQuery<unknown>(
+    ['messages', 'thread', threadId, 'tail', tailOffset],
+    `/api/v1/messages/threads/${threadId ?? ''}?limit=${MESSAGE_PAGE_SIZE}&offset=${tailOffset ?? 0}`,
+    {
+      staleTime: 15_000,
+      enabled: !!threadId && tailOffset !== null,
+      // Keep the previous tail on screen while the next one loads (the offset,
+      // and so the query key, moves every time a message is added).
+      placeholderData: (previous: unknown) => previous,
+    }
+  );
+  const hasTail = tailOffset !== null;
+  const data = hasTail ? tailPage.data : firstPage.data;
+  const isLoading = firstPage.isLoading || (hasTail && tailPage.isLoading);
+  const error = firstPage.error ?? (hasTail ? tailPage.error : null);
+  const isFetching = firstPage.isFetching || (hasTail && tailPage.isFetching);
+  const refetchFirstPage = firstPage.refetch;
+  const refetchTailPage = tailPage.refetch;
+  const refetch = useCallback(async () => {
+    // Refetching the first page refreshes `messageCount`; when it grew, the
+    // tail query key changes and fetches by itself. Otherwise refresh the tail.
+    const first = await refetchFirstPage();
+    if (hasTail && latestPageOffset(first?.data) === tailOffset) await refetchTailPage();
+  }, [refetchFirstPage, refetchTailPage, hasTail, tailOffset]);
 
   const sendMessage = useApiMutation<unknown, { content: string }>(
     `/api/v1/messages/threads/${threadId ?? ''}/messages`,

@@ -515,7 +515,7 @@ async fn mark_read_succeeds(pool: PgPool) {
         )
         .await;
 
-    assert_eq!(resp.status, StatusCode::OK, "body: {}", resp.text());
+    assert_eq!(resp.status, StatusCode::NO_CONTENT, "body: {}", resp.text());
 }
 
 // ---------------------------------------------------------------------------
@@ -539,7 +539,7 @@ async fn acknowledge_announcement_succeeds(pool: PgPool) {
         )
         .await;
 
-    assert_eq!(resp.status, StatusCode::OK, "body: {}", resp.text());
+    assert_eq!(resp.status, StatusCode::NO_CONTENT, "body: {}", resp.text());
 }
 
 // ---------------------------------------------------------------------------

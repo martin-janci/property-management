@@ -781,6 +781,8 @@
       "publish": "Zverejniť inzerát",
       "publishing": "Zverejňujem…",
       "submitFailed": "Zverejnenie zlyhalo, skúste znova.",
+      "signInRequired": "Na zverejnenie inzerátu sa musíte prihlásiť.",
+      "signInCta": "Prihlásiť sa",
       "submittedTitle": "Váš inzerát bol odoslaný!",
       "submittedBody": "Po overení bude zverejnený do 2 hodín.",
       "submittedCta": "Pridať ďalší inzerát",
@@ -1604,6 +1606,7 @@
     "errorNetwork": "Chyba siete. Skúste to znova.",
     "errorMalformed": "Server vrátil neočakávanú odpoveď. Skúste to znova.",
     "errorRequestFailed": "Požiadavka zlyhala ({status}). Skúste to znova.",
-    "errorNotImplemented": "Táto funkcia zatiaľ nie je dostupná. Kontaktujte podporu."
+    "errorNotImplemented": "Táto funkcia zatiaľ nie je dostupná. Kontaktujte podporu.",
+    "errorTooManyAttempts": "Príliš veľa pokusov. Počkajte minútu a skúste to znova."
   }
 }

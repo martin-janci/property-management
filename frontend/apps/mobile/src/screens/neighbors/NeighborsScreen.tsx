@@ -75,6 +75,55 @@ export function selectBuilding(data: BuildingsPaginatedResponse | undefined): {
 }
 
 /**
+ * Resolve the building whose neighbours the resident may see.
+ *
+ * `GET /api/v1/buildings/{id}/neighbors` answers with an EMPTY list unless the
+ * caller lives in that building, and `GET /api/v1/buildings` lists every
+ * building of the organization (newest first). Taking the first one therefore
+ * left the directory — and the "new message" recipient list — empty for every
+ * resident whose building is not the organization's newest. The caller's own
+ * units (`GET /api/v1/users/me/units`, camelCase `MyUnit[]`) name the right
+ * building; an active association wins over an ended one. The organization's
+ * first building is only a fallback for callers without a unit.
+ */
+export function selectOwnBuilding(
+  myUnits: unknown,
+  buildings: BuildingsPaginatedResponse | undefined
+): {
+  buildingId: string | undefined;
+  buildingName: string | undefined;
+} {
+  const rows = Array.isArray(myUnits) ? myUnits : [];
+  let own: { id: string; name: string | undefined } | undefined;
+  for (const row of rows) {
+    const r = row as {
+      association?: { isActive?: unknown };
+      unit?: { buildingId?: unknown };
+      building?: { id?: unknown; name?: unknown };
+    } | null;
+    const id =
+      typeof r?.unit?.buildingId === 'string' && r.unit.buildingId
+        ? r.unit.buildingId
+        : typeof r?.building?.id === 'string' && r.building.id
+          ? r.building.id
+          : undefined;
+    if (!id) continue;
+    const name = typeof r?.building?.name === 'string' ? r.building.name : undefined;
+    if (r?.association?.isActive !== false) {
+      own = { id, name };
+      break;
+    }
+    own ??= { id, name };
+  }
+  if (own) return { buildingId: own.id, buildingName: own.name || undefined };
+  return selectBuilding(buildings);
+}
+
+/** Query key + path of the caller's own units (shared with PersonMonthsScreen). */
+export const MY_UNITS_QUERY_KEY = ['my-units', 'list'] as const;
+export const MY_UNITS_PATH = '/api/v1/users/me/units';
+
+/**
  * Privacy-aware filter: keeps only neighbours whose `is_visible` flag is
  * true (i.e. residents who have opted into the directory).
  *
@@ -134,7 +183,14 @@ export function NeighborsScreen(_props: NeighborsScreenProps) {
     { enabled: !!tenantId }
   );
 
-  const { buildingId, buildingName } = selectBuilding(buildingsQuery.data);
+  // The neighbours endpoint only answers for a building the caller lives in,
+  // so resolve it from the caller's own units (see `selectOwnBuilding`).
+  const unitsQuery = useApiQuery<unknown>(MY_UNITS_QUERY_KEY, MY_UNITS_PATH, {
+    staleTime: 60_000,
+  });
+  const { buildingId, buildingName } = unitsQuery.isLoading
+    ? { buildingId: undefined, buildingName: undefined }
+    : selectOwnBuilding(unitsQuery.data, buildingsQuery.data);
 
   // Fetch neighbors once we have a building id
   const neighborsQuery = useApiQuery<NeighborsResponse>(
@@ -143,7 +199,7 @@ export function NeighborsScreen(_props: NeighborsScreenProps) {
     { enabled: !!buildingId }
   );
 
-  const isLoading = buildingsQuery.isLoading || neighborsQuery.isLoading;
+  const isLoading = unitsQuery.isLoading || buildingsQuery.isLoading || neighborsQuery.isLoading;
   const error = buildingsQuery.error ?? neighborsQuery.error;
 
   const onRefresh = useCallback(() => {

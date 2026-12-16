@@ -56,6 +56,19 @@ describe('ListingForm — numeric field validation', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  // `rooms` is an `i32` on the server; "2.5" fails request deserialization.
+  it('rejects a fractional room count and does not submit', () => {
+    const onSubmit = vi.fn();
+    render(<ListingForm submitLabel="Save" onSubmit={onSubmit} />);
+
+    fillRequiredFields();
+    fireEvent.change(screen.getByLabelText(/Rooms/i), { target: { value: '2.5' } });
+    submit();
+
+    expect(screen.getByText('errorRoomsInvalid')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('never forwards NaN for a non-numeric area value', () => {
     const onSubmit = vi.fn();
     render(<ListingForm submitLabel="Save" onSubmit={onSubmit} />);

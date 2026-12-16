@@ -6,32 +6,32 @@
  */
 
 import { useLocale, useTranslations } from 'next-intl';
+import { useEffect, useState } from 'react';
 import { Footer, Header } from '@/components/ui';
+import { formatDate } from '@/lib/format';
+import { fetchArticles, type JournalArticle } from './_articles';
 import { journalEmptyCopy } from './_empty';
-import { EDITORS_PICKS, MOCK_ARTICLES, MOST_READ } from './_mock';
 
-// NOTE: MOCK_ARTICLES (titles, excerpts, bylines, dates) are design-review
-// scaffolding — the journal has no CMS / reality-server feed yet (screen-map
-// docs/screens/reality/journal.md → endpoints: []). They are gated to local
-// development (see JournalPage below) so no deployed build ships fabricated
-// editorial content as if it were real; deployed builds render the honest
-// "coming soon" state from `_empty.ts` instead. When the real feed lands these
-// records will carry their own locale field and `articles` becomes a data
-// hook. The page chrome (h1, section headings, newsletter form) is localised
-// via pages.journal.*; the placeholder empty-state copy is co-located in
-// `_empty.ts` so the whole pre-CMS layer is removed together.
-
-// TODO: replace article cards with @ppt/ui-kit/Card once available
+// The index is fed by reality-server's public `GET /api/v1/articles` (see
+// `_articles.ts`). An empty feed — or an unreachable API — renders the honest
+// "coming soon" state from `_empty.ts`; no placeholder articles are ever
+// shown. The page chrome (h1, section headings, newsletter form) is localised
+// via pages.journal.*.
 
 function ArticleCard({
   article,
   variant = 'default',
 }: {
-  article: (typeof MOCK_ARTICLES)[0];
+  article: JournalArticle;
   variant?: 'featured' | 'default' | 'compact';
 }) {
+  const locale = useLocale();
   const isFeatured = variant === 'featured';
   const isCompact = variant === 'compact';
+  const published = article.publishedAt
+    ? formatDate(article.publishedAt, locale, { dateStyle: 'medium' })
+    : '';
+  const byline = [article.author, published].filter(Boolean).join(' · ');
 
   return (
     <article
@@ -45,7 +45,7 @@ function ArticleCard({
         alignItems: isCompact ? 'center' : 'initial',
       }}
     >
-      {!isCompact && (
+      {!isCompact && article.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={article.imageUrl}
@@ -53,7 +53,7 @@ function ArticleCard({
           style={{ width: '100%', height: isFeatured ? 360 : 200, objectFit: 'cover' }}
         />
       )}
-      {isCompact && (
+      {isCompact && article.imageUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={article.imageUrl}
@@ -62,19 +62,21 @@ function ArticleCard({
         />
       )}
       <div style={{ padding: isCompact ? '8px 0' : 20 }}>
-        <span
-          style={{
-            display: 'inline-block',
-            fontSize: '0.75rem',
-            fontWeight: 600,
-            color: 'var(--ppt-color-primary, #2563eb)',
-            textTransform: 'uppercase',
-            letterSpacing: '.5px',
-            marginBottom: 6,
-          }}
-        >
-          {article.category}
-        </span>
+        {article.category && (
+          <span
+            style={{
+              display: 'inline-block',
+              fontSize: '0.75rem',
+              fontWeight: 600,
+              color: 'var(--ppt-color-primary, #2563eb)',
+              textTransform: 'uppercase',
+              letterSpacing: '.5px',
+              marginBottom: 6,
+            }}
+          >
+            {article.category}
+          </span>
+        )}
         <h3
           style={{
             fontSize: isFeatured ? '1.375rem' : isCompact ? '0.9375rem' : '1.0625rem',
@@ -86,7 +88,7 @@ function ArticleCard({
         >
           {article.title}
         </h3>
-        {!isCompact && (
+        {!isCompact && article.excerpt && (
           <p
             style={{
               fontSize: '0.875rem',
@@ -98,9 +100,11 @@ function ArticleCard({
             {article.excerpt}
           </p>
         )}
-        <div style={{ fontSize: '0.8125rem', color: 'var(--ppt-fg-muted, #9ca3af)' }}>
-          {article.author} · {article.readMin} min čítania
-        </div>
+        {byline && (
+          <div style={{ fontSize: '0.8125rem', color: 'var(--ppt-fg-muted, #9ca3af)' }}>
+            {byline}
+          </div>
+        )}
       </div>
     </article>
   );
@@ -110,18 +114,27 @@ export default function JournalPage() {
   const t = useTranslations('pages.journal');
   const locale = useLocale();
 
-  // Gate the placeholder articles to local development (same convention as the
-  // DevPanel / MSW mocks in DevPanelMount.tsx): deployed builds get an empty
-  // feed and show the honest "coming soon" state below instead of fabricated
-  // bylines and dates. Replace with the real data hook when the feed ships.
-  const articles = process.env.NODE_ENV === 'development' ? MOCK_ARTICLES : [];
-  const hasArticles = articles.length > 0;
+  // `null` while the first request is in flight; an API failure degrades to
+  // the empty feed (the "coming soon" state), never to an error wall on a
+  // public marketing page.
+  const [articles, setArticles] = useState<JournalArticle[] | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchArticles(controller.signal)
+      .then(setArticles)
+      .catch(() => {
+        if (!controller.signal.aborted) setArticles([]);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const isLoading = articles === null;
+  const hasArticles = articles !== null && articles.length > 0;
   const emptyCopy = journalEmptyCopy(locale);
 
-  const featured = articles.find((a) => a.featured);
-  const latest = articles.filter((a) => !a.featured).slice(0, 4);
-  const editorsPicks = articles.filter((a) => EDITORS_PICKS.includes(a.id));
-  const mostRead = articles.filter((a) => MOST_READ.includes(a.id));
+  const featured = articles?.[0];
+  const latest = articles?.slice(1) ?? [];
 
   return (
     <div
@@ -163,9 +176,9 @@ export default function JournalPage() {
         <div className="journal-grid">
           {/* Main column */}
           <div>
-            {/* Honest empty state — shown on deployed builds until a real
-                journal feed replaces the dev-only placeholder articles. */}
-            {!hasArticles && (
+            {/* Honest empty state — shown when the feed has no published
+                articles (or the API is unreachable). */}
+            {!isLoading && !hasArticles && (
               <section
                 style={{
                   background: 'var(--ppt-bg-surface)',
@@ -209,8 +222,8 @@ export default function JournalPage() {
               </section>
             )}
 
-            {/* Latest grid — dev-only until the real feed lands */}
-            {hasArticles && (
+            {/* Latest grid */}
+            {latest.length > 0 && (
               <section style={{ marginBottom: 48 }}>
                 <h2
                   style={{
@@ -306,105 +319,18 @@ export default function JournalPage() {
                 {t('newsletterUnavailable')}
               </p>
             </section>
-
-            {/* Editor's picks — dev-only until the real feed lands */}
-            {hasArticles && (
-              <section>
-                <h2
-                  style={{
-                    fontSize: '1.25rem',
-                    fontWeight: 700,
-                    color: 'var(--ppt-fg-primary)',
-                    marginBottom: 20,
-                  }}
-                >
-                  {t('editorsPicks')}
-                </h2>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                  {editorsPicks.map((article) => (
-                    <ArticleCard key={article.id} article={article} variant="compact" />
-                  ))}
-                </div>
-              </section>
-            )}
           </div>
-
-          {/* Sidebar — Most read (dev-only until the real feed lands) */}
-          {hasArticles && (
-            <aside style={{ position: 'sticky', top: 24 }}>
-              <h2
-                style={{
-                  fontSize: '1.0625rem',
-                  fontWeight: 700,
-                  color: 'var(--ppt-fg-primary)',
-                  marginBottom: 16,
-                }}
-              >
-                {t('mostRead')}
-              </h2>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                {mostRead.map((article, idx) => (
-                  <div
-                    key={article.id}
-                    style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}
-                  >
-                    <span
-                      style={{
-                        fontWeight: 800,
-                        fontSize: '1.5rem',
-                        color: 'var(--ppt-border-default, #e5e7eb)',
-                        lineHeight: 1,
-                        flexShrink: 0,
-                        minWidth: 28,
-                      }}
-                    >
-                      {idx + 1}
-                    </span>
-                    <div>
-                      <div
-                        style={{
-                          fontWeight: 600,
-                          fontSize: '0.9rem',
-                          color: 'var(--ppt-fg-primary)',
-                          lineHeight: 1.4,
-                        }}
-                      >
-                        {article.title}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.8rem',
-                          color: 'var(--ppt-fg-muted, #9ca3af)',
-                          marginTop: 4,
-                        }}
-                      >
-                        {t('readingTime', { min: article.readMin })}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </aside>
-          )}
         </div>
       </main>
 
       <Footer />
 
       <style jsx>{`
-        /* Two-column layout above 1024 px; stacks to a single column below
-           so the 320 px sidebar doesn't force horizontal overflow on
-           mobile (was +297 px on 375 px viewport before this rule). */
         .journal-grid {
           display: grid;
           grid-template-columns: 1fr;
           gap: 40px;
           align-items: start;
-        }
-        @media (min-width: 1024px) {
-          .journal-grid {
-            grid-template-columns: 1fr 320px;
-          }
         }
       `}</style>
     </div>

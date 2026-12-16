@@ -10,7 +10,7 @@ use axum::{
     Json, Router,
 };
 use chrono::NaiveDate;
-use common::errors::ErrorResponse;
+use common::errors::{AppError, ErrorResponse};
 use db::models::portfolio_analytics::{
     AcknowledgeAlert, AggregationPeriod, CreateAlertRule, CreatePortfolioBenchmark,
     CreatePropertyComparison, CreatePropertyMetrics, RecordTrend, ResolveAlert, UpdateAlertRule,
@@ -22,6 +22,22 @@ use utoipa::IntoParams;
 use uuid::Uuid;
 
 type ApiResult<T> = Result<T, (StatusCode, Json<ErrorResponse>)>;
+
+/// Client-safe text for a repository error. Database / internal / upstream
+/// failures (and raw SQLx errors) carry driver detail such as SQL, constraint
+/// and column names, so they are logged here and replaced with an opaque
+/// message; domain errors (not found, bad request, conflict, ...) keep their
+/// own text.
+fn safe_error_message(e: &(dyn std::error::Error + 'static)) -> String {
+    match e.downcast_ref::<AppError>() {
+        Some(AppError::Database(_) | AppError::Internal(_) | AppError::ExternalService(_))
+        | None => {
+            tracing::error!(error = %e, "portfolio analytics repository call failed");
+            "Internal server error".to_string()
+        }
+        Some(other) => other.to_string(),
+    }
+}
 
 /// Helper to serialize a value to JSON.
 fn to_json_value<T: serde::Serialize>(value: T) -> ApiResult<serde_json::Value> {
@@ -65,7 +81,7 @@ async fn verify_buildings(
             .map_err(|e| {
                 (
                     StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(ErrorResponse::internal_error(&e.to_string())),
+                    Json(ErrorResponse::internal_error(&safe_error_message(&e))),
                 )
             })?;
         if !owned {
@@ -143,7 +159,7 @@ async fn get_portfolio_summary(
         Ok(summary) => Ok(Json(to_json_value(summary)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -167,7 +183,7 @@ async fn list_benchmarks(
         Ok(benchmarks) => Ok(Json(json!({ "benchmarks": benchmarks }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -193,7 +209,7 @@ async fn create_benchmark(
         Ok(benchmark) => Ok(Json(to_json_value(benchmark)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -218,7 +234,7 @@ async fn get_benchmark(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -249,7 +265,7 @@ async fn update_benchmark(
         )),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -279,7 +295,7 @@ async fn delete_benchmark(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -314,7 +330,7 @@ async fn list_property_metrics(
         Ok(metrics) => Ok(Json(json!({ "metrics": metrics }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -342,7 +358,7 @@ async fn upsert_property_metrics(
         Ok(metrics) => Ok(Json(to_json_value(metrics)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -378,7 +394,7 @@ async fn get_property_metrics(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -417,7 +433,7 @@ async fn get_portfolio_metrics(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -455,7 +471,7 @@ async fn calculate_portfolio_metrics(
         Ok(metrics) => Ok(Json(to_json_value(metrics)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -490,7 +506,7 @@ async fn list_comparisons(
         Ok(comparisons) => Ok(Json(json!({ "comparisons": comparisons }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -519,7 +535,7 @@ async fn create_comparison(
         Ok(comparison) => Ok(Json(to_json_value(comparison)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -544,7 +560,7 @@ async fn get_comparison(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -574,7 +590,7 @@ async fn delete_comparison(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -617,7 +633,7 @@ async fn get_trends(
         Ok(trends) => Ok(Json(json!({ "trends": trends }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -647,7 +663,7 @@ async fn record_trend(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(&safe_error_message(&e))),
             )
         })?
         .is_none()
@@ -668,7 +684,7 @@ async fn record_trend(
         Ok(trend) => Ok(Json(to_json_value(trend)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -703,7 +719,7 @@ async fn list_alert_rules(
         Ok(rules) => Ok(Json(json!({ "rules": rules }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -730,7 +746,7 @@ async fn create_alert_rule(
         Ok(rule) => Ok(Json(to_json_value(rule)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -755,7 +771,7 @@ async fn get_alert_rule(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -786,7 +802,7 @@ async fn update_alert_rule(
         )),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -816,7 +832,7 @@ async fn delete_alert_rule(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -864,7 +880,7 @@ async fn list_alerts(
         Ok(alerts) => Ok(Json(json!({ "alerts": alerts }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -884,7 +900,7 @@ async fn get_alert_stats(
         Ok(stats) => Ok(Json(to_json_value(stats)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -909,7 +925,7 @@ async fn get_alert(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -940,7 +956,7 @@ async fn acknowledge_alert(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -973,7 +989,7 @@ async fn resolve_alert(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }

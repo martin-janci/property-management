@@ -9,7 +9,6 @@ use axum::{
     routing::get,
     Json, Router,
 };
-use common::ErrorResponse;
 
 use super::shared::OrgQuery;
 use crate::state::AppState;
@@ -42,7 +41,7 @@ async fn get_statistics(
             tracing::error!("Failed to get statistics: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -66,7 +65,7 @@ async fn get_incidents_by_type(
             tracing::error!("Failed to get incidents by type: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -90,7 +89,7 @@ async fn get_incidents_by_severity(
             tracing::error!("Failed to get incidents by severity: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }

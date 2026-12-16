@@ -47,8 +47,16 @@ pub(super) async fn list_comments(
     Path(id): Path<Uuid>,
     Query(query): Query<ListCommentsQuery>,
 ) -> Result<Json<CommentsResponse>, (StatusCode, Json<ErrorResponse>)> {
-    // Check announcement exists in the caller's org (404 otherwise).
-    load_announcement_in_org(&state, &mut rls, tenant.tenant_id, id).await?;
+    // Check announcement exists in the caller's org (404 otherwise); drafts
+    // and scheduled items stay hidden from non-managers.
+    load_visible_announcement_in_org(
+        &state,
+        &mut rls,
+        tenant.tenant_id,
+        tenant.role.is_manager(),
+        id,
+    )
+    .await?;
 
     // Get total count
     let total = match state
@@ -177,7 +185,10 @@ pub(super) async fn create_comment(
             )),
         ));
     }
-    if req.content.len() > MAX_COMMENT_LENGTH {
+    // Count characters, not bytes: the limit is documented in characters and
+    // a byte count cut Slovak / Czech / German text (multi-byte diacritics)
+    // off well before it.
+    if req.content.chars().count() > MAX_COMMENT_LENGTH {
         rls.release().await;
         return Err((
             StatusCode::BAD_REQUEST,
@@ -275,6 +286,18 @@ pub(super) async fn create_comment(
 
     // Sanitize content
     let sanitized_content = sanitize_markdown(&req.content);
+    // Markup-only input (e.g. a lone `<script>` block) sanitizes to nothing;
+    // reject it instead of storing an empty comment.
+    if sanitized_content.trim().is_empty() {
+        rls.release().await;
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "BAD_REQUEST",
+                "Comment content is required",
+            )),
+        ));
+    }
 
     let data = CreateComment {
         announcement_id: id,

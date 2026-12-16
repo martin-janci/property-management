@@ -22,11 +22,17 @@ import type { Contact, ContactRequest } from './types';
 export function useContacts(filters?: { kind?: string; active?: boolean }) {
   return useQuery({
     queryKey: contactKeys.list(filters),
-    queryFn: ({ signal }) =>
-      request<Contact[]>('/contacts', {
-        query: { kind: filters?.kind, active: filters?.active },
-        signal,
-      }),
+    // `GET /contacts` takes no query parameters (the handler has no `Query`
+    // extractor), so the filters are applied to the returned list instead of
+    // being sent as params the server ignores.
+    queryFn: async ({ signal }) => {
+      const contacts = await request<Contact[]>('/contacts', { signal });
+      return contacts.filter(
+        (c) =>
+          (!filters?.kind || c.kind === filters.kind) &&
+          (filters?.active === undefined || c.is_active === filters.active)
+      );
+    },
   });
 }
 

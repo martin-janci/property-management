@@ -108,7 +108,26 @@ pub async fn get_profile(
             )
         })?;
 
-    Ok(Json(ProfileResponse { profile }))
+    Ok(Json(ProfileResponse {
+        profile: redact_private_contact(profile),
+    }))
+}
+
+/// Strip the contact details a realtor chose to hide from the PUBLIC profile.
+///
+/// SECURITY: this endpoint is unauthenticated. `show_phone` / `show_email` were
+/// only honoured by the web UI — the API still returned the phone, WhatsApp
+/// number and e-mail, so anyone could read them with a plain GET. The owner's
+/// own `GET /realtors/profile` is unaffected.
+fn redact_private_contact(mut profile: RealtorProfile) -> RealtorProfile {
+    if !profile.show_phone {
+        profile.phone = None;
+        profile.whatsapp = None;
+    }
+    if !profile.show_email {
+        profile.email_public = None;
+    }
+    profile
 }
 
 /// Create realtor profile.
@@ -168,6 +187,15 @@ pub async fn update_profile(
     principal: PortalPrincipal,
     Json(data): Json<UpdateRealtorProfile>,
 ) -> Result<Json<ProfileResponse>, (axum::http::StatusCode, String)> {
+    // These URLs are rendered into `<img src>` / `<a href>` on the public
+    // realtor page; reject `javascript:`, `data:` and any non-http(s) scheme
+    // (same guard as agency branding and the user avatar).
+    use crate::util::url::check_optional_image_or_link_url_field as check_url;
+    check_url(&data.photo_url, "photo_url")?;
+    check_url(&data.linkedin_url, "linkedin_url")?;
+    check_url(&data.facebook_url, "facebook_url")?;
+    check_url(&data.instagram_url, "instagram_url")?;
+
     let profile = state
         .reality_portal_repo
         .update_realtor_profile(principal.user_id, data)
@@ -305,6 +333,45 @@ pub async fn respond_to_inquiry(
     state.inquiries_handler.notify_response(id).await;
 
     Ok((axum::http::StatusCode::CREATED, Json(message)))
+}
+
+#[cfg(test)]
+mod public_profile_redaction_tests {
+    use super::redact_private_contact;
+    use db::models::RealtorProfile;
+
+    fn profile(show_phone: bool, show_email: bool) -> RealtorProfile {
+        serde_json::from_value(serde_json::json!({
+            "id": uuid::Uuid::nil(),
+            "user_id": uuid::Uuid::nil(),
+            "photo_url": null, "bio": null, "tagline": null,
+            "specializations": null, "experience_years": null, "languages": null,
+            "license_number": null, "license_verified_at": null, "certifications": null,
+            "phone": "+421900000000", "whatsapp": "+421900000001",
+            "email_public": "agent@example.com",
+            "linkedin_url": null, "facebook_url": null, "instagram_url": null,
+            "show_phone": show_phone, "show_email": show_email, "accept_inquiries": true,
+            "total_listings": 0, "active_listings": 0, "total_views": 0,
+            "total_inquiries": 0, "avg_response_time_hours": null,
+            "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z"
+        }))
+        .expect("valid profile fixture")
+    }
+
+    #[test]
+    fn hidden_contact_details_are_stripped() {
+        let redacted = redact_private_contact(profile(false, false));
+        assert!(redacted.phone.is_none());
+        assert!(redacted.whatsapp.is_none());
+        assert!(redacted.email_public.is_none());
+    }
+
+    #[test]
+    fn visible_contact_details_are_kept() {
+        let kept = redact_private_contact(profile(true, true));
+        assert_eq!(kept.phone.as_deref(), Some("+421900000000"));
+        assert_eq!(kept.email_public.as_deref(), Some("agent@example.com"));
+    }
 }
 
 #[cfg(test)]

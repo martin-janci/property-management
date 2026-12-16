@@ -1316,6 +1316,12 @@ pub async fn refresh_token(
 pub struct LogoutRequest {
     /// The refresh token to revoke
     pub refresh_token: String,
+    /// Optional FCM/APNs device token of the device being logged out. When
+    /// present (and the refresh token resolves to a session) the matching
+    /// push registration of that user is removed, so a logged-out device stops
+    /// receiving the previous user's notifications.
+    #[serde(default)]
+    pub push_token: Option<String>,
 }
 
 /// Logout response.
@@ -1356,6 +1362,25 @@ pub async fn logout(
                 tracing::error!(error = %e, "Failed to revoke token");
             } else {
                 tracing::info!(user_id = %token.user_id, "User logged out");
+            }
+            // Drop this device's push registration. `device_push_tokens` has
+            // no session link, so the device is identified by the token the
+            // client sends; the delete is scoped to the session's user, so a
+            // caller can only ever remove their own registration.
+            // SECURITY: never log the raw push token.
+            if let Some(push_token) = req
+                .push_token
+                .as_deref()
+                .map(str::trim)
+                .filter(|t| !t.is_empty() && t.len() <= 512)
+            {
+                if let Err(e) = state
+                    .device_push_token_repo
+                    .delete_stale_token(token.user_id, push_token)
+                    .await
+                {
+                    tracing::warn!(error = %e, user_id = %token.user_id, "Failed to remove push token on logout");
+                }
             }
         }
         Ok(None) => {

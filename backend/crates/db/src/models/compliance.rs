@@ -202,6 +202,7 @@ pub struct CountryRisk {
 /// EDD status tracking.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, Default)]
 #[sqlx(type_name = "edd_status", rename_all = "snake_case")]
+#[serde(rename_all = "snake_case")]
 pub enum EddStatus {
     #[default]
     NotRequired,
