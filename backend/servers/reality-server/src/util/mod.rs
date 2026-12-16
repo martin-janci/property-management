@@ -32,6 +32,23 @@ pub fn clamp_offset_i32(raw: Option<i32>) -> i32 {
     raw.unwrap_or(0).clamp(0, MAX_LIST_OFFSET as i32)
 }
 
+/// Derive a bounded row `offset` from a 1-based `page` number and page `limit`,
+/// for the `page`-style list endpoints (as opposed to the raw-`offset`
+/// endpoints served by [`clamp_offset_i32`]).
+///
+/// `page` is floored at 1 before `(page - 1) * limit` is formed. This is the
+/// `page`-derived integer-overflow risk called out on [`MAX_LIST_OFFSET`]: a
+/// pathological `page` (e.g. `i32::MAX`) otherwise overflows the `i32`
+/// multiplication — a debug-build panic (DoS) or a release wrap to a negative
+/// offset that Postgres rejects. The result is clamped to `0..=MAX_LIST_OFFSET`,
+/// mirroring [`clamp_offset_i32`]. `limit` is expected to be pre-clamped via
+/// [`clamp_list_limit`]; it is defensively floored at 0 here regardless.
+pub fn page_offset_i32(page: i32, limit: i32) -> i32 {
+    let page = i64::from(page.max(1));
+    let limit = i64::from(limit.max(0));
+    ((page - 1) * limit).clamp(0, MAX_LIST_OFFSET) as i32
+}
+
 /// Maximum page size (`limit`) accepted by any list endpoint.
 ///
 /// A fixed, documented ceiling bounds the size of any single response (a
@@ -105,6 +122,36 @@ mod offset_tests {
         assert_eq!(clamp_offset(Some(i64::MAX)), MAX_LIST_OFFSET);
         assert_eq!(clamp_offset(Some(MAX_LIST_OFFSET + 1)), MAX_LIST_OFFSET);
         assert_eq!(clamp_offset_i32(Some(i32::MAX)), MAX_LIST_OFFSET as i32);
+    }
+}
+
+#[cfg(test)]
+mod page_offset_tests {
+    use super::*;
+
+    #[test]
+    fn page_offset_floors_page_at_one() {
+        // Page 1 (and any page <= 1) means the first row — offset 0.
+        assert_eq!(page_offset_i32(1, 20), 0);
+        assert_eq!(page_offset_i32(0, 20), 0);
+        assert_eq!(page_offset_i32(i32::MIN, 20), 0);
+    }
+
+    #[test]
+    fn page_offset_computes_within_bounds() {
+        assert_eq!(page_offset_i32(2, 20), 20);
+        assert_eq!(page_offset_i32(3, 20), 40);
+        assert_eq!(page_offset_i32(5, 100), 400);
+    }
+
+    #[test]
+    fn page_offset_caps_pathological_page() {
+        // The whole point of the fix: a pathological `page` must never overflow
+        // the i32 multiplication (debug panic / release wrap to a negative
+        // offset Postgres rejects). It is clamped to the documented ceiling.
+        assert_eq!(page_offset_i32(i32::MAX, 100), MAX_LIST_OFFSET as i32);
+        assert_eq!(page_offset_i32(i32::MAX, 1), MAX_LIST_OFFSET as i32);
+        assert_eq!(page_offset_i32(1_000_000, 100), MAX_LIST_OFFSET as i32);
     }
 }
 

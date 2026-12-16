@@ -362,7 +362,7 @@ impl InquiriesHandler {
         page: i32,
         limit: i32,
     ) -> Result<Vec<ListingInquiry>, String> {
-        let offset = (page - 1) * limit;
+        let offset = crate::util::page_offset_i32(page, limit);
         self.repo
             .get_realtor_inquiries(realtor_id, status, limit, offset)
             .await
