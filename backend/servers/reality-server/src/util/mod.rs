@@ -44,7 +44,9 @@ pub fn clamp_offset_i32(raw: Option<i32>) -> i32 {
 /// mirroring [`clamp_offset_i32`]. `limit` is expected to be pre-clamped via
 /// [`clamp_list_limit`]; it is defensively floored at 0 here regardless.
 pub fn page_offset_i32(page: i32, limit: i32) -> i32 {
-    (page.max(1) - 1) * limit
+    let page = i64::from(page.max(1));
+    let limit = i64::from(limit.max(0));
+    ((page - 1) * limit).clamp(0, MAX_LIST_OFFSET) as i32
 }
 
 /// Maximum page size (`limit`) accepted by any list endpoint.
