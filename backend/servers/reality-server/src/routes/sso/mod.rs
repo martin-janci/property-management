@@ -14,6 +14,7 @@ use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
 use crate::extractors::auth::{extract_session_cookie, extract_session_token};
+use crate::routes::inquiries::client_ip_bucket;
 use crate::state::AppState;
 
 /// Role-mapping domain (PM <-> Reality Portal roles, derivation helpers, and
@@ -40,7 +41,8 @@ use cookies::{
 /// MAX_PENDING_SSO_SESSIONS}`.
 mod sessions;
 use sessions::{
-    enforce_pending_sso_session_capacity, prune_expired_sso_sessions, MAX_PENDING_SSO_SESSIONS,
+    enforce_pending_sso_session_capacity, enforce_pending_sso_session_per_ip_cap,
+    prune_expired_sso_sessions, MAX_PENDING_SSO_SESSIONS, MAX_PENDING_SSO_SESSIONS_PER_IP,
     PENDING_SSO_SESSION_TTL_MINUTES,
 };
 
@@ -101,6 +103,7 @@ pub struct SsoLoginQuery {
 )]
 pub async fn sso_login(
     State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
     Query(params): Query<SsoLoginQuery>,
 ) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
     // SECURITY (H1, round-9 audit): validate redirect_uri against allowlist
@@ -139,8 +142,23 @@ pub async fn sso_login(
     // pending sessions first (under the lock we already hold) so the in-memory
     // map stays bounded to the TTL window instead of growing unbounded with
     // never-completed logins — see prune_expired_sso_sessions.
+    // Spoof-resistant per-client bucket for this request (reuses the same
+    // X-Forwarded-For keying as the anonymous-inquiry throttle). Used by the
+    // per-IP cap below so one source's /login flood can only evict its own
+    // pending sessions.
+    let ip_bucket = client_ip_bucket(&headers, state.inquiry_trusted_proxy_hops);
     let mut sessions = state.sso_sessions.lock().await;
     prune_expired_sso_sessions(&mut sessions, chrono::Utc::now());
+    // Per-IP fairness cap (defense against a single-source /login flood): the
+    // global cap below evicts the globally-oldest sessions regardless of origin,
+    // so without this a flood could evict other users' legitimate in-flight
+    // sessions. Bound this bucket's footprint first so only its own oldest
+    // entries are evicted to make room for the insert.
+    enforce_pending_sso_session_per_ip_cap(
+        &mut sessions,
+        ip_bucket,
+        MAX_PENDING_SSO_SESSIONS_PER_IP,
+    );
     // Capacity cap (defense in depth over the TTL sweep): a flood of /login
     // requests within the TTL window are all still live, so the sweep above
     // evicts none of them. Enforce a hard cap so such a burst can never grow
@@ -153,6 +171,7 @@ pub async fn sso_login(
             code_verifier,
             redirect_uri: params.redirect_uri.clone(),
             created_at: chrono::Utc::now(),
+            ip_bucket,
         },
     );
     drop(sessions);
@@ -878,6 +897,11 @@ pub struct PendingSsoSession {
     pub code_verifier: String,
     pub redirect_uri: Option<String>,
     pub created_at: chrono::DateTime<chrono::Utc>,
+    /// Spoof-resistant client-IP bucket of the request that minted this session
+    /// (see `crate::routes::inquiries::client_ip_bucket`). Lets the per-IP cap
+    /// (`enforce_pending_sso_session_per_ip_cap`) evict only a flooding source's
+    /// own sessions, never another client's legitimate in-flight login.
+    pub ip_bucket: uuid::Uuid,
 }
 
 /// Token response from PM OAuth.

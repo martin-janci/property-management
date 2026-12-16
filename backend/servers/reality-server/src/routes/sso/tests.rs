@@ -35,6 +35,7 @@ mod pending_session_prune_tests {
             code_verifier: "verifier".to_string(),
             redirect_uri: None,
             created_at,
+            ip_bucket: uuid::Uuid::nil(),
         }
     }
 
@@ -116,6 +117,7 @@ mod pending_session_capacity_tests {
             code_verifier: "verifier".to_string(),
             redirect_uri: None,
             created_at: base - chrono::Duration::seconds(age_secs),
+            ip_bucket: uuid::Uuid::nil(),
         }
     }
 
@@ -243,6 +245,153 @@ mod pending_session_capacity_tests {
         sessions.insert("s0".to_string(), session_at(now, 0));
         enforce_pending_sso_session_capacity(&mut sessions, 0);
         assert!(sessions.is_empty());
+    }
+}
+
+// ============ Pending-session per-IP cap tests ============
+
+#[cfg(test)]
+mod pending_session_per_ip_tests {
+    use super::super::{enforce_pending_sso_session_per_ip_cap, PendingSsoSession};
+    use std::collections::HashMap;
+    use uuid::Uuid;
+
+    /// A pending session for `ip_bucket`, created `age_secs` before `base` so
+    /// tests can order a bucket's entries by age deterministically.
+    fn session_for(
+        base: chrono::DateTime<chrono::Utc>,
+        age_secs: i64,
+        ip_bucket: Uuid,
+    ) -> PendingSsoSession {
+        PendingSsoSession {
+            code_verifier: "verifier".to_string(),
+            redirect_uri: None,
+            created_at: base - chrono::Duration::seconds(age_secs),
+            ip_bucket,
+        }
+    }
+
+    /// Below the per-IP cap nothing is evicted — the enforcement is a no-op.
+    #[test]
+    fn under_cap_keeps_all() {
+        let now = chrono::Utc::now();
+        let attacker = Uuid::from_u128(1);
+        let mut sessions = HashMap::new();
+        for i in 0..2 {
+            sessions.insert(format!("a{i}"), session_for(now, i, attacker));
+        }
+
+        enforce_pending_sso_session_per_ip_cap(&mut sessions, attacker, 5);
+
+        assert_eq!(sessions.len(), 2, "below the per-IP cap nothing is evicted");
+    }
+
+    /// The core guard: a single source flooding `/login` is bounded to its own
+    /// `max_per_ip - 1` slots, and the eviction removes ONLY that bucket's
+    /// oldest sessions — never a different client's legitimate in-flight session.
+    ///
+    /// Regression for the login-availability DoS: the global cap evicts the
+    /// globally-oldest entry regardless of origin, so without a per-IP cap an
+    /// attacker's flood could evict a victim's pending session and break its
+    /// callback. Here the victim's (older) session MUST survive while the
+    /// attacker's bucket is trimmed.
+    #[test]
+    fn floods_own_bucket_without_evicting_other_clients() {
+        let now = chrono::Utc::now();
+        let attacker = Uuid::from_u128(0xA);
+        let victim = Uuid::from_u128(0xB);
+        let mut sessions = HashMap::new();
+
+        // The victim's legitimate session is OLDER than the attacker's flood,
+        // so a naive global oldest-first eviction would drop it first.
+        sessions.insert("victim".to_string(), session_for(now, 120, victim));
+        // Attacker hammers /login: 6 live sessions in one bucket, newer than the
+        // victim's. a0 newest … a5 oldest (but all newer than `victim`).
+        for i in 0..6 {
+            sessions.insert(format!("a{i}"), session_for(now, i, attacker));
+        }
+
+        // Cap the attacker's bucket at 4 (room for the 7th insert).
+        enforce_pending_sso_session_per_ip_cap(&mut sessions, attacker, 4);
+
+        // The victim's session — a different bucket — is untouched.
+        assert!(
+            sessions.contains_key("victim"),
+            "a flood in another bucket must never evict the victim's session"
+        );
+        // The attacker's bucket is trimmed to max_per_ip - 1 = 3.
+        let attacker_remaining = sessions
+            .values()
+            .filter(|s| s.ip_bucket == attacker)
+            .count();
+        assert_eq!(
+            attacker_remaining, 3,
+            "the flooding bucket is capped to max_per_ip - 1"
+        );
+        // ...and it is the attacker's OLDEST that were evicted (a0..a2 survive).
+        for i in 0..3 {
+            assert!(
+                sessions.contains_key(&format!("a{i}")),
+                "the flooding bucket's newest entries survive"
+            );
+        }
+        for i in 3..6 {
+            assert!(
+                !sessions.contains_key(&format!("a{i}")),
+                "the flooding bucket's oldest entries are evicted"
+            );
+        }
+    }
+
+    /// Only the targeted bucket is scanned/evicted even when several buckets sit
+    /// over the cap: enforcing for one bucket leaves the others at their current
+    /// size.
+    #[test]
+    fn evicts_only_the_targeted_bucket() {
+        let now = chrono::Utc::now();
+        let bucket_a = Uuid::from_u128(0xA);
+        let bucket_b = Uuid::from_u128(0xB);
+        let mut sessions = HashMap::new();
+        for i in 0..5 {
+            sessions.insert(format!("a{i}"), session_for(now, i, bucket_a));
+            sessions.insert(format!("b{i}"), session_for(now, i, bucket_b));
+        }
+
+        enforce_pending_sso_session_per_ip_cap(&mut sessions, bucket_a, 3);
+
+        assert_eq!(
+            sessions
+                .values()
+                .filter(|s| s.ip_bucket == bucket_a)
+                .count(),
+            2,
+            "targeted bucket trimmed to max_per_ip - 1"
+        );
+        assert_eq!(
+            sessions
+                .values()
+                .filter(|s| s.ip_bucket == bucket_b)
+                .count(),
+            5,
+            "an untargeted bucket is left entirely alone"
+        );
+    }
+
+    /// A zero per-IP cap drops every session for that bucket (defensive) while
+    /// leaving other buckets intact.
+    #[test]
+    fn zero_cap_clears_only_that_bucket() {
+        let now = chrono::Utc::now();
+        let bucket_a = Uuid::from_u128(0xA);
+        let bucket_b = Uuid::from_u128(0xB);
+        let mut sessions = HashMap::new();
+        sessions.insert("a0".to_string(), session_for(now, 0, bucket_a));
+        sessions.insert("b0".to_string(), session_for(now, 0, bucket_b));
+
+        enforce_pending_sso_session_per_ip_cap(&mut sessions, bucket_a, 0);
+
+        assert!(!sessions.contains_key("a0"), "zero cap clears the bucket");
+        assert!(sessions.contains_key("b0"), "other buckets are untouched");
     }
 }
 
