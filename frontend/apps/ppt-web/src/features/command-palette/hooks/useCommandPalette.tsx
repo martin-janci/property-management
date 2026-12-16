@@ -10,28 +10,51 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
-import { isLocalStorageAvailable } from '../../../lib/storage';
+import { useOptionalAuth } from '../../../contexts';
+import { commandPaletteRecentKey, isLocalStorageAvailable } from '../../../lib/storage';
 import type { Command, CommandPaletteContextValue } from '../types';
 
-const RECENT_COMMANDS_KEY = 'ppt-command-palette-recent';
 const MAX_RECENT_COMMANDS = 5;
 
 const CommandPaletteContext = createContext<CommandPaletteContextValue | null>(null);
 
+function loadRecentCommandIds(userId: string | null | undefined): string[] {
+  if (!isLocalStorageAvailable()) return [];
+  try {
+    const stored = localStorage.getItem(commandPaletteRecentKey(userId));
+    const parsed = stored ? JSON.parse(stored) : [];
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 export function CommandPaletteProvider({ children }: { children: ReactNode }) {
+  // The recent-command list is scoped to the authenticated user: stored under a
+  // per-user key and reloaded when the user changes, so one user's recents
+  // never surface for another on a shared browser (cross-user leak fix).
+  const userId = useOptionalAuth()?.user?.id ?? null;
+
   const [isOpen, setIsOpen] = useState(false);
   const [commands, setCommands] = useState<Command[]>([]);
-  const [recentCommandIds, setRecentCommandIds] = useState<string[]>(() => {
-    if (!isLocalStorageAvailable()) return [];
-    try {
-      const stored = localStorage.getItem(RECENT_COMMANDS_KEY);
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [recentCommandIds, setRecentCommandIds] = useState<string[]>(() =>
+    loadRecentCommandIds(userId)
+  );
+
+  // Mirror of the current list for synchronous reads inside event callbacks
+  // (avoids impure side effects in state updaters).
+  const recentCommandIdsRef = useRef<string[]>(recentCommandIds);
+
+  // Reload the recent list whenever the authenticated user changes (login /
+  // logout / user switch on a shared workstation).
+  useEffect(() => {
+    const loaded = loadRecentCommandIds(userId);
+    recentCommandIdsRef.current = loaded;
+    setRecentCommandIds(loaded);
+  }, [userId]);
 
   // Register keyboard shortcut (Cmd/Ctrl + K)
   useEffect(() => {
@@ -49,17 +72,6 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
     document.addEventListener('keydown', handleKeyDown);
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
-
-  // Persist recent commands
-  useEffect(() => {
-    if (isLocalStorageAvailable()) {
-      try {
-        localStorage.setItem(RECENT_COMMANDS_KEY, JSON.stringify(recentCommandIds));
-      } catch {
-        // Ignore storage errors
-      }
-    }
-  }, [recentCommandIds]);
 
   const open = useCallback(() => setIsOpen(true), []);
   const close = useCallback(() => setIsOpen(false), []);
@@ -79,12 +91,25 @@ export function CommandPaletteProvider({ children }: { children: ReactNode }) {
     setCommands((prev) => prev.filter((c) => c.id !== commandId));
   }, []);
 
-  const addToRecent = useCallback((commandId: string) => {
-    setRecentCommandIds((prev) => {
-      const filtered = prev.filter((id) => id !== commandId);
-      return [commandId, ...filtered].slice(0, MAX_RECENT_COMMANDS);
-    });
-  }, []);
+  const addToRecent = useCallback(
+    (commandId: string) => {
+      const filtered = recentCommandIdsRef.current.filter((id) => id !== commandId);
+      const next = [commandId, ...filtered].slice(0, MAX_RECENT_COMMANDS);
+      recentCommandIdsRef.current = next;
+      setRecentCommandIds(next);
+      // Write-through under the current user's key. Doing this here (rather than
+      // in a reactive effect keyed on the list) guarantees a user switch never
+      // persists the previous user's list under the new user's key.
+      if (isLocalStorageAvailable()) {
+        try {
+          localStorage.setItem(commandPaletteRecentKey(userId), JSON.stringify(next));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+    },
+    [userId]
+  );
 
   const recentCommands = useMemo(() => {
     return recentCommandIds

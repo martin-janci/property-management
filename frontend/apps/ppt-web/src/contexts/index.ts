@@ -11,7 +11,7 @@ export type {
   AuthUser,
   LoginCredentials,
 } from './AuthContext';
-export { AuthError, AuthProvider, useAuth } from './AuthContext';
+export { AuthError, AuthProvider, useAuth, useOptionalAuth } from './AuthContext';
 
 export { OrganizationProvider } from './OrganizationProvider';
 export type {
