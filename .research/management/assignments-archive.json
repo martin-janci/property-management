@@ -22837,6 +22837,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-server-sso-pending-state-in-memory",
+      "branch": "auto-impl/code-review-reality-server-sso-pending-s-ae689df1",
+      "status": "merged",
+      "claimed_at": "2026-12-16T14:38:26Z",
+      "last_updated": "2026-12-16T16:39:26Z",
+      "status_changed_at": "2026-12-16T16:39:26Z",
+      "pr_number": 4153,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4153",
+      "merged_at": "2026-12-16T16:38:17Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4153 status=partial specialist=rust-backend scope_drift=false code_reuse_warn=none note=reality-server has no Redis; full shared-store migration deferred (matches #820 precedent, needs db-migration scope); landed durability docs + diagnostic warn + graceful-degradation regression tests; full verify gate green",
+      "reviewer_summary": "verdict=approve head_oid=0b3e8d9cb6eff3e201ea265b9f8a08999d0dc8cb note=sso-pending-state-guard-clean-docs+warn+tests-compile-verified",
+      "last_reviewed_oid": "0b3e8d9cb6eff3e201ea265b9f8a08999d0dc8cb",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-server-sso-per-call-client-no-timeout",
       "branch": "auto-impl/code-review-reality-server-sso-per-call-80f4afe0",
       "status": "merged",
@@ -46812,5 +46834,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-16T14:43:50Z"
+  "archived_at": "2026-12-16T16:39:55Z"
 }
