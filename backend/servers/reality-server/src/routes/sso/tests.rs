@@ -792,7 +792,7 @@ mod introspect_negcache_tests {
 // was merely down (task pm-integration-pm-api-client-timeout).
 #[cfg(test)]
 mod pm_unreachable_classify_tests {
-    use super::super::pm_call_failed_unreachable;
+    use super::super::errors::pm_call_failed_unreachable;
     use std::time::Duration;
 
     /// A real reqwest transport failure (connection refused — nothing listens on
