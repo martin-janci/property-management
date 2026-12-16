@@ -1391,3 +1391,113 @@ async fn pp_resolve_alert_succeeds(pool: PgPool) {
         resp.text()
     );
 }
+
+// ===========================================================================
+// property-metrics pagination + total_count (100-row cap fix)
+// ===========================================================================
+
+/// Upsert one property-performance-metrics row via the public API.
+async fn seed_property_metric(f: &Fixture, period_start: &str, period_end: &str) {
+    let resp = f
+        .app
+        .execute(
+            f.app
+                .post("/api/v1/portfolio-analytics/properties/metrics")
+                .bearer(&f.token)
+                .header("X-Tenant-ID", &f.org_id.to_string())
+                .json(serde_json::json!({
+                    "building_id": f.building_id,
+                    "period_start": period_start,
+                    "period_end": period_end,
+                    "period_type": "monthly",
+                    "total_units": 10,
+                    "occupied_units": 9,
+                    "gross_rental_income": "10000.00"
+                }))
+                .build(),
+        )
+        .await;
+    assert_eq!(
+        resp.status,
+        StatusCode::OK,
+        "seed property metric {period_start}: {}",
+        resp.text()
+    );
+}
+
+/// The `/properties/metrics` list endpoint must honour `limit`/`offset` and
+/// surface the un-paged `total_count` — proving the former hard-coded
+/// `LIMIT 100` no longer silently truncates the portfolio and that a client
+/// can detect further pages.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn pa_list_property_metrics_paginates_and_returns_total_count(pool: PgPool) {
+    let f = setup(pool, "pa-metrics-page").await;
+    let tenant = f.org_id.to_string();
+
+    // Three rows, distinct periods (the upsert conflict key is
+    // building_id+period_start+period_end+period_type).
+    seed_property_metric(&f, "2024-01-01", "2024-01-31").await;
+    seed_property_metric(&f, "2024-02-01", "2024-02-29").await;
+    seed_property_metric(&f, "2024-03-01", "2024-03-31").await;
+
+    // First page of 2.
+    let resp = f
+        .app
+        .execute(
+            f.app
+                .get("/api/v1/portfolio-analytics/properties/metrics?limit=2&offset=0")
+                .bearer(&f.token)
+                .header("X-Tenant-ID", &tenant)
+                .build(),
+        )
+        .await;
+    assert_eq!(
+        resp.status,
+        StatusCode::OK,
+        "pa list metrics page 1: {}",
+        resp.text()
+    );
+    let body = resp.json_value();
+    assert_eq!(
+        body["metrics"].as_array().expect("metrics array").len(),
+        2,
+        "page of limit=2 must return exactly 2 rows: {body}"
+    );
+    assert_eq!(
+        body["total_count"].as_i64(),
+        Some(3),
+        "total_count must reflect all 3 rows regardless of page size: {body}"
+    );
+    assert_eq!(body["limit"].as_i64(), Some(2), "echoed limit: {body}");
+    assert_eq!(body["offset"].as_i64(), Some(0), "echoed offset: {body}");
+
+    // Second page (offset past the first 2) returns the remaining row,
+    // while total_count stays at the full count.
+    let resp = f
+        .app
+        .execute(
+            f.app
+                .get("/api/v1/portfolio-analytics/properties/metrics?limit=2&offset=2")
+                .bearer(&f.token)
+                .header("X-Tenant-ID", &tenant)
+                .build(),
+        )
+        .await;
+    assert_eq!(
+        resp.status,
+        StatusCode::OK,
+        "pa list metrics page 2: {}",
+        resp.text()
+    );
+    let body = resp.json_value();
+    assert_eq!(
+        body["metrics"].as_array().expect("metrics array").len(),
+        1,
+        "second page must return the remaining 1 row: {body}"
+    );
+    assert_eq!(
+        body["total_count"].as_i64(),
+        Some(3),
+        "total_count is independent of the page window: {body}"
+    );
+}
