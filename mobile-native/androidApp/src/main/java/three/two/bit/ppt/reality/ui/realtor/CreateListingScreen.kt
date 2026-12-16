@@ -114,7 +114,12 @@ fun CreateListingScreen(
                     currencyError =
                         if (currency !in SUPPORTED_CURRENCIES) currencyInvalidMsg else null
                     val priceNum = price.toDoubleOrNull()
-                    priceError = if (priceNum == null || priceNum <= 0) priceInvalidMsg else null
+                    // An absurdly long digit string parses to +Infinity, which BigDecimal
+                    // (used to build the request) rejects with an exception — treat as invalid.
+                    priceError =
+                        if (priceNum == null || priceNum <= 0 || priceNum.isInfinite())
+                            priceInvalidMsg
+                        else null
                     if (
                         listOf(
                                 titleError,
@@ -314,7 +319,10 @@ fun CreateListingScreen(
                         OutlinedTextField(
                             value = price,
                             onValueChange = {
-                                price = it.filter { ch -> ch.isDigit() || ch == '.' }
+                                // Decimal keypads on sk/cs/de locales type ',' — normalise
+                                // it instead of dropping it ("1500,50" must not become 150050).
+                                price =
+                                    it.replace(',', '.').filter { ch -> ch.isDigit() || ch == '.' }
                                 priceError = null
                             },
                             singleLine = true,

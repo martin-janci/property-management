@@ -21,6 +21,7 @@
  */
 
 import type { ListingDetail } from '@ppt/reality-api-client';
+import { mapWireListingDetail } from '@/lib/listing-wire';
 import { isRenderableListing } from './jsonLd';
 
 /**
@@ -34,6 +35,15 @@ import { isRenderableListing } from './jsonLd';
  * `listing.photos.map(...)` without their own type-guards.
  */
 export function parseListingDetail(body: unknown): ListingDetail | null {
+  // reality-server's `GET /api/v1/listings/{id}` answers with a flat snake_case
+  // DTO (no `slug`, `address` is a string). Translate it first — without this
+  // the client-shape guard below rejected every real response and the detail
+  // page 404'd for every listing. Already-client-shaped bodies fall through.
+  const fromWire = mapWireListingDetail(body);
+  if (fromWire) {
+    return fromWire;
+  }
+
   if (!isRenderableListing(body)) {
     return null;
   }

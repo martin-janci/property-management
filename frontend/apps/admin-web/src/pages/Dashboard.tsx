@@ -23,6 +23,7 @@ import { useAdminAuth } from '../auth/AdminAuthContext';
 import { useMfaWindow } from '../components/MfaWindowChip';
 import { HelpTooltip } from '../features/help';
 import { type AuditEventView, buildAuditQuery, parseAuditPage } from '../lib/auditApi';
+import { fetchWithMfa } from '../lib/mfaFetch';
 
 // ---------------------------------------------------------------------------
 // Styles (injected once)
@@ -273,7 +274,7 @@ interface MergeCollision {
 // ---------------------------------------------------------------------------
 
 async function fetchMetricsSummary(token: string | null): Promise<MetricsSummary> {
-  const resp = await fetch('/api/v1/admin/metrics/summary', {
+  const resp = await fetchWithMfa('/api/v1/admin/metrics/summary', {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     credentials: 'include',
   });
@@ -296,7 +297,7 @@ async function fetchHighRiskEvents(token: string | null): Promise<AuditEvent[]> 
   if (!token) return [];
   try {
     const qs = buildAuditQuery({ severity: 'high', dateRange: '24h', limit: 10 });
-    const resp = await fetch(`/api/v1/admin/audit?${qs}`, {
+    const resp = await fetchWithMfa(`/api/v1/admin/audit?${qs}`, {
       headers: { Authorization: `Bearer ${token}` },
       credentials: 'include',
     });
@@ -310,7 +311,7 @@ async function fetchHighRiskEvents(token: string | null): Promise<AuditEvent[]> 
 async function fetchActiveImpersonations(token: string | null): Promise<ImpersonationSession[]> {
   if (!token) return [];
   try {
-    const resp = await fetch('/api/v1/admin/impersonation/active', {
+    const resp = await fetchWithMfa('/api/v1/admin/impersonation/active', {
       headers: { Authorization: `Bearer ${token}` },
       credentials: 'include',
     });
@@ -325,7 +326,7 @@ async function fetchActiveImpersonations(token: string | null): Promise<Imperson
 async function fetchMergeCollisions(token: string | null): Promise<MergeCollision[]> {
   if (!token) return [];
   try {
-    const resp = await fetch('/api/v1/admin/memberships/merge-collisions', {
+    const resp = await fetchWithMfa('/api/v1/admin/memberships/merge-collisions', {
       headers: { Authorization: `Bearer ${token}` },
       credentials: 'include',
     });

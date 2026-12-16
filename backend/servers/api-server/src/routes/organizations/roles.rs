@@ -14,6 +14,29 @@ use uuid::Uuid;
 use super::core::{extract_bearer_token, validate_access_token};
 use crate::state::AppState;
 
+/// SECURITY: role management must not be a privilege-escalation primitive.
+/// A caller holding only `roles:create` / `roles:update` could otherwise mint
+/// (or rewrite the custom role they themselves hold into) a `["*"]` role and
+/// so gain every permission in the organization. Every permission written to
+/// a role must already be granted by the caller's own role — the same rule
+/// member assignment enforces (`ensure_role_permissions_assignable`).
+fn ensure_permissions_grantable(
+    caller_role: &db::models::Role,
+    requested: &[String],
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    if requested.iter().all(|p| caller_role.has_permission(p)) {
+        Ok(())
+    } else {
+        Err((
+            StatusCode::FORBIDDEN,
+            Json(ErrorResponse::new(
+                "PERMISSION_NOT_GRANTABLE",
+                "You cannot grant permissions you do not hold yourself",
+            )),
+        ))
+    }
+}
+
 /// Create organizations roles router.
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -87,8 +110,9 @@ pub async fn list_organization_roles(
         .find_by_org_and_user(id, user_id)
         .await
     {
-        Ok(Some(_)) => {}
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => {}
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(
@@ -205,8 +229,9 @@ pub async fn create_organization_role(
         .find_by_org_and_user(org_id, user_id)
         .await
     {
-        Ok(Some(m)) => m,
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => m,
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(
@@ -262,6 +287,8 @@ pub async fn create_organization_role(
             )),
         ));
     }
+
+    ensure_permissions_grantable(&role, &req.permissions)?;
 
     // Validate role name
     if req.name.trim().is_empty() {
@@ -385,8 +412,9 @@ pub async fn get_organization_role(
         .find_by_org_and_user(org_id, user_id)
         .await
     {
-        Ok(Some(_)) => {}
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => {}
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(
@@ -508,8 +536,9 @@ pub async fn update_organization_role(
         .find_by_org_and_user(org_id, user_id)
         .await
     {
-        Ok(Some(m)) => m,
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => m,
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(
@@ -604,6 +633,10 @@ pub async fn update_organization_role(
                 "System roles cannot be modified",
             )),
         ));
+    }
+
+    if let Some(ref permissions) = req.permissions {
+        ensure_permissions_grantable(&user_role, permissions)?;
     }
 
     // If renaming, check for conflicts
@@ -736,8 +769,9 @@ pub async fn delete_organization_role(
         .find_by_org_and_user(org_id, user_id)
         .await
     {
-        Ok(Some(m)) => m,
-        Ok(None) => {
+        Ok(Some(m)) if m.is_active() => m,
+        // Not a member, or a pending / suspended membership.
+        Ok(_) => {
             return Err((
                 StatusCode::FORBIDDEN,
                 Json(ErrorResponse::new(

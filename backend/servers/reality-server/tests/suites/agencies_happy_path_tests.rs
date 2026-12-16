@@ -180,7 +180,7 @@ async fn create_invitation_returns_201(pool: PgPool) {
         Method::POST,
         &format!("/api/v1/agencies/{agency_id}/invitations"),
         Some(&token),
-        json!({ "email": "invitee@agencies-hp.test", "role": "agent" }),
+        json!({ "email": "invitee@agencies-hp.test", "role": "realtor" }),
     )
     .await;
     assert_eq!(status, 201, "create_invitation must return 201 Created");

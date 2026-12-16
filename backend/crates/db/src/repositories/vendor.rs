@@ -963,7 +963,7 @@ impl VendorRepository {
             r#"
             SELECT * FROM vendor_invoices
             WHERE organization_id = $1
-            AND status IN ('pending', 'approved')
+            AND status IN ('pending', 'approved', 'partially_paid')
             AND due_date < CURRENT_DATE
             ORDER BY due_date ASC
             "#,

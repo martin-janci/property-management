@@ -50,6 +50,19 @@ pub enum ResetRouteOutcome {
     NoAccount,
 }
 
+/// Outcome of [`UserHandler::change_password`].
+#[derive(Debug)]
+pub enum ChangePasswordResult {
+    /// Password replaced.
+    Success,
+    /// The supplied current password does not match.
+    WrongCurrentPassword,
+    /// The account signs in through SSO only and has no local password.
+    NoLocalPassword,
+    /// The new password fails the strength rules.
+    PasswordTooWeak(Vec<String>),
+}
+
 /// Outcome of a confirm-reset request.
 #[derive(Debug)]
 pub enum PasswordResetConfirmResult {
@@ -138,6 +151,13 @@ impl UserHandler {
         if password.chars().count() < 8 {
             issues.push("Password must be at least 8 characters".to_string());
         }
+        // Upper bound: Argon2 cost grows with input size, so an unbounded
+        // password on a public endpoint is a cheap CPU-exhaustion vector.
+        if password.len() > MAX_PASSWORD_BYTES {
+            issues.push(format!(
+                "Password must be at most {MAX_PASSWORD_BYTES} bytes"
+            ));
+        }
         if !password.chars().any(|c| c.is_uppercase()) {
             issues.push("Password must contain at least one uppercase letter".to_string());
         }
@@ -208,6 +228,12 @@ impl UserHandler {
     /// so the existing response shape is preserved — we read it back from
     /// `portal_users` after the dual-write commits.
     pub async fn register(&self, email: &str, password: &str, name: &str) -> RegistrationResult {
+        // Persist the canonical (trimmed) address: `validate_email` tolerates
+        // surrounding whitespace, but a stored " a@b.sk " would never match the
+        // login / reset / SSO lookups (they compare `LOWER(email)` exactly).
+        let email = email.trim();
+        let name = name.trim();
+
         // Validate email
         if !Self::validate_email(email) {
             return RegistrationResult::InvalidEmail;
@@ -259,6 +285,17 @@ impl UserHandler {
             .await
         {
             Ok(u) => u,
+            Err(UnifiedPortalError::Db(sqlx::Error::Database(db_err)))
+                if db_err.is_unique_violation() =>
+            {
+                // The email is taken after all: either a concurrent
+                // registration won the race, or it belongs to a non-public
+                // (staff/platform) principal that `find_by_email` — which only
+                // sees public accounts — cannot report. Answer exactly like the
+                // already-registered case instead of a 500 that would both
+                // break the flow and leak that the address is in use.
+                return RegistrationResult::EmailExists;
+            }
             Err(UnifiedPortalError::Db(e)) => {
                 return RegistrationResult::DatabaseError(e.to_string())
             }
@@ -287,17 +324,33 @@ impl UserHandler {
     /// Login with email/password.
     pub async fn login(&self, email: &str, password: &str) -> Result<PortalUser, &'static str> {
         // Find user by email
-        let user = match self.repo.find_user_by_email(email).await {
+        // Bound the Argon2 input (see `MAX_PASSWORD_BYTES`); no stored
+        // password can be longer, so this is simply a wrong credential.
+        if password.len() > MAX_PASSWORD_BYTES {
+            return Err("Invalid email or password");
+        }
+
+        let user = match self.repo.find_user_by_email(email.trim()).await {
             Ok(Some(user)) => user,
-            Ok(None) => return Err("Invalid email or password"),
+            Ok(None) => {
+                // Account-enumeration defense (same as `register`): the
+                // found-account path spends its time in Argon2, so burn the
+                // same cost here — otherwise response latency reveals whether
+                // the email is registered.
+                let _ = std::hint::black_box(Self::hash_password_blocking(password).await);
+                return Err("Invalid email or password");
+            }
             Err(_) => return Err("Login failed"),
         };
 
-        // Check password
-        let password_hash = user
-            .password_hash
-            .as_ref()
-            .ok_or("Account uses SSO login")?;
+        // Check password. An SSO-only account has no local password; answer
+        // with the SAME generic message and timing as a wrong password so the
+        // response does not disclose that the account exists (or how it signs
+        // in).
+        let Some(password_hash) = user.password_hash.as_ref() else {
+            let _ = std::hint::black_box(Self::hash_password_blocking(password).await);
+            return Err("Invalid email or password");
+        };
 
         match Self::verify_password_blocking(password, password_hash).await {
             Ok(true) => Ok(user),
@@ -512,6 +565,52 @@ impl UserHandler {
         Ok(pid)
     }
 
+    /// Change the password of a signed-in portal user after verifying the
+    /// current one.
+    pub async fn change_password(
+        &self,
+        user_id: Uuid,
+        current_password: &str,
+        new_password: &str,
+    ) -> Result<ChangePasswordResult, String> {
+        if let Err(issues) = Self::validate_password(new_password) {
+            return Ok(ChangePasswordResult::PasswordTooWeak(issues));
+        }
+
+        let user = match self
+            .repo
+            .find_user_by_id(user_id)
+            .await
+            .map_err(|e| e.to_string())?
+        {
+            Some(user) => user,
+            None => return Ok(ChangePasswordResult::WrongCurrentPassword),
+        };
+
+        // SSO-only accounts have no local password to verify against; they set
+        // one through the emailed reset link instead.
+        let Some(current_hash) = user.password_hash.as_ref() else {
+            return Ok(ChangePasswordResult::NoLocalPassword);
+        };
+        if current_password.len() > MAX_PASSWORD_BYTES
+            || !Self::verify_password_blocking(current_password, current_hash).await?
+        {
+            return Ok(ChangePasswordResult::WrongCurrentPassword);
+        }
+
+        let new_hash = Self::hash_password_blocking(new_password).await?;
+        let updated = self
+            .unified
+            .update_password_hash(user.id, &new_hash)
+            .await
+            .map_err(|e| e.to_string())?;
+        if !updated {
+            return Err("password update matched no public user row".to_string());
+        }
+
+        Ok(ChangePasswordResult::Success)
+    }
+
     /// Response-path lookup for a password-reset request.
     ///
     /// Does ONLY the email lookup — the same single DB read whether or not the
@@ -598,9 +697,25 @@ impl UserHandler {
             .await
             .map_err(|e| e.to_string())?;
 
+        // A password reset is the account-recovery path after a suspected
+        // compromise: every existing session (web cookie + mobile bearer) must
+        // die with the old password, or whoever holds one keeps access for up
+        // to the 7-day session lifetime. Best-effort — the password is already
+        // changed, so a failure here is logged rather than failing the reset.
+        if let Err(e) = self.repo.delete_user_sessions(users_id).await {
+            tracing::error!(
+                error = %e,
+                user_id = %users_id,
+                "Failed to revoke sessions after password reset"
+            );
+        }
+
         Ok(PasswordResetConfirmResult::Success)
     }
 }
+
+/// Maximum accepted password size in bytes (registration, reset and login).
+pub const MAX_PASSWORD_BYTES: usize = 256;
 
 fn sha256_hex(input: &str) -> String {
     let mut hasher = Sha256::new();

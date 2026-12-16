@@ -6,9 +6,8 @@
  * Used by the email/password auth pages alongside the existing SSO flow in
  * `auth-context.tsx`.
  *
- * Note: reality-server does not expose password-reset endpoints yet. The
- * `requestPasswordReset` / `confirmPasswordReset` / `changePassword`
- * helpers throw an informative `AuthApiError` until the backend ships.
+ * Password reset and password change go to reality-server's
+ * `/api/v1/users/password-reset*` and `/api/v1/users/me/password`.
  */
 
 import { clearSession, getAuthHeader, setSession } from './auth-token';
@@ -186,16 +185,16 @@ export async function confirmPasswordReset(token: string, newPassword: string): 
   });
 }
 
-export async function changePassword(
-  _currentPassword: string,
-  _newPassword: string
-): Promise<void> {
-  // TODO: wire when reality-server exposes /api/v1/users/me/password.
-  throw new AuthApiError(
-    'Changing your password from the portal is not available yet. Please contact support.',
-    501,
-    'NOT_IMPLEMENTED'
-  );
+/**
+ * Changes the signed-in user's password via `POST /api/v1/users/me/password`.
+ * The server answers 204, 401 for a wrong current password and 400 for a weak
+ * new password or an SSO-only account.
+ */
+export async function changePassword(currentPassword: string, newPassword: string): Promise<void> {
+  await postJson<void>('/api/v1/users/me/password', {
+    current_password: currentPassword,
+    new_password: newPassword,
+  });
 }
 
 /**

@@ -14,8 +14,9 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
-import { onAccessTokenRefreshed, onSessionExpired } from '../hooks/useApi';
+import { apiRequest, onAccessTokenRefreshed, onSessionExpired } from '../hooks/useApi';
 import { feedbackManager } from '../onboarding/FeedbackManager';
+import { getRegisteredPushToken, rememberRegisteredPushToken } from '../services/pushTokenRegistry';
 import { resetLocalData } from '../services/resetLocalData';
 import { isJwtExpired } from '../utils/jwt';
 import {
@@ -36,6 +37,57 @@ const BIOMETRIC_ENABLED_KEY = 'ppt_biometric_enabled';
 // so a restored session refreshes it proactively instead of handing the app a
 // bearer that dies on (or moments after) the first request.
 const TOKEN_REFRESH_SKEW_SECONDS = 30;
+
+// Upper bound for the best-effort server-side revocation on logout, so signing
+// out never hangs on a slow or unreachable network.
+const REVOKE_TIMEOUT_MS = 4000;
+
+/**
+ * Best-effort server-side teardown for a user-initiated logout, run while the
+ * tokens are still in SecureStore:
+ *   - `DELETE /api/v1/users/me/push-tokens/{token}` so this device stops
+ *     receiving the signed-out user's pushes (the row is keyed to the user);
+ *   - `POST /api/v1/auth/logout` so the refresh token is revoked rather than
+ *     staying valid until it expires.
+ * Never throws and is time-boxed: an offline logout must still succeed locally.
+ */
+async function revokeServerSession(apiBaseUrl: string): Promise<void> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), REVOKE_TIMEOUT_MS);
+  try {
+    // 1. Push token first: `apiRequest` adds the bearer + X-Tenant-ID the RLS
+    //    extractor needs and refreshes a lapsed access token, which may rotate
+    //    the refresh token read in step 2.
+    const pushToken = getRegisteredPushToken();
+    if (pushToken) {
+      try {
+        await apiRequest<void>(
+          `/api/v1/users/me/push-tokens/${encodeURIComponent(pushToken)}`,
+          { method: 'DELETE' },
+          { signal: controller.signal }
+        );
+      } catch {
+        // Best-effort — still revoke the refresh token below.
+      }
+    }
+
+    // 2. Revoke the (possibly just rotated) refresh token.
+    const storedRefreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+    if (storedRefreshToken) {
+      await fetch(`${apiBaseUrl}/api/v1/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: storedRefreshToken }),
+        signal: controller.signal,
+      });
+    }
+  } catch {
+    // Best-effort: local sign-out proceeds regardless.
+  } finally {
+    clearTimeout(timer);
+    rememberRegisteredPushToken(null);
+  }
+}
 
 /**
  * Raised by `refreshToken()` when the `/auth/refresh` request could not reach
@@ -243,7 +295,10 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
     [apiBaseUrl, queryClient]
   );
 
-  const logout = useCallback(async () => {
+  // Local session teardown. Used directly when the server has already killed
+  // the session (rejected refresh token); `logout()` below adds the server-side
+  // revocation for a user-initiated sign-out.
+  const clearSession = useCallback(async () => {
     try {
       // Clear stored tokens
       await SecureStore.deleteItemAsync(ACCESS_TOKEN_KEY);
@@ -277,12 +332,18 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
     }
   }, [queryClient]);
 
+  const logout = useCallback(async () => {
+    // Revoke server-side first — it needs the tokens `clearSession` deletes.
+    await revokeServerSession(apiBaseUrl);
+    await clearSession();
+  }, [apiBaseUrl, clearSession]);
+
   const refreshToken = useCallback(async () => {
     const storedRefreshToken = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
 
     if (!storedRefreshToken) {
       // Nothing to refresh with — the session is unrecoverable, tear it down.
-      await logout();
+      await clearSession();
       throw new Error('No refresh token available');
     }
 
@@ -314,7 +375,7 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
       // The server reached a verdict and rejected the refresh token (expired,
       // revoked, or already reused) — the session is genuinely dead, so tear it
       // down.
-      await logout();
+      await clearSession();
       throw new Error('Token refresh failed');
     }
 
@@ -322,7 +383,7 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
     if (!tokens) {
       // Server responded OK but the body was unusable — treat it as a failed
       // refresh and tear the session down.
-      await logout();
+      await clearSession();
       throw new Error('Token refresh failed');
     }
     const { accessToken, refreshToken: newRefreshToken } = tokens;
@@ -335,7 +396,7 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
       ...prev,
       accessToken,
     }));
-  }, [apiBaseUrl, logout]);
+  }, [apiBaseUrl, clearSession]);
 
   // Resolve a trustworthy access token for a session being restored (cold start
   // or biometric unlock). A still-fresh token is returned as-is; an expired one
@@ -589,15 +650,15 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
       onSessionExpired(() => {
         if (sessionExpiryLogoutRef.current) return;
         sessionExpiryLogoutRef.current = true;
-        logout()
+        clearSession()
           .catch(() => {
-            // logout() already logged the failure.
+            // clearSession() already logged the failure.
           })
           .finally(() => {
             sessionExpiryLogoutRef.current = false;
           });
       }),
-    [logout]
+    [clearSession]
   );
 
   const value = useMemo<AuthContextValue>(

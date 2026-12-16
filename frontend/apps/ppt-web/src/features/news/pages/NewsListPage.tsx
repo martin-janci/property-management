@@ -45,6 +45,9 @@ export function NewsListPage() {
       const params: Record<string, string> = { organization_id: organizationId };
       if (statusFilter) params.status = statusFilter;
       if (showPinnedOnly) params.pinned_only = 'true';
+      // The server defaults to 20 rows and this page has no pager, so older
+      // articles were unreachable. Ask for the server maximum instead.
+      params.limit = '100';
 
       const response = await getApiClient().get('/news', { params });
 

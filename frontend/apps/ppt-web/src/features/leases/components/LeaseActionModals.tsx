@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getActiveLocale } from '../../../lib/locale';
+import { toLocalIsoDate } from '../../financial/utils/formatting';
 
 // ============================================================================
 // Form data
@@ -68,7 +69,9 @@ export interface AmendmentFormData {
 // ============================================================================
 
 export function todayIso(): string {
-  return new Date().toISOString().split('T')[0];
+  // Local calendar day — `toISOString()` is UTC and yields yesterday just
+  // after local midnight in UTC+ zones (Europe/Bratislava).
+  return toLocalIsoDate(new Date());
 }
 
 /** Add whole days to an ISO date (UTC, no DST drift). */

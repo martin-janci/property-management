@@ -1590,6 +1590,11 @@ async fn persist_payment(
     payment_id: Uuid,
     payload: RecordPayment,
 ) -> Result<Json<db::models::LeasePayment>, ApiError> {
+    // A zero/negative amount would still stamp `paid_at` and mark the
+    // instalment as settled.
+    if payload.paid_amount <= rust_decimal::Decimal::ZERO {
+        return Err(bad_request("paid_amount must be greater than zero"));
+    }
     state
         .lease_repo
         .record_payment_rls(&mut **rls.conn(), payment_id, payload)

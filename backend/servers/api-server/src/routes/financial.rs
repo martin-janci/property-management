@@ -632,6 +632,17 @@ async fn create_transaction(
     let account = verify_account_access(&state, auth.user_id, id).await?;
     verify_org_manager(&state, auth.user_id, account.organization_id).await?;
     payload.account_id = id;
+    // The direction is carried by `transaction_type`; a zero or negative
+    // amount would post a debit as a credit (and vice versa).
+    if payload.amount <= Decimal::ZERO {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "VALIDATION_ERROR",
+                "Transaction amount must be greater than zero",
+            )),
+        ));
+    }
 
     // Linked records must belong to the account's organization.
     let org_id = account.organization_id;
@@ -1272,6 +1283,9 @@ async fn list_unit_invoices(
     Query(query): Query<ListInvoicesQuery>,
 ) -> Result<Json<db::models::ListInvoicesResponse>, (StatusCode, Json<ErrorResponse>)> {
     verify_org_access(&state, auth.user_id, query.organization_id).await?;
+    // A foreign unit is a 404 up front, so the repo's `total` (the full
+    // filtered count) can be returned as-is for pagination.
+    ensure_unit_in_org(&state, unit_id, query.organization_id).await?;
     let limit = query.limit.min(MAX_LIST_LIMIT);
     let mut response = state
         .financial_repo
@@ -1284,11 +1298,16 @@ async fn list_unit_invoices(
                 Json(ErrorResponse::new("DB_ERROR", "Failed to list invoices")),
             )
         })?;
-    // Filter to the verified org: a foreign unit_id must not leak invoices.
+    // Defense in depth: drop any row of another org. `total` used to be
+    // overwritten with the page length, capping every list at one page.
+    let before = response.invoices.len();
     response
         .invoices
         .retain(|inv| inv.organization_id == query.organization_id);
-    response.total = response.invoices.len() as i64;
+    let dropped = (before - response.invoices.len()) as i64;
+    if dropped > 0 {
+        response.total = (response.total - dropped).max(response.invoices.len() as i64);
+    }
     Ok(Json(response))
 }
 
@@ -1301,6 +1320,17 @@ async fn record_payment(
 ) -> Result<(StatusCode, Json<db::models::PaymentResponse>), (StatusCode, Json<ErrorResponse>)> {
     let org_id = payload.organization_id;
     verify_org_manager(&state, auth.user_id, org_id).await?;
+    // A zero/negative payment is stored as a `completed` payment that can
+    // never be allocated and skews the payment totals.
+    if payload.data.amount <= Decimal::ZERO {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "VALIDATION_ERROR",
+                "Payment amount must be greater than zero",
+            )),
+        ));
+    }
     // The unit and every explicitly targeted invoice must belong to the
     // caller's organization, otherwise a payment could settle another org's
     // invoices or credit another org's unit.

@@ -7,6 +7,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getActiveLocale } from '../../../lib/locale';
+import { toLocalIsoDate } from '../../financial/utils/formatting';
 import type { LeasePayment, PaymentMethod } from '../types';
 
 export interface RecordPaymentFormData {
@@ -34,7 +35,8 @@ const PAYMENT_METHODS: PaymentMethod[] = [
 ];
 
 function todayIso(): string {
-  return new Date().toISOString().split('T')[0];
+  // Local calendar day (toISOString() is UTC → yesterday after local midnight).
+  return toLocalIsoDate(new Date());
 }
 
 export function RecordPaymentModal({

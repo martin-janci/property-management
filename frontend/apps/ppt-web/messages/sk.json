@@ -3724,6 +3724,18 @@
       "runQueued": "Spustenie zostavy je zaradené. Čoskoro sa zobrazí v histórii.",
       "runFailed": "Spustenie zostavy sa nepodarilo."
     },
+    "scheduleList": {
+      "empty": "Žiadne naplánované reporty",
+      "emptyHint": "Vytvorte plán a automatizujte doručovanie reportov",
+      "enable": "Zapnúť plán",
+      "disable": "Vypnúť plán",
+      "notScheduled": "Nenaplánované",
+      "overdue": "Po termíne",
+      "today": "Dnes",
+      "tomorrow": "Zajtra",
+      "runNow": "Spustiť teraz",
+      "viewHistory": "Zobraziť históriu"
+    },
     "builtin": {
       "faults": "Štatistika porúch",
       "voting": "Účasť na hlasovaní",
@@ -6305,6 +6317,7 @@
       "emptyBody": "Podmienky filtrujú, kedy sa automatizácia spustí. Bez podmienok sa spustí pre všetky zodpovedajúce spúšťače.",
       "and": "A",
       "selectPlaceholder": "Vyberte...",
+      "valuePlaceholder": "Hodnota",
       "removeCondition": "Odstrániť podmienku",
       "allMustBeTrue": "Aby sa automatizácia spustila, musia byť splnené všetky podmienky.",
       "fieldFaultCategory": "Kategória poruchy",
@@ -7446,6 +7459,7 @@
     "newInvoice": "Nová faktúra",
     "createFailed": "Faktúru sa nepodarilo vytvoriť",
     "deleteFailed": "Faktúru sa nepodarilo odstrániť",
+    "loadFailed": "Faktúry sa nepodarilo načítať. Skúste to znova.",
     "deleteConfirmTitle": "Odstrániť faktúru",
     "deleteConfirmMessage": "Naozaj chcete odstrániť túto faktúru?",
     "emptyTitle": "Nenašli sa žiadne faktúry",
@@ -9392,8 +9406,12 @@
         "pending": "Čaká",
         "processing": "Spracováva sa",
         "completed": "Dokončený",
-        "failed": "Zlyhal"
-      }
+        "failed": "Zlyhal",
+        "ready": "Pripravený na stiahnutie",
+        "downloaded": "Stiahnutý",
+        "expired": "Platnosť vypršala"
+      },
+      "downloadFailed": "Stiahnutie exportu zlyhalo"
     },
     "deletion": {
       "title": "Odstránenie účtu",

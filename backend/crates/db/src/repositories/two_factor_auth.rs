@@ -72,6 +72,11 @@ impl TwoFactorAuthRepository {
                 enabled = false,
                 enabled_at = NULL,
                 updated_at = NOW()
+            -- SECURITY: never overwrite (and thereby silently disable) an
+            -- already-enabled factor. The caller's "already enabled" pre-check
+            -- is a separate statement; this makes the guarantee atomic. An
+            -- enabled row yields no RETURNING row -> RowNotFound.
+            WHERE user_2fa.enabled = false
             RETURNING *
             "#,
         )

@@ -10,6 +10,7 @@ import {
   type PushNotificationData,
   syncBadgeFromData,
 } from '../services/backgroundNotifications';
+import { rememberRegisteredPushToken } from '../services/pushTokenRegistry';
 import { apiRequest } from './useApi';
 
 // Configure notification handling
@@ -226,14 +227,24 @@ export function usePushNotifications(): UsePushNotificationsReturn {
       const nativeToken = await Notifications.getDevicePushTokenAsync();
       setNativePushToken(nativeToken.data);
 
-      // 2. Also obtain the Expo push token for Expo-proxy compatibility.
+      // 2. Also obtain the Expo push token for Expo-proxy compatibility. The
+      //    backend only uses the native token, so a failure here (e.g. no EAS
+      //    projectId in the build) must not abort the backend registration.
       const projectId = Constants.expoConfig?.extra?.eas?.projectId;
-      const expoToken = await Notifications.getExpoPushTokenAsync({ projectId });
-      setExpoPushToken(expoToken.data);
+      let expoTokenValue: string | null = null;
+      try {
+        const expoToken = await Notifications.getExpoPushTokenAsync({ projectId });
+        expoTokenValue = expoToken.data;
+      } catch {
+        expoTokenValue = null;
+      }
+      setExpoPushToken(expoTokenValue);
 
       // 3. Register the native token with the backend so the notification
       //    pipeline can deliver FCM/APNs pushes directly to this device.
       await sendTokenToBackend(nativeToken.data);
+      // Let `AuthContext.logout()` remove this registration server-side.
+      rememberRegisteredPushToken(nativeToken.data);
 
       // Only now is the device truly registered: permission was granted, a
       // native token was obtained, AND the backend accepted it. Setting this
@@ -242,7 +253,7 @@ export function usePushNotifications(): UsePushNotificationsReturn {
       // claimed a device could receive pushes when it could not.
       setIsRegistered(true);
 
-      return expoToken.data;
+      return expoTokenValue ?? nativeToken.data;
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to register';
       setError(message);
@@ -288,6 +299,7 @@ export function usePushNotifications(): UsePushNotificationsReturn {
         });
       }
 
+      rememberRegisteredPushToken(null);
       setExpoPushToken(null);
       setNativePushToken(null);
       setIsRegistered(false);

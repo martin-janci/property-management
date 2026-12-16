@@ -69,12 +69,7 @@ pub async fn create_agency(
         .agency_repo
         .create_agency(data, tenant.user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to create agency: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to create agency", e))?;
 
     Ok(Json(agency))
 }
@@ -99,12 +94,11 @@ pub async fn get_agency(
     // endpoint previously had no auth and leaked the full agency to anyone).
     verify_agency_member(&state, id, tenant.user_id).await?;
 
-    let agency = state.agency_repo.find_by_id(id).await.map_err(|e| {
-        (
-            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Failed to get agency: {}", e),
-        )
-    })?;
+    let agency = state
+        .agency_repo
+        .find_by_id(id)
+        .await
+        .map_err(|e| internal_error("Failed to get agency", e))?;
 
     match agency {
         Some(a) => Ok(Json(a)),
@@ -141,12 +135,7 @@ pub async fn update_agency(
         .agency_repo
         .update_agency(id, data)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to update agency: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to update agency", e))?;
 
     Ok(Json(agency))
 }
@@ -177,12 +166,7 @@ pub async fn update_branding(
         .agency_repo
         .update_branding(id, data)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to update branding: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to update branding", e))?;
 
     Ok(Json(agency))
 }
@@ -206,12 +190,11 @@ pub async fn list_members(
     // Only members may see the agency roster (closes #818).
     verify_agency_member(&state, id, tenant.user_id).await?;
 
-    let members = state.agency_repo.get_members(id).await.map_err(|e| {
-        (
-            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-            format!("Failed to get members: {}", e),
-        )
-    })?;
+    let members = state
+        .agency_repo
+        .get_members(id)
+        .await
+        .map_err(|e| internal_error("Failed to get members", e))?;
 
     let total = members.len() as i64;
 
@@ -239,18 +222,14 @@ pub async fn invite_member(
 ) -> Result<axum::http::StatusCode, (axum::http::StatusCode, String)> {
     // Verify user is agency admin
     verify_agency_admin(&state, id, tenant.user_id).await?;
+    validate_member_role(&data.role)?;
 
     // Get the agency name for the email
     let agency = state
         .agency_repo
         .find_by_id(id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to get agency: {}", e),
-            )
-        })?
+        .map_err(|e| internal_error("Failed to get agency", e))?
         .ok_or_else(|| {
             (
                 axum::http::StatusCode::NOT_FOUND,
@@ -263,12 +242,7 @@ pub async fn invite_member(
         .user_repo
         .find_by_id(tenant.user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to get user: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to get user", e))?;
 
     let inviter_name = inviter
         .map(|u| u.name)
@@ -278,12 +252,7 @@ pub async fn invite_member(
         .agency_repo
         .create_invitation(id, data.clone(), tenant.user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to create invitation: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to create invitation", e))?;
 
     // Send invitation email
     let email_subject = format!("Invitation to join {} on Property Management", agency.name);
@@ -340,11 +309,15 @@ pub async fn accept_invitation(
         .agency_repo
         .accept_invitation(&data.token, tenant.user_id)
         .await
-        .map_err(|e| {
-            (
+        .map_err(|e| match e {
+            // Unknown / expired / already used token, or a token issued to a
+            // different e-mail address than the caller's account.
+            sqlx::Error::RowNotFound => (
                 axum::http::StatusCode::BAD_REQUEST,
-                format!("Failed to accept invitation: {}", e),
-            )
+                "Invitation is invalid, expired, or was issued to a different e-mail address"
+                    .to_string(),
+            ),
+            other => internal_error("Failed to accept invitation", other),
         })?;
 
     Ok(Json(member))
@@ -374,17 +347,14 @@ pub async fn update_member_role(
 ) -> Result<Json<AgencyMember>, (axum::http::StatusCode, String)> {
     // Verify caller is agency admin
     verify_agency_admin(&state, id, tenant.user_id).await?;
+    validate_member_role(&data.role)?;
+    ensure_not_last_admin(&state, id, user_id, Some(&data.role)).await?;
 
     let member = state
         .agency_repo
         .update_member_role(id, user_id, data)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to update role: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to update role", e))?;
 
     Ok(Json(member))
 }
@@ -411,17 +381,13 @@ pub async fn remove_member(
 ) -> Result<axum::http::StatusCode, (axum::http::StatusCode, String)> {
     // Verify caller is agency admin
     verify_agency_admin(&state, id, tenant.user_id).await?;
+    ensure_not_last_admin(&state, id, user_id, None).await?;
 
     let removed = state
         .agency_repo
         .remove_member(id, user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to remove member: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to remove member", e))?;
 
     if !removed {
         return Err((
@@ -464,12 +430,7 @@ pub async fn reassign_listings(
         .agency_repo
         .get_member(id, to_user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to check membership: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to check membership", e))?;
     if !target.is_some_and(|m| m.is_active) {
         return Err((
             axum::http::StatusCode::NOT_FOUND,
@@ -481,12 +442,7 @@ pub async fn reassign_listings(
         .agency_repo
         .reassign_listings(id, user_id, to_user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to reassign listings: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to reassign listings", e))?;
 
     Ok(Json(serde_json::json!({ "reassigned_count": count })))
 }
@@ -528,12 +484,7 @@ pub async fn update_visibility(
         .agency_repo
         .update_listing_visibility(id, listing_id, &data.visibility)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to update visibility: {}", e),
-            )
-        })?
+        .map_err(|e| internal_error("Failed to update visibility", e))?
         .ok_or_else(|| {
             (
                 axum::http::StatusCode::NOT_FOUND,
@@ -570,12 +521,7 @@ pub async fn get_listing_history(
         .agency_repo
         .get_listing_history(listing_id, 50)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to get history: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to get history", e))?;
 
     Ok(Json(history))
 }
@@ -607,12 +553,7 @@ pub async fn create_import_job(
         .agency_repo
         .create_import_job(id, tenant.user_id, &data.source)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to create import job: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to create import job", e))?;
 
     Ok(Json(job))
 }
@@ -643,12 +584,7 @@ pub async fn get_import_job(
         .agency_repo
         .get_import_job(job_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to get import job: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to get import job", e))?;
 
     match job {
         // Bind the job to the agency in the path: the caller is a verified
@@ -685,12 +621,7 @@ pub async fn list_import_jobs(
         .agency_repo
         .get_import_jobs(id, 20)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to list import jobs: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to list import jobs", e))?;
 
     Ok(Json(jobs))
 }
@@ -698,6 +629,74 @@ pub async fn list_import_jobs(
 // ============================================================================
 // Helper Functions
 // ============================================================================
+
+/// Log a backend failure and answer a generic 500. The underlying error
+/// (typically a `sqlx::Error` naming tables, columns and constraints) must not
+/// be echoed to the client.
+fn internal_error(
+    context: &'static str,
+    err: impl std::fmt::Display,
+) -> (axum::http::StatusCode, String) {
+    tracing::error!(error = %err, "{context}");
+    (
+        axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+        context.to_string(),
+    )
+}
+
+/// Agency member roles are a closed set (`agent`, `senior`, `admin`); the
+/// column has no CHECK constraint, so reject anything else here.
+fn validate_member_role(role: &str) -> Result<(), (axum::http::StatusCode, String)> {
+    if [member_role::AGENT, member_role::SENIOR, member_role::ADMIN].contains(&role) {
+        Ok(())
+    } else {
+        Err((
+            axum::http::StatusCode::BAD_REQUEST,
+            "Invalid role. Must be one of: agent, senior, admin".to_string(),
+        ))
+    }
+}
+
+/// Refuse to demote (`new_role` = `Some(non-admin)`) or remove (`None`) the
+/// last active admin of an agency — every management endpoint is admin-gated,
+/// so an agency without an admin can never be administered again. 404 when the
+/// target is not a member of the agency.
+async fn ensure_not_last_admin(
+    state: &AppState,
+    agency_id: Uuid,
+    target_user_id: Uuid,
+    new_role: Option<&str>,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    let target = state
+        .agency_repo
+        .get_member(agency_id, target_user_id)
+        .await
+        .map_err(|e| internal_error("Failed to check membership", e))?
+        .ok_or_else(|| {
+            (
+                axum::http::StatusCode::NOT_FOUND,
+                "Member not found".to_string(),
+            )
+        })?;
+
+    let is_active_admin = target.is_active && target.role == member_role::ADMIN;
+    if !is_active_admin || new_role == Some(member_role::ADMIN) {
+        return Ok(());
+    }
+
+    let other_admins = state
+        .agency_repo
+        .count_other_active_admins(agency_id, target_user_id)
+        .await
+        .map_err(|e| internal_error("Failed to check agency admins", e))?;
+    if other_admins == 0 {
+        return Err((
+            axum::http::StatusCode::CONFLICT,
+            "The agency must keep at least one admin".to_string(),
+        ));
+    }
+    Ok(())
+}
 
 /// Verify that the user is an active member of the specified agency (any
 /// role). Used to gate *reads* of agency-scoped resources so the data is
@@ -712,12 +711,7 @@ async fn verify_agency_member(
         .agency_repo
         .get_member(agency_id, user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to check membership: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to check membership", e))?;
 
     match member {
         Some(m) if m.is_active => Ok(()),
@@ -739,12 +733,7 @@ async fn verify_agency_admin(
         .agency_repo
         .get_member(agency_id, user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to check membership: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to check membership", e))?;
 
     match member {
         Some(m) if m.is_active && m.role == member_role::ADMIN => Ok(()),
@@ -775,12 +764,7 @@ async fn verify_listing_access(
         .agency_repo
         .get_member(agency_id, user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to check membership: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to check membership", e))?;
 
     let member = match member {
         Some(m) if m.is_active => m,
@@ -797,12 +781,7 @@ async fn verify_listing_access(
         .agency_repo
         .get_agency_listing(listing_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to load listing: {}", e),
-            )
-        })?
+        .map_err(|e| internal_error("Failed to load listing", e))?
         .filter(|l| l.agency_id == agency_id)
         .ok_or_else(|| {
             (
@@ -816,12 +795,7 @@ async fn verify_listing_access(
         .agency_repo
         .can_access_listing(listing_id, user_id)
         .await
-        .map_err(|e| {
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                format!("Failed to check listing access: {}", e),
-            )
-        })?;
+        .map_err(|e| internal_error("Failed to check listing access", e))?;
 
     if !can_access {
         return Err((

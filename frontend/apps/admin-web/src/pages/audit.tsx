@@ -23,6 +23,7 @@ import {
   HIGH_RISK_CAPABILITIES,
   parseAuditPage,
 } from '../lib/auditApi';
+import { fetchWithMfa } from '../lib/mfaFetch';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -846,7 +847,7 @@ const AuditPage: FC = () => {
   const query = useQuery<AuditEventsPage>({
     queryKey: ['admin', 'audit', filters, cursor],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/admin/audit${qs ? `?${qs}` : ''}`, {
+      const res = await fetchWithMfa(`/api/v1/admin/audit${qs ? `?${qs}` : ''}`, {
         credentials: 'include',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
@@ -886,7 +887,7 @@ const AuditPage: FC = () => {
     const csvQs = buildQueryString(filters);
     const url = `/api/v1/admin/audit/csv${csvQs ? `?${csvQs}` : ''}`;
     try {
-      const resp = await fetch(url, {
+      const resp = await fetchWithMfa(url, {
         credentials: 'include',
         headers: token ? { Authorization: `Bearer ${token}` } : {},
       });

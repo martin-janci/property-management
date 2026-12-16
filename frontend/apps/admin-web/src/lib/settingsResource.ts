@@ -7,6 +7,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAdminAuth } from '../auth/AdminAuthContext';
+import { fetchWithMfa } from './mfaFetch';
 
 async function readError(res: Response, fallback: string): Promise<string> {
   try {
@@ -28,7 +29,7 @@ export function useSettingsResource<TDoc, TPatch>(url: string, queryKey: readonl
     queryFn: async () => {
       const headers: Record<string, string> = {};
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(url, { headers, credentials: 'include' });
+      const res = await fetchWithMfa(url, { headers, credentials: 'include' });
       if (!res.ok) throw new Error(await readError(res, 'Failed to load settings'));
       return (await res.json()) as TDoc;
     },
@@ -40,7 +41,7 @@ export function useSettingsResource<TDoc, TPatch>(url: string, queryKey: readonl
     mutationFn: async (patch) => {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = `Bearer ${token}`;
-      const res = await fetch(url, {
+      const res = await fetchWithMfa(url, {
         method: 'PATCH',
         headers,
         credentials: 'include',

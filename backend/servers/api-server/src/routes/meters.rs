@@ -1026,6 +1026,18 @@ async fn distribute_bill(
         return Err(not_found_error("Utility bill not found"));
     }
 
+    // A bill is distributed exactly once; a second run would bill every unit
+    // again (or, with the per-unit unique key, fail with an opaque 500).
+    if bill.is_distributed {
+        return Err((
+            StatusCode::CONFLICT,
+            Json(ErrorResponse::new(
+                "ALREADY_DISTRIBUTED",
+                "This utility bill has already been distributed",
+            )),
+        ));
+    }
+
     let repo = &state.meter_repo;
 
     match repo

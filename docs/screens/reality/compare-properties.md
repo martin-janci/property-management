@@ -109,6 +109,7 @@ UC-48 property comparison — the side-by-side decision surface. Capped at 4 lis
 
 <!-- newest entries on top -->
 
+- 2026-12-16 — agent: parallel-review-fixes — shared comparison links use the listing wire mapper (real listings no longer rejected).
 - 2026-11-27 — agent: screen-map drift reconcile for PR #3788 (reality-web `/compare` touched without a docs/screens update). PR replaced an unvalidated `{ ids?: string }` cast on the server-component `searchParams` with a `parseSharedIdsParam` boundary-narrowing helper (+8 regression tests) after a repeated `?ids=a&ids=b` param 500'd the route (`.split` on an array). No status change — reality-web stays buildStatus:shipped / apiStatus:partial / redesignStatus:in-progress (client-side hardening, no new endpoint/component/sitemap entry). Added a Specific note documenting the `?ids=` deep-link contract + the three now-guarded untrusted-input paths. `/screens validate` clean.
 - 2026-05-09 — agent: design analyzed (pages/compare.html — 4 main states + add-listing modal + mobile swiper + 14-row table); flipped reality-web redesignStatus → in-progress; attached designSource; populated functionality checklist (7 sections), all 4 states, design-specific notes; linked UC-48; declared 6 sharedComponents; added 3 relatedScreens
 - 2026-05-08 — init: created from scan (source: sitemap)

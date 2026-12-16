@@ -10,6 +10,7 @@ import type {
 } from '@ppt/api-client';
 import { type FormEvent, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toLocalIsoDate } from '../../financial/utils/formatting';
 
 /**
  * Parse a numeric <input> value, normalizing the empty/invalid case to 0.
@@ -93,9 +94,7 @@ export function AccountingInvoiceForm({
   const [formError, setFormError] = useState<string | null>(null);
   const [contactId, setContactId] = useState(initialData?.contact_id || '');
   const [number, setNumber] = useState(initialData?.number || '');
-  const [issueDate, setIssueDate] = useState(
-    initialData?.issue_date || new Date().toISOString().split('T')[0]
-  );
+  const [issueDate, setIssueDate] = useState(initialData?.issue_date || toLocalIsoDate(new Date()));
   const [dueDate, setDueDate] = useState(initialData?.due_date || '');
   const [currency, setCurrency] = useState(initialData?.currency || 'CZK');
   const [variableSymbol, setVariableSymbol] = useState(initialData?.variable_symbol || '');

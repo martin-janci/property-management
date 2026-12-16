@@ -1,11 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import Constants from 'expo-constants';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { MoreMenu, NavButton } from './components';
 import { OfflineBanner, SyncProgressToast, SyncStatusBadge } from './components/sync';
+import { getApiBaseUrl } from './config/api';
 import { AuthProvider, useAuth } from './contexts';
 import {
   useDeepLinkRouting,
@@ -71,7 +71,10 @@ const queryClient = new QueryClient({
   },
 });
 
-const API_BASE_URL = (Constants.expoConfig?.extra?.apiUrl as string) || 'http://localhost:8080';
+// Single source of truth: `extra.API_BASE_URL` via `config/api.ts`. The old
+// `extra.apiUrl` key is never set by app.config.ts, so auth requests always
+// fell back to localhost — unreachable on a device / release build.
+const API_BASE_URL = getApiBaseUrl();
 
 function MainApp() {
   const { t } = useTranslation();

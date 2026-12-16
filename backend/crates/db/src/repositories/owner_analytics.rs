@@ -738,7 +738,19 @@ impl OwnerAnalyticsRepository {
         // Enforce tenant isolation: the unit must belong to the caller's org.
         self.assert_unit_in_org(req.unit_id, org_id).await?;
 
-        // Check for auto-approval rules (scoped to this org).
+        // A zero/negative amount passes every `max_amount_per_expense` cap and
+        // lowers the month-to-date total used for the monthly limit.
+        if req.amount <= Decimal::ZERO {
+            return Err(AppError::BadRequest(
+                "Expense amount must be greater than zero".to_string(),
+            ));
+        }
+
+        // Check for auto-approval rules (scoped to this org). A rule only
+        // counts when its author may approve spending on this unit — a current
+        // owner of the unit, or an org manager. Any member can create a rule
+        // row, so without this a tenant could add an org-wide rule and have
+        // their own expenses auto-approved.
         let matching_rule = sqlx::query_as::<_, ExpenseAutoApprovalRule>(
             r#"
             SELECT id, organization_id, owner_id, unit_id, max_amount_per_expense,
@@ -749,6 +761,18 @@ impl OwnerAnalyticsRepository {
               AND is_active = true
               AND max_amount_per_expense >= $2
               AND $3 = ANY(allowed_categories)
+              AND (
+                    EXISTS (
+                        SELECT 1 FROM unit_owners uo
+                        WHERE uo.unit_id = $1
+                          AND uo.user_id = expense_auto_approval_rules.owner_id
+                          AND (uo.valid_until IS NULL OR uo.valid_until >= CURRENT_DATE))
+                    OR EXISTS (
+                        SELECT 1 FROM organization_members om
+                        WHERE om.organization_id = $4
+                          AND om.user_id = expense_auto_approval_rules.owner_id
+                          AND om.role_type IN ('org_admin', 'manager'))
+                  )
             ORDER BY unit_id DESC NULLS LAST
             LIMIT 1
             "#,
@@ -777,7 +801,9 @@ impl OwnerAnalyticsRepository {
                 .bind(rule.id)
                 .fetch_one(&self.pool)
                 .await
-                .unwrap_or(Decimal::ZERO);
+                // Fail closed: an unreadable month-to-date total must not be
+                // treated as zero (that auto-approved past the monthly cap).
+                .map_err(|e| AppError::Database(e.to_string()))?;
 
                 if monthly_total + req.amount <= rule.max_monthly_total {
                     (true, Some(rule.id), "auto_approved".to_string())

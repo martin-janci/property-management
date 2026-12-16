@@ -178,6 +178,16 @@ fun InquiriesScreen(
                                                 onSuccess = { inquiries = it.inquiries },
                                                 onFailure = { errorMessage = friendlyError(it) },
                                             )
+                                        // Reload the viewings tab too — the initial load fetches
+                                        // both, so a retry that skipped it left the tab empty.
+                                        inquiryRepository
+                                            .getViewings()
+                                            .fold(
+                                                onSuccess = { viewings = it.viewings },
+                                                onFailure = {
+                                                    Log.e(TAG, "Failed to load viewings", it)
+                                                },
+                                            )
                                         isLoading = false
                                     }
                                 },
@@ -557,7 +567,12 @@ private fun ViewingCard(viewing: ViewingRequest, onClick: () -> Unit, onCancel: 
                 val displayDate = viewing.confirmedDate ?: viewing.preferredDate
                 val displayTime = viewing.confirmedTime ?: viewing.preferredTime
                 Text(
-                    text = "$displayDate · $displayTime",
+                    // Server-loaded viewings carry one free-text slot (time is blank), so only
+                    // join the parts that are present instead of rendering a dangling " · ".
+                    text =
+                        listOf(displayDate, displayTime)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 if (viewing.confirmedDate != null) {

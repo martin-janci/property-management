@@ -20,7 +20,18 @@ import { useOrganization } from '../../../hooks';
 import { EmergencyContactForm, EmergencyContactsList } from '../components';
 import '../styles/emergency-contacts.css';
 
-export const EmergencyContactDirectoryPage: React.FC = () => {
+interface EmergencyContactDirectoryPageProps {
+  /**
+   * Whether the viewer may add/edit/delete contacts. Contact writes are
+   * manager-only on the server (403 otherwise), so the route passes `false`
+   * for residents and the directory renders read-only. Defaults to `true`.
+   */
+  canManage?: boolean;
+}
+
+export const EmergencyContactDirectoryPage: React.FC<EmergencyContactDirectoryPageProps> = ({
+  canManage = true,
+}) => {
   const { t } = useTranslation();
   const { organizationId } = useOrganization();
 
@@ -235,13 +246,15 @@ export const EmergencyContactDirectoryPage: React.FC = () => {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleAddNew}
-            className="emergency-contact-directory-add-button"
-          >
-            {t('emergency.addContact')}
-          </button>
+          {canManage && (
+            <button
+              type="button"
+              onClick={handleAddNew}
+              className="emergency-contact-directory-add-button"
+            >
+              {t('emergency.addContact')}
+            </button>
+          )}
         </div>
       )}
 
@@ -259,9 +272,9 @@ export const EmergencyContactDirectoryPage: React.FC = () => {
       ) : (
         <EmergencyContactsList
           contacts={filteredContacts}
-          onEdit={handleEdit}
-          onDelete={handleDeleteRequest}
-          showActions={true}
+          onEdit={canManage ? handleEdit : undefined}
+          onDelete={canManage ? handleDeleteRequest : undefined}
+          showActions={canManage}
           groupByType={true}
         />
       )}

@@ -306,8 +306,8 @@ impl ViolationRepository {
         org_id: Uuid,
         query: ViolationQuery,
     ) -> Result<Vec<ViolationSummary>, sqlx::Error> {
-        let limit = query.limit.unwrap_or(50);
-        let offset = query.offset.unwrap_or(0);
+        let limit = query.limit.unwrap_or(50).clamp(1, 200);
+        let offset = query.offset.unwrap_or(0).max(0);
 
         sqlx::query_as::<_, ViolationSummary>(
             r#"
@@ -327,13 +327,27 @@ impl ViolationRepository {
             WHERE v.organization_id = $1
                 AND ($2::uuid IS NULL OR v.building_id = $2)
                 AND ($3::violation_status IS NULL OR v.status = $3)
+                AND ($4::uuid IS NULL OR v.unit_id = $4)
+                AND ($5::violation_category IS NULL OR v.category = $5)
+                AND ($6::violation_severity IS NULL OR v.severity = $6)
+                AND ($7::uuid IS NULL OR v.violator_id = $7)
+                AND ($8::uuid IS NULL OR v.assigned_to = $8)
+                AND ($9::timestamptz IS NULL OR v.occurred_at >= $9)
+                AND ($10::timestamptz IS NULL OR v.occurred_at <= $10)
             ORDER BY v.occurred_at DESC
-            LIMIT $4 OFFSET $5
+            LIMIT $11 OFFSET $12
             "#,
         )
         .bind(org_id)
         .bind(query.building_id)
         .bind(query.status)
+        .bind(query.unit_id)
+        .bind(query.category)
+        .bind(query.severity)
+        .bind(query.violator_id)
+        .bind(query.assigned_to)
+        .bind(query.from_date)
+        .bind(query.to_date)
         .bind(limit)
         .bind(offset)
         .fetch_all(&self.pool)
@@ -822,11 +836,28 @@ impl ViolationRepository {
             AppealStatus::Denied
         };
 
-        // Get the appeal (org-scoped) to update related records
-        let appeal = self
-            .get_appeal_for_org(appeal_id, org_id)
-            .await?
-            .ok_or(sqlx::Error::RowNotFound)?;
+        // The status check, the violation / fine cascades and the appeal UPDATE
+        // run in one transaction. `FOR UPDATE` on the appeal row serializes
+        // concurrent decisions, and the status filter makes a decision
+        // one-shot: re-deciding an already approved / denied / withdrawn appeal
+        // used to re-apply `fine_adjustment` (reducing the fine again on every
+        // call) and flip a dismissed violation back to confirmed. Such an
+        // appeal now matches no row and surfaces as `RowNotFound`.
+        let mut tx = self.pool.begin().await?;
+
+        let appeal = sqlx::query_as::<_, ViolationAppeal>(
+            r#"
+            SELECT * FROM violation_appeals
+            WHERE id = $1 AND organization_id = $2
+              AND status NOT IN ('approved', 'denied', 'withdrawn')
+            FOR UPDATE
+            "#,
+        )
+        .bind(appeal_id)
+        .bind(org_id)
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(sqlx::Error::RowNotFound)?;
 
         // If approved, update violation status
         if approved {
@@ -834,7 +865,7 @@ impl ViolationRepository {
                 .bind(appeal.violation_id)
                 .bind(format!("Appeal approved: {}", decision))
                 .bind(org_id)
-                .execute(&self.pool)
+                .execute(&mut *tx)
                 .await?;
         } else {
             // If denied, restore violation to confirmed
@@ -843,7 +874,7 @@ impl ViolationRepository {
             )
             .bind(appeal.violation_id)
             .bind(org_id)
-            .execute(&self.pool)
+            .execute(&mut *tx)
             .await?;
         }
 
@@ -856,11 +887,11 @@ impl ViolationRepository {
             .bind(action_id)
             .bind(adjustment)
             .bind(org_id)
-            .execute(&self.pool)
+            .execute(&mut *tx)
             .await?;
         }
 
-        sqlx::query_as::<_, ViolationAppeal>(
+        let decided = sqlx::query_as::<_, ViolationAppeal>(
             r#"
             UPDATE violation_appeals SET
                 status = $3,
@@ -879,8 +910,11 @@ impl ViolationRepository {
         .bind(decision)
         .bind(decided_by)
         .bind(fine_adjustment)
-        .fetch_one(&self.pool)
-        .await
+        .fetch_one(&mut *tx)
+        .await?;
+
+        tx.commit().await?;
+        Ok(decided)
     }
 
     // =========================================================================

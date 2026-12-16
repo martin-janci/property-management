@@ -140,7 +140,13 @@ export function PaymentMatchingPage() {
                 type="file"
                 accept=".csv"
                 id="statement-upload"
-                onChange={(e) => e.target.files?.[0] && uploadMutation.mutate(e.target.files[0])}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) uploadMutation.mutate(file);
+                  // Clear the input so re-selecting the same file (e.g. to retry
+                  // a failed upload) fires `change` again.
+                  e.target.value = '';
+                }}
                 className="hidden"
               />
               <label

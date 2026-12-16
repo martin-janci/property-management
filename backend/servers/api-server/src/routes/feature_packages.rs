@@ -193,7 +193,7 @@ async fn list_packages(
             tracing::error!(error = %e, "Failed to list packages");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -228,7 +228,7 @@ async fn create_package(
             tracing::error!(error = %e, "Failed to create package");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -264,7 +264,7 @@ async fn get_package(
             tracing::error!(error = %e, "Failed to get package");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?
         .ok_or_else(|| {
@@ -308,7 +308,7 @@ async fn update_package(
             tracing::error!(error = %e, "Failed to update package");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -344,7 +344,7 @@ async fn delete_package(
             tracing::error!(error = %e, "Failed to delete package");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -388,7 +388,7 @@ async fn add_features(
             tracing::error!(error = %e, "Failed to add features");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -427,7 +427,7 @@ async fn remove_feature(
             tracing::error!(error = %e, "Failed to remove feature");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -472,7 +472,7 @@ async fn get_org_packages(
             tracing::error!(error = %e, "Failed to get org packages");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -517,7 +517,7 @@ async fn assign_package(
             tracing::error!(error = %e, "Failed to assign package");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -556,7 +556,7 @@ async fn deactivate_org_package(
             tracing::error!(error = %e, "Failed to deactivate package");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -596,7 +596,7 @@ async fn list_public_packages(
             tracing::error!(error = %e, "Failed to list public packages");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 
@@ -627,7 +627,7 @@ async fn get_public_package(
             tracing::error!(error = %e, "Failed to get public package");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?
         .ok_or_else(|| {
@@ -682,7 +682,7 @@ async fn compare_packages(
             tracing::error!(error = %e, "Failed to compare packages");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
         })?;
 

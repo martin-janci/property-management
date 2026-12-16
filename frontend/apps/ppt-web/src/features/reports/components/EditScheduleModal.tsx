@@ -209,7 +209,9 @@ export function EditScheduleModal({
                   disabled:opacity-50 disabled:cursor-not-allowed
                   ${enabled ? 'bg-blue-600' : 'bg-gray-200'}`}
               >
-                <span className="sr-only">{enabled ? 'Disable schedule' : 'Enable schedule'}</span>
+                <span className="sr-only">
+                  {enabled ? t('reports.scheduleList.disable') : t('reports.scheduleList.enable')}
+                </span>
                 <span
                   className={`pointer-events-none inline-block h-5 w-5 transform rounded-full
                     bg-white shadow ring-0 transition duration-200 ease-in-out

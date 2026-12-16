@@ -152,7 +152,16 @@ fun ListingDetailScreen(
             errorMessage = state.inquiryError,
             onDismiss = viewModel::onDismissInquiryDialog,
             onSubmit = { message, name, email, phone ->
-                viewModel.onSubmitInquiry(message, name, email, phone)
+                // A signed-in user is not shown the name/email fields, but the contact endpoint
+                // requires both — fall back to the session's identity so the inquiry is not
+                // rejected before it is ever sent.
+                val user = (authState as? AuthState.Authenticated)?.user
+                viewModel.onSubmitInquiry(
+                    message,
+                    name ?: user?.name?.takeIf { it.isNotBlank() } ?: user?.email,
+                    email ?: user?.email,
+                    phone,
+                )
             },
         )
     }

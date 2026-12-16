@@ -31,6 +31,12 @@
       "unknownError": "Unknown error",
       "suspendDialog": {
         "title": "Suspend {{name}}?"
+      },
+      "pagination": {
+        "label": "Pagination",
+        "previous": "Previous",
+        "next": "Next",
+        "pageOf": "Page {{page}} of {{totalPages}}"
       }
     },
     "announcements": {
@@ -315,7 +321,14 @@
         "revokeFailedTitle": "Revoke failed",
         "revokedMessage": "The membership has been revoked.",
         "revokedTitle": "Membership revoked"
-      }
+      },
+      "revokeDialog": {
+        "title": "Revoke membership of {{email}}?",
+        "body": "The user loses access to this organization on their next request. This cannot be undone from the console; they would have to be invited again.",
+        "confirmLabel": "Type the e-mail to confirm"
+      },
+      "invalidOrgIdTitle": "Invalid organisation ID",
+      "invalidOrgIdMessage": "The organisation ID must be a UUID."
     },
     "mobile": {
       "helpTooltip": "Remote config delivered to the mobile app on startup. Set min_version to force older builds to update before connecting.",
@@ -391,7 +404,8 @@
         "revokeSuccess": "Client revoked",
         "updateError": "Failed to update client",
         "updateSuccess": "Client updated"
-      }
+      },
+      "redirectUrisUnavailable": "The server did not return the redirect URIs for this client, so they stay unchanged."
     },
     "oauthConsent": {
       "title": "Authorize application",
@@ -746,6 +760,7 @@
         "purgedMessage": "{{name}} has been permanently purged.",
         "mfaRequiredTitle": "MFA required",
         "mfaRequiredMessage": "Re-verify MFA and try again.",
+        "totpRejectedMessage": "The authenticator code was not accepted. Enter a fresh code.",
         "purgeFailedTitle": "Purge failed ({{status}})",
         "networkErrorTitle": "Network error",
         "networkErrorMessage": "Unable to reach the server. Check your connection and try again."

@@ -455,8 +455,8 @@ fun RealityNavHost(
                                         id = i.id,
                                         listingTitle =
                                             i.listing?.title ?: "Listing #${i.listingId}",
-                                        contactName = "",
-                                        contactEmail = "",
+                                        contactName = i.contactName,
+                                        contactEmail = i.contactEmail,
                                         message = i.message,
                                         status = i.status.name.lowercase(),
                                     )

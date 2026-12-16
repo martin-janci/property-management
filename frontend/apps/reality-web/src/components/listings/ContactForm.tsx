@@ -13,7 +13,13 @@ import { useState } from 'react';
 
 interface ContactFormProps {
   listingId: string;
-  agent: ListingAgent;
+  /**
+   * Listing agent card shown above the form. Optional: reality-server's
+   * listing detail DTO carries no agent block, and the inquiry endpoint
+   * (`POST /inquiries/contact/{listing_id}`) routes by listing id alone — so
+   * the form must stay usable without it.
+   */
+  agent?: ListingAgent | null;
 }
 
 export function ContactForm({ listingId, agent }: ContactFormProps) {
@@ -119,19 +125,21 @@ export function ContactForm({ listingId, agent }: ContactFormProps) {
   return (
     <div className="contact-form">
       {/* Agent Info */}
-      <div className="agent-info">
-        <div className="agent-avatar">
-          {agent.avatarUrl ? (
-            <img src={agent.avatarUrl} alt={agent.name} />
-          ) : (
-            <span>{agent.name.charAt(0).toUpperCase()}</span>
-          )}
+      {agent && (
+        <div className="agent-info">
+          <div className="agent-avatar">
+            {agent.avatarUrl ? (
+              <img src={agent.avatarUrl} alt={agent.name} />
+            ) : (
+              <span>{agent.name.charAt(0).toUpperCase()}</span>
+            )}
+          </div>
+          <div className="agent-details">
+            <p className="agent-name">{agent.name}</p>
+            {agent.agencyName && <p className="agent-agency">{agent.agencyName}</p>}
+          </div>
         </div>
-        <div className="agent-details">
-          <p className="agent-name">{agent.name}</p>
-          {agent.agencyName && <p className="agent-agency">{agent.agencyName}</p>}
-        </div>
-      </div>
+      )}
 
       {/* Form */}
       <form onSubmit={handleSubmit}>

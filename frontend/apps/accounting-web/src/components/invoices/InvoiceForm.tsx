@@ -33,13 +33,28 @@ interface DraftLine extends CreateInvoiceItem {
 const CURRENCIES = ['EUR', 'CZK', 'USD'] as const;
 const DEFAULT_VAT = '20';
 
+/** `YYYY-MM-DD` in the user's local zone. */
+function toLocalIsoDate(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+// Local calendar date, not `toISOString()` (UTC): between midnight and 01:00 /
+// 02:00 in SK/CZ the UTC date is still yesterday, which pre-filled the issue
+// and supply dates one day early.
 function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  return toLocalIsoDate(new Date());
 }
 function addDays(iso: string, days: number): string {
-  const d = new Date(iso);
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  const [y, m, d] = iso.split('-').map(Number);
+  return toLocalIsoDate(new Date(y, m - 1, d + days));
+}
+/** A line the user never touched: no description and no price. */
+function isBlankLine(l: CreateInvoiceItem): boolean {
+  return l.description.trim() === '' && !(Number.parseFloat(l.unit_price) > 0);
+}
+/** Empty number inputs yield `''`, which the server cannot parse as a decimal. */
+function decimalOrZero(v: string): string {
+  return v.trim() === '' ? '0' : v;
 }
 function emptyLine(): DraftLine {
   return {
@@ -94,22 +109,30 @@ export function InvoiceForm({ locale }: { locale: string }) {
   function validate(forIssue: boolean): FieldErrors {
     const next: FieldErrors = {};
     if (!contactId) next.contact = t('validation.contactRequired');
-    const meaningful = lines.filter(
-      (l) => l.description.trim() !== '' || Number.parseFloat(l.qty) > 0
-    );
-    if (forIssue && meaningful.length === 0) next.lines = t('validation.lineRequired');
+    // The untouched starter line (qty 1, no description, no price) is dropped
+    // rather than sent: the server rejects a line without a description, so
+    // "Save draft" on a fresh form used to fail with a generic error and the
+    // "add at least one line" gate never fired.
+    const meaningful = lines.filter((l) => !isBlankLine(l));
+    if (meaningful.some((l) => l.description.trim() === '')) {
+      next.lines = t('validation.descriptionRequired');
+    } else if (meaningful.some((l) => Number.parseFloat(l.qty) < 0)) {
+      next.lines = t('validation.qtyPositive');
+    } else if (forIssue && meaningful.length === 0) {
+      next.lines = t('validation.lineRequired');
+    }
     if (dueDate && issueDate && dueDate < issueDate) next.due = t('validation.dueAfterIssue');
     return next;
   }
 
   function buildCreatePayload() {
     const items: CreateInvoiceItem[] = lines
-      .filter((l) => l.description.trim() !== '' || Number.parseFloat(l.qty) > 0)
+      .filter((l) => !isBlankLine(l))
       .map((l) => ({
-        description: l.description,
-        qty: l.qty,
-        unit_price: l.unit_price,
-        vat_rate: l.vat_rate,
+        description: l.description.trim(),
+        qty: decimalOrZero(l.qty),
+        unit_price: decimalOrZero(l.unit_price),
+        vat_rate: decimalOrZero(l.vat_rate),
       }));
     return {
       // tenant_id is enforced server-side from the JWT/RLS context; the field
@@ -147,11 +170,21 @@ export function InvoiceForm({ locale }: { locale: string }) {
     const next = validate(true);
     setErrors(next);
     if (Object.keys(next).length > 0) return;
+    let createdId: string | null = null;
     try {
       const created = await createInvoice.mutateAsync(buildCreatePayload());
+      createdId = created.id;
       await issueInvoice.mutateAsync({ id: created.id, body: {} });
       router.push(`/invoices/${created.id}`);
     } catch {
+      if (createdId) {
+        // The draft is already stored; only issuing failed (no numbering
+        // series, missing FX rate, …). Staying here let every retry create
+        // another duplicate draft, so continue on the saved draft, where
+        // "Issue" can be retried.
+        router.push(`/invoices/${createdId}`);
+        return;
+      }
       setSubmitError(tc('error'));
     }
   }

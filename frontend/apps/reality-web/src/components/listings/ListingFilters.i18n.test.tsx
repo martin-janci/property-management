@@ -60,8 +60,10 @@ const PROPERTY_TYPE_CODES: PropertyType[] = [
   'house',
   'land',
   'commercial',
-  'office',
-  'garage',
+  // Server vocabulary (`listings.property_type`) not yet in the shared union.
+  'parking' as string as PropertyType,
+  'storage' as string as PropertyType,
+  'other' as string as PropertyType,
 ];
 
 function labelFor(locale: string, code: string): string {

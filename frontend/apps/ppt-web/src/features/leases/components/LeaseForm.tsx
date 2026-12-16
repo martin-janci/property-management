@@ -87,7 +87,14 @@ export function LeaseForm({
     if (!formData.rentAmount || formData.rentAmount <= 0) {
       newErrors.rentAmount = t('leases.form.errors.rentAmountRequired');
     }
-    if (formData.paymentDayOfMonth < 1 || formData.paymentDayOfMonth > 28) {
+    // A cleared number input stores `undefined` (see handleChange) and
+    // `undefined < 1 || undefined > 28` is false, so the old range check let an
+    // empty or fractional day through (the server then 422s on a non-integer).
+    if (
+      !Number.isInteger(formData.paymentDayOfMonth) ||
+      formData.paymentDayOfMonth < 1 ||
+      formData.paymentDayOfMonth > 28
+    ) {
       newErrors.paymentDayOfMonth = t('leases.form.errors.paymentDayInvalid');
     }
 

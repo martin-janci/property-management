@@ -14,12 +14,24 @@ interface PrivacySettings {
   show_contact_info: boolean;
 }
 
+/**
+ * `ExportHistoryEntry` (api-server `routes/gdpr.rs`). The history rows carry no
+ * `download_url`; the link is only issued by `GET /export/status/{id}` once the
+ * export is `ready`. `status` is the server's `DataExportStatus`
+ * (pending | processing | ready | downloaded | expired | failed), which serde
+ * currently emits PascalCase — normalise with {@link exportStatusKey}.
+ */
 interface DataExportRequest {
   id: string;
-  status: 'pending' | 'processing' | 'completed' | 'failed';
+  status: string;
   created_at: string;
-  completed_at?: string;
-  download_url?: string;
+  completed_at?: string | null;
+  expires_at?: string;
+}
+
+/** Lower-cased status used for the i18n key, the CSS class and the ready check. */
+function exportStatusKey(status: string): string {
+  return status.toLowerCase();
 }
 
 export function PrivacySettingsPage() {
@@ -116,6 +128,45 @@ export function PrivacySettingsPage() {
       setError(err instanceof Error ? err.message : t('gdprPrivacy.export.requestFailed'));
     }
   }, [loadSettings, t]);
+
+  const handleDownloadExport = useCallback(
+    async (requestId: string) => {
+      setError(null);
+      try {
+        // The download token is only exposed by the status endpoint, and the
+        // download itself needs the bearer token — a plain <a href> can do
+        // neither (it would also resolve against the web origin).
+        const statusRes = await gdprFetch(`/api/v1/gdpr/export/status/${requestId}`);
+        if (!statusRes.ok) {
+          throw new Error(t('gdprPrivacy.export.downloadFailed'));
+        }
+        const { download_url: downloadUrl } = (await statusRes.json()) as {
+          download_url?: string | null;
+        };
+        if (!downloadUrl) {
+          throw new Error(t('gdprPrivacy.export.downloadFailed'));
+        }
+        const fileRes = await gdprFetch(downloadUrl);
+        if (!fileRes.ok) {
+          throw new Error(t('gdprPrivacy.export.downloadFailed'));
+        }
+        const blob = await fileRes.blob();
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = `data-export-${requestId}.json`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(objectUrl);
+        // The server flips the request to `downloaded` (single-use link).
+        loadSettings();
+      } catch (err) {
+        setError(err instanceof Error ? err.message : t('gdprPrivacy.export.downloadFailed'));
+      }
+    },
+    [loadSettings, t]
+  );
 
   const handleRequestDeletion = useCallback(async () => {
     // The backend (RequestDataDeletion) requires a `confirmation` string that
@@ -258,15 +309,19 @@ export function PrivacySettingsPage() {
                   <span className="export-date">
                     {new Date(request.created_at).toLocaleDateString(i18n.language)}
                   </span>
-                  <span className={`export-status status-${request.status}`}>
-                    {t(`gdprPrivacy.export.status.${request.status}`, {
+                  <span className={`export-status status-${exportStatusKey(request.status)}`}>
+                    {t(`gdprPrivacy.export.status.${exportStatusKey(request.status)}`, {
                       defaultValue: request.status,
                     })}
                   </span>
-                  {request.download_url && (
-                    <a href={request.download_url} className="download-link">
+                  {exportStatusKey(request.status) === 'ready' && (
+                    <button
+                      type="button"
+                      className="download-link"
+                      onClick={() => handleDownloadExport(request.id)}
+                    >
                       {t('gdprPrivacy.export.download')}
-                    </a>
+                    </button>
                   )}
                 </li>
               ))}

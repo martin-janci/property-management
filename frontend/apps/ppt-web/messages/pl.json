@@ -3974,6 +3974,18 @@
       "runQueued": "Uruchomienie raportu zostało zakolejkowane. Wkrótce pojawi się w historii.",
       "runFailed": "Nie udało się uruchomić raportu."
     },
+    "scheduleList": {
+      "empty": "Brak zaplanowanych raportów",
+      "emptyHint": "Utwórz harmonogram, aby zautomatyzować dostarczanie raportów",
+      "enable": "Włącz harmonogram",
+      "disable": "Wyłącz harmonogram",
+      "notScheduled": "Nie zaplanowano",
+      "overdue": "Zaległy",
+      "today": "Dzisiaj",
+      "tomorrow": "Jutro",
+      "runNow": "Uruchom teraz",
+      "viewHistory": "Pokaż historię"
+    },
     "builtin": {
       "faults": "Statystyka usterek",
       "voting": "Frekwencja w głosowaniu",
@@ -5938,6 +5950,7 @@
       "emptyBody": "Warunki filtrują, kiedy automatyzacja się uruchamia. Bez warunków uruchamia się dla wszystkich pasujących wyzwalaczy.",
       "and": "ORAZ",
       "selectPlaceholder": "Wybierz...",
+      "valuePlaceholder": "Wartość",
       "removeCondition": "Usuń warunek",
       "allMustBeTrue": "Wszystkie warunki muszą być spełnione, aby automatyzacja się uruchomiła.",
       "fieldFaultCategory": "Kategoria usterki",
@@ -7640,6 +7653,7 @@
     "newInvoice": "Nowa faktura",
     "createFailed": "Nie udało się utworzyć faktury",
     "deleteFailed": "Nie udało się usunąć faktury",
+    "loadFailed": "Nie udało się wczytać faktur. Spróbuj ponownie.",
     "deleteConfirmTitle": "Usuń fakturę",
     "deleteConfirmMessage": "Czy na pewno chcesz usunąć tę fakturę?",
     "emptyTitle": "Nie znaleziono faktur",
@@ -8831,8 +8845,12 @@
         "pending": "Oczekuje",
         "processing": "Przetwarzanie",
         "completed": "Zakończony",
-        "failed": "Niepowodzenie"
-      }
+        "failed": "Niepowodzenie",
+        "ready": "Gotowy do pobrania",
+        "downloaded": "Pobrany",
+        "expired": "Wygasł"
+      },
+      "downloadFailed": "Nie udało się pobrać eksportu"
     },
     "deletion": {
       "title": "Usunięcie konta",

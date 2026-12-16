@@ -5,7 +5,6 @@
  * `/api/v1/auth/forgot-password`.
  */
 
-import Constants from 'expo-constants';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -18,9 +17,13 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { getApiBaseUrl } from '../../config/api';
 import { colors } from '../shared/screenStyles';
 
-const API_BASE_URL = (Constants.expoConfig?.extra?.apiUrl as string) || 'http://localhost:8080';
+// Single source of truth: `extra.API_BASE_URL` via `config/api.ts`. The old
+// `extra.apiUrl` key is never set by app.config.ts, so auth requests always
+// fell back to localhost — unreachable on a device / release build.
+const API_BASE_URL = getApiBaseUrl();
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface ForgotPasswordScreenProps {

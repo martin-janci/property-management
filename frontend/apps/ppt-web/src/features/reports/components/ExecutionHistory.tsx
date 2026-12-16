@@ -7,6 +7,7 @@
 import type { ReportExecution, ReportExecutionStatus } from '@ppt/api-client';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { getActiveLocale } from '../../../lib/locale';
 import { type ExecutionFilters, HistoryFilters } from './HistoryFilters';
 
 interface ExecutionHistoryProps {
@@ -21,16 +22,17 @@ interface ExecutionHistoryProps {
   onClose: () => void;
 }
 
-const STATUS_STYLES: Record<ReportExecutionStatus, { bg: string; text: string; label: string }> = {
-  pending: { bg: 'bg-gray-100', text: 'text-gray-700', label: 'Pending' },
-  running: { bg: 'bg-blue-100', text: 'text-blue-700', label: 'Running' },
-  completed: { bg: 'bg-green-100', text: 'text-green-700', label: 'Completed' },
-  failed: { bg: 'bg-red-100', text: 'text-red-700', label: 'Failed' },
-  cancelled: { bg: 'bg-yellow-100', text: 'text-yellow-700', label: 'Cancelled' },
-  skipped: { bg: 'bg-gray-100', text: 'text-gray-500', label: 'Skipped' },
+const STATUS_STYLES: Record<ReportExecutionStatus, { bg: string; text: string }> = {
+  pending: { bg: 'bg-gray-100', text: 'text-gray-700' },
+  running: { bg: 'bg-blue-100', text: 'text-blue-700' },
+  completed: { bg: 'bg-green-100', text: 'text-green-700' },
+  failed: { bg: 'bg-red-100', text: 'text-red-700' },
+  cancelled: { bg: 'bg-yellow-100', text: 'text-yellow-700' },
+  skipped: { bg: 'bg-gray-100', text: 'text-gray-500' },
 };
 
 function StatusBadge({ status }: { status: ReportExecutionStatus }) {
+  const { t } = useTranslation();
   const style = STATUS_STYLES[status];
   return (
     <span
@@ -58,7 +60,7 @@ function StatusBadge({ status }: { status: ReportExecutionStatus }) {
           />
         </svg>
       )}
-      {style.label}
+      {t(`reports.detail.status.${status}`, { defaultValue: status })}
     </span>
   );
 }
@@ -77,7 +79,7 @@ function formatDuration(startedAt: string, completedAt?: string): string {
 
 function formatDateTime(dateString: string): string {
   const date = new Date(dateString);
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(getActiveLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -161,7 +163,9 @@ export function ExecutionHistory({
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
             <div>
-              <h2 className="text-lg font-semibold text-gray-900">Execution History</h2>
+              <h2 className="text-lg font-semibold text-gray-900">
+                {t('reports.detail.executionHistory')}
+              </h2>
               <p className="text-sm text-gray-500 mt-1">{scheduleName}</p>
             </div>
             <button
@@ -212,14 +216,14 @@ export function ExecutionHistory({
                     d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
                   />
                 </svg>
-                <p className="text-gray-500">No executions found</p>
+                <p className="text-gray-500">{t('reports.detail.noExecutions')}</p>
                 {Object.keys(filters).length > 0 && (
                   <button
                     type="button"
                     onClick={() => setFilters({})}
                     className="mt-2 text-blue-600 hover:text-blue-800 text-sm font-medium"
                   >
-                    Clear filters
+                    {t('reports.detail.clearFilters')}
                   </button>
                 )}
               </div>
@@ -236,7 +240,8 @@ export function ExecutionHistory({
                           </span>
                           {execution.completedAt && (
                             <span className="text-xs text-gray-400">
-                              Duration: {formatDuration(execution.startedAt, execution.completedAt)}
+                              {t('reports.detail.colDuration')}:{' '}
+                              {formatDuration(execution.startedAt, execution.completedAt)}
                             </span>
                           )}
                         </div>
@@ -298,7 +303,7 @@ export function ExecutionHistory({
                                 d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
                               />
                             </svg>
-                            Download
+                            {t('reports.detail.download')}
                           </button>
                         )}
 
@@ -331,7 +336,7 @@ export function ExecutionHistory({
                                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                                   />
                                 </svg>
-                                Retrying...
+                                {t('reports.detail.retrying')}
                               </>
                             ) : (
                               <>
@@ -349,7 +354,7 @@ export function ExecutionHistory({
                                     d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
                                   />
                                 </svg>
-                                Retry
+                                {t('reports.detail.retry')}
                               </>
                             )}
                           </button>
@@ -371,7 +376,7 @@ export function ExecutionHistory({
                 disabled={isLoading}
                 className="text-blue-600 hover:text-blue-800 text-sm font-medium disabled:opacity-50"
               >
-                {isLoading ? 'Loading...' : 'Load more'}
+                {isLoading ? t('reports.detail.loading') : t('reports.detail.loadMore')}
               </button>
             </div>
           )}
@@ -387,7 +392,7 @@ export function ExecutionHistory({
                 onClick={onClose}
                 className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
               >
-                Close
+                {t('common.close')}
               </button>
             </div>
           </div>

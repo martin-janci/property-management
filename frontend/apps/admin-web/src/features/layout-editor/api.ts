@@ -3,6 +3,7 @@
 // Token is passed as a parameter — pages own the useAdminAuth() call.
 
 import type { ResolvedScreenLike } from '@ppt/shared';
+import { fetchWithMfa } from '../../lib/mfaFetch';
 
 const BASE = '/api/v1/platform-admin/layout';
 
@@ -115,7 +116,7 @@ async function request<T>(
   init: RequestInit = {},
   opts: { emptyOn404?: T } = {}
 ): Promise<T> {
-  const res = await fetch(`${BASE}${path}`, {
+  const res = await fetchWithMfa(`${BASE}${path}`, {
     ...init,
     headers: { ...headers(token), ...(init.headers as Record<string, string> | undefined) },
     credentials: 'include',

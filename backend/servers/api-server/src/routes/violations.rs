@@ -13,7 +13,7 @@ use db::models::violations::{
     AppealQuery, CreateCommunityRule, CreateEnforcementAction, CreateViolation,
     CreateViolationAppeal, CreateViolationComment, CreateViolationEvidence, EnforcementQuery,
     RecordFinePayment, UpdateCommunityRule, UpdateEnforcementAction, UpdateViolation,
-    UpdateViolationAppeal, ViolationQuery,
+    UpdateViolationAppeal, Violation, ViolationQuery, ViolationStatus,
 };
 use rust_decimal::Decimal;
 use serde::Deserialize;
@@ -85,6 +85,20 @@ fn require_manager(user: &AuthUser) -> ApiResult<()> {
             "Manager role required to perform this operation",
         ))
     }
+}
+
+/// Whether the caller is violation staff (manager-level role in the request's
+/// org). Mirrors the predicate in [`require_manager`].
+fn is_staff(user: &AuthUser) -> bool {
+    user.role.map(|r| r.is_manager()).unwrap_or(false)
+}
+
+fn bad_request_error(code: &str, msg: &str) -> (StatusCode, Json<ErrorResponse>) {
+    (StatusCode::BAD_REQUEST, Json(ErrorResponse::new(code, msg)))
+}
+
+fn conflict_error(code: &str, msg: &str) -> (StatusCode, Json<ErrorResponse>) {
+    (StatusCode::CONFLICT, Json(ErrorResponse::new(code, msg)))
 }
 
 /// Create the violations router.
@@ -495,6 +509,13 @@ async fn create_action(
         .tenant_id
         .ok_or_else(|| forbidden_error("No organization context"))?;
 
+    if req.fine_amount.is_some_and(|amount| amount < Decimal::ZERO) {
+        return Err(bad_request_error(
+            "INVALID_AMOUNT",
+            "fine_amount must not be negative",
+        ));
+    }
+
     state
         .violation_repo
         .create_enforcement_action(violation_id, org_id, req, user.user_id)
@@ -597,6 +618,15 @@ async fn record_payment(
         .tenant_id
         .ok_or_else(|| forbidden_error("No organization context"))?;
 
+    // A zero or negative "payment" would silently reduce `paid_amount` (and can
+    // un-pay a settled fine), so only strictly positive amounts are accepted.
+    if req.amount <= Decimal::ZERO {
+        return Err(bad_request_error(
+            "INVALID_AMOUNT",
+            "Payment amount must be greater than zero",
+        ));
+    }
+
     state
         .violation_repo
         .record_payment(action_id, org_id, req, user.user_id)
@@ -635,6 +665,25 @@ async fn create_appeal(
     let org_id = user
         .tenant_id
         .ok_or_else(|| forbidden_error("No organization context"))?;
+
+    // A closed violation cannot be re-opened by filing an appeal against it:
+    // `create_appeal` flips the violation to `disputed`, which would silently
+    // undo a `resolved` / `dismissed` outcome.
+    let violation: Violation = state
+        .violation_repo
+        .get_violation_for_org(violation_id, org_id)
+        .await
+        .map_err(|e| internal_error(&format!("Failed to get violation: {}", e)))?
+        .ok_or_else(|| not_found_error("Violation not found"))?;
+    if matches!(
+        violation.status,
+        ViolationStatus::Resolved | ViolationStatus::Dismissed
+    ) {
+        return Err(conflict_error(
+            "VIOLATION_CLOSED",
+            "A resolved or dismissed violation cannot be appealed",
+        ));
+    }
 
     state
         .violation_repo
@@ -718,6 +767,35 @@ async fn decide_appeal(
         .tenant_id
         .ok_or_else(|| forbidden_error("No organization context"))?;
 
+    if req.fine_adjustment.is_some_and(|adj| adj < Decimal::ZERO) {
+        return Err(bad_request_error(
+            "INVALID_AMOUNT",
+            "fine_adjustment must not be negative",
+        ));
+    }
+
+    // An appeal can be decided once. Deciding it again would re-apply the fine
+    // reduction and flip an already dismissed/confirmed violation back and
+    // forth. The repository re-checks under a row lock; this pre-check only
+    // turns the common case into a clear 409 instead of a 404.
+    let appeal = state
+        .violation_repo
+        .get_appeal_for_org(appeal_id, org_id)
+        .await
+        .map_err(|e| internal_error(&format!("Failed to get appeal: {}", e)))?
+        .ok_or_else(|| not_found_error("Appeal not found"))?;
+    if matches!(
+        appeal.status,
+        db::models::violations::AppealStatus::Approved
+            | db::models::violations::AppealStatus::Denied
+            | db::models::violations::AppealStatus::Withdrawn
+    ) {
+        return Err(conflict_error(
+            "APPEAL_ALREADY_DECIDED",
+            "This appeal has already been decided or withdrawn",
+        ));
+    }
+
     state
         .violation_repo
         .decide_appeal(
@@ -741,11 +819,18 @@ async fn add_comment(
     State(state): State<AppState>,
     TenantAuthUser(user): TenantAuthUser,
     Path(violation_id): Path<Uuid>,
-    Json(req): Json<CreateViolationComment>,
+    Json(mut req): Json<CreateViolationComment>,
 ) -> ApiResult<Json<db::models::violations::ViolationComment>> {
     let org_id = user
         .tenant_id
         .ok_or_else(|| forbidden_error("No organization context"))?;
+
+    // Internal notes are staff-only (see `list_comments`); a non-staff author
+    // can neither read nor write them, so the flag is dropped rather than
+    // letting them create a comment they could never see again.
+    if !is_staff(&user) {
+        req.is_internal = Some(false);
+    }
 
     state
         .violation_repo

@@ -6,9 +6,14 @@
 
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+// Locale-aware `usePathname`: returns the path WITHOUT the `/[locale]` prefix.
+// The login page hands the `redirect` target to next-intl's locale-aware
+// `router.replace`, which re-applies the active locale prefix. Passing the raw
+// `next/navigation` pathname (`/en/favorites`) made it navigate to
+// `/en/en/favorites` (404) for every non-default locale after sign-in.
+import { usePathname } from '@/i18n/routing';
 import { useAuth } from '@/lib/auth-context';
 
 interface ProtectedRouteProps {
@@ -75,7 +80,11 @@ export function ProtectedRoute({ children, fallback }: ProtectedRouteProps) {
         </svg>
         <h2 className="title">{t('title')}</h2>
         <p className="text">{t('description')}</p>
-        <button type="button" className="sign-in-button" onClick={() => login(pathname)}>
+        <button
+          type="button"
+          className="sign-in-button"
+          onClick={() => login(`${pathname}${window.location.search}`)}
+        >
           {t('signIn')}
         </button>
         <style jsx>{`

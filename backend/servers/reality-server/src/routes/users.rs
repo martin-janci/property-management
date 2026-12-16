@@ -6,8 +6,8 @@
 
 use crate::extractors::auth::extract_session_token;
 use crate::handlers::users::{
-    deliver_password_reset, route_password_reset, PasswordResetConfirmResult, RegistrationResult,
-    ResetRouteOutcome, UserHandler,
+    deliver_password_reset, route_password_reset, ChangePasswordResult, PasswordResetConfirmResult,
+    RegistrationResult, ResetRouteOutcome, UserHandler,
 };
 use crate::services::{delivery_decision, ResetDelivery};
 use crate::state::AppState;
@@ -39,6 +39,7 @@ pub fn router() -> Router<AppState> {
         .route("/logout", post(logout))
         .route("/me", get(get_me))
         .route("/me", put(update_me))
+        .route("/me/password", post(change_password))
         // Push tokens + notification preferences (`/me/push-tokens`,
         // `/me/notification-preferences`).
         .merge(super::notification_settings::router())
@@ -140,8 +141,29 @@ pub struct UpdateProfileRequest {
 )]
 pub async fn register(
     State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
     Json(req): Json<RegisterRequest>,
 ) -> Result<(axum::http::StatusCode, Json<RegisterResponse>), (axum::http::StatusCode, String)> {
+    // Public + expensive (one Argon2 hash and one `users` row per call):
+    // throttle per client IP with the same limiter as login so the endpoint
+    // cannot be used for CPU exhaustion or mass account creation.
+    enforce_login_rate_limit(
+        &state.login_rate_limiters,
+        &headers,
+        state.inquiry_trusted_proxy_hops,
+    )
+    .await?;
+
+    // The display name is rendered in emails and agency views; bound it the
+    // same way `PUT /users/me` does.
+    let name = req.name.trim();
+    if name.is_empty() || name.chars().count() > 100 {
+        return Err((
+            axum::http::StatusCode::BAD_REQUEST,
+            "Name must be between 1 and 100 characters".to_string(),
+        ));
+    }
+
     let handler = UserHandler::new(state.portal_repo.clone());
     let result = handler.register(&req.email, &req.password, &req.name).await;
     register_response(result)
@@ -236,7 +258,7 @@ async fn enforce_login_rate_limit(
             tracing::warn!("Portal login rate limit tripped");
             Err((
                 axum::http::StatusCode::TOO_MANY_REQUESTS,
-                "Too many login attempts. Please try again in a minute.".to_string(),
+                "Too many attempts. Please try again in a minute.".to_string(),
             ))
         }
     }
@@ -445,6 +467,90 @@ pub async fn update_me(
     }
 }
 
+/// Body for `POST /api/v1/users/me/password`.
+#[derive(Debug, Deserialize, ToSchema)]
+pub struct ChangePasswordBody {
+    pub current_password: String,
+    pub new_password: String,
+}
+
+/// Change the signed-in user's password.
+///
+/// Verifies the current password, stores the new hash and revokes every OTHER
+/// session of the account (the caller's own session stays valid). A wrong
+/// current password answers `401`, matching what the portal's account page
+/// expects.
+#[utoipa::path(
+    post,
+    path = "/api/v1/users/me/password",
+    tag = "Users",
+    request_body = ChangePasswordBody,
+    responses(
+        (status = 204, description = "Password changed"),
+        (status = 400, description = "Weak new password, or SSO-only account"),
+        (status = 401, description = "Not authenticated, or current password incorrect"),
+        (status = 429, description = "Too many attempts")
+    )
+)]
+pub async fn change_password(
+    State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
+    principal: PortalPrincipal,
+    Json(req): Json<ChangePasswordBody>,
+) -> Result<axum::http::StatusCode, (axum::http::StatusCode, String)> {
+    // Current-password guessing with a stolen session + an Argon2 verify per
+    // call: same per-IP throttle as login.
+    enforce_login_rate_limit(
+        &state.login_rate_limiters,
+        &headers,
+        state.inquiry_trusted_proxy_hops,
+    )
+    .await?;
+
+    let handler = UserHandler::new(state.portal_repo.clone());
+    match handler
+        .change_password(principal.user_id, &req.current_password, &req.new_password)
+        .await
+    {
+        Ok(ChangePasswordResult::Success) => {
+            let current = extract_session_token(&headers);
+            if let Err(e) = state
+                .session_service
+                .invalidate_other_sessions(principal.user_id, current.as_deref())
+                .await
+            {
+                tracing::error!(
+                    user_id = %principal.user_id,
+                    error = %e,
+                    "Failed to revoke other sessions after password change"
+                );
+            }
+            tracing::info!(user_id = %principal.user_id, "Password changed");
+            Ok(axum::http::StatusCode::NO_CONTENT)
+        }
+        Ok(ChangePasswordResult::WrongCurrentPassword) => Err((
+            axum::http::StatusCode::UNAUTHORIZED,
+            "Current password is incorrect".to_string(),
+        )),
+        Ok(ChangePasswordResult::NoLocalPassword) => Err((
+            axum::http::StatusCode::BAD_REQUEST,
+            "This account signs in with SSO and has no password to change. \
+             Use the password reset link to set one."
+                .to_string(),
+        )),
+        Ok(ChangePasswordResult::PasswordTooWeak(issues)) => {
+            Err((axum::http::StatusCode::BAD_REQUEST, issues.join("; ")))
+        }
+        Err(e) => {
+            tracing::error!(error = %e, user_id = %principal.user_id, "Failed to change password");
+            Err((
+                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+                "Failed to change password".to_string(),
+            ))
+        }
+    }
+}
+
 // ===========================================================================
 // Password reset (UC-44.3)
 // ===========================================================================
@@ -498,8 +604,19 @@ pub struct PasswordResetConfirmResponse {
 )]
 pub async fn request_password_reset(
     State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
     Json(req): Json<PasswordResetRequestBody>,
 ) -> Result<Json<PasswordResetRequestResponse>, (axum::http::StatusCode, String)> {
+    // Every accepted request for a real account sends an email: without a
+    // throttle the endpoint is an email-bombing relay against any registered
+    // address. Same per-IP limiter as login.
+    enforce_login_rate_limit(
+        &state.login_rate_limiters,
+        &headers,
+        state.inquiry_trusted_proxy_hops,
+    )
+    .await?;
+
     if !UserHandler::validate_email(&req.email) {
         return Err((
             axum::http::StatusCode::BAD_REQUEST,
@@ -601,8 +718,17 @@ pub async fn request_password_reset(
 )]
 pub async fn confirm_password_reset(
     State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
     Json(req): Json<PasswordResetConfirmBody>,
 ) -> Result<Json<PasswordResetConfirmResponse>, (axum::http::StatusCode, String)> {
+    // Token guessing + an Argon2 hash per accepted call: throttle per IP.
+    enforce_login_rate_limit(
+        &state.login_rate_limiters,
+        &headers,
+        state.inquiry_trusted_proxy_hops,
+    )
+    .await?;
+
     if req.token.trim().is_empty() {
         return Err((
             axum::http::StatusCode::BAD_REQUEST,

@@ -17,15 +17,32 @@ interface ListingFiltersProps {
   isMobile?: boolean;
 }
 
-type PropertyTypeKey = 'apartment' | 'house' | 'land' | 'commercial' | 'office' | 'garage';
+type PropertyTypeKey =
+  | 'apartment'
+  | 'house'
+  | 'land'
+  | 'commercial'
+  | 'parking'
+  | 'storage'
+  | 'other';
+
+// Values MUST be the `listings.property_type` vocabulary reality-server stores
+// and filters on by exact match (`ALLOWED_PROPERTY_TYPES` in
+// `routes/portal_listings.rs`, DB CHECK `listings_property_type_check`):
+// apartment | house | commercial | land | parking | storage | other.
+// The previous `office` / `garage` options are not in that set, so selecting
+// them could only ever return zero results. The shared `PropertyType` union
+// still carries the legacy names, hence the widening helper.
+const serverPropertyType = (value: string) => value as PropertyType;
 
 const propertyTypes: { value: PropertyType; labelKey: PropertyTypeKey }[] = [
   { value: 'apartment', labelKey: 'apartment' },
   { value: 'house', labelKey: 'house' },
   { value: 'land', labelKey: 'land' },
   { value: 'commercial', labelKey: 'commercial' },
-  { value: 'office', labelKey: 'office' },
-  { value: 'garage', labelKey: 'garage' },
+  { value: serverPropertyType('parking'), labelKey: 'parking' },
+  { value: serverPropertyType('storage'), labelKey: 'storage' },
+  { value: serverPropertyType('other'), labelKey: 'other' },
 ];
 
 type PriceRangeKey =

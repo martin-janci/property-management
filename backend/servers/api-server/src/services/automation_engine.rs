@@ -1343,15 +1343,30 @@ impl AutomationEngine {
         for rule in &rules {
             let next = next_schedule_run(&rule.trigger_config, now)
                 .unwrap_or_else(|| now + chrono::Duration::days(1));
-            let mut conn = self.tenant_conn(rule.organization_id).await?;
+            let mut conn = match self.tenant_conn(rule.organization_id).await {
+                Ok(conn) => conn,
+                Err(e) => {
+                    // One org's connection failure must not abort the pass
+                    // for every other org's due rules.
+                    tracing::error!(rule_id = %rule.id, error = %e, "Failed to open tenant connection for automation rule");
+                    continue;
+                }
+            };
+            // Compare-and-swap on the `next_run_at` we read: only the worker
+            // that wins the advance runs the rule, so several replicas (or a
+            // concurrent edit that rescheduled it) cannot fire it twice.
             let advanced = self
                 .repo
-                .set_next_run_in(&mut *conn, rule.id, Some(next))
+                .claim_next_run_in(&mut *conn, rule.id, rule.next_run_at, next)
                 .await;
             Self::release(conn).await;
-            if let Err(e) = advanced {
-                tracing::error!(rule_id = %rule.id, error = %e, "Failed to advance automation rule");
-                continue;
+            match advanced {
+                Ok(true) => {}
+                Ok(false) => continue,
+                Err(e) => {
+                    tracing::error!(rule_id = %rule.id, error = %e, "Failed to advance automation rule");
+                    continue;
+                }
             }
             if rule.next_run_at.is_none() {
                 continue;

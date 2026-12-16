@@ -1034,11 +1034,14 @@ async fn award_quote(
             )
         })?
         .ok_or_else(|| {
+            // The RFQ and quote exist and match (checked above), so `None`
+            // means the state guard refused: the RFQ is already awarded /
+            // cancelled / expired, or the quote is no longer `submitted`.
             (
-                StatusCode::NOT_FOUND,
+                StatusCode::CONFLICT,
                 Json(ErrorResponse::new(
-                    "NOT_FOUND",
-                    format!("RFQ {} not found", id),
+                    "RFQ_NOT_AWARDABLE",
+                    "RFQ is already closed or the quote is no longer open for award",
                 )),
             )
         })?;
@@ -1236,9 +1239,28 @@ async fn get_quote(
             )
         })?;
 
-    // A quote belongs to the org that owns its RFQ — gate on RFQ membership so
-    // a member of another tenant cannot read it by id.
-    load_rfq_for_org(&state, user.user_id, quote.rfq_id).await?;
+    // A quote is readable by the provider that submitted it and by members of
+    // the org that owns its RFQ. Providers are external to that org, so gating
+    // on RFQ membership alone locked a provider out of their own quote (the
+    // update / withdraw routes already authorize by quote ownership).
+    let is_submitter = state
+        .marketplace_repo
+        .find_profile_by_user_id(user.user_id)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = %e, "Failed to find provider profile");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new("DB_ERROR", "Database error")),
+            )
+        })?
+        .is_some_and(|p| p.id == quote.provider_id);
+
+    if !is_submitter {
+        // Otherwise gate on RFQ membership so a member of another tenant
+        // cannot read it by id.
+        load_rfq_for_org(&state, user.user_id, quote.rfq_id).await?;
+    }
 
     Ok(Json(quote))
 }
@@ -1782,6 +1804,24 @@ async fn create_review(
     // caller actually belongs to that org so they can't post a review under
     // another tenant's name (PAP-140).
     verify_org_access(&state, user.user_id, payload.organization_id).await?;
+
+    // Ratings are 1-5 (DB CHECK constraints). Reject out-of-range input as a
+    // 400 here instead of letting the constraint violation surface as a 500.
+    let ratings = [
+        payload.data.quality_rating,
+        payload.data.timeliness_rating,
+        payload.data.communication_rating,
+        payload.data.value_rating,
+    ];
+    if ratings.iter().any(|r| !(1..=5).contains(r)) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "INVALID_RATING",
+                "Ratings must be between 1 and 5",
+            )),
+        ));
+    }
 
     let review = state
         .marketplace_repo

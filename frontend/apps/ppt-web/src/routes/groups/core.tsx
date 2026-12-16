@@ -267,6 +267,25 @@ export function dashboardRoutes() {
   );
 }
 
+/**
+ * Roles the api-server lets write emergency contacts (`is_emergency_manager`
+ * in routes/emergency/shared.rs). Narrower than `MANAGER_ROLES`: technical and
+ * property managers get 403 there.
+ */
+const EMERGENCY_MANAGER_ROLES: readonly string[] = [
+  'manager',
+  'org_admin',
+  'super_admin',
+  'platform_admin',
+];
+
+/** Route wrapper: emergency directory, read-only for non-managers. */
+function EmergencyContactDirectoryPageRoute() {
+  const { user } = useAuth();
+  const canManage = user?.role != null && EMERGENCY_MANAGER_ROLES.includes(user.role);
+  return <EmergencyContactDirectoryPage canManage={canManage} />;
+}
+
 /** Settings, emergency, AI, automation, and error/state surface routes. */
 export function settingsRoutes() {
   return (
@@ -276,7 +295,7 @@ export function settingsRoutes() {
         path="/emergency"
         element={
           <ProtectedRoute>
-            <EmergencyContactDirectoryPage />
+            <EmergencyContactDirectoryPageRoute />
           </ProtectedRoute>
         }
       />

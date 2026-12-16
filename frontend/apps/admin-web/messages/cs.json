@@ -10,7 +10,8 @@
         "members": "Členové",
         "name": "Název",
         "slug": "Identifikátor",
-        "status": "Stav"
+        "status": "Stav",
+        "created": "Vytvořeno"
       },
       "addDomainPrompt": "Zadejte doménu, kterou chcete přidat k agentuře {{name}}:",
       "empty": "Nenalezeny žádné agentury.",
@@ -26,7 +27,17 @@
         "domainAddedTitle": "Doména přidána",
         "domainFailedTitle": "Doménu se nepodařilo přidat"
       },
-      "unknownError": "Neznámá chyba"
+      "unknownError": "Neznámá chyba",
+      "pagination": {
+        "label": "Stránkování",
+        "previous": "Předchozí",
+        "next": "Další",
+        "pageOf": "Strana {{page}} z {{totalPages}}"
+      },
+      "helpTooltip": "Agentury sdružují uživatele a budovy pod jednou organizací nájemce. Pozastavením agentury okamžitě zablokujete všechna přihlášení.",
+      "suspendDialog": {
+        "title": "Pozastavit {{name}}?"
+      }
     },
     "audit": {
       "columns": {
@@ -66,7 +77,8 @@
         "minutes": "před {{count}} min",
         "minutes_one": "před {{count}} min"
       },
-      "title": "Audit log"
+      "title": "Audit log",
+      "helpTooltip": "Každá významná akce na platformě se zaznamenává sem. Události s vysokou závažností (vymazání, eskalace, zosobnění) se zobrazují také na nástěnce."
     },
     "common": {
       "actions": "Akce",
@@ -78,7 +90,10 @@
       "retry": "Opakovat",
       "save": "Uložit",
       "saveFailed": "Uložení selhalo.",
-      "saving": "Ukládá se…"
+      "saving": "Ukládá se…",
+      "load": "Načíst",
+      "refresh": "Obnovit",
+      "refreshing": "Obnovuje se…"
     },
     "featureFlags": {
       "fields": {
@@ -89,14 +104,74 @@
       "helpTooltip": "Feature flagy se okamžitě projeví u všech uživatelů daného nájemníka. Nouzový vypínač používejte opatrně.",
       "title": "Feature flagy",
       "warning": "Nouzový vypínač pro nájemníka — změny se okamžitě projeví u všech uživatelů tohoto nájemníka.",
-      "loadFailed": "Nepodařilo se načíst příznaky funkcí ze serveru. Ukládání je vypnuté."
+      "loadFailed": "Nepodařilo se načíst příznaky funkcí ze serveru. Ukládání je vypnuté.",
+      "overrides": {
+        "addAction": "Přidat výjimku",
+        "columns": {
+          "enabled": "Zapnuto",
+          "scopeId": "ID rozsahu",
+          "scopeType": "Rozsah"
+        },
+        "dialogTitle": "Přidat výjimku funkčního příznaku",
+        "empty": "Žádné výjimky — tento příznak všude používá svou globální hodnotu.",
+        "loadError": "Výjimky se nepodařilo načíst.",
+        "loading": "Načítají se výjimky…",
+        "off": "Vypnuto",
+        "on": "Zapnuto",
+        "removeAction": "Odstranit",
+        "scopeIdPlaceholder": "UUID",
+        "sectionHint": "Zapněte nebo vypněte příznak pro konkrétní organizaci, uživatele nebo roli. Cílené rozsahy mají přednost před globální hodnotou.",
+        "sectionTitle": "Cílené výjimky",
+        "title": "Výjimky podle rozsahu",
+        "toast": {
+          "addFailedTitle": "Výjimku se nepodařilo přidat",
+          "addedMessage": "Výjimka funkčního příznaku byla vytvořena.",
+          "addedTitle": "Výjimka přidána",
+          "removeFailedTitle": "Výjimku se nepodařilo odstranit",
+          "removedMessage": "Výjimka funkčního příznaku byla odstraněna.",
+          "removedTitle": "Výjimka odstraněna"
+        },
+        "scope": {
+          "organization": "Organizace",
+          "user": "Uživatel",
+          "role": "Role"
+        }
+      },
+      "toast": {
+        "noChangesMessage": "Žádné funkční příznaky nebyly změněny.",
+        "noChangesTitle": "Žádné změny",
+        "partialFailedMessage": "Některé příznaky se uložily, jiné se uložit nepodařilo.",
+        "partialFailedTitle": "Částečné uložení",
+        "saveFailedMessage": "Jeden nebo více příznaků se nepodařilo uložit.",
+        "saveFailedTitle": "Uložení selhalo",
+        "savedMessage": "Funkční příznaky byly úspěšně aktualizovány.",
+        "savedTitle": "Příznaky uloženy"
+      }
     },
     "impersonation": {
       "asUser": "jako {{name}}",
       "expires": "vyprší {{time}}",
       "label": "VYSTUPOVÁNÍ ZA UŽIVATELE",
       "stop": "Ukončit vystupování",
-      "youAreImpersonating": "Vystupujete jako uživatel {{name}}"
+      "youAreImpersonating": "Vystupujete jako uživatel {{name}}",
+      "helpTooltip": "Zde jsou uvedeny aktivní relace zosobnění. Každé spuštění a ukončení relace se zaznamenává do auditního záznamu. Relace vyprší po 1 hodině.",
+      "title": "Aktivní relace zosobnění",
+      "actions": {
+        "stop": "Ukončit"
+      },
+      "columns": {
+        "expiresAt": "Vyprší",
+        "startedBy": "Spustil",
+        "targetUser": "Cílový uživatel"
+      },
+      "empty": "Žádné aktivní relace zosobnění.",
+      "loadError": "Relace se nepodařilo načíst.",
+      "toast": {
+        "stopFailedTitle": "Ukončení selhalo",
+        "stopNotOwnedMessage": "Relace nebyla ukončena: již skončila nebo ji spustil jiný operátor.",
+        "stoppedMessage": "Relace zosobnění byla ukončena.",
+        "stoppedTitle": "Relace ukončena"
+      }
     },
     "mfa": {
       "cancel": "Zrušit",
@@ -141,8 +216,18 @@
         "revokedMessage": "{{name}} byl zrušen.",
         "revokedTitle": "Klient zrušen",
         "secretRegeneratedMessage": "Uložte nové tajemství nyní — nebude znovu zobrazeno.",
-        "secretRegeneratedTitle": "Tajemství obnoveno"
-      }
+        "secretRegeneratedTitle": "Tajemství obnoveno",
+        "regenerateError": "Tajný klíč se nepodařilo vygenerovat znovu",
+        "regenerateSuccess": "Tajný klíč klienta byl vygenerován znovu",
+        "registerError": "Klienta se nepodařilo zaregistrovat",
+        "registerSuccess": "Klient byl zaregistrován",
+        "revokeError": "Klienta se nepodařilo zrušit",
+        "revokeSuccess": "Klient byl zrušen",
+        "updateError": "Klienta se nepodařilo aktualizovat",
+        "updateSuccess": "Klient byl aktualizován"
+      },
+      "redirectUrisUnavailable": "Server nevrátil přesměrovací URI tohoto klienta, proto zůstanou beze změny.",
+      "helpTooltip": "OAuth klienti umožňují aplikacím třetích stran získat přístupové tokeny. Pokud byl tajný klíč kompromitován, okamžitě jej vygenerujte znovu — staré klíče se ihned zneplatní."
     },
     "oauthConsent": {
       "title": "Autorizovat aplikaci",
@@ -219,7 +304,8 @@
         "pending": "Pozastavuje se…",
         "successTitle": "Organizace pozastavena",
         "failedTitle": "Pozastavení selhalo",
-        "failedMessage": "Organizaci se nepodařilo pozastavit."
+        "failedMessage": "Organizaci se nepodařilo pozastavit.",
+        "confirmLabel": "Pro potvrzení zadejte název"
       },
       "reactivate": {
         "dialogLabel": "Obnovit organizaci",
@@ -230,7 +316,8 @@
         "pending": "Obnovuje se…",
         "successTitle": "Organizace obnovena",
         "failedTitle": "Obnovení selhalo",
-        "failedMessage": "Organizaci se nepodařilo obnovit."
+        "failedMessage": "Organizaci se nepodařilo obnovit.",
+        "confirmLabel": "Pro potvrzení zadejte název"
       },
       "detail": {
         "dialogLabel": "Detaily organizace",
@@ -255,7 +342,8 @@
       "navLabel": "Zdraví",
       "noMetrics": "Zatím nebyly zaznamenány žádné metriky.",
       "thresholdsTitle": "Prahové hodnoty metrik",
-      "title": "Zdraví platformy"
+      "title": "Zdraví platformy",
+      "helpTooltip": "Metriky a upozornění API serveru v reálném čase. Automaticky se obnovují každých 60 sekund. Potvrzením upozornění zaznamenáte svou kontrolu do auditního záznamu."
     },
     "platform": {
       "fields": {
@@ -265,7 +353,12 @@
         "supportEmailPlaceholder": "podpora@example.com"
       },
       "helpTooltip": "Režim údržby vrací odpověď 503 na všechny požadavky mimo administrátorů. Jeho aktivace vyžaduje důvod auditu.",
-      "title": "Nastavení platformy"
+      "title": "Nastavení platformy",
+      "loadError": "Nastavení platformy se nepodařilo načíst.",
+      "loading": "Načítají se nastavení…",
+      "mobile": "Mobilní konfigurace",
+      "saved": "Nastavení platformy bylo uloženo.",
+      "storedOnlyNotice": "Tato nastavení se ukládají a auditují, ale platforma je zatím nevynucuje: zapnutí režimu údržby nebo vypnutí registrace zde nemá na uživatele žádný vliv."
     },
     "help": {
       "openHelp": "Otevřít kontextovou nápovědu",
@@ -299,7 +392,8 @@
         "confirm": "Změnit typ",
         "description": "Tato změna ovlivní způsob autentizace uživatele {{name}} a oprávnění, která má. Pokračovat?",
         "title": "Změnit typ principálu"
-      }
+      },
+      "helpTooltip": "Vyhledávejte podle e-mailu nebo jména. Změnu typu používejte opatrně — trvale změní způsob ověřování uživatele."
     },
     "layout": {
       "navLabel": "Editor rozložení",
@@ -336,7 +430,7 @@
       "publish": "Publikovat",
       "publishing": "Publikování…",
       "published": "Publikováno.",
-      "publishedState": "Publikováno",
+      "publishedState": "Publikovaná verze: {{version}} | Publikováno: {{published}}",
       "publishError": "Nepodařilo se publikovat.",
       "publishTitle": "Publikovat rozložení",
       "publishDirtyWarning": "Máte neuložené změny. Nejprve uložte koncept.",
@@ -344,7 +438,7 @@
       "publishedAtCol": "Publikováno",
       "versionCol": "Verze",
       "rollback": "Vrátit zpět",
-      "rollbackConfirm": "Vrátit na tuto verzi?",
+      "rollbackConfirm": "Vrátit na verzi {{version}}?",
       "rolledBack": "Vráceno zpět.",
       "rollbackError": "Nepodařilo se vrátit zpět.",
       "railsTitle": "Rails",
@@ -353,22 +447,33 @@
       "railsSaveError": "Nepodařilo se uložit rails.",
       "dangerZone": "Nebezpečná zóna",
       "killBtn": "Deaktivovat sekci",
-      "killConfirm": "Deaktivovat tuto sekci pro všechny nájemníky?",
+      "killConfirm": "Deaktivovat sekci „{{type}}“? Skryje se všem uživatelům.",
       "killedBadge": "Deaktivována",
       "killsDescription": "Deaktivované sekce jsou skryté pro všechny nájemníky bez ohledu na jejich konfiguraci.",
       "killError": "Nepodařilo se deaktivovat sekci.",
       "unkillBtn": "Obnovit sekci",
-      "unkillConfirm": "Obnovit tuto sekci?",
+      "unkillConfirm": "Obnovit sekci „{{type}}“? Znovu se zobrazí.",
       "unkillError": "Nepodařilo se obnovit sekci.",
       "rails": {
         "typeColumn": "Typ",
         "hideableColumn": "Skryvatelná",
-        "hideableLabel": "Skryvatelná",
+        "hideableLabel": "Skryvatelná: {{type}}",
         "modeEditableColumn": "Editovatelný režim",
-        "modeEditableLabel": "Editovatelný režim",
+        "modeEditableLabel": "Editovatelný režim: {{type}}",
         "reorderable": "Přeuspořádatelná",
         "whitelistColumn": "Povolené",
         "whitelistPlaceholder": "Klíče komponent oddělené čárkou"
+      },
+      "discardConfirm": "Zahodit neuložené změny?",
+      "preview": {
+        "framingHint": "Vložená stránka musí povolit vkládání z tohoto původu (reality-web: nastavte LAYOUT_PREVIEW_FRAME_ANCESTORS).",
+        "iframeTitle": "Živý náhled",
+        "invalidUrl": "Zadejte platnou URL adresu (např. http://localhost:3001)",
+        "loadBtn": "Načíst",
+        "resolveError": "Konfiguraci náhledu se nepodařilo načíst — ponechává se poslední odeslaná.",
+        "sameOriginUrl": "URL náhledu musí mít jiný původ než administrátorská aplikace.",
+        "title": "Živý náhled",
+        "urlPlaceholder": "URL náhledu (např. http://localhost:3001)"
       }
     },
     "manifests": {
@@ -399,7 +504,9 @@
     "tenantLifecycle": {
       "picker": {
         "label": "Slug nájemce",
-        "load": "Načíst"
+        "load": "Načíst",
+        "loadFailed": "Nájemce se nepodařilo načíst",
+        "notFound": "Nájemce se slugem „{{slug}}“ neexistuje"
       },
       "header": {
         "title": "Životní cyklus · {{name}}",
@@ -439,7 +546,15 @@
         "upload": "Nahrát",
         "uploading": "Nahrává se…",
         "notImplementedTitle": "Nahrávání zatím není implementováno",
-        "notImplementedMessage": "Vícedílný koncový bod obnovení ještě není zapojen. Vybraný soubor: {{name}}"
+        "notImplementedMessage": "Vícedílný koncový bod obnovení ještě není zapojen. Vybraný soubor: {{name}}",
+        "failedTitle": "Obnovení selhalo ({{status}})",
+        "mfaRequiredMessage": "Znovu ověřte MFA a zkuste to znovu.",
+        "mfaRequiredTitle": "Vyžaduje se MFA",
+        "networkErrorMessage": "Server je nedostupný. Zkontrolujte připojení a zkuste to znovu.",
+        "networkErrorTitle": "Chyba sítě",
+        "restoredGeneric": "{{name}} byl obnoven do nového nájemce.",
+        "restoredIntoNew": "Obnoveno do nového nájemce {{id}} (řádků: {{rows}}).",
+        "restoredTitle": "Nájemce obnoven"
       },
       "wizard": {
         "region": "Průvodce vymazáním",
@@ -467,6 +582,7 @@
         "purgedMessage": "{{name}} byl trvale vymazán.",
         "mfaRequiredTitle": "Vyžaduje se MFA",
         "mfaRequiredMessage": "Znovu ověřte MFA a zkuste to znovu.",
+        "totpRejectedMessage": "Kód z autentikátoru nebyl přijat. Zadejte nový kód.",
         "purgeFailedTitle": "Vymazání selhalo ({{status}})",
         "networkErrorTitle": "Chyba sítě",
         "networkErrorMessage": "Nepodařilo se spojit se serverem. Zkontrolujte připojení a zkuste to znovu."
@@ -531,8 +647,162 @@
           "label": "Aktivní tenanty"
         }
       },
-      "title": "{{greeting}}, {{name}}."
-    }
+      "title": "{{greeting}}, {{name}}.",
+      "helpTooltip": "Živý přehled stavu platformy, rizikových událostí a aktivních relací zosobnění. Statistiky aktualizujete obnovením stránky."
+    },
+    "memberships": {
+      "revokeDialog": {
+        "title": "Zrušit členství uživatele {{email}}?",
+        "body": "Uživatel ztratí přístup k této organizaci při dalším požadavku. Z konzole to nelze vrátit zpět; musel by být pozván znovu.",
+        "confirmLabel": "Pro potvrzení zadejte e-mail"
+      },
+      "invalidOrgIdTitle": "Neplatné ID organizace",
+      "invalidOrgIdMessage": "ID organizace musí být UUID.",
+      "helpTooltip": "Členství spojuje uživatele s agenturou nebo budovou s konkrétní rolí. Zrušení členství se projeví při dalším požadavku uživatele na API.",
+      "title": "Členství",
+      "actions": {
+        "revoke": "Zrušit"
+      },
+      "columns": {
+        "invitedAt": "Pozván",
+        "role": "Role",
+        "status": "Stav",
+        "user": "Uživatel"
+      },
+      "empty": "Nebyla nalezena žádná členství.",
+      "loadError": "Členství se nepodařilo načíst.",
+      "orgIdLabel": "ID organizace",
+      "orgIdPlaceholder": "např. 8c2…UUID…d7f",
+      "toast": {
+        "revokeFailedTitle": "Zrušení selhalo",
+        "revokedMessage": "Členství bylo zrušeno.",
+        "revokedTitle": "Členství zrušeno"
+      }
+    },
+    "announcements": {
+      "helpTooltip": "Celosystémové bannery zobrazené všem uživatelům správy nemovitostí. Nastavte čas začátku a konce, aby se oznámení plánovala automaticky.",
+      "ackBadge": "POTVRZENÍ",
+      "backToList": "Zpět na seznam",
+      "col": {
+        "actions": "Akce",
+        "expireAt": "Platnost do",
+        "publishAt": "Zveřejnit od",
+        "severity": "Závažnost",
+        "status": "Stav",
+        "title": "Název"
+      },
+      "create": {
+        "heading": "Nové systémové oznámení"
+      },
+      "createError": "Vytvoření selhalo",
+      "createSuccess": "Oznámení bylo vytvořeno",
+      "deleteDialog": {
+        "body": "Oznámení bude označeno jako odstraněné. Pro potvrzení zadejte jeho název.",
+        "confirmLabel": "Pro potvrzení zadejte název",
+        "title": "Odstranit oznámení?"
+      },
+      "deleteError": "Odstranění selhalo",
+      "deleteSuccess": "Oznámení bylo odstraněno",
+      "edit": {
+        "heading": "Upravit oznámení"
+      },
+      "empty": "Zatím žádná oznámení. Vytvořte oznámení a zobrazí se jako banner všem organizacím.",
+      "form": {
+        "create": "Vytvořit oznámení",
+        "endAt": "Platnost do",
+        "endAtOptional": "volitelné",
+        "isDismissible": "Uživatelé ho mohou zavřít",
+        "message": "Zpráva",
+        "messagePlaceholder": "Podrobný popis zobrazený pod názvem",
+        "preview": "Náhled banneru",
+        "requiresAck": "Vyžaduje potvrzení",
+        "save": "Uložit změny",
+        "severity": "Závažnost",
+        "startAt": "Zveřejnit od",
+        "title": "Název",
+        "titlePlaceholder": "Krátký nadpis zobrazený v banneru"
+      },
+      "heading": "Systémová oznámení",
+      "loadError": "Oznámení se nepodařilo načíst",
+      "navLabel": "Oznámení",
+      "new": "Nové oznámení",
+      "severity": {
+        "critical": "Kritické",
+        "info": "Informace",
+        "warning": "Varování"
+      },
+      "showDeleted": "Zobrazit odstraněná",
+      "status": {
+        "active": "Aktivní",
+        "expired": "Vypršelo",
+        "scheduled": "Naplánováno"
+      },
+      "tableLabel": "Systémová oznámení",
+      "updateError": "Aktualizace selhala",
+      "updateSuccess": "Oznámení bylo aktualizováno"
+    },
+    "capabilities": {
+      "helpTooltip": "Oprávnění jsou pojmenované příznaky povolení. Přidělujte je opatrně — některá (tenant_purge, principal_kind_escalate) jsou nevratná a vyžadují MFA.",
+      "title": "Oprávnění"
+    },
+    "mobile": {
+      "helpTooltip": "Vzdálená konfigurace doručená mobilní aplikaci při spuštění. Nastavte min_version, aby se starší verze musely před připojením aktualizovat.",
+      "fields": {
+        "minAndroidVersion": "Minimální verze pro Android",
+        "minAndroidVersionPlaceholder": "např. 2.3.0",
+        "minIosVersion": "Minimální verze pro iOS",
+        "minIosVersionPlaceholder": "např. 2.3.0"
+      },
+      "flags": {
+        "newOnboarding": "Nový onboarding (React Native)",
+        "pushNotificationsV2": "Push notifikace v2 (React Native)"
+      },
+      "flagsTitle": "Funkční příznaky React Native",
+      "forceUpdateTitle": "Minimální verze pro vynucenou aktualizaci",
+      "loadError": "Mobilní konfiguraci se nepodařilo načíst.",
+      "loading": "Načítá se konfigurace…",
+      "saved": "Mobilní konfigurace byla uložena.",
+      "storedOnlyNotice": "Tato konfigurace se ukládá a audituje, ale mobilní aplikace ji zatím nečtou: změna minimální verze nebo příznaku zde nemá na uživatele žádný vliv.",
+      "subtitle": "Nastavte minimální verze pro vynucenou aktualizaci a funkční příznaky React Native.",
+      "title": "Mobilní konfigurace"
+    },
+    "actions": {
+      "signOut": "Odhlásit se"
+    },
+    "agencyDetail": {
+      "back": "← Zpět na agentury",
+      "createdAt": "Vytvořeno",
+      "helpTooltip": "Detail organizace: stav, datum vytvoření a aktuální metriky využití.",
+      "loadError": "Agenturu se nepodařilo načíst: {{message}}",
+      "loading": "Načítá se agentura…",
+      "metrics": {
+        "activeMembers": "Aktivní členové",
+        "buildings": "Budovy",
+        "members": "Členové",
+        "units": "Jednotky"
+      },
+      "title": "Detail agentury",
+      "updatedAt": "Naposledy aktualizováno",
+      "usageTitle": "Využití"
+    },
+    "nav": {
+      "overview": "Přehled"
+    },
+    "supportData": {
+      "activeSessions": "Aktivní relace",
+      "activeSessionsTitle": "Aktivní relace",
+      "activeUsers": "Aktivní",
+      "faultSummaryTitle": "Přehled poruch",
+      "loadError": "Data podpory se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+      "navLabel": "Data podpory",
+      "pendingUsers": "Čekající",
+      "suspendedUsers": "Pozastavení",
+      "title": "Data podpory",
+      "totalFaults": "Poruchy celkem",
+      "totalUsers": "Uživatelé celkem",
+      "userCountsTitle": "Počty uživatelů"
+    },
+    "title": "Administrace"
   },
   "common": {
     "add": "Přidat",
@@ -574,7 +844,21 @@
     "submit": "Odeslat",
     "success": "Úspěch",
     "tryAgain": "Zkusit znovu",
-    "yes": "Ano"
+    "yes": "Ano",
+    "backToOutages": "Zpět na výpadky",
+    "clearAll": "Vymazat vše",
+    "collapse": "Sbalit",
+    "dismiss": "Zavřít",
+    "expand": "Rozbalit",
+    "of": "z",
+    "saving": "Ukládá se…",
+    "selectAll": "Vybrat vše",
+    "selectOrganization": "Vyberte organizaci",
+    "showing": "Zobrazuje se",
+    "to": "do",
+    "unknown": "Neznámé",
+    "view": "Zobrazit",
+    "refresh": "Obnovit"
   },
   "onboarding": {
     "stepOf": "Krok {{current}} z {{total}}",
@@ -608,7 +892,13 @@
       "resetFailedTitle": "Nepodařilo se resetovat prohlídku",
       "resetTitle": "Prohlídka resetována",
       "resetMessage": "\"{{name}}\" byla resetována na začátek."
-    }
+    },
+    "completedLabel": "dokončeno",
+    "resumeTour": "Pokračovat v prohlídce",
+    "startTour": "Spustit prohlídku",
+    "stepsLabel": "kroků",
+    "targetRoles": "Cílové role",
+    "viewTour": "Zobrazit prohlídku"
   },
   "nav": {
     "admin": "Administrace"

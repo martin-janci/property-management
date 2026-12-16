@@ -5,6 +5,9 @@
  */
 
 import type { ReportSchedule } from '@ppt/api-client';
+import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
+import { getActiveLocale } from '../../../lib/locale';
 
 interface ScheduleListProps {
   schedules: ReportSchedule[];
@@ -16,27 +19,18 @@ interface ScheduleListProps {
   onViewHistory: (id: string) => void;
 }
 
-const FREQUENCY_LABELS: Record<string, string> = {
-  daily: 'Daily',
-  weekly: 'Weekly',
-  monthly: 'Monthly',
-  quarterly: 'Quarterly',
-  yearly: 'Yearly',
-};
-
-function formatNextRun(dateString?: string, timezone?: string): string {
-  if (!dateString) return 'Not scheduled';
+function formatNextRun(t: TFunction, dateString?: string, timezone?: string): string {
+  if (!dateString) return t('reports.scheduleList.notScheduled');
   // Parse as UTC to avoid timezone conversion issues
   const date = new Date(dateString);
   const now = new Date();
   const diff = date.getTime() - now.getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
 
-  if (days < 0) return 'Overdue';
-  if (days === 0) return 'Today';
-  if (days === 1) return 'Tomorrow';
-  if (days < 7) return `In ${days} days`;
-  return date.toLocaleDateString('en-US', {
+  if (days < 0) return t('reports.scheduleList.overdue');
+  if (days === 0) return t('reports.scheduleList.today');
+  if (days === 1) return t('reports.scheduleList.tomorrow');
+  return date.toLocaleDateString(getActiveLocale(), {
     month: 'short',
     day: 'numeric',
     timeZone: timezone || 'UTC',
@@ -52,6 +46,8 @@ export function ScheduleList({
   onRunNow,
   onViewHistory,
 }: ScheduleListProps) {
+  const { t } = useTranslation();
+
   if (isLoading) {
     return (
       <div className="bg-white rounded-lg shadow">
@@ -84,10 +80,8 @@ export function ScheduleList({
               d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
             />
           </svg>
-          <p className="text-gray-500">No scheduled reports</p>
-          <p className="text-sm text-gray-400 mt-1">
-            Create a schedule to automate report delivery
-          </p>
+          <p className="text-gray-500">{t('reports.scheduleList.empty')}</p>
+          <p className="text-sm text-gray-400 mt-1">{t('reports.scheduleList.emptyHint')}</p>
         </div>
       </div>
     );
@@ -107,7 +101,11 @@ export function ScheduleList({
                   className={`mt-1 relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 ${
                     schedule.is_active ? 'bg-blue-600' : 'bg-gray-200'
                   }`}
-                  aria-label={schedule.is_active ? 'Disable schedule' : 'Enable schedule'}
+                  aria-label={
+                    schedule.is_active
+                      ? t('reports.scheduleList.disable')
+                      : t('reports.scheduleList.enable')
+                  }
                 >
                   <span
                     className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
@@ -135,7 +133,12 @@ export function ScheduleList({
                           d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                         />
                       </svg>
-                      {FREQUENCY_LABELS[schedule.frequency]} at {schedule.time}
+                      {t('reports.detail.frequencyAt', {
+                        frequency: t(`reports.detail.frequency.${schedule.frequency}`, {
+                          defaultValue: schedule.frequency,
+                        }),
+                        time: schedule.time,
+                      })}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <svg
@@ -152,7 +155,7 @@ export function ScheduleList({
                           d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
                         />
                       </svg>
-                      {schedule.recipients.length} recipient(s)
+                      {t('reports.detail.recipients')}: {schedule.recipients.length}
                     </span>
                     <span className="inline-flex items-center gap-1">
                       <svg
@@ -175,13 +178,14 @@ export function ScheduleList({
                   <div className="mt-2 flex items-center gap-4 text-xs text-gray-400">
                     {schedule.is_active && schedule.next_run_at && (
                       <span>
-                        Next run: {formatNextRun(schedule.next_run_at, schedule.timezone)}
+                        {t('reports.detail.nextRun')}:{' '}
+                        {formatNextRun(t, schedule.next_run_at, schedule.timezone)}
                       </span>
                     )}
                     {schedule.last_run_at && (
                       <span>
-                        Last run:{' '}
-                        {new Date(schedule.last_run_at).toLocaleDateString('en-US', {
+                        {t('reports.detail.lastRun')}:{' '}
+                        {new Date(schedule.last_run_at).toLocaleDateString(getActiveLocale(), {
                           month: 'short',
                           day: 'numeric',
                           hour: '2-digit',
@@ -199,7 +203,7 @@ export function ScheduleList({
                   type="button"
                   onClick={() => onRunNow(schedule.id)}
                   className="p-2 text-gray-400 hover:text-blue-600 rounded-md hover:bg-gray-100"
-                  title="Run now"
+                  title={t('reports.scheduleList.runNow')}
                 >
                   <svg
                     className="w-5 h-5"
@@ -226,7 +230,7 @@ export function ScheduleList({
                   type="button"
                   onClick={() => onViewHistory(schedule.id)}
                   className="p-2 text-gray-400 hover:text-gray-600 rounded-md hover:bg-gray-100"
-                  title="View history"
+                  title={t('reports.scheduleList.viewHistory')}
                 >
                   <svg
                     className="w-5 h-5"
@@ -247,7 +251,7 @@ export function ScheduleList({
                   type="button"
                   onClick={() => onEdit(schedule)}
                   className="p-2 text-gray-400 hover:text-gray-600 rounded-md hover:bg-gray-100"
-                  title="Edit"
+                  title={t('common.edit')}
                 >
                   <svg
                     className="w-5 h-5"
@@ -268,7 +272,7 @@ export function ScheduleList({
                   type="button"
                   onClick={() => onDelete(schedule.id)}
                   className="p-2 text-gray-400 hover:text-red-600 rounded-md hover:bg-gray-100"
-                  title="Delete"
+                  title={t('common.delete')}
                 >
                   <svg
                     className="w-5 h-5"

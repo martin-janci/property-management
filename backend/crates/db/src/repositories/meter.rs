@@ -464,15 +464,24 @@ impl MeterRepository {
     ) -> Result<Option<MeterReading>, SqlxError> {
         let reading = sqlx::query_as::<_, MeterReading>(
             r#"
-            UPDATE meter_readings
+            UPDATE meter_readings mr
             SET status = $2,
-                reading = COALESCE($3, reading),
+                reading = COALESCE($3, mr.reading),
+                -- A corrected value changes the consumption too; it used to
+                -- keep the consumption computed from the wrong value.
+                consumption = CASE
+                    WHEN $3::numeric IS NULL THEN mr.consumption
+                    ELSE $3::numeric - (
+                        SELECT p.reading FROM meter_readings p
+                        WHERE p.id = mr.previous_reading_id
+                    )
+                END,
                 validated_by = $4,
                 validated_at = NOW(),
                 validation_notes = $5,
                 updated_at = NOW()
-            WHERE id = $1
-            RETURNING *
+            WHERE mr.id = $1
+            RETURNING mr.*
             "#,
         )
         .bind(id)
@@ -483,7 +492,8 @@ impl MeterRepository {
         .fetch_optional(&self.pool)
         .await?;
 
-        // If approved, update meter's current reading
+        // If approved, update meter's current reading — but never let a late
+        // approval of an older reading overwrite a newer one.
         if let Some(ref r) = reading {
             if r.status == ReadingStatus::Approved {
                 sqlx::query(
@@ -491,6 +501,7 @@ impl MeterRepository {
                     UPDATE meters
                     SET current_reading = $2, last_reading_date = $3, updated_at = NOW()
                     WHERE id = $1
+                      AND (last_reading_date IS NULL OR last_reading_date <= $3)
                     "#,
                 )
                 .bind(r.meter_id)
@@ -649,36 +660,56 @@ impl MeterRepository {
         user_id: Uuid,
         data: DistributeUtilityBill,
     ) -> Result<UtilityBillResponse, SqlxError> {
-        let bill = self
-            .get_utility_bill(id)
-            .await?
-            .ok_or_else(|| SqlxError::RowNotFound)?;
+        // The whole distribution is one transaction: the per-unit rows and the
+        // `is_distributed` flag are written together or not at all (a failure
+        // half-way used to leave a partially distributed bill behind). The bill
+        // row is locked and must not be distributed yet, so two concurrent
+        // requests cannot both distribute it; an already distributed (or
+        // unknown) bill surfaces as `RowNotFound`.
+        let mut tx = self.pool.begin().await?;
 
-        // Get all units in the building
+        let bill = sqlx::query_as::<_, UtilityBill>(
+            "SELECT * FROM utility_bills WHERE id = $1 AND is_distributed = false FOR UPDATE",
+        )
+        .bind(id)
+        .fetch_optional(&mut *tx)
+        .await?
+        .ok_or(SqlxError::RowNotFound)?;
+
+        // Get all active units in the building with their area and the number
+        // of occupants registered for the month the billing period starts in.
+        //
+        // NOTE: this query previously selected `u.floor_area` (the column is
+        // `units.size_sqm`) and compared the INTEGER `person_months.month` to a
+        // `date_trunc` timestamp, so it failed for every bill and the endpoint
+        // always returned 500.
         let units: Vec<(Uuid, Decimal, i32)> = sqlx::query_as(
             r#"
-            SELECT u.id, u.floor_area, COALESCE(pm.count, 1)
+            SELECT u.id, COALESCE(u.size_sqm, 0), COALESCE(pm.count, 1)::int
             FROM units u
             LEFT JOIN (
-                SELECT unit_id, SUM(count) as count
+                SELECT unit_id, SUM(count) AS count
                 FROM person_months
-                WHERE month = date_trunc('month', $2::date)
+                WHERE year = EXTRACT(YEAR FROM $2::date)::int
+                  AND month = EXTRACT(MONTH FROM $2::date)::int
                 GROUP BY unit_id
             ) pm ON pm.unit_id = u.id
             WHERE u.building_id = $1 AND u.status = 'active'
+            ORDER BY u.id
             "#,
         )
         .bind(bill.building_id)
         .bind(bill.period_start)
-        .fetch_all(&self.pool)
+        .fetch_all(&mut *tx)
         .await?;
 
-        // Calculate distribution based on method
-        let mut distributions = Vec::new();
         let total_units = units.len() as i32;
         let total_area: Decimal = units.iter().map(|(_, a, _)| *a).sum();
         let total_occupants: i32 = units.iter().map(|(_, _, o)| *o).sum();
 
+        // Calculate each unit's share (rounded to cents) based on the method.
+        let mut shares: Vec<(Uuid, Decimal, Option<Decimal>, Option<Decimal>)> =
+            Vec::with_capacity(units.len());
         for (unit_id, area, occupants) in units {
             // Check for override
             let override_amount = data
@@ -713,6 +744,33 @@ impl MeterRepository {
                 }
             };
 
+            let area_factor = if total_area > Decimal::ZERO {
+                Some((area / total_area).round_dp(4))
+            } else {
+                None
+            };
+            let occupant_factor = if total_occupants > 0 {
+                Some((Decimal::from(occupants) / Decimal::from(total_occupants)).round_dp(4))
+            } else {
+                None
+            };
+
+            shares.push((unit_id, amount.round_dp(2), area_factor, occupant_factor));
+        }
+
+        // Rounding each share to cents can leave the shares a few cents off the
+        // bill total. Without manual overrides the shares must add up exactly,
+        // so the rounding remainder is put on the last unit.
+        if data.unit_overrides.is_empty() {
+            let distributed: Decimal = shares.iter().map(|(_, amount, _, _)| *amount).sum();
+            let remainder = bill.total_amount.round_dp(2) - distributed;
+            if let Some(last) = shares.last_mut() {
+                last.1 += remainder;
+            }
+        }
+
+        let mut distributions = Vec::with_capacity(shares.len());
+        for (unit_id, amount, area_factor, occupant_factor) in shares {
             let distribution = sqlx::query_as::<_, UtilityBillDistribution>(
                 r#"
                 INSERT INTO utility_bill_distributions (
@@ -726,9 +784,9 @@ impl MeterRepository {
             .bind(id)
             .bind(unit_id)
             .bind(amount)
-            .bind(area)
-            .bind(occupants)
-            .fetch_one(&self.pool)
+            .bind(area_factor)
+            .bind(occupant_factor)
+            .fetch_one(&mut *tx)
             .await?;
 
             distributions.push(distribution);
@@ -750,8 +808,10 @@ impl MeterRepository {
         .bind(id)
         .bind(user_id)
         .bind(data.distribution_method)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await?;
+
+        tx.commit().await?;
 
         Ok(UtilityBillResponse {
             bill: updated_bill,

@@ -287,7 +287,12 @@ async function requestWithRefresh<T>(
     throw sessionExpired ? new SessionExpiredError(message) : new Error(message);
   }
 
-  if (response.status === 204) {
+  // No body to parse: 204, or a bare-status success. Several api-server
+  // handlers answer `Ok(StatusCode::OK)` with an empty body (e.g. announcement
+  // `/read` and `/acknowledge`); `response.json()` throws on that, which turned
+  // a successful write into a reported failure. The optional chaining tolerates
+  // minimal `Response` stand-ins that carry no `headers`.
+  if (response.status === 204 || response.headers?.get?.('content-length') === '0') {
     return undefined as T;
   }
 

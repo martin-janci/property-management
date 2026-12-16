@@ -310,6 +310,9 @@ describe('PurgeWizard — step 3 (audit reason + purge POST)', () => {
     const user = userEvent.setup();
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = input.toString();
+      if (url.endsWith('/api/v1/admin/mfa/verify')) {
+        return { ok: true, status: 200 } as Response;
+      }
       if (url.includes('/purge') && init?.method === 'POST') {
         return { ok: false, status: 401 } as Response;
       }
@@ -335,10 +338,47 @@ describe('PurgeWizard — step 3 (audit reason + purge POST)', () => {
     await waitFor(() => expect(screen.getByText(/MFA required/i)).toBeDefined());
   });
 
+  it('verifies the typed TOTP first and does not purge when it is rejected', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const url = input.toString();
+      if (url.endsWith('/api/v1/admin/mfa/verify')) {
+        return { ok: false, status: 401 } as Response;
+      }
+      return { ok: true, status: 200, json: async () => ({}) } as Response;
+    });
+
+    renderWizard();
+    await advanceToStep3(user);
+
+    await user.type(
+      screen.getByLabelText('Audit reason'),
+      'Decommissioning per platform request 2026-05-17 ticket A1'
+    );
+    for (let i = 0; i < 6; i++) {
+      await user.type(screen.getByLabelText(`Digit ${i + 1} of 6`), '1');
+    }
+
+    const purgeBtn = screen.getByRole('button', { name: /Verify and purge/i });
+    await waitFor(() => expect((purgeBtn as HTMLButtonElement).disabled).toBe(false));
+    await user.click(purgeBtn);
+
+    await waitFor(() => expect(screen.getByText(/MFA required/i)).toBeDefined());
+    const calls = vi.mocked(fetch).mock.calls.map(([u]) => u.toString());
+    const verifyCall = vi
+      .mocked(fetch)
+      .mock.calls.find(([u]) => u.toString().endsWith('/api/v1/admin/mfa/verify'));
+    expect(JSON.parse(String(verifyCall?.[1]?.body))).toEqual({ code: '111111' });
+    expect(calls.some((u) => u.includes('/purge'))).toBe(false);
+  });
+
   it('shows Network error toast when purge fetch throws', async () => {
     const user = userEvent.setup();
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = input.toString();
+      if (url.endsWith('/api/v1/admin/mfa/verify')) {
+        return { ok: true, status: 200 } as Response;
+      }
       if (url.includes('/purge') && init?.method === 'POST') {
         throw new TypeError('Network error');
       }

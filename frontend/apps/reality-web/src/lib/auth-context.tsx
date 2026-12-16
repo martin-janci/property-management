@@ -212,16 +212,39 @@ export function AuthProvider({ children }: AuthProviderProps) {
   }, []);
 
   const logout = useCallback(async () => {
-    // Best-effort: tell the server (covers both bearer + cookie sessions).
+    // Best-effort: tell the server. The two session kinds need two calls:
+    //
+    // - Bearer (form-login) sessions are revoked by `POST /users/logout`,
+    //   which reads the `Authorization` header. `/sso/logout` is cookie-only
+    //   (it 401s without a `portal_session` cookie and never looks at the
+    //   bearer token), so calling just that left the form-login token valid
+    //   server-side for its full 7-day lifetime after "Sign out".
+    // - Cookie (SSO) sessions are revoked by `POST /sso/logout`, which also
+    //   expires the HttpOnly cookie. It must NOT carry the bearer header so
+    //   it only ever acts on the cookie session.
+    const bearer = getAuthHeader();
+    if (bearer.Authorization) {
+      try {
+        await fetch(`${getApiBase()}/api/v1/users/logout`, {
+          method: 'POST',
+          credentials: 'omit',
+          headers: bearer,
+        });
+      } catch {
+        // Ignore — local cleanup must still happen.
+      }
+    }
     try {
       await fetch(`${getApiBase()}/api/v1/sso/logout`, {
         method: 'POST',
         credentials: 'include',
-        headers: { ...getAuthHeader() },
       });
     } catch {
       // Ignore — local cleanup must still happen.
     }
+    // Drop the short-lived /sso/session probe cache so a remount right after
+    // sign-out can't hand back the pre-logout "authenticated" result.
+    _cachedProbeResult = null;
     // Always clear local state regardless of network outcome.
     clearStoredSession();
     setUser(null);

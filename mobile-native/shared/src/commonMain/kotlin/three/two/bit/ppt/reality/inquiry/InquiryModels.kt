@@ -32,6 +32,10 @@ data class Inquiry(
     val listing: ListingSummary? = null,
     val realtor: RealtorInfo? = null,
     val responses: List<InquiryResponse> = emptyList(),
+    /** Name the sender gave on the contact form — what the realtor inbox shows per row. */
+    @SerialName("contact_name") val contactName: String = "",
+    /** Email the sender gave on the contact form. */
+    @SerialName("contact_email") val contactEmail: String = "",
 )
 
 /** Inquiry response from realtor. */

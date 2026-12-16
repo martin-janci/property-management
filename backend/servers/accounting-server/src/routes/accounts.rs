@@ -546,7 +546,14 @@ pub async fn invite_user(
         .upsert_membership(&mut **rls, organization_id, invitee.id, role, actor_id)
         .await
     {
-        Ok(id) => id,
+        Ok(Some(id)) => id,
+        Ok(None) => {
+            // The invitee is already an ACTIVE member. Re-inviting must not
+            // flip them back to `pending` (revoking their access) or silently
+            // rewrite their role — role changes go through `/members/role`.
+            rls.release().await;
+            return Err(StatusCode::CONFLICT);
+        }
         Err(e) => {
             tracing::error!("upsert_membership failed: {e}");
             rls.release().await;
@@ -607,6 +614,14 @@ pub async fn set_member_role(
     };
     let organization_id = rls.tenant_id();
     let actor_id = rls.user_id();
+
+    // UC-ACC-01.6 — same lock-out guard as deactivation: an admin may not
+    // change their OWN role (a self-demotion could leave the company without
+    // any administrator); another admin has to do it.
+    if req.user_id == actor_id {
+        rls.release().await;
+        return Err(StatusCode::BAD_REQUEST);
+    }
 
     let membership_id = match state
         .accounts_repo
@@ -763,6 +778,13 @@ pub async fn grant_accountant_access(
             return Err(StatusCode::INTERNAL_SERVER_ERROR);
         }
     };
+
+    // The grant upserts the membership role; applied to the acting admin's own
+    // account it would demote them to the accountant role (self lock-out).
+    if accountant.id == actor_id {
+        rls.release().await;
+        return Err(StatusCode::BAD_REQUEST);
+    }
 
     let membership_id = match state
         .accounts_repo

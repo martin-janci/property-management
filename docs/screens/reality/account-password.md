@@ -35,6 +35,7 @@ Authenticated change-password form (UC-47.4 variant) at `frontend/apps/reality-w
 - 2026-05-18 — audit: stub created from `frontend/apps/reality-web/src/app/[locale]/account/password/page.tsx`.
 
 ## Agent Log
+- 2026-12-16 — agent: parallel-review-fixes — change password wired to new `POST /api/v1/users/me/password` (was a 501 stub).
 <!-- newest entries on top -->
 - 2026-11-27 — agent: screen-map drift reconcile for PR #3793 ("route account error copy through the i18n catalog"). Corrected `component` (`AccountPasswordPage` → actual default export `ChangePasswordPage`). Documented the new `useAuthErrorMessage`/`authError.*` i18n routing of the `NOT_IMPLEMENTED` error copy and clarified that `apiStatus: stub` is correct because `changePassword` is a client-side stub throwing `NOT_IMPLEMENTED` pending a reality-server `/api/v1/users/me/password` endpoint. Noted UC-47.4 (per the page's own doc comment) for future human frontmatter wiring. Docs-only change; `buildStatus: shipped` unchanged.
 - 2026-05-18 — agent: created stub for unmapped route.

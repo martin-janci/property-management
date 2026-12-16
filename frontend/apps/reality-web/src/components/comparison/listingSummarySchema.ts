@@ -20,6 +20,7 @@
  */
 
 import type { ListingSummary } from '@ppt/reality-api-client';
+import { mapWireListingDetail } from '@/lib/listing-wire';
 
 /**
  * Validate a raw 200 body into a renderable `ListingSummary`, or `null`.
@@ -32,6 +33,15 @@ import type { ListingSummary } from '@ppt/reality-api-client';
 export function parseListingSummary(body: unknown): ListingSummary | null {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return null;
+  }
+
+  // The endpoint's real response is reality-server's flat snake_case detail DTO
+  // (no `slug`, string `address`); map it to the client shape. Without this the
+  // client-shape guard below rejected every real listing, so a shared
+  // comparison link always ended in the "could not load" state.
+  const fromWire = mapWireListingDetail(body);
+  if (fromWire) {
+    return fromWire;
   }
 
   const l = body as Partial<ListingSummary>;

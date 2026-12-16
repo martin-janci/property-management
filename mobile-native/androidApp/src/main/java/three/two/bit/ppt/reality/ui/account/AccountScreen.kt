@@ -460,7 +460,9 @@ private fun SectionList(
             SectionRow(
                 icon = Icons.Default.Search,
                 title = stringResource(R.string.profile_section_searches),
-                subtitle = stringResource(R.string.profile_section_searches_sub),
+                // No subtitle: the old copy was a hardcoded "3 active" shown to every user; the
+                // real saved-search count is already in the stats row above.
+                subtitle = null,
                 trailing = SectionTrailing.Chevron,
                 onClick = onSavedSearchesClick,
             )
@@ -476,14 +478,6 @@ private fun SectionList(
                     },
                 trailing = SectionTrailing.Chevron,
                 onClick = onAlertsClick,
-            )
-            SectionDivider()
-            SectionRow(
-                icon = Icons.Default.Compare,
-                title = stringResource(R.string.profile_section_compare),
-                subtitle = stringResource(R.string.profile_section_compare_sub),
-                trailing = SectionTrailing.Chevron,
-                onClick = { /* nav to compare */ },
             )
             SectionDivider()
             SectionRow(

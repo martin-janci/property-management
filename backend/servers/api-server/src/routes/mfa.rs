@@ -206,19 +206,33 @@ pub async fn setup_mfa(
         )
     })?;
 
-    // Check if MFA is already enabled
-    if let Ok(Some(existing)) = state
+    // Check if MFA is already enabled. Fail closed: the pending-setup upsert
+    // below replaces the stored secret, so if we cannot tell whether a factor
+    // is already enabled we must not proceed.
+    let existing = state
         .two_factor_repo
         .get_by_user_id_rls(&mut **rls.conn(), user_id)
-        .await
-    {
-        if existing.enabled {
+        .await;
+    match existing {
+        Ok(Some(existing)) if existing.enabled => {
             rls.release().await;
             return Err((
                 StatusCode::CONFLICT,
                 Json(ErrorResponse::new(
                     "MFA_ALREADY_ENABLED",
                     "Two-factor authentication is already enabled. Disable it first to reconfigure.",
+                )),
+            ));
+        }
+        Ok(_) => {}
+        Err(e) => {
+            tracing::error!(error = %e, %user_id, "Failed to check MFA status before setup");
+            rls.release().await;
+            return Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DATABASE_ERROR",
+                    "Failed to check authentication setup",
                 )),
             ));
         }

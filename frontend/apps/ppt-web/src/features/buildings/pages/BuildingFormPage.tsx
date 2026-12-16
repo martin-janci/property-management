@@ -69,10 +69,35 @@ export function validateBuilding(v: BuildingFormValues): Record<string, string> 
 
 export function BuildingFormPage({ buildingId, onSaved, onCancel }: BuildingFormPageProps) {
   const isEdit = !!buildingId;
+  const { t } = useTranslation();
   const { data: building, isLoading } = useBuilding(buildingId ?? '', isEdit);
 
   if (isEdit && isLoading) {
     return <div className="max-w-2xl mx-auto px-4 py-8 animate-pulse h-64 bg-gray-100 rounded" />;
+  }
+
+  // Edit mode without a loaded building (fetch failed / not found): never fall
+  // through to the form — it would render the create-mode defaults and a save
+  // would overwrite the real building's floors/entrances/address with them.
+  if (isEdit && !building) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-8">
+        <div
+          role="alert"
+          className="rounded-md bg-red-50 border border-red-200 p-4 text-sm text-red-700"
+        >
+          <p className="font-medium">{t('errors.buildingNotFound')}</p>
+          <p className="mt-1">{t('buildings.errors.notFoundBody')}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="mt-4 px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50"
+        >
+          {t('common.cancel')}
+        </button>
+      </div>
+    );
   }
   // Key on the loaded building so the form re-initialises once data arrives.
   return (
@@ -116,13 +141,17 @@ function BuildingForm({
     e.preventDefault();
     setTouched(true);
     if (Object.keys(errors).length > 0) return;
+    // Only normalise ISO codes ("sk" → "SK"). Buildings created without a
+    // country carry the server default "Slovakia"; upper-casing free text
+    // rewrote it to "SLOVAKIA" on every edit.
+    const country = values.country.trim();
     const payload = {
       name: values.name.trim() || undefined,
       address: {
         street: values.street.trim(),
         city: values.city.trim(),
         postalCode: values.postalCode.trim(),
-        country: values.country.trim().toUpperCase() || 'SK',
+        country: (country.length <= 3 ? country.toUpperCase() : country) || 'SK',
       },
       yearBuilt: values.yearBuilt.trim() ? Number(values.yearBuilt) : undefined,
       floorCount: Number(values.floorCount),

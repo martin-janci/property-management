@@ -329,6 +329,31 @@ pub async fn reset_password(
         }
     };
 
+    // SECURITY: consume the single-use token atomically BEFORE changing the
+    // password. `mark_used` is a compare-and-swap (`used_at IS NULL`), so of
+    // two concurrent submissions of the same link only one proceeds. It used
+    // to run after the update with its failure merely logged, which left the
+    // link replayable until expiry whenever that write failed. Fail closed: if
+    // the token cannot be consumed the password is not changed.
+    match state.password_reset_repo.mark_used(reset_token.id).await {
+        Ok(true) => {}
+        Ok(false) => {
+            return Err(err_response(
+                StatusCode::BAD_REQUEST,
+                "INVALID_TOKEN",
+                "This password reset link is invalid or has already been used",
+            ));
+        }
+        Err(e) => {
+            tracing::error!(error = %e, "Failed to mark reset token as used");
+            return Err(err_response(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "DATABASE_ERROR",
+                "Failed to reset password",
+            ));
+        }
+    }
+
     // Update password
     if let Err(e) = state
         .user_repo
@@ -341,12 +366,6 @@ pub async fn reset_password(
             "DATABASE_ERROR",
             "Failed to update password",
         ));
-    }
-
-    // Mark token as used
-    if let Err(e) = state.password_reset_repo.mark_used(reset_token.id).await {
-        tracing::error!(error = %e, "Failed to mark reset token as used");
-        // Continue anyway - password was changed successfully
     }
 
     // Revoke all refresh tokens for security (force re-login)

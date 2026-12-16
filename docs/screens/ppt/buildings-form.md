@@ -31,4 +31,5 @@ Manager-only form; also mounted at /buildings/:buildingId/edit. POST /api/v1/bui
 - 2026-11-06 — added in gap audit round 6 (P0).
 
 ## Agent Log
+- 2026-12-16 — agent: parallel-review-fixes — edit mode with failed/404 load shows not-found instead of a form with create defaults; country only upper-cased for codes.
 - 2026-11-06 — agent: created with the page.

@@ -130,14 +130,34 @@ fn validate_create_invoice(data: &CreateInvoice) -> Result<(), StatusCode> {
         return Err(StatusCode::BAD_REQUEST);
     }
     for item in &data.items {
-        if item.description.trim().is_empty() || item.description.len() > 255 {
-            return Err(StatusCode::BAD_REQUEST);
-        }
-        if item.qty < Decimal::ZERO || item.unit_price < Decimal::ZERO {
-            return Err(StatusCode::BAD_REQUEST);
-        }
+        validate_line_item(item)?;
     }
     Ok(())
+}
+
+/// Upper bound (exclusive) for one line's net amount. Keeps every stored money
+/// value far inside NUMERIC(18,2) and guarantees the `qty * unit_price`
+/// multiplication in the persistence layer cannot overflow `Decimal` (which
+/// panics) on hostile input.
+const MAX_LINE_BASE: i64 = 1_000_000_000_000;
+
+/// Field rules shared by invoice lines and partial credit-note lines
+/// (UC-ACC-05.2/.7): non-empty description, non-negative qty/price, a VAT rate
+/// in 0..=100 and a bounded line amount.
+fn validate_line_item(item: &CreateInvoiceItem) -> Result<(), StatusCode> {
+    if item.description.trim().is_empty() || item.description.len() > 255 {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    if item.qty < Decimal::ZERO || item.unit_price < Decimal::ZERO {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    if item.vat_rate < Decimal::ZERO || item.vat_rate > Decimal::from(100) {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    match item.qty.checked_mul(item.unit_price) {
+        Some(base) if base < Decimal::from(MAX_LINE_BASE) => Ok(()),
+        _ => Err(StatusCode::BAD_REQUEST),
+    }
 }
 
 /// Validate a draft edit (UC-ACC-05.1) against the stored draft.
@@ -304,6 +324,9 @@ pub async fn create_invoice(
     // A freshly created document is always a draft (UC-ACC-05.1); the number is
     // allocated on issue, so callers cannot pre-set an issued status here.
     data.status = None;
+    // The legal number is allocated only on issue (gapless series,
+    // UC-ACC-02.3); a client-supplied number on a draft is never trusted.
+    data.number = String::new();
 
     validate_create_invoice(&data)?;
 
@@ -395,9 +418,11 @@ pub async fn update_invoice(
 
     // UC-ACC-05.1: issued documents are immutable. Reject any edit to a
     // non-draft.
+    // Row-locked read: a concurrent `issue` must not slip between this draft
+    // check and the UPDATE below (which carries no status guard of its own).
     let existing = state
         .invoicing_repo
-        .find_invoice_ext_rls(&mut *tx, id)
+        .find_invoice_ext_for_update_rls(&mut *tx, id)
         .await
         .map_err(|e| {
             tracing::error!("Failed to load invoice {id}: {e}");
@@ -411,6 +436,25 @@ pub async fn update_invoice(
     // Only draft fields are editable; status/number/paid_amount go through the
     // issue/payment flows. Same currency/date rules as create.
     validate_draft_update(&mut data, existing.issue_date, existing.due_date)?;
+
+    // UC-ACC-05.7: a credit note mirrors the document it corrects — its
+    // customer and currency are fixed by the original and cannot be edited.
+    if existing.doc_type == "credit_note"
+        && (data.contact_id.is_some_and(|c| c != existing.contact_id)
+            || data
+                .currency
+                .as_deref()
+                .is_some_and(|c| c != existing.currency))
+    {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+    // UC-ACC-05.4: the stored FX rate and base-currency equivalent belong to
+    // the old currency; a currency change invalidates them, so they are
+    // cleared and must be set again before the document can be issued.
+    let currency_changed = data
+        .currency
+        .as_deref()
+        .is_some_and(|c| c != existing.currency);
 
     // Validate contact ownership (RLS already scopes to tenant).
     if let Some(contact_id) = data.contact_id {
@@ -436,6 +480,17 @@ pub async fn update_invoice(
             StatusCode::INTERNAL_SERVER_ERROR
         })?
         .ok_or(StatusCode::NOT_FOUND)?;
+
+    if currency_changed && existing.exchange_rate.is_some() {
+        state
+            .invoicing_repo
+            .clear_exchange_rate_rls(&mut *tx, id)
+            .await
+            .map_err(|e| {
+                tracing::error!("Failed to clear exchange rate for {id}: {e}");
+                StatusCode::INTERNAL_SERVER_ERROR
+            })?;
+    }
 
     let entry = audit::record(
         tenant_id,
@@ -492,9 +547,11 @@ pub async fn delete_invoice(
     })?;
 
     // UC-ACC-05.1: only drafts are deletable; issued docs are kept for audit.
+    // Row-locked read so a concurrent `issue` cannot commit between this check
+    // and the DELETE (which would destroy a numbered document → series gap).
     let existing = state
         .invoicing_repo
-        .find_invoice_ext_rls(&mut *tx, id)
+        .find_invoice_ext_for_update_rls(&mut *tx, id)
         .await
         .map_err(|e| {
             tracing::error!("Failed to load invoice {id}: {e}");
@@ -930,6 +987,7 @@ pub async fn create_credit_note(
             total: Decimal::ZERO,
         };
         for item in &req.items {
+            validate_line_item(item)?;
             let li = LineInput {
                 qty: item.qty,
                 unit_price: item.unit_price,
@@ -956,6 +1014,13 @@ pub async fn create_credit_note(
         positive.total,
     )?;
 
+    // UC-ACC-05.4: a foreign-currency correction inherits the original's FX
+    // rate, so record its (negative) base-currency equivalent too — otherwise
+    // base-currency VAT/reporting would see the original but not its reversal.
+    let credit_base_currency_amount = original
+        .exchange_rate
+        .map(|rate| -money::to_base_currency(&positive, rate, RoundingMode::Arithmetic).total);
+
     let credit_header = AccInvoiceExt {
         // ids/timestamps are DB-defaulted on insert; placeholders here.
         id: Uuid::nil(),
@@ -979,7 +1044,7 @@ pub async fn create_credit_note(
         advance_settlement: Decimal::ZERO,
         settled_advance_id: None,
         exchange_rate: original.exchange_rate,
-        base_currency_amount: None,
+        base_currency_amount: credit_base_currency_amount,
         numbering_series_id: None,
         bank_account_id: original.bank_account_id,
     };
@@ -1102,6 +1167,12 @@ pub async fn duplicate_invoice(
             StatusCode::INTERNAL_SERVER_ERROR
         })?
         .ok_or(StatusCode::NOT_FOUND)?;
+    // A credit note only exists relative to the document it corrects; copying
+    // its negative lines into a standalone draft would yield a negative
+    // regular invoice. New corrections go through `/credit-note`.
+    if source.doc_type == "credit_note" {
+        return Err(StatusCode::BAD_REQUEST);
+    }
 
     let source_items = state
         .accounting_repo
@@ -1953,6 +2024,40 @@ mod tests {
             country: None,
         };
         assert_eq!(validate_create_invoice(&data), Ok(()));
+    }
+
+    #[test]
+    fn line_item_rejects_bad_vat_rate_and_oversized_amounts() {
+        let item = |qty: &str, price: &str, rate: &str| CreateInvoiceItem {
+            description: "Consulting".to_string(),
+            qty: d(qty),
+            unit_price: d(price),
+            vat_rate: d(rate),
+            vat_rate_type: None,
+        };
+        assert_eq!(validate_line_item(&item("2", "100.00", "23")), Ok(()));
+        assert_eq!(validate_line_item(&item("1", "100", "0")), Ok(()));
+        assert_eq!(
+            validate_line_item(&item("1", "100", "-1")),
+            Err(StatusCode::BAD_REQUEST)
+        );
+        assert_eq!(
+            validate_line_item(&item("1", "100", "100.01")),
+            Err(StatusCode::BAD_REQUEST)
+        );
+        // qty * unit_price beyond the line cap (and Decimal overflow) → 400.
+        assert_eq!(
+            validate_line_item(&item("1000000", "1000000", "20")),
+            Err(StatusCode::BAD_REQUEST)
+        );
+        assert_eq!(
+            validate_line_item(&item(
+                "79228162514264337593543950335",
+                "79228162514264337593543950335",
+                "20"
+            )),
+            Err(StatusCode::BAD_REQUEST)
+        );
     }
 
     #[test]

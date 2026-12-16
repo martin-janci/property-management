@@ -414,6 +414,34 @@ pub async fn merge_contact(
         StatusCode::INTERNAL_SERVER_ERROR
     })?;
 
+    // Both contacts must exist in the ACTIVE company. The lookups are
+    // RLS-scoped, while the FK on `invoice.contact_id` is not — without this
+    // check a foreign-tenant `target_id` would re-point this company's
+    // documents at another tenant's contact (and an unknown id would 500).
+    let source = state
+        .contacts_repo
+        .find_contact_ext_rls(&mut *tx, id)
+        .await
+        .map_err(|e| {
+            tracing::error!("Failed to load merge source: {e}");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?
+        .ok_or(StatusCode::NOT_FOUND)?;
+    let target = state
+        .contacts_repo
+        .find_contact_ext_rls(&mut *tx, req.target_id)
+        .await
+        .map_err(|e| {
+            tracing::error!("Failed to load merge target: {e}");
+            StatusCode::INTERNAL_SERVER_ERROR
+        })?
+        .ok_or(StatusCode::NOT_FOUND)?;
+    // A contact that was itself merged away is not a valid survivor (it would
+    // create a merge chain / cycle), and a source is merged at most once.
+    if source.merged_into_id.is_some() || target.merged_into_id.is_some() {
+        return Err(StatusCode::BAD_REQUEST);
+    }
+
     state
         .contacts_repo
         .merge_contacts_rls(&mut tx, id, req.target_id)

@@ -30,7 +30,8 @@ export type AuditReasonAction =
   | 'feature_flag_toggle'
   | 'oauth_scope_grant'
   | 'agency_suspend'
-  | 'agency_reactivate';
+  | 'agency_reactivate'
+  | 'user_impersonate';
 
 export interface AuditReasonPromptProps {
   action: AuditReasonAction;
@@ -103,6 +104,12 @@ const ACTION_META: Record<AuditReasonAction, ActionMeta> = {
     helper:
       'Explain why the OAuth scope list for this client is being changed. Include the business justification and which scopes are being added or removed.',
     risk: 'amber',
+  },
+  user_impersonate: {
+    defaultMinLength: 30,
+    helper:
+      'Explain why you need to act as this user. Include the support ticket or request that authorises it; the reason is stored in the audit log.',
+    risk: 'red',
   },
   agency_suspend: {
     defaultMinLength: 20,

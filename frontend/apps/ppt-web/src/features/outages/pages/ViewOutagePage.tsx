@@ -32,10 +32,13 @@ export interface OutageDetail {
 interface ViewOutagePageProps {
   outage: OutageDetail;
   isLoading?: boolean;
-  onEdit: () => void;
-  onStart: () => void;
-  onResolve: (notes: string) => void;
-  onCancel: (reason: string) => void;
+  // Manager-only transitions (PUT/start/resolve/cancel return 403 for
+  // residents). Omitted by the route for non-managers so the buttons are not
+  // rendered at all instead of failing on click.
+  onEdit?: () => void;
+  onStart?: () => void;
+  onResolve?: (notes: string) => void;
+  onCancel?: (reason: string) => void;
   onBack: () => void;
 }
 
@@ -223,7 +226,7 @@ export function ViewOutagePage({
 
         {/* Actions */}
         <div className="p-6 bg-gray-50 flex items-center gap-3 flex-wrap">
-          {canEdit && (
+          {canEdit && onEdit && (
             <button
               type="button"
               onClick={onEdit}
@@ -232,7 +235,7 @@ export function ViewOutagePage({
               {t('common.edit')}
             </button>
           )}
-          {canStart && (
+          {canStart && onStart && (
             <button
               type="button"
               onClick={onStart}
@@ -241,7 +244,7 @@ export function ViewOutagePage({
               {t('outages.startOutage')}
             </button>
           )}
-          {canResolve && (
+          {canResolve && onResolve && (
             <button
               type="button"
               onClick={() => onResolve('')}
@@ -250,7 +253,7 @@ export function ViewOutagePage({
               {t('outages.markResolved')}
             </button>
           )}
-          {canCancel && (
+          {canCancel && onCancel && (
             <button
               type="button"
               onClick={() => onCancel('')}

@@ -316,14 +316,24 @@ impl AgencyRepository {
     ) -> Result<AgencyMember, SqlxError> {
         let mut tx = self.pool.begin().await?;
 
-        // Get invitation
+        // Get invitation. SECURITY: the invitation is bound to the invited
+        // e-mail address — only the account holding that address may accept
+        // it, so a leaked or forwarded link cannot be used by someone else to
+        // join the agency (possibly as admin). `FOR UPDATE` serialises
+        // concurrent accepts of the same token.
         let invitation = sqlx::query_as::<_, AgencyInvitation>(
             r#"
-            SELECT * FROM agency_invitations
-            WHERE token = $1 AND accepted_at IS NULL AND expires_at > NOW()
+            SELECT ai.* FROM agency_invitations ai
+            JOIN users u ON u.id = $2
+            WHERE ai.token = $1
+              AND ai.accepted_at IS NULL
+              AND ai.expires_at > NOW()
+              AND LOWER(ai.email) = LOWER(u.email)
+            FOR UPDATE OF ai
             "#,
         )
         .bind(token)
+        .bind(user_id)
         .fetch_optional(&mut *tx)
         .await?
         .ok_or_else(|| SqlxError::RowNotFound)?;
@@ -334,11 +344,15 @@ impl AgencyRepository {
             .execute(&mut *tx)
             .await?;
 
-        // Create member
+        // Create member. `remove_member` only soft-deletes, so a re-invited
+        // former member still has a row: reactivate it instead of failing on
+        // UNIQUE(agency_id, user_id).
         let member = sqlx::query_as::<_, AgencyMember>(
             r#"
             INSERT INTO agency_members (agency_id, user_id, role, is_active)
             VALUES ($1, $2, $3, true)
+            ON CONFLICT (agency_id, user_id) DO UPDATE
+                SET role = EXCLUDED.role, is_active = true, left_at = NULL
             RETURNING *
             "#,
         )
@@ -374,6 +388,25 @@ impl AgencyRepository {
         .await?;
 
         Ok(member)
+    }
+
+    /// Count active admins of an agency other than `user_id`.
+    pub async fn count_other_active_admins(
+        &self,
+        agency_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<i64, SqlxError> {
+        sqlx::query_scalar::<_, i64>(
+            r#"
+            SELECT COUNT(*) FROM agency_members
+            WHERE agency_id = $1 AND user_id <> $2 AND is_active = true AND role = $3
+            "#,
+        )
+        .bind(agency_id)
+        .bind(user_id)
+        .bind(member_role::ADMIN)
+        .fetch_one(&self.pool)
+        .await
     }
 
     /// Remove member (set inactive).

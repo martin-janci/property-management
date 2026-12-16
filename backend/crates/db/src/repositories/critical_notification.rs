@@ -148,7 +148,8 @@ impl CriticalNotificationRepository {
             r#"
             INSERT INTO critical_notification_acknowledgments (notification_id, user_id)
             VALUES ($1, $2)
-            ON CONFLICT (notification_id, user_id) DO UPDATE SET acknowledged_at = NOW()
+            ON CONFLICT (notification_id, user_id) DO UPDATE
+                SET acknowledged_at = critical_notification_acknowledgments.acknowledged_at
             RETURNING id, notification_id, user_id, acknowledged_at
             "#,
         )

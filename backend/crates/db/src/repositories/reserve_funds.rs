@@ -503,6 +503,18 @@ impl ReserveFundRepository {
         use sqlx::Connection;
         let mut tx = conn.begin().await?;
 
+        // Lock both funds up front in a stable (id) order. The legs below lock
+        // source then destination, so two opposite transfers (A->B and B->A)
+        // running concurrently used to deadlock and fail one of them.
+        sqlx::query(
+            "SELECT id FROM reserve_funds WHERE id = ANY($1) AND organization_id = $2 \
+             ORDER BY id FOR UPDATE",
+        )
+        .bind(vec![req.from_fund_id, req.to_fund_id])
+        .bind(org_id)
+        .execute(&mut *tx)
+        .await?;
+
         // Record withdrawal from source
         let withdrawal = self
             .record_transaction(

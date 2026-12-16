@@ -287,19 +287,40 @@ impl UnifiedPortalUserRepo {
 
             // Public principal — idempotent update of the display name.
             // Phase 6: portal_users mirror removed (table dropped in 00148).
+            //
+            // SECURITY (account pre-hijacking): local registration does not
+            // prove ownership of the email, so an UNVERIFIED row may have been
+            // created by someone else with a password only they know. The IdP
+            // has now proven ownership, so on that first SSO claim the
+            // unverified local password is discarded (SSO-only sentinel; the
+            // owner can set a new one via password reset), the email is marked
+            // verified, and every pre-existing session is revoked. A row that
+            // is already verified keeps its password untouched.
+            let claims_unverified = u.email_verified_at.is_none();
             let updated = sqlx::query_as::<_, User>(
                 r#"
                 UPDATE users SET
-                    name       = $2,
-                    updated_at = NOW()
+                    name              = $2,
+                    password_hash     = CASE WHEN email_verified_at IS NULL
+                                             THEN $3 ELSE password_hash END,
+                    email_verified_at = COALESCE(email_verified_at, NOW()),
+                    updated_at        = NOW()
                 WHERE id = $1
                 RETURNING *
                 "#,
             )
             .bind(u.id)
             .bind(name)
+            .bind(SSO_ONLY_SENTINEL)
             .fetch_one(&mut *tx)
             .await?;
+
+            if claims_unverified && u.password_hash != SSO_ONLY_SENTINEL {
+                sqlx::query("DELETE FROM portal_sessions WHERE user_id = $1")
+                    .bind(u.id)
+                    .execute(&mut *tx)
+                    .await?;
+            }
 
             tx.commit().await?;
             return Ok(updated);
