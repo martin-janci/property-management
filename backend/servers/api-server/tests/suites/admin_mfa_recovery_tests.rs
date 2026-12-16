@@ -16,10 +16,11 @@
 //!   3. Replay — a previously-used code (`used_at IS NOT NULL`) cannot be
 //!      used a second time, even with the same plaintext: the `used_at IS
 //!      NULL` filter hides it.
-//!   4. Race / TOCTOU — two concurrent recovery POSTs with the same code:
-//!      sequential analogue covered (the second call matches no candidate
-//!      row); true concurrent variant skipped with a TODO note (see
-//!      `concurrent_double_consume_skipped`).
+//!   4. Race / TOCTOU — two concurrent consumers of the same code: exactly
+//!      one succeeds. The single-use guard (the conditional `UPDATE ... WHERE
+//!      used_at IS NULL` + `rows_affected` check in recovery.rs) is pinned
+//!      deterministically at the SQL layer (see
+//!      `concurrent_double_consume_marks_code_used_exactly_once`).
 //!
 //! All tests are gated `#[ignore = "requires postgres + migrations"]` per
 //! the established convention.
@@ -449,34 +450,72 @@ async fn all_codes_exhausted_returns_gone(pool: PgPool) {
     assert!(audit_denied >= 1);
 }
 
-/// TODO(concurrent-race): a genuine concurrent test — two simultaneous
-/// POSTs of the same plaintext code, where exactly one succeeds and the
-/// other observes `rows_affected == 0` on the UPDATE and is rejected as
-/// `invalid_recovery_code`.
+/// (5) TOCTOU single-use guard: two concurrent consumers of the SAME recovery
+/// code must result in EXACTLY ONE success. `recovery.rs` enforces single-use
+/// with `UPDATE mfa_recovery_codes SET used_at = NOW() WHERE id = $1 AND
+/// used_at IS NULL` followed by a `rows_affected() == 0` → reject branch
+/// (the loser is audited `race_lost_already_used` and returned 422). The
+/// invariant lives entirely in that conditional UPDATE, so this test pins it
+/// directly at the SQL layer rather than through the HTTP handler.
 ///
-/// Why this is skipped:
-///   * `#[sqlx::test]` gives each test a private DB, but the *router* in
-///     `TestApp::new` is cheap to clone (it's an `Arc`-wrapped axum
-///     `Router`). What's harder is forcing both spawns to actually
-///     interleave inside the `BEGIN ... UPDATE ... COMMIT` window — without
-///     a synchronization primitive injected into the handler, the test is
-///     flaky (the first call may complete before the second even hits the
-///     row lock, so the second call observes "no candidate" rather than
-///     "concurrent UPDATE lost the race"). Both paths return 422
-///     `invalid_recovery_code`, so the assertion still holds — but the
-///     test no longer differentiates "lost the row-lock race" from "already
-///     used" and stops being evidence for the TOCTOU guard specifically.
-///   * The sequential test (`replay_of_used_code_is_rejected`) exercises
-///     the SAME SQL guard (`AND used_at IS NULL` filter on the candidate
-///     load + `rows_affected == 1` on the UPDATE). The TOCTOU-specific
-///     path can be added later with a `tokio::sync::Barrier` injected
-///     into a test-only handler wrapper.
-///
-/// Intentionally left as a `#[test]` (not `#[tokio::test]`) that is a no-op
-/// — its purpose is to surface in `cargo test` output as a named TODO.
-#[test]
-#[ignore = "concurrent TOCTOU test not yet implemented — see comment"]
-fn concurrent_double_consume_skipped() {
-    // No-op: see TODO above. Sequential analogue lives in
-    // `replay_of_used_code_is_rejected`.
+/// Why this replaces the old `#[ignore]`d placeholder: the previous attempt
+/// tried to interleave two full `POST /recovery/use` round-trips and was
+/// flaky-by-timing — without a synchronization primitive injected into the
+/// handler the first call often completed before the second acquired the row
+/// lock, so the test could not distinguish "lost the race" from "already
+/// used". Asserting on `rows_affected` from two concurrent conditional UPDATEs
+/// removes that dependency: Postgres row-locking serializes the two writers,
+/// the loser re-evaluates `used_at IS NULL` as false, and the SUM of
+/// `rows_affected` is ALWAYS exactly 1 regardless of interleaving — a smaller,
+/// deterministic boundary assertion for the exact single-use invariant.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn concurrent_double_consume_marks_code_used_exactly_once(pool: PgPool) {
+    set_env_once();
+
+    let user = seed_user(&pool, "concurrent-recovery@mfa-test.local", "platform").await;
+    enroll_user_2fa(&pool, user).await;
+    let _codes = issue_recovery_codes(&pool, user, 1).await;
+
+    // The single recovery row's id. In the handler this is resolved by a
+    // constant-time hash match; the single-use guard it then runs is the
+    // conditional UPDATE exercised below.
+    let code_id: Uuid = sqlx::query_scalar(
+        "SELECT id FROM mfa_recovery_codes WHERE user_id = $1 AND used_at IS NULL",
+    )
+    .bind(user)
+    .fetch_one(&pool)
+    .await
+    .expect("recovery row id");
+
+    // Fire the exact single-use guard concurrently from two pooled connections.
+    let sql = "UPDATE mfa_recovery_codes SET used_at = NOW() WHERE id = $1 AND used_at IS NULL";
+    let pool_a = pool.clone();
+    let pool_b = pool.clone();
+    let (res_a, res_b) = tokio::join!(
+        async move { sqlx::query(sql).bind(code_id).execute(&pool_a).await },
+        async move { sqlx::query(sql).bind(code_id).execute(&pool_b).await },
+    );
+    let affected_a = res_a.expect("update a").rows_affected();
+    let affected_b = res_b.expect("update b").rows_affected();
+
+    // Exactly one writer wins; the loser's `used_at IS NULL` predicate is false.
+    assert_eq!(
+        affected_a + affected_b,
+        1,
+        "exactly one concurrent consumer may mark the recovery code used \
+         (single-use TOCTOU guard); got a={affected_a} b={affected_b}"
+    );
+
+    // And the code is terminally consumed: no unused copy remains.
+    let unused: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM mfa_recovery_codes WHERE id = $1 AND used_at IS NULL",
+    )
+    .bind(code_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        unused, 0,
+        "the recovery code must be marked used once the race resolves"
+    );
 }
