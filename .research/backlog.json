@@ -19333,7 +19333,7 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn-hotspot 2026-12-11 (PR #4000 test-lift)",
         "churn-hotspot 2026-12-14 (PR #4104 Path= dedup)",
@@ -19352,7 +19352,12 @@
       ],
       "created_at": "2026-12-14",
       "updated_at": "2026-12-16",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-16T04:26:11Z",
+        "assignment_status": "merged",
+        "pr_number": 4137
+      }
     },
     {
       "id": "code-review-reality-server-sso-mobile-error-leak",

@@ -37353,6 +37353,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-data-confirm-the-00256-delete-legacy-portfolio-trends-rows-with-end-value-i",
+      "branch": "auto-impl/pm-data-confirm-the-00256-delete-legacy-9aca1072",
+      "status": "merged",
+      "claimed_at": "2026-12-16T04:29:39Z",
+      "last_updated": "2026-12-16T06:24:20Z",
+      "status_changed_at": "2026-12-16T06:24:20Z",
+      "pr_number": 4141,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4141",
+      "merged_at": "2026-12-16T06:07:41Z",
+      "specialist": "db-migration",
+      "implementer_summary": "pr=4141 status=done specialist=db-migration scope_drift=false code_reuse_warn=none note=added docs/data/portfolio-trends-00256-legacy-delete-safety.md runbook; confirms DELETE acceptable + mandatory pre-apply DBA row-count query & recoverable backup; verify green docs-only",
+      "reviewer_summary": "verdict=approve head_oid=507980a3cdd18ff683373b36745598a6665ace81 note=docs-only-00256-runbook-verified-ci-green; posted-as-comment(own-PR)",
+      "last_reviewed_oid": "507980a3cdd18ff683373b36745598a6665ace81",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-data-define-digest-kpis-counters-2026-11-17",
       "branch": "auto-impl/pm-data-define-digest-kpis-counters-2026-bf0f4245",
       "status": "merged",
@@ -39355,6 +39377,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-29T08:32:00Z"
+    },
+    {
+      "task_id": "pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15",
+      "branch": "auto-impl/pm-scrum-master-dispatch-the-4-stalled-d-c5548e06",
+      "status": "failed",
+      "claimed_at": "2026-12-16T04:29:39Z",
+      "last_updated": "2026-12-16T06:24:20Z",
+      "status_changed_at": "2026-12-16T06:24:20Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=none scope_drift=false code_reuse_warn=none note=Ops task not a code change; auto-approve.yml gate requires Copilot review all 6 targets lack; bot cannot self-approve/merge; no landable pm-scrum-master config change",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
@@ -46526,5 +46570,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-16T03:56:00Z"
+  "archived_at": "2026-12-16T06:24:36Z"
 }

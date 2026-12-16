@@ -1,9 +1,31 @@
 {
-  "generated": "2026-12-13T14:45:58Z",
+  "generated": "2026-12-16T04:37:10Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-12-16T04:37:10Z",
+      "prs_scanned": 15,
+      "clean": [
+        4139,
+        4138,
+        4137,
+        4136,
+        4135,
+        4134,
+        4132,
+        4131,
+        4130,
+        4129,
+        4128,
+        4127,
+        4126,
+        4125,
+        4124
+      ],
+      "with_issues": []
+    },
     {
       "run_at": "2026-12-13T14:45:58Z",
       "prs_scanned": 15,
@@ -558,46 +580,6 @@
         3620,
         3619,
         3616
-      ]
-    },
-    {
-      "run_at": "2026-11-18T08:38:20Z",
-      "prs_scanned": 15,
-      "clean": [
-        3606,
-        3605,
-        3602,
-        3601,
-        3603,
-        3600,
-        3599,
-        3598,
-        3596,
-        3595,
-        3597,
-        3586,
-        3594,
-        3593,
-        3592
-      ],
-      "with_issues": [],
-      "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1). repo=martin-janci/property-management, window=14d (merged>=2026-11-04), base=dev, max_prs=15, labels=follow-up,from-merged-review. Scanned the 15 newest in-window dev merges lacking review since the 2026-11-17T02:38 run: #3606/#3605/#3602/#3601/#3603/#3600/#3599 (2026-11-17 18:37-20:36Z), #3598/#3596/#3595/#3597/#3586 (2026-11-17 14:40-14:43Z), #3594 (12:35Z), #3593/#3592 (10:38-10:39Z). The newest-15 cap lands here; #3590/#3591/#3588/#3589/#3587/#3585/#3582/#3581/#3580/#3579 and the #3553-#3564 tail roll to the next run. ALL 15 CLEAN, 0 follow-ups opened (no-noise rule honoured). This batch is uniformly high-quality, tightly-scoped code-review / scrum-master auto-impl products, each shipping an IG3-style regression test. Security/correctness highlights: #3603 makes the vote UPDATE tenant-scoped on its own (AND organization_id=$2 on update_for_org, RLS conn, cross-tenant->None->404) + direct-write cross-tenant regression suite; #3598 closes prior-run follow-up #3583 by discarding (detach+hard-close) the pooled connection when acquire_public's stale-RLS-context clear FAILS, so a super-admin/global-read context can't bleed into a public request (new acquire-side test quarantined under BIT-351 sqlx::test harness gap, enforced offline); #3606 wraps the bare announcements/faults/financial/outages list+detail route groups in <ProtectedRoute> (anon visitor redirected to /login w/ return URL instead of rendering chrome) + per-group auth-guard tests; #3601 scopes the MFA-adoption enabled count to active users (JOIN users WHERE status='active'), fixing >100% adoption_rate / negative mfa_disabled; #3602 rejects an unrecognised audit action filter with 400 instead of silently widening to an all-actions superset (compliance foot-gun); #3599 propagates the audit-summary integrity-check SqlxError via db_error()? instead of .unwrap_or(false) misreporting infra failure as tampering; #3596 fixes logout-purge drift (useExecutionLogs/Stats key under kebab 'execution-logs'/'execution-stats' while the allow-list carried camelCase roots that never prefix-matched -> tenant cache survived logout on shared workstations) + an auto-discovered inline-raw-root coverage guard; #3593 detaches+closes the digest-sweep connection on a failed advisory unlock so a session-scoped lock can't strand and silently halt digests across all replicas. Also strong: #3600 WS {type}->{event,payload} wire-envelope symmetry + contract test; #3605 RealtorDetailModal inline save/remove/status error surfacing across 6 locales; #3595 reality-web login/register/reset locale preservation via @/i18n/routing (login redirect tested; register/reset are the same mechanical import swap, untested but low-risk - not filed); #3597 report schedule-editing validation errors routed through i18n (6 locales) + source guard; #3586 completes pl/sk/cs _few/_many plural categories + a CLDR-aware Intl.PluralRules completeness guard that closes the leaf-parity blind spot; #3594 per-sweep digest KPIs + Prometheus counters with send-path invariant unit tests; #3592 ppt-web moderation decision analytics fired only on server-accepted decisions, carrying the typed decision union only (no rationale/PII), mobile gap explicitly deferred. No JSON-key-case (PR #473) regressions in the reviewed Rust test diffs (#3603/#3601/#3602/#3599/#3598/#3594/#3593 use no snake_case json[] accessors against camelCase DTOs). Dedup owned via this artifact (prior runs cover through #3578/#3577/#3566). No Task fan-out tool available to this subagent, so all 15 diffs reviewed inline (<=5 concurrency honoured conceptually). GitHub I/O MCP-primary (gh/git writes proxy-403'd): enumeration via list_pull_requests(state=closed, base=dev, sort=updated desc), merged detected by non-null merged_at; diffs via pull_request_read get_diff. No PR label writes (dedup owned via this artifact, matching recent runs); no issues opened so no breadcrumbs. DISPATCHER_OWNED_COMMIT=1: wrote post-merge-review.json + last-merged-review.txt only; deferred commit/push to the orchestrator's Phase 6; did NOT touch assignments.json/action-list.json/archives.",
-      "focus_prs": [
-        3606,
-        3605,
-        3602,
-        3601,
-        3603,
-        3600,
-        3599,
-        3598,
-        3596,
-        3595,
-        3597,
-        3586,
-        3594,
-        3593,
-        3592
       ]
     }
   ]

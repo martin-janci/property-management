@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-15T04:29:39Z",
+  "archived_at": "2026-12-16T04:30:14Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -42840,6 +42840,25 @@
       }
     },
     {
+      "id": "pm-scrum-master-shepherd-the-third-ssors-seam-carve-sso-callback-persistence-seam-now-th-2026-12-15",
+      "action": "Shepherd the THIRD sso.rs seam carve (SSO callback-persistence seam, now that #4124 carved pending-session storage and #4053 carved role-mapping — mod.rs itself must be reduced before the modules-under-watch counter can flip from 2/6 to 3/6)",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15 | gc1-reconcile 2026-12-16T04:26:10Z",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4139,
+        "merged_at": "2026-12-16T03:55:25Z",
+        "at": "2026-12-16T04:26:10Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-signer-doc-sign-page-84-2",
       "action": "Build signer-facing document-sign page in ppt-web against shipped signing API; flip screen-map ppt/document-sign buildStatus planned to shipped; verify signature-request email delivery (84-2 partial)",
       "owner_role": "pm-frontend",
@@ -43447,6 +43466,25 @@
       }
     },
     {
+      "id": "pm-scrum-master-verify-pr-4130s-de-quarantined-announcement-tests-lower-the-registry-row-2026-12-15",
+      "action": "Verify PR #4130's de-quarantined announcement tests lower the registry row count accordingly (registry.toml should drop N announcement rows) and re-run check-quarantine-age.py --summary to confirm the pm-backend 157 pole updates",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15 | gc1-reconcile 2026-12-16T04:26:10Z",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-16T04:26:10Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-violations-xtenant-404-contract-sweep-2026-10-28",
       "action": "Sweep remaining violations mutation handlers for the 403-vs-404 cross-tenant contract (#3187 revealed assign still returns 403) — pattern audit across moderation.rs/aml_dsa.rs after PR #3183 fixed most but not assign",
       "owner_role": "pm-scrum-master",
@@ -43631,6 +43669,25 @@
       }
     },
     {
+      "id": "pm-security-harden-the-dispute-draft-crossuser-leak-regression-pr-4132-added-filedis-2026-12-15",
+      "action": "Harden the dispute-draft crossuser-leak regression (PR #4132 added FileDisputePageRoute.crossuser-draft.test.tsx 113 LoC on ppt-web side) with a reality-server-side counterpart — the same crossuser surface may exist on the public inquiry/listing-draft endpoint",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15 | gc1-reconcile 2026-12-16T04:26:10Z",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4134,
+        "merged_at": "2026-12-16T02:30:45Z",
+        "at": "2026-12-16T04:26:10Z"
+      }
+    },
+    {
       "id": "pm-security-merge-gdpr-raw-db-error-leak-2026-11-16",
       "action": "Merge #3560 after confirming gdpr routes return generic errors with no sqlx/db strings, and grep other routes for raw e.to_string() in responses",
       "owner_role": "pm-security",
@@ -43667,6 +43724,25 @@
       }
     },
     {
+      "id": "pm-security-plan-the-2-pm-security-owned-rls-penetration-quarantine-rows-unchanged-s-2026-12-15",
+      "action": "Plan the 2 pm-security-owned RLS/penetration quarantine rows (unchanged since the 2026-12-06 role run) for a dedicated FIX+DELETE PR well ahead of the 2027-02-19 (66 days) deadline — prefer a smaller boundary assertion over bumping `due`",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15 | gc1-reconcile 2026-12-16T04:26:10Z",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4138,
+        "merged_at": "2026-12-16T03:55:21Z",
+        "at": "2026-12-16T04:26:10Z"
+      }
+    },
+    {
       "id": "pm-security-reconcile-cookie-path-565",
       "action": "Reconcile the cookie Path breaking change (#617) introduced by PR #565 session-cookie scope hardening (P0-12): confirm the new Path does not silently log existing sessions out or break the SSO /auth/callback cookie read; document the migration.",
       "owner_role": "pm-security",
@@ -43688,6 +43764,44 @@
       "deadline": null,
       "source": "pm-analysis 2026-11-25",
       "gc1_closed": "merged PR #3796 on 2026-11-25T12:37:56Z"
+    },
+    {
+      "id": "pm-security-security-sweep-of-the-new-sso-sessionsrs-pr-4124-280-loc-audit-pending-s-2026-12-15",
+      "action": "Security sweep of the new sso/sessions.rs (PR #4124, 280 LoC) — audit pending-session store upper bound per IP/tenant, pending-session TTL vs cleanup cadence, and that eviction cannot drop a legitimate session held by a concurrent exchange call",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15 | gc1-reconcile 2026-12-16T04:26:10Z",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4136,
+        "merged_at": "2026-12-16T02:31:30Z",
+        "at": "2026-12-16T04:26:10Z"
+      }
+    },
+    {
+      "id": "pm-security-sweep-all-pm-call-error-paths-outside-sso-for-the-typed-400-sanitize-pat-2026-12-15",
+      "action": "Sweep all PM-call error paths outside SSO for the typed-400/sanitize pattern (#4125 sso/mobile/exchange/sync + #4127 record_trend FK) — financial.rs, lease.rs, llm_document.rs are the next watch-module hotspots",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15 | gc1-reconcile 2026-12-16T04:26:10Z",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4135,
+        "merged_at": "2026-12-16T02:31:27Z",
+        "at": "2026-12-16T04:26:10Z"
+      }
     },
     {
       "id": "pm-tech-lead-add-a-ci-guard-against-duplicate-migration-numbers-a-filename-prefix-uni-2026-12-09",
@@ -45416,6 +45530,30 @@
       "first_open_at": "2026-08-24T12:27:01Z",
       "retry_of": "repeated-churn-backend/servers/api-server/tests/suites/voice_oauth_refresh_auth_tests.rs",
       "retry_round": 1
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "action": "reality-server routes/sso/tests.rs: runs_seen=2 across routine runs (instability proxy post test-lift)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-14T04:26:33Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-16T04:26:10Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T04:26:33Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4137,
+        "merged_at": "2026-12-16T03:55:16Z",
+        "at": "2026-12-16T04:26:10Z"
+      }
     },
     {
       "id": "repeated-churn-frontend-apps-ppt-web-messages-sk-json",
