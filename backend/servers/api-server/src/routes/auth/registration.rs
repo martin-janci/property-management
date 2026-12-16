@@ -324,13 +324,37 @@ pub async fn verify_email(
     }
 }
 
-/// Decide how the verify-email handler reacts to the result of consuming a
-/// verification token.
+/// Decide how the verify-email handler reacts to the result of atomically
+/// consuming a verification token.
+///
+/// `use_verification_token` performs a *conditional* UPDATE
+/// (`... WHERE id = $1 AND used_at IS NULL`) and reports whether it actually
+/// consumed the row. Reading the token's `used_at` and then consuming it in a
+/// separate statement is a check-then-act race: two concurrent requests can
+/// both observe the token as unused before either marks it used. The
+/// conditional UPDATE is the atomic gate — exactly one concurrent caller sees
+/// `Ok(true)`; every other sees `Ok(false)` and MUST be rejected rather than
+/// allowed to proceed as if it had consumed the token, otherwise a single
+/// token could drive email verification more than once. A DB error must
+/// likewise abort (propagated as a 500) rather than be swallowed — matching
+/// the error convention of the surrounding handlers.
 fn consumption_outcome(result: Result<bool, sqlx::Error>) -> Result<(), AuthError> {
-    if let Err(e) = result {
-        tracing::error!(error = %e, "Failed to mark verification token as used");
+    match result {
+        Ok(true) => Ok(()),
+        Ok(false) => Err(err_response(
+            StatusCode::BAD_REQUEST,
+            "INVALID_TOKEN",
+            "This verification link is invalid or has already been used",
+        )),
+        Err(e) => {
+            tracing::error!(error = %e, "Failed to mark verification token as used");
+            Err(err_response(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "DATABASE_ERROR",
+                "Failed to verify email",
+            ))
+        }
     }
-    Ok(())
 }
 
 // ==================== Resend Verification (Story 1.1) ====================
