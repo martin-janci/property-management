@@ -45,6 +45,32 @@ export function disputeFilingDraftKey(userId: string | null | undefined): string
 }
 
 /**
+ * localStorage key PREFIX for the command-palette "recent commands" list
+ * (Epic 129). The concrete key is namespaced per user —
+ * {@link commandPaletteRecentKey} returns `${COMMAND_PALETTE_RECENT_KEY}:${userId}`.
+ *
+ * SECURITY: the recent-command list reveals what a user has been doing (which
+ * buildings/faults/settings they navigated to). Stored under a single global
+ * key it survived logout and surfaced for the NEXT user on a shared browser —
+ * a cross-user information leak. Namespacing the key per user id isolates each
+ * user's list, and listing the prefix in {@link AUTHED_LOCAL_STORAGE_KEY_PREFIXES}
+ * makes `AuthContext.logout` purge it (the bare legacy key included).
+ */
+export const COMMAND_PALETTE_RECENT_KEY = 'ppt-command-palette-recent';
+
+/**
+ * Build the per-user localStorage key for the command-palette recent list.
+ *
+ * A missing / empty `userId` falls back to the bare prefix so the palette still
+ * works when rendered outside an authenticated session (e.g. in isolation),
+ * but the authenticated app always supplies a real id so recents are isolated
+ * per user.
+ */
+export function commandPaletteRecentKey(userId: string | null | undefined): string {
+  return userId ? `${COMMAND_PALETTE_RECENT_KEY}:${userId}` : COMMAND_PALETTE_RECENT_KEY;
+}
+
+/**
  * localStorage key PREFIXES that hold user-/tenant-scoped data persisted
  * OUTSIDE the TanStack Query cache (which `AuthContext.logout` purges
  * separately via {@link AUTHED_QUERY_KEY_ROOTS}). These are feature-local
@@ -59,7 +85,10 @@ export function disputeFilingDraftKey(userId: string | null | undefined): string
  *
  * When you add a new auth-scoped localStorage key, add its prefix here too.
  */
-export const AUTHED_LOCAL_STORAGE_KEY_PREFIXES = [DISPUTE_FILING_DRAFT_KEY] as const;
+export const AUTHED_LOCAL_STORAGE_KEY_PREFIXES = [
+  DISPUTE_FILING_DRAFT_KEY,
+  COMMAND_PALETTE_RECENT_KEY,
+] as const;
 
 /** True when `key` is the bare prefix or a `${prefix}:…` namespaced variant. */
 function matchesAuthedPrefix(key: string): boolean {

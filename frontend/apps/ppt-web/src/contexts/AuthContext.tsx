@@ -911,3 +911,18 @@ export function useAuth(): AuthContextValue {
 
   return context;
 }
+
+/**
+ * Non-throwing variant of {@link useAuth}. Returns the auth context value when
+ * rendered inside an `<AuthProvider>`, or `null` otherwise.
+ *
+ * Use this from app-wide providers that live above/outside the point where an
+ * authenticated user is guaranteed, or that must also render in isolation
+ * (e.g. unit tests without an `<AuthProvider>` wrapper). It re-renders
+ * reactively on login/logout just like `useAuth`, so consumers can key
+ * per-user state off `useOptionalAuth()?.user?.id` and have it follow a
+ * user switch on a shared workstation.
+ */
+export function useOptionalAuth(): AuthContextValue | null {
+  return useContext(AuthContext);
+}
