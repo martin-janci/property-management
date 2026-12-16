@@ -21,7 +21,7 @@ import { formatPrice } from '@/lib/format';
 import { getMyListing, type ListingDraft, updateListing } from '@/lib/realtor-api';
 import { useRealtorErrorMessage } from '@/lib/realtor-error';
 import { EDIT_STEPS, type ListingEditFormData, PROPERTY_TYPES } from './_mock';
-import { resolveOptionalNumber } from './_number';
+import { resolveOptionalInteger, resolveOptionalNumber } from './_number';
 import { resolveListingPrice } from './_price';
 import { mapListingStatusToForm, resolveStatusUpdate } from './_status';
 import { resolveListingTitle } from './_title';
@@ -218,8 +218,13 @@ function EditWizardContent() {
         // Optional numeric fields coerce through one helper so a genuinely-
         // entered 0 isn't silently dropped (see `_number.ts`).
         sizeSqm: resolveOptionalNumber(form.area),
-        rooms: resolveOptionalNumber(form.rooms),
-        floor: resolveOptionalNumber(form.floor),
+        // `rooms` / `floor` / `totalFloors` are integer columns (`i32` in
+        // `UpdatePortalListingRequest`): a fractional value fails request
+        // deserialization (422), so round before sending. `totalFloors` is
+        // loaded into the form and was previously never sent back.
+        rooms: resolveOptionalInteger(form.rooms),
+        floor: resolveOptionalInteger(form.floor),
+        totalFloors: resolveOptionalInteger(form.totalFloors),
         isNegotiable: form.priceNegotiable,
         ...(status ? { status } : {}),
       });

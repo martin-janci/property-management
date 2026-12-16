@@ -5,6 +5,7 @@
  */
 
 import { RealtorManagement } from '@/components/agency';
+import { ProtectedRoute } from '@/components/auth';
 import { Footer, Header } from '@/components/ui';
 
 export default function RealtorsPage() {
@@ -12,7 +13,11 @@ export default function RealtorsPage() {
     <div className="page">
       <Header />
       <main>
-        <RealtorManagement />
+        {/* Signed-in only: anonymous visitors get the sign-in prompt instead
+            of a generic "failed to load" from the 401 on /agencies/me. */}
+        <ProtectedRoute>
+          <RealtorManagement />
+        </ProtectedRoute>
       </main>
       <Footer />
     </div>

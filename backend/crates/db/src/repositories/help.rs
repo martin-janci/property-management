@@ -207,6 +207,12 @@ impl HelpRepository {
     }
 
     /// Record article feedback.
+    ///
+    /// One vote per `(article_id, user_id)`: the feedback row is upserted and
+    /// the article counters move by the *delta* against the caller's previous
+    /// vote. Previously every call blindly incremented a counter, so a user
+    /// could inflate `helpful_count` by re-submitting, and switching a vote
+    /// never decremented the old side.
     pub async fn record_article_feedback(
         &self,
         article_id: Uuid,
@@ -214,6 +220,22 @@ impl HelpRepository {
         is_helpful: bool,
         feedback_text: Option<&str>,
     ) -> Result<(), SqlxError> {
+        let mut tx = self.pool.begin().await?;
+
+        // Lock the caller's existing vote (if any) so concurrent re-submits
+        // serialize on it and compute a consistent delta.
+        let previous: Option<bool> = sqlx::query_scalar(
+            r#"
+            SELECT is_helpful FROM user_article_feedback
+            WHERE article_id = $1 AND user_id = $2
+            FOR UPDATE
+            "#,
+        )
+        .bind(article_id)
+        .bind(user_id)
+        .fetch_optional(&mut *tx)
+        .await?;
+
         sqlx::query(
             r#"
             INSERT INTO user_article_feedback (article_id, user_id, is_helpful, feedback_text)
@@ -228,24 +250,39 @@ impl HelpRepository {
         .bind(user_id)
         .bind(is_helpful)
         .bind(feedback_text)
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
 
-        // Update article counts
-        if is_helpful {
-            sqlx::query("UPDATE help_articles SET helpful_count = helpful_count + 1 WHERE id = $1")
-                .bind(article_id)
-                .execute(&self.pool)
-                .await?;
-        } else {
+        // Update article counts only when the vote is new or changed sides.
+        if previous != Some(is_helpful) {
+            let helpful_delta: i32 = match (previous, is_helpful) {
+                (None, true) => 1,
+                (None, false) => 0,
+                (Some(_), true) => 1,
+                (Some(_), false) => -1,
+            };
+            let not_helpful_delta: i32 = match (previous, is_helpful) {
+                (None, true) => 0,
+                (None, false) => 1,
+                (Some(_), true) => -1,
+                (Some(_), false) => 1,
+            };
             sqlx::query(
-                "UPDATE help_articles SET not_helpful_count = not_helpful_count + 1 WHERE id = $1",
+                r#"
+                UPDATE help_articles
+                SET helpful_count = GREATEST(helpful_count + $2, 0),
+                    not_helpful_count = GREATEST(not_helpful_count + $3, 0)
+                WHERE id = $1
+                "#,
             )
             .bind(article_id)
-            .execute(&self.pool)
+            .bind(helpful_delta)
+            .bind(not_helpful_delta)
+            .execute(&mut *tx)
             .await?;
         }
 
+        tx.commit().await?;
         Ok(())
     }
 

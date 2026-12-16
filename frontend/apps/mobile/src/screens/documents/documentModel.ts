@@ -52,6 +52,38 @@ export interface ApiDocumentListResponse {
   total?: number;
 }
 
+/** Page size for `GET /api/v1/documents` (the api-server caps `limit` at 100). */
+export const DOCUMENTS_PAGE_SIZE = 100;
+/** Upper bound on pages read for one folder view (10 000 documents). */
+export const DOCUMENTS_MAX_PAGES = 100;
+
+/**
+ * Read EVERY page of `GET /api/v1/documents` for the given filters.
+ *
+ * The endpoint pages (default 50, max 100, newest first). The screen used to
+ * read only the first page, so a folder with more documents was silently
+ * truncated — and the root view, which lists all documents and keeps the ones
+ * without a folder, lost every root document older than the 50 newest ones
+ * across the whole organization. `request` performs one GET for a path.
+ */
+export async function fetchAllDocuments(
+  filters: string[],
+  request: (path: string) => Promise<ApiDocumentListResponse | undefined>
+): Promise<ApiDocumentListResponse> {
+  const documents: ApiDocument[] = [];
+  let total: number | undefined;
+  for (let page = 0; page < DOCUMENTS_MAX_PAGES; page += 1) {
+    const params = [...filters, `limit=${DOCUMENTS_PAGE_SIZE}`, `offset=${documents.length}`];
+    const body = await request(`/api/v1/documents?${params.join('&')}`);
+    const batch = Array.isArray(body?.documents) ? body.documents : [];
+    documents.push(...batch);
+    if (typeof body?.total === 'number') total = body.total;
+    if (batch.length < DOCUMENTS_PAGE_SIZE) break;
+    if (total !== undefined && documents.length >= total) break;
+  }
+  return { documents, count: documents.length, total: total ?? documents.length };
+}
+
 /** Lightweight breadcrumb entry: just enough to render + look up children. */
 export interface FolderCrumb {
   id: string;

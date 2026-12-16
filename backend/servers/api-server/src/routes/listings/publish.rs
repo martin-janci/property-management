@@ -10,8 +10,8 @@ use axum::{
     Json,
 };
 use db::models::{
-    listing_status, CreateSyndication, Listing, PublishListingResponse, SyndicationResult,
-    UpdateListingStatus,
+    listing_portal, listing_status, CreateSyndication, Listing, PublishListingResponse,
+    SyndicationResult, UpdateListingStatus,
 };
 use uuid::Uuid;
 
@@ -118,6 +118,24 @@ pub async fn publish_listing(
     Json(data): Json<CreateSyndication>,
 ) -> ApiResult<Json<PublishListingResponse>> {
     require_listing_editor(&tenant)?;
+
+    // Reject unknown portal names up front. Previously any string was written
+    // as a `listing_syndications` row (and a background job queued for a portal
+    // no worker handles), and a name over the column width failed in the DB
+    // *after* the listing had already been flipped to `active`.
+    const KNOWN_PORTALS: [&str; 4] = [
+        listing_portal::REALITY_PORTAL,
+        listing_portal::SREALITY,
+        listing_portal::BEZREALITKY,
+        listing_portal::NEHNUTELNOSTI,
+    ];
+    if let Some(unknown) = data
+        .portals
+        .iter()
+        .find(|p| !KNOWN_PORTALS.contains(&p.as_str()))
+    {
+        return Err(bad_request(format!("Unknown portal: {unknown}")));
+    }
     // Check listing exists and can be published
     let existing = state
         .listing_repo

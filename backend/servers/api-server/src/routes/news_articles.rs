@@ -113,12 +113,26 @@ async fn ensure_article_in_org(
     repo: &NewsArticleRepository,
     id: Uuid,
     organization_id: Uuid,
-) -> Result<(), ApiError> {
-    repo.find_by_id(id, organization_id)
+    user: &AuthUser,
+) -> Result<NewsArticle, ApiError> {
+    let article = repo
+        .find_by_id(id, organization_id)
         .await
         .map_err(|e| internal_error(&format!("Failed to load article: {}", e)))?
         .ok_or_else(|| not_found("Article not found"))?;
-    Ok(())
+
+    // Same visibility rule as `get_article`: unpublished (draft / archived)
+    // articles exist only for managers and the author. Without this the child
+    // endpoints (media / comments / reactions / views) leaked draft content to
+    // any org member who knew the article id.
+    let is_manager = user.role.as_ref().is_some_and(|r| r.is_manager());
+    if article.status != article_status::PUBLISHED
+        && !is_manager
+        && article.author_id != user.user_id
+    {
+        return Err(not_found("Article not found"));
+    }
+    Ok(article)
 }
 
 // ============================================================================
@@ -893,10 +907,11 @@ async fn require_author_or_manager(
 async fn list_media(
     State(state): State<AppState>,
     TenantExtractor(tenant): TenantExtractor,
-    TenantAuthUser(_user): TenantAuthUser,
+    TenantAuthUser(user): TenantAuthUser,
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, ApiError> {
     let repo = NewsArticleRepository::new(state.db.clone());
+    ensure_article_in_org(&repo, id, tenant.tenant_id, &user).await?;
 
     let media = repo
         .list_media(id, tenant.tenant_id)
@@ -1007,7 +1022,10 @@ async fn toggle_reaction(
     }
 
     let repo = NewsArticleRepository::new(state.db.clone());
-    ensure_article_in_org(&repo, id, tenant.tenant_id).await?;
+    let article = ensure_article_in_org(&repo, id, tenant.tenant_id, &user).await?;
+    if !article.reactions_enabled {
+        return Err(forbidden("Reactions are disabled for this article"));
+    }
 
     let added = repo
         .toggle_reaction(id, user.user_id, &req.reaction)
@@ -1029,11 +1047,11 @@ async fn toggle_reaction(
 async fn get_reaction_counts(
     State(state): State<AppState>,
     TenantExtractor(tenant): TenantExtractor,
-    TenantAuthUser(_user): TenantAuthUser,
+    TenantAuthUser(user): TenantAuthUser,
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, ApiError> {
     let repo = NewsArticleRepository::new(state.db.clone());
-    ensure_article_in_org(&repo, id, tenant.tenant_id).await?;
+    ensure_article_in_org(&repo, id, tenant.tenant_id, &user).await?;
 
     let counts = repo
         .get_reaction_counts(id)
@@ -1051,11 +1069,11 @@ async fn get_reaction_counts(
 async fn list_comments(
     State(state): State<AppState>,
     TenantExtractor(tenant): TenantExtractor,
-    TenantAuthUser(_user): TenantAuthUser,
+    TenantAuthUser(user): TenantAuthUser,
     Path(id): Path<Uuid>,
 ) -> Result<impl IntoResponse, ApiError> {
     let repo = NewsArticleRepository::new(state.db.clone());
-    ensure_article_in_org(&repo, id, tenant.tenant_id).await?;
+    ensure_article_in_org(&repo, id, tenant.tenant_id, &user).await?;
 
     let comments = repo
         .list_comments(id, None)
@@ -1072,11 +1090,11 @@ async fn list_comments(
 async fn list_comment_replies(
     State(state): State<AppState>,
     TenantExtractor(tenant): TenantExtractor,
-    TenantAuthUser(_user): TenantAuthUser,
+    TenantAuthUser(user): TenantAuthUser,
     Path((id, comment_id)): Path<(Uuid, Uuid)>,
 ) -> Result<impl IntoResponse, ApiError> {
     let repo = NewsArticleRepository::new(state.db.clone());
-    ensure_article_in_org(&repo, id, tenant.tenant_id).await?;
+    ensure_article_in_org(&repo, id, tenant.tenant_id, &user).await?;
 
     let comments = repo
         .list_comments(id, Some(comment_id))
@@ -1106,7 +1124,10 @@ async fn create_comment(
     }
 
     let repo = NewsArticleRepository::new(state.db.clone());
-    ensure_article_in_org(&repo, id, tenant.tenant_id).await?;
+    let article = ensure_article_in_org(&repo, id, tenant.tenant_id, &user).await?;
+    if !article.comments_enabled {
+        return Err(forbidden("Comments are disabled for this article"));
+    }
 
     // Nested id: a reply's parent must be a comment on this same article.
     if let Some(parent_id) = req.parent_id {
@@ -1227,7 +1248,7 @@ async fn record_view(
     Json(req): Json<RecordViewRequest>,
 ) -> Result<impl IntoResponse, ApiError> {
     let repo = NewsArticleRepository::new(state.db.clone());
-    ensure_article_in_org(&repo, id, tenant.tenant_id).await?;
+    ensure_article_in_org(&repo, id, tenant.tenant_id, &user).await?;
 
     repo.record_view(id, Some(user.user_id), req.duration_seconds)
         .await

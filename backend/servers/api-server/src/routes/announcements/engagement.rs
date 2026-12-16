@@ -50,8 +50,16 @@ pub(super) async fn list_attachments(
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
 ) -> Result<Json<AttachmentsResponse>, (StatusCode, Json<ErrorResponse>)> {
-    // Org scope: 404 unless the announcement belongs to the caller's org.
-    load_announcement_in_org(&state, &mut rls, tenant.tenant_id, id).await?;
+    // Org scope: 404 unless the announcement belongs to the caller's org
+    // (and, for non-managers, is published).
+    load_visible_announcement_in_org(
+        &state,
+        &mut rls,
+        tenant.tenant_id,
+        tenant.role.is_manager(),
+        id,
+    )
+    .await?;
 
     match state
         .announcement_repo
@@ -268,7 +276,7 @@ pub(super) async fn delete_attachment(
     ),
     security(("bearer_auth" = [])),
     responses(
-        (status = 200, description = "Marked as read"),
+        (status = 204, description = "Marked as read"),
         (status = 404, description = "Announcement not found", body = ErrorResponse),
     ),
     tag = "Announcements"
@@ -280,8 +288,16 @@ pub(super) async fn mark_read(
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, (StatusCode, Json<ErrorResponse>)> {
-    // Org scope: 404 unless the announcement belongs to the caller's org.
-    load_announcement_in_org(&state, &mut rls, tenant.tenant_id, id).await?;
+    // Org scope: 404 unless the announcement belongs to the caller's org
+    // (and, for non-managers, is published).
+    load_visible_announcement_in_org(
+        &state,
+        &mut rls,
+        tenant.tenant_id,
+        tenant.role.is_manager(),
+        id,
+    )
+    .await?;
     let user_id = auth.user_id;
 
     match state
@@ -291,7 +307,10 @@ pub(super) async fn mark_read(
     {
         Ok(_) => {
             rls.release().await;
-            Ok(StatusCode::OK)
+            // 204, not a bare 200: the shared JSON fetch helper parses every
+            // non-204 success body, and an empty 200 made the mark-read
+            // mutation reject on the client.
+            Ok(StatusCode::NO_CONTENT)
         }
         Err(e) => {
             rls.release().await;
@@ -316,7 +335,7 @@ pub(super) async fn mark_read(
     ),
     security(("bearer_auth" = [])),
     responses(
-        (status = 200, description = "Acknowledged"),
+        (status = 204, description = "Acknowledged"),
         (status = 404, description = "Announcement not found", body = ErrorResponse),
     ),
     tag = "Announcements"
@@ -328,8 +347,16 @@ pub(super) async fn acknowledge(
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
 ) -> Result<StatusCode, (StatusCode, Json<ErrorResponse>)> {
-    // Org scope: 404 unless the announcement belongs to the caller's org.
-    load_announcement_in_org(&state, &mut rls, tenant.tenant_id, id).await?;
+    // Org scope: 404 unless the announcement belongs to the caller's org
+    // (and, for non-managers, is published).
+    load_visible_announcement_in_org(
+        &state,
+        &mut rls,
+        tenant.tenant_id,
+        tenant.role.is_manager(),
+        id,
+    )
+    .await?;
     let user_id = auth.user_id;
 
     match state
@@ -339,7 +366,8 @@ pub(super) async fn acknowledge(
     {
         Ok(_) => {
             rls.release().await;
-            Ok(StatusCode::OK)
+            // 204 for the same reason as `mark_read`.
+            Ok(StatusCode::NO_CONTENT)
         }
         Err(e) => {
             rls.release().await;

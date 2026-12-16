@@ -174,6 +174,20 @@ pub async fn create_import_job(
         }
     }
 
+    // SECURITY: `agency_id` comes from the request body and is stored on the
+    // job verbatim; the agency import history (`GET /agencies/{id}/imports`)
+    // lists every job carrying that id. Without a membership check any portal
+    // user could plant jobs in another agency's history. 404 for an unknown
+    // agency, 403 for a non-member (same gate as the agency-scoped endpoints).
+    if let Some(agency_id) = data.agency_id {
+        let mut conn = state
+            .acquire_public_conn()
+            .await
+            .map_err(|e| crate::util::errors::db_error("acquire db connection", e))?;
+        super::agency_imports::check_agency_membership(&mut conn, agency_id, principal.user_id)
+            .await?;
+    }
+
     let job = state
         .reality_portal_repo
         .create_import_job(principal.user_id, data)

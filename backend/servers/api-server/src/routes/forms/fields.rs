@@ -34,12 +34,15 @@ pub(super) async fn list_fields(
     Path(id): Path<Uuid>,
 ) -> Result<Json<FieldsResponse>, (StatusCode, Json<ErrorResponse>)> {
     let org_id = rls.tenant_id();
+    let is_manager = rls.role().is_manager();
     let repo = &state.form_repo;
 
-    // Verify form exists and user has access
+    // Verify form exists and user has access. Like `get_form`, a draft or
+    // archived form is invisible to non-managers (its field list used to be
+    // readable by any member who knew the id).
     match repo.get(&mut **rls.conn(), org_id, id).await {
-        Ok(Some(_)) => {}
-        Ok(None) => {
+        Ok(Some(form)) if is_manager || form.status == db::models::form_status::PUBLISHED => {}
+        Ok(_) => {
             rls.release().await;
             return Err((
                 StatusCode::NOT_FOUND,

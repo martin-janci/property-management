@@ -251,6 +251,75 @@ async fn create_share(
         ));
     }
 
+    if req.expires_at.is_some_and(|exp| exp <= chrono::Utc::now()) {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "BAD_REQUEST",
+                "expires_at must be in the future",
+            )),
+        ));
+    }
+
+    // SECURITY: a user / building share target must belong to the caller's
+    // organization. `target_id` was stored (and notified) unchecked, so a
+    // share could name any user id on the platform — that user then received
+    // a "document shared with you" notification carrying the document title —
+    // or another organization's building, fanning out to its residents.
+    let target_check: Option<(&'static str, &'static str)> = match req.share_type.as_str() {
+        share_type::USER => Some((
+            r#"
+            SELECT EXISTS(
+                SELECT 1 FROM organization_members
+                WHERE organization_id = $1 AND user_id = $2 AND status = 'active'
+            ) OR EXISTS(
+                SELECT 1 FROM user_memberships
+                WHERE organization_id = $1 AND user_id = $2
+                  AND revoked_at IS NULL
+                  AND (expires_at IS NULL OR expires_at > NOW())
+            )
+            "#,
+            "target_id must be a member of this organization",
+        )),
+        share_type::BUILDING => Some((
+            "SELECT EXISTS(SELECT 1 FROM buildings WHERE organization_id = $1 AND id = $2)",
+            "target_id must be a building of this organization",
+        )),
+        _ => None,
+    };
+    if let Some((sql, message)) = target_check {
+        let Some(target_id) = req.target_id else {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "BAD_REQUEST",
+                    "target_id is required for user and building shares",
+                )),
+            ));
+        };
+        let in_org: bool = sqlx::query_scalar(sql)
+            .bind(tenant.tenant_id)
+            .bind(target_id)
+            .fetch_one(&mut **rls.conn())
+            .await
+            .map_err(|e| {
+                tracing::error!("Failed to validate share target: {}", e);
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new(
+                        "INTERNAL_ERROR",
+                        "Failed to create share",
+                    )),
+                )
+            })?;
+        if !in_org {
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new("INVALID_TARGET", message)),
+            ));
+        }
+    }
+
     let data = CreateShare {
         document_id: id,
         share_type: req.share_type.clone(),

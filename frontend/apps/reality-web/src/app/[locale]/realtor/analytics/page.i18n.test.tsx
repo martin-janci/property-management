@@ -43,6 +43,14 @@ vi.mock('@/lib/realtor-error', () => ({
 const getMyRealtorAnalytics = vi.fn();
 vi.mock('@/lib/realtor-api', () => ({
   getMyRealtorAnalytics: () => getMyRealtorAnalytics(),
+  RealtorApiError: class RealtorApiError extends Error {
+    constructor(
+      message: string,
+      public readonly status: number
+    ) {
+      super(message);
+    }
+  },
 }));
 
 describe('realtor analytics page i18n (number formatting)', () => {
@@ -82,5 +90,17 @@ describe('realtor analytics page i18n (number formatting)', () => {
 
     // The pre-fix hardcoded English form must be gone.
     expect(screen.queryByText('12.3%')).not.toBeInTheDocument();
+  });
+
+  // A signed-in user without a realtor profile gets 404 from
+  // `GET /api/v1/realtors/profile`; that is an empty state (zeroed cards), not
+  // a load error.
+  it('shows zeroed metrics instead of an error when there is no realtor profile', async () => {
+    const { RealtorApiError } = await import('@/lib/realtor-api');
+    getMyRealtorAnalytics.mockRejectedValue(new RealtorApiError('Request failed (404)', 404));
+    render(<RealtorAnalyticsPage />);
+
+    expect(await screen.findByText('totalListings')).toBeInTheDocument();
+    expect(screen.queryByText('errorLoadAnalytics')).not.toBeInTheDocument();
   });
 });

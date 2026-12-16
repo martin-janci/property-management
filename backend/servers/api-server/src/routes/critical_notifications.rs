@@ -72,9 +72,28 @@ pub async fn create_notification(
     }
 
     // Create the notification
+    // Validate before persisting: this broadcast bypasses quiet hours and forces
+    // every member to acknowledge it, so a blank one must never go out; and a
+    // title over the `VARCHAR(255)` column used to surface as a 500.
+    let title_len = req.title.trim().chars().count();
+    if title_len == 0 || title_len > 255 || req.message.trim().is_empty() {
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "VALIDATION_ERROR",
+                "Title (1-255 characters) and message are required",
+            )),
+        ));
+    }
+
     let notification = match state
         .critical_notification_repo
-        .create(tenant_id, &req.title, &req.message, principal.user_id)
+        .create(
+            tenant_id,
+            req.title.trim(),
+            req.message.trim(),
+            principal.user_id,
+        )
         .await
     {
         Ok(n) => n,

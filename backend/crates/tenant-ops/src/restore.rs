@@ -66,7 +66,10 @@ pub async fn restore_tenant_export(
     let original_org_id = metadata.organization_id;
     let new_org_id = Uuid::new_v4();
 
-    let mut conn = pool.acquire().await?;
+    // One transaction for the whole restore: a failure part-way through (bad
+    // row, FK violation, manifest drift) rolls everything back on drop instead
+    // of leaving a live, half-populated organization behind under a new id.
+    let mut conn = pool.begin().await?;
     sqlx::query("SELECT set_request_context(NULL::uuid, NULL::uuid, TRUE)")
         .execute(&mut *conn)
         .await?;
@@ -123,6 +126,13 @@ pub async fn restore_tenant_export(
         }
         tables_restored += 1;
     }
+
+    // Drop the super-admin context before the connection goes back to the
+    // pool (the pool's release hook is only the backstop), then commit.
+    sqlx::query("SELECT clear_request_context()")
+        .execute(&mut *conn)
+        .await?;
+    conn.commit().await?;
 
     Ok(RestoreReport {
         original_organization_id: original_org_id,

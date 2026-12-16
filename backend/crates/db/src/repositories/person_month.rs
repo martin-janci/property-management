@@ -359,10 +359,13 @@ impl PersonMonthRepository {
         .fetch_one(&self.pool)
         .await?;
 
-        // Get total person months
-        let (total_person_months,): (i64,) = sqlx::query_as(
+        // Get total person months, and how many (unit, month) entries were
+        // occupied: the divisor for the average household size below.
+        let (total_person_months, occupied_unit_months): (i64, i64) = sqlx::query_as(
             r#"
-            SELECT COALESCE(SUM(pm.count), 0) FROM person_months pm
+            SELECT COALESCE(SUM(pm.count), 0)::int8,
+                   COUNT(*) FILTER (WHERE pm.count > 0)
+            FROM person_months pm
             JOIN units u ON pm.unit_id = u.id
             JOIN buildings b ON u.building_id = b.id
             WHERE b.organization_id = $1
@@ -410,8 +413,12 @@ impl PersonMonthRepository {
         } else {
             0.0
         };
-        let average_occupants_per_unit = if occupied_units > 0 {
-            total_person_months as f64 / occupied_units as f64
+        // Average occupants per occupied unit *per month*. Dividing the
+        // period's person-months by the number of distinct units made the
+        // figure grow with the length of the period (a two-person flat showed
+        // 24 "occupants" over a year).
+        let average_occupants_per_unit = if occupied_unit_months > 0 {
+            total_person_months as f64 / occupied_unit_months as f64
         } else {
             0.0
         };

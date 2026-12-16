@@ -19,10 +19,10 @@ use axum::{
 use common::errors::ErrorResponse;
 use common::notifications::{Notification, NotificationCategory};
 use db::models::{
-    AddFaultComment, AddWorkNote, AiSuggestion, AssignFault, ConfirmFault, CreateFault,
-    CreateFaultAttachment, Fault, FaultAttachment, FaultListQuery, FaultStatistics, FaultSummary,
-    FaultTimelineEntryWithUser, FaultWithDetails, ReopenFault, ResolveFault, TriageFault,
-    UpdateFault, UpdateFaultStatus,
+    fault_status, AddFaultComment, AddWorkNote, AiSuggestion, AssignFault, ConfirmFault,
+    CreateFault, CreateFaultAttachment, Fault, FaultAttachment, FaultListQuery, FaultStatistics,
+    FaultSummary, FaultTimelineEntryWithUser, FaultWithDetails, ReopenFault, ResolveFault,
+    TriageFault, UpdateFault, UpdateFaultStatus,
 };
 use db::repositories::MembershipRepository;
 use serde::{Deserialize, Serialize};
@@ -189,6 +189,27 @@ async fn load_fault_in_org(
             ))
         }
     }
+}
+
+/// `400 VALIDATION_ERROR` for a model-level validation failure.
+///
+/// The `validate()` methods on the fault request models were never called, so
+/// an unknown category / priority / status or an out-of-range rating reached
+/// the Postgres enum cast / CHECK constraint and came back as an opaque `500`.
+fn validation_error(message: &'static str) -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::BAD_REQUEST,
+        Json(ErrorResponse::new("VALIDATION_ERROR", message)),
+    )
+}
+
+/// `409 INVALID_STATE` for a workflow action that is not valid from the
+/// fault's current status.
+fn invalid_state(message: &'static str) -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::CONFLICT,
+        Json(ErrorResponse::new("INVALID_STATE", message)),
+    )
 }
 
 /// Require the caller to hold a manager-tier role in `tenant_id`.
@@ -481,6 +502,10 @@ async fn create_fault(
         priority: req.priority,
         idempotency_key: req.idempotency_key,
     };
+    if let Err(msg) = data.validate() {
+        rls.release().await;
+        return Err(validation_error(msg));
+    }
 
     // Idempotent offline create (#970): if the client supplied an idempotency
     // key and a fault with that key already exists in this tenant, return the
@@ -620,8 +645,8 @@ async fn list_faults(
         search: query.search,
         from_date: query.from_date,
         to_date: query.to_date,
-        limit: query.limit,
-        offset: query.offset,
+        limit: Some(clamp_limit(query.limit, 50)),
+        offset: Some(query.offset.unwrap_or(0).max(0)),
         sort_by: query.sort_by,
         sort_order: query.sort_order,
     };
@@ -660,14 +685,31 @@ async fn list_my_faults(
     principal: RequestPrincipal,
     Query(query): Query<ListFaultsQuery>,
 ) -> Result<Json<FaultListResponse>, (StatusCode, Json<ErrorResponse>)> {
-    let _tenant_id = require_tenant_id(&principal)?;
+    let tenant_id = require_tenant_id(&principal)?;
 
+    // Scoped to the active tenant: the reporter-only finder had no org
+    // predicate, so a user who belongs to several organizations got faults
+    // from all of them mixed into the current organization's "my faults".
     let faults = state
         .fault_repo
-        .list_by_reporter(
-            principal.user_id,
-            clamp_limit(query.limit, 50),
-            query.offset.unwrap_or(0),
+        .list(
+            tenant_id,
+            FaultListQuery {
+                building_id: None,
+                unit_id: None,
+                status: None,
+                priority: None,
+                category: None,
+                assigned_to: None,
+                reporter_id: Some(principal.user_id),
+                search: None,
+                from_date: None,
+                to_date: None,
+                limit: Some(clamp_limit(query.limit, 50)),
+                offset: Some(query.offset.unwrap_or(0).max(0)),
+                sort_by: None,
+                sort_order: None,
+            },
         )
         .await
         .map_err(|e| {
@@ -837,6 +879,12 @@ async fn update_fault(
         location_description: req.location_description,
         category: req.category,
     };
+    if let Some(category) = data.category.as_deref() {
+        if !db::models::fault_category::ALL.contains(&category) {
+            rls.release().await;
+            return Err(validation_error("Invalid category"));
+        }
+    }
 
     match state
         .fault_repo
@@ -932,6 +980,10 @@ async fn triage_fault(
         category: req.category,
         assigned_to: req.assigned_to,
     };
+    if let Err(msg) = data.validate() {
+        rls.release().await;
+        return Err(validation_error(msg));
+    }
 
     let fault = state
         .fault_repo
@@ -1130,6 +1182,10 @@ async fn update_status(
         scheduled_date: req.scheduled_date,
         estimated_completion: req.estimated_completion,
     };
+    if let Err(msg) = data.validate() {
+        rls.release().await;
+        return Err(validation_error(msg));
+    }
 
     let fault = state
         .fault_repo
@@ -1328,7 +1384,13 @@ async fn resolve_fault(
 ) -> Result<Json<FaultActionResponse>, (StatusCode, Json<ErrorResponse>)> {
     let tenant_id = require_tenant_id(&principal)?;
     require_manager(&state, principal.user_id, tenant_id).await?;
-    require_fault_in_org(&state, id, tenant_id).await?;
+    let existing = load_fault_in_org(&state, id, tenant_id).await?;
+    // Resolving an already resolved / closed fault would overwrite
+    // `resolved_at` / `resolved_by` / `resolution_notes` and pull a closed
+    // fault back to `resolved`; it has to be reopened first.
+    if existing.status == fault_status::RESOLVED || existing.status == fault_status::CLOSED {
+        return Err(invalid_state("Fault is already resolved"));
+    }
 
     let data = ResolveFault {
         resolution_notes: req.resolution_notes,
@@ -1418,10 +1480,19 @@ async fn confirm_fault(
         require_manager(&state, principal.user_id, tenant_id).await?;
     }
 
+    // Only a resolved fault awaits confirmation. Without this guard the
+    // reporter could "confirm" a fault nobody has worked on (new / in
+    // progress) and close it, or re-confirm a closed one and overwrite the
+    // recorded rating.
+    if !fault.is_awaiting_confirmation() {
+        return Err(invalid_state("Only a resolved fault can be confirmed"));
+    }
+
     let data = ConfirmFault {
         rating: req.rating,
         feedback: req.feedback,
     };
+    data.validate().map_err(validation_error)?;
 
     let fault = state
         .fault_repo
@@ -1521,6 +1592,14 @@ async fn reopen_fault(
     let fault = load_fault_in_org(&state, id, tenant_id).await?;
     if fault.reporter_id != principal.user_id {
         require_manager(&state, principal.user_id, tenant_id).await?;
+    }
+
+    // Reopening only makes sense after the work was reported done; on an
+    // open fault it would discard the current workflow status.
+    if fault.status != fault_status::RESOLVED && fault.status != fault_status::CLOSED {
+        return Err(invalid_state(
+            "Only a resolved or closed fault can be reopened",
+        ));
     }
 
     let data = ReopenFault { reason: req.reason };

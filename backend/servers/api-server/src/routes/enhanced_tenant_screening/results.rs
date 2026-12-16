@@ -170,24 +170,42 @@ pub(super) async fn run_ai_scoring(
     let response = match model_res {
         Ok(Some(model)) => {
             // Get credit, background, and eviction results to compute component scores.
-            let credit = s
+            // A lookup *error* must abort: swallowing it (`.ok().flatten()`) scored
+            // the applicant as if the component had no data and persisted a risk
+            // result that silently ignored e.g. their eviction history.
+            let credit = match s
                 .enhanced_tenant_screening_repo
                 .get_credit_result_by_screening(&mut **rls.conn(), org_id, req.screening_id)
                 .await
-                .ok()
-                .flatten();
-            let background = s
+            {
+                Ok(v) => v,
+                Err(e) => {
+                    rls.release().await;
+                    return super::db_error(e);
+                }
+            };
+            let background = match s
                 .enhanced_tenant_screening_repo
                 .get_background_result_by_screening(&mut **rls.conn(), org_id, req.screening_id)
                 .await
-                .ok()
-                .flatten();
-            let eviction = s
+            {
+                Ok(v) => v,
+                Err(e) => {
+                    rls.release().await;
+                    return super::db_error(e);
+                }
+            };
+            let eviction = match s
                 .enhanced_tenant_screening_repo
                 .get_eviction_result_by_screening(&mut **rls.conn(), org_id, req.screening_id)
                 .await
-                .ok()
-                .flatten();
+            {
+                Ok(v) => v,
+                Err(e) => {
+                    rls.release().await;
+                    return super::db_error(e);
+                }
+            };
 
             // Calculate component scores.
             let component_scores = ComponentScores {

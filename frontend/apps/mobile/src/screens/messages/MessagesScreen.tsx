@@ -88,7 +88,9 @@ export function MessagesScreen({ onNavigate }: MessagesScreenProps) {
 
   const { data, isLoading, error, refetch, isFetching } = useApiQuery<ThreadListResponse>(
     ['messages', 'threads'],
-    '/api/v1/messages/threads',
+    // The list pages (default 20, max 100); ask for the largest page so older
+    // conversations do not silently drop off the inbox.
+    '/api/v1/messages/threads?limit=100',
     { staleTime: 30_000 }
   );
 

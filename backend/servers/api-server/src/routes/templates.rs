@@ -652,11 +652,37 @@ async fn generate_document(
         ));
     }
 
+    if req.title.trim().is_empty() {
+        rls.release().await;
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new("BAD_REQUEST", "Title is required")),
+        ));
+    }
+
+    // SECURITY: the target folder must belong to the caller's organization.
+    // `folder_id` was passed straight to the INSERT, so a caller could file
+    // the generated document under another organization's folder (the FK
+    // check is not subject to RLS). Same guard as `POST /documents`.
+    if let Err(e) = crate::routes::documents::folders::ensure_folder_in_org(
+        &state,
+        &mut rls,
+        req.folder_id,
+        org_id,
+    )
+    .await
+    {
+        rls.release().await;
+        return Err(e);
+    }
+
     // Generate content by replacing placeholders
     let generated_content = template.generate_content(&req.values);
 
     // Store the generated Markdown, then create the document row pointing at it.
-    let file_key = format!("generated/{}/{}.md", org_id, uuid::Uuid::new_v4());
+    // The key lives in the org's own `{org_id}/…` storage namespace like every
+    // other document object (see `documents::core::validate_file_key_org_scope`).
+    let file_key = format!("{}/generated/{}.md", org_id, uuid::Uuid::new_v4());
     let file_name = format!("{}.md", req.title.replace(['/', '\\'], "_"));
 
     // Upload BEFORE inserting the row: the row used to be created with a

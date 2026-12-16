@@ -27,8 +27,9 @@ use axum::{
 use chrono::NaiveDate;
 use common::errors::ErrorResponse;
 use db::models::{
-    AddWorkOrderUpdate, CreateMaintenanceSchedule, CreateWorkOrder, MaintenanceCostSummary,
-    MaintenanceSchedule, ScheduleExecution, ScheduleQuery, ServiceHistoryEntry, UpcomingSchedule,
+    work_order_priority, work_order_status, work_order_type, AddWorkOrderUpdate,
+    CreateMaintenanceSchedule, CreateWorkOrder, MaintenanceCostSummary, MaintenanceSchedule,
+    ScheduleExecution, ScheduleQuery, ServiceHistoryEntry, UpcomingSchedule,
     UpdateMaintenanceSchedule, UpdateWorkOrder, WorkOrder, WorkOrderQuery, WorkOrderStatistics,
     WorkOrderUpdate, WorkOrderWithDetails,
 };
@@ -174,6 +175,49 @@ async fn require_manager_or_assignee(
     require_org_manager(state, user_id, work_order.organization_id).await
 }
 
+/// `400` for a value outside a closed set. Without this an unknown
+/// `priority` / `work_type` / `status` reaches the table's `CHECK` constraint
+/// and surfaces as an opaque `500 DB_ERROR`.
+fn validate_enum(
+    field: &str,
+    value: Option<&str>,
+    allowed: &[&str],
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    match value {
+        Some(v) if !allowed.contains(&v) => Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "VALIDATION_ERROR",
+                format!("Invalid {field}: must be one of {}", allowed.join(", ")),
+            )),
+        )),
+        _ => Ok(()),
+    }
+}
+
+/// `409` when a lifecycle action is not valid from the work order's current
+/// status (e.g. starting or re-completing a completed / cancelled job, which
+/// would silently reopen it and overwrite `completed_at` / `actual_cost`).
+fn ensure_status_not_in(
+    work_order: &WorkOrder,
+    blocked: &[&str],
+    action: &str,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    if blocked.contains(&work_order.status.as_str()) {
+        return Err((
+            StatusCode::CONFLICT,
+            Json(ErrorResponse::new(
+                "INVALID_STATE",
+                format!(
+                    "Cannot {action} a work order in status '{}'",
+                    work_order.status
+                ),
+            )),
+        ));
+    }
+    Ok(())
+}
+
 /// Load a work order by id and authorize the caller against its owning org.
 ///
 /// Returns `404 NOT_FOUND` if the work order does not exist and `403 FORBIDDEN`
@@ -291,8 +335,8 @@ impl From<&ListWorkOrdersQuery> for WorkOrderQuery {
             source: q.source.clone(),
             due_before: q.due_before,
             due_after: q.due_after,
-            limit: q.limit,
-            offset: q.offset,
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
+            offset: Some(q.offset.unwrap_or(0).max(0)),
         }
     }
 }
@@ -326,8 +370,8 @@ impl From<&ListSchedulesQuery> for ScheduleQuery {
             frequency: q.frequency.clone(),
             is_active: q.is_active,
             due_before: q.due_before,
-            limit: q.limit,
-            offset: q.offset,
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
+            offset: Some(q.offset.unwrap_or(0).max(0)),
         }
     }
 }
@@ -392,6 +436,16 @@ async fn create_work_order(
     let out: Result<(StatusCode, Json<WorkOrder>), (StatusCode, Json<ErrorResponse>)> = async {
         verify_org_access(&state, uid, payload.organization_id).await?;
         require_org_manager(&state, uid, payload.organization_id).await?;
+        validate_enum(
+            "priority",
+            payload.data.priority.as_deref(),
+            work_order_priority::ALL,
+        )?;
+        validate_enum(
+            "work_type",
+            payload.data.work_type.as_deref(),
+            work_order_type::ALL,
+        )?;
         state
             .work_order_repo
             .create_work_order(
@@ -555,6 +609,13 @@ async fn update_work_order(
     let out: Result<Json<WorkOrder>, (StatusCode, Json<ErrorResponse>)> = async {
         let wo = load_work_order_for_user(&state, rls.conn(), uid, id).await?;
         require_org_manager(&state, uid, wo.organization_id).await?;
+        validate_enum(
+            "priority",
+            data.priority.as_deref(),
+            work_order_priority::ALL,
+        )?;
+        validate_enum("work_type", data.work_type.as_deref(), work_order_type::ALL)?;
+        validate_enum("status", data.status.as_deref(), work_order_status::ALL)?;
         state
             .work_order_repo
             .update(rls.conn(), id, uid, data)
@@ -654,6 +715,15 @@ async fn start_work(
     let out: Result<Json<WorkOrder>, (StatusCode, Json<ErrorResponse>)> = async {
         let wo = load_work_order_for_user(&state, rls.conn(), uid, id).await?;
         require_manager_or_assignee(&state, uid, &wo).await?;
+        ensure_status_not_in(
+            &wo,
+            &[
+                work_order_status::IN_PROGRESS,
+                work_order_status::COMPLETED,
+                work_order_status::CANCELLED,
+            ],
+            "start",
+        )?;
         state
             .work_order_repo
             .start_work(rls.conn(), id, uid)
@@ -682,6 +752,11 @@ async fn complete_work_order(
     let out: Result<Json<WorkOrder>, (StatusCode, Json<ErrorResponse>)> = async {
         let wo = load_work_order_for_user(&state, rls.conn(), uid, id).await?;
         require_manager_or_assignee(&state, uid, &wo).await?;
+        ensure_status_not_in(
+            &wo,
+            &[work_order_status::COMPLETED, work_order_status::CANCELLED],
+            "complete",
+        )?;
         state
             .work_order_repo
             .complete(
@@ -719,6 +794,15 @@ async fn put_on_hold(
     let out: Result<Json<WorkOrder>, (StatusCode, Json<ErrorResponse>)> = async {
         let wo = load_work_order_for_user(&state, rls.conn(), uid, id).await?;
         require_manager_or_assignee(&state, uid, &wo).await?;
+        ensure_status_not_in(
+            &wo,
+            &[
+                work_order_status::ON_HOLD,
+                work_order_status::COMPLETED,
+                work_order_status::CANCELLED,
+            ],
+            "put on hold",
+        )?;
         state
             .work_order_repo
             .put_on_hold(rls.conn(), id, uid, &data.reason)
@@ -747,6 +831,14 @@ async fn add_comment(
     let out: Result<(StatusCode, Json<WorkOrderUpdate>), (StatusCode, Json<ErrorResponse>)> =
         async {
             load_work_order_for_user(&state, rls.conn(), uid, id).await?;
+            // `status_change` / `assignment` / `cost_update` rows are the
+            // system-written audit trail; a client must not be able to forge
+            // them through the comment endpoint.
+            validate_enum(
+                "update_type",
+                data.update_type.as_deref(),
+                &[db::models::update_type::COMMENT],
+            )?;
             state
                 .work_order_repo
                 .add_comment(&mut **rls.conn(), id, uid, data)
@@ -780,7 +872,7 @@ async fn list_comments(
                 &mut **rls.conn(),
                 id,
                 clamp_limit(query.limit.map(i64::from), 50) as i32,
-                query.offset.unwrap_or(0),
+                query.offset.unwrap_or(0).max(0),
             )
             .await
             .map(Json)
@@ -1098,7 +1190,7 @@ async fn list_executions(
                 &mut **rls.conn(),
                 id,
                 clamp_limit(query.limit.map(i64::from), 50) as i32,
-                query.offset.unwrap_or(0),
+                query.offset.unwrap_or(0).max(0),
             )
             .await
             .map(Json)
@@ -1171,7 +1263,7 @@ async fn get_equipment_service_history(
                 &mut **rls.conn(),
                 equipment_id,
                 clamp_limit(query.limit.map(i64::from), 50) as i32,
-                query.offset.unwrap_or(0),
+                query.offset.unwrap_or(0).max(0),
             )
             .await
             .map(Json)
@@ -1226,7 +1318,7 @@ async fn get_building_service_history(
                 &mut **rls.conn(),
                 building_id,
                 clamp_limit(query.limit.map(i64::from), 50) as i32,
-                query.offset.unwrap_or(0),
+                query.offset.unwrap_or(0).max(0),
             )
             .await
             .map(Json)

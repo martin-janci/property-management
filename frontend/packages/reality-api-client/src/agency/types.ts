@@ -94,6 +94,9 @@ export interface AgencyMember {
   isActive: boolean;
   joinedAt: string;
   leftAt?: string;
+  name?: string;
+  email?: string;
+  photoUrl?: string;
 }
 
 export interface RealtorStats {

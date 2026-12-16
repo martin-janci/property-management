@@ -9,7 +9,11 @@
 
 use axum::{
     body::{to_bytes, Body},
-    http::{header::CONTENT_TYPE, HeaderMap, HeaderValue, Request, StatusCode},
+    extract::FromRequestParts,
+    http::{
+        header::{AUTHORIZATION, CONTENT_TYPE},
+        HeaderMap, HeaderValue, Request, StatusCode,
+    },
     middleware::Next,
     response::{IntoResponse, Response},
     Json,
@@ -21,6 +25,7 @@ use sha2::{Digest, Sha256};
 use sqlx::FromRow;
 
 use super::host_tenant::ResolvedTenant;
+use crate::extractors::AuthUser;
 
 const IDEMPOTENCY_TTL_HOURS: i64 = 24;
 const MAX_CAPTURED_BODY_BYTES: usize = 16 * 1024 * 1024;
@@ -60,7 +65,15 @@ pub async fn handle_idempotent_request(
         .path_and_query()
         .map(|value| value.as_str().to_owned())
         .unwrap_or_else(|| request.uri().path().to_owned());
-    let tenant_scope = tenant_scope(&request);
+    // Scope the ledger to the *verified* caller as well as the tenant. The
+    // replay below happens before the wrapped handler (and therefore before
+    // its auth extractors) runs, so a tenant-only scope let any other user of
+    // the tenant — or an unauthenticated caller — who presented the same key
+    // and payload receive the first caller's cached response.
+    let tenant_scope = match verified_caller(request.headers()).await {
+        Some(user_id) => format!("{}:user:{user_id}", tenant_scope(&request)),
+        None => tenant_scope(&request),
+    };
 
     let (parts, body) = request.into_parts();
     let request_body = match to_bytes(body, MAX_CAPTURED_BODY_BYTES).await {
@@ -148,7 +161,7 @@ pub async fn handle_idempotent_request(
     let response = next.run(request).await;
     match capture_response(response).await {
         Ok(captured) => {
-            if !captured.status.is_server_error() {
+            if is_cacheable_status(captured.status) {
                 if let Err(err) = store_response(
                     &mut tx,
                     &tenant_scope,
@@ -190,7 +203,7 @@ pub async fn handle_idempotent_request(
                 return captured.into_response();
             }
 
-            // Server-error responses are never cached, so there is no ledger
+            // Server-error / auth / throttling responses are never cached, so there is no ledger
             // row riding on this commit — releasing the transaction is
             // best-effort.
             let _ = tx.commit().await;
@@ -225,6 +238,36 @@ fn tenant_scope(request: &Request<Body>) -> String {
         // influence — deliberately NOT the `X-Tenant-ID` header.
         None => "global".to_string(),
     }
+}
+
+/// Resolve the caller from a *verified* access token, if the request carries
+/// one. Uses the same verifier as the [`AuthUser`] extractor on a throwaway
+/// request so no extension is added to the real request. `None` for a missing,
+/// malformed, expired or forged token — such a request is handled in the
+/// tenant-only scope and can never reach a verified caller's ledger rows.
+async fn verified_caller(headers: &HeaderMap) -> Option<uuid::Uuid> {
+    let value = headers.get(AUTHORIZATION)?.clone();
+    let (mut parts, ()) = Request::builder()
+        .header(AUTHORIZATION, value)
+        .body(())
+        .ok()?
+        .into_parts();
+    AuthUser::from_request_parts(&mut parts, &())
+        .await
+        .ok()
+        .map(|user| user.user_id)
+}
+
+/// Whether a response may be stored for replay. Server errors are transient;
+/// 401/403/429 describe the *caller's state at that moment* (expired token,
+/// throttling), so replaying them would make a retry with the same key fail
+/// for the whole TTL even after the client refreshed its token.
+fn is_cacheable_status(status: StatusCode) -> bool {
+    !(status.is_server_error()
+        || matches!(
+            status,
+            StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN | StatusCode::TOO_MANY_REQUESTS
+        ))
 }
 
 fn request_hash(method: &str, path: &str, body: &[u8]) -> String {

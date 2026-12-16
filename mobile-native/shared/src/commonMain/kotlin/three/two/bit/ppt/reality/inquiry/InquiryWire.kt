@@ -102,7 +102,8 @@ internal fun inquiryStatusToDomain(raw: String): InquiryStatus =
 internal fun viewingStatusToDomain(raw: String): ViewingStatus =
     when (raw.lowercase()) {
         "scheduled" -> ViewingStatus.CONFIRMED
-        "closed" -> ViewingStatus.COMPLETED
+        // reality-server writes `closed` only when a viewing is cancelled.
+        "closed" -> ViewingStatus.CANCELLED
         else -> ViewingStatus.PENDING
     }
 

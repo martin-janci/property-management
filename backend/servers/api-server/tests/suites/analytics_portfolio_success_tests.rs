@@ -466,10 +466,6 @@ async fn pa_get_portfolio_metrics_succeeds(pool: PgPool) {
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
-#[ignore = "#3104: list_comparisons repo SELECTs a `name` column that does not exist in \
-            the property_comparisons schema (migration 00091) -> 500 Database error. \
-            Needs a repositories/portfolio_analytics.rs query/model fix (source bug, \
-            not test drift)."]
 async fn pa_list_comparisons_succeeds(pool: PgPool) {
     let f = setup(pool, "pa-list-comp").await;
     let resp = f
@@ -976,7 +972,6 @@ async fn pp_get_latest_metrics_succeeds(pool: PgPool) {
     );
 }
 
-#[ignore = "#3104: 500 Portfolio not found despite seeded portfolio; server-side route lookup bug requires investigation"]
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn pp_get_metrics_summary_succeeds(pool: PgPool) {
     let f = setup(pool.clone(), "pp-metrics-summary").await;
@@ -1212,10 +1207,6 @@ async fn pp_get_comparison_succeeds(pool: PgPool) {
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
-#[ignore = "#3104: PortfolioPerformanceRepository::get_dashboard_summary calls \
-            get_portfolio(portfolio_id, Uuid::nil()) (repositories/portfolio_performance.rs:1337) \
-            so the org-scoped WHERE never matches -> 500 'Portfolio not found'. \
-            Needs a source fix to thread org_id through get_dashboard_summary."]
 async fn pp_get_dashboard_summary_succeeds(pool: PgPool) {
     let f = setup(pool.clone(), "pp-dash-sum").await;
     let pf_id = seed_perf_portfolio(&pool, f.org_id, f.user_id).await;

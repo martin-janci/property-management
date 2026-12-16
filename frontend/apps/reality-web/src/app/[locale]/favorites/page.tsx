@@ -8,7 +8,7 @@
 
 import { useFavorites, useRemoveFavorite, useUpdateFavorite } from '@ppt/reality-api-client';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { ListingCard } from '@/components/listings';
 import { Footer, Header } from '@/components/ui';
@@ -17,8 +17,19 @@ import { Link } from '@/i18n/routing';
 function FavoritesContent() {
   const t = useTranslations('pages.favorites');
   const tError = useTranslations('error');
+  // Pager copy is shared with the inquiries page (`previous` / `next` /
+  // `pageInfo` exist in every locale).
+  const tPager = useTranslations('pages.inquiries');
   const [page, setPage] = useState(1);
   const { data, isLoading, error } = useFavorites(page, 12);
+
+  // Removing the last favorite on the last page leaves `page` pointing past
+  // the end: step back instead of showing the "no favorites yet" empty state
+  // while earlier pages still hold items.
+  const totalPages = data?.totalPages ?? 0;
+  useEffect(() => {
+    if (totalPages >= 1 && page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
   const removeFavorite = useRemoveFavorite();
   const updateFavorite = useUpdateFavorite();
 
@@ -170,18 +181,16 @@ function FavoritesContent() {
             onClick={() => setPage((p) => p - 1)}
             className="page-button"
           >
-            Previous
+            {tPager('previous')}
           </button>
-          <span className="page-info">
-            Page {page} of {data.totalPages}
-          </span>
+          <span className="page-info">{tPager('pageInfo', { page, total: data.totalPages })}</span>
           <button
             type="button"
             disabled={page >= data.totalPages}
             onClick={() => setPage((p) => p + 1)}
             className="page-button"
           >
-            Next
+            {tPager('next')}
           </button>
         </div>
       )}

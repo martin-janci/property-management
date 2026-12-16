@@ -2065,25 +2065,29 @@ pub async fn assign_unit_owner(
         ));
     }
 
-    // Verify user exists
+    // The owner must be an active member of this organization: a global
+    // existence check would let a manager attach a user of another tenant to
+    // the unit and read back that user's name and e-mail.
     let user_exists = state
-        .user_repo
-        .find_by_id(req.user_id)
+        .org_member_repo
+        .is_member(rls.tenant_id(), req.user_id)
         .await
         .map_err(|e| {
-            tracing::error!(error = %e, "Failed to check user");
+            tracing::error!(error = %e, "Failed to check user org membership");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new("DB_ERROR", "Database error")),
             )
-        })?
-        .is_some();
+        })?;
 
     if !user_exists {
         rls.release().await;
         return Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new("USER_NOT_FOUND", "User not found")),
+            Json(ErrorResponse::new(
+                "USER_NOT_FOUND",
+                "User not found in this organization",
+            )),
         ));
     }
 
@@ -2254,6 +2258,30 @@ pub async fn update_unit_owner(
                 Json(ErrorResponse::new(
                     "INVALID_PERCENTAGE",
                     "Ownership percentage must be between 0 and 100",
+                )),
+            ));
+        }
+
+        // Same 100 % cap as assigning an owner: the other owners' shares plus
+        // this owner's new share must not exceed the whole unit.
+        let others_total = state
+            .unit_repo
+            .get_total_ownership_excluding_rls(&mut **rls.conn(), unit_id, owner_user_id)
+            .await
+            .map_err(|e| {
+                tracing::error!(error = %e, "Failed to get total ownership");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new("DB_ERROR", "Database error")),
+                )
+            })?;
+        if others_total + pct > Decimal::new(10000, 2) {
+            rls.release().await;
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "EXCEEDS_100_PERCENT",
+                    "Total ownership would exceed 100%",
                 )),
             ));
         }

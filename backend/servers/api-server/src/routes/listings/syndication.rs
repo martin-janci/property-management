@@ -106,8 +106,9 @@ pub async fn get_syndication_dashboard(
     Ok(Json(SyndicationDashboardResponse {
         listings,
         total,
-        page: query.page.unwrap_or(1),
-        limit: query.limit.unwrap_or(20),
+        // Echo the values the repository actually applied (same clamps).
+        page: query.page.unwrap_or(1).max(1),
+        limit: query.limit.unwrap_or(20).clamp(1, 100),
         organization_stats,
     }))
 }

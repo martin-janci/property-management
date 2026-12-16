@@ -9,6 +9,7 @@ import { cancelBooking, getMyBookings } from '@ppt/api-client';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../components';
+import { bookingErrorMessage, pageLocally } from '../bookingUtils';
 import { BookingList, CancelBookingDialog } from '../components';
 
 const PAGE_SIZE = 10;
@@ -41,8 +42,18 @@ export function MyBookingsPage() {
         offset,
       });
       if (requestId !== requestSeq.current) return;
-      setBookings(response.items);
-      setTotal(response.total);
+      // `GET /bookings/my` returns every booking of the user and ignores
+      // `status` / `limit` / `offset`, so filter and page here.
+      const matching = status
+        ? response.items.filter((booking) => booking.status === status)
+        : response.items;
+      const paged = pageLocally(
+        { items: matching, total: status ? matching.length : response.total },
+        currentPage,
+        PAGE_SIZE
+      );
+      setBookings(paged.items);
+      setTotal(paged.total);
     } catch (error) {
       if (requestId !== requestSeq.current) return;
       showToast({
@@ -95,7 +106,7 @@ export function MyBookingsPage() {
       showToast({
         type: 'error',
         title: t('facilities.bookings.cancelFailed'),
-        message: error instanceof Error ? error.message : t('facilities.errors.unexpected'),
+        message: bookingErrorMessage(error, t, t('facilities.errors.unexpected')),
       });
     } finally {
       setIsCancelling(false);

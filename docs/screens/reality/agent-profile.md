@@ -102,5 +102,6 @@ UC-49 + UC-51 public-facing agent profile. Linked from every listing-detail (age
 
 <!-- newest entries on top -->
 
+- 2026-12-16 — agent: parallel-review-round2 — reviews fetched with the realtor profile id (route id is the user id).
 - 2026-11-04 — agent: reconciled after PR #3225 rewrite — buildStatus in-progress→shipped; checklist/states/notes rewritten to match the real-data page (profile+reviews via TanStack Query, honest mailto/tel contact, no mock); flagged dropped design items (follow, sold/avg-response stats, listings grid, reviews-list link) as no-backing-endpoint; noted realtor profile/reviews endpoints absent from @ppt/sitemap so `endpoints:` stays empty.
 - 2026-05-09 — agent: bootstrapped from bundle (pages/agent-profile.html — 4 states: default / empty / loading / error); UC-49/51; parent listing-detail

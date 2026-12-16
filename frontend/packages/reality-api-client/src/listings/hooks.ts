@@ -23,6 +23,7 @@ import {
   type ListingSearchResponseWire,
   mapListingSearchResponse,
   mapSuggestionsResponse,
+  mapWireListingDetail,
   type SuggestionsResponseWire,
 } from './wire';
 
@@ -74,11 +75,19 @@ export function useListing(slug: string) {
   return useQuery({
     queryKey: ['listing', slug],
     queryFn: async (): Promise<ListingDetail> => {
-      const response = await portalFetch(`${getApiBase()}/api/v1/listings/${slug}`, {
-        credentials: 'include',
-      });
+      const response = await portalFetch(
+        `${getApiBase()}/api/v1/listings/${encodeURIComponent(slug)}`,
+        {
+          credentials: 'include',
+        }
+      );
       if (!response.ok) throw new Error('Failed to fetch listing');
-      return response.json();
+      // The server answers a FLAT snake_case DTO (`address` is a string,
+      // `photos` / `features` are string arrays); casting it to the nested
+      // camelCase `ListingDetail` left every consumer reading undefined.
+      const detail = mapWireListingDetail(await response.json());
+      if (!detail) throw new Error('Malformed listing response');
+      return detail;
     },
     enabled: !!slug,
   });

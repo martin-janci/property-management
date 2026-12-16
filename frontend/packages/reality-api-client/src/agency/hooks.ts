@@ -21,6 +21,12 @@ import type {
   UpdateBrandingRequest,
   UpdateRealtorRequest,
 } from './types';
+import {
+  agencyFromWire,
+  agencyRequestToWire,
+  brandingFromWire,
+  brandingRequestToWire,
+} from './wire';
 
 /**
  * Error thrown by the agency fetchers on a non-2xx response.
@@ -95,7 +101,9 @@ async function fetchApi<T>(endpoint: string, options?: RequestInit): Promise<T> 
 export function useAgency(agencyId?: string) {
   return useQuery({
     queryKey: ['agency', agencyId],
-    queryFn: () => fetchApi<Agency>(`/api/v1/agencies/${agencyId}`),
+    // `AgencyResponse { agency }`, snake_case — mapped onto the UI `Agency`.
+    queryFn: async (): Promise<Agency> =>
+      agencyFromWire(await fetchApi<unknown>(`/api/v1/agencies/${agencyId}`)),
     enabled: !!agencyId,
   });
 }
@@ -104,16 +112,14 @@ export function useAgency(agencyId?: string) {
  * Public agency lookup by slug (Issue #978).
  *
  * The reality-server `GET /api/v1/agencies/by-slug/{slug}` handler wraps the
- * payload in `AgencyResponse { agency }` (unlike the by-id callers above which
- * read the bare entity), so we unwrap `.agency` in the queryFn.
+ * payload in `AgencyResponse { agency }` with snake_case fields, so the queryFn
+ * unwraps and maps it via `agencyFromWire`.
  */
 export function useAgencyBySlug(slug?: string) {
   return useQuery({
     queryKey: ['agency-by-slug', slug],
-    queryFn: async () => {
-      const { agency } = await fetchApi<{ agency: Agency }>(`/api/v1/agencies/by-slug/${slug}`);
-      return agency;
-    },
+    queryFn: async (): Promise<Agency> =>
+      agencyFromWire(await fetchApi<unknown>(`/api/v1/agencies/by-slug/${slug}`)),
     enabled: !!slug,
   });
 }
@@ -126,8 +132,26 @@ export function useAgencyBySlug(slug?: string) {
 export function useAgencyMembers(agencyId?: string) {
   return useQuery({
     queryKey: ['agency-members', agencyId],
-    queryFn: () =>
-      fetchApi<{ members: AgencyMember[]; total: number }>(`/api/v1/agencies/${agencyId}/members`),
+    queryFn: async (): Promise<{ members: AgencyMember[]; total: number }> => {
+      const wire = await fetchApi<{ members: WireAgencyMember[]; total: number }>(
+        `/api/v1/agencies/${agencyId}/members`
+      );
+      return {
+        total: wire.total,
+        members: (wire.members ?? []).map((m) => ({
+          id: m.id,
+          agencyId: m.agency_id,
+          userId: m.user_id,
+          role: m.role,
+          isActive: m.is_active,
+          joinedAt: m.joined_at,
+          leftAt: m.left_at ?? undefined,
+          name: m.name ?? undefined,
+          email: m.email ?? undefined,
+          photoUrl: m.photo_url ?? undefined,
+        })),
+      };
+    },
     enabled: !!agencyId,
   });
 }
@@ -135,7 +159,9 @@ export function useAgencyMembers(agencyId?: string) {
 export function useMyAgency() {
   return useQuery({
     queryKey: ['my-agency'],
-    queryFn: () => fetchApi<Agency>('/api/v1/agencies/me'),
+    // Bare `RealityAgency` (snake_case) — mapped onto the UI `Agency`.
+    queryFn: async (): Promise<Agency> =>
+      agencyFromWire(await fetchApi<unknown>('/api/v1/agencies/me')),
     // A 404 means "this user has no agency" — an expected state, not a
     // transient failure — so don't burn retries spinning on it. Transport
     // and server errors (5xx/network) still get the default retry behaviour.
@@ -181,7 +207,11 @@ export function useAgencyPerformance(
 export function useAgencyBranding(agencyId: string) {
   return useQuery({
     queryKey: ['agency-branding', agencyId],
-    queryFn: () => fetchApi<AgencyBranding>(`/api/v1/agencies/${agencyId}/branding`),
+    // `BrandingResponse { branding }`, snake_case — mapped onto the UI type.
+    queryFn: async (): Promise<AgencyBranding> =>
+      brandingFromWire(
+        await fetchApi<unknown>(`/api/v1/agencies/${encodeURIComponent(agencyId)}/branding`)
+      ),
     enabled: !!agencyId,
   });
 }
@@ -197,20 +227,24 @@ interface WireAgencyMember {
   is_active: boolean;
   joined_at: string;
   left_at?: string | null;
+  /** Joined user profile fields (absent from the member-update response). */
+  name?: string | null;
+  email?: string | null;
+  photo_url?: string | null;
 }
 
 /**
- * Map an agency member onto the UI's `Realtor`. The members endpoint carries no
- * profile data (name, email, listing counts), so those fields are left empty
- * and the UI falls back to the user id.
+ * Map an agency member onto the UI's `Realtor`. The members endpoint carries
+ * the member's name, e-mail and photo but no listing counts, so those stay 0.
  */
 export function memberToRealtor(m: WireAgencyMember): Realtor {
   return {
     id: m.id,
     userId: m.user_id,
     agencyId: m.agency_id,
-    name: '',
-    email: '',
+    name: m.name ?? '',
+    email: m.email ?? '',
+    photoUrl: m.photo_url ?? undefined,
     title: m.role,
     specializations: [],
     activeListings: 0,
@@ -360,11 +394,13 @@ export function useCreateAgency() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: CreateAgencyRequest) =>
-      fetchApi<Agency>('/api/v1/agencies', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      }),
+    mutationFn: async (data: CreateAgencyRequest): Promise<Agency> =>
+      agencyFromWire(
+        await fetchApi<unknown>('/api/v1/agencies', {
+          method: 'POST',
+          body: JSON.stringify(agencyRequestToWire(data)),
+        })
+      ),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-agency'] });
     },
@@ -375,11 +411,19 @@ export function useUpdateAgency() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ agencyId, data }: { agencyId: string; data: UpdateAgencyRequest }) =>
-      fetchApi<Agency>(`/api/v1/agencies/${agencyId}`, {
-        method: 'PUT',
-        body: JSON.stringify(data),
-      }),
+    mutationFn: async ({
+      agencyId,
+      data,
+    }: {
+      agencyId: string;
+      data: UpdateAgencyRequest;
+    }): Promise<Agency> =>
+      agencyFromWire(
+        await fetchApi<unknown>(`/api/v1/agencies/${agencyId}`, {
+          method: 'PUT',
+          body: JSON.stringify(agencyRequestToWire(data)),
+        })
+      ),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['agency', variables.agencyId] });
       queryClient.invalidateQueries({ queryKey: ['my-agency'] });
@@ -391,26 +435,28 @@ export function useUpdateBranding() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ agencyId, data }: { agencyId: string; data: UpdateBrandingRequest }) => {
-      const formData = new FormData();
-      if (data.logo) formData.append('logo', data.logo);
-      if (data.coverImage) formData.append('coverImage', data.coverImage);
-      if (data.primaryColor) formData.append('primaryColor', data.primaryColor);
-      if (data.secondaryColor) formData.append('secondaryColor', data.secondaryColor);
-      if (data.accentColor) formData.append('accentColor', data.accentColor);
-      if (data.fontFamily) formData.append('fontFamily', data.fontFamily);
-
-      const response = await portalFetch(`${getApiBase()}/api/v1/agencies/${agencyId}/branding`, {
-        method: 'PUT',
-        body: formData,
-        credentials: 'include',
-      });
-
-      if (!response.ok) {
-        throw new ApiError(response.status);
+    mutationFn: async ({
+      agencyId,
+      data,
+    }: {
+      agencyId: string;
+      data: UpdateBrandingRequest;
+    }): Promise<AgencyBranding> => {
+      // The server takes a JSON `UpdateBrandingRequest` (snake_case), not
+      // multipart: a FormData body was rejected with 415 so nothing saved.
+      const saved = brandingFromWire(
+        await fetchApi<unknown>(`/api/v1/agencies/${encodeURIComponent(agencyId)}/branding`, {
+          method: 'PUT',
+          body: JSON.stringify(brandingRequestToWire(data)),
+        })
+      );
+      // reality-server has no image-upload endpoint for branding yet. The
+      // colours above are saved; fail loudly rather than silently dropping the
+      // picked files.
+      if (data.logo || data.coverImage) {
+        throw new NotAvailableError('Uploading branding images');
       }
-
-      return response.json();
+      return saved;
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['agency-branding', variables.agencyId] });

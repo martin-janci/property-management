@@ -57,7 +57,6 @@ declare module 'expo-secure-store' {
 declare module 'expo-constants' {
   interface ExpoConfig {
     extra?: {
-      apiUrl?: string;
       eas?: {
         projectId?: string;
       };
@@ -204,7 +203,6 @@ declare module 'expo-notifications' {
   export function addNotificationResponseReceivedListener(
     listener: (response: NotificationResponse) => void
   ): Subscription;
-  export function removeNotificationSubscription(subscription: Subscription): void;
   export function scheduleNotificationAsync(options: {
     content: {
       title?: string;

@@ -42,13 +42,16 @@ pub fn router() -> Router<AppState> {
 )]
 async fn get_version_history(
     State(state): State<AppState>,
-    _auth: AuthUser,
+    auth: AuthUser,
     tenant: ValidatedTenantExtractor,
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
 ) -> Result<Json<VersionHistoryResponse>, (StatusCode, Json<ErrorResponse>)> {
     // Explicit org guard: the version queries filter documents by id only.
-    ensure_document_in_org(&state, &mut rls, id, tenant.tenant_id).await?;
+    // Non-managers additionally pass the document read gate, so a restricted
+    // document's version list is not readable by id alone.
+    let document = load_document_in_org(&state, &mut rls, id, tenant.tenant_id).await?;
+    ensure_document_read_access(&state, &mut rls, &tenant, auth.user_id, &document).await?;
 
     match state
         .document_repo
@@ -230,13 +233,15 @@ async fn create_version(
 )]
 async fn get_version(
     State(state): State<AppState>,
-    _auth: AuthUser,
+    auth: AuthUser,
     tenant: ValidatedTenantExtractor,
     mut rls: RlsConnection,
     Path((id, version_id)): Path<(Uuid, Uuid)>,
 ) -> Result<Json<VersionResponse>, (StatusCode, Json<ErrorResponse>)> {
     // Explicit org guard: the version queries filter documents by id only.
-    ensure_document_in_org(&state, &mut rls, id, tenant.tenant_id).await?;
+    // Non-managers additionally pass the document read gate.
+    let document = load_document_in_org(&state, &mut rls, id, tenant.tenant_id).await?;
+    ensure_document_read_access(&state, &mut rls, &tenant, auth.user_id, &document).await?;
 
     match state
         .document_repo
@@ -396,23 +401,26 @@ async fn restore_version(
 
 // ============================================================================
 
-/// 404 unless document `id` exists and belongs to `org_id`.
+/// Load document `id`, 404 unless it exists and belongs to `org_id`.
 ///
 /// `documents` is FORCE RLS, but a BYPASSRLS/superuser pool skips it, so the
 /// version read handlers re-check the org explicitly like the sibling
 /// handlers in `core.rs` do.
-async fn ensure_document_in_org(
+async fn load_document_in_org(
     state: &AppState,
     rls: &mut RlsConnection,
     id: Uuid,
     org_id: Uuid,
-) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+) -> Result<db::models::Document, (StatusCode, Json<ErrorResponse>)> {
     match state
         .document_repo
         .find_by_id_rls(&mut **rls.conn(), id)
         .await
     {
-        Ok(Some(d)) => super::core::validate_document_org_scope(d.organization_id, org_id),
+        Ok(Some(d)) => {
+            super::core::validate_document_org_scope(d.organization_id, org_id)?;
+            Ok(d)
+        }
         Ok(None) => Err((
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::new("NOT_FOUND", "Document not found")),

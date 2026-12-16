@@ -850,8 +850,10 @@ impl ListingRepository {
         query: &SyndicationDashboardQuery,
     ) -> Result<(Vec<SyndicationStatusDashboard>, i64), SqlxError> {
         let page = query.page.unwrap_or(1).max(1);
-        let limit = query.limit.unwrap_or(20).min(100);
-        let offset = (page - 1) * limit;
+        // Lower-bound the limit too: a negative `limit` reached Postgres as
+        // `LIMIT -n` and failed the whole dashboard with a 500.
+        let limit = query.limit.unwrap_or(20).clamp(1, 100);
+        let offset = (page - 1).saturating_mul(limit);
 
         // Get listings with syndications
         let rows = sqlx::query_as::<_, ListingWithSyndicationRow>(

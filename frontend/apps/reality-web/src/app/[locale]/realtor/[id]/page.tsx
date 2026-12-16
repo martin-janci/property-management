@@ -8,7 +8,7 @@
  * Data is fetched client-side via TanStack Query against the real
  * reality-server endpoints (mirrors the agency/[slug] public-profile pattern):
  *   - `GET /api/v1/realtors/{id}/profile`  → public realtor profile
- *   - `GET /api/v1/realtors/{id}/reviews`  → realtor reviews
+ *   - `GET /api/v1/realtors/{profile.id}/reviews`  → realtor reviews (profile id)
  * There is no realtor-scoped public "listings" endpoint and no
  * realtor-direct inquiry endpoint (inquiries are listing-scoped:
  * `POST /api/v1/inquiries/contact/{listing_id}`), so the listings grid is
@@ -59,10 +59,15 @@ export default function AgentProfilePage() {
     retry: (count, err) => !(err instanceof RealtorApiError && err.status === 404) && count < 1,
   });
 
+  // The route `[id]` is the realtor's USER id (what `/realtors/{user_id}/profile`
+  // takes), but the reviews endpoint is keyed by the realtor PROFILE id
+  // (`realtor_profiles.id`). Querying reviews with the route id 404'd for every
+  // realtor, so the section always showed the load error.
+  const realtorProfileId = profile?.id ?? '';
   const { data: reviewsData, isError: reviewsError } = useQuery({
-    queryKey: ['realtor-reviews', id],
-    queryFn: () => getRealtorReviews(id),
-    enabled: !!id,
+    queryKey: ['realtor-reviews', realtorProfileId],
+    queryFn: () => getRealtorReviews(realtorProfileId),
+    enabled: !!realtorProfileId,
   });
 
   const reviews = reviewsData?.reviews ?? [];

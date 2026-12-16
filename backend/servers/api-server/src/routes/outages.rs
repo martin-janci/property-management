@@ -180,6 +180,83 @@ pub fn router() -> Router<AppState> {
 // Authorization helpers
 // ============================================================================
 
+/// Log a repository failure server-side and return an opaque `500` body, so the
+/// raw `sqlx` error text (constraint, table and column names) never reaches the
+/// client.
+fn db_error_body(e: &dyn std::fmt::Display) -> Json<ErrorResponse> {
+    tracing::error!(error = %e, "outages database query failed");
+    Json(ErrorResponse::new(
+        "INTERNAL_ERROR",
+        "Internal server error",
+    ))
+}
+
+/// Map a failed status transition (`start` / `resolve` / `cancel`).
+///
+/// The repository guards each transition with `AND status = ...`, so an outage
+/// that exists (checked by `ensure_outage_in_org`) but is in the wrong status
+/// matches no row and surfaces as `RowNotFound`: that is the caller's `400`.
+/// Anything else is a real failure and must be an opaque `500`, not a `400`
+/// carrying the raw `sqlx` text.
+fn transition_error(e: sqlx::Error) -> (StatusCode, Json<ErrorResponse>) {
+    match e {
+        sqlx::Error::RowNotFound => (
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "BAD_REQUEST",
+                "Outage is not in a status that allows this action",
+            )),
+        ),
+        other => (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&other)),
+    }
+}
+
+/// Validate the free-text and schedule fields shared by create and update.
+///
+/// `title` is `VARCHAR(255)`, so an over-long value must be a `400` here rather
+/// than a `500` from the column constraint; a scheduled end before the scheduled
+/// start is never a valid window.
+fn validate_outage_fields(
+    title: Option<&str>,
+    description: Option<&str>,
+    scheduled_start: Option<DateTime<Utc>>,
+    scheduled_end: Option<DateTime<Utc>>,
+) -> Result<(), (StatusCode, Json<ErrorResponse>)> {
+    let bad_request = |message: String| {
+        (
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new("BAD_REQUEST", message)),
+        )
+    };
+    if let Some(title) = title {
+        if title.trim().is_empty() {
+            return Err(bad_request("Title must not be empty".to_string()));
+        }
+        if title.chars().count() > MAX_TITLE_LENGTH {
+            return Err(bad_request(format!(
+                "Title exceeds maximum length of {} characters",
+                MAX_TITLE_LENGTH
+            )));
+        }
+    }
+    if let Some(description) = description {
+        if description.len() > MAX_DESCRIPTION_LENGTH {
+            return Err(bad_request(format!(
+                "Description exceeds maximum length of {} characters",
+                MAX_DESCRIPTION_LENGTH
+            )));
+        }
+    }
+    if let (Some(start), Some(end)) = (scheduled_start, scheduled_end) {
+        if end < start {
+            return Err(bad_request(
+                "scheduled_end must not be before scheduled_start".to_string(),
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn outage_not_found() -> (StatusCode, Json<ErrorResponse>) {
     (
         StatusCode::NOT_FOUND,
@@ -210,10 +287,7 @@ async fn ensure_outage_in_org(
         }
         Err(e) => {
             rls.release().await;
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            ))
+            Err((StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))
         }
     }
 }
@@ -266,35 +340,15 @@ async fn create_outage(
     let created_by = auth.user_id;
     let org_id = rls.tenant_id();
 
-    // Validate content length
-    if req.title.len() > MAX_TITLE_LENGTH {
+    // Validate content length and the scheduled window
+    if let Err(e) = validate_outage_fields(
+        Some(&req.title),
+        req.description.as_deref(),
+        Some(req.scheduled_start),
+        req.scheduled_end,
+    ) {
         rls.release().await;
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new(
-                "BAD_REQUEST",
-                format!(
-                    "Title exceeds maximum length of {} characters",
-                    MAX_TITLE_LENGTH
-                ),
-            )),
-        ));
-    }
-
-    if let Some(ref desc) = req.description {
-        if desc.len() > MAX_DESCRIPTION_LENGTH {
-            rls.release().await;
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new(
-                    "BAD_REQUEST",
-                    format!(
-                        "Description exceeds maximum length of {} characters",
-                        MAX_DESCRIPTION_LENGTH
-                    ),
-                )),
-            ));
-        }
+        return Err(e);
     }
 
     // Validate commodity
@@ -346,12 +400,7 @@ async fn create_outage(
         .outage_repo
         .create_rls(&mut **rls.conn(), data)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 
@@ -399,23 +448,13 @@ async fn list_outages(
         .outage_repo
         .list_rls(&mut **rls.conn(), org_id, &list_query)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let total = state
         .outage_repo
         .count_rls(&mut **rls.conn(), org_id, &list_query)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 
@@ -454,23 +493,13 @@ async fn list_active_outages(
         .outage_repo
         .list_rls(&mut **rls.conn(), org_id, &list_query)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let total = state
         .outage_repo
         .count_rls(&mut **rls.conn(), org_id, &list_query)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 
@@ -506,12 +535,7 @@ async fn get_outage(
         .outage_repo
         .find_by_id_with_details_rls(&mut **rls.conn(), org_id, id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 
@@ -563,6 +587,17 @@ async fn update_outage(
 
     ensure_outage_in_org(&state, &mut rls, id).await?;
 
+    // Validate content length and (when both ends are sent) the scheduled window
+    if let Err(e) = validate_outage_fields(
+        req.title.as_deref(),
+        req.description.as_deref(),
+        req.scheduled_start,
+        req.scheduled_end,
+    ) {
+        rls.release().await;
+        return Err(e);
+    }
+
     // Validate commodity if provided
     if let Some(ref commodity) = req.commodity {
         if !outage_commodity::ALL.contains(&commodity.as_str()) {
@@ -613,12 +648,7 @@ async fn update_outage(
         .outage_repo
         .update_rls(&mut **rls.conn(), org_id, id, data)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 
@@ -668,12 +698,7 @@ async fn delete_outage(
         .outage_repo
         .delete_rls(&mut **rls.conn(), org_id, id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 
@@ -727,12 +752,7 @@ async fn start_outage(
         .outage_repo
         .start_rls(&mut **rls.conn(), org_id, id, req.actual_start)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new("BAD_REQUEST", e.to_string())),
-            )
-        })?;
+        .map_err(transition_error)?;
 
     rls.release().await;
 
@@ -791,12 +811,7 @@ async fn resolve_outage(
             req.resolution_notes,
         )
         .await
-        .map_err(|e| {
-            (
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new("BAD_REQUEST", e.to_string())),
-            )
-        })?;
+        .map_err(transition_error)?;
 
     rls.release().await;
 
@@ -849,12 +864,7 @@ async fn cancel_outage(
         .outage_repo
         .cancel_rls(&mut **rls.conn(), org_id, id, req.reason)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::BAD_REQUEST,
-                Json(ErrorResponse::new("BAD_REQUEST", e.to_string())),
-            )
-        })?;
+        .map_err(transition_error)?;
 
     rls.release().await;
 
@@ -886,12 +896,7 @@ async fn mark_read(
         .outage_repo
         .mark_read_rls(&mut **rls.conn(), id, auth.user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 
@@ -919,12 +924,7 @@ async fn get_statistics(
         .outage_repo
         .get_statistics_rls(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 
@@ -952,12 +952,7 @@ async fn get_dashboard(
         .outage_repo
         .get_dashboard_rls(rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 
@@ -984,12 +979,7 @@ async fn get_unread_count(
         .outage_repo
         .count_unread_rls(&mut **rls.conn(), auth.user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("INTERNAL_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     rls.release().await;
 

@@ -30,9 +30,11 @@ import {
   type BuildingsPaginatedResponse,
   filterBySearch,
   filterVisible,
+  MY_UNITS_PATH,
+  MY_UNITS_QUERY_KEY,
   type NeighborsResponse,
   type NeighborView,
-  selectBuilding,
+  selectOwnBuilding,
 } from '../neighbors/NeighborsScreen';
 import { colors, screenStyles as s } from '../shared/screenStyles';
 
@@ -86,7 +88,14 @@ export function NewMessageScreen({ onCancel, onSent }: NewMessageScreenProps) {
     `/api/v1/buildings?organization_id=${tenantId ?? ''}`,
     { enabled: !!tenantId }
   );
-  const { buildingId } = selectBuilding(buildingsQuery.data);
+  // Recipients are the caller's neighbours, which the api-server only lists
+  // for a building the caller lives in (see `selectOwnBuilding`).
+  const unitsQuery = useApiQuery<unknown>(MY_UNITS_QUERY_KEY, MY_UNITS_PATH, {
+    staleTime: 60_000,
+  });
+  const buildingId = unitsQuery.isLoading
+    ? undefined
+    : selectOwnBuilding(unitsQuery.data, buildingsQuery.data).buildingId;
   const neighborsQuery = useApiQuery<NeighborsResponse>(
     ['neighbors', 'list', buildingId ?? '', 0],
     `/api/v1/buildings/${buildingId}/neighbors`,
@@ -101,7 +110,7 @@ export function NewMessageScreen({ onCancel, onSent }: NewMessageScreenProps) {
   );
   const filtered = useMemo(() => filterBySearch(recipients, search), [recipients, search]);
 
-  const isLoading = buildingsQuery.isLoading || neighborsQuery.isLoading;
+  const isLoading = unitsQuery.isLoading || buildingsQuery.isLoading || neighborsQuery.isLoading;
   const loadError = buildingsQuery.error ?? neighborsQuery.error;
   const body = buildStartThreadBody(recipientId, message);
 

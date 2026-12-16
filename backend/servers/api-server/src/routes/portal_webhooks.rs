@@ -654,7 +654,9 @@ async fn generic_portal_webhook(
         }
     };
 
-    // Record the event
+    // Record the event. Dedup per delivery (payload content), not per listing —
+    // see `delivery_dedup_key`.
+    let generic_dedup_key = delivery_dedup_key(&event.external_id, &event.payload);
     let _ = state
         .listing_repo
         .record_webhook_event(
@@ -662,7 +664,7 @@ async fn generic_portal_webhook(
             syndication.id,
             &portal,
             &event.event_type,
-            Some(&event.external_id),
+            Some(&generic_dedup_key),
             event.payload,
         )
         .await
@@ -693,6 +695,33 @@ async fn generic_portal_webhook(
 // ============================================================================
 // Helper Functions
 // ============================================================================
+
+/// Build the per-delivery dedup key stored in `portal_webhook_events.external_id`.
+///
+/// The dedup index is `(portal, event_type, external_id)`. Passing the bare
+/// *listing* external id there (as this module used to) keyed the dedup on the
+/// listing, not on the delivery: after the first view / inquiry for a listing,
+/// every later event for that same listing conflicted and was dropped as a
+/// "duplicate" — i.e. the second and all following **leads** for a listing were
+/// acked and silently discarded, and view counters froze after one delivery.
+///
+/// The key is `"<listing external id>#<sha256(event content)>"`: an honest
+/// retry / replay of the same delivery reproduces the same content and still
+/// dedups, while a genuinely new event (different sender / message /
+/// timestamp / count) gets its own row. The listing id prefix is truncated so
+/// the key always fits the `VARCHAR(255)` column.
+fn delivery_dedup_key(external_id: &str, content: &serde_json::Value) -> String {
+    use sha2::Digest;
+
+    let mut hasher = Sha256::new();
+    hasher.update(external_id.as_bytes());
+    hasher.update([0u8]);
+    hasher.update(content.to_string().as_bytes());
+    let digest = hex::encode(hasher.finalize());
+
+    let prefix: String = external_id.chars().take(180).collect();
+    format!("{prefix}#{digest}")
+}
 
 /// Process a view webhook event.
 async fn process_view_webhook(
@@ -745,6 +774,19 @@ async fn process_view_webhook(
     // `total_views` counter (migration 00220) — the exact view-count inflation
     // PR #2354 set out to prevent. We now mirror the inquiry path's dedup:
     // advance the counter only when the event was newly recorded.
+    //
+    // The dedup key is per *delivery* (see `delivery_dedup_key`), not per
+    // listing. A view batch that carries no event timestamp has nothing that
+    // distinguishes a retry from the next batch (`{external_id, views_count: 1}`
+    // repeats legitimately), so it is recorded without a dedup key rather than
+    // collapsing every later batch into the first one.
+    let view_content = serde_json::json!({
+        "views_count": webhook.views_count,
+        "timestamp": webhook.timestamp,
+    });
+    let view_dedup_key = webhook
+        .timestamp
+        .map(|_| delivery_dedup_key(&webhook.external_id, &view_content));
     let record_result = state
         .listing_repo
         .record_webhook_event(
@@ -752,11 +794,8 @@ async fn process_view_webhook(
             syndication.id,
             portal,
             webhook_event_type::VIEW,
-            Some(&webhook.external_id),
-            serde_json::json!({
-                "views_count": webhook.views_count,
-                "timestamp": webhook.timestamp,
-            }),
+            view_dedup_key.as_deref(),
+            view_content,
         )
         .await;
 
@@ -870,6 +909,17 @@ async fn process_inquiry_webhook(
     // portal retries. A duplicate delivery (unique-constraint violation) is
     // instead an idempotent success — we ack 200 so retries of an
     // already-recorded lead don't 500 forever.
+    // Dedup per delivery (lead content), never per listing — see
+    // `delivery_dedup_key`: a second, different lead for the same listing must
+    // be recorded, not acked-and-dropped as a "duplicate".
+    let inquiry_content = serde_json::json!({
+        "sender_name": webhook.sender_name,
+        "sender_email": webhook.sender_email,
+        "sender_phone": webhook.sender_phone,
+        "message": webhook.message,
+        "timestamp": webhook.timestamp,
+    });
+    let inquiry_dedup_key = delivery_dedup_key(&webhook.external_id, &inquiry_content);
     let record_result = state
         .listing_repo
         .record_webhook_event(
@@ -877,14 +927,8 @@ async fn process_inquiry_webhook(
             syndication.id,
             portal,
             webhook_event_type::INQUIRY,
-            Some(&webhook.external_id),
-            serde_json::json!({
-                "sender_name": webhook.sender_name,
-                "sender_email": webhook.sender_email,
-                "sender_phone": webhook.sender_phone,
-                "message": webhook.message,
-                "timestamp": webhook.timestamp,
-            }),
+            Some(&inquiry_dedup_key),
+            inquiry_content,
         )
         .await;
 
@@ -935,7 +979,6 @@ async fn process_inquiry_webhook(
         portal = %portal,
         external_id = %webhook.external_id,
         listing_id = %syndication.listing_id,
-        sender_email = ?webhook.sender_email,
         "Processed inquiry webhook"
     );
 
@@ -1445,5 +1488,43 @@ mod tests {
             body.0.code, "LEAD_SYNDICATION_UNMATCHED",
             "stable error code lets the portal / operators distinguish the unmatched-lead case"
         );
+    }
+}
+
+#[cfg(test)]
+mod delivery_dedup_key_tests {
+    use super::delivery_dedup_key;
+    use serde_json::json;
+
+    #[test]
+    fn same_delivery_yields_same_key() {
+        let content = json!({"sender_email": "a@example.com", "message": "hi"});
+        assert_eq!(
+            delivery_dedup_key("ext-1", &content),
+            delivery_dedup_key("ext-1", &content)
+        );
+    }
+
+    #[test]
+    fn different_leads_for_same_listing_get_distinct_keys() {
+        // Regression: the dedup used to be keyed on the listing's external id
+        // alone, so the second lead for a listing was dropped as a duplicate.
+        let first = json!({"sender_email": "a@example.com", "message": "hi"});
+        let second = json!({"sender_email": "b@example.com", "message": "hello"});
+        assert_ne!(
+            delivery_dedup_key("ext-1", &first),
+            delivery_dedup_key("ext-1", &second)
+        );
+    }
+
+    #[test]
+    fn key_is_scoped_to_listing_and_fits_column() {
+        let content = json!({"views_count": 1});
+        assert_ne!(
+            delivery_dedup_key("ext-1", &content),
+            delivery_dedup_key("ext-2", &content)
+        );
+        let long_id = "x".repeat(1000);
+        assert!(delivery_dedup_key(&long_id, &content).chars().count() <= 255);
     }
 }

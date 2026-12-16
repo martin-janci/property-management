@@ -20,6 +20,7 @@ const mockListPendingBookings = vi.fn();
 const mockApproveBooking = vi.fn();
 const mockRejectBooking = vi.fn();
 vi.mock('@ppt/api-client', () => ({
+  listFacilities: () => Promise.resolve({ items: [], total: 0 }),
   listPendingBookings: (...args: unknown[]) => mockListPendingBookings(...args),
   approveBooking: (...args: unknown[]) => mockApproveBooking(...args),
   rejectBooking: (...args: unknown[]) => mockRejectBooking(...args),

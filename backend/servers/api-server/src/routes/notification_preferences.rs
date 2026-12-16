@@ -149,6 +149,7 @@ pub async fn update_preference(
         "email" => NotificationChannel::Email,
         "in_app" => NotificationChannel::InApp,
         _ => {
+            rls.release().await;
             return Err((
                 StatusCode::BAD_REQUEST,
                 Json(ErrorResponse::new(
@@ -172,6 +173,7 @@ pub async fn update_preference(
             Ok(count) => count,
             Err(e) => {
                 tracing::error!(error = %e, user_id = %user_id, "Failed to count enabled channels");
+                rls.release().await;
                 return Err((
                     StatusCode::INTERNAL_SERVER_ERROR,
                     Json(ErrorResponse::new(
@@ -190,6 +192,7 @@ pub async fn update_preference(
             Ok(pref) => pref,
             Err(e) => {
                 tracing::error!(error = %e, user_id = %user_id, "Failed to load channel preference");
+                rls.release().await;
                 return Err((
                     StatusCode::INTERNAL_SERVER_ERROR,
                     Json(ErrorResponse::new(
@@ -224,6 +227,7 @@ pub async fn update_preference(
         Ok(pref) => pref,
         Err(e) => {
             tracing::error!(error = %e, user_id = %user_id, channel = %channel, "Failed to update notification preference");
+            rls.release().await;
             return Err((
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(

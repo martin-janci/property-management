@@ -716,6 +716,14 @@ impl MarketPricingRepository {
         cma_id: Uuid,
         req: AddCmaProperty,
     ) -> Result<CmaPropertyComparison, AppError> {
+        // `Decimal` division by zero panics, so a zero (or negative) area must
+        // be rejected before the per-sqm figures are derived.
+        if req.size_sqm <= Decimal::ZERO {
+            return Err(AppError::BadRequest(
+                "size_sqm must be greater than zero".to_string(),
+            ));
+        }
+
         // Calculate price_per_sqm and rental_yield if possible
         let price_per_sqm = if let Some(rent) = req.monthly_rent {
             Some(rent / req.size_sqm)
@@ -957,6 +965,17 @@ impl MarketPricingRepository {
         let properties = self.get_cma_properties(cma_id).await?;
         let summary = self.compute_cma_summary(&properties);
 
+        // Mean of the properties' yields. (The midpoint of the lowest and the
+        // highest yield is not an average: one outlier moved it as much as all
+        // other properties together.)
+        let yields: Vec<Decimal> = properties.iter().filter_map(|p| p.rental_yield).collect();
+        let avg_rental_yield = if yields.is_empty() {
+            None
+        } else {
+            let sum: Decimal = yields.iter().sum();
+            Some(sum / Decimal::from(yields.len() as i32))
+        };
+
         sqlx::query(
             r#"
             UPDATE comparative_market_analyses
@@ -968,11 +987,7 @@ impl MarketPricingRepository {
         )
         .bind(cma_id)
         .bind(summary.avg_price_per_sqm)
-        .bind(
-            summary
-                .rental_yield_range
-                .map(|r| (r.min + r.max) / Decimal::new(2, 0)),
-        )
+        .bind(avg_rental_yield)
         .execute(&self.pool)
         .await
         .map_err(|e| AppError::Database(e.to_string()))?;

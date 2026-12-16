@@ -4,6 +4,7 @@
  * API functions for managing building registries - pets and vehicles (Epic 57).
  */
 
+import { getOrg } from '../auth';
 import type { ApiConfig } from '../index';
 import type {
   BuildingRegistryRules,
@@ -26,11 +27,17 @@ import type {
   VehicleRegistrationWithDetails,
 } from './types';
 
-const buildHeaders = (config: ApiConfig): HeadersInit => ({
-  'Content-Type': 'application/json',
-  ...(config.accessToken && { Authorization: `Bearer ${config.accessToken}` }),
-  ...(config.tenantId && { 'X-Tenant-ID': config.tenantId }),
-});
+// Fall back to the active org for `X-Tenant-ID`: the registry routes resolve
+// the tenant through `RlsConnection` / `TenantExtractor`, which answer 400
+// without the header on hosts that do not pin a tenant.
+const buildHeaders = (config: ApiConfig): HeadersInit => {
+  const tenantId = config.tenantId ?? getOrg() ?? undefined;
+  return {
+    'Content-Type': 'application/json',
+    ...(config.accessToken && { Authorization: `Bearer ${config.accessToken}` }),
+    ...(tenantId && { 'X-Tenant-ID': tenantId }),
+  };
+};
 
 const handleResponse = async <T>(response: Response): Promise<T> => {
   if (!response.ok) {

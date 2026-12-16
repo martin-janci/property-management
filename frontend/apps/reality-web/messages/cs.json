@@ -781,6 +781,8 @@
       "publish": "Publish listing",
       "publishing": "Publishing…",
       "submitFailed": "Publishing failed, please try again.",
+      "signInRequired": "Pro zveřejnění inzerátu se musíte přihlásit.",
+      "signInCta": "Přihlásit se",
       "submittedTitle": "Your listing has been submitted!",
       "submittedBody": "After review it will be published within 2 hours.",
       "submittedCta": "Add another listing",
@@ -1604,6 +1606,7 @@
     "errorNetwork": "Chyba sítě. Zkuste to znovu.",
     "errorMalformed": "Server vrátil neočekávanou odpověď. Zkuste to znovu.",
     "errorRequestFailed": "Požadavek selhal ({status}). Zkuste to znovu.",
-    "errorNotImplemented": "Tato funkce zatím není dostupná. Kontaktujte podporu."
+    "errorNotImplemented": "Tato funkce zatím není dostupná. Kontaktujte podporu.",
+    "errorTooManyAttempts": "Příliš mnoho pokusů. Počkejte minutu a zkuste to znovu."
   }
 }

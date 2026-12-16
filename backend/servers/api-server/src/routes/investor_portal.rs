@@ -20,6 +20,13 @@ use uuid::Uuid;
 
 type ApiResult<T> = Result<T, (StatusCode, Json<ErrorResponse>)>;
 
+/// Log a database error and return an opaque message for the client: SQLx
+/// error text carries SQL, constraint and column names.
+fn safe_error_message(e: &sqlx::Error) -> &'static str {
+    tracing::error!(error = %e, "investor portal database query failed");
+    "Database error"
+}
+
 /// Manager-class role, read from the caller's membership (`TenantAuthUser`),
 /// for the mutations of this module.
 fn require_manager(user: &AuthUser) -> ApiResult<()> {
@@ -57,7 +64,7 @@ async fn verify_portfolio_org(state: &AppState, portfolio_id: Uuid, org_id: Uuid
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?;
 
@@ -65,6 +72,32 @@ async fn verify_portfolio_org(state: &AppState, portfolio_id: Uuid, org_id: Uuid
         return Err((
             StatusCode::NOT_FOUND,
             Json(ErrorResponse::not_found("Portfolio not found")),
+        ));
+    }
+
+    Ok(())
+}
+
+/// Verify a body-supplied investor belongs to the caller's organization
+/// (404 otherwise). The FK alone only proves the investor exists somewhere, so
+/// without this a manager could file distributions, capital calls, reports or
+/// portfolios against another tenant's investor.
+async fn verify_investor_org(state: &AppState, investor_id: Uuid, org_id: Uuid) -> ApiResult<()> {
+    let investor = state
+        .investor_portal_repo
+        .get_investor_profile(investor_id, org_id)
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
+            )
+        })?;
+
+    if investor.is_none() {
+        return Err((
+            StatusCode::NOT_FOUND,
+            Json(ErrorResponse::not_found("Investor not found")),
         ));
     }
 
@@ -159,7 +192,7 @@ async fn list_investors(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -180,7 +213,7 @@ async fn create_investor(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -199,7 +232,7 @@ async fn get_investor(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -225,7 +258,7 @@ async fn update_investor(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -250,7 +283,7 @@ async fn delete_investor(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?;
 
@@ -278,7 +311,7 @@ async fn get_investor_summary(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -306,7 +339,7 @@ async fn list_portfolios(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -318,6 +351,7 @@ async fn create_portfolio(
 ) -> ApiResult<Json<db::models::investor_portal::InvestmentPortfolio>> {
     require_manager(&auth)?;
     let org_id = get_org_id(&auth)?;
+    verify_investor_org(&state, data.investor_id, org_id).await?;
 
     state
         .investor_portal_repo
@@ -327,7 +361,7 @@ async fn create_portfolio(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -346,7 +380,7 @@ async fn get_portfolio(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -372,7 +406,7 @@ async fn update_portfolio(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -397,7 +431,7 @@ async fn delete_portfolio(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?;
 
@@ -426,7 +460,7 @@ async fn list_investor_portfolios(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -451,7 +485,7 @@ async fn list_portfolio_properties(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -474,7 +508,7 @@ async fn add_portfolio_property(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -496,7 +530,7 @@ async fn update_portfolio_property(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -522,7 +556,7 @@ async fn remove_portfolio_property(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?;
 
@@ -555,7 +589,7 @@ async fn list_roi_calculations(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -567,6 +601,7 @@ async fn create_roi_calculation(
 ) -> ApiResult<Json<db::models::investor_portal::RoiCalculation>> {
     require_manager(&auth)?;
     let org_id = get_org_id(&auth)?;
+    verify_portfolio_org(&state, data.portfolio_id, org_id).await?;
 
     state
         .investor_portal_repo
@@ -576,7 +611,7 @@ async fn create_roi_calculation(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -595,7 +630,7 @@ async fn get_latest_roi(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -616,6 +651,8 @@ async fn create_distribution(
 ) -> ApiResult<Json<db::models::investor_portal::InvestorDistribution>> {
     require_manager(&auth)?;
     let org_id = get_org_id(&auth)?;
+    verify_portfolio_org(&state, data.portfolio_id, org_id).await?;
+    verify_investor_org(&state, data.investor_id, org_id).await?;
 
     state
         .investor_portal_repo
@@ -625,7 +662,7 @@ async fn create_distribution(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -645,7 +682,7 @@ async fn list_investor_distributions(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -666,7 +703,7 @@ async fn update_distribution(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -687,6 +724,12 @@ async fn create_report(
 ) -> ApiResult<Json<db::models::investor_portal::InvestorReport>> {
     require_manager(&auth)?;
     let org_id = get_org_id(&auth)?;
+    if let Some(portfolio_id) = data.portfolio_id {
+        verify_portfolio_org(&state, portfolio_id, org_id).await?;
+    }
+    if let Some(investor_id) = data.investor_id {
+        verify_investor_org(&state, investor_id, org_id).await?;
+    }
 
     state
         .investor_portal_repo
@@ -696,7 +739,7 @@ async fn create_report(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -716,7 +759,7 @@ async fn list_investor_reports(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -735,7 +778,7 @@ async fn get_report(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -756,6 +799,8 @@ async fn create_capital_call(
 ) -> ApiResult<Json<db::models::investor_portal::CapitalCall>> {
     require_manager(&auth)?;
     let org_id = get_org_id(&auth)?;
+    verify_portfolio_org(&state, data.portfolio_id, org_id).await?;
+    verify_investor_org(&state, data.investor_id, org_id).await?;
 
     state
         .investor_portal_repo
@@ -765,7 +810,7 @@ async fn create_capital_call(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -785,7 +830,7 @@ async fn list_investor_capital_calls(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }
@@ -806,7 +851,7 @@ async fn update_capital_call(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .map(Json)
@@ -835,7 +880,7 @@ async fn get_investor_dashboard(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?
         .ok_or((
@@ -851,7 +896,7 @@ async fn get_investor_dashboard(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?;
 
@@ -863,7 +908,7 @@ async fn get_investor_dashboard(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?;
 
@@ -875,7 +920,7 @@ async fn get_investor_dashboard(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?;
 
@@ -895,7 +940,7 @@ async fn get_investor_dashboard(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })?;
 
@@ -953,6 +998,7 @@ async fn upsert_dashboard_metrics(
     require_manager(&auth)?;
     let org_id = get_org_id(&auth)?;
     data.investor_id = investor_id;
+    verify_investor_org(&state, investor_id, org_id).await?;
 
     state
         .investor_portal_repo
@@ -962,7 +1008,7 @@ async fn upsert_dashboard_metrics(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(safe_error_message(&e))),
             )
         })
 }

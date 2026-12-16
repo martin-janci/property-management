@@ -1539,9 +1539,11 @@ impl DisputeRepository {
         let vote = sqlx::query_as::<_, ResolutionVote>(
             r#"
             INSERT INTO resolution_votes (resolution_id, party_id, accepted, comments)
-            VALUES ($1, $2, $3, $4)
+            SELECT r.id, $2::uuid, $3::boolean, $4::text
+            FROM dispute_resolutions r
+            WHERE r.id = $1 AND r.status IN ('proposed', 'partially_accepted')
             ON CONFLICT (resolution_id, party_id) DO UPDATE
-            SET accepted = $3, comments = $4, voted_at = NOW()
+            SET accepted = EXCLUDED.accepted, comments = EXCLUDED.comments, voted_at = NOW()
             RETURNING id, resolution_id, party_id, accepted, comments, voted_at
             "#,
         )
@@ -1549,11 +1551,14 @@ impl DisputeRepository {
         .bind(req.party_id)
         .bind(req.accepted)
         .bind(&req.comments)
-        .fetch_one(&self.pool)
+        .fetch_optional(&self.pool)
         .await
         .map_err(|e| AppError::Database(e.to_string()))?;
 
-        Ok(vote)
+        // Voting is only open while the resolution is still on the table: a
+        // vote cast (or flipped) after it was accepted / rejected / implemented
+        // would rewrite the record the decision was based on.
+        vote.ok_or_else(|| AppError::Conflict("Voting is closed for this resolution".to_string()))
     }
 
     pub async fn accept_resolution(
@@ -1567,18 +1572,22 @@ impl DisputeRepository {
             r#"
             UPDATE dispute_resolutions
             SET status = 'accepted', accepted_at = $1
-            WHERE id = $2
+            WHERE id = $2 AND status IN ('proposed', 'partially_accepted')
             RETURNING id, dispute_id, proposed_by, resolution_text, terms, status,
                       proposed_at, accepted_at, implemented_at, created_at, updated_at
             "#,
         )
         .bind(now)
         .bind(id)
-        .fetch_one(&self.pool)
+        .fetch_optional(&self.pool)
         .await
         .map_err(|e| AppError::Database(e.to_string()))?;
 
-        Ok(resolution)
+        // Guarded transition: without the status predicate an `implemented`
+        // (or `rejected`) resolution could be flipped back to `accepted`.
+        resolution.ok_or_else(|| {
+            AppError::Conflict("Only a proposed resolution can be accepted".to_string())
+        })
     }
 
     pub async fn implement_resolution(
@@ -1592,18 +1601,22 @@ impl DisputeRepository {
             r#"
             UPDATE dispute_resolutions
             SET status = 'implemented', implemented_at = $1
-            WHERE id = $2
+            WHERE id = $2 AND status = 'accepted'
             RETURNING id, dispute_id, proposed_by, resolution_text, terms, status,
                       proposed_at, accepted_at, implemented_at, created_at, updated_at
             "#,
         )
         .bind(now)
         .bind(id)
-        .fetch_one(&self.pool)
+        .fetch_optional(&self.pool)
         .await
         .map_err(|e| AppError::Database(e.to_string()))?;
 
-        Ok(resolution)
+        // Guarded transition: only an accepted resolution can be implemented,
+        // so a proposed or rejected one cannot skip the acceptance step.
+        resolution.ok_or_else(|| {
+            AppError::Conflict("Only an accepted resolution can be implemented".to_string())
+        })
     }
 
     /// Mark one term of an accepted / implemented resolution as completed.

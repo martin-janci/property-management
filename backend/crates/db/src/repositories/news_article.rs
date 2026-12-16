@@ -125,8 +125,10 @@ impl NewsArticleRepository {
         organization_id: Uuid,
         query: &ArticleListQuery,
     ) -> Result<Vec<ArticleSummary>, SqlxError> {
-        let limit = query.limit.unwrap_or(20).min(100);
-        let offset = query.offset.unwrap_or(0);
+        // Floor both: a negative `limit`/`offset` reached Postgres verbatim and
+        // failed the resident news feed with a 500.
+        let limit = query.limit.unwrap_or(20).clamp(1, 100);
+        let offset = query.offset.unwrap_or(0).max(0);
 
         let articles = sqlx::query_as::<_, ArticleSummary>(
             r#"

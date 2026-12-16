@@ -23,6 +23,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Spinner, useToast } from '../../../components';
 import { usePromptDialog } from '../../../components/usePromptDialog';
+import { useAuth } from '../../../contexts';
+import { isManagerRole } from '../../../routes/shared';
 import { BallotQuestion, QuestionResults, QuorumTile, VoteStatusBadge } from '../components';
 import { QUORUM_TYPE_LABEL_KEYS } from '../types';
 
@@ -30,6 +32,9 @@ interface VoteDetailPageProps {
   voteId: string;
   onBack: () => void;
 }
+
+/** Server error codes of the cast endpoint that have a translated message. */
+const CAST_ERROR_CODES = ['VOTING_ENDED', 'NOT_ELIGIBLE', 'DELEGATION_REVOKED'] as const;
 
 function formatDateTime(value: string | null, locale: string): string {
   if (!value) return '—';
@@ -41,6 +46,10 @@ export function VoteDetailPage({ voteId, onBack }: VoteDetailPageProps) {
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const { prompt, promptDialog } = usePromptDialog();
+  // Publish / close / cancel are manager-only on the server (403 otherwise),
+  // so the administration toolbar is only offered to manager roles.
+  const { user } = useAuth();
+  const canManage = isManagerRole(user?.role);
   const { data: vote, isLoading, error } = useVote(voteId);
   const { data: eligibility } = useVoteEligibility(voteId);
   const resultsEnabled = vote?.status === 'active' || vote?.status === 'closed';
@@ -129,10 +138,16 @@ export function VoteDetailPage({ voteId, onBack }: VoteDetailPageProps) {
       });
       setAnswers({});
     } catch (e) {
+      const code = (e as { code?: unknown } | null)?.code;
+      const known = CAST_ERROR_CODES.find((c) => c === code);
       showToast({
         type: 'error',
         title: t('voting.detail.ballotFailedTitle'),
-        message: e instanceof Error ? e.message : t('voting.detail.unexpectedError'),
+        message: known
+          ? t(`voting.detail.errorCodes.${known}`)
+          : e instanceof Error
+            ? e.message
+            : t('voting.detail.unexpectedError'),
       });
     }
   };
@@ -203,7 +218,7 @@ export function VoteDetailPage({ voteId, onBack }: VoteDetailPageProps) {
           <h1 className="mt-1.5 text-2xl font-bold text-gray-900">{vote.title}</h1>
         </div>
         <div className="flex shrink-0 flex-wrap justify-end gap-2">
-          {vote.status === 'draft' ? (
+          {canManage && vote.status === 'draft' ? (
             <button
               type="button"
               disabled={busy}
@@ -219,7 +234,7 @@ export function VoteDetailPage({ voteId, onBack }: VoteDetailPageProps) {
               {t('voting.detail.publishNow')}
             </button>
           ) : null}
-          {vote.status === 'active' ? (
+          {canManage && vote.status === 'active' ? (
             <button
               type="button"
               disabled={busy}
@@ -233,7 +248,8 @@ export function VoteDetailPage({ voteId, onBack }: VoteDetailPageProps) {
               {t('voting.detail.closeNow')}
             </button>
           ) : null}
-          {vote.status === 'draft' || vote.status === 'scheduled' || vote.status === 'active' ? (
+          {canManage &&
+          (vote.status === 'draft' || vote.status === 'scheduled' || vote.status === 'active') ? (
             <button
               type="button"
               disabled={busy}

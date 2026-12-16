@@ -816,6 +816,18 @@ async fn board_meetings_manager_gate_and_votes(pool: PgPool) {
     let vote_uri = format!("/api/v1/board-meetings/motions/{motion_id}/vote");
     let vote = json!({"motion_id": motion_id, "vote": "in_favor"});
 
+    // Ballots are only accepted while voting is open.
+    assert_status(
+        &w.post(
+            &w.a,
+            &format!("/api/v1/board-meetings/motions/{motion_id}/start-voting"),
+            json!({}),
+        )
+        .await,
+        StatusCode::OK,
+        "start voting",
+    );
+
     // Not a board member → 403 (previously a placeholder id → 500).
     assert_status(
         &w.post(&w.a_tenant, &vote_uri, vote.clone()).await,

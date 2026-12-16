@@ -112,23 +112,31 @@ export function BookingForm({
     e.preventDefault();
     if (!validate()) return;
 
-    // Use the selected local date and time directly to avoid unintended timezone conversion
-    const startDateTime = `${selectedDate}T${startTime}:00`;
-    const endDateTime = `${selectedDate}T${endTime}:00`;
+    // The server deserializes these as `DateTime<Utc>`, which rejects a
+    // timestamp without an offset (422 on every booking). Interpret the picked
+    // date/time in the browser's local zone and send the RFC 3339 instant.
+    const startDateTime = new Date(`${selectedDate}T${startTime}:00`).toISOString();
+    const endDateTime = new Date(`${selectedDate}T${endTime}:00`).toISOString();
+    const attendees = attendeesCount ? Number(attendeesCount) : undefined;
 
-    onSubmit({
+    const request: CreateBookingRequest & { attendees?: number } = {
       start_time: startDateTime,
       end_time: endDateTime,
       purpose: purpose || undefined,
       notes: notes || undefined,
-      attendees_count: attendeesCount ? Number(attendeesCount) : undefined,
-    });
+      attendees_count: attendees,
+      // Wire name of the field; `attendees_count` is silently dropped server-side.
+      attendees,
+    };
+    onSubmit(request);
   };
 
   // Generate time options based on facility availability
   const timeOptions: string[] = [];
-  const availableFrom = facility.available_from || '00:00';
-  const availableTo = facility.available_to || '23:59';
+  // The server serializes opening hours as `HH:MM:SS`; compare on `HH:MM`,
+  // otherwise "08:00" sorts before "08:00:00" and the opening slot is dropped.
+  const availableFrom = (facility.available_from || '00:00').slice(0, 5);
+  const availableTo = (facility.available_to || '23:59').slice(0, 5);
 
   for (let hour = 0; hour < 24; hour++) {
     for (const minute of ['00', '30']) {

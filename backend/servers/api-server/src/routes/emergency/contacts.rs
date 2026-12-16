@@ -50,7 +50,7 @@ async fn create_contact(
             tracing::error!("Failed to create contact: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -74,7 +74,7 @@ async fn list_contacts(
             tracing::error!("Failed to list contacts: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -104,7 +104,7 @@ async fn get_contact(
             tracing::error!("Failed to get contact: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -139,7 +139,7 @@ async fn update_contact(
             tracing::error!("Failed to update contact: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }
@@ -174,7 +174,7 @@ async fn delete_contact(
             tracing::error!("Failed to delete contact: {:?}", e);
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DB_ERROR", e.to_string())),
+                super::shared::db_error_body(&e),
             )
                 .into_response()
         }

@@ -180,7 +180,7 @@ fn ensure_can_modify(
 /// are OR'd with building/unit membership ([`scope_membership_allows`], resolved
 /// from the caller's memberships; a DB error there fails closed). On denial the
 /// document is reported as 404 so its existence is never leaked (GH #1413).
-async fn ensure_document_read_access(
+pub(super) async fn ensure_document_read_access(
     state: &AppState,
     rls: &mut RlsConnection,
     tenant: &ValidatedTenantExtractor,
@@ -947,7 +947,7 @@ async fn list_documents(
 )]
 async fn get_document(
     State(state): State<AppState>,
-    _auth: AuthUser,
+    auth: AuthUser,
     tenant: ValidatedTenantExtractor,
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
@@ -966,6 +966,17 @@ async fn get_document(
             // invisible (404, not an existence leak), matching the sibling read
             // handlers (`get_download_url`, `get_preview_url`, intelligence.rs).
             validate_document_org_scope(document.document.organization_id, tenant.tenant_id)?;
+            // Non-manager read gate, same as list / download / preview: the
+            // detail endpoint returned a restricted (role / users / building /
+            // unit scoped) document's metadata to any member who had its id.
+            ensure_document_read_access(
+                &state,
+                &mut rls,
+                &tenant,
+                auth.user_id,
+                &document.document,
+            )
+            .await?;
             rls.release().await;
             Ok(Json(DocumentDetailResponse { document }))
         }

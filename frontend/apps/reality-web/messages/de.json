@@ -781,6 +781,8 @@
       "publish": "Publish listing",
       "publishing": "Publishing…",
       "submitFailed": "Publishing failed, please try again.",
+      "signInRequired": "Melden Sie sich an, um ein Inserat zu veröffentlichen.",
+      "signInCta": "Anmelden",
       "submittedTitle": "Your listing has been submitted!",
       "submittedBody": "After review it will be published within 2 hours.",
       "submittedCta": "Add another listing",
@@ -1604,6 +1606,7 @@
     "errorNetwork": "Netzwerkfehler. Bitte versuchen Sie es erneut.",
     "errorMalformed": "Der Server hat eine unerwartete Antwort zurückgegeben. Bitte versuchen Sie es erneut.",
     "errorRequestFailed": "Anfrage fehlgeschlagen ({status}). Bitte versuchen Sie es erneut.",
-    "errorNotImplemented": "Diese Funktion ist noch nicht verfügbar. Bitte wenden Sie sich an den Support."
+    "errorNotImplemented": "Diese Funktion ist noch nicht verfügbar. Bitte wenden Sie sich an den Support.",
+    "errorTooManyAttempts": "Zu viele Versuche. Bitte warten Sie eine Minute und versuchen Sie es erneut."
   }
 }

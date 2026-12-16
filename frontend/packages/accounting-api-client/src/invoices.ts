@@ -27,15 +27,24 @@ import type {
   UpdateInvoice,
 } from './types';
 
+/** Placeholder for the server-overwritten `CreateInvoice.tenant_id`. */
+const NIL_UUID = '00000000-0000-0000-0000-000000000000';
+
 /** List invoices (RLS scopes to the active company). UC-ACC-05 */
 export function useInvoices(filters?: { status?: InvoiceStatus; contactId?: string }) {
   return useQuery({
     queryKey: invoiceKeys.list(filters),
-    queryFn: ({ signal }) =>
-      request<Invoice[]>('/invoices', {
-        query: { status: filters?.status, contact_id: filters?.contactId },
-        signal,
-      }),
+    // `GET /invoices` takes no query parameters (the handler has no `Query`
+    // extractor), so the filters are applied to the returned list instead of
+    // being sent as params the server ignores.
+    queryFn: async ({ signal }) => {
+      const invoices = await request<Invoice[]>('/invoices', { signal });
+      return invoices.filter(
+        (inv) =>
+          (!filters?.status || inv.status === filters.status) &&
+          (!filters?.contactId || inv.contact_id === filters.contactId)
+      );
+    },
   });
 }
 
@@ -61,7 +70,14 @@ export function useInvoiceItems(id: string | undefined) {
 export function useCreateInvoice() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: CreateInvoice) => request<Invoice>('/invoices', { method: 'POST', body }),
+    // `tenant_id` and `number` are required by the server's `CreateInvoice`
+    // struct even though it overwrites both; send placeholders when omitted so
+    // the body deserializes.
+    mutationFn: (body: CreateInvoice) =>
+      request<Invoice>('/invoices', {
+        method: 'POST',
+        body: { ...body, tenant_id: body.tenant_id ?? NIL_UUID, number: body.number ?? '' },
+      }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: invoiceKeys.lists() });
     },
@@ -76,8 +92,12 @@ export function useUpdateInvoice(id: string) {
       request<Invoice>(`/invoices/${id}`, { method: 'PATCH', body }),
     onSuccess: (updated) => {
       qc.invalidateQueries({ queryKey: invoiceKeys.lists() });
+      // PATCH returns the base `Invoice` row; merge it so the cached detail
+      // keeps its extension columns until the invalidation refetch lands.
+      qc.setQueryData<InvoiceWithItems>(invoiceKeys.detail(id), (old) =>
+        old ? { ...old, ...updated } : updated
+      );
       qc.invalidateQueries({ queryKey: invoiceKeys.detail(id) });
-      qc.setQueryData(invoiceKeys.detail(id), updated);
     },
   });
 }
@@ -101,7 +121,10 @@ export function useDeleteInvoice() {
 export function useIssueInvoice() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => request<Invoice>(`/invoices/${id}/issue`, { method: 'POST' }),
+    // The handler extracts `Json<IssueInvoiceRequest>`, so a JSON body is
+    // mandatory even when no numbering series is chosen.
+    mutationFn: (id: string) =>
+      request<Invoice>(`/invoices/${id}/issue`, { method: 'POST', body: {} }),
     onSuccess: (issued, id) => {
       qc.invalidateQueries({ queryKey: invoiceKeys.lists() });
       qc.invalidateQueries({ queryKey: invoiceKeys.detail(id) });

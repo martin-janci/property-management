@@ -40,7 +40,9 @@ export default function ForgotPasswordPage() {
           setGeneralError(describeAuthError(error, t('serverError')));
         } else if (error.code === 'NETWORK_ERROR') {
           setGeneralError(t('networkError'));
-        } else if (error.status >= 500) {
+        } else if (error.status >= 500 || error.status === 429) {
+          // 429 = per-IP throttle: no reset mail was sent, so the "check your
+          // inbox" screen would be a lie. Says nothing about the account.
           setGeneralError(describeAuthError(error, t('serverError')));
         } else {
           // 4xx: don't leak whether an account exists — confirmation screen.

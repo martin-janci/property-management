@@ -22,6 +22,17 @@ use db::models::{
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+/// Log an internal failure server-side and return an opaque `500`, so the raw
+/// `sqlx` / `serde_json` error text (constraint, table and column names) never
+/// reaches the client.
+fn db_error(e: impl std::fmt::Display) -> (StatusCode, String) {
+    tracing::error!(error = %e, "migration database query failed");
+    (
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "Database error".to_string(),
+    )
+}
+
 /// Reject any caller that is not a platform administrator.
 ///
 /// Platform migration import/export moves entire-org datasets (buildings,
@@ -155,7 +166,7 @@ async fn list_templates(
             query.include_system,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
 
     let db_templates = state
         .migration_repo
@@ -168,7 +179,7 @@ async fn list_templates(
             offset,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     let templates: Vec<ImportTemplateSummary> = db_templates
@@ -211,7 +222,7 @@ async fn list_system_templates(
         .migration_repo
         .list_system_templates(&mut **rls.conn())
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     let templates: Vec<ImportTemplateSummary> = db_templates
@@ -283,7 +294,7 @@ async fn create_template(
             false,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     let field_count = if let Some(arr) = t.field_mappings.as_array() {
@@ -343,7 +354,7 @@ async fn get_template(
         .migration_repo
         .get_template(&mut **rls.conn(), template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Template not found".to_string()))?;
     rls.release().await;
 
@@ -352,8 +363,8 @@ async fn get_template(
         return Err((StatusCode::FORBIDDEN, "Access denied".to_string()));
     }
 
-    let field_mappings: Vec<ImportFieldMapping> = serde_json::from_value(t.field_mappings)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let field_mappings: Vec<ImportFieldMapping> =
+        serde_json::from_value(t.field_mappings).map_err(db_error)?;
 
     Ok(Json(TemplateDetailResponse {
         id: t.id,
@@ -386,7 +397,7 @@ async fn update_template(
         .migration_repo
         .get_template(&mut **rls.conn(), template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Template not found".to_string()))?;
 
     if existing.is_system_template {
@@ -419,7 +430,7 @@ async fn update_template(
             req.is_active,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     let field_count = if let Some(arr) = t.field_mappings.as_array() {
@@ -465,7 +476,7 @@ async fn delete_template(
         .migration_repo
         .get_template(&mut **rls.conn(), template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Template not found".to_string()))?;
 
     if existing.is_system_template {
@@ -483,7 +494,7 @@ async fn delete_template(
         .migration_repo
         .delete_template(&mut **rls.conn(), template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     tracing::info!(
@@ -532,7 +543,7 @@ async fn download_template(
         .migration_repo
         .get_template(&mut **rls.conn(), template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Template not found".to_string()))?;
     rls.release().await;
 
@@ -588,7 +599,7 @@ async fn duplicate_template(
         .migration_repo
         .get_template(&mut **rls.conn(), template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Template not found".to_string()))?;
 
     if !existing.is_system_template && existing.organization_id != Some(org_id) {
@@ -599,7 +610,7 @@ async fn duplicate_template(
         .migration_repo
         .duplicate_template(&mut **rls.conn(), template_id, org_id, user.user_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     let field_count = if let Some(arr) = new_template.field_mappings.as_array() {
@@ -769,7 +780,7 @@ async fn upload_import_file(
         .migration_repo
         .get_template(&mut **rls.conn(), template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::BAD_REQUEST, "Template not found".to_string()))?;
 
     if !template.is_system_template && template.organization_id != Some(org_id) {
@@ -831,7 +842,7 @@ async fn upload_import_file(
             user.user_id,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     tracing::info!(
@@ -898,13 +909,13 @@ async fn list_import_jobs(
             per_page,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
 
     let total = state
         .migration_repo
         .count_import_jobs(&mut **rls.conn(), org_id, query.status, query.data_type)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     Ok(Json(ListImportJobsResponse {
@@ -932,7 +943,7 @@ async fn get_import_job_status(
         .migration_repo
         .get_import_job(&mut **rls.conn(), job_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Import job not found".to_string()))?;
 
     if job.organization_id != org_id {
@@ -943,7 +954,7 @@ async fn get_import_job_status(
         .migration_repo
         .get_template(&mut **rls.conn(), job.template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((
             StatusCode::INTERNAL_SERVER_ERROR,
             "Job template not found".to_string(),
@@ -953,7 +964,7 @@ async fn get_import_job_status(
         .migration_repo
         .list_import_job_errors(&mut **rls.conn(), job_id, 1, 5)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     let progress_percent = if let Some(total) = job.total_rows {
@@ -1001,7 +1012,7 @@ async fn cancel_import_job(
         .migration_repo
         .get_import_job(&mut **rls.conn(), job_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Import job not found".to_string()))?;
 
     if job.organization_id != org_id {
@@ -1035,13 +1046,13 @@ async fn cancel_import_job(
             Some(chrono::Utc::now()),
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
 
     let template = state
         .migration_repo
         .get_template(&mut **rls.conn(), job.template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((
             StatusCode::INTERNAL_SERVER_ERROR,
             "Job template not found".to_string(),
@@ -1100,7 +1111,7 @@ async fn retry_import_job(
         .migration_repo
         .get_import_job(&mut **rls.conn(), job_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Import job not found".to_string()))?;
 
     if job.organization_id != org_id {
@@ -1124,13 +1135,13 @@ async fn retry_import_job(
             None,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
 
     let template = state
         .migration_repo
         .get_template(&mut **rls.conn(), job.template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((
             StatusCode::INTERNAL_SERVER_ERROR,
             "Job template not found".to_string(),
@@ -1190,7 +1201,7 @@ async fn get_import_job_errors(
         .migration_repo
         .get_import_job(&mut **rls.conn(), job_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Import job not found".to_string()))?;
 
     if job.organization_id != org_id {
@@ -1204,14 +1215,13 @@ async fn get_import_job_errors(
         .migration_repo
         .list_import_job_errors(&mut **rls.conn(), job_id, page, per_page)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
 
     let total_errors = state
         .migration_repo
         .count_import_job_errors(&mut **rls.conn(), job_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-        as i32;
+        .map_err(db_error)? as i32;
     rls.release().await;
 
     Ok(Json(ImportJobErrorsResponse {
@@ -1275,7 +1285,7 @@ async fn request_migration_export(
             user.user_id,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     tracing::info!(
@@ -1311,7 +1321,7 @@ async fn get_export_status(
         .migration_repo
         .get_migration_export(&mut **rls.conn(), export_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Export not found".to_string()))?;
     rls.release().await;
 
@@ -1319,8 +1329,7 @@ async fn get_export_status(
         return Err((StatusCode::FORBIDDEN, "Access denied".to_string()));
     }
 
-    let categories: Vec<String> = serde_json::from_value(export.categories)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let categories: Vec<String> = serde_json::from_value(export.categories).map_err(db_error)?;
 
     // A download URL is only meaningful once a real export archive exists in
     // storage. Export archives are produced by the asynchronous export worker,
@@ -1378,7 +1387,7 @@ async fn download_export(
         .migration_repo
         .get_migration_export(&mut **rls.conn(), export_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Export not found".to_string()))?;
 
     if export.organization_id != org_id {
@@ -1410,7 +1419,7 @@ async fn download_export(
             None,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     tracing::info!(
@@ -1472,7 +1481,7 @@ async fn get_export_history(
         .migration_repo
         .list_migration_exports(&mut **rls.conn(), org_id, page, per_page)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     let history = exports
@@ -1599,7 +1608,7 @@ async fn get_import_preview(
         .migration_repo
         .get_import_job(&mut **rls.conn(), job_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Import job not found".to_string()))?;
 
     if job.organization_id != org_id {
@@ -1610,7 +1619,7 @@ async fn get_import_preview(
         .migration_repo
         .list_import_job_errors(&mut **rls.conn(), job_id, 1, 50)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     let issues: Vec<ValidationIssue> = errors
@@ -1666,7 +1675,7 @@ async fn approve_import(
         .migration_repo
         .get_import_job(&mut **rls.conn(), job_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Import job not found".to_string()))?;
 
     if job.organization_id != org_id {
@@ -1690,7 +1699,7 @@ async fn approve_import(
             None,
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     rls.release().await;
 
     tracing::info!(
@@ -1726,7 +1735,7 @@ async fn validate_import(
         .migration_repo
         .get_import_job(&mut **rls.conn(), job_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((StatusCode::NOT_FOUND, "Import job not found".to_string()))?;
 
     if job.organization_id != org_id {
@@ -1753,12 +1762,12 @@ async fn validate_import(
         .migration_repo
         .create_import_row_error(&mut **rls.conn(), job_id, org_id, &err1)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
     state
         .migration_repo
         .create_import_row_error(&mut **rls.conn(), job_id, org_id, &err2)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
 
     let updated = state
         .migration_repo
@@ -1777,13 +1786,13 @@ async fn validate_import(
             Some(chrono::Utc::now()),
         )
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+        .map_err(db_error)?;
 
     let template = state
         .migration_repo
         .get_template(&mut **rls.conn(), job.template_id)
         .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .map_err(db_error)?
         .ok_or((
             StatusCode::INTERNAL_SERVER_ERROR,
             "Job template not found".to_string(),

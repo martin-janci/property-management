@@ -9,6 +9,7 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { ProtectedRoute } from '@/components/auth';
 import { CrmConnection, CsvImport, FeedImport } from '@/components/import';
 
 type ImportTab = 'csv' | 'crm' | 'feed';
@@ -93,9 +94,12 @@ export default function AgencyImportPage() {
       </div>
 
       <div className="tab-content">
-        {activeTab === 'csv' && <CsvImport />}
-        {activeTab === 'crm' && <CrmConnection />}
-        {activeTab === 'feed' && <FeedImport />}
+        {/* Signed-in only: every import endpoint requires a portal session. */}
+        <ProtectedRoute>
+          {activeTab === 'csv' && <CsvImport />}
+          {activeTab === 'crm' && <CrmConnection />}
+          {activeTab === 'feed' && <FeedImport />}
+        </ProtectedRoute>
       </div>
 
       <style jsx>{`

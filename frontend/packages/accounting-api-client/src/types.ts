@@ -23,19 +23,22 @@ export type Uuid = string;
 export type ContactKind = 'customer' | 'supplier' | 'both';
 
 /**
- * Contact projection as emitted by accounting-server (base `contact` columns
- * plus the 00195 extension columns — see AccContactExt in CONTRACT §6).
+ * Contact projection as emitted by accounting-server
+ * (`db::models::acc_contacts_ext::AccContactExt`: base `contact` columns plus
+ * the 00195 extension columns).
  */
 export interface Contact {
   id: Uuid;
   tenant_id: Uuid;
   name: string;
-  email?: string | null;
-  phone?: string | null;
   ico?: string | null;
   dic?: string | null;
-  vat_id?: string | null;
-  // 00195 extension columns
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  iban?: string | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
   kind: ContactKind;
   is_active: boolean;
   default_currency?: string | null;
@@ -48,24 +51,26 @@ export interface Contact {
   credit_limit?: DecimalString | null;
   notes?: string | null;
   merged_into_id?: Uuid | null;
-  created_at: Timestamp;
-  updated_at: Timestamp;
 }
 
-/** POST /contacts and PATCH /contacts/{id} body (matches `ContactRequest`). */
+/**
+ * Create/update payload (`routes::contacts::ContactRequest`). `name` and
+ * `kind` are required by the server on both POST and PATCH; fields the server
+ * does not read (`vat_id`, `is_active`, `notes`) are not part of the payload.
+ */
 export interface ContactRequest {
   name: string;
-  email?: string | null;
-  phone?: string | null;
+  kind: ContactKind;
   ico?: string | null;
   dic?: string | null;
-  vat_id?: string | null;
-  kind?: ContactKind;
-  is_active?: boolean;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  iban?: string | null;
   default_currency?: string | null;
+  default_price_level?: string | null;
   default_payment_terms_days?: number | null;
   default_language?: string | null;
-  notes?: string | null;
 }
 
 // ── Invoices (UC-ACC-05) ─────────────────────────────────────────────────────
@@ -80,38 +85,45 @@ export type InvoiceStatus =
 
 export type DocType = 'invoice' | 'proforma' | 'advance' | 'credit_note';
 
-/** A single invoice line. */
+/** Invoice line item (`db::models::accounting::InvoiceItem`). */
 export interface InvoiceItem {
   id: Uuid;
   invoice_id: Uuid;
+  tenant_id: Uuid;
   description: string;
-  quantity: DecimalString;
+  qty: DecimalString;
   unit_price: DecimalString;
   vat_rate: DecimalString;
-  line_total?: DecimalString | null;
-  created_at?: Timestamp;
-  updated_at?: Timestamp;
+  total_amount: DecimalString;
+  base_amount: DecimalString;
+  vat_amount: DecimalString;
 }
 
 /**
- * Invoice projection (base `invoice` columns + 00196 extension — see
- * AccInvoiceExt in CONTRACT §6). `status` is emitted as a string.
+ * Invoice as emitted by accounting-server. List / get / issue return the
+ * `AccInvoiceExt` projection (base columns + the 00196 extension columns);
+ * create / update / duplicate return the base `Invoice` row, so the extension
+ * columns are optional here. `issue_date` / `due_date` are `YYYY-MM-DD`.
  */
 export interface Invoice {
   id: Uuid;
   tenant_id: Uuid;
-  contact_id?: Uuid | null;
-  number?: string | null;
-  status: InvoiceStatus;
+  contact_id: Uuid;
+  /** Empty for a draft; the legal number is allocated on issue. */
+  number: string;
+  issue_date: string;
+  due_date: string;
+  taxable_supply_date?: string | null;
   currency: string;
-  issue_date?: Timestamp | null;
-  due_date?: Timestamp | null;
-  subtotal?: DecimalString | null;
-  vat_total?: DecimalString | null;
-  total?: DecimalString | null;
-  note?: string | null;
-  // 00196 extension columns
-  doc_type: DocType;
+  total_amount: DecimalString;
+  base_amount: DecimalString;
+  vat_amount: DecimalString;
+  variable_symbol?: string | null;
+  status: InvoiceStatus;
+  paid_amount: DecimalString;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+  doc_type?: DocType;
   corrected_invoice_id?: Uuid | null;
   advance_settlement?: DecimalString | null;
   settled_advance_id?: Uuid | null;
@@ -119,40 +131,54 @@ export interface Invoice {
   base_currency_amount?: DecimalString | null;
   numbering_series_id?: Uuid | null;
   bank_account_id?: Uuid | null;
-  created_at: Timestamp;
-  updated_at: Timestamp;
 }
 
-/** A line on a create/update invoice request (matches `CreateInvoiceItem`). */
+/** Line payload (`db::models::accounting::CreateInvoiceItem`). */
 export interface InvoiceItemInput {
   description: string;
-  quantity: DecimalString | number;
+  qty: DecimalString | number;
   unit_price: DecimalString | number;
   vat_rate: DecimalString | number;
+  vat_rate_type?: 'zero' | 'reduced' | 'first_reduced' | 'standard' | null;
 }
 
-/** POST /invoices body (matches `CreateInvoice` from db::models::accounting). */
+/**
+ * Create payload (`db::models::accounting::CreateInvoice`). The server
+ * overwrites `tenant_id` (RLS context), `number` (allocated on issue) and
+ * `status` (always draft), but `tenant_id` and `number` are non-optional in
+ * the request struct, so `useCreateInvoice` fills placeholders when omitted.
+ */
 export interface CreateInvoice {
-  contact_id?: Uuid | null;
-  currency?: string;
-  issue_date?: string | null;
-  due_date?: string | null;
-  note?: string | null;
-  doc_type?: DocType;
+  tenant_id?: Uuid;
+  contact_id: Uuid;
+  number?: string;
+  issue_date: string;
+  due_date: string;
+  taxable_supply_date?: string | null;
+  currency: string;
+  variable_symbol?: string | null;
   items: InvoiceItemInput[];
+  country?: string | null;
 }
 
-/** PATCH /invoices/{id} body (matches `UpdateInvoice`). */
+/** Update payload (`db::models::accounting::UpdateInvoice`); no line items. */
 export interface UpdateInvoice {
-  contact_id?: Uuid | null;
+  contact_id?: Uuid;
+  number?: string;
+  issue_date?: string;
+  due_date?: string;
+  taxable_supply_date?: string | null;
   currency?: string;
-  issue_date?: string | null;
-  due_date?: string | null;
-  note?: string | null;
-  items?: InvoiceItemInput[];
+  variable_symbol?: string | null;
+  status?: InvoiceStatus;
+  paid_amount?: DecimalString;
 }
 
-/** Full invoice detail (invoice + its items), the GET /invoices/{id} shape. */
+/**
+ * `GET /invoices/{id}` returns the invoice projection only; line items come
+ * from `GET /invoices/{id}/items` (`useInvoiceItems`). `items` is kept optional
+ * for callers that stitch the two together.
+ */
 export interface InvoiceWithItems extends Invoice {
   items?: InvoiceItem[];
 }

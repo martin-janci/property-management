@@ -746,8 +746,8 @@ impl FaultRepository {
         org_id: Uuid,
         query: FaultListQuery,
     ) -> Result<Vec<FaultSummary>, SqlxError> {
-        let limit = query.limit.unwrap_or(50).min(100);
-        let offset = query.offset.unwrap_or(0);
+        let limit = query.limit.unwrap_or(50).clamp(1, 100);
+        let offset = query.offset.unwrap_or(0).max(0);
         // ORDER BY is assembled from an allowlist: `sort_by` / `sort_order` come
         // straight from the query string and must never reach the SQL text.
         let sort_by = match query.sort_by.as_deref() {
@@ -816,7 +816,10 @@ impl FaultRepository {
             param_idx += 1;
         }
         if query.to_date.is_some() {
-            conditions.push(format!("created_at <= ${}", param_idx));
+            // `to_date` is a calendar date and is inclusive: compare against
+            // the start of the following day, otherwise every fault created
+            // during `to_date` itself (after midnight) is dropped.
+            conditions.push(format!("created_at < (${}::date + 1)", param_idx));
         }
 
         let where_clause = conditions.join(" AND ");

@@ -28,6 +28,15 @@ fn internal_error(msg: &str) -> (StatusCode, Json<ErrorResponse>) {
     )
 }
 
+/// Log a database/repository failure server-side and return an opaque 500.
+///
+/// The raw `sqlx` error text (constraint, table and column names, sometimes the
+/// offending value) must never reach the client; only the static context does.
+fn db_error(context: &str, e: &dyn std::fmt::Display) -> (StatusCode, Json<ErrorResponse>) {
+    tracing::error!(error = %e, "violations: {context}");
+    internal_error(context)
+}
+
 fn not_found_error(msg: &str) -> (StatusCode, Json<ErrorResponse>) {
     (StatusCode::NOT_FOUND, Json(ErrorResponse::not_found(msg)))
 }
@@ -56,7 +65,7 @@ fn map_mutation_err(
 ) -> (StatusCode, Json<ErrorResponse>) {
     match e {
         sqlx::Error::RowNotFound => not_found_error(not_found_msg),
-        other => internal_error(&format!("{internal_ctx}: {other}")),
+        other => db_error(internal_ctx, &other),
     }
 }
 
@@ -176,7 +185,7 @@ async fn create_rule(
         .create_rule(org_id, req, user.user_id)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to create rule: {}", e)))
+        .map_err(|e| db_error("Failed to create rule", &e))
 }
 
 async fn get_rule(
@@ -192,7 +201,7 @@ async fn get_rule(
         .violation_repo
         .get_rule_for_org(rule_id, org_id)
         .await
-        .map_err(|e| internal_error(&format!("Failed to get rule: {}", e)))?
+        .map_err(|e| db_error("Failed to get rule", &e))?
         .ok_or_else(|| not_found_error("Rule not found"))
         .map(Json)
 }
@@ -221,7 +230,7 @@ async fn list_rules(
         )
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to list rules: {}", e)))
+        .map_err(|e| db_error("Failed to list rules", &e))
 }
 
 async fn update_rule(
@@ -259,7 +268,7 @@ async fn delete_rule(
         .violation_repo
         .delete_rule(rule_id, org_id)
         .await
-        .map_err(|e| internal_error(&format!("Failed to delete rule: {}", e)))?;
+        .map_err(|e| db_error("Failed to delete rule", &e))?;
 
     if deleted {
         Ok(StatusCode::NO_CONTENT)
@@ -288,7 +297,7 @@ async fn create_violation(
         .create_violation(org_id, req, user.user_id)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to create violation: {}", e)))
+        .map_err(|e| db_error("Failed to create violation", &e))
 }
 
 async fn get_violation(
@@ -304,7 +313,7 @@ async fn get_violation(
         .violation_repo
         .get_violation_for_org(violation_id, org_id)
         .await
-        .map_err(|e| internal_error(&format!("Failed to get violation: {}", e)))?
+        .map_err(|e| db_error("Failed to get violation", &e))?
         .ok_or_else(|| not_found_error("Violation not found"))
         .map(Json)
 }
@@ -323,7 +332,7 @@ async fn list_violations(
         .list_violation_summaries(org_id, query)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to list violations: {}", e)))
+        .map_err(|e| db_error("Failed to list violations", &e))
 }
 
 async fn update_violation(
@@ -372,7 +381,7 @@ async fn assign_violation(
         .violation_repo
         .get_violation_for_org(violation_id, org_id)
         .await
-        .map_err(|e| internal_error(&format!("Failed to load violation: {}", e)))?
+        .map_err(|e| db_error("Failed to load violation", &e))?
         .is_none()
     {
         return Err(not_found_error("Violation not found"));
@@ -385,7 +394,7 @@ async fn assign_violation(
         .org_member_repo
         .is_member(org_id, req.assigned_to)
         .await
-        .map_err(|e| internal_error(&format!("Failed to check assignee org membership: {}", e)))?;
+        .map_err(|e| db_error("Failed to check assignee org membership", &e))?;
     if !assignee_is_member {
         return Err(forbidden_error(
             "Cannot assign a violation to a user outside your organization",
@@ -447,7 +456,7 @@ async fn add_evidence(
         .await
         .map_err(|e| match e {
             sqlx::Error::RowNotFound => not_found_error("Violation not found"),
-            _ => internal_error(&format!("Failed to add evidence: {}", e)),
+            _ => db_error("Failed to add evidence", &e),
         })
         .map(Json)
 }
@@ -466,7 +475,7 @@ async fn list_evidence(
         .list_evidence(violation_id, org_id)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to list evidence: {}", e)))
+        .map_err(|e| db_error("Failed to list evidence", &e))
 }
 
 async fn delete_evidence(
@@ -484,7 +493,7 @@ async fn delete_evidence(
         .violation_repo
         .delete_evidence(evidence_id, org_id)
         .await
-        .map_err(|e| internal_error(&format!("Failed to delete evidence: {}", e)))?;
+        .map_err(|e| db_error("Failed to delete evidence", &e))?;
 
     if deleted {
         Ok(StatusCode::NO_CONTENT)
@@ -537,7 +546,7 @@ async fn get_action(
         .violation_repo
         .get_enforcement_action_for_org(action_id, org_id)
         .await
-        .map_err(|e| internal_error(&format!("Failed to get action: {}", e)))?
+        .map_err(|e| db_error("Failed to get action", &e))?
         .ok_or_else(|| not_found_error("Action not found"))
         .map(Json)
 }
@@ -558,7 +567,7 @@ async fn list_actions(
         .list_enforcement_actions(org_id, query)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to list actions: {}", e)))
+        .map_err(|e| db_error("Failed to list actions", &e))
 }
 
 async fn update_action(
@@ -649,7 +658,7 @@ async fn list_payments(
         .list_payments(action_id, org_id)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to list payments: {}", e)))
+        .map_err(|e| db_error("Failed to list payments", &e))
 }
 
 // =============================================================================
@@ -673,7 +682,7 @@ async fn create_appeal(
         .violation_repo
         .get_violation_for_org(violation_id, org_id)
         .await
-        .map_err(|e| internal_error(&format!("Failed to get violation: {}", e)))?
+        .map_err(|e| db_error("Failed to get violation", &e))?
         .ok_or_else(|| not_found_error("Violation not found"))?;
     if matches!(
         violation.status,
@@ -706,7 +715,7 @@ async fn get_appeal(
         .violation_repo
         .get_appeal_for_org(appeal_id, org_id)
         .await
-        .map_err(|e| internal_error(&format!("Failed to get appeal: {}", e)))?
+        .map_err(|e| db_error("Failed to get appeal", &e))?
         .ok_or_else(|| not_found_error("Appeal not found"))
         .map(Json)
 }
@@ -725,7 +734,7 @@ async fn list_appeals(
         .list_appeals(org_id, query)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to list appeals: {}", e)))
+        .map_err(|e| db_error("Failed to list appeals", &e))
 }
 
 async fn update_appeal(
@@ -782,7 +791,7 @@ async fn decide_appeal(
         .violation_repo
         .get_appeal_for_org(appeal_id, org_id)
         .await
-        .map_err(|e| internal_error(&format!("Failed to get appeal: {}", e)))?
+        .map_err(|e| db_error("Failed to get appeal", &e))?
         .ok_or_else(|| not_found_error("Appeal not found"))?;
     if matches!(
         appeal.status,
@@ -838,7 +847,7 @@ async fn add_comment(
         .await
         .map_err(|e| match e {
             sqlx::Error::RowNotFound => not_found_error("Violation not found"),
-            _ => internal_error(&format!("Failed to add comment: {}", e)),
+            _ => db_error("Failed to add comment", &e),
         })
         .map(Json)
 }
@@ -871,7 +880,7 @@ async fn list_comments(
         .list_comments(violation_id, org_id, include_internal)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to list comments: {}", e)))
+        .map_err(|e| db_error("Failed to list comments", &e))
 }
 
 // =============================================================================
@@ -891,7 +900,7 @@ async fn get_dashboard(
         .get_dashboard(org_id)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to get dashboard: {}", e)))
+        .map_err(|e| db_error("Failed to get dashboard", &e))
 }
 
 #[derive(Debug, Deserialize)]
@@ -914,7 +923,7 @@ async fn get_violator_history(
         .get_violator_history(org_id, query.violator_id, query.unit_id)
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to get violator history: {}", e)))
+        .map_err(|e| db_error("Failed to get violator history", &e))
 }
 
 #[derive(Debug, Deserialize)]
@@ -941,5 +950,5 @@ async fn get_statistics(
         )
         .await
         .map(Json)
-        .map_err(|e| internal_error(&format!("Failed to get statistics: {}", e)))
+        .map_err(|e| db_error("Failed to get statistics", &e))
 }

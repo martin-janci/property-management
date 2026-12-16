@@ -135,7 +135,16 @@ export function useMaintenancePredictions(query?: PredictionsQuery) {
       const res = await getApiClient().get<{ predictions: MaintenancePredictionWire[] }>(
         `${EQUIPMENT_API}/predictions${qs ? `?${qs}` : ''}`
       );
-      return { predictions: (res.data.predictions ?? []).map(mapMaintenancePrediction) };
+      const predictions = (res.data.predictions ?? []).map(mapMaintenancePrediction);
+      // `GET /ai/equipment/predictions` has no equipment filter (it takes only
+      // `limit`), so selecting an equipment row narrows the list client-side —
+      // otherwise the selection silently had no effect on the predictions.
+      const equipmentId = query?.equipmentId;
+      return {
+        predictions: equipmentId
+          ? predictions.filter((p) => p.equipmentId === equipmentId)
+          : predictions,
+      };
     },
     staleTime: 60 * 1000,
   });

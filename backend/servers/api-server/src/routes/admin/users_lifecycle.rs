@@ -204,8 +204,18 @@ fn extract_admin_token(
         )
     })?;
 
-    // Check if user has admin role
-    if !has_admin_role(&claims.roles) {
+    // Check if user has admin role. Login/refresh mint access tokens with
+    // `roles: None` and the DB-derived `kind` claim, so a roles-only check
+    // answered 403 to every real platform-admin token even after
+    // `RequireCapability` (platform principal + grant + MFA) had allowed the
+    // call. Accept the signed platform `kind` exactly like the
+    // `/platform-admin` handlers do.
+    if !has_admin_role(&claims.roles)
+        && !crate::routes::platform_admin::is_platform_admin_claims(
+            &claims.roles,
+            claims.kind.as_deref(),
+        )
+    {
         tracing::warn!(
             user_id = %user_id,
             email = %claims.email,
@@ -438,6 +448,16 @@ pub async fn suspend_user(
         tracing::error!(error = %e, "Failed to revoke user OAuth tokens");
     }
 
+    // Drop the device push registrations: a suspended account's devices must
+    // not keep receiving its notifications (they re-register on next login).
+    if let Err(e) = state
+        .device_push_token_repo
+        .delete_all_for_user(user_id)
+        .await
+    {
+        tracing::error!(error = %e, "Failed to remove user push tokens");
+    }
+
     tracing::info!(
         user_id = %user_id,
         admin_id = %admin_id,
@@ -595,6 +615,22 @@ pub async fn delete_user(
         .await
     {
         tracing::error!(error = %e, "Failed to revoke user sessions");
+    }
+
+    // Same as suspend: revoke third-party OAuth tokens, otherwise an OAuth
+    // client holding a refresh token keeps acting for the deleted account.
+    if let Err(e) = state.oauth_repo.revoke_all_user_tokens(user_id).await {
+        tracing::error!(error = %e, "Failed to revoke user OAuth tokens");
+    }
+
+    // Drop the device push registrations so the deleted account's devices
+    // stop receiving its notifications.
+    if let Err(e) = state
+        .device_push_token_repo
+        .delete_all_for_user(user_id)
+        .await
+    {
+        tracing::error!(error = %e, "Failed to remove user push tokens");
     }
 
     tracing::info!(

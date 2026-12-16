@@ -147,6 +147,9 @@ pub struct OAuthClientSummary {
     pub client_id: String,
     pub name: String,
     pub description: Option<String>,
+    /// Registered redirect URIs (needed by the admin edit form so an update
+    /// can show and preserve the current list).
+    pub redirect_uris: Vec<String>,
     pub scopes: Vec<String>,
     pub is_active: bool,
     pub created_at: DateTime<Utc>,
@@ -159,6 +162,7 @@ impl From<OAuthClient> for OAuthClientSummary {
             client_id: client.client_id,
             name: client.name,
             description: client.description,
+            redirect_uris: client.redirect_uris.0,
             scopes: client.scopes.0,
             is_active: client.is_active,
             created_at: client.created_at,

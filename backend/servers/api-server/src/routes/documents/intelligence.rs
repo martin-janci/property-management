@@ -253,7 +253,7 @@ async fn search_documents(
 )]
 async fn get_classification(
     State(state): State<AppState>,
-    _auth: AuthUser,
+    auth: AuthUser,
     tenant: ValidatedTenantExtractor,
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
@@ -290,6 +290,10 @@ async fn get_classification(
             Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
         ));
     }
+
+    // Non-manager read gate (same as download / preview): intelligence data
+    // derived from a restricted document must not be readable by id alone.
+    ensure_document_read_access(&state, &mut rls, &tenant, auth.user_id, &document).await?;
 
     // Return response based on the document's category
     rls.release().await;
@@ -548,6 +552,10 @@ async fn request_summarization(
         ));
     }
 
+    // Non-manager read gate (same as download / preview): intelligence data
+    // derived from a restricted document must not be readable by id alone.
+    ensure_document_read_access(&state, &mut rls, &tenant, auth.user_id, &document).await?;
+
     let request = GenerateSummaryRequest {
         document_id: id,
         requested_by: auth.user_id,
@@ -661,7 +669,7 @@ pub struct MessageResponse {
 )]
 async fn ai_summarize_document(
     State(state): State<AppState>,
-    _auth: AuthUser,
+    auth: AuthUser,
     tenant: ValidatedTenantExtractor,
     mut rls: RlsConnection,
     Path(id): Path<Uuid>,
@@ -703,6 +711,10 @@ async fn ai_summarize_document(
             Json(ErrorResponse::new("NOT_FOUND", "Document not found")),
         ));
     }
+
+    // Non-manager read gate (same as download / preview): intelligence data
+    // derived from a restricted document must not be readable by id alone.
+    ensure_document_read_access(&state, &mut rls, &tenant, auth.user_id, &document).await?;
 
     // Check if document type is supported
     let supported_mime_types = [

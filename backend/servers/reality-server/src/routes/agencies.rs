@@ -87,7 +87,7 @@ pub struct ListAgenciesQuery {
 /// Members list response.
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct MembersResponse {
-    pub members: Vec<RealityAgencyMember>,
+    pub members: Vec<db::repositories::reality_portal::AgencyMemberProfile>,
     pub total: i64,
 }
 

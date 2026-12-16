@@ -1,3 +1,4 @@
+import { useQuery } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -9,7 +10,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useApiQuery } from '../../hooks/useApi';
+import { apiRequest } from '../../hooks/useApi';
 import { useFolderTree } from '../../hooks/useFolderTree';
 import { formatDate as formatLocaleDate } from '../../i18n/format';
 import { colors } from '../shared/screenStyles';
@@ -19,6 +20,7 @@ import {
   type Document,
   type DocumentType,
   type FolderCrumb,
+  fetchAllDocuments,
   folderNodeToDocument,
   subfoldersAtPath,
   toUiDocument,
@@ -126,16 +128,20 @@ export function DocumentsScreen({ onNavigate: _onNavigate }: DocumentsScreenProp
   // When inside a folder we scope the list by `folder_id`. At the root we omit
   // it (the endpoint then returns every document) and filter client-side to
   // the ones with no parent, so the root view shows only top-level documents.
+  // The endpoint pages (max 100), so every page is read — otherwise root
+  // documents older than the newest page would never be listed.
   const listQuery: string[] = [];
   if (currentFolder) listQuery.push(`folder_id=${currentFolder.id}`);
   if (selectedScope) listQuery.push(`access_scope=${selectedScope}`);
-  const queryParams = listQuery.length > 0 ? `?${listQuery.join('&')}` : '';
 
-  const { data, isLoading, error, refetch, isFetching } = useApiQuery<ApiDocumentListResponse>(
-    ['documents', 'list', currentFolder?.id ?? 'root', selectedScope],
-    `/api/v1/documents${queryParams}`,
-    { staleTime: 60_000 }
-  );
+  const { data, isLoading, error, refetch, isFetching } = useQuery<ApiDocumentListResponse, Error>({
+    queryKey: ['documents', 'list', currentFolder?.id ?? 'root', selectedScope],
+    queryFn: ({ signal }) =>
+      fetchAllDocuments(listQuery, (path) =>
+        apiRequest<ApiDocumentListResponse>(path, { method: 'GET' }, { signal })
+      ),
+    staleTime: 60_000,
+  });
 
   const apiDocuments: Document[] = (data?.documents ?? []).map(toUiDocument);
   // At the root the endpoint returns all documents; keep only the ones that

@@ -28,7 +28,7 @@ export function RecipientManager({
   recipients,
   onChange,
   error,
-  placeholder = 'Enter email address',
+  placeholder,
 }: RecipientManagerProps) {
   const { t } = useTranslation();
   const [inputValue, setInputValue] = useState('');
@@ -105,7 +105,11 @@ export function RecipientManager({
       for (const email of emails) {
         const trimmed = email.trim().toLowerCase();
         if (trimmed) {
-          if (validateEmail(trimmed) && !recipients.includes(trimmed)) {
+          if (
+            validateEmail(trimmed) &&
+            !recipients.includes(trimmed) &&
+            !validEmails.includes(trimmed)
+          ) {
             validEmails.push(trimmed);
           } else if (!validateEmail(trimmed)) {
             invalidEmails.push(trimmed);
@@ -159,7 +163,7 @@ export function RecipientManager({
                 type="button"
                 onClick={() => removeRecipient(email)}
                 className="ml-1 text-blue-600 hover:text-blue-800 focus:outline-none"
-                aria-label={`Remove ${email}`}
+                aria-label={t('reports.schedule.edit.removeRecipient', { email })}
               >
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                   <path
@@ -183,7 +187,7 @@ export function RecipientManager({
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             onPaste={handlePaste}
-            placeholder={placeholder}
+            placeholder={placeholder ?? t('reports.schedule.edit.recipientPlaceholder')}
             className={`block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
               inputError || error ? 'border-red-300' : 'border-gray-300'
             }`}
@@ -197,7 +201,7 @@ export function RecipientManager({
           disabled={!inputValue.trim()}
           className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Add
+          {t('reports.schedule.edit.addRecipient')}
         </button>
       </div>
 
@@ -209,9 +213,7 @@ export function RecipientManager({
       )}
 
       {/* Help text */}
-      <p className="text-xs text-gray-500">
-        Press Enter to add. You can paste multiple emails separated by commas.
-      </p>
+      <p className="text-xs text-gray-500">{t('reports.schedule.edit.recipientsHelp')}</p>
     </div>
   );
 }

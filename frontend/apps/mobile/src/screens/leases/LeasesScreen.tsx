@@ -145,7 +145,9 @@ export function LeasesScreen({ onNavigate }: LeasesScreenProps) {
 
   const { data, isLoading, error, refetch, isFetching } = useApiQuery<ApiLeasesListResponse>(
     ['leases', 'list', tenantId],
-    `/api/v1/leases?organization_id=${tenantId ?? ''}`,
+    // The list pages with a default of 20; ask for a full page of 100 so a
+    // manager's lease list is not silently cut off.
+    `/api/v1/leases?organization_id=${tenantId ?? ''}&limit=100`,
     { staleTime: 30_000, enabled: !!tenantId }
   );
 

@@ -85,3 +85,45 @@ describe('InvoiceForm — stable line-item keys (index-key regression)', () => {
     expect(alphaAfter).toBe(alphaBefore);
   });
 });
+
+describe('InvoiceForm — numeric line-item inputs', () => {
+  it('lets a fractional quantity be typed and submits the parsed numbers', () => {
+    const onSubmit = vi.fn();
+    const { container } = render(
+      <InvoiceForm
+        units={[{ id: 'u1', unit_number: '1', building_name: 'B' }]}
+        initialData={{ unit_id: 'u1', due_date: '2026-12-31', items: [item('Alpha')] }}
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+      />
+    );
+
+    const quantity = screen.getByLabelText('Qty') as HTMLInputElement;
+    // Typing "0.5" passes through "0" — it must not snap to "1".
+    fireEvent.change(quantity, { target: { value: '0' } });
+    expect(quantity.value).toBe('0');
+    fireEvent.change(quantity, { target: { value: '0.5' } });
+    expect(quantity.value).toBe('0.5');
+
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit.mock.calls[0][0].items).toEqual([
+      { description: 'Alpha', quantity: 0.5, unit_price: 10 },
+    ]);
+  });
+
+  it('rejects a described item with a zero quantity', () => {
+    const onSubmit = vi.fn();
+    const { container } = render(
+      <InvoiceForm
+        units={[{ id: 'u1', unit_number: '1', building_name: 'B' }]}
+        initialData={{ unit_id: 'u1', due_date: '2026-12-31', items: [item('Alpha')] }}
+        onSubmit={onSubmit}
+        onCancel={vi.fn()}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('Qty'), { target: { value: '' } });
+    fireEvent.submit(container.querySelector('form') as HTMLFormElement);
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});

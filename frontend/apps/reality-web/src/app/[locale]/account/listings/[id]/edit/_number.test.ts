@@ -1,7 +1,7 @@
 /// <reference types="vitest/globals" />
 
 import { describe, expect, it } from 'vitest';
-import { resolveOptionalNumber } from './_number';
+import { resolveOptionalInteger, resolveOptionalNumber } from './_number';
 
 /**
  * Regression for the listing-edit `handleSave` numeric-field coercion
@@ -46,5 +46,19 @@ describe('resolveOptionalNumber', () => {
   it('omits a non-finite / non-numeric value', () => {
     expect(resolveOptionalNumber(Number.NaN)).toBeUndefined();
     expect(resolveOptionalNumber('abc')).toBeUndefined();
+  });
+});
+
+describe('resolveOptionalInteger', () => {
+  it('rounds fractional values for the i32 wire fields', () => {
+    expect(resolveOptionalInteger(2.5)).toBe(3);
+    expect(resolveOptionalInteger('3.2')).toBe(3);
+    expect(resolveOptionalInteger(0)).toBe(0);
+  });
+
+  it('omits empty / non-numeric values', () => {
+    expect(resolveOptionalInteger('')).toBeUndefined();
+    expect(resolveOptionalInteger(null)).toBeUndefined();
+    expect(resolveOptionalInteger('abc')).toBeUndefined();
   });
 });

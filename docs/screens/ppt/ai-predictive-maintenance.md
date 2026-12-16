@@ -61,6 +61,7 @@ client.
   status / risk-band labels.
 
 ## Agent Log
+- 2026-12-16 — agent: parallel-review-round2 — risk_score treated as 0-100; equipment row selection filters predictions client-side.
 - 2026-06-23 — FrontendEngineer: created this screen-map as part of the #1674
   follow-up (Epic 13 / Story 13.3).
 

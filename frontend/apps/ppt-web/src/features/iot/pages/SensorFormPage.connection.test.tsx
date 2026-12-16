@@ -7,7 +7,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import i18n from 'i18next';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import sk from '../../../../messages/sk.json';
-import { CONNECTION_TYPE_OPTIONS, SensorFormPage } from './SensorFormPage';
+import { CONNECTION_TYPE_OPTIONS, SENSOR_TYPE_OPTIONS, SensorFormPage } from './SensorFormPage';
 
 function renderForm(onSubmit = vi.fn()) {
   const utils = render(
@@ -52,5 +52,18 @@ describe('SensorFormPage connection type', () => {
     renderForm();
     expect(screen.getByRole('option', { name: 'Neuvedené' })).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Pravidelné dopytovanie' })).toBeTruthy();
+  });
+});
+
+describe('SensorFormPage sensor type', () => {
+  it('is a select limited to the types the sensors.sensor_type CHECK accepts', () => {
+    const { container } = renderForm();
+    const select = container.querySelector('#sensor-type') as HTMLSelectElement;
+    expect(select.tagName).toBe('SELECT');
+    const values = Array.from(select.options).map((o) => o.value);
+    expect(values).toEqual(['', ...SENSOR_TYPE_OPTIONS]);
+    // Previously suggested, but rejected by the database with a 500.
+    expect(values).not.toContain('electricity');
+    expect(values).not.toContain('gas');
   });
 });

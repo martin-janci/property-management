@@ -38,9 +38,9 @@ use axum::{
 use common::errors::ErrorResponse;
 use db::models::board_meetings::{
     ActionItemQuery, BoardMemberQuery, CastVote, CreateActionItem, CreateAgendaItem,
-    CreateBoardMeeting, CreateBoardMember, CreateMinutes, CreateMotion, MeetingQuery, MotionQuery,
-    RecordAttendance, UpdateActionItem, UpdateAgendaItem, UpdateBoardMeeting, UpdateBoardMember,
-    UpdateMinutes, UpdateMotion, UploadMeetingDocument,
+    CreateBoardMeeting, CreateBoardMember, CreateMinutes, CreateMotion, MeetingQuery,
+    MeetingStatus, MotionQuery, MotionStatus, RecordAttendance, UpdateActionItem, UpdateAgendaItem,
+    UpdateBoardMeeting, UpdateBoardMember, UpdateMinutes, UpdateMotion, UploadMeetingDocument,
 };
 use uuid::Uuid;
 
@@ -102,6 +102,77 @@ fn bad_request(code: &str, message: &str) -> (StatusCode, Json<ErrorResponse>) {
     (
         StatusCode::BAD_REQUEST,
         Json(ErrorResponse::new(code, message)),
+    )
+}
+
+fn conflict(code: &str, message: &str) -> (StatusCode, Json<ErrorResponse>) {
+    (
+        StatusCode::CONFLICT,
+        Json(ErrorResponse::new(code, message)),
+    )
+}
+
+/// 404 unless the meeting belongs to the caller's org; 409 when its current
+/// status is one of `blocked`.
+///
+/// The lifecycle UPDATEs (`start` / `end` / `cancel`) carry no status
+/// predicate, so without this a completed or cancelled meeting could be
+/// restarted (overwriting `actual_start`) or a completed one cancelled.
+async fn require_meeting_status_not_in(
+    state: &AppState,
+    rls: &mut RlsConnection,
+    meeting_id: Uuid,
+    blocked: &[MeetingStatus],
+    message: &str,
+) -> ApiResult<()> {
+    let org_id = rls.tenant_id();
+    let meeting = state
+        .board_meeting_repo
+        .get_meeting(&mut **rls.conn(), meeting_id, org_id)
+        .await
+        .map_err(internal_error)?
+        .ok_or_else(|| not_found("Meeting"))?;
+    if blocked.contains(&meeting.status) {
+        return Err(conflict("INVALID_MEETING_STATE", message));
+    }
+    Ok(())
+}
+
+/// 404 unless the motion belongs to the caller's org; 409 unless `allowed`
+/// accepts its current status.
+///
+/// The motion workflow UPDATEs carry no status predicate either: seconding or
+/// re-opening voting on a passed / failed motion silently reverted a decided
+/// resolution, and votes could be cast (or changed) before voting opened or
+/// after the result was tallied.
+async fn require_motion_status(
+    state: &AppState,
+    rls: &mut RlsConnection,
+    motion_id: Uuid,
+    allowed: fn(MotionStatus) -> bool,
+    message: &str,
+) -> ApiResult<()> {
+    let org_id = rls.tenant_id();
+    let motion = state
+        .board_meeting_repo
+        .get_motion(&mut **rls.conn(), motion_id, org_id)
+        .await
+        .map_err(internal_error)?
+        .ok_or_else(|| not_found("Motion"))?;
+    if !allowed(motion.status) {
+        return Err(conflict("INVALID_MOTION_STATE", message));
+    }
+    Ok(())
+}
+
+/// A motion that is being voted on or has reached a final outcome.
+fn motion_is_open_for_changes(status: MotionStatus) -> bool {
+    !matches!(
+        status,
+        MotionStatus::Voting
+            | MotionStatus::Passed
+            | MotionStatus::Failed
+            | MotionStatus::Withdrawn
     )
 }
 
@@ -513,13 +584,28 @@ async fn start_meeting(
 ) -> ApiResult<Json<db::models::board_meetings::BoardMeeting>> {
     crate::routes::rls_authz::require_manager_rls(&mut rls).await?;
     let org_id = rls.tenant_id();
-    let out = state
-        .board_meeting_repo
-        .start_meeting(&mut **rls.conn(), id, org_id)
-        .await
-        .map_err(internal_error)
-        .and_then(|m| m.ok_or_else(|| not_found("Meeting")))
-        .map(Json);
+    let out = async {
+        require_meeting_status_not_in(
+            &state,
+            &mut rls,
+            id,
+            &[
+                MeetingStatus::InProgress,
+                MeetingStatus::Completed,
+                MeetingStatus::Cancelled,
+            ],
+            "Meeting is already in progress, completed or cancelled",
+        )
+        .await?;
+        state
+            .board_meeting_repo
+            .start_meeting(&mut **rls.conn(), id, org_id)
+            .await
+            .map_err(internal_error)
+            .and_then(|m| m.ok_or_else(|| not_found("Meeting")))
+            .map(Json)
+    }
+    .await;
     rls.release().await;
     out
 }
@@ -532,13 +618,24 @@ async fn end_meeting(
 ) -> ApiResult<Json<db::models::board_meetings::BoardMeeting>> {
     crate::routes::rls_authz::require_manager_rls(&mut rls).await?;
     let org_id = rls.tenant_id();
-    let out = state
-        .board_meeting_repo
-        .end_meeting(&mut **rls.conn(), id, org_id)
-        .await
-        .map_err(internal_error)
-        .and_then(|m| m.ok_or_else(|| not_found("Meeting")))
-        .map(Json);
+    let out = async {
+        require_meeting_status_not_in(
+            &state,
+            &mut rls,
+            id,
+            &[MeetingStatus::Completed, MeetingStatus::Cancelled],
+            "Meeting is already completed or cancelled",
+        )
+        .await?;
+        state
+            .board_meeting_repo
+            .end_meeting(&mut **rls.conn(), id, org_id)
+            .await
+            .map_err(internal_error)
+            .and_then(|m| m.ok_or_else(|| not_found("Meeting")))
+            .map(Json)
+    }
+    .await;
     rls.release().await;
     out
 }
@@ -551,13 +648,24 @@ async fn cancel_meeting(
 ) -> ApiResult<Json<db::models::board_meetings::BoardMeeting>> {
     crate::routes::rls_authz::require_manager_rls(&mut rls).await?;
     let org_id = rls.tenant_id();
-    let out = state
-        .board_meeting_repo
-        .cancel_meeting(&mut **rls.conn(), id, org_id)
-        .await
-        .map_err(internal_error)
-        .and_then(|m| m.ok_or_else(|| not_found("Meeting")))
-        .map(Json);
+    let out = async {
+        require_meeting_status_not_in(
+            &state,
+            &mut rls,
+            id,
+            &[MeetingStatus::Completed, MeetingStatus::Cancelled],
+            "Meeting is already completed or cancelled",
+        )
+        .await?;
+        state
+            .board_meeting_repo
+            .cancel_meeting(&mut **rls.conn(), id, org_id)
+            .await
+            .map_err(internal_error)
+            .and_then(|m| m.ok_or_else(|| not_found("Meeting")))
+            .map(Json)
+    }
+    .await;
     rls.release().await;
     out
 }
@@ -805,13 +913,24 @@ async fn second_motion(
     require_manager_or_board_member(&state, &mut rls).await?;
     let org_id = rls.tenant_id();
     let user_id = rls.user_id();
-    let out = state
-        .board_meeting_repo
-        .second_motion(&mut **rls.conn(), id, org_id, user_id)
-        .await
-        .map_err(internal_error)
-        .and_then(|m| m.ok_or_else(|| not_found("Motion")))
-        .map(Json);
+    let out = async {
+        require_motion_status(
+            &state,
+            &mut rls,
+            id,
+            motion_is_open_for_changes,
+            "Motion is being voted on or already decided",
+        )
+        .await?;
+        state
+            .board_meeting_repo
+            .second_motion(&mut **rls.conn(), id, org_id, user_id)
+            .await
+            .map_err(internal_error)
+            .and_then(|m| m.ok_or_else(|| not_found("Motion")))
+            .map(Json)
+    }
+    .await;
     rls.release().await;
     out
 }
@@ -824,13 +943,24 @@ async fn start_motion_voting(
 ) -> ApiResult<Json<db::models::board_meetings::MeetingMotion>> {
     crate::routes::rls_authz::require_manager_rls(&mut rls).await?;
     let org_id = rls.tenant_id();
-    let out = state
-        .board_meeting_repo
-        .start_motion_voting(&mut **rls.conn(), id, org_id)
-        .await
-        .map_err(internal_error)
-        .and_then(|m| m.ok_or_else(|| not_found("Motion")))
-        .map(Json);
+    let out = async {
+        require_motion_status(
+            &state,
+            &mut rls,
+            id,
+            motion_is_open_for_changes,
+            "Motion is being voted on or already decided",
+        )
+        .await?;
+        state
+            .board_meeting_repo
+            .start_motion_voting(&mut **rls.conn(), id, org_id)
+            .await
+            .map_err(internal_error)
+            .and_then(|m| m.ok_or_else(|| not_found("Motion")))
+            .map(Json)
+    }
+    .await;
     rls.release().await;
     out
 }
@@ -843,13 +973,26 @@ async fn end_motion_voting(
 ) -> ApiResult<Json<db::models::board_meetings::MeetingMotion>> {
     crate::routes::rls_authz::require_manager_rls(&mut rls).await?;
     let org_id = rls.tenant_id();
-    let out = state
-        .board_meeting_repo
-        .end_motion_voting(rls.conn(), id, org_id)
-        .await
-        .map_err(internal_error)
-        .and_then(|m| m.ok_or_else(|| not_found("Motion")))
-        .map(Json);
+    let out = async {
+        // Tallying a motion whose voting never opened marked it `failed` with
+        // zero votes; re-tallying a decided one could flip its outcome.
+        require_motion_status(
+            &state,
+            &mut rls,
+            id,
+            |status| status == MotionStatus::Voting,
+            "Voting is not open for this motion",
+        )
+        .await?;
+        state
+            .board_meeting_repo
+            .end_motion_voting(rls.conn(), id, org_id)
+            .await
+            .map_err(internal_error)
+            .and_then(|m| m.ok_or_else(|| not_found("Motion")))
+            .map(Json)
+    }
+    .await;
     rls.release().await;
     out
 }
@@ -866,7 +1009,7 @@ async fn cast_vote(
     let user_id = rls.user_id();
     let out = async {
         // Root-motion org check before writing a vote row.
-        state
+        let motion = state
             .board_meeting_repo
             .get_motion(&mut **rls.conn(), motion_id, org_id)
             .await
@@ -880,6 +1023,15 @@ async fn cast_vote(
             .await
             .map_err(internal_error)?
             .ok_or_else(|| forbidden("Only active board members can vote"))?;
+        // Votes are only accepted (or changed) while voting is open: the
+        // upsert has no status predicate, so a ballot could be cast before
+        // voting started or altered after the result was tallied.
+        if motion.status != MotionStatus::Voting {
+            return Err(conflict(
+                "INVALID_MOTION_STATE",
+                "Voting is not open for this motion",
+            ));
+        }
         state
             .board_meeting_repo
             .cast_vote(&mut **rls.conn(), board_member_id, input)

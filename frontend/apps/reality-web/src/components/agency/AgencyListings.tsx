@@ -11,6 +11,7 @@ import { useAgencyListings, useMyAgency, useRealtors } from '@ppt/reality-api-cl
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { useAuth } from '@/lib/auth-context';
 import { formatDate, formatPrice } from '@/lib/format';
 import {
   AgencyLoadError,
@@ -77,7 +78,7 @@ export function AgencyListings() {
           <h1 className="title">{t('title')}</h1>
           <p className="subtitle">{t('subtitle')}</p>
         </div>
-        <Link href="/listings/create" className="create-button">
+        <Link href="/realtor/listings/new" className="create-button">
           <svg
             width="20"
             height="20"
@@ -352,6 +353,7 @@ export function AgencyListings() {
 function ListingRow({ listing }: { listing: AgencyListing }) {
   const t = useTranslations('agencyListings');
   const locale = useLocale();
+  const { user } = useAuth();
   const statusConfig: Record<AgencyListingStatus, { color: string; bg: string }> = {
     active: {
       color: 'var(--ppt-color-success)',
@@ -406,9 +408,15 @@ function ListingRow({ listing }: { listing: AgencyListing }) {
           <Link href={`/listings/${listing.slug}`} className="action-link">
             {t('view')}
           </Link>
-          <Link href={`/listings/${listing.slug}/edit`} className="action-link">
-            {t('edit')}
-          </Link>
+          {/* The editor (`/realtor/listings/{id}/edit`) is owner-scoped
+              (`GET/PATCH /api/v1/my/listings/{id}`), so only offer it for the
+              signed-in user's own listings. `/listings/{slug}/edit` is not a
+              route. */}
+          {user?.user_id === listing.realtorId && (
+            <Link href={`/realtor/listings/${listing.id}/edit`} className="action-link">
+              {t('edit')}
+            </Link>
+          )}
         </div>
       </td>
 
@@ -536,7 +544,7 @@ function EmptyState() {
       </svg>
       <h3>{t('emptyTitle')}</h3>
       <p>{t('emptyText')}</p>
-      <Link href="/listings/create" className="create-button">
+      <Link href="/realtor/listings/new" className="create-button">
         {t('createListing')}
       </Link>
       <style jsx>{`

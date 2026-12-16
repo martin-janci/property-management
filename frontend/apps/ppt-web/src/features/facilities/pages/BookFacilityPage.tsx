@@ -9,6 +9,7 @@ import { checkAvailability, createBooking, getFacility } from '@ppt/api-client';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
+import { bookingErrorMessage } from '../bookingUtils';
 import { BookingForm } from '../components';
 
 export function BookFacilityPage() {
@@ -86,7 +87,7 @@ export function BookFacilityPage() {
       await createBooking(buildingId, facilityId, data);
       navigate('/facilities/bookings/my');
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('facilities.bookings.createFailed'));
+      setError(bookingErrorMessage(err, t, t('facilities.bookings.createFailed')));
     } finally {
       setIsSubmitting(false);
     }

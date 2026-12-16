@@ -64,9 +64,3 @@ export interface PaginatedInquiries {
   pageSize: number;
   totalPages: number;
 }
-
-// Available Viewing Slots Response
-export interface AvailableViewingSlotsResponse {
-  listingId: string;
-  slots: ViewingSlot[];
-}

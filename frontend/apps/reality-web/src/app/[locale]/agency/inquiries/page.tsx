@@ -84,10 +84,17 @@ function InquiryRow({ inquiry }: { inquiry: Inquiry }) {
 
 function AgencyInquiriesContent() {
   const t = useTranslations('agencyInquiries');
+  // Pager copy is shared with the buyer inquiries page.
+  const tPager = useTranslations('pages.inquiries');
   const [statusFilter, setStatusFilter] = useState<InquiryStatus | 'all'>('all');
+  // The endpoint is paged (20 rows); without a pager every inquiry past the
+  // first page was unreachable.
+  const [page, setPage] = useState(1);
   const { data, isLoading, error } = useReceivedInquiries(
-    statusFilter === 'all' ? undefined : statusFilter
+    statusFilter === 'all' ? undefined : statusFilter,
+    page
   );
+  const totalPages = data?.totalPages ?? 1;
 
   const inquiries = data?.data ?? [];
 
@@ -104,7 +111,10 @@ function AgencyInquiriesContent() {
             type="button"
             key={value}
             className={`chip ${statusFilter === value ? 'chip-active' : ''}`}
-            onClick={() => setStatusFilter(value)}
+            onClick={() => {
+              setStatusFilter(value);
+              setPage(1);
+            }}
           >
             {t(`status.${value}`)}
           </button>
@@ -121,6 +131,28 @@ function AgencyInquiriesContent() {
         ))}
       </ul>
 
+      {totalPages > 1 && (
+        <div className="pager">
+          <button
+            type="button"
+            className="chip"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => p - 1)}
+          >
+            {tPager('previous')}
+          </button>
+          <span className="pager-info">{tPager('pageInfo', { page, total: totalPages })}</span>
+          <button
+            type="button"
+            className="chip"
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => p + 1)}
+          >
+            {tPager('next')}
+          </button>
+        </div>
+      )}
+
       <style jsx>{`
         .container { max-width: 960px; margin: 0 auto; padding: 32px 16px; }
         .head { margin-bottom: 16px; }
@@ -136,6 +168,9 @@ function AgencyInquiriesContent() {
         .state { padding: 32px; text-align: center; color: var(--ppt-fg-muted); }
         .error { color: var(--ppt-color-danger-hover); }
         .list { display: flex; flex-direction: column; gap: 12px; padding: 0; margin: 0; list-style: none; }
+        .pager { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 24px; }
+        .pager-info { font-size: 14px; color: var(--ppt-fg-secondary); }
+        .chip:disabled { opacity: .5; cursor: not-allowed; }
       `}</style>
     </div>
   );

@@ -5,7 +5,9 @@ import type { MaintenancePrediction } from '../types';
 
 function RiskBadge({ score }: { score: number }): JSX.Element {
   const { t } = useTranslation();
-  const pct = Math.round(score * 100);
+  // `risk_score` is a 0–100 percentage on the wire (DB CHECK 0..100; the list
+  // endpoint filters `risk_score >= 50.0`) — unlike `confidence`, which is 0–1.
+  const pct = Math.round(score);
   const cls =
     pct >= 75
       ? 'bg-red-100 text-red-700'

@@ -182,7 +182,8 @@ async fn merge_collisions(
     .await
     .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
 
-    let ip = headers.get("x-forwarded-for").and_then(|h| h.to_str().ok());
+    // First XFF hop, truncated to fit `audit_logs.ip_address` (VARCHAR(45)).
+    let ip = super::audit_ip_from_headers(&headers);
     let ua = headers
         .get(axum::http::header::USER_AGENT)
         .and_then(|h| h.to_str().ok());
@@ -208,6 +209,9 @@ async fn merge_collisions(
 // ====================================================================
 // Invite
 // ====================================================================
+
+/// Upper bound for a client-supplied invite TTL.
+const MAX_INVITE_TTL_DAYS: i64 = 90;
 
 #[derive(Debug, Deserialize, ToSchema)]
 pub struct InviteRequest {
@@ -267,7 +271,10 @@ pub async fn invite(
     }
 
     let token = generate_token()?;
-    let ttl = chrono::Duration::days(req.ttl_days.unwrap_or(7).max(1));
+    // Clamp the TTL: `chrono::Duration::days` panics on overflow, so an
+    // unbounded client value (e.g. i64::MAX) crashed the handler, and a
+    // multi-year invite token is not a sane credential lifetime either.
+    let ttl = chrono::Duration::days(req.ttl_days.unwrap_or(7).clamp(1, MAX_INVITE_TTL_DAYS));
 
     let repo = UserInviteRepository::new(state.db.clone());
     let invite = repo

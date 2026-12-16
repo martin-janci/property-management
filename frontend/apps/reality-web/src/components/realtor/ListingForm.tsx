@@ -35,6 +35,13 @@ const TRANSACTION_TYPES: ReadonlyArray<{
   { value: 'rent', labelKey: 'transactionRent' },
 ];
 
+/**
+ * Currencies accepted by `POST/PATCH /api/v1/my/listings`
+ * (`ALLOWED_CURRENCIES` in reality-server `portal_listings.rs`). Anything else
+ * is rejected with 400, so the field is a closed choice, not free text.
+ */
+const CURRENCIES = ['EUR', 'CZK'] as const;
+
 interface FieldErrors {
   title?: string;
   description?: string;
@@ -82,7 +89,9 @@ export function ListingForm({
     initialValue?.transactionType ?? 'sale'
   );
   const [price, setPrice] = useState(initialValue?.price?.toString() ?? '');
-  const [currency, setCurrency] = useState(initialValue?.currency ?? 'EUR');
+  const [currency, setCurrency] = useState(
+    CURRENCIES.find((c) => c === initialValue?.currency) ?? 'EUR'
+  );
   const [city, setCity] = useState(initialValue?.city ?? '');
   const [street, setStreet] = useState(initialValue?.street ?? '');
   const [postalCode, setPostalCode] = useState(initialValue?.postalCode ?? '');
@@ -106,8 +115,12 @@ export function ListingForm({
     if (areaResult.error)
       next.area = t(areaResult.error === 'negative' ? 'errorAreaNegative' : 'errorAreaInvalid');
     const roomsResult = parseOptionalNonNegative(rooms);
+    // `rooms` is an integer column server-side (`i32`); a fractional value
+    // fails request deserialization (422), so reject it here.
     if (roomsResult.error)
       next.rooms = t(roomsResult.error === 'negative' ? 'errorRoomsNegative' : 'errorRoomsInvalid');
+    else if (roomsResult.value !== undefined && !Number.isInteger(roomsResult.value))
+      next.rooms = t('errorRoomsInvalid');
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -209,13 +222,18 @@ export function ListingForm({
         </label>
         <label className="field">
           <span className="label">{t('labelCurrency')}</span>
-          <input
-            type="text"
+          <select
             value={currency}
-            onChange={(e) => setCurrency(e.target.value.toUpperCase().slice(0, 3))}
+            onChange={(e) => setCurrency(CURRENCIES.find((c) => c === e.target.value) ?? 'EUR')}
             disabled={isSubmitting}
             className="input"
-          />
+          >
+            {CURRENCIES.map((code) => (
+              <option key={code} value={code}>
+                {code}
+              </option>
+            ))}
+          </select>
         </label>
       </div>
 
@@ -274,6 +292,7 @@ export function ListingForm({
           <input
             type="number"
             min="0"
+            step="1"
             value={rooms}
             onChange={(e) => setRooms(e.target.value)}
             disabled={isSubmitting}

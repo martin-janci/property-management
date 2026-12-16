@@ -13,7 +13,8 @@ interface EquipmentListProps {
   equipment: Equipment[];
   isLoading: boolean;
   selectedId: string | null;
-  onSelect: (id: string) => void;
+  /** Called with the clicked id, or `null` when the selected row is clicked again. */
+  onSelect: (id: string | null) => void;
 }
 
 export function EquipmentList({
@@ -47,7 +48,8 @@ export function EquipmentList({
             <li key={e.id}>
               <button
                 type="button"
-                onClick={() => onSelect(e.id)}
+                aria-pressed={selectedId === e.id}
+                onClick={() => onSelect(selectedId === e.id ? null : e.id)}
                 className={`w-full px-4 py-3 text-left hover:bg-gray-50 ${selectedId === e.id ? 'bg-indigo-50' : ''}`}
               >
                 <div className="flex items-center justify-between gap-2">

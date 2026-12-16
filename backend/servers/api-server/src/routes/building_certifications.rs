@@ -119,8 +119,14 @@ pub struct AuditLogQuery {
     limit: Option<i64>,
 }
 
+/// Log a repository failure server-side and return an opaque `500`, so the raw
+/// `sqlx` error text (constraint, table and column names) never reaches the client.
 fn internal_error(e: sqlx::Error) -> (StatusCode, String) {
-    (StatusCode::INTERNAL_SERVER_ERROR, e.to_string())
+    tracing::error!(error = %e, "building certifications database query failed");
+    (
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "Database error".to_string(),
+    )
 }
 
 /// Ensure the parent certification exists in the caller's org before a child
@@ -224,7 +230,7 @@ async fn create_certification(
         }
         Err(e) => {
             rls.release().await;
-            return Err((StatusCode::INTERNAL_SERVER_ERROR, e.to_string()));
+            return Err(internal_error(e));
         }
     }
 

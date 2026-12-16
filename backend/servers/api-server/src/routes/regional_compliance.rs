@@ -18,6 +18,14 @@ use db::models::vote::{Vote, VoteResults};
 
 use crate::state::AppState;
 
+/// Log a repository failure server-side and return an opaque `500` body, so the
+/// raw `sqlx` error text (constraint, table and column names) never reaches the
+/// client.
+fn db_error_body(e: &dyn std::fmt::Display) -> Json<ErrorResponse> {
+    tracing::error!(error = %e, "regional compliance database query failed");
+    Json(ErrorResponse::new("DATABASE_ERROR", "Database error"))
+}
+
 /// Require the caller to hold a manager-tier role in `org_id` before a
 /// compliance-config WRITE (#1906 finding-5).
 ///
@@ -108,12 +116,7 @@ async fn get_jurisdiction(
         .regional_compliance_repo
         .get_jurisdiction(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))
         .map(Json);
     rls.release().await;
     result
@@ -131,12 +134,7 @@ async fn set_jurisdiction(
         .regional_compliance_repo
         .set_jurisdiction(&mut **rls.conn(), org_id, payload.jurisdiction)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))
         .map(Json);
     rls.release().await;
     result
@@ -154,12 +152,7 @@ async fn configure_slovak_voting(
         .regional_compliance_repo
         .configure_slovak_voting(&mut **rls.conn(), org_id, payload)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))
         .map(Json);
     rls.release().await;
     result
@@ -176,12 +169,7 @@ async fn get_slovak_voting_config(
         .regional_compliance_repo
         .get_slovak_voting_config(&mut **rls.conn(), org_id, building_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -279,12 +267,7 @@ async fn validate_slovak_vote(
         .vote_repo
         .find_poll_by_id_for_org(payload.vote_id, rls.tenant_id(), &mut **rls.conn())
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -303,12 +286,7 @@ async fn validate_slovak_vote(
             payload.decision_type.decision_type_key(),
         )
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .unwrap_or_else(|| {
             (
                 payload.decision_type.required_quorum_percentage(),
@@ -458,12 +436,7 @@ async fn get_slovak_vote_minutes(
         .vote_repo
         .find_poll_by_id_for_org(vote_id, rls.tenant_id(), &mut **rls.conn())
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -475,12 +448,7 @@ async fn get_slovak_vote_minutes(
         .regional_compliance_repo
         .get_quorum_rule(&mut **rls.conn(), Jurisdiction::Slovakia, "simple_majority")
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .unwrap_or((
             Decimal::new(5001, 2),
             "SS 14 ods. 1 zakona 182/1993 Z.z.".to_string(),
@@ -491,12 +459,7 @@ async fn get_slovak_vote_minutes(
         .building_repo
         .find_by_id_rls(&mut **rls.conn(), vote.building_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
     let meeting_location = building
         .as_ref()
         .map(|b| format!("{}, {}", b.street, b.city))
@@ -541,12 +504,7 @@ async fn configure_slovak_accounting(
         .regional_compliance_repo
         .configure_slovak_accounting(&mut **rls.conn(), org_id, payload)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))
         .map(Json);
     rls.release().await;
     result
@@ -562,12 +520,7 @@ async fn get_slovak_accounting_config(
         .regional_compliance_repo
         .get_slovak_accounting_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -601,12 +554,7 @@ async fn export_slovak_accounting(
         .regional_compliance_repo
         .get_accounting_metrics(rls.conn(), org_id, payload.from_date, payload.to_date)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let journal_entry_count = metrics.invoice_count + metrics.payment_count;
 
@@ -654,12 +602,7 @@ async fn configure_slovak_gdpr(
         .regional_compliance_repo
         .configure_slovak_gdpr(&mut **rls.conn(), org_id, payload)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))
         .map(Json);
     rls.release().await;
     result
@@ -675,12 +618,7 @@ async fn get_slovak_gdpr_config(
         .regional_compliance_repo
         .get_slovak_gdpr_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -706,12 +644,7 @@ async fn record_gdpr_consent(
         .regional_compliance_repo
         .record_gdpr_consent(&mut **rls.conn(), Some(org_id), user_id, payload)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))
         .map(Json);
     rls.release().await;
     result
@@ -728,12 +661,7 @@ async fn get_gdpr_consent_status(
         .regional_compliance_repo
         .get_slovak_gdpr_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let dpo_contact = gdpr_config
         .as_ref()
@@ -759,12 +687,7 @@ async fn get_gdpr_consent_status(
         .regional_compliance_repo
         .get_gdpr_consents_for_user(&mut **rls.conn(), Some(org_id), user_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let mut consents = Vec::new();
     let categories = [
@@ -843,12 +766,7 @@ async fn withdraw_gdpr_consent(
         .regional_compliance_repo
         .withdraw_gdpr_consent(&mut **rls.conn(), Some(org_id), user_id, payload)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))
         .map(Json);
     rls.release().await;
     result
@@ -866,12 +784,7 @@ async fn configure_czech_svj(
         .regional_compliance_repo
         .configure_czech_svj(&mut **rls.conn(), org_id, payload)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))
         .map(Json);
     rls.release().await;
     result
@@ -888,12 +801,7 @@ async fn get_czech_svj_config(
         .regional_compliance_repo
         .get_czech_svj_config(&mut **rls.conn(), org_id, building_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -917,12 +825,7 @@ async fn validate_czech_vote(
         .vote_repo
         .find_poll_by_id_for_org(payload.vote_id, rls.tenant_id(), &mut **rls.conn())
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -941,12 +844,7 @@ async fn validate_czech_vote(
             payload.decision_type.decision_type_key(),
         )
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .unwrap_or_else(|| {
             (
                 payload.decision_type.required_quorum_percentage(),
@@ -1001,12 +899,7 @@ async fn get_czech_usneseni(
         .vote_repo
         .find_poll_by_id_for_org(vote_id, rls.tenant_id(), &mut **rls.conn())
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .ok_or_else(|| {
             (
                 StatusCode::NOT_FOUND,
@@ -1018,12 +911,7 @@ async fn get_czech_usneseni(
         .regional_compliance_repo
         .get_quorum_rule(&mut **rls.conn(), Jurisdiction::Czechia, "simple_majority")
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .unwrap_or((
             Decimal::new(5001, 2),
             "SS 1206 zakona 89/2012 Sb.".to_string(),
@@ -1035,12 +923,7 @@ async fn get_czech_usneseni(
         .regional_compliance_repo
         .get_czech_svj_config(&mut **rls.conn(), org_id, vote.building_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
     let ico = svj_config
         .as_ref()
         .map(|c| c.ico.clone())
@@ -1052,24 +935,14 @@ async fn get_czech_usneseni(
         .org_repo
         .find_by_id_rls(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
     let svj_name = org.as_ref().map(|o| o.name.clone()).unwrap_or_default();
 
     let building = state
         .building_repo
         .find_by_id_rls(&mut **rls.conn(), vote.building_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
     let meeting_location = building
         .as_ref()
         .map(|b| format!("{}, {}", b.street, b.city))
@@ -1115,23 +988,13 @@ async fn get_compliance_status(
         .regional_compliance_repo
         .get_jurisdiction(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let configured_buildings = state
         .regional_compliance_repo
         .get_configured_buildings(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?;
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?;
 
     let slovak_voting_enabled =
         !configured_buildings.is_empty() && matches!(jurisdiction, Jurisdiction::Slovakia);
@@ -1140,24 +1003,14 @@ async fn get_compliance_status(
         .regional_compliance_repo
         .get_slovak_accounting_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .is_some();
 
     let slovak_gdpr_configured = state
         .regional_compliance_repo
         .get_slovak_gdpr_config(&mut **rls.conn(), org_id)
         .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::new("DATABASE_ERROR", e.to_string())),
-            )
-        })?
+        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, db_error_body(&e)))?
         .is_some();
 
     let czech_svj_configured =

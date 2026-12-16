@@ -746,7 +746,8 @@
       "subtitle": "How we keep listings, payments and your data safe — and what to watch out for.",
       "title": "Security",
       "h1": "Your security is our priority",
-      "scenariosHeading": "Common fraud scenarios"
+      "scenariosHeading": "Common fraud scenarios",
+      "description": "Dowiedz się, jak chronimy ogłoszenia, płatności i Twoje dane w Reality Portal."
     },
     "sell": {
       "steps": {
@@ -780,6 +781,8 @@
       "publish": "Publish listing",
       "publishing": "Publishing…",
       "submitFailed": "Publishing failed, please try again.",
+      "signInRequired": "Zaloguj się, aby opublikować ogłoszenie.",
+      "signInCta": "Zaloguj się",
       "submittedTitle": "Your listing has been submitted!",
       "submittedBody": "After review it will be published within 2 hours.",
       "submittedCta": "Add another listing",
@@ -951,6 +954,12 @@
       "requestNew": "Request a new reset link",
       "goToSignIn": "Go to sign in",
       "genericError": "Could not reset password. Please try again."
+    },
+    "compare": {
+      "title": "Porównaj nieruchomości",
+      "description": "Porównaj nieruchomości obok siebie i znajdź swój idealny dom.",
+      "h1": "Porównaj nieruchomości",
+      "subtitle": "Zobacz, jak wybrane nieruchomości wypadają na tle pozostałych."
     },
     "priceAlerts": {
       "title": "Alerty cenowe",
@@ -1597,6 +1606,7 @@
     "errorNetwork": "Błąd sieci. Spróbuj ponownie.",
     "errorMalformed": "Serwer zwrócił nieoczekiwaną odpowiedź. Spróbuj ponownie.",
     "errorRequestFailed": "Żądanie nie powiodło się ({status}). Spróbuj ponownie.",
-    "errorNotImplemented": "Ta funkcja nie jest jeszcze dostępna. Skontaktuj się z pomocą techniczną."
+    "errorNotImplemented": "Ta funkcja nie jest jeszcze dostępna. Skontaktuj się z pomocą techniczną.",
+    "errorTooManyAttempts": "Zbyt wiele prób. Odczekaj minutę i spróbuj ponownie."
   }
 }

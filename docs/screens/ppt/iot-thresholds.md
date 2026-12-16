@@ -81,6 +81,7 @@ is empty and the URLs are documented here in prose.)
   ([BIT-149](/BIT/issues/BIT-149)) follows as a later increment.
 
 ## Agent Log
+- 2026-12-16 — agent: parallel-review-round2 — comparison options aligned to the DB CHECK list (the old `range` option returned 500).
 - 2026-06-21 — FrontendEngineer: created with the threshold-config increment
   (BIT-148, Epic 14 / FR73).
 

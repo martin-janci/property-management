@@ -239,8 +239,20 @@ export async function createFeeSchedule(
   }).then(coerceFeeSchedule);
 }
 
+/**
+ * Set the `organization_id` the unit / fee-schedule routes require
+ * (`ListFeeSchedulesQuery`, `UnitFeesQuery`, `UnitPaymentsQuery`,
+ * `ListInvoicesQuery`): an explicit value wins, else the active org. Without
+ * it the server's query extractor rejects the request with 400.
+ */
+function setOrganizationId(searchParams: URLSearchParams, organizationId?: string): void {
+  const org = organizationId ?? getOrg();
+  if (org) searchParams.set('organization_id', org);
+}
+
 export async function listFeeSchedules(params: ListFeeSchedulesParams): Promise<FeeSchedule[]> {
   const searchParams = new URLSearchParams();
+  setOrganizationId(searchParams, params.organization_id);
   searchParams.set('building_id', params.building_id);
   if (params.active_only !== undefined) {
     searchParams.set('active_only', String(params.active_only));
@@ -254,8 +266,13 @@ export async function getFeeSchedule(id: string): Promise<FeeSchedule> {
   return fetchApi<FeeSchedule>(`${API_BASE}/fee-schedules/${id}`).then(coerceFeeSchedule);
 }
 
-export async function getUnitFees(unitId: string, asOf?: string): Promise<UnitFee[]> {
+export async function getUnitFees(
+  unitId: string,
+  asOf?: string,
+  organizationId?: string
+): Promise<UnitFee[]> {
   const searchParams = new URLSearchParams();
+  setOrganizationId(searchParams, organizationId);
   if (asOf) searchParams.set('as_of', asOf);
   return fetchApi<UnitFee[]>(`${API_BASE}/units/${unitId}/fees?${searchParams}`).then((u) =>
     u.map(coerceUnitFee)
@@ -266,6 +283,8 @@ export async function assignUnitFee(
   unitId: string,
   feeScheduleId: string,
   data: {
+    /** Defaults to the active organization (`AssignUnitFeeRequest` requires it). */
+    organization_id?: string;
     override_amount?: number;
     effective_from: string;
     effective_to?: string;
@@ -273,7 +292,11 @@ export async function assignUnitFee(
 ): Promise<UnitFee> {
   return fetchApi<UnitFee>(`${API_BASE}/units/${unitId}/fees`, {
     method: 'POST',
-    body: JSON.stringify({ fee_schedule_id: feeScheduleId, ...data }),
+    body: JSON.stringify({
+      organization_id: getOrg() ?? undefined,
+      fee_schedule_id: feeScheduleId,
+      ...data,
+    }),
   }).then(coerceUnitFee);
 }
 
@@ -338,9 +361,10 @@ export async function downloadInvoicePdf(invoiceId: string): Promise<Blob> {
 
 export async function listUnitInvoices(
   unitId: string,
-  params?: Omit<ListInvoicesParams, 'organization_id' | 'unit_id'>
+  params?: Omit<ListInvoicesParams, 'organization_id' | 'unit_id'> & { organization_id?: string }
 ): Promise<ListInvoicesResponse> {
   const searchParams = new URLSearchParams();
+  setOrganizationId(searchParams, params?.organization_id);
   if (params?.status) searchParams.set('status', params.status);
   if (params?.limit) searchParams.set('limit', String(params.limit));
   if (params?.offset) searchParams.set('offset', String(params.offset));
@@ -414,11 +438,12 @@ export async function autoMatchPayments(organizationId: string): Promise<AutoMat
 
 export async function listUnitPayments(
   unitId: string,
-  params?: ListTransactionsParams
+  params?: ListTransactionsParams & { organization_id?: string }
 ): Promise<Payment[]> {
   const searchParams = new URLSearchParams();
-  if (params?.from) searchParams.set('from', params.from);
-  if (params?.to) searchParams.set('to', params.to);
+  // `UnitPaymentsQuery` is `organization_id` + `limit` + `offset`; it has no
+  // date range, so `from` / `to` are not sent.
+  setOrganizationId(searchParams, params?.organization_id);
   if (params?.limit) searchParams.set('limit', String(params.limit));
   if (params?.offset) searchParams.set('offset', String(params.offset));
   return fetchApi<Payment[]>(`${API_BASE}/units/${unitId}/payments?${searchParams}`).then((p) =>

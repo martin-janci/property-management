@@ -52,8 +52,10 @@ export function FacilityForm({ facility, onSubmit, onCancel, isSubmitting }: Fac
   const [minAdvanceHours, setMinAdvanceHours] = useState<number | ''>(
     facility?.min_advance_hours || ''
   );
-  const [availableFrom, setAvailableFrom] = useState(facility?.available_from || '');
-  const [availableTo, setAvailableTo] = useState(facility?.available_to || '');
+  // The server returns `HH:MM:SS` but only parses `HH:MM` on write; keep the
+  // form on `HH:MM` so an unchanged time is not sent back in a rejected format.
+  const [availableFrom, setAvailableFrom] = useState((facility?.available_from || '').slice(0, 5));
+  const [availableTo, setAvailableTo] = useState((facility?.available_to || '').slice(0, 5));
   const [availableDays, setAvailableDays] = useState<number>(facility?.available_days ?? 127);
   const [hourlyFee, setHourlyFee] = useState(facility?.hourly_fee || '');
   const [depositAmount, setDepositAmount] = useState(facility?.deposit_amount || '');

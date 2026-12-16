@@ -393,7 +393,7 @@ impl EddRepository {
                 documents_requested, initiated_by, next_review_date
             )
             VALUES ($1, $2, $3, 'in_progress', $4, $5, $6)
-            RETURNING *
+            RETURNING id, aml_assessment_id, organization_id, party_id, status, source_of_wealth, source_of_funds, beneficial_ownership, relationship_purpose, expected_transaction_patterns, documents_requested, compliance_notes, initiated_at, initiated_by, completed_at, completed_by, next_review_date::timestamptz AS next_review_date, record_hash, created_at, updated_at
             "#,
         )
         .bind(data.aml_assessment_id)
@@ -429,7 +429,7 @@ impl EddRepository {
         org_id: Uuid,
     ) -> Result<Option<EnhancedDueDiligence>, SqlxError> {
         let edd = sqlx::query_as::<_, EnhancedDueDiligence>(
-            r#"SELECT * FROM edd_records WHERE id = $1 AND organization_id = $2"#,
+            r#"SELECT id, aml_assessment_id, organization_id, party_id, status, source_of_wealth, source_of_funds, beneficial_ownership, relationship_purpose, expected_transaction_patterns, documents_requested, compliance_notes, initiated_at, initiated_by, completed_at, completed_by, next_review_date::timestamptz AS next_review_date, record_hash, created_at, updated_at FROM edd_records WHERE id = $1 AND organization_id = $2"#,
         )
         .bind(id)
         .bind(org_id)
@@ -445,7 +445,7 @@ impl EddRepository {
         aml_assessment_id: Uuid,
     ) -> Result<Option<EnhancedDueDiligence>, SqlxError> {
         let edd = sqlx::query_as::<_, EnhancedDueDiligence>(
-            r#"SELECT * FROM edd_records WHERE aml_assessment_id = $1"#,
+            r#"SELECT id, aml_assessment_id, organization_id, party_id, status, source_of_wealth, source_of_funds, beneficial_ownership, relationship_purpose, expected_transaction_patterns, documents_requested, compliance_notes, initiated_at, initiated_by, completed_at, completed_by, next_review_date::timestamptz AS next_review_date, record_hash, created_at, updated_at FROM edd_records WHERE aml_assessment_id = $1"#,
         )
         .bind(aml_assessment_id)
         .fetch_optional(&self.pool)
@@ -461,7 +461,7 @@ impl EddRepository {
     ) -> Result<Vec<EnhancedDueDiligence>, SqlxError> {
         let edds = sqlx::query_as::<_, EnhancedDueDiligence>(
             r#"
-            SELECT * FROM edd_records
+            SELECT id, aml_assessment_id, organization_id, party_id, status, source_of_wealth, source_of_funds, beneficial_ownership, relationship_purpose, expected_transaction_patterns, documents_requested, compliance_notes, initiated_at, initiated_by, completed_at, completed_by, next_review_date::timestamptz AS next_review_date, record_hash, created_at, updated_at FROM edd_records
             WHERE organization_id = $1
                 AND status IN ('required', 'in_progress', 'pending_documents', 'under_review')
             ORDER BY initiated_at ASC
@@ -482,7 +482,7 @@ impl EddRepository {
         let today = Utc::now().date_naive();
         let edds = sqlx::query_as::<_, EnhancedDueDiligence>(
             r#"
-            SELECT * FROM edd_records
+            SELECT id, aml_assessment_id, organization_id, party_id, status, source_of_wealth, source_of_funds, beneficial_ownership, relationship_purpose, expected_transaction_patterns, documents_requested, compliance_notes, initiated_at, initiated_by, completed_at, completed_by, next_review_date::timestamptz AS next_review_date, record_hash, created_at, updated_at FROM edd_records
             WHERE organization_id = $1
                 AND status = 'completed'
                 AND next_review_date IS NOT NULL
@@ -522,7 +522,7 @@ impl EddRepository {
                 END,
                 updated_at = NOW()
             WHERE id = $1
-            RETURNING *
+            RETURNING id, aml_assessment_id, organization_id, party_id, status, source_of_wealth, source_of_funds, beneficial_ownership, relationship_purpose, expected_transaction_patterns, documents_requested, compliance_notes, initiated_at, initiated_by, completed_at, completed_by, next_review_date::timestamptz AS next_review_date, record_hash, created_at, updated_at
             "#,
         )
         .bind(id)
@@ -549,7 +549,7 @@ impl EddRepository {
                 status = $2,
                 updated_at = NOW()
             WHERE id = $1
-            RETURNING *
+            RETURNING id, aml_assessment_id, organization_id, party_id, status, source_of_wealth, source_of_funds, beneficial_ownership, relationship_purpose, expected_transaction_patterns, documents_requested, compliance_notes, initiated_at, initiated_by, completed_at, completed_by, next_review_date::timestamptz AS next_review_date, record_hash, created_at, updated_at
             "#,
         )
         .bind(id)
@@ -569,6 +569,10 @@ impl EddRepository {
     ) -> Result<EnhancedDueDiligence, SqlxError> {
         let next_review = next_review_date.unwrap_or_else(|| Utc::now() + Duration::days(365));
 
+        // Both writes commit together: a completed EDD whose AML assessment was
+        // left un-approved (or vice versa) is an inconsistent compliance state.
+        let mut tx = self.pool.begin().await?;
+
         let edd = sqlx::query_as::<_, EnhancedDueDiligence>(
             r#"
             UPDATE edd_records SET
@@ -578,13 +582,13 @@ impl EddRepository {
                 next_review_date = $3,
                 updated_at = NOW()
             WHERE id = $1
-            RETURNING *
+            RETURNING id, aml_assessment_id, organization_id, party_id, status, source_of_wealth, source_of_funds, beneficial_ownership, relationship_purpose, expected_transaction_patterns, documents_requested, compliance_notes, initiated_at, initiated_by, completed_at, completed_by, next_review_date::timestamptz AS next_review_date, record_hash, created_at, updated_at
             "#,
         )
         .bind(id)
         .bind(completed_by)
         .bind(next_review.date_naive())
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await?;
 
         // Update the AML assessment status
@@ -592,8 +596,10 @@ impl EddRepository {
             r#"UPDATE aml_risk_assessments SET status = 'approved', updated_at = NOW() WHERE id = $1"#,
         )
         .bind(edd.aml_assessment_id)
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
+
+        tx.commit().await?;
 
         Ok(edd)
     }
@@ -665,7 +671,7 @@ impl EddRepository {
                 file_size_bytes, mime_type, expiry_date, uploaded_by
             )
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-            RETURNING *
+            RETURNING id, edd_id, document_type, file_path, original_filename, file_size_bytes, mime_type, verification_status, verified_by, verified_at, rejection_reason, expiry_date::timestamptz AS expiry_date, uploaded_at, uploaded_by
             "#,
         )
         .bind(data.edd_id)
@@ -700,7 +706,7 @@ impl EddRepository {
 
     /// Get EDD document by ID.
     pub async fn get_edd_document(&self, id: Uuid) -> Result<Option<EddDocument>, SqlxError> {
-        let doc = sqlx::query_as::<_, EddDocument>(r#"SELECT * FROM edd_documents WHERE id = $1"#)
+        let doc = sqlx::query_as::<_, EddDocument>(r#"SELECT id, edd_id, document_type, file_path, original_filename, file_size_bytes, mime_type, verification_status, verified_by, verified_at, rejection_reason, expiry_date::timestamptz AS expiry_date, uploaded_at, uploaded_by FROM edd_documents WHERE id = $1"#)
             .bind(id)
             .fetch_optional(&self.pool)
             .await?;
@@ -712,7 +718,7 @@ impl EddRepository {
     pub async fn list_edd_documents(&self, edd_id: Uuid) -> Result<Vec<EddDocument>, SqlxError> {
         let docs = sqlx::query_as::<_, EddDocument>(
             r#"
-            SELECT * FROM edd_documents
+            SELECT id, edd_id, document_type, file_path, original_filename, file_size_bytes, mime_type, verification_status, verified_by, verified_at, rejection_reason, expiry_date::timestamptz AS expiry_date, uploaded_at, uploaded_by FROM edd_documents
             WHERE edd_id = $1
             ORDER BY uploaded_at DESC
             "#,
@@ -741,7 +747,7 @@ impl EddRepository {
                 verified_at = NOW(),
                 rejection_reason = $4
             WHERE id = $1 AND edd_id = $5
-            RETURNING *
+            RETURNING id, edd_id, document_type, file_path, original_filename, file_size_bytes, mime_type, verification_status, verified_by, verified_at, rejection_reason, expiry_date::timestamptz AS expiry_date, uploaded_at, uploaded_by
             "#,
         )
         .bind(id)
@@ -780,7 +786,7 @@ impl EddRepository {
 
         let docs = sqlx::query_as::<_, EddDocument>(
             r#"
-            SELECT d.* FROM edd_documents d
+            SELECT d.id, d.edd_id, d.document_type, d.file_path, d.original_filename, d.file_size_bytes, d.mime_type, d.verification_status, d.verified_by, d.verified_at, d.rejection_reason, d.expiry_date::timestamptz AS expiry_date, d.uploaded_at, d.uploaded_by FROM edd_documents d
             JOIN edd_records e ON e.id = d.edd_id
             WHERE e.organization_id = $1
                 AND d.expiry_date IS NOT NULL

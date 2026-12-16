@@ -242,6 +242,7 @@ export interface ListingDraft {
   sizeSqm?: number;
   rooms?: number;
   floor?: number;
+  totalFloors?: number;
   /**
    * Owner-settable lifecycle status. Publishing (`active`) is moderation-gated
    * server-side: owners may only set the non-public lifecycle states
@@ -304,6 +305,7 @@ export interface RealtorAnalytics {
 /**
  * Own listing statistics. reality-server has no per-period stats endpoint; the
  * all-time counters live on the realtor profile (`GET /api/v1/realtors/profile`).
+ * Rejects with status 404 when the signed-in user has no realtor profile.
  */
 export async function getMyRealtorAnalytics(): Promise<RealtorAnalytics> {
   const { profile } = await request<ProfileResponse>('/api/v1/realtors/profile');

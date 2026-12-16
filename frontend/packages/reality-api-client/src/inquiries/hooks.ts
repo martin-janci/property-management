@@ -10,7 +10,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { getApiBase, portalFetch } from '../config';
 import type {
-  AvailableViewingSlotsResponse,
   ContactMessageResponse,
   CreateInquiryRequest,
   Inquiry,
@@ -179,22 +178,43 @@ export function useInquiry(id: string) {
 // body (`name` / `email` / `phone` / `message`). When the buyer is signed in
 // the bearer token links the inquiry to their account, so it shows up in
 // `useMyInquiries`.
+//
+// A `viewing_request` goes to `POST /api/v1/inquiries/viewing/{listing_id}`
+// (`ViewingRequest`: adds `preferred_times`) so the server stores it as
+// `inquiry_type = 'viewing'`. Sending it to the contact route dropped the type:
+// the realtor saw a plain question and the buyer could never cancel it
+// (`/mine/{id}/cancel` only accepts viewing requests).
 export function useCreateInquiry() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (data: CreateInquiryRequest): Promise<ContactMessageResponse> => {
-      const response = await portalFetch(
-        `${getApiBase()}/api/v1/inquiries/contact/${encodeURIComponent(data.listingId)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+      const isViewing = data.type === 'viewing_request';
+      const preferredTimes = (data.preferredViewingSlots ?? [])
+        .map((slot) => `${slot.date} ${slot.timeSlot}`.trim())
+        .filter((slot) => slot !== '');
+      const body = isViewing
+        ? {
+            name: data.name,
+            email: data.email,
+            phone: data.phone,
+            // Optional on the server, which supplies a default sentence.
+            message: data.message.trim() ? data.message : undefined,
+            preferred_times: preferredTimes.length > 0 ? preferredTimes : undefined,
+          }
+        : {
             name: data.name,
             email: data.email,
             phone: data.phone,
             message: data.message,
-          }),
+          };
+      const route = isViewing ? 'viewing' : 'contact';
+      const response = await portalFetch(
+        `${getApiBase()}/api/v1/inquiries/${route}/${encodeURIComponent(data.listingId)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
           credentials: 'include',
         }
       );
@@ -224,24 +244,5 @@ export function useCancelInquiry() {
       queryClient.invalidateQueries({ queryKey: ['my-inquiries'] });
       queryClient.invalidateQueries({ queryKey: ['inquiry', id] });
     },
-  });
-}
-
-// Get Available Viewing Slots for a Listing
-export function useAvailableViewingSlots(listingId: string) {
-  return useQuery({
-    queryKey: ['available-viewing-slots', listingId],
-    queryFn: async (): Promise<AvailableViewingSlotsResponse> => {
-      const response = await portalFetch(
-        `${getApiBase()}/api/v1/listings/${listingId}/viewing-slots`,
-        {
-          credentials: 'include',
-        }
-      );
-      if (!response.ok) throw new Error('Failed to fetch available viewing slots');
-      return response.json();
-    },
-    enabled: !!listingId,
-    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 }

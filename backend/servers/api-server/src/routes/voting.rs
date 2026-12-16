@@ -41,12 +41,21 @@ fn vote_not_found() -> ApiError {
     )
 }
 
+/// Log an internal failure server-side and return only its static context.
+///
+/// Used as the message of a 500 body so the raw `sqlx` / S3 / PDF error text
+/// (constraint, table and column names, bucket paths) never reaches the client.
+fn log_internal(context: &'static str, e: &dyn std::fmt::Display) -> &'static str {
+    tracing::error!(error = %e, "voting: {context}");
+    context
+}
+
 fn voting_db_error(e: SqlxError) -> ApiError {
     (
         StatusCode::INTERNAL_SERVER_ERROR,
         Json(ErrorResponse::new(
             "DATABASE_ERROR",
-            format!("Failed to get vote: {}", e),
+            log_internal("Failed to get vote", &e),
         )),
     )
 }
@@ -377,7 +386,7 @@ async fn create_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to create vote: {}", e),
+                    log_internal("Failed to create vote", &e),
                 )),
             )
         })?;
@@ -424,7 +433,7 @@ async fn list_votes(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to list votes: {}", e),
+                    log_internal("Failed to list votes", &e),
                 )),
             )
         })?;
@@ -464,7 +473,7 @@ async fn get_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -513,7 +522,7 @@ async fn update_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -559,7 +568,7 @@ async fn update_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to update vote: {}", e),
+                    log_internal("Failed to update vote", &e),
                 )),
             )
         })?
@@ -606,7 +615,7 @@ async fn delete_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -634,7 +643,7 @@ async fn delete_vote(
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorResponse::new(
                 "DATABASE_ERROR",
-                format!("Failed to delete vote: {}", e),
+                log_internal("Failed to delete vote", &e),
             )),
         )
     })?;
@@ -681,7 +690,7 @@ async fn publish_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -717,7 +726,7 @@ async fn publish_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to publish vote: {}", e),
+                    log_internal("Failed to publish vote", &e),
                 )),
             )
         })?;
@@ -821,7 +830,7 @@ async fn cancel_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -855,7 +864,7 @@ async fn cancel_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to cancel vote: {}", e),
+                    log_internal("Failed to cancel vote", &e),
                 )),
             )
         })?;
@@ -895,7 +904,7 @@ async fn close_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -923,7 +932,7 @@ async fn close_vote(
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorResponse::new(
                 "DATABASE_ERROR",
-                format!("Failed to close vote: {}", e),
+                log_internal("Failed to close vote", &e),
             )),
         )
     })?;
@@ -977,7 +986,7 @@ async fn add_question(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -1015,7 +1024,7 @@ async fn add_question(
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorResponse::new(
                 "DATABASE_ERROR",
-                format!("Failed to add question: {}", e),
+                log_internal("Failed to add question", &e),
             )),
         )
     })?;
@@ -1057,7 +1066,7 @@ async fn list_questions(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to list questions: {}", e),
+                    log_internal("Failed to list questions", &e),
                 )),
             )
         })?;
@@ -1101,7 +1110,7 @@ async fn update_question(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -1147,7 +1156,7 @@ async fn update_question(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to update question: {}", e),
+                    log_internal("Failed to update question", &e),
                 )),
             )
         })?;
@@ -1189,7 +1198,7 @@ async fn delete_question(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -1227,7 +1236,7 @@ async fn delete_question(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to delete question: {}", e),
+                    log_internal("Failed to delete question", &e),
                 )),
             )
         })?;
@@ -1274,7 +1283,7 @@ async fn check_eligibility(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to check eligibility: {}", e),
+                    log_internal("Failed to check eligibility", &e),
                 )),
             )
         })?;
@@ -1316,7 +1325,7 @@ async fn cast_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get vote: {}", e),
+                    log_internal("Failed to get vote", &e),
                 )),
             )
         })?
@@ -1385,7 +1394,7 @@ async fn cast_vote(
                     StatusCode::INTERNAL_SERVER_ERROR,
                     Json(ErrorResponse::new(
                         "DATABASE_ERROR",
-                        format!("Failed to validate delegation: {}", e),
+                        log_internal("Failed to validate delegation", &e),
                     )),
                 ));
             }
@@ -1453,7 +1462,7 @@ async fn cast_vote(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to cast vote: {}", e),
+                    log_internal("Failed to cast vote", &e),
                 )),
             )
         })?;
@@ -1529,7 +1538,7 @@ async fn get_my_response(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get response: {}", e),
+                    log_internal("Failed to get response", &e),
                 )),
             )
         })?;
@@ -1583,7 +1592,7 @@ async fn add_comment(
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorResponse::new(
                 "DATABASE_ERROR",
-                format!("Failed to add comment: {}", e),
+                log_internal("Failed to add comment", &e),
             )),
         )
     })?;
@@ -1625,7 +1634,7 @@ async fn list_comments(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to list comments: {}", e),
+                    log_internal("Failed to list comments", &e),
                 )),
             )
         })?;
@@ -1675,7 +1684,7 @@ async fn list_replies(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to list replies: {}", e),
+                    log_internal("Failed to list replies", &e),
                 )),
             )
         })?;
@@ -1726,7 +1735,7 @@ async fn hide_comment(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to hide comment: {}", e),
+                    log_internal("Failed to hide comment", &e),
                 )),
             )
         })?;
@@ -1769,7 +1778,7 @@ async fn get_results(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to get results: {}", e),
+                    log_internal("Failed to get results", &e),
                 )),
             )
         })?
@@ -1865,7 +1874,7 @@ async fn get_report_data(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to generate report: {}", e),
+                    log_internal("Failed to generate report", &e),
                 )),
             ),
         })?;
@@ -1920,7 +1929,7 @@ async fn generate_and_archive_pdf(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to generate report: {}", e),
+                    log_internal("Failed to generate report", &e),
                 )),
             ),
         })?;
@@ -1950,7 +1959,7 @@ async fn generate_and_archive_pdf_internal(
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorResponse::new(
                 "PDF_GENERATION_ERROR",
-                format!("Failed to render PDF: {}", e),
+                log_internal("Failed to render PDF", &e),
             )),
         )
     })?;
@@ -1969,7 +1978,7 @@ async fn generate_and_archive_pdf_internal(
                         StatusCode::INTERNAL_SERVER_ERROR,
                         Json(ErrorResponse::new(
                             "STORAGE_ERROR",
-                            format!("Failed to upload report to S3: {}", e),
+                            log_internal("Failed to upload report to S3", &e),
                         )),
                     )
                 })?;
@@ -2004,7 +2013,7 @@ async fn generate_and_archive_pdf_internal(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to create document record for report: {}", e),
+                    log_internal("Failed to create document record for report", &e),
                 )),
             )
         })?;
@@ -2293,7 +2302,7 @@ async fn get_audit_log(
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorResponse::new(
                 "DATABASE_ERROR",
-                format!("Failed to get audit log: {}", e),
+                log_internal("Failed to get audit log", &e),
             )),
         )
     })?;
@@ -2334,7 +2343,7 @@ async fn list_active_by_building(
                 StatusCode::INTERNAL_SERVER_ERROR,
                 Json(ErrorResponse::new(
                     "DATABASE_ERROR",
-                    format!("Failed to list votes: {}", e),
+                    log_internal("Failed to list votes", &e),
                 )),
             )
         })?;

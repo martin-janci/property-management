@@ -34,6 +34,11 @@ impl RentalRepository {
         org_id: Uuid,
         data: CreateBooking,
     ) -> Result<RentalBooking, SqlxError> {
+        // The booking and its calendar block are one unit of work: a booking
+        // left without its block would not show on the calendar and would not
+        // stop the same dates from being booked again.
+        let mut tx = self.pool.begin().await?;
+
         let booking = sqlx::query_as::<_, RentalBooking>(sqlx::AssertSqlSafe(format!(
             r#"
             INSERT INTO rental_bookings (
@@ -67,7 +72,7 @@ impl RentalRepository {
         .bind(&data.guest_notes)
         .bind(&data.internal_notes)
         .bind(booking_status::PENDING)
-        .fetch_one(&self.pool)
+        .fetch_one(&mut *tx)
         .await?;
 
         // Create calendar block for the booking
@@ -83,8 +88,10 @@ impl RentalRepository {
         .bind(data.check_out)
         .bind(block_reason::BOOKING)
         .bind(booking.id)
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await?;
+
+        tx.commit().await?;
 
         Ok(booking)
     }

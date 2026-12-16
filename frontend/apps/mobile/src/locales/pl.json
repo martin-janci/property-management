@@ -20,7 +20,9 @@
     "tryAgain": "Spróbuj ponownie",
     "errorTitle": "Coś poszło nie tak",
     "errorDescription": "Spróbuj ponownie. Jeśli problem będzie się powtarzał, skontaktuj się z pomocą techniczną.",
-    "previous": "Poprzednie"
+    "previous": "Poprzednie",
+    "saveChanges": "Zapisz zmiany",
+    "saving": "Zapisywanie…"
   },
   "tabs": {
     "home": "Glowna",
@@ -100,7 +102,36 @@
       "new": "Nowe hasło",
       "confirm": "Potwierdź nowe hasło",
       "submit": "Zmień hasło"
-    }
+    },
+    "alreadyHaveAccount": "Masz już konto?",
+    "backToSignIn": "Wróć do logowania",
+    "biometricEnableHint": "Spróbuj ponownie.",
+    "biometricLogin": "Logowanie biometryczne",
+    "checkInbox": "Sprawdź swoją skrzynkę",
+    "confirmPassword": "Potwierdź hasło",
+    "createAccount": "Utwórz konto",
+    "createAccountSubtitle": "Dołącz do Property Management",
+    "emailAlreadyExists": "Konto z tym adresem e-mail już istnieje.",
+    "firstName": "Imię",
+    "firstNameRequired": "Imię jest wymagane",
+    "lastName": "Nazwisko",
+    "lastNameRequired": "Nazwisko jest wymagane",
+    "nameRequired": "Imię i nazwisko są wymagane.",
+    "passwordsDoNotMatch": "Hasła nie są zgodne",
+    "profile": "Profil",
+    "profileSaved": "Profil zaktualizowany.",
+    "registrationFailed": "Rejestracja nie powiodła się",
+    "resetEmailSent": "Jeśli istnieje konto dla {{email}}, wysłaliśmy instrukcje resetowania hasła.",
+    "resetPasswordSubtitle": "Podaj swój e-mail, a wyślemy Ci link do resetowania hasła.",
+    "resetYourPassword": "Zresetuj hasło",
+    "saveProfileFailed": "Nie udało się zapisać profilu",
+    "security": "Bezpieczeństwo",
+    "sendResetLink": "Wyślij link resetujący",
+    "serverError": "Błąd serwera. Spróbuj ponownie później.",
+    "signOutConfirm": "Czy na pewno chcesz się wylogować?",
+    "signUp": "Zarejestruj się",
+    "unexpectedError": "Wystąpił błąd",
+    "verificationSent": "Wysłaliśmy link weryfikacyjny na adres {{email}}."
   },
   "dashboard": {
     "title": "Panel",
@@ -418,7 +449,47 @@
     "detailFile": "Plik",
     "detailCreated": "Utworzono",
     "backToList": "← Dokumenty",
-    "updatedAt": "Zaktualizowano {{date}}"
+    "updatedAt": "Zaktualizowano {{date}}",
+    "upload": {
+      "buttonLabel": "+ Prześlij",
+      "categories": {
+        "contract": "Umowa",
+        "correspondence": "Korespondencja",
+        "financial": "Finanse",
+        "insurance": "Ubezpieczenie",
+        "invoice": "Faktura",
+        "legal": "Prawne",
+        "maintenance": "Konserwacja",
+        "minutes": "Protokół",
+        "notice": "Zawiadomienie",
+        "other": "Inne",
+        "policy": "Regulamin",
+        "receipt": "Paragon",
+        "report": "Raport"
+      },
+      "categoryLabel": "Kategoria",
+      "categoryRequired": "Wybierz kategorię",
+      "descriptionLabel": "Opis (opcjonalnie)",
+      "descriptionPlaceholder": "Krótki opis dokumentu",
+      "errorTitle": "Przesyłanie nie powiodło się",
+      "fileLabel": "Plik",
+      "fileRequired": "Wybierz plik do przesłania",
+      "fileTooLarge": "Plik jest za duży (maks. {{max}})",
+      "fileTypeNotAllowed": "Ten typ pliku jest niedozwolony",
+      "pickFailed": "Nie udało się otworzyć wyboru plików",
+      "pickFile": "Przeglądaj pliki",
+      "pickPhoto": "Wybierz zdjęcie",
+      "sessionExpired": "Sesja wygasła. Zaloguj się ponownie.",
+      "submitButton": "Prześlij dokument",
+      "successMessage": "Dokument został przesłany.",
+      "successTitle": "Przesłano",
+      "title": "Prześlij dokument",
+      "titleLabel": "Tytuł",
+      "titlePlaceholder": "Tytuł dokumentu",
+      "titleRequired": "Podaj tytuł",
+      "uploading": "Przesyłanie...",
+      "uploadingPct": "Przesyłanie {{pct}}%..."
+    }
   },
   "settings": {
     "title": "Ustawienia",
@@ -437,7 +508,8 @@
     "pleaseEnterTitle": "Prosze podac tytul",
     "pleaseEnterDescription": "Prosze podac opis",
     "invalidEmailFormat": "Prosze podac prawidlowy adres e-mail",
-    "nothingToSave": "Nie ma czego zapisac"
+    "nothingToSave": "Nie ma czego zapisac",
+    "unknown": "Nieznany błąd"
   },
   "offline": {
     "title": "Jestes offline",

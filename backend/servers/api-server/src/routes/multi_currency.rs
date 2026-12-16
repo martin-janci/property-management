@@ -11,7 +11,7 @@ use axum::{
     Json, Router,
 };
 use chrono::NaiveDate;
-use common::errors::ErrorResponse;
+use common::errors::{AppError, ErrorResponse};
 use common::TenantRole;
 use db::models::multi_currency::{
     CreateCrossBorderLease, CreateCurrencyConfig, CreateExchangeRate,
@@ -27,6 +27,20 @@ use utoipa::IntoParams;
 use uuid::Uuid;
 
 type ApiResult<T> = Result<T, (StatusCode, Json<ErrorResponse>)>;
+
+/// Client-safe text for a repository error. Database / internal / upstream
+/// failures carry driver detail (SQL, constraint and column names), so they
+/// are logged here and replaced with an opaque message; domain errors
+/// (not found, bad request, conflict, ...) keep their own text.
+fn safe_error_message(e: &AppError) -> String {
+    match e {
+        AppError::Database(_) | AppError::Internal(_) | AppError::ExternalService(_) => {
+            tracing::error!(error = %e, "multi-currency repository call failed");
+            "Internal server error".to_string()
+        }
+        other => other.to_string(),
+    }
+}
 
 /// Helper to serialize a value to JSON.
 fn to_json_value<T: serde::Serialize>(value: T) -> ApiResult<serde_json::Value> {
@@ -67,9 +81,10 @@ async fn require_platform_admin(s: &AppState, user_id: Uuid) -> ApiResult<()> {
         .is_active_platform_principal(user_id)
         .await
         .map_err(|e| {
+            tracing::error!(error = %e, "multi-currency platform principal lookup failed");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error("Internal server error")),
             )
         })?;
     if is_admin {
@@ -100,7 +115,7 @@ async fn ensure_reference_in_org(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(&safe_error_message(&e))),
             )
         })?;
     if owned {
@@ -180,7 +195,7 @@ async fn get_currency_config(
         Ok(config) => Ok(Json(to_json_value(config)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -202,7 +217,7 @@ async fn create_or_update_currency_config(
         Ok(config) => Ok(Json(to_json_value(config)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -228,7 +243,7 @@ async fn update_currency_config(
         )),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -248,7 +263,7 @@ async fn list_property_currency_configs(
         Ok(configs) => Ok(Json(json!({ "property_configs": configs }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -278,7 +293,7 @@ async fn create_property_currency_config(
         Ok(config) => Ok(Json(to_json_value(config)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -305,7 +320,7 @@ async fn get_property_currency_config(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -334,7 +349,7 @@ async fn update_property_currency_config(
         )),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -359,7 +374,7 @@ async fn list_exchange_rates(
         Ok(rates) => Ok(Json(json!({ "exchange_rates": rates }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -382,7 +397,7 @@ async fn get_latest_exchange_rate(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -398,7 +413,7 @@ async fn create_exchange_rate(
         Ok(rate) => Ok(Json(to_json_value(rate)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -418,7 +433,7 @@ async fn override_exchange_rate(
         Ok(rate) => Ok(Json(to_json_value(rate)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -456,7 +471,7 @@ async fn fetch_exchange_rates(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(&safe_error_message(&e))),
             )
         })?;
 
@@ -498,7 +513,7 @@ async fn list_transactions(
         Ok(transactions) => Ok(Json(json!({ "transactions": transactions }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -530,7 +545,7 @@ async fn create_transaction(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(&safe_error_message(&e))),
             )
         })?;
 
@@ -542,7 +557,7 @@ async fn create_transaction(
         Ok(tx) => Ok(Json(to_json_value(tx)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -563,7 +578,7 @@ async fn get_transaction(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -590,7 +605,7 @@ async fn update_transaction_rate(
         )),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -615,7 +630,7 @@ async fn list_cross_border_leases(
         Ok(leases) => Ok(Json(json!({ "cross_border_leases": leases }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -645,7 +660,7 @@ async fn create_cross_border_lease(
         Ok(lease) => Ok(Json(to_json_value(lease)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -670,7 +685,7 @@ async fn get_cross_border_lease(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -697,7 +712,7 @@ async fn update_cross_border_lease(
         )),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -724,7 +739,7 @@ async fn get_compliance_requirements(
         }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -744,7 +759,7 @@ async fn list_report_configs(
         Ok(configs) => Ok(Json(json!({ "report_configs": configs }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -766,7 +781,7 @@ async fn create_report_config(
         Ok(config) => Ok(Json(to_json_value(config)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -798,7 +813,7 @@ async fn generate_report(
         Ok(snapshot) => Ok(Json(to_json_value(snapshot)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -818,7 +833,7 @@ async fn list_report_snapshots(
         Ok(snapshots) => Ok(Json(json!({ "report_snapshots": snapshots }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -851,7 +866,7 @@ async fn get_currency_exposure(
         }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -875,7 +890,7 @@ async fn get_dashboard(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(&safe_error_message(&e))),
             )
         })?;
 
@@ -887,7 +902,7 @@ async fn get_dashboard(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(&safe_error_message(&e))),
             )
         })?;
 
@@ -899,7 +914,7 @@ async fn get_dashboard(
         .map_err(|e| {
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error(&e.to_string())),
+                Json(ErrorResponse::internal_error(&safe_error_message(&e))),
             )
         })?;
 
@@ -921,7 +936,7 @@ async fn get_statistics(
         Ok(stats) => Ok(Json(to_json_value(stats)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }

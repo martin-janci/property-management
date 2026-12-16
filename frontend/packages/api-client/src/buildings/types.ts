@@ -200,7 +200,18 @@ export interface UploadDocumentRequest {
 export interface ListBuildingsParams {
   page?: number;
   pageSize?: number;
+  /** Free-text search over name/address (server `search`). */
+  search?: string;
+  /** Include archived buildings (server `include_archived`, default false). */
+  includeArchived?: boolean;
+  /**
+   * @deprecated `GET /api/v1/buildings` has no status filter; the value is
+   * not sent. Use `includeArchived` to widen the list.
+   */
   status?: BuildingStatus;
+  /**
+   * @deprecated The server stores no building type; the value is not sent.
+   */
   type?: BuildingType;
 }
 

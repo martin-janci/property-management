@@ -180,6 +180,36 @@ pub async fn create_delegation(
         ));
     }
 
+    // Reject what the `no_self_delegation` / `valid_date_range` table
+    // constraints would otherwise turn into an opaque 500.
+    if req.delegate_user_id == auth.user_id {
+        rls.release().await;
+        return Err((
+            StatusCode::BAD_REQUEST,
+            Json(ErrorResponse::new(
+                "SELF_DELEGATION",
+                "You cannot delegate rights to yourself",
+            )),
+        ));
+    }
+
+    if let Some(end_date) = req.end_date {
+        // Mirrors the repository default: a missing start date means "today".
+        let start_date = req
+            .start_date
+            .unwrap_or_else(|| chrono::Utc::now().date_naive());
+        if end_date < start_date {
+            rls.release().await;
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(ErrorResponse::new(
+                    "INVALID_DATE_RANGE",
+                    "end_date must not be before start_date",
+                )),
+            ));
+        }
+    }
+
     // Verify delegate user exists
     let delegate_exists = match state.user_repo.find_by_id(req.delegate_user_id).await {
         Ok(user) => user.is_some(),

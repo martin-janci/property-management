@@ -56,15 +56,55 @@ async function fetchApi<T>(url: string, options?: RequestInit): Promise<T> {
     throw new Error(error.message || `HTTP ${response.status}`);
   }
 
+  // 204 No Content (e.g. DELETE /faults/{id}/attachments/{attachment_id}):
+  // there is no body, and parsing one would turn a successful call into a
+  // rejected promise.
+  if (response.status === 204) {
+    return undefined as T;
+  }
   return response.json();
+}
+
+/**
+ * The fault mutation routes (update / triage / assign / resolve / confirm /
+ * reopen) answer `FaultActionResponse { message, fault }`. Unwrap the fault
+ * row so callers get the entity itself; a bare fault payload passes through.
+ */
+function unwrapFault(response: unknown): FaultSummary {
+  const r = response as { fault?: unknown } | null | undefined;
+  if (r && typeof r === 'object' && r.fault && typeof r.fault === 'object') {
+    return r.fault as FaultSummary;
+  }
+  return response as FaultSummary;
+}
+
+async function faultAction(
+  url: string,
+  method: 'POST' | 'PUT',
+  body?: unknown
+): Promise<FaultSummary> {
+  return unwrapFault(
+    await fetchApi<unknown>(url, {
+      method,
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    })
+  );
 }
 
 // ============================================================================
 // Fault CRUD Operations
 // ============================================================================
 
-/** List faults with optional filters */
+/**
+ * List faults with optional filters.
+ *
+ * The server paginates with `limit` / `offset` (`ListFaultsQuery` has no
+ * `page`), so the 1-based `page` is translated to an offset; an explicit
+ * `offset` wins.
+ */
 export async function listFaults(query: FaultListQuery = {}): Promise<FaultListResponse> {
+  const pageOffset =
+    query.page && query.page > 1 && query.limit ? (query.page - 1) * query.limit : undefined;
   const queryString = buildQueryString({
     building_id: query.building_id,
     status: query.status,
@@ -72,8 +112,8 @@ export async function listFaults(query: FaultListQuery = {}): Promise<FaultListR
     priority: query.priority,
     assigned_to: query.assigned_to,
     search: query.search,
-    page: query.page,
     limit: query.limit,
+    offset: query.offset ?? pageOffset,
   });
   return fetchApi<FaultListResponse>(`${API_BASE}${queryString}`);
 }
@@ -110,10 +150,7 @@ export async function createFault(data: CreateFaultRequest): Promise<CreateFault
 
 /** Update an existing fault */
 export async function updateFault(id: string, data: UpdateFaultRequest): Promise<FaultSummary> {
-  return fetchApi<FaultSummary>(`${API_BASE}/${id}`, {
-    method: 'PUT',
-    body: JSON.stringify(data),
-  });
+  return faultAction(`${API_BASE}/${id}`, 'PUT', data);
 }
 
 /**
@@ -130,42 +167,27 @@ export async function withdrawFault(id: string): Promise<void> {
 
 /** Triage a fault (set priority/category/assignment) */
 export async function triageFault(id: string, data: TriageFaultRequest): Promise<FaultSummary> {
-  return fetchApi<FaultSummary>(`${API_BASE}/${id}/triage`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  return faultAction(`${API_BASE}/${id}/triage`, 'POST', data);
 }
 
 /** Assign a fault to a user */
 export async function assignFault(id: string, assignedTo: string): Promise<FaultSummary> {
-  return fetchApi<FaultSummary>(`${API_BASE}/${id}/assign`, {
-    method: 'POST',
-    body: JSON.stringify({ assigned_to: assignedTo }),
-  });
+  return faultAction(`${API_BASE}/${id}/assign`, 'POST', { assigned_to: assignedTo });
 }
 
 /** Resolve a fault */
 export async function resolveFault(id: string, data: ResolveFaultRequest): Promise<FaultSummary> {
-  return fetchApi<FaultSummary>(`${API_BASE}/${id}/resolve`, {
-    method: 'POST',
-    body: JSON.stringify(data),
-  });
+  return faultAction(`${API_BASE}/${id}/resolve`, 'POST', data);
 }
 
 /** Confirm fault resolution */
 export async function confirmFault(id: string, rating?: number): Promise<FaultSummary> {
-  return fetchApi<FaultSummary>(`${API_BASE}/${id}/confirm`, {
-    method: 'POST',
-    body: JSON.stringify({ rating }),
-  });
+  return faultAction(`${API_BASE}/${id}/confirm`, 'POST', { rating });
 }
 
 /** Reopen a fault */
 export async function reopenFault(id: string, reason: string): Promise<FaultSummary> {
-  return fetchApi<FaultSummary>(`${API_BASE}/${id}/reopen`, {
-    method: 'POST',
-    body: JSON.stringify({ reason }),
-  });
+  return faultAction(`${API_BASE}/${id}/reopen`, 'POST', { reason });
 }
 
 // ============================================================================
@@ -320,13 +342,8 @@ export async function acceptAiSuggestion(
   faultId: string,
   suggestion: { category: string; priority?: string }
 ): Promise<FaultSummary> {
-  return fetchApi<FaultSummary>(`${API_BASE}/${faultId}`, {
-    method: 'PUT',
-    body: JSON.stringify({
-      category: suggestion.category,
-      // priority will be set via triage if provided
-    }),
-  });
+  // priority will be set via triage if provided
+  return faultAction(`${API_BASE}/${faultId}`, 'PUT', { category: suggestion.category });
 }
 
 // ============================================================================

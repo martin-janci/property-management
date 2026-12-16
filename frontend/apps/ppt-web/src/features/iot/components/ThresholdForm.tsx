@@ -47,8 +47,13 @@ const EMPTY_VALUES: ThresholdFormValues = {
 /** Common metrics — offered as suggestions, free text still allowed. */
 const METRIC_OPTIONS = ['temperature', 'humidity', 'co2', 'pressure', 'voltage', 'value'];
 
-/** Comparison operators understood by the alerting engine. */
-const COMPARISON_OPTIONS = ['gt', 'lt', 'range'];
+/**
+ * Comparison operators accepted by the backend — exactly the
+ * `sensor_thresholds.comparison` CHECK list (migration 00048). The form used to
+ * offer `range`, which is not in that list, so saving an "Out of range" rule
+ * failed the constraint and the request 500'd.
+ */
+const COMPARISON_OPTIONS = ['gt', 'gte', 'lt', 'lte', 'eq', 'neq', 'range_outside', 'range_inside'];
 
 const fieldClass =
   'mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100 disabled:text-gray-500';

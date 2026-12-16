@@ -410,7 +410,14 @@ export async function cancelOutage(
 // ============================================
 
 export async function markOutageRead(id: string): Promise<void> {
-  return apiRequest<void>(`${API_BASE}/${id}/read`, {
+  // The server answers a bare `200 OK` with no body, so do not go through
+  // `apiRequest` (it would reject while parsing the empty body as JSON).
+  const response = await authenticatedFetch(`${API_BASE}/${id}/read`, {
     method: 'POST',
+    headers: { ...bearerAuthHeader() },
   });
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(error.message || `HTTP error ${response.status}`);
+  }
 }

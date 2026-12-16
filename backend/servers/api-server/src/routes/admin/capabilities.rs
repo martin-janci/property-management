@@ -289,7 +289,9 @@ async fn list_for_me(
     // Audit the read-of-self best-effort. We swallow audit-store errors so
     // an audit-store outage cannot brick the bootstrap path itself — the
     // alternative is a frontend that cannot recover from a DB blip.
-    let ip = headers.get("x-forwarded-for").and_then(|h| h.to_str().ok());
+    // First XFF hop, truncated to `audit_logs.ip_address` (VARCHAR(45)); the
+    // raw header chain overflowed the column and dropped the audit row.
+    let ip = super::audit_ip_from_headers(&headers);
     let ua = headers
         .get(axum::http::header::USER_AGENT)
         .and_then(|h| h.to_str().ok());
@@ -426,18 +428,20 @@ async fn grant_capability(
         "grant_id": row.id,
         "user_id": user_id,
         "capability": body.capability.as_str(),
-        "reason": body.reason,
         "expires_at": body.expires_at,
         "mfa_required": body.mfa_required,
     });
+    // The payload is persisted only as a hash, so the reason must go through
+    // `record_with_reason` to be readable in the audit trail.
     if let Err(e) = audit
-        .record(
+        .record_with_reason(
             Some(auth.user_id),
             Capability::MembershipsGrant,
             AuditOutcome::Allowed,
             Some("capability_grant"),
             Some(row.id),
             Some(&payload),
+            body.reason.as_deref(),
             ip,
             ua,
         )
@@ -519,16 +523,17 @@ async fn revoke_capability(
     let payload = serde_json::json!({
         "grant_id": grant_id,
         "user_id": user_id,
-        "reason": reason,
     });
+    // Stored verbatim via `record_with_reason` (the payload is hash-only).
     if let Err(e) = audit
-        .record(
+        .record_with_reason(
             Some(auth.user_id),
             Capability::MembershipsRevoke,
             AuditOutcome::Allowed,
             Some("capability_revoke"),
             Some(grant_id),
             Some(&payload),
+            reason.as_deref(),
             ip,
             ua,
         )

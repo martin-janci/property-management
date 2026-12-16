@@ -27,6 +27,7 @@ export interface Equipment {
 export interface MaintenancePrediction {
   id: string;
   equipmentId: string;
+  /** Failure risk as a 0–100 percentage (NOT a 0–1 fraction like `confidence`). */
   riskScore: number;
   predictedFailureDate: string | null;
   confidence: number;

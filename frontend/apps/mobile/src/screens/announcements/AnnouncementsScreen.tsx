@@ -178,9 +178,20 @@ export function AnnouncementsScreen({ onNavigate }: AnnouncementsScreenProps) {
   const allRaw: Announcement[] = buildAnnouncements(data, readIds);
   const pinnedItems: Announcement[] = derivePinnedItems(allRaw);
 
+  // The published list carries no per-user read flag (every row maps to
+  // `isRead: false`), so counting rows reported EVERY announcement as unread on
+  // each visit. The header badge uses the server's real per-user count; the
+  // key is the one AnnouncementDetailScreen invalidates after mark-read. The
+  // row count remains only as a fallback while that request is unavailable.
+  const unreadCountQuery = useApiQuery<{ unread_count?: number | null }>(
+    ['announcements', 'unread-count'],
+    '/api/v1/announcements/unread-count',
+    { staleTime: 60_000 }
+  );
+  const refetchUnreadCount = unreadCountQuery.refetch;
   const onRefresh = useCallback(async () => {
-    await refetch();
-  }, [refetch]);
+    await Promise.all([refetch(), refetchUnreadCount()]);
+  }, [refetch, refetchUnreadCount]);
 
   const markAsRead = (id: string) => {
     setReadIds((prev) => {
@@ -194,7 +205,8 @@ export function AnnouncementsScreen({ onNavigate }: AnnouncementsScreenProps) {
   // Main list excludes pinned items (they appear in the sticky band above)
   const filteredAnnouncements = filterMainList(allRaw, searchQuery);
 
-  const unreadCount = countUnread(allRaw);
+  const serverUnread = unreadCountQuery.data?.unread_count;
+  const unreadCount = typeof serverUnread === 'number' ? serverUnread : countUnread(allRaw);
 
   const handleCardPress = (announcement: Announcement) => {
     markAsRead(announcement.id);

@@ -64,7 +64,11 @@ export function NewsScreen({ onNavigate }: NewsScreenProps) {
 
   const { data, isLoading, error, refetch, isFetching } = useApiQuery<ApiNewsListResponse>(
     ['news', 'list'],
-    '/api/v1/news',
+    // The list pages (default 20, max 100); ask for the largest page so the
+    // screen is not silently cut off at 20 articles. `status=published` keeps
+    // drafts and archived articles out of this reader feed for managers (the
+    // server only forces that filter for residents).
+    '/api/v1/news?status=published&limit=100',
     { staleTime: 60_000 }
   );
 

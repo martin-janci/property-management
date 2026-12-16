@@ -492,6 +492,35 @@ impl UnitRepository {
         Ok(total.unwrap_or_default())
     }
 
+    /// Total active ownership of a unit held by everyone except `user_id`,
+    /// for validating a change to that owner's own share.
+    pub async fn get_total_ownership_excluding_rls<'e, E>(
+        &self,
+        executor: E,
+        unit_id: Uuid,
+        user_id: Uuid,
+    ) -> Result<Decimal, SqlxError>
+    where
+        E: Executor<'e, Database = Postgres>,
+    {
+        let total: Option<Decimal> = sqlx::query_scalar(
+            r#"
+            SELECT COALESCE(SUM(ownership_percentage), 0)
+            FROM unit_owners
+            WHERE unit_id = $1
+              AND user_id <> $2
+              AND status = 'active'
+              AND (valid_until IS NULL OR valid_until > CURRENT_DATE)
+            "#,
+        )
+        .bind(unit_id)
+        .bind(user_id)
+        .fetch_one(executor)
+        .await?;
+
+        Ok(total.unwrap_or_default())
+    }
+
     /// Assign owner to unit with RLS context (UC-15.6).
     pub async fn assign_owner_rls<'e, E>(
         &self,

@@ -7,6 +7,7 @@
 import type { BookingStatus, BookingWithDetails } from '@ppt/api-client';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import { bookingAttendees } from '../bookingUtils';
 
 interface BookingCardProps {
   booking: BookingWithDetails;
@@ -61,6 +62,7 @@ export function BookingCard({
   const canCancel = booking.status === 'pending' || booking.status === 'approved';
   const canApprove = isManager && booking.status === 'pending';
   const canReject = isManager && booking.status === 'pending';
+  const attendees = bookingAttendees(booking);
 
   return (
     <div className="bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow">
@@ -115,14 +117,14 @@ export function BookingCard({
                 <span className="line-clamp-2">{booking.purpose}</span>
               </p>
             )}
-            {booking.attendees_count && (
+            {attendees ? (
               <p className="flex items-center gap-2">
                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
                 </svg>
-                {t('facilities.bookings.attendees', { count: booking.attendees_count })}
+                {t('facilities.bookings.attendees', { count: attendees })}
               </p>
-            )}
+            ) : null}
           </div>
 
           {booking.rejection_reason && (

@@ -24,6 +24,7 @@ import { AuthApiError } from './auth-api';
  * - `NETWORK_ERROR` → generic network copy.
  * - `MALFORMED_RESPONSE` → generic malformed-response copy.
  * - `NOT_IMPLEMENTED` → "feature not available yet" copy.
+ * - HTTP 429 (per-IP auth throttle) → "too many attempts" copy.
  * - any other `AuthApiError` → the backend's own `serverMessage` (which it
  *   owns and localizes) when present, else `authError.errorRequestFailed`
  *   with the status.
@@ -35,6 +36,10 @@ export function useAuthErrorMessage() {
   const t = useTranslations('authError');
   return (error: unknown, fallback: string): string => {
     if (error instanceof AuthApiError) {
+      // reality-server throttles login / register / password reset per IP and
+      // answers 429 with a plain-text (English) body, so there is no
+      // `serverMessage` to show: translate off the status.
+      if (error.status === 429) return t('errorTooManyAttempts');
       switch (error.code) {
         case 'NETWORK_ERROR':
           return t('errorNetwork');

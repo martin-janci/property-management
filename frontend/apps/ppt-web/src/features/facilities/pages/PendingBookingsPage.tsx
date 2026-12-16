@@ -5,13 +5,19 @@
  */
 
 import type { BookingWithDetails } from '@ppt/api-client';
-import { approveBooking, listPendingBookings, rejectBooking } from '@ppt/api-client';
+import {
+  approveBooking,
+  listFacilities,
+  listPendingBookings,
+  rejectBooking,
+} from '@ppt/api-client';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import { useToast } from '../../../components';
 import { useAuth } from '../../../contexts';
 import { isManagerRole } from '../../../routes/shared';
+import { bookingErrorMessage, pageLocally } from '../bookingUtils';
 import { BookingList, RejectBookingDialog } from '../components';
 
 const PAGE_SIZE = 10;
@@ -44,13 +50,31 @@ export function PendingBookingsPage() {
     setIsLoading(true);
     try {
       const offset = (currentPage - 1) * PAGE_SIZE;
-      const response = await listPendingBookings(buildingId, {
-        limit: PAGE_SIZE,
-        offset,
-      });
+      // The booking rows carry only `facility_id`; resolve the names from the
+      // building's facility list so the cards and the reject dialog can say
+      // which facility is being approved. A failure here only loses the names.
+      const [response, facilities] = await Promise.all([
+        listPendingBookings(buildingId, {
+          limit: PAGE_SIZE,
+          offset,
+        }),
+        listFacilities(buildingId).catch(
+          (): Awaited<ReturnType<typeof listFacilities>> => ({ items: [], total: 0 })
+        ),
+      ]);
       if (requestId !== requestSeq.current) return;
-      setBookings(response.items);
-      setTotal(response.total);
+      const names = new Map(
+        facilities.items.map((facility) => [facility.id, facility.name] as const)
+      );
+      // The endpoint returns every pending booking and ignores limit/offset.
+      const paged = pageLocally(response, currentPage, PAGE_SIZE);
+      setBookings(
+        paged.items.map((booking) => ({
+          ...booking,
+          facility_name: booking.facility_name || names.get(booking.facility_id) || '',
+        }))
+      );
+      setTotal(paged.total);
     } catch (error) {
       if (requestId !== requestSeq.current) return;
       showToast({
@@ -96,7 +120,7 @@ export function PendingBookingsPage() {
       showToast({
         type: 'error',
         title: t('facilities.bookings.approveFailed'),
-        message: error instanceof Error ? error.message : t('facilities.errors.unexpected'),
+        message: bookingErrorMessage(error, t, t('facilities.errors.unexpected')),
       });
     } finally {
       setIsProcessing(false);
@@ -122,7 +146,7 @@ export function PendingBookingsPage() {
       showToast({
         type: 'error',
         title: t('facilities.bookings.rejectFailed'),
-        message: error instanceof Error ? error.message : t('facilities.errors.unexpected'),
+        message: bookingErrorMessage(error, t, t('facilities.errors.unexpected')),
       });
     } finally {
       setIsProcessing(false);

@@ -69,7 +69,10 @@ export async function listAgencies(
   params?: ListAgenciesParams,
   signal?: AbortSignal
 ): Promise<AdminPaginatedResponse<Agency>> {
-  const qs = buildQueryString(params || {});
+  // The server's `ListQuery` reads `search`; forward the legacy `q` under that
+  // name instead of sending a param the handler silently ignores.
+  const { q, search, ...rest } = params ?? {};
+  const qs = buildQueryString({ ...rest, search: search ?? q });
   return authenticatedFetchJson<AdminPaginatedResponse<Agency>>(`${API_BASE}/agencies${qs}`, {
     signal,
   });

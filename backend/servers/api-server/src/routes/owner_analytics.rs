@@ -8,7 +8,7 @@ use axum::{
     Json, Router,
 };
 use chrono::NaiveDate;
-use common::errors::ErrorResponse;
+use common::errors::{AppError, ErrorResponse};
 use db::models::owner_analytics::{
     AddComparableProperty, CalculateROIRequest, CreateAutoApprovalRule, CreatePropertyValuation,
     ExpenseRequestsQuery, OwnerPropertiesQuery, PortfolioComparisonRequest, ReviewExpenseRequest,
@@ -19,6 +19,20 @@ use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
 type ApiResult<T> = Result<T, (StatusCode, Json<ErrorResponse>)>;
+
+/// Client-safe text for a repository error. Database / internal / upstream
+/// failures carry driver detail (SQL, constraint and column names), so they
+/// are logged here and replaced with an opaque message; domain errors
+/// (not found, bad request, conflict, ...) keep their own text.
+fn safe_error_message(e: &AppError) -> String {
+    match e {
+        AppError::Database(_) | AppError::Internal(_) | AppError::ExternalService(_) => {
+            tracing::error!(error = %e, "owner analytics repository call failed");
+            "Internal server error".to_string()
+        }
+        other => other.to_string(),
+    }
+}
 
 /// Manager-class role, read from the caller's membership (`TenantAuthUser`),
 /// for the mutations of this module.
@@ -144,7 +158,7 @@ async fn get_unit_valuation(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -169,7 +183,7 @@ async fn create_valuation(
         Ok(v) => Ok(Json(to_json_value(v)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -197,7 +211,7 @@ async fn get_valuation_with_comparables(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -218,7 +232,7 @@ async fn add_comparable(
         Ok(c) => Ok(Json(to_json_value(c)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -249,7 +263,7 @@ async fn get_value_history(
         Ok(h) => Ok(Json(to_json_value(h)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -273,7 +287,7 @@ async fn get_value_trend(
         )),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -294,7 +308,7 @@ async fn calculate_roi(
         Ok(roi) => Ok(Json(to_json_value(roi)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -319,7 +333,7 @@ async fn get_cash_flow_breakdown(
         Ok(cf) => Ok(Json(to_json_value(cf)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -344,7 +358,7 @@ async fn get_roi_dashboard(
         Ok(d) => Ok(Json(to_json_value(d)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -372,7 +386,7 @@ async fn get_portfolio_summary(
         Ok(ps) => Ok(Json(to_json_value(ps)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -392,7 +406,7 @@ async fn compare_properties(
         Ok(c) => Ok(Json(to_json_value(c)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -415,7 +429,7 @@ async fn list_auto_approval_rules(
         Ok(r) => Ok(Json(to_json_value(r)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -439,7 +453,7 @@ async fn create_auto_approval_rule(
         Ok(rule) => Ok(Json(to_json_value(rule)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -458,7 +472,7 @@ async fn update_auto_approval_rule(
         Ok(rule) => Ok(Json(to_json_value(rule)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -476,7 +490,7 @@ async fn delete_auto_approval_rule(
         Ok(_) => Ok(StatusCode::NO_CONTENT),
         Err(e) => Err((
             StatusCode::NOT_FOUND,
-            Json(ErrorResponse::not_found(&e.to_string())),
+            Json(ErrorResponse::not_found(&safe_error_message(&e))),
         )),
     }
 }
@@ -500,7 +514,7 @@ async fn submit_expense(
         Ok(resp) => Ok(Json(to_json_value(resp)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }
@@ -520,7 +534,7 @@ async fn list_expense_requests(
         Ok(r) => Ok(Json(to_json_value(r)?)),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(&e.to_string())),
+            Json(ErrorResponse::internal_error(&safe_error_message(&e))),
         )),
     }
 }
@@ -546,7 +560,7 @@ async fn review_expense(
         Ok(e) => Ok(Json(to_json_value(e)?)),
         Err(e) => Err((
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&e.to_string())),
+            Json(ErrorResponse::bad_request(&safe_error_message(&e))),
         )),
     }
 }

@@ -2,7 +2,7 @@
 
 use super::RentalRepository;
 use crate::models::rental::{PlatformSyncStatus, RentalStatistics};
-use chrono::{Datelike, Duration, NaiveDate, Utc};
+use chrono::{Datelike, Months, Utc};
 use rust_decimal::Decimal;
 use sqlx::Error as SqlxError;
 use uuid::Uuid;
@@ -74,8 +74,18 @@ impl RentalRepository {
         };
 
         // Revenue calculations (simplified)
-        let month_start = NaiveDate::from_ymd_opt(today.year(), today.month(), 1).unwrap();
-        let last_month_start = month_start - Duration::days(30);
+        // Calendar-month windows: `[last_month_start, month_start)` is the
+        // whole previous month and `[month_start, next_month_start)` the
+        // current one. (Subtracting a flat 30 days gave a window that started
+        // on the wrong day for every month that is not 30 days long, and an
+        // open-ended "this month" also counted every future booking.)
+        let month_start = today.with_day(1).unwrap_or(today);
+        let last_month_start = month_start
+            .checked_sub_months(Months::new(1))
+            .unwrap_or(month_start);
+        let next_month_start = month_start
+            .checked_add_months(Months::new(1))
+            .unwrap_or(month_start);
 
         let (revenue_this_month,): (Option<Decimal>,) = sqlx::query_as(
             r#"
@@ -83,11 +93,12 @@ impl RentalRepository {
             FROM rental_bookings
             WHERE organization_id = $1
                 AND status NOT IN ('cancelled', 'no_show')
-                AND check_in >= $2
+                AND check_in >= $2 AND check_in < $3
             "#,
         )
         .bind(org_id)
         .bind(month_start)
+        .bind(next_month_start)
         .fetch_one(&self.pool)
         .await?;
 

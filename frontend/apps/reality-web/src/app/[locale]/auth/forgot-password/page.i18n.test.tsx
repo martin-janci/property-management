@@ -43,4 +43,24 @@ describe('forgot-password page error i18n', () => {
     expect(alert).toHaveTextContent('errorNotImplemented');
     expect(alert).not.toHaveTextContent('contact support');
   });
+
+  // The per-IP throttle answers 429 without sending any mail: the page must
+  // show the translated "too many attempts" error, not the "check your inbox"
+  // confirmation it uses for other 4xx answers.
+  it('surfaces a translated error on 429 instead of the confirmation screen', async () => {
+    const { AuthApiError, requestPasswordReset } = await import('@/lib/auth-api');
+    vi.mocked(requestPasswordReset).mockRejectedValueOnce(
+      new AuthApiError('Request failed with status 429', 429)
+    );
+
+    render(<ForgotPasswordPage />);
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'user@example.com' },
+    });
+    fireEvent.submit(screen.getByRole('button').closest('form') as HTMLElement);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('errorTooManyAttempts');
+    expect(screen.queryByText('checkInbox')).not.toBeInTheDocument();
+  });
 });
