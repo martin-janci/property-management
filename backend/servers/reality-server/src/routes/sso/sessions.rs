@@ -42,6 +42,33 @@ pub(super) const PENDING_SSO_SESSION_TTL_MINUTES: i64 = 10;
 /// legitimate concurrent-login volume.
 pub(super) const MAX_PENDING_SSO_SESSIONS: usize = 50_000;
 
+/// Hard cap on pending PKCE SSO login sessions held in memory for a *single*
+/// client IP bucket (see `client_ip_bucket`).
+///
+/// The global cap ([`MAX_PENDING_SSO_SESSIONS`]) bounds total memory, but it
+/// evicts the globally-oldest entries regardless of *who* created them — so a
+/// single source hammering the unauthenticated `/login` endpoint (which has no
+/// rate limiter in front of it) can fill the map and push *other users'*
+/// legitimate in-flight pending sessions past the global eviction frontier.
+/// A pending session lives in the map from `sso_login` until its `sso_callback`
+/// redeems it (the OAuth round-trip), so an evicted legitimate session makes the
+/// victim's callback fail with `invalid_state` — a login-availability DoS that
+/// the global cap alone does not stop.
+///
+/// This per-IP cap closes that gap: [`enforce_pending_sso_session_per_ip_cap`]
+/// evicts only the *flooding* bucket's own oldest sessions, so one noisy source
+/// can occupy at most this many of the map's slots and can never evict another
+/// bucket's session. Mirrors the spoof-resistant per-IP keying already used by
+/// the anonymous-inquiry throttle (`client_ip_bucket` / `inquiry_rate_limiters`).
+///
+/// Chosen generously (100 ≫ any legitimate per-user concurrent-login count, yet
+/// 500× below the global cap so one bucket holds <0.2% of the map). As with the
+/// inquiry throttle, clients that cannot be attributed to a real address collapse
+/// into one shared `"unknown"` bucket and share this quota; a correctly
+/// configured `INQUIRY_TRUSTED_PROXY_HOPS` keeps legitimate clients in their own
+/// buckets.
+pub(super) const MAX_PENDING_SSO_SESSIONS_PER_IP: usize = 100;
+
 /// Drop pending PKCE sessions older than [`PENDING_SSO_SESSION_TTL_MINUTES`]
 /// from `sessions`, relative to `now`.
 ///
@@ -137,4 +164,44 @@ pub(super) fn enforce_pending_sso_session_capacity(
     // more, which is harmless — they are the oldest, nearest TTL expiry — and
     // still satisfies the `<= target` invariant (never fewer than `evict`).
     sessions.retain(|_, s| s.created_at > threshold);
+}
+
+/// Evict the oldest pending sessions *belonging to `ip_bucket`* so that bucket
+/// holds at most `max_per_ip - 1` entries — a per-IP cap complementing the
+/// global [`enforce_pending_sso_session_capacity`] and the TTL sweep.
+///
+/// Robustness / DoS hardening (per-IP fairness): the global cap bounds total
+/// memory but evicts the globally-oldest sessions regardless of origin, so a
+/// flood against the unauthenticated, un-rate-limited `/login` endpoint can push
+/// *other* users' legitimate in-flight sessions past the global eviction frontier
+/// and break their callbacks. This cap bounds any single [`client_ip_bucket`]'s
+/// footprint, so a flooding source can only ever evict *its own* oldest pending
+/// sessions — never a different bucket's.
+///
+/// Called on the mint path (`sso_login`) *before* the insert, so it reduces the
+/// caller's bucket to at most `max_per_ip - 1`, leaving room for the
+/// about-to-be-inserted session without the post-insert per-bucket count
+/// exceeding `max_per_ip`. Eviction is oldest-first within the bucket (same
+/// rationale as the global cap: the oldest are nearest TTL expiry and least
+/// likely to still redeem). A `max_per_ip` of 0 drops every session for the
+/// bucket (defensive).
+///
+/// Performance: like the global cap this uses an O(n) [`select_nth_unstable`]
+/// over only the matching bucket's `created_at` stamps (`Copy`, no key clone)
+/// plus a single [`std::collections::HashMap::retain`]. The mint path already
+/// does an unconditional O(n) TTL sweep per call, so this adds no new asymptotic
+/// cost, and it collects stamps for one bucket only (bounded by `max_per_ip`
+/// once the cap holds), not the whole map.
+///
+/// [`client_ip_bucket`]: crate::routes::inquiries::client_ip_bucket
+/// [`select_nth_unstable`]: slice::select_nth_unstable
+pub(super) fn enforce_pending_sso_session_per_ip_cap(
+    sessions: &mut std::collections::HashMap<String, PendingSsoSession>,
+    ip_bucket: uuid::Uuid,
+    max_per_ip: usize,
+) {
+    // Stub — real eviction logic lands in the following `fix:` commit. The
+    // per-IP regression test fails against this no-op (it does not cap the
+    // bucket), proving the guard is what closes the gap.
+    let _ = (sessions, ip_bucket, max_per_ip);
 }
