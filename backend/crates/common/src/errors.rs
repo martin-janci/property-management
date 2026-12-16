@@ -146,6 +146,43 @@ impl AppError {
 mod tests {
     use super::*;
 
+    // ---- sanitized_db_error (shared PM-call error sanitizer) ----
+
+    /// Regression: a repository / database ("PM-call") error must be mapped to
+    /// a generic, sanitized response body. The raw error text — which can
+    /// expose SQL, schema, column or constraint names — must NEVER reach the
+    /// client. The detail is logged server-side instead. Mirrors the per-module
+    /// `db_error_response` leak test in `api-server/src/routes/signatures.rs`,
+    /// now that the sanitizer is shared so handlers reuse one implementation.
+    #[test]
+    fn sanitized_db_error_does_not_leak_raw_error() {
+        // Mimic a sqlx error string carrying internal schema detail.
+        let raw = "error returned from database: column \
+                   \"lease_documents.extraction_secret\" does not exist";
+        let (status, axum::Json(body)) = sanitized_db_error("unit test", raw);
+
+        assert_eq!(status, axum::http::StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(body.code, "DATABASE_ERROR");
+        // The generic, fixed message is returned verbatim...
+        assert_eq!(body.message, "A database error occurred");
+        // ...and none of the raw internal detail leaks into the response body.
+        assert!(
+            !body.message.contains("lease_documents"),
+            "raw schema detail leaked into response body: {}",
+            body.message
+        );
+        assert!(
+            !body.message.contains("column"),
+            "raw SQL detail leaked into response body: {}",
+            body.message
+        );
+        assert!(
+            !body.message.contains("does not exist"),
+            "raw DB error text leaked into response body: {}",
+            body.message
+        );
+    }
+
     // ---- ErrorResponse builders ----
 
     #[test]
