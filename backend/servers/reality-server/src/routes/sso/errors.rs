@@ -1,0 +1,120 @@
+//! SSO callback step-failure → sanitized client-response mapping.
+//!
+//! The SSO callback and the sibling JSON handlers (mobile token exchange /
+//! validation, session sync) share one failure policy: log the full underlying
+//! error server-side and return only a fixed, generic message under a stable
+//! machine-readable `code`, never leaking persistence detail (sqlx/Postgres
+//! schema names, driver state) or the verbatim PM OAuth/userinfo provider body
+//! to an unauthenticated caller. The helpers below encode that policy —
+//! [`sso_callback_sanitized_error`] (the shared base), its `500`
+//! persistence-step specialization [`sso_callback_internal_error`], the
+//! transport-outage classifier [`pm_call_failed_unreachable`], and the PM-call
+//! mapper [`sso_callback_pm_call_error`] that turns an outage into a retryable
+//! `503` and any other failure into the step-specific `400`.
+//!
+//! Split out of `sso/mod.rs` for navigability; the items below are re-exported
+//! from the parent module so call sites and tests still reach them as
+//! `routes::sso::{sso_callback_sanitized_error, sso_callback_internal_error,
+//! pm_call_failed_unreachable, sso_callback_pm_call_error}`. Behaviour is
+//! unchanged — items moved verbatim.
+
+use axum::{http::StatusCode, Json};
+
+use super::SsoError;
+
+/// Map a failed SSO-callback step into a sanitized client response: log the
+/// full underlying error server-side and return only the fixed, generic
+/// `client_message` to the caller under the stable machine-readable `code`.
+///
+/// SECURITY: the underlying error (`e`) from these steps routinely carries
+/// detail that must never reach an unauthenticated SSO caller — sqlx/Postgres
+/// schema information (table, column and constraint names, driver messages)
+/// from the persistence steps, and the verbatim upstream/provider response body
+/// from the PM OAuth token-exchange and userinfo calls (see
+/// `exchange_code_for_tokens` / `get_user_info`, which wrap the raw provider
+/// text). We log it server-side (so operators can still diagnose the failure)
+/// and return only the generic `client_message` in the body. Mirrors the
+/// log-then-generic convention used elsewhere in the reality-server routes
+/// (e.g. `users.rs`, `inactive_pm_token_response`).
+///
+/// `status` is the HTTP status for the client (upstream failures stay a `400`;
+/// persistence failures are a `500` via [`sso_callback_internal_error`]).
+pub(super) fn sso_callback_sanitized_error(
+    status: StatusCode,
+    code: &'static str,
+    client_message: &'static str,
+    e: &dyn std::fmt::Display,
+) -> (StatusCode, Json<SsoError>) {
+    tracing::error!(error = %e, code, status = %status, "SSO callback step failed");
+    (status, Json(SsoError::new(code, client_message)))
+}
+
+/// `500` specialization of [`sso_callback_sanitized_error`] for SSO
+/// persistence-step failures (user upsert, session creation). Used by every
+/// SSO JSON handler that persists via a DB-backed service — the OAuth callback
+/// as well as the mobile token exchange / validation and session-sync handlers
+/// — so a raw `sqlx`/`anyhow` DB error (table, column and constraint names,
+/// sometimes pool/TLS state) is logged server-side but never interpolated into
+/// the client-facing `SsoError` body.
+pub(super) fn sso_callback_internal_error(
+    code: &'static str,
+    client_message: &'static str,
+    e: &dyn std::fmt::Display,
+) -> (StatusCode, Json<SsoError>) {
+    sso_callback_sanitized_error(StatusCode::INTERNAL_SERVER_ERROR, code, client_message, e)
+}
+
+/// Classify whether a PM OAuth/SSO call failure means the PM identity provider
+/// was *unreachable* — the TCP connect was refused, DNS/TLS failed, or the
+/// connect-/request-timeout fired — as opposed to PM actively *rejecting* the
+/// request with a non-2xx OAuth error response.
+///
+/// A transport failure is a service-availability problem (PM is down or
+/// unreachable), so the SSO callback surfaces it as a retryable
+/// `503 Service Unavailable`. A genuine upstream rejection (bad/expired auth
+/// code) is the caller's problem and stays a `400`. Without this split a PM
+/// outage looked like a client error — telling the browser the sign-in request
+/// itself was malformed and not to retry — i.e. the graceful-fail silently
+/// mis-degraded (task pm-integration-pm-api-client-timeout).
+///
+/// The PM-call helpers return `anyhow::Error`: a transport failure carries a
+/// `reqwest::Error` source (connect/timeout), while a non-2xx rejection is
+/// wrapped as a plain `anyhow!` string with no transport source — so walking the
+/// error chain for a connect/timeout `reqwest::Error` cleanly separates the two.
+pub(super) fn pm_call_failed_unreachable(err: &anyhow::Error) -> bool {
+    err.chain().any(|cause| {
+        cause
+            .downcast_ref::<reqwest::Error>()
+            .is_some_and(|e| e.is_timeout() || e.is_connect())
+    })
+}
+
+/// Map a failed PM identity-provider call in the SSO callback — the OAuth
+/// token exchange (`exchange_code_for_tokens`) or the userinfo fetch
+/// (`get_user_info`) — to a sanitized client response.
+///
+/// Both callback PM calls share one policy: a transport *outage* (see
+/// [`pm_call_failed_unreachable`]) is a retryable `503`
+/// `identity_provider_unavailable`, while any other failure (a genuine upstream
+/// rejection — bad/expired auth code) is the caller's problem and stays a `400`
+/// under the step-specific `fallback_code` / `fallback_message`. Either way the
+/// underlying error is logged server-side and never interpolated into the
+/// client body (via [`sso_callback_sanitized_error`]). Consolidated here so the
+/// two call sites cannot drift in how they classify an outage or phrase the
+/// shared 503.
+pub(super) fn sso_callback_pm_call_error(
+    e: anyhow::Error,
+    fallback_code: &'static str,
+    fallback_message: &'static str,
+) -> (StatusCode, Json<SsoError>) {
+    let (status, code, message) = if pm_call_failed_unreachable(&e) {
+        (
+            StatusCode::SERVICE_UNAVAILABLE,
+            "identity_provider_unavailable",
+            "The identity provider is temporarily unavailable. Please try again.",
+        )
+    } else {
+        (StatusCode::BAD_REQUEST, fallback_code, fallback_message)
+    };
+    sso_callback_sanitized_error(status, code, message, &e)
+}
