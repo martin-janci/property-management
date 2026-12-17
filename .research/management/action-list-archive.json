@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-17T16:36:25Z",
+  "archived_at": "2026-12-17T18:42:16Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -1876,6 +1876,24 @@
       "dev_reconciled": "merged via PR #2871 (squash f21aaebc) 2026-08-28T12:29:07Z"
     },
     {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/lease_abstraction.rs",
+      "action": "api-server routes/lease_abstraction.rs: 253 LOC first-run churn (PR #4135 pm-security typed-400 sweep)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=1 conf=high vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-16T16:28:44Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "last_updated": "2026-12-17T18:42:04Z"
+    },
+    {
       "id": "churn-hotspot-backend/servers/api-server/src/routes/registry.rs",
       "action": "[DROPPED: observational churn signal; implementer found no actionable, IG3-verifiable change] Churn hotspot (new): backend/servers/api-server/src/routes/registry.rs is a top-3 churn file this run — watch for instability",
       "owner_role": "pm-tech-lead",
@@ -2197,6 +2215,24 @@
         "merged_at": "2026-09-01T02:25:09Z",
         "at": "2026-09-01T02:32:43Z"
       }
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/mod.rs",
+      "action": "reality-server routes/sso/mod.rs: churn-hotspot (cumulative re-emit, runs_seen=2→3; 3rd seam carved via #4139)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=0 conf=high vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-16T16:28:44Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 0,
+        "vector": "refactor"
+      },
+      "last_updated": "2026-12-17T18:42:04Z"
     },
     {
       "id": "churn-hotspot-backend/servers/reality-server/src/services/search_alert_drainer.rs",
@@ -4363,6 +4399,25 @@
         "merged_at": "2026-11-10T20:29:12Z",
         "at": "2026-11-10T20:42:08Z"
       }
+    },
+    {
+      "id": "code-review-api-core-auth-argon2-params-expect-panic",
+      "action": "api core auth argon2 params expect panic",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:27:26Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:27:26Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-01"
+      },
+      "last_updated": "2026-12-17T18:42:04Z"
     },
     {
       "id": "code-review-api-core-bg-workers-unsupervised",
@@ -7080,6 +7135,25 @@
         "merged_at": "2026-11-14T06:37:47Z",
         "at": "2026-11-14T06:40:27Z"
       }
+    },
+    {
+      "id": "code-review-api-handlers-budgets-raw-db-leak",
+      "action": "[dup-already-on-dev] api handlers budgets raw db leak",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:27:26Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:27:26Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-09-27"
+      },
+      "last_updated": "2026-12-17T18:42:04Z"
     },
     {
       "id": "code-review-api-handlers-capabilities-list-cross-org",
@@ -11042,6 +11116,25 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-nfc-validuntil-expiry-fail-open",
+      "action": "mobile rn nfc validuntil expiry fail open",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:27:26Z (tier1d mobile-rn score=3 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:27:26Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 3,
+        "vector": "bug",
+        "generated": "2026-10-01"
+      },
+      "last_updated": "2026-12-17T18:42:04Z"
+    },
+    {
       "id": "code-review-mobile-rn-notifications-still-mock",
       "action": "mobile rn notifications still mock",
       "owner_role": "pm-backend",
@@ -11641,6 +11734,25 @@
         "at": "2026-07-08T00:11:16Z",
         "ref": "#2153"
       }
+    },
+    {
+      "id": "code-review-mobile-rn-scanhistory-unguarded-parse",
+      "action": "[dup-already-on-dev] mobile rn scanhistory unguarded parse",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:27:26Z (tier1d mobile-rn score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:27:26Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-01"
+      },
+      "last_updated": "2026-12-17T18:42:04Z"
     },
     {
       "id": "code-review-mobile-rn-screens-mock-data",
@@ -39908,6 +40020,18 @@
         "merged_at": "2026-12-12T04:26:14Z",
         "at": "2026-12-12T06:31:34Z"
       }
+    },
+    {
+      "id": "pm-data-propose-an-optional-product-usage-kpi-story-announcement-read-and-ackn",
+      "action": "Propose an optional product-usage KPI story (announcement read and acknowledge rates, onboarding completion, notification opt-outs) with an event spec of name, trigger, properties and owner, for the next sprint. Do not slot it into the current hardening sprint",
+      "owner_role": "pm-data",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16",
+      "last_updated": "2026-12-17T18:42:04Z"
     },
     {
       "id": "pm-devops-app-tsx-merge-queue-confirm",
