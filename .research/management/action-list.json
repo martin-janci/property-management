@@ -1432,23 +1432,6 @@
       "source": "pm-analysis 2026-12-16"
     },
     {
-      "id": "code-review-reality-server-sync-backend-err-dupe-session",
-      "action": "reality-server sync_session mints a duplicate live session on refresh_session SessionLookupError::Backend (DB outage) — PR #4125 backend-outage-not-401 hardening only applied to get_session/refresh_session",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=2 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-16T16:28:44Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "churn-hotspot-backend/servers/api-server/src/routes/lease_abstraction.rs",
       "action": "api-server routes/lease_abstraction.rs: 253 LOC first-run churn (PR #4135 pm-security typed-400 sweep)",
       "owner_role": "pm-tech-lead",

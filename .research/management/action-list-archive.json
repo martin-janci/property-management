@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-17T02:35:00Z",
+  "archived_at": "2026-12-17T10:40:27Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -23567,6 +23567,30 @@
         "merged_pr": 3553,
         "merged_at": "2026-11-16T04:30:45Z",
         "at": "2026-11-16T08:38:19Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-sync-backend-err-dupe-session",
+      "action": "reality-server sync_session mints a duplicate live session on refresh_session SessionLookupError::Backend (DB outage) — PR #4125 backend-outage-not-401 hardening only applied to get_session/refresh_session",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=2 conf=high vector=bug) | gc1-reconcile 2026-12-17T10:40:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-16T16:28:44Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4158,
+        "merged_at": "2026-12-17T08:38:32Z",
+        "at": "2026-12-17T10:40:27Z"
       }
     },
     {
