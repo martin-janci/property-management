@@ -368,6 +368,7 @@ mod introspect_negcache_tests {
             "cid",
             "secret",
             token,
+            false,
         )
         .await;
         assert!(result.is_err(), "a PM 5xx must surface as an error");
@@ -392,6 +393,7 @@ mod introspect_negcache_tests {
             "cid",
             "secret",
             token,
+            false,
         )
         .await;
         assert!(result.is_err());
@@ -417,6 +419,7 @@ mod introspect_negcache_tests {
             "cid",
             "secret",
             token,
+            false,
         )
         .await
         .expect("2xx introspection must succeed");
@@ -440,6 +443,7 @@ mod introspect_negcache_tests {
             "cid",
             "secret",
             token,
+            false,
         )
         .await
         .expect("2xx introspection must succeed");
@@ -448,6 +452,165 @@ mod introspect_negcache_tests {
         let cached = cache.get(token).await.expect("active result is cached");
         assert!(cached.active);
         assert_eq!(cached.sub.as_deref(), Some("u-1"));
+    }
+}
+
+// ============ Token-cache invalidation tests (pm-security) ============
+//
+// Regression guard for finding
+// `code-review-reality-server-sso-token-cache-no-invalidate`: the SSO token
+// validation cache short-circuits PM introspection for up to its 60 s TTL, but
+// had no invalidation path — a token cached as `active=true` stayed "valid" for
+// the whole TTL even after PM revoked it. `introspect_pm_token_inner`'s
+// `force_refresh` flag (used by the `sync_session` revocation-propagation path
+// via `introspect_pm_token_fresh`) evicts the stale entry BEFORE the cache read
+// so revocation is observed immediately. These tests are DB-free: they drive the
+// introspection core directly against a stubbed PM endpoint whose verdict flips
+// from active to inactive, proving (a) the stale positive is evicted and the
+// live revoked state is observed under `force_refresh`, and (b) the contrast —
+// without it a cached positive short-circuits PM, which is exactly the stale
+// behaviour the sync path must not exhibit.
+#[cfg(test)]
+mod token_cache_invalidation_tests {
+    use super::super::introspect_pm_token_inner;
+    use crate::state::TokenValidationCache;
+    use axum::{extract::State, http::StatusCode, routing::post, Router};
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc,
+    };
+
+    /// Spin a PM introspection stub whose verdict flips from `active=true` on the
+    /// first call to `active=false` on every call after — modelling a token that
+    /// is live when first validated and then revoked in PM. Returns the
+    /// introspection URL and a hit counter so tests can assert whether PM was
+    /// actually re-called (cache bypassed) or short-circuited (cache served).
+    async fn spawn_flipping_pm_stub() -> (String, Arc<AtomicUsize>) {
+        let counter = Arc::new(AtomicUsize::new(0));
+        let app = Router::new()
+            .route(
+                "/introspect",
+                post(|State(counter): State<Arc<AtomicUsize>>| async move {
+                    let n = counter.fetch_add(1, Ordering::SeqCst);
+                    if n == 0 {
+                        (StatusCode::OK, r#"{"active":true,"sub":"u-1"}"#)
+                    } else {
+                        (StatusCode::OK, r#"{"active":false}"#)
+                    }
+                }),
+            )
+            .with_state(counter.clone());
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind stub");
+        let addr = listener.local_addr().expect("addr");
+        tokio::spawn(async move {
+            let _ = axum::serve(listener, app).await;
+        });
+        (format!("http://{addr}/introspect"), counter)
+    }
+
+    /// The core guard: a token cached as active (a stale positive after PM
+    /// revokes it) must be EVICTED and re-checked when `force_refresh` is set, so
+    /// the revocation is observed immediately instead of after the full TTL.
+    #[tokio::test]
+    async fn force_refresh_evicts_stale_positive_and_observes_revocation() {
+        let (url, hits) = spawn_flipping_pm_stub().await;
+        let cache = TokenValidationCache::new(60, 100);
+        let client = reqwest::Client::new();
+        let token = "tok-revoked-after-cache";
+
+        // 1. First introspection (cached path) records the live active verdict.
+        let first = introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, false)
+            .await
+            .expect("first introspection succeeds");
+        assert!(first.active, "PM initially reports the token active");
+        assert!(
+            cache.get(token).await.map(|c| c.active).unwrap_or(false),
+            "the active verdict is cached — this is the stale-positive that would \
+             otherwise outlive a revocation for the TTL",
+        );
+
+        // 2. The token is now revoked in PM. A cached read would still return the
+        //    stale `active=true`; `force_refresh` must evict it first and re-call
+        //    PM, which now reports the token inactive.
+        let second = introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, true)
+            .await
+            .expect("second introspection succeeds");
+        assert!(
+            !second.active,
+            "force_refresh must evict the stale positive and observe the revoked token",
+        );
+        assert_eq!(
+            hits.load(Ordering::SeqCst),
+            2,
+            "force_refresh must actually re-call PM, not short-circuit on the cache",
+        );
+
+        // 3. The evicted entry is replaced with the authoritative inactive
+        //    verdict (a genuine `active=false` is cacheable per RFC 7662).
+        assert!(
+            !cache
+                .get(token)
+                .await
+                .expect("the refreshed verdict is cached")
+                .active,
+            "after the forced refresh the cache reflects the live inactive state",
+        );
+    }
+
+    /// Contrast: WITHOUT `force_refresh` a cached positive short-circuits PM —
+    /// the exact stale-token behaviour the revocation path must avoid. Pins the
+    /// baseline so the force-refresh guard above is meaningful (proves the stub's
+    /// flip is real and that the cache really would hide the revocation).
+    #[tokio::test]
+    async fn cached_positive_short_circuits_without_force_refresh() {
+        let (url, hits) = spawn_flipping_pm_stub().await;
+        let cache = TokenValidationCache::new(60, 100);
+        let client = reqwest::Client::new();
+        let token = "tok-cached-positive";
+
+        let first = introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, false)
+            .await
+            .expect("first introspection succeeds");
+        assert!(first.active);
+
+        // The token has been revoked in PM (the stub would now say inactive), but
+        // the cached positive is served without a second PM call.
+        let second =
+            introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, false)
+                .await
+                .expect("second introspection succeeds");
+        assert!(
+            second.active,
+            "a cached positive is served verbatim — PM is not re-consulted",
+        );
+        assert_eq!(
+            hits.load(Ordering::SeqCst),
+            1,
+            "PM must be called exactly once; the cache served the second read",
+        );
+    }
+
+    /// The cache primitive itself: `invalidate` removes a stored entry so a
+    /// subsequent `get` is a miss. Direct unit coverage of the (previously
+    /// dead-code) eviction method the revocation path now relies on.
+    #[tokio::test]
+    async fn invalidate_evicts_a_cached_entry() {
+        let cache = TokenValidationCache::new(60, 100);
+        let token = "tok-to-evict";
+
+        cache.set(token, true, Some("u-9".to_string()), None).await;
+        assert!(
+            cache.get(token).await.is_some(),
+            "entry is present after set",
+        );
+
+        cache.invalidate(token).await;
+        assert!(
+            cache.get(token).await.is_none(),
+            "invalidate must evict the entry so the next lookup is a miss",
+        );
     }
 }
 
