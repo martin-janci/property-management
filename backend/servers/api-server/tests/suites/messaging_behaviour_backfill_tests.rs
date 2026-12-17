@@ -305,3 +305,61 @@ async fn messaging_happy_paths(pool: PgPool) {
         .await;
     assert_eq!(download_req.status, StatusCode::SERVICE_UNAVAILABLE);
 }
+
+// ---------------------------------------------------------------------------
+// Regression: blocking an already-blocked user returns a sanitized error.
+//
+// The repository signals the already-blocked case with an internal
+// `SqlxError::Protocol` sentinel. The block handler must map that to a stable
+// opaque `ALREADY_BLOCKED` 400 and must NOT echo the raw DB error `Display`
+// output (which can carry table/column names, SQL fragments or connection
+// detail) back to the caller — consistent with sibling handlers.
+// ---------------------------------------------------------------------------
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn block_user_already_blocked_returns_sanitized_error(pool: PgPool) {
+    let app = TestApp::new(pool.clone()).await;
+    let org = seed_org(&pool, "block").await;
+    let (alice, alice_email) = seed_user(&pool, "alice").await;
+    let (bob, _bob_email) = seed_user(&pool, "bob").await;
+
+    seed_membership(&pool, org, alice, "org_admin").await;
+    seed_membership(&pool, org, bob, "resident").await;
+
+    let token_a = mint_token(alice, &alice_email);
+
+    // First block succeeds.
+    let first = app
+        .execute(
+            app.post(&format!("/api/v1/messages/users/{bob}/block"))
+                .bearer(&token_a)
+                .header("X-Tenant-ID", &org.to_string())
+                .build(),
+        )
+        .await;
+    assert_eq!(first.status, StatusCode::OK);
+
+    // Second block hits the already-blocked path.
+    let second = app
+        .execute(
+            app.post(&format!("/api/v1/messages/users/{bob}/block"))
+                .bearer(&token_a)
+                .header("X-Tenant-ID", &org.to_string())
+                .build(),
+        )
+        .await;
+    assert_eq!(second.status, StatusCode::BAD_REQUEST);
+    let body = second.json_value();
+    assert_eq!(body["code"], "ALREADY_BLOCKED");
+    assert_eq!(body["message"], "User is already blocked");
+
+    // The response must not leak raw DB/SQLx error internals.
+    let message = body["message"].as_str().unwrap_or_default();
+    assert!(
+        !message.to_lowercase().contains("protocol")
+            && !message.to_lowercase().contains("sqlx")
+            && !message.contains("SELECT")
+            && !message.contains("INSERT"),
+        "sanitized error leaked DB internals: {message}"
+    );
+}
