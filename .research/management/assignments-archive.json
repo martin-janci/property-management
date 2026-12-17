@@ -37649,6 +37649,30 @@
       "merge_attempted_at": "2026-11-28T10:45:17Z"
     },
     {
+      "task_id": "pm-data-audit-retention-and-pii-for-workflow-automation-logs-trigger-data-and",
+      "branch": "auto-impl/pm-data-audit-retention-and-pii-for-work-61915706",
+      "status": "merged",
+      "claimed_at": "2026-12-17T08:30:21Z",
+      "last_updated": "2026-12-17T12:29:34Z",
+      "status_changed_at": "2026-12-17T12:29:34Z",
+      "pr_number": 4160,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4160",
+      "merged_at": "2026-12-17T12:28:20Z",
+      "specialist": "generic",
+      "implementer_summary": "pr=4160 status=done specialist=generic scope_drift=false code_reuse_warn=none note=docs audit note added to docs/data/; PRs #3972/#3973 did NOT change DB-persisted logging; found standing unbounded-retention/PII gap in api-server path, documented 90d/180d retention policy + recommended enforcement ticket; verify green (docs-only) [merged by dispatcher Phase 5.5 REST squash]",
+      "reviewer_summary": "verdict=approve head_oid=f9bde72d7e465e23fcba9ead93bac3ea54e1fb9d note=docs-only (1 added file docs/data/workflow-automation-log-retention-pii.md, no code/schema); claims verified on origin/dev; CI green; review post skipped (gh pr porcelain 403)",
+      "last_reviewed_oid": "f9bde72d7e465e23fcba9ead93bac3ea54e1fb9d",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-17T10:40:43Z",
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "pm-data-backfill-kpi-definitions-stories-2026-11-17",
       "branch": "auto-impl/pm-data-backfill-kpi-definitions-stories-60320845",
       "status": "merged",
@@ -41405,6 +41429,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-start-the-next-watch-module-seam-on-lease-lease-abstraction-rs-253-lin",
+      "branch": "auto-impl/pm-scrum-master-start-the-next-watch-mod-9c2fa335",
+      "status": "merged",
+      "claimed_at": "2026-12-17T08:30:21Z",
+      "last_updated": "2026-12-17T12:37:24Z",
+      "status_changed_at": "2026-12-17T12:37:24Z",
+      "pr_number": 4167,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4167",
+      "merged_at": "2026-12-17T12:37:11Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none(opened-by-dispatcher-as-4167) status=partial specialist=rust-backend scope_drift=true(false-pos:no owner-area map) code_reuse_warn=none note=behaviour-preserving lease_abstraction decomposition into validation.rs submodule (890->772 lines, +7 seam tests); local verify red ONLY on pre-existing esign suite_4 ESIGN_TOKEN_SECRET set_var flake (issue #4168, green in CI); dispatcher opened draft PR for CI adjudication [merged by dispatcher Phase 5.5 REST squash]",
+      "reviewer_summary": "verdict=approve head_oid=e9223f5e06cc9af5ae98e3ac6187dce3d1c1ba45 note=behaviour-preserving-refactor-ci-green-scope-drift-false-positive",
+      "last_reviewed_oid": "e9223f5e06cc9af5ae98e3ac6187dce3d1c1ba45",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-17T12:36:50Z",
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "pm-scrum-master-supervise-report-automation-workers-3794-2026-12-04",
       "branch": "auto-impl/pm-scrum-master-supervise-report-automat-8a583676",
       "status": "merged",
@@ -42247,6 +42295,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-security-promote-the-record-trend-typed-400-4127-into-a-cross-server-policy-any-u-2026-12-15",
+      "branch": "auto-impl/pm-security-promote-the-record-trend-typ-0eed8204",
+      "status": "merged",
+      "claimed_at": "2026-12-17T08:30:21Z",
+      "last_updated": "2026-12-17T12:29:34Z",
+      "status_changed_at": "2026-12-17T12:29:34Z",
+      "pr_number": 4161,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4161",
+      "merged_at": "2026-12-17T12:28:56Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none(opened-by-dispatcher-as-4161) status=partial specialist=rust-backend scope_drift=true code_reuse_warn=none note=api-core unknown-FK->typed-400 sanitizer helper + docs/api/error-sanitize-policy.md; local verify blocked only by pre-existing SSRF dns-rebinding test (HTTPS_PROXY structural, not in diff); api-core green 66 tests; dispatcher opened draft PR so backend.yml CI adjudicates [merged by dispatcher Phase 5.5 REST squash]",
+      "reviewer_summary": "verdict=approve head_oid=1888074a7cb2ea2ac34c4a594425ad9ad553c99a note=additive-api-core-fk-sanitizer-scope-and-reuse-ok-3-tests-ci-green-except-2-shards-inprogress; review-post skipped (422 cannot-approve-own-PR)",
+      "last_reviewed_oid": "1888074a7cb2ea2ac34c4a594425ad9ad553c99a",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "pm-security-restrict-non-manager-person-month-reads-2026-11-25",
@@ -46976,5 +47048,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-17T08:40:40Z"
+  "archived_at": "2026-12-17T12:37:32Z"
 }
