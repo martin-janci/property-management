@@ -1180,9 +1180,17 @@ async fn block_user(
     )
     .await
     .map_err(|e| match e {
+        // The repository signals the already-blocked case via a sentinel
+        // `SqlxError::Protocol`. Map it to a stable, sanitized 400 — never
+        // echo the raw DB error `Display` output back to the caller (it can
+        // carry table/column names, SQL fragments or connection detail).
+        // This mirrors how sibling handlers return fixed opaque messages.
         SqlxError::Protocol(msg) if msg.contains("already blocked") => (
             StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::new("ALREADY_BLOCKED", msg)),
+            Json(ErrorResponse::new(
+                "ALREADY_BLOCKED",
+                "User is already blocked",
+            )),
         ),
         _ => db_error(e),
     })?;
