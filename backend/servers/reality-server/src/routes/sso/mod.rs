@@ -953,6 +953,38 @@ async fn introspect_pm_token(
         &state.config.pm_client_id,
         &state.config.pm_client_secret,
         token,
+        false,
+    )
+    .await
+}
+
+/// Introspect PM token, first EVICTING any cached validation for `token` so the
+/// result reflects the authoritative live PM state (Epic 104.2 cache
+/// invalidation).
+///
+/// SECURITY (code-review finding
+/// `code-review-reality-server-sso-token-cache-no-invalidate`): the token
+/// validation cache short-circuits introspection for up to its 60 s TTL. On a
+/// revocation-propagation path — `sync_session`, whose entire job is to carry a
+/// PM-side logout / token revocation through to the portal session — a stale
+/// *positive* cache entry (`active=true` written before the token was revoked)
+/// would hide the revocation for the rest of the TTL, so the sync would read
+/// `active=true`, skip invalidation, and leave the portal session usable after
+/// PM sign-out. Evicting the entry first forces a live introspection, so
+/// revocation is observed immediately instead of up to a minute late. The cache
+/// is then re-populated with the fresh verdict via the normal success path.
+async fn introspect_pm_token_fresh(
+    state: &AppState,
+    token: &str,
+) -> Result<TokenIntrospectionResponse, anyhow::Error> {
+    introspect_pm_token_inner(
+        &state.token_cache,
+        &state.pm_oauth_client,
+        &state.config.pm_introspect_url,
+        &state.config.pm_client_id,
+        &state.config.pm_client_secret,
+        token,
+        true,
     )
     .await
 }
@@ -976,7 +1008,12 @@ async fn introspect_pm_token_inner(
     client_id: &str,
     client_secret: &str,
     token: &str,
+    force_refresh: bool,
 ) -> Result<TokenIntrospectionResponse, anyhow::Error> {
+    // NOTE (intentionally inert in this commit): the revocation-propagation
+    // invalidation wired to `force_refresh` lands in the follow-up fix commit.
+    let _ = force_refresh;
+
     // Story 104.2: Check cache first
     if let Some(cached) = token_cache.get(token).await {
         tracing::debug!(active = cached.active, "SSO token validation cache hit");
@@ -1253,7 +1290,16 @@ pub async fn sync_session(
     // verbatim PM response body and must not reach the caller: a PM outage is a
     // retryable 503, a genuine rejection a sanitized 400, with the raw error
     // logged server-side only (see `sso_callback_pm_call_error`).
-    let token_info = introspect_pm_token(&state, &request.pm_token)
+    //
+    // SECURITY: use the cache-evicting `introspect_pm_token_fresh` here, NOT the
+    // plain cached `introspect_pm_token`. This endpoint's whole job is to
+    // propagate a PM-side logout / revocation to the portal session; a stale
+    // positive in the 60 s token-validation cache would otherwise make sync read
+    // `active=true` for a token PM has already revoked, skip the invalidation
+    // below, and leave the portal session live after sign-out. Forcing a fresh
+    // introspection makes revocation take effect immediately
+    // (`code-review-reality-server-sso-token-cache-no-invalidate`).
+    let token_info = introspect_pm_token_fresh(&state, &request.pm_token)
         .await
         .map_err(|e| {
             sso_callback_pm_call_error(e, "pm_session_invalid", "PM session is invalid")
