@@ -2,7 +2,7 @@
 //! AI Lease Abstraction & Document Intelligence for automated extraction of key terms.
 
 use crate::state::AppState;
-use api_core::extractors::{AuthUser, TenantAuthUser};
+use api_core::extractors::TenantAuthUser;
 use axum::{
     extract::{Path, Query, State},
     http::StatusCode,
@@ -14,40 +14,12 @@ use db::models::lease_abstraction::{
     ApproveExtraction, CreateExtractionCorrection, CreateLeaseDocument, CreateLeaseExtraction,
     ImportExtractionRequest, LeaseDocumentQuery, ProcessDocumentRequest, RejectExtraction,
 };
-use serde::Serialize;
 use serde_json::json;
 use tracing::{info, warn};
 use uuid::Uuid;
 
-type ApiResult<T> = Result<T, (StatusCode, Json<ErrorResponse>)>;
-
-/// Manager-class role, read from the caller's membership (`TenantAuthUser`),
-/// for the mutations of this module.
-fn require_manager(user: &AuthUser) -> ApiResult<()> {
-    if user.role.is_some_and(|r| r.is_manager()) {
-        Ok(())
-    } else {
-        Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::forbidden(
-                "Manager role required for this action",
-            )),
-        ))
-    }
-}
-
-/// Serialize a value to `serde_json::Value`, mapping failures to a 500 response.
-fn to_json_value<T: Serialize>(value: T) -> ApiResult<serde_json::Value> {
-    serde_json::to_value(value).map_err(|e| {
-        tracing::error!(error = %e, context = "lease_abstraction", "response serialization failed");
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            Json(ErrorResponse::internal_error(
-                "Failed to serialize response",
-            )),
-        )
-    })
-}
+mod validation;
+use validation::{require_manager, require_tenant, to_json_value, validate_mime_type, ApiResult};
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -83,12 +55,7 @@ async fn list_documents(
     TenantAuthUser(user): TenantAuthUser,
     Query(query): Query<LeaseDocumentQuery>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     match s.lease_abstraction_repo.list_documents(org_id, query).await {
         Ok(documents) => Ok(Json(json!({ "documents": documents }))),
@@ -104,25 +71,11 @@ async fn upload_document(
     Json(req): Json<CreateLeaseDocument>,
 ) -> ApiResult<Json<serde_json::Value>> {
     require_manager(&user)?;
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
     let user_id = user.user_id;
 
     // Validate mime type
-    let allowed_types = ["application/pdf", "image/png", "image/jpeg", "image/tiff"];
-    if !allowed_types.contains(&req.mime_type.as_str()) {
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request(&format!(
-                "Unsupported file type: {}. Supported types: PDF, PNG, JPEG, TIFF",
-                req.mime_type
-            ))),
-        ));
-    }
+    validate_mime_type(&req.mime_type)?;
 
     // Validate unit belongs to organization if provided
     if let Some(unit_id) = req.unit_id {
@@ -186,12 +139,7 @@ async fn get_document(
     TenantAuthUser(user): TenantAuthUser,
     Path(id): Path<Uuid>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     match s.lease_abstraction_repo.get_document(id, org_id).await {
         Ok(Some(doc)) => Ok(Json(to_json_value(doc)?)),
@@ -210,12 +158,7 @@ async fn delete_document(
     Path(id): Path<Uuid>,
 ) -> ApiResult<Json<serde_json::Value>> {
     require_manager(&user)?;
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     match s.lease_abstraction_repo.delete_document(id, org_id).await {
         Ok(true) => Ok(Json(json!({ "deleted": true }))),
@@ -235,12 +178,7 @@ async fn process_document(
     Json(req): Json<ProcessDocumentRequest>,
 ) -> ApiResult<Json<serde_json::Value>> {
     require_manager(&user)?;
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     // Verify document belongs to organization
     let doc = s
@@ -382,12 +320,7 @@ async fn list_extractions(
     TenantAuthUser(user): TenantAuthUser,
     Path(document_id): Path<Uuid>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     // Verify document belongs to organization
     let doc = s
@@ -415,12 +348,7 @@ async fn get_extraction(
     TenantAuthUser(user): TenantAuthUser,
     Path(id): Path<Uuid>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     match s
         .lease_abstraction_repo
@@ -442,12 +370,7 @@ async fn get_extraction_fields(
     TenantAuthUser(user): TenantAuthUser,
     Path(id): Path<Uuid>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     match s
         .lease_abstraction_repo
@@ -475,12 +398,7 @@ async fn approve_extraction(
     Json(req): Json<ApproveExtraction>,
 ) -> ApiResult<Json<serde_json::Value>> {
     require_manager(&user)?;
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
     let user_id = user.user_id;
 
     // Verify extraction belongs to organization
@@ -546,12 +464,7 @@ async fn reject_extraction(
     Json(req): Json<RejectExtraction>,
 ) -> ApiResult<Json<serde_json::Value>> {
     require_manager(&user)?;
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
     let user_id = user.user_id;
 
     // Verify extraction belongs to organization
@@ -609,12 +522,7 @@ async fn list_corrections(
     TenantAuthUser(user): TenantAuthUser,
     Path(id): Path<Uuid>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     // Verify extraction belongs to organization
     let extraction = s
@@ -642,12 +550,7 @@ async fn add_correction(
     Json(req): Json<CreateExtractionCorrection>,
 ) -> ApiResult<Json<serde_json::Value>> {
     require_manager(&user)?;
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
     let user_id = user.user_id;
 
     // Verify extraction belongs to organization
@@ -693,12 +596,7 @@ async fn validate_import(
     Json(req): Json<ImportExtractionRequest>,
 ) -> ApiResult<Json<serde_json::Value>> {
     require_manager(&user)?;
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     // Verify extraction belongs to organization
     let extraction = s
@@ -762,12 +660,7 @@ async fn import_to_lease(
     Json(req): Json<ImportExtractionRequest>,
 ) -> ApiResult<Json<serde_json::Value>> {
     require_manager(&user)?;
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
     let user_id = user.user_id;
 
     // Verify extraction belongs to organization
@@ -852,12 +745,7 @@ async fn list_imports(
     State(s): State<AppState>,
     TenantAuthUser(user): TenantAuthUser,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     match s.lease_abstraction_repo.list_imports(org_id).await {
         Ok(imports) => Ok(Json(json!({ "imports": imports }))),
@@ -871,12 +759,7 @@ async fn get_import(
     TenantAuthUser(user): TenantAuthUser,
     Path(id): Path<Uuid>,
 ) -> ApiResult<Json<serde_json::Value>> {
-    let org_id = user.tenant_id.ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(ErrorResponse::bad_request("Tenant context required")),
-        )
-    })?;
+    let org_id = require_tenant(&user)?;
 
     match s.lease_abstraction_repo.get_import(id, org_id).await {
         Ok(Some(import)) => Ok(Json(to_json_value(import)?)),
