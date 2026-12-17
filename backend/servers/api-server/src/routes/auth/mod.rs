@@ -2208,6 +2208,35 @@ mod inactive_revoke_outcome_tests {
     }
 }
 
+#[cfg(test)]
+mod logout_revoke_outcome_tests {
+    use super::logout_revoke_outcome;
+
+    /// Regression for code-review finding
+    /// `code-review-api-handlers-auth-refresh-revoke-swallowed`: `/logout`
+    /// revoked the presented refresh token with
+    /// `if let Err(e) = revoke_token(..).await { error!(..) } else { .. }` and
+    /// then unconditionally returned `200`, so a DB failure left the session
+    /// live while the caller was told logout succeeded. The outcome of a failed
+    /// revoke must surface as an error so the handler returns `500` instead of
+    /// reporting success.
+    #[test]
+    fn db_error_is_surfaced_not_swallowed() {
+        assert!(
+            logout_revoke_outcome(Err(sqlx::Error::PoolClosed)).is_err(),
+            "a DB failure while revoking a found session's token on logout must be surfaced, not swallowed"
+        );
+    }
+
+    /// A successful revoke — whether a row was revoked (`true`) or the token was
+    /// already revoked / absent (`false`) — is not an error; logout returns 200.
+    #[test]
+    fn revoke_success_is_ok() {
+        assert!(logout_revoke_outcome(Ok(true)).is_ok());
+        assert!(logout_revoke_outcome(Ok(false)).is_ok());
+    }
+}
+
 // ============ Login-time 2FA gate unit tests ============
 // Regression coverage for code-review finding
 // `code-review-api-handlers-auth-2fa-flag-fail-false`: a failed 2FA-record
