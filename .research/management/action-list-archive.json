@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-17T14:31:10Z",
+  "archived_at": "2026-12-17T16:36:25Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -41108,6 +41108,27 @@
       "first_open_at": "2026-12-04T04:14:00Z"
     },
     {
+      "id": "pm-qa-ci-migration-uniqueness-lint-2026-12-04-retry1",
+      "action": "[ALREADY-IMPLEMENTED on dev: backend/scripts/check-migration-versions.sh in required check job (PR #1755); the real 00252 fix is PR #4006] Add a CI lint that greps backend/migrations/ for duplicate four-digit version prefixes and fails backend.yml — prevents #3996 dup 00252 class from reaching main again [retry 1/2 of failed pm-qa-ci-migration-uniqueness-lint-2026-12-04]",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-16T16:28:44Z (retry_of=pm-qa-ci-migration-uniqueness-lint-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-05T02:35:12Z) | gc1-reconcile 2026-12-17T16:26:24Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-16T16:28:44Z",
+      "retry_of": "pm-qa-ci-migration-uniqueness-lint-2026-12-04",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-17T16:26:24Z"
+      }
+    },
+    {
       "id": "pm-qa-close-issue-1332-if-ci-green",
       "action": "[DISPATCHER-RECONCILE 2026-06-18T02:14:47Z: work already on dev; assignment terminal in archive] Close issue #1332 if dev CI now green after PR #1379 unblock",
       "owner_role": "pm-scrum-master",
@@ -43817,6 +43838,25 @@
         "merged_pr": 2844,
         "merged_at": "2026-08-25T08:43:37Z",
         "at": "2026-08-25T10:23:31Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15",
+      "action": "Watch migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025, 7–12d, carbon-copies) — pick one canonical PR, close the other four pointing at it; schedule the CI duplicate-migration-prefix guard (pm-backend-add-ci-guard-* action-list row) ahead of them",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15 | gc1-reconcile 2026-12-17T16:26:24Z",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-17T16:26:24Z"
       }
     },
     {
