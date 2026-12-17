@@ -587,8 +587,45 @@ async fn add_correction(
 // LEASE IMPORT (Story 133.4)
 // =============================================================================
 
-/// Validate extraction before import.
+/// Verify that `unit_id` resolves to a unit whose building belongs to
+/// `org_id`.
+///
+/// Returns `404 Not Found` when the unit does not exist and `403 Forbidden`
+/// when it belongs to a different organization — identical status codes and
+/// messages to the previously inlined checks in the import handlers.
 #[allow(deprecated)]
+async fn verify_unit_in_org(s: &AppState, unit_id: Uuid, org_id: Uuid) -> ApiResult<()> {
+    let unit = s
+        .unit_repo
+        .find_by_id(unit_id)
+        .await
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?
+        .ok_or_else(|| {
+            (
+                StatusCode::NOT_FOUND,
+                Json(ErrorResponse::not_found("Unit not found")),
+            )
+        })?;
+
+    let building = s
+        .building_repo
+        .find_by_id(unit.building_id)
+        .await
+        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
+
+    if !building.is_some_and(|b| b.organization_id == org_id) {
+        return Err((
+            StatusCode::FORBIDDEN,
+            Json(ErrorResponse::forbidden(
+                "Unit does not belong to your organization",
+            )),
+        ));
+    }
+
+    Ok(())
+}
+
+/// Validate extraction before import.
 async fn validate_import(
     State(s): State<AppState>,
     TenantAuthUser(user): TenantAuthUser,
@@ -612,33 +649,7 @@ async fn validate_import(
         })?;
 
     // Verify unit belongs to organization
-    let unit = s
-        .unit_repo
-        .find_by_id(req.unit_id)
-        .await
-        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
-
-    let unit = unit.ok_or_else(|| {
-        (
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::not_found("Unit not found")),
-        )
-    })?;
-
-    let building = s
-        .building_repo
-        .find_by_id(unit.building_id)
-        .await
-        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
-
-    if !building.is_some_and(|b| b.organization_id == org_id) {
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::forbidden(
-                "Unit does not belong to your organization",
-            )),
-        ));
-    }
+    verify_unit_in_org(&s, req.unit_id, org_id).await?;
 
     // Validate extraction data
     match s
@@ -652,7 +663,6 @@ async fn validate_import(
 }
 
 /// Import extraction to create a lease.
-#[allow(deprecated)]
 async fn import_to_lease(
     State(s): State<AppState>,
     TenantAuthUser(user): TenantAuthUser,
@@ -687,33 +697,7 @@ async fn import_to_lease(
     }
 
     // Verify unit belongs to organization
-    let unit = s
-        .unit_repo
-        .find_by_id(req.unit_id)
-        .await
-        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
-
-    let unit = unit.ok_or_else(|| {
-        (
-            StatusCode::NOT_FOUND,
-            Json(ErrorResponse::not_found("Unit not found")),
-        )
-    })?;
-
-    let building = s
-        .building_repo
-        .find_by_id(unit.building_id)
-        .await
-        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
-
-    if !building.is_some_and(|b| b.organization_id == org_id) {
-        return Err((
-            StatusCode::FORBIDDEN,
-            Json(ErrorResponse::forbidden(
-                "Unit does not belong to your organization",
-            )),
-        ));
-    }
+    verify_unit_in_org(&s, req.unit_id, org_id).await?;
 
     // Import to lease
     match s
