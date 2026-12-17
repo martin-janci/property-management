@@ -733,7 +733,7 @@ async fn validate_import(
         .await
         .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
-    if building.is_none() || building.as_ref().unwrap().organization_id != org_id {
+    if !building.is_some_and(|b| b.organization_id == org_id) {
         return Err((
             StatusCode::FORBIDDEN,
             Json(ErrorResponse::forbidden(
@@ -813,7 +813,7 @@ async fn import_to_lease(
         .await
         .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
 
-    if building.is_none() || building.as_ref().unwrap().organization_id != org_id {
+    if !building.is_some_and(|b| b.organization_id == org_id) {
         return Err((
             StatusCode::FORBIDDEN,
             Json(ErrorResponse::forbidden(
