@@ -2,6 +2,7 @@
 //! API core functionality: OpenAPI, extractors, middleware.
 
 pub mod cache;
+pub mod errors;
 pub mod extractors;
 pub mod middleware;
 pub mod openapi;
