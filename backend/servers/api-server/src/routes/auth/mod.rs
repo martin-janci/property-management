@@ -1310,6 +1310,20 @@ pub async fn refresh_token(
 
 // ==================== Logout (Story 1.3) ====================
 
+/// Classify the revocation of the presented refresh token during `/logout`.
+///
+/// Unlike the anti-enumeration `Ok(None)` ("token unknown / already revoked")
+/// path — which legitimately returns `200` so the endpoint can't be used to
+/// probe token validity — a *DB failure* while revoking a token that WAS found
+/// must surface as an error so the handler returns `500` instead of reporting a
+/// successful logout for a session that is still live. This mirrors
+/// [`inactive_revoke_outcome`] and the replay fan-out-revoke path: a failed
+/// revoke is propagated, never swallowed via `let _ = ...` / log-and-continue.
+/// `Ok(_)` covers both a freshly-revoked token and one already revoked.
+fn logout_revoke_outcome(result: Result<bool, sqlx::Error>) -> Result<(), sqlx::Error> {
+    result.map(|_| ())
+}
+
 /// Logout request.
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -1358,11 +1372,21 @@ pub async fn logout(
     // Find and revoke the token
     match state.session_repo.find_by_token_hash(&token_hash).await {
         Ok(Some(token)) => {
-            if let Err(e) = state.session_repo.revoke_token(token.id).await {
-                tracing::error!(error = %e, "Failed to revoke token");
-            } else {
-                tracing::info!(user_id = %token.user_id, "User logged out");
+            // The token resolved to a live session, so a revoke failure here
+            // means that session is still valid after we'd otherwise report a
+            // successful logout. Surface it as a 500 rather than swallowing it
+            // via log-and-continue — the anti-enumeration `Ok(None)` path below
+            // still returns 200, so this does not leak token validity (a DB
+            // fault is not an attacker-triggerable oracle).
+            if let Err(e) = logout_revoke_outcome(state.session_repo.revoke_token(token.id).await) {
+                tracing::error!(error = %e, "Failed to revoke token on logout");
+                return Err(err_response(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "LOGOUT_FAILED",
+                    "Failed to complete logout",
+                ));
             }
+            tracing::info!(user_id = %token.user_id, "User logged out");
             // Drop this device's push registration. `device_push_tokens` has
             // no session link, so the device is identified by the token the
             // client sends; the delete is scoped to the session's user, so a
