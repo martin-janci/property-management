@@ -7538,6 +7538,28 @@
       "merge_attempted_at": "2026-11-16T04:28:57Z"
     },
     {
+      "task_id": "code-review-api-handlers-gov-portal-raw-db-leak",
+      "branch": "auto-impl/code-review-api-handlers-gov-portal-raw-3e9fb231",
+      "status": "failed",
+      "claimed_at": "2026-12-17T22:30:18Z",
+      "last_updated": "2026-12-17T22:39:09Z",
+      "status_changed_at": "2026-12-17T22:39:09Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend scope_drift=false code_reuse_warn=none note=already-fixed by #4133 (Dec16): government_portal.rs sanitizes all DB errors (db_error/db_error_body); 0 e.to_string leaks at HEAD; stale, no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-handlers-health-alerts-page-size-uncapped",
       "branch": "auto-impl/code-review-api-handlers-health-alerts-p-d0d96c8f",
       "status": "merged",
@@ -13694,6 +13716,28 @@
       "merge_attempted_at": "2026-11-13T12:43:32Z"
     },
     {
+      "task_id": "code-review-ppt-web-core-errorhandler-raw-message",
+      "branch": "auto-impl/code-review-ppt-web-core-errorhandler-ra-178b3b10",
+      "status": "failed",
+      "claimed_at": "2026-12-17T22:30:18Z",
+      "last_updated": "2026-12-17T22:39:09Z",
+      "status_changed_at": "2026-12-17T22:39:09Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=done specialist=frontend scope_drift=false code_reuse_warn=none note=stale-duplicate: errorHandler already routes user copy through errors.catalogue i18n, raw text DEV-only; fixed on dev by #3095/#3485/#3527/#3644; empty, no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-core-errorhandler-raw-message-i18n-bypass",
       "branch": "auto-impl/code-review-ppt-web-core-errorhandler-ra-a9fcb30e",
       "status": "merged",
@@ -15251,6 +15295,28 @@
       "merged_at": null,
       "specialist": "react-web",
       "implementer_summary": "pr=none status=done — no-op: core-route toast i18n already complete on dev (180 static + 5 dynamic keys resolve across 6 bundles, zero hardcoded toast literals under src/routes); gap closed by already-merged work — redundant retry, nothing to ship",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-ppt-web-core-routes-missing-auth-guard",
+      "branch": "auto-impl/code-review-ppt-web-core-routes-missing-bb045fa1",
+      "status": "failed",
+      "claimed_at": "2026-12-17T22:30:18Z",
+      "last_updated": "2026-12-17T22:39:09Z",
+      "status_changed_at": "2026-12-17T22:39:09Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=done specialist=react-web scope_drift=false code_reuse_warn=none note=stale finding; all 6 groups already wrapped in ProtectedRoute on dev (#3486 & #3606); no diff needed",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": false,
@@ -47390,5 +47456,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-17T20:54:22Z"
+  "archived_at": "2026-12-17T22:39:59Z"
 }
