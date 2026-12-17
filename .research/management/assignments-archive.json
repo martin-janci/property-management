@@ -23199,6 +23199,30 @@
       "merge_attempted_at": "2026-11-16T04:28:57Z"
     },
     {
+      "task_id": "code-review-reality-server-sync-backend-err-dupe-session",
+      "branch": "auto-impl/code-review-reality-server-sync-backend-580f18d8",
+      "status": "merged",
+      "claimed_at": "2026-12-17T02:34:15Z",
+      "last_updated": "2026-12-17T08:40:02Z",
+      "status_changed_at": "2026-12-17T08:40:02Z",
+      "pr_number": 4158,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4158",
+      "merged_at": "2026-12-17T08:38:32Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4158 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=sync_session now fails safe on SessionLookupError::Backend (retryable 500 session_refresh_failed, no dup mint); only NotFound mints. IG3 two-commit red->green proven; verify VERIFY OK against local PG16; draft PR #4158",
+      "reviewer_summary": "verdict=approve head_oid=06b43b234d24dd3c284e92e3184efc226fae2dc0 note=backend-outage-failsafe-correctly-mirrors-#4125-pattern-ig3-test-sound-ci-green; CI green all lanes; nit: still draft",
+      "last_reviewed_oid": "06b43b234d24dd3c284e92e3184efc226fae2dc0",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-17T08:37:08Z",
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-reality-server-url-validator-cgnat-gap",
       "branch": "auto-impl/code-review-reality-server-url-validator-5fdef6af",
       "status": "merged",
@@ -46952,5 +46976,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-17T02:35:00Z"
+  "archived_at": "2026-12-17T08:40:40Z"
 }
