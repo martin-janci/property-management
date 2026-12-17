@@ -1236,17 +1236,6 @@
       "source": "pm-analysis 2026-12-16"
     },
     {
-      "id": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4",
-      "action": "Carry over from 2026-12-15: dispatch the stalled dependabot bumps and #4116/#4110 through the auto-approve gate, and pick one canonical PR from the migration-collision cluster (#4006/#4018/#4019/#4024/#4025), closing the other four",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-16"
-    },
-    {
       "id": "pm-data-confirm-the-00256-delete-legacy-portfolio-trends-rows-with-end-value-i",
       "action": "Confirm the 00256 DELETE (legacy portfolio_trends rows with end_value IS NULL) is acceptable for prod. Record the affected row count and a backup or export note, since the delete cannot be undone",
       "owner_role": "pm-data",

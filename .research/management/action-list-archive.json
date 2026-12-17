@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-17T18:42:16Z",
+  "archived_at": "2026-12-17T22:30:35Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -41782,6 +41782,24 @@
         "merged_pr": 3778,
         "merged_at": "2026-11-24T12:58:36Z",
         "at": "2026-11-24T14:30:34Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4",
+      "action": "Carry over from 2026-12-15: dispatch the stalled dependabot bumps and #4116/#4110 through the auto-approve gate, and pick one canonical PR from the migration-collision cluster (#4006/#4018/#4019/#4024/#4025), closing the other four",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16 | gc1-reconcile 2026-12-17T22:24:56Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-17T22:24:56Z"
       }
     },
     {
