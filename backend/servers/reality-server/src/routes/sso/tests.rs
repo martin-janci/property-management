@@ -521,17 +521,12 @@ mod token_cache_invalidation_tests {
         let token = "tok-revoked-after-cache";
 
         // 1. First introspection (cached path) records the live active verdict.
-        let first =
-            introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, false)
-                .await
-                .expect("first introspection succeeds");
+        let first = introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, false)
+            .await
+            .expect("first introspection succeeds");
         assert!(first.active, "PM initially reports the token active");
         assert!(
-            cache
-                .get(token)
-                .await
-                .map(|c| c.active)
-                .unwrap_or(false),
+            cache.get(token).await.map(|c| c.active).unwrap_or(false),
             "the active verdict is cached — this is the stale-positive that would \
              otherwise outlive a revocation for the TTL",
         );
@@ -539,10 +534,9 @@ mod token_cache_invalidation_tests {
         // 2. The token is now revoked in PM. A cached read would still return the
         //    stale `active=true`; `force_refresh` must evict it first and re-call
         //    PM, which now reports the token inactive.
-        let second =
-            introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, true)
-                .await
-                .expect("second introspection succeeds");
+        let second = introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, true)
+            .await
+            .expect("second introspection succeeds");
         assert!(
             !second.active,
             "force_refresh must evict the stale positive and observe the revoked token",
@@ -576,10 +570,9 @@ mod token_cache_invalidation_tests {
         let client = reqwest::Client::new();
         let token = "tok-cached-positive";
 
-        let first =
-            introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, false)
-                .await
-                .expect("first introspection succeeds");
+        let first = introspect_pm_token_inner(&cache, &client, &url, "cid", "secret", token, false)
+            .await
+            .expect("first introspection succeeds");
         assert!(first.active);
 
         // The token has been revoked in PM (the stub would now say inactive), but

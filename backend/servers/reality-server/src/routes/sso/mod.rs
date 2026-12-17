@@ -1010,9 +1010,17 @@ async fn introspect_pm_token_inner(
     token: &str,
     force_refresh: bool,
 ) -> Result<TokenIntrospectionResponse, anyhow::Error> {
-    // NOTE (intentionally inert in this commit): the revocation-propagation
-    // invalidation wired to `force_refresh` lands in the follow-up fix commit.
-    let _ = force_refresh;
+    // Cache invalidation (code-review finding
+    // `code-review-reality-server-sso-token-cache-no-invalidate`): callers on a
+    // revocation-propagation path pass `force_refresh` to evict any stale entry
+    // for this token BEFORE the cache read below, so a positive verdict cached
+    // before the token was revoked can never short-circuit a live re-check. A
+    // non-2xx introspection still returns an error without re-caching (the
+    // negative-cache-poisoning guard below), so eviction on this path is
+    // fail-safe: it can only drop a stale entry, never install a bad one.
+    if force_refresh {
+        token_cache.invalidate(token).await;
+    }
 
     // Story 104.2: Check cache first
     if let Some(cached) = token_cache.get(token).await {
