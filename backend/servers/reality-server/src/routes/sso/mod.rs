@@ -892,6 +892,26 @@ fn generate_code_challenge(verifier: &str) -> String {
     base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, hash)
 }
 
+/// Parse a PM OAuth JSON response, or turn a non-2xx status into an error that
+/// carries the response body.
+///
+/// Shared by [`exchange_code_for_tokens`] and [`get_user_info`] so the
+/// "if not success, read the body into the error; else deserialize the JSON"
+/// shape lives in exactly one place. The returned error wraps the verbatim PM
+/// response body, so callers keep logging it server-side only and never surface
+/// it to the client (log-then-generic convention, see `errors`).
+async fn parse_pm_json_response<T: serde::de::DeserializeOwned>(
+    response: reqwest::Response,
+    failure_context: &str,
+) -> Result<T, anyhow::Error> {
+    if !response.status().is_success() {
+        let error_text = response.text().await.unwrap_or_default();
+        return Err(anyhow::anyhow!("{failure_context}: {error_text}"));
+    }
+
+    Ok(response.json().await?)
+}
+
 /// Exchange authorization code for tokens.
 async fn exchange_code_for_tokens(
     state: &AppState,
@@ -912,12 +932,7 @@ async fn exchange_code_for_tokens(
         .send()
         .await?;
 
-    if !response.status().is_success() {
-        let error_text = response.text().await.unwrap_or_default();
-        return Err(anyhow::anyhow!("Token exchange failed: {}", error_text));
-    }
-
-    Ok(response.json().await?)
+    parse_pm_json_response(response, "Token exchange failed").await
 }
 
 /// Get user info from PM OAuth server.
@@ -929,12 +944,7 @@ async fn get_user_info(state: &AppState, access_token: &str) -> Result<SsoUserIn
         .send()
         .await?;
 
-    if !response.status().is_success() {
-        let error_text = response.text().await.unwrap_or_default();
-        return Err(anyhow::anyhow!("Failed to get user info: {}", error_text));
-    }
-
-    Ok(response.json().await?)
+    parse_pm_json_response(response, "Failed to get user info").await
 }
 
 /// Introspect PM token with caching (Epic 104.2).
