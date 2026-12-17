@@ -1354,7 +1354,26 @@ pub async fn sync_session(
     let (session_token, refreshed) = if let Some(portal_session) = &request.portal_session {
         match state.session_service.refresh_session(portal_session).await {
             Ok(_info) => (portal_session.clone(), true),
-            Err(_) => {
+            // A transient backend/DB outage leaves the portal session's validity
+            // UNKNOWN. Falling through to the mint path here would create a
+            // DUPLICATE live session for a session that may well still be valid —
+            // the exact "backend-outage-not-401" fail-safe that #4125 applied to
+            // `get_session` / `refresh_session` (via `session_lookup_status`) but
+            // never mirrored onto this sync path (code-review finding
+            // `code-review-reality-server-sync-backend-err-dupe-session`). Fail
+            // safe: surface the backend error as a retryable `500` and let the
+            // client retry, instead of silently duplicating the session. The raw
+            // error is logged server-side only (`sso_callback_internal_error`).
+            Err(crate::state::SessionLookupError::Backend(e)) => {
+                return Err(sso_callback_internal_error(
+                    "session_refresh_failed",
+                    "Could not synchronize your session at this time. Please try again.",
+                    &e,
+                ));
+            }
+            // A genuinely missing/expired portal session (`NotFound`) is the
+            // normal "session rotated / expired" case — mint a new one.
+            Err(crate::state::SessionLookupError::NotFound) => {
                 // Session invalid, create new one
                 let portal_user = state
                     .user_service
