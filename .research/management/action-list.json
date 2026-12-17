@@ -1310,18 +1310,6 @@
       "first_open_at": "2026-12-15T04:05:00Z"
     },
     {
-      "id": "pm-security-promote-the-record-trend-typed-400-4127-into-a-cross-server-policy-any-u-2026-12-15",
-      "action": "Promote the record_trend typed-400 (#4127) into a cross-server policy — any 'unknown FK' from a validated input must become a typed 400, not a 500 or raw body",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-15",
-      "first_open_at": "2026-12-15T04:05:00Z"
-    },
-    {
       "id": "pm-scrum-master-reconcile-sprint-status-yaml-flip-quarantine-burndown-pm-security-from",
       "action": "Reconcile sprint-status.yaml: flip quarantine-burndown-pm-security from ready-for-dev to done if registry.toml shows 0 pm-security rows after #4138, and re-count pm-backend rows (157 as of 2026-12-14) after #4130 and #4138",
       "owner_role": "pm-scrum-master",
@@ -1340,17 +1328,6 @@
       "dependency": "none",
       "depends_on": [],
       "status": "in-progress",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-16"
-    },
-    {
-      "id": "pm-scrum-master-start-the-next-watch-module-seam-on-lease-lease-abstraction-rs-253-lin",
-      "action": "Start the next watch-module seam on lease (lease_abstraction.rs 253-line churn, now a hotspot) and on financial/llm_document, which pm-security found already compliant on typed-400. Pick one as the next decomposition target",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-16"
     },
@@ -1406,17 +1383,6 @@
       "dependency": "none",
       "depends_on": [],
       "status": "in-progress",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-16"
-    },
-    {
-      "id": "pm-data-audit-retention-and-pii-for-workflow-automation-logs-trigger-data-and",
-      "action": "Audit retention and PII for workflow_automation_logs.trigger_data and report-execution history. Check whether the false-success fixes in #3972/#3973 changed what gets logged",
-      "owner_role": "pm-data",
-      "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-16"
     },

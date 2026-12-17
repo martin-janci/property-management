@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-17T10:40:27Z",
+  "archived_at": "2026-12-17T14:31:10Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -39800,6 +39800,24 @@
       }
     },
     {
+      "id": "pm-data-audit-retention-and-pii-for-workflow-automation-logs-trigger-data-and",
+      "action": "Audit retention and PII for workflow_automation_logs.trigger_data and report-execution history. Check whether the false-success fixes in #3972/#3973 changed what gets logged",
+      "owner_role": "pm-data",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16 | gc1-reconcile 2026-12-17T14:25:33Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4160,
+        "merged_at": "2026-12-17T12:28:20Z",
+        "at": "2026-12-17T14:25:33Z"
+      }
+    },
+    {
       "id": "pm-data-backfill-kpi-definitions-stories-2026-11-17",
       "action": "Backfill KPI definitions for shipped stories in sprint-status.yaml or the epic docs, and add an events/KPI column to the story template",
       "owner_role": "pm-data",
@@ -43317,6 +43335,24 @@
       }
     },
     {
+      "id": "pm-scrum-master-start-the-next-watch-module-seam-on-lease-lease-abstraction-rs-253-lin",
+      "action": "Start the next watch-module seam on lease (lease_abstraction.rs 253-line churn, now a hotspot) and on financial/llm_document, which pm-security found already compliant on typed-400. Pick one as the next decomposition target",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16 | gc1-reconcile 2026-12-17T14:25:33Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4167,
+        "merged_at": "2026-12-17T12:37:11Z",
+        "at": "2026-12-17T14:25:33Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-supervise-report-automation-workers-3794-2026-12-04",
       "action": "Address #3996 follow-up: supervise the fire-and-forget report/automation workers from #3794 (join-set wrapper, panic logging, restart policy)",
       "owner_role": "pm-scrum-master",
@@ -44000,6 +44036,25 @@
         "merged_pr": 4138,
         "merged_at": "2026-12-16T03:55:21Z",
         "at": "2026-12-16T04:26:10Z"
+      }
+    },
+    {
+      "id": "pm-security-promote-the-record-trend-typed-400-4127-into-a-cross-server-policy-any-u-2026-12-15",
+      "action": "Promote the record_trend typed-400 (#4127) into a cross-server policy — any 'unknown FK' from a validated input must become a typed 400, not a 500 or raw body",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15 | gc1-reconcile 2026-12-17T14:25:33Z",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4161,
+        "merged_at": "2026-12-17T12:28:56Z",
+        "at": "2026-12-17T14:25:33Z"
       }
     },
     {
