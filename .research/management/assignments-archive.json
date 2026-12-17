@@ -5046,6 +5046,30 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-api-core-lease-abstraction-is-none-unwrap",
+      "branch": "auto-impl/code-review-api-core-lease-abstraction-i-7bde7ec0",
+      "status": "merged",
+      "claimed_at": "2026-12-17T00:32:31Z",
+      "last_updated": "2026-12-17T02:34:15Z",
+      "status_changed_at": "2026-12-17T02:34:15Z",
+      "pr_number": 4154,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4154",
+      "merged_at": "2026-12-17T02:28:13Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4154 status=partial specialist=rust-backend scope_drift=true note=2-line idiomatic refactor lease_abstraction.rs; clippy+fmt clean, 960 tests pass, DB-integration tests env-blocked (no Postgres in cloud); draft PR opened by dispatcher fast-path, CI authoritative",
+      "reviewer_summary": "verdict=approve head_oid=6058e30faa0eb3019707e456536f3d94fe3d29d9 note=clean behavior-identical is_some_and refactor; removes unwrap (panic-safe), MSRV-1.75 ok, scope=2 intended lines no drift, CI fully green; post=blocked(422)",
+      "last_reviewed_oid": "6058e30faa0eb3019707e456536f3d94fe3d29d9",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-api-core-llm-unscoped-idor-footguns",
       "branch": "auto-impl/code-review-api-core-llm-unscoped-idor-f-963e3beb",
       "status": "merged",
@@ -21166,6 +21190,30 @@
       "merge_attempted_at": "2026-12-12T08:40:21Z"
     },
     {
+      "task_id": "code-review-reality-server-favorite-alerts-no-tests",
+      "branch": "auto-impl/code-review-reality-server-favorite-aler-c5172ebf",
+      "status": "merged",
+      "claimed_at": "2026-12-17T00:32:31Z",
+      "last_updated": "2026-12-17T02:34:15Z",
+      "status_changed_at": "2026-12-17T02:34:15Z",
+      "pr_number": 4155,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4155",
+      "merged_at": "2026-12-17T02:28:17Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4155 status=done specialist=rust-backend scope_drift=false note=finding premise partly stale (favorite-alerts had authz+happy-path+worker+repo coverage); added alert-inbox HTTP payload tests (GET /alerts ordering/unread_count/limit-clamp, read-all, mark-read 204/idempotent/404); tests-only, full gate green vs local PG",
+      "reviewer_summary": "verdict=approve head_oid=00f1ac882c39c8a87cec7dd0ae0b6438188c0d14 note=tests-only PR (+348 new suite); assertions verified against favorites.rs handlers, idempotent, newest-first ordering; all CI lanes green; substantive not tautological; post=blocked(422)",
+      "last_reviewed_oid": "00f1ac882c39c8a87cec7dd0ae0b6438188c0d14",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-reality-server-favorites-limit-toctou",
       "branch": "auto-impl/code-review-reality-server-favorites-lim-b9b54635",
       "status": "merged",
@@ -23037,6 +23085,30 @@
       "quarantine_reason": null,
       "implementer_summary": "pr=3730 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=capacity cap (MAX=50k) + oldest-first evict after TTL sweep on reality-server sso_sessions map; fmt+clippy+194 unit tests (4 new) green; 3 pre-existing sqlx::test integ tests need CI Postgres; draft PR",
       "reviewer_summary": "verdict=approve head_oid=23992c507fe8b9c49ccf52a88c6bfadacd5d81d4 note=sso-session-capacity-cap-correct-ci-green-approved"
+    },
+    {
+      "task_id": "code-review-reality-server-sso-token-cache-no-invalidate",
+      "branch": "auto-impl/code-review-reality-server-sso-token-cac-e9fd4b6b",
+      "status": "merged",
+      "claimed_at": "2026-12-17T00:32:31Z",
+      "last_updated": "2026-12-17T02:34:15Z",
+      "status_changed_at": "2026-12-17T02:34:15Z",
+      "pr_number": 4156,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4156",
+      "merged_at": "2026-12-17T02:27:59Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4156 status=done specialist=rust-backend scope_drift=true note=wired dead TokenValidationCache::invalidate into sync_session via force_refresh; reality-server lib 276 green incl 3 new token-cache tests, fmt+clippy clean, IG3 two-commit red->green; only red=pre-existing DB-gated layout_namespace_tests (env, untouched); CI authoritative; scope_drift benign (pm-security globs omit reality-server SSO target)",
+      "reviewer_summary": "verdict=approve head_oid=df11111ced30a208529773034720842c27025db9 note=post=blocked(422 own-PR) clean narrow SSO fix: force_refresh evicts stale positive before cache read on sync_session revocation path, fail-safe, reuses existing invalidate, solid DB-free tests, CI green",
+      "last_reviewed_oid": "df11111ced30a208529773034720842c27025db9",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-reality-server-ssrf-ipv4-mapped-ipv6",
@@ -46880,5 +46952,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-17T00:38:51Z"
+  "archived_at": "2026-12-17T02:35:00Z"
 }

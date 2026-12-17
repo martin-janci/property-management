@@ -1178,60 +1178,6 @@
       }
     },
     {
-      "id": "code-review-reality-server-sso-token-cache-no-invalidate",
-      "action": "reality server sso token cache no invalidate",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=2 vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T18:27:14Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "security",
-        "generated": "2026-10-02"
-      }
-    },
-    {
-      "id": "code-review-reality-server-alert-workers-unsupervised",
-      "action": "reality server alert workers unsupervised",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T18:27:14Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-10-02"
-      }
-    },
-    {
-      "id": "code-review-reality-server-favorite-alerts-no-tests",
-      "action": "reality server favorite alerts no tests",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d reality-server score=1 vector=test-gap)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-14T18:27:14Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 1,
-        "vector": "test-gap",
-        "generated": "2026-10-02"
-      }
-    },
-    {
       "id": "code-review-ppt-web-core-financial-query-no-error-retry1",
       "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web core financial query no error [retry 1/2 of failed code-review-ppt-web-core-financial-query-no-error]",
       "owner_role": "pm-backend",
@@ -1398,17 +1344,6 @@
       "source": "pm-analysis 2026-12-16"
     },
     {
-      "id": "pm-scrum-master-review-and-merge-open-pr-4133-parallel-expert-review-fixes-across-back",
-      "action": "Review and merge open PR #4133 (parallel expert review fixes across backend, web and mobile). It is broad in scope, so split it or check it against the new sso/ and lease_abstraction changes before merge",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-16"
-    },
-    {
       "id": "pm-scrum-master-start-the-next-watch-module-seam-on-lease-lease-abstraction-rs-253-lin",
       "action": "Start the next watch-module seam on lease (lease_abstraction.rs 253-line churn, now a hotspot) and on financial/llm_document, which pm-security found already compliant on typed-400. Pick one as the next decomposition target",
       "owner_role": "pm-scrum-master",
@@ -1537,23 +1472,6 @@
       "priority": "low",
       "status": "open",
       "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-16T16:28:44Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "code-review-api-core-lease-abstraction-is-none-unwrap",
-      "action": "api-server routes/lease_abstraction.rs:736,816 — anti-idiomatic `is_none() || as_ref().unwrap()` short-circuit pattern (refactor smell, no correctness risk)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=1 conf=medium vector=refactor)",
       "deadline": null,
       "dependency": null,
       "depends_on": [],
