@@ -22,6 +22,9 @@ pub enum AuthError {
 
     #[error("Token generation failed")]
     TokenGenerationFailed,
+
+    #[error("Invalid Argon2 parameters")]
+    InvalidParameters,
 }
 
 /// Process-global cap on concurrently running Argon2 password hashes.
@@ -53,7 +56,36 @@ impl Default for AuthService {
 }
 
 impl AuthService {
-    /// Create a new AuthService.
+    /// Create a new AuthService, falling back to safe defaults if the
+    /// env-derived Argon2id parameters are invalid.
+    ///
+    /// Infallible wrapper over [`Self::try_new`] for the many call sites
+    /// (notably `AppState::new`) that are not themselves fallible. The env
+    /// overrides are operator-controlled, so an extreme combination (e.g. a
+    /// large `PPT_ARGON2_P_COST` making `m_cost < 8 * p_cost`) can be rejected
+    /// by the argon2 crate. That rejection must NEVER crash the server at
+    /// startup: instead of panicking, this logs the misconfiguration and
+    /// degrades to the OWASP/P1-08 floor parameters ([`Params::DEFAULT`] =
+    /// m=19456 KiB, t=2, p=1), which are the documented policy minimum — so
+    /// the fallback never hashes below policy. Callers that want to surface
+    /// the error (e.g. fail startup loudly) should use [`Self::try_new`].
+    pub fn new() -> Self {
+        Self::try_new().unwrap_or_else(|_| {
+            tracing::error!(
+                "Falling back to the OWASP/P1-08 floor Argon2id parameters \
+                 (m=19456 KiB, t=2, p=1) after an invalid PPT_ARGON2_* override; \
+                 fix PPT_ARGON2_M_COST_KIB / PPT_ARGON2_T_COST / PPT_ARGON2_P_COST \
+                 to restore the tuned cost"
+            );
+            Self {
+                argon2: Argon2::new(Algorithm::Argon2id, Version::V0x13, Params::DEFAULT),
+            }
+        })
+    }
+
+    /// Fallible constructor: resolve the Argon2id parameters from env and
+    /// return an error (rather than panic) when the resulting combination is
+    /// rejected by the argon2 crate.
     ///
     /// P1-08: tune Argon2id above the OWASP minimum. Argon2::default()
     /// uses (m=19456 KiB, t=2, p=1) which is the documented floor; for
@@ -63,7 +95,7 @@ impl AuthService {
     /// PPT_ARGON2_P_COST) for ops tuning on slower hardware, but each
     /// override is clamped UP to the P1-08 floor below: a misconfiguration
     /// can only make hashing *more* expensive, never weaken it below policy.
-    pub fn new() -> Self {
+    pub fn try_new() -> Result<Self, AuthError> {
         // P1-08 / OWASP Argon2id minimums. Env overrides are clamped up to
         // these so a below-floor value is silently strengthened rather than
         // silently accepted (which would hash passwords weaker than this code
@@ -90,29 +122,30 @@ impl AuthService {
 
         // Params are env-DERIVED, so `Params::new` can still legitimately fail
         // for an operator combination the argon2 crate rejects (e.g. an extreme
-        // p_cost making m_cost < 8 * p_cost). Handle that explicitly with an
-        // operator-actionable message instead of a stale "cannot fail" expect,
-        // and log the effective params so a clamped-up override is visible.
-        let params = match Params::new(m_cost, t_cost, p_cost, None) {
-            Ok(params) => {
-                tracing::info!(
-                    m_cost_kib = m_cost,
-                    t_cost,
-                    p_cost,
-                    "Argon2id password-hashing parameters resolved (env overrides clamped up to the P1-08 floor)"
-                );
-                params
-            }
-            Err(e) => panic!(
-                "Invalid Argon2id parameters (m_cost={m_cost} KiB, t_cost={t_cost}, \
-                 p_cost={p_cost}) rejected by the argon2 crate: {e}. Check \
-                 PPT_ARGON2_M_COST_KIB / PPT_ARGON2_T_COST / PPT_ARGON2_P_COST — \
-                 argon2 requires m_cost >= 8 * p_cost."
-            ),
-        };
-        Self {
+        // p_cost making m_cost < 8 * p_cost). Propagate that as a handled error
+        // instead of panicking (a malformed override must not crash the server);
+        // the infallible `new()` wrapper degrades to the floor params.
+        let params = Params::new(m_cost, t_cost, p_cost, None).map_err(|e| {
+            tracing::error!(
+                m_cost_kib = m_cost,
+                t_cost,
+                p_cost,
+                error = %e,
+                "Invalid Argon2id parameters rejected by the argon2 crate \
+                 (argon2 requires m_cost >= 8 * p_cost); check \
+                 PPT_ARGON2_M_COST_KIB / PPT_ARGON2_T_COST / PPT_ARGON2_P_COST"
+            );
+            AuthError::InvalidParameters
+        })?;
+        tracing::info!(
+            m_cost_kib = m_cost,
+            t_cost,
+            p_cost,
+            "Argon2id password-hashing parameters resolved (env overrides clamped up to the P1-08 floor)"
+        );
+        Ok(Self {
             argon2: Argon2::new(Algorithm::Argon2id, Version::V0x13, params),
-        }
+        })
     }
 
     /// Hash a password using Argon2id (NFR11).
@@ -318,6 +351,52 @@ mod tests {
             params.t_cost() >= 2,
             "t_cost {} was not clamped up to the P1-08 floor (2)",
             params.t_cost()
+        );
+    }
+
+    /// Regression (code-review-api-core-auth-argon2-params-expect-panic):
+    /// an extreme operator override (`PPT_ARGON2_P_COST`) makes the argon2
+    /// crate reject the parameter combination (`m_cost < 8 * p_cost`). That
+    /// rejection must NOT crash the server: the infallible `new()` wrapper
+    /// degrades to the OWASP/P1-08 floor params instead. Before the fix
+    /// `new()` called `panic!` in the `Err` arm of `Params::new(...)`, so
+    /// this test aborts the binary on the pre-fix code (the fails-before-fix
+    /// guard) — it intentionally uses only the pre-existing public surface so
+    /// it compiles against both the pre-fix and post-fix code.
+    #[test]
+    fn invalid_argon2_params_do_not_panic() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        // 8 * 10000 = 80000 KiB > the 65536 KiB default m_cost, which the
+        // argon2 crate rejects (it requires m_cost >= 8 * p_cost).
+        std::env::set_var("PPT_ARGON2_P_COST", "10000");
+        let service = AuthService::new(); // panicked before the fix
+        std::env::remove_var("PPT_ARGON2_P_COST");
+
+        // new() degraded to the OWASP/P1-08 floor instead of crashing, and the
+        // fallback service still hashes and verifies correctly.
+        let params = service.argon2.params();
+        assert!(
+            params.m_cost() >= 19_456,
+            "fallback m_cost {} is below the P1-08 floor",
+            params.m_cost()
+        );
+        let hash = service.hash_password("TestPassword123").unwrap();
+        assert!(service.verify_password("TestPassword123", &hash).unwrap());
+    }
+
+    /// Companion to `invalid_argon2_params_do_not_panic`: the fallible
+    /// constructor surfaces a rejected parameter combination as a handled
+    /// `AuthError::InvalidParameters` rather than panicking, so a caller that
+    /// wants to fail startup loudly can.
+    #[test]
+    fn try_new_surfaces_invalid_params_as_error() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        std::env::set_var("PPT_ARGON2_P_COST", "10000");
+        let fallible = AuthService::try_new();
+        std::env::remove_var("PPT_ARGON2_P_COST");
+        assert!(
+            matches!(fallible, Err(AuthError::InvalidParameters)),
+            "try_new must surface rejected argon2 params as Err(InvalidParameters)"
         );
     }
 

@@ -180,10 +180,20 @@ export class NFCCredentialManager {
   }
 
   /**
-   * Get credential for a specific building.
+   * Get the currently-usable credential for a specific building.
+   *
+   * Must enforce the full validity bar — not just `status === 'active'` — via
+   * isCredentialActive(): a credential whose `validUntil` is already in the past
+   * (or whose `validFrom` has not arrived yet) is NOT usable even while its
+   * stored `status` still reads `active`, because the status field is only
+   * refreshed on the next server sync. Filtering on status alone failed OPEN:
+   * an expired-but-still-`active` credential was returned here as usable, so a
+   * caller picking a building credential this way could try to present an
+   * expired pass. Reusing isCredentialActive() keeps this lookup fail-CLOSED and
+   * identical to the bar getActiveCredentials()/getActiveCredentialById() apply.
    */
   getCredentialForBuilding(buildingId: string): NFCCredential | undefined {
-    return this.credentials.find((c) => c.buildingId === buildingId && c.status === 'active');
+    return this.credentials.find((c) => c.buildingId === buildingId && this.isCredentialActive(c));
   }
 
   /**

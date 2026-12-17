@@ -161,6 +161,38 @@ describe('NFCCredentialManager — credential lookups', () => {
     expect(manager.getCredentialForBuilding('bld-1')).toBeUndefined();
   });
 
+  // Regression: getCredentialForBuilding used to filter on `status === 'active'`
+  // ALONE, so an expired credential whose stored status had not yet been
+  // refreshed to `expired` was returned as usable — a validUntil expiry
+  // fail-open. It must now enforce the same validity window
+  // getActiveCredentials() does and fail CLOSED on an expired validUntil.
+  it('getCredentialForBuilding rejects an active-status credential whose validUntil has passed', async () => {
+    const manager = await managerWithCredentials([
+      makeCredential({
+        id: 'stale',
+        buildingId: 'bld-1',
+        status: 'active',
+        validUntil: new Date(NOW - 1).toISOString(),
+      }),
+    ]);
+    expect(manager.getCredentialForBuilding('bld-1')).toBeUndefined();
+  });
+
+  // Lower-bound mirror: a credential whose validFrom has not arrived yet is
+  // equally unusable, matching the auto-select bar.
+  it('getCredentialForBuilding rejects an active-status credential whose validFrom is in the future', async () => {
+    const manager = await managerWithCredentials([
+      makeCredential({
+        id: 'future',
+        buildingId: 'bld-1',
+        status: 'active',
+        validFrom: new Date(NOW + DAY).toISOString(),
+        validUntil: new Date(NOW + 30 * DAY).toISOString(),
+      }),
+    ]);
+    expect(manager.getCredentialForBuilding('bld-1')).toBeUndefined();
+  });
+
   it('getCredentialById finds by id and returns undefined for a miss', async () => {
     const manager = await managerWithCredentials([makeCredential({ id: 'target' })]);
     expect(manager.getCredentialById('target')?.id).toBe('target');
