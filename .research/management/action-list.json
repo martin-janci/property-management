@@ -1666,6 +1666,222 @@
         "vector": "bug",
         "generated": "2026-08-28"
       }
+    },
+    {
+      "id": "code-review-reality-server-sso-sessions-unbounded",
+      "action": "reality server sso sessions unbounded",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-28"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-tenant-config-rls-context-bleed",
+      "action": "api handlers tenant config rls context bleed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-27"
+      }
+    },
+    {
+      "id": "code-review-reality-server-sso-rs-reqwest-no-timeout",
+      "action": "reality server sso rs reqwest no timeout",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-27"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-auth-refresh-revoke-swallowed",
+      "action": "api handlers auth refresh revoke swallowed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-27"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-resend-verif-invalidate-swallowed",
+      "action": "api handlers resend verif invalidate swallowed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-27"
+      }
+    },
+    {
+      "id": "code-review-reality-web-account-edit-wrong-locale-strings",
+      "action": "reality web account edit wrong locale strings",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-25"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-dashboard-total-mislabel",
+      "action": "reality web realtor dashboard total mislabel",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-25"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-section-no-i18n",
+      "action": "reality web realtor section no i18n",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-08-25"
+      }
+    },
+    {
+      "id": "code-review-reality-web-import-mutations-silent-fail",
+      "action": "reality web import mutations silent fail",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-20"
+      }
+    },
+    {
+      "id": "code-review-reality-web-sso-callback-error-passthrough",
+      "action": "reality web sso callback error passthrough",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-20"
+      }
+    },
+    {
+      "id": "code-review-reality-web-listinggrid-empty-i18n",
+      "action": "reality web listinggrid empty i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-20"
+      }
+    },
+    {
+      "id": "code-review-reality-web-inquiry-cancel-silent-fail",
+      "action": "reality web inquiry cancel silent fail",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-18"
+      }
     }
   ],
   "generated": "2026-12-16T04:05:00Z"
