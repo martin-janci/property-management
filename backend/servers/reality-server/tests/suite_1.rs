@@ -25,6 +25,8 @@ mod buyer_inquiries_tests;
 mod compare_tests;
 #[path = "suites/favorite_alert_worker_tests.rs"]
 mod favorite_alert_worker_tests;
+#[path = "suites/favorite_alerts_inbox_tests.rs"]
+mod favorite_alerts_inbox_tests;
 #[path = "suites/favorites_authz_tests.rs"]
 mod favorites_authz_tests;
 #[path = "suites/favorites_happy_path_tests.rs"]
