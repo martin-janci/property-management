@@ -321,6 +321,34 @@ mod tests {
         );
     }
 
+    /// Regression (code-review-api-core-auth-argon2-params-expect-panic):
+    /// an extreme operator override (`PPT_ARGON2_P_COST`) makes the argon2
+    /// crate reject the parameter combination (`m_cost < 8 * p_cost`). That
+    /// rejection must NOT crash the server: `new()` must degrade to the
+    /// OWASP/P1-08 floor params instead. Before the fix `new()` called
+    /// `panic!` in the `Err` arm of `Params::new(...)`, so this test aborts
+    /// the binary on the pre-fix code (the fails-before-fix guard).
+    #[test]
+    fn invalid_argon2_params_do_not_panic() {
+        let _guard = ENV_LOCK.lock().unwrap();
+        // 8 * 10000 = 80000 KiB > the 65536 KiB default m_cost, which the
+        // argon2 crate rejects (it requires m_cost >= 8 * p_cost).
+        std::env::set_var("PPT_ARGON2_P_COST", "10000");
+        let service = AuthService::new(); // panicked before the fix
+        std::env::remove_var("PPT_ARGON2_P_COST");
+
+        // new() degraded to the OWASP/P1-08 floor instead of crashing, and the
+        // fallback service still hashes and verifies correctly.
+        let params = service.argon2.params();
+        assert!(
+            params.m_cost() >= 19_456,
+            "fallback m_cost {} is below the P1-08 floor",
+            params.m_cost()
+        );
+        let hash = service.hash_password("TestPassword123").unwrap();
+        assert!(service.verify_password("TestPassword123", &hash).unwrap());
+    }
+
     #[test]
     fn test_password_validation() {
         assert!(AuthService::validate_password("ValidPass1").is_ok());
