@@ -1106,5 +1106,8 @@
   "more": {
     "title": "Viac",
     "subtitle": "Všetko ostatné dostupné v aplikácii."
+  },
+  "tour": {
+    "skip": "Preskočiť prehliadku"
   }
 }

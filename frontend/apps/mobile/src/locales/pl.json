@@ -1106,5 +1106,8 @@
   "more": {
     "title": "Więcej",
     "subtitle": "Wszystko inne dostępne w aplikacji."
+  },
+  "tour": {
+    "skip": "Pomiń przewodnik"
   }
 }
