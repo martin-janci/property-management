@@ -1766,6 +1766,67 @@
         "vector": "bug",
         "generated": "2026-08-18"
       }
+    },
+    {
+      "id": "gh-issue-4157",
+      "action": "stalled-pr: pm-data-re-check-whether-the-100-row-cap (approved PR #4144 — non-mechanical conflict) (Closes #4157)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-17T20:26:02Z (#4157)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T20:26:02Z",
+      "issue_ref": {
+        "number": 4157,
+        "url": "https://github.com/martin-janci/property-management/issues/4157",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4159",
+      "action": "Follow-up: split future parallel-review sweeps into revertable per-domain PRs (PR #4145) (Closes #4159)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-17T20:26:02Z (#4159)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T20:26:02Z",
+      "issue_ref": {
+        "number": 4159,
+        "url": "https://github.com/martin-janci/property-management/issues/4159",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "gh-issue-4168",
+      "action": "test-isolation: ESIGN_TOKEN_SECRET set_var pollution livelocks api-server local verify (suite_4) (Closes #4168)",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-17T20:26:02Z (#4168)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T20:26:02Z",
+      "issue_ref": {
+        "number": 4168,
+        "url": "https://github.com/martin-janci/property-management/issues/4168",
+        "labels": [
+          "bug",
+          "follow-up"
+        ]
+      }
     }
   ],
   "generated": "2026-12-16T04:05:00Z"

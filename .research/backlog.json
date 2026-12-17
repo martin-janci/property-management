@@ -19531,7 +19531,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 0,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn-hotspot 2026-12-16"
       ],
@@ -19543,7 +19543,12 @@
       ],
       "created_at": "2026-12-16",
       "updated_at": "2026-12-16",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-17T20:25:23Z",
+        "assignment_status": "merged",
+        "pr_number": 4173
+      }
     },
     {
       "id": "churn-hotspot-backend/servers/api-server/src/routes/lease_abstraction.rs",
@@ -19551,7 +19556,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn-hotspot 2026-12-16"
       ],
@@ -19563,7 +19568,12 @@
       ],
       "created_at": "2026-12-16",
       "updated_at": "2026-12-16",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-17T20:25:23Z",
+        "assignment_status": "merged",
+        "pr_number": 4171
+      }
     },
     {
       "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/sessions.rs",
