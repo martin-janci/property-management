@@ -1704,3 +1704,139 @@ mod sso_pending_state_tests {
         assert_eq!(body.0.error, "invalid_state");
     }
 }
+
+// ============ sync_session backend-outage fail-safe (no dup session) ========
+//
+// Correctness regression (code-review finding
+// `code-review-reality-server-sync-backend-err-dupe-session`): `sync_session`
+// refreshes an existing portal session via `session_service.refresh_session`,
+// which returns `SessionLookupError::NotFound` for a genuinely expired/missing
+// session but `SessionLookupError::Backend` for a transient DB/infrastructure
+// outage (the session's validity is then UNKNOWN).
+//
+// Before the fix the handler matched `Err(_)` — collapsing BOTH variants — and
+// fell through to the "session invalid, create a new one" mint path. So on a
+// transient DB outage it minted a DUPLICATE live session for a session that may
+// well still be valid. The #4125 "backend-outage-not-401" hardening fixed this
+// exact confusion for `get_session` / `refresh_session` (via
+// `session_lookup_status`, which maps `Backend` to a retryable 500) but was
+// never mirrored onto the `sync_session` refresh branch. The handler now splits
+// the arm: a `Backend` error fails safe with a retryable `500`
+// `session_refresh_failed` (never minting), while only `NotFound` mints.
+//
+// The test drives the real handler against a stubbed PM endpoint (active token +
+// valid userinfo so the flow reaches the refresh branch) with a *lazy*,
+// never-reachable DB pool. `refresh_session` is therefore the first DB touch and
+// fails with `SessionLookupError::Backend` — the transient-outage scenario —
+// whether Postgres is absent (connect refused) or present without the throwaway
+// database (db-does-not-exist). Runs under
+// `SQLX_OFFLINE=true cargo test -p reality-server`.
+#[cfg(test)]
+mod sync_session_backend_outage_tests {
+    use super::super::{sync_session, SyncSessionRequest};
+    use crate::state::AppState;
+    use axum::extract::State;
+    use axum::http::StatusCode;
+    use axum::routing::{get, post};
+    use axum::{Json, Router};
+
+    const ACTIVE_INTROSPECT: &str = r#"{"active":true,"sub":"u-sync-1"}"#;
+    const VALID_USERINFO: &str =
+        r#"{"user_id":"u-sync-1","email":"sync@example.com","name":"Sync User"}"#;
+
+    /// Spin a throwaway PM stub answering `/introspect` (POST) and `/userinfo`
+    /// (GET) with fixed status + body, and return its base URL.
+    async fn spawn_pm_stub(
+        introspect: (StatusCode, &'static str),
+        userinfo: (StatusCode, &'static str),
+    ) -> String {
+        let app = Router::new()
+            .route(
+                "/introspect",
+                post(move || async move { (introspect.0, introspect.1) }),
+            )
+            .route(
+                "/userinfo",
+                get(move || async move { (userinfo.0, userinfo.1) }),
+            );
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind PM stub");
+        let addr = listener.local_addr().expect("stub addr");
+        tokio::spawn(async move {
+            let _ = axum::serve(listener, app).await;
+        });
+        format!("http://{addr}")
+    }
+
+    /// Build an `AppState` whose PM OAuth endpoints point at `pm_base` and whose
+    /// DB pool is lazy (parsed, never connected). Unlike the sibling leak tests,
+    /// this path INTENDS to reach the DB (the portal-session refresh) and have it
+    /// fail with a `Backend` error — the transient-outage condition under test.
+    fn state_with_pm(pm_base: &str) -> AppState {
+        // `AppConfig::from_env` panics without secrets unless RUST_ENV=development.
+        // Serialize the env touch against other env-reading tests in this binary.
+        let _guard = crate::util::env_lock();
+        std::env::set_var("RUST_ENV", "development");
+        let pool = sqlx::postgres::PgPoolOptions::new()
+            .connect_lazy("postgres://localhost/reality_sync_outage_test")
+            .expect("lazy pool");
+        let tenant_cache = std::sync::Arc::new(api_core::middleware::TenantResolutionCache::new(
+            60, 60, 1000,
+        ));
+        let rate_limiters = std::sync::Arc::new(api_core::middleware::TenantRateLimiterSet::new());
+        let mut state =
+            AppState::new(pool, tenant_cache, rate_limiters).expect("build test AppState");
+        state.config.pm_introspect_url = format!("{pm_base}/introspect");
+        state.config.pm_userinfo_url = format!("{pm_base}/userinfo");
+        state
+    }
+
+    /// Core regression: a valid, active PM token plus an existing
+    /// `portal_session`, but a transient DB outage when refreshing that portal
+    /// session. The handler MUST fail safe with a retryable `500`
+    /// `session_refresh_failed` and MUST NOT fall through to minting a fresh
+    /// session (which would leave a duplicate live session behind).
+    #[tokio::test]
+    async fn sync_session_db_outage_on_refresh_does_not_mint_duplicate_session() {
+        let pm = spawn_pm_stub(
+            (StatusCode::OK, ACTIVE_INTROSPECT),
+            (StatusCode::OK, VALID_USERINFO),
+        )
+        .await;
+        let state = state_with_pm(&pm);
+
+        let (status, body) = sync_session(
+            State(state),
+            Json(SyncSessionRequest {
+                pm_token: "tok-sync-active".to_string(),
+                portal_session: Some("existing-portal-session-token".to_string()),
+            }),
+        )
+        .await
+        .err()
+        .expect(
+            "a backend/DB outage while refreshing the portal session must be an Err — \
+             not a freshly-minted (duplicate) session",
+        );
+
+        assert_eq!(
+            status,
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "a transient backend outage is a retryable 500, never a success that \
+             duplicates the session",
+        );
+        assert_eq!(
+            body.0.error, "session_refresh_failed",
+            "the Backend error must fail safe at the refresh step",
+        );
+        // The pre-fix handler collapsed `Backend` into the catch-all mint arm and
+        // reached the user upsert (observable as `user_create_failed` on the lazy
+        // pool). Asserting we never see that code pins that the mint path is NOT
+        // entered on a backend outage.
+        assert_ne!(
+            body.0.error, "user_create_failed",
+            "sync_session must NOT enter the new-session mint path on a backend outage",
+        );
+    }
+}
