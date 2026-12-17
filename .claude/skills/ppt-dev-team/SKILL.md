@@ -182,7 +182,7 @@ P3 — Nice to Have (log as TODO, address later)
 
 ### Phase 2 — Fix
 
-1. Scrum Master groups P1 and P2 fixes by domain, assigns to the relevant expert agent
+1. Scrum Master groups P1 and P2 fixes by domain, assigns to the relevant expert agent. These domain groups are also the unit for landing — see **Landing Fixes — split by domain into revertable PRs** below (one owner-stack / ~30 files / ~400 lines per PR, one fix = one commit, wire-contract changes isolated with their client bump).
 2. Fix P1 items first, then P2
 3. After each Rust fix:
    ```bash
@@ -231,19 +231,53 @@ Output a structured summary:
 
 ---
 
-## Committing After Fix
+## Landing Fixes — split by domain into revertable PRs
 
-Follow PPT commit convention:
+> **Why (ref #4159, post-merge review of PR #4145).** A parallel-review sweep
+> that lands ~150 independent fixes across 224 files and every stack as a
+> single squash commit is **not independently revertable** (one regressing fix
+> can't be backed out without dropping all 150), **not CI-attributable** (a red
+> shard or a deferred Android build can't be traced to a fix), and **not
+> post-merge-reviewable** (a 224-file squash gets only shallow second-pair-of-eyes
+> coverage — exactly wrong for the security/wire-contract changes that most need
+> it). Do **not** bundle a whole sweep into one commit/PR. Split it.
 
-```
-fix(epic-N): dev team review findings — story N.M
+### Rules
 
-P1/P2 fixes:
-- [RUST-002] propagate DB error in auth handler (auth.rs:142)
-- [SEC-001] validate JWT aud claim (middleware/auth.rs:88)
-- [FE-003] add error state to Faults page (Faults.tsx:67)
-...
-```
+1. **One owner-stack (or ~30 files / ~400 changed lines) per PR.** Split the
+   Master Fix List by domain (the Step 0 groups) and open a separate PR per
+   domain slice, e.g. `fix/round-3-api-server-outages`,
+   `fix/round-3-reality-realtors`, `fix/round-3-ppt-web-facilities`. Whichever
+   bound trips first caps the PR; carve a second slice if a domain is larger.
+
+2. **One fix = one commit inside each PR.** Do not squash many fixes into a
+   single message — keep each finding as its own commit so `git bisect` /
+   `git revert` can isolate a single fix after merge. Per-commit convention:
+
+   ```
+   fix(<scope>): [RUST-002] propagate DB error in auth handler
+
+   auth.rs:142 — map_err into ApiError instead of unwrap; see dev-team round N.
+   ```
+
+   (`<scope>` is the most-specific applicable scope per CLAUDE.md: UC > epic >
+   package. Group the slice under one branch/PR, not one commit.)
+
+3. **Wire-contract changes get their own PR, paired with the client bump.**
+   Breaking wire changes (e.g. enum casing on the wire, status-code changes
+   like 200→204, new 4xx/409 codes) land as a dedicated PR **together with the
+   matching regenerated API client(s)** (`@ppt/api-client`,
+   `@ppt/reality-api-client`, the Kotlin client), so a server/client contract
+   break is a single revert unit — never mixed into an unrelated fix slice.
+
+4. **Verify deferred builds BEFORE merge, not after.** When a sweep touches
+   `mobile-native/` and backend wire shapes, do not leave "full backend shards
+   and the Android build: CI" unchecked at merge time — run the full backend
+   shards and the Android build (`cd mobile-native && ./gradlew build`) and
+   confirm green before merging the affected slice.
+
+Each slice PR still carries its own `## Verification` block and is reviewed by
+the per-PR reviewer independently.
 
 ---
 
