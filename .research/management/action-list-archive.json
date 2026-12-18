@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-18T04:29:13Z",
+  "archived_at": "2026-12-18T08:30:52Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -8340,6 +8340,31 @@
       }
     },
     {
+      "id": "code-review-api-handlers-resend-verif-invalidate-swallowed",
+      "action": "api handlers resend verif invalidate swallowed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d api-handlers score=1 vector=bug) | gc1-reconcile 2026-12-18T08:23:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-27"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-18T08:23:46Z"
+      }
+    },
+    {
       "id": "code-review-api-handlers-reset-token-invalidate-ignored",
       "action": "api-server password_reset ignores invalidate_user_tokens error — stale reset tokens remain valid alongside new ones",
       "owner_role": "pm-backend",
@@ -8542,6 +8567,31 @@
         "commit": "8130cbd81f19d21f247fdceb9f94ceabbe9a0b79",
         "subject": "code-review-api-handlers-templates-list-swallows-db-error: propagate DB errors from templates list (#3278)",
         "at": "2026-11-04T14:28:07Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-tenant-config-rls-context-bleed",
+      "action": "api handlers tenant config rls context bleed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d api-handlers score=2 vector=bug) | gc1-reconcile 2026-12-18T08:23:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-27"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-18T08:23:46Z"
       }
     },
     {
@@ -25485,6 +25535,31 @@
       }
     },
     {
+      "id": "code-review-reality-web-inquiry-cancel-silent-fail",
+      "action": "reality web inquiry cancel silent fail",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-12-18T08:23:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-18"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-18T08:23:46Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-inquiry-type-raw-enum",
       "action": "[stale-resolved @ 2026-11-10T09:10:40Z: finding already fixed on dev (inquiry-type.ts helper + all locales present, landed c5d7ca5); implementer confirmed no diff needed, no PR] reality web inquiry type raw enum",
       "owner_role": "pm-backend",
@@ -39635,6 +39710,33 @@
       }
     },
     {
+      "id": "gh-issue-4168",
+      "action": "test-isolation: ESIGN_TOKEN_SECRET set_var pollution livelocks api-server local verify (suite_4) (Closes #4168)",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-12-17T20:26:02Z (#4168) | gc1-reconcile 2026-12-18T08:23:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T20:26:02Z",
+      "issue_ref": {
+        "number": 4168,
+        "url": "https://github.com/martin-janci/property-management/issues/4168",
+        "labels": [
+          "bug",
+          "follow-up"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4180,
+        "merged_at": "2026-12-18T06:38:13Z",
+        "at": "2026-12-18T08:23:46Z"
+      }
+    },
+    {
       "id": "hotfix-no-test-pr-3497",
       "action": "PR #3497 fix(api-server) voice book-facility false-success — shipped without regression test",
       "owner_role": "pm-qa",
@@ -46228,6 +46330,30 @@
       "first_open_at": "2026-08-24T12:27:01Z",
       "retry_of": "repeated-churn-backend/servers/api-server/tests/suites/voice_oauth_refresh_auth_tests.rs",
       "retry_round": 1
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/mod.rs",
+      "action": "reality-server routes/sso/mod.rs: runs_seen=2→3 (repeated-churn; decomposition progression, mod.rs LoC not re-measured)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-18T08:23:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-16T16:28:44Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4179,
+        "merged_at": "2026-12-18T06:38:42Z",
+        "at": "2026-12-18T08:23:46Z"
+      }
     },
     {
       "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
