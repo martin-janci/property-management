@@ -17,7 +17,7 @@ use db::models::{
     CreateChatSession, ProvideFeedback, SendChatMessage, SentimentTrendQuery,
     UpdateSentimentThresholds,
 };
-use integrations::{ChatCompletionRequest, ChatMessage, ContextChunk, LlmClient, TenantAiConfig};
+use integrations::{ChatCompletionRequest, ChatMessage, ContextChunk, LlmClient};
 use std::time::Instant;
 use uuid::Uuid;
 
@@ -446,30 +446,15 @@ async fn send_message(
     };
 
     // Story 97.1: Build tenant-specific system prompt
-    // Load tenant AI configuration if available (custom personality, building context).
-    // Tenant is always present now (auth required); kept the wrapper for the
-    // future per-tenant DB lookup so the option type is the right shape.
-    let tenant_config = {
-        // Try to load tenant AI config from environment or database
-        // For now, build from environment variables as a simple implementation
-        // In production, this would query a tenant_ai_config table
-        let personality = std::env::var("AI_PERSONALITY").ok();
-        let building_context = std::env::var("AI_BUILDING_CONTEXT").ok();
-        let custom_instructions: Vec<String> = std::env::var("AI_CUSTOM_INSTRUCTIONS")
-            .ok()
-            .map(|s| s.split(';').map(|i| i.trim().to_string()).collect())
-            .unwrap_or_default();
-
-        Some(TenantAiConfig {
-            personality,
-            building_context,
-            custom_instructions,
-            preferred_language: Some(
-                std::env::var("AI_LANGUAGE").unwrap_or_else(|_| "en".to_string()),
-            ),
-            escalation_topics: vec![],
-        })
-    };
+    // Load tenant AI configuration (custom personality, building context).
+    // Resolved once at server boot into `state.ai_config` (see
+    // `state::AiAppConfig`) instead of reading `std::env::var("AI_*")` per
+    // request — matching the project pattern of wiring config into `AppState`
+    // at startup. Tenant is always present now (auth required); kept the
+    // wrapper for the future per-tenant DB lookup so the option type is the
+    // right shape. When a `tenant_ai_config` table lands, only
+    // `AiAppConfig`'s resolution needs to change — the handler stays the same.
+    let tenant_config = Some(state.ai_config.tenant_config());
 
     // Determine language for response
     let language = tenant_config
