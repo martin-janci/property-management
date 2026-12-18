@@ -50,15 +50,15 @@
     "i18next": "^26.7.1",
     "react": "^19.3.1",
     "react-i18next": "^17.1.11",
-    "react-native": "0.88.1"
+    "react-native": "0.89.0"
   },
   "devDependencies": {
     "@babel/core": "^8.1.4",
-    "@babel/plugin-transform-flow-strip-types": "^8.0.1",
+    "@babel/plugin-transform-flow-strip-types": "^8.1.5",
     "@expo/config-plugins": "~57.0.9",
     "@expo/metro-config": "~57.0.12",
-    "@react-native/jest-preset": "^0.88.1",
-    "@testing-library/react-native": "^14.0.1",
+    "@react-native/jest-preset": "^0.89.0",
+    "@testing-library/react-native": "^14.1.1",
     "@types/jest": "^29.5.12",
     "@types/react": "~19.3.3",
     "dotenv": "^17.0.0",
