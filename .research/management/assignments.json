@@ -51,18 +51,18 @@
     {
       "task_id": "gh-issue-4168",
       "branch": "auto-impl/gh-issue-4168-f0f7869e",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-17T20:33:19Z",
-      "last_updated": "2026-12-18T00:41:57Z",
-      "status_changed_at": "2026-12-18T00:41:57Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-18T01:59:16Z",
+      "status_changed_at": "2026-12-18T01:59:16Z",
+      "pr_number": 4180,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4180",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4180 status=done specialist=rust-backend scope_drift=true(false-positive) note=centralize ESIGN_* test secrets (TEST_ENV_ONCE), remove per-suite set_var races; IG3 fail->pass; suite_4 175 pass; only pre-existing env-only dns-rebinding test fails in sandbox, CI authoritative (reclaim)",
+      "reviewer_summary": "verdict=approve head_oid=8325ef99c1a08323eb9f825490d988b035e45863 note=clean-test-isolation-fix scope+reuse-false-positive dns-test-untouched",
+      "last_reviewed_oid": "8325ef99c1a08323eb9f825490d988b035e45863",
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -93,5 +93,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-18T01:11:30Z"
+  "generated": "2026-12-18T01:59:16Z"
 }
