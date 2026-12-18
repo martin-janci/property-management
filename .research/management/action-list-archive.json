@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-18T11:01:25Z",
+  "archived_at": "2026-12-18T12:35:08Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -21832,6 +21832,31 @@
       }
     },
     {
+      "id": "code-review-reality-server-favorites-read-amplification",
+      "action": "reality server favorites read amplification",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:27:26Z (tier1d reality-server score=1 vector=refactor) | gc1-reconcile 2026-12-18T12:28:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:27:26Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-10-01"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4188,
+        "merged_at": "2026-12-18T12:26:34Z",
+        "at": "2026-12-18T12:28:27Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-get-inquiry-empty-messages",
       "action": "reality server get inquiry empty messages",
       "owner_role": "pm-backend",
@@ -24068,6 +24093,31 @@
       }
     },
     {
+      "id": "code-review-reality-web-account-edit-wrong-locale-strings",
+      "action": "reality web account edit wrong locale strings",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-12-18T12:28:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-25"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4186,
+        "merged_at": "2026-12-18T10:33:40Z",
+        "at": "2026-12-18T12:28:27Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-account-pages-i18n",
       "action": "reality web account pages i18n",
       "owner_role": "pm-backend",
@@ -25525,6 +25575,31 @@
       }
     },
     {
+      "id": "code-review-reality-web-import-mutations-silent-fail",
+      "action": "reality web import mutations silent fail",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-12-18T12:28:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-20"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4185,
+        "merged_at": "2026-12-18T10:33:35Z",
+        "at": "2026-12-18T12:28:27Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-inline-tenant-json-xss",
       "action": "SECURITY: reality-web layout.tsx inlines tenant-config JSON into <script> without </script>/U+2028/U+2029 escaping — HTML injection window per request",
       "owner_role": "pm-security",
@@ -26700,6 +26775,31 @@
       }
     },
     {
+      "id": "code-review-reality-web-realtor-dashboard-total-mislabel",
+      "action": "reality web realtor dashboard total mislabel",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=1 vector=bug) | gc1-reconcile 2026-12-18T12:28:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-25"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4181,
+        "merged_at": "2026-12-18T10:33:24Z",
+        "at": "2026-12-18T12:28:27Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-realtor-detail-modal-no-error",
       "action": "reality web realtor detail modal no error",
       "owner_role": "pm-backend",
@@ -27569,6 +27669,31 @@
         "merged_pr": 3672,
         "merged_at": "2026-11-20T22:38:21Z",
         "at": "2026-11-21T00:26:25Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-sso-callback-error-passthrough",
+      "action": "reality web sso callback error passthrough",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-12-18T12:28:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-20"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4184,
+        "merged_at": "2026-12-18T10:33:29Z",
+        "at": "2026-12-18T12:28:27Z"
       }
     },
     {
@@ -41274,6 +41399,44 @@
       }
     },
     {
+      "id": "pm-integration-confirm-logout-revoke-openapi-2026-12-18",
+      "action": "Confirm /logout revoke failure semantics from #4177 are in OpenAPI responses or record decision",
+      "owner_role": "pm-integration",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-18 | gc1-reconcile 2026-12-18T12:28:27Z",
+      "first_open_at": "2026-12-18T06:41:53Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4183,
+        "merged_at": "2026-12-18T10:28:15Z",
+        "at": "2026-12-18T12:28:27Z"
+      }
+    },
+    {
+      "id": "pm-integration-doc-sso-failure-mode-matrix-2026-12-18",
+      "action": "Document the SSO failure-mode matrix (DB-out fail-safe, refresh cache invalidation, logout revoke) in docs/api and reality-server docs",
+      "owner_role": "pm-integration",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-18 | gc1-reconcile 2026-12-18T12:28:27Z",
+      "first_open_at": "2026-12-18T06:41:53Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4182,
+        "merged_at": "2026-12-18T10:27:56Z",
+        "at": "2026-12-18T12:28:27Z"
+      }
+    },
+    {
       "id": "pm-integration-document-sso-transient-401-contract",
       "action": "Document the reality-server SSO consumer transient-401 contract vs reality-web auth-context cushion (PR #3121) in docs/api/README.md — ensure client/server treat transient vs permanent 401 symmetrically",
       "owner_role": "pm-integration",
@@ -42050,6 +42213,25 @@
         "commit": "28bb31f746321150eb1a75843f2574d66a46f065",
         "subject": "pm-qa-vote-partial-cmp-nan-fuzz: NaN-weight fuzz guard for vote winner selection (#1417)",
         "at": "2026-06-16T02:20:29Z"
+      }
+    },
+    {
+      "id": "pm-qa-worker-supervision-contract-test-2026-12-04",
+      "action": "Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route — opened against the #3794 report/automation workers first",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-04 | gc1-reconcile 2026-12-18T12:28:27Z",
+      "first_open_at": "2026-12-04T04:14:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": 4016,
+        "merged_at": null,
+        "at": "2026-12-18T12:28:27Z"
       }
     },
     {
@@ -46410,6 +46592,30 @@
         "merged_pr": 4179,
         "merged_at": "2026-12-18T06:38:42Z",
         "at": "2026-12-18T08:23:46Z"
+      }
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/sessions.rs",
+      "action": "reality-server routes/sso/sessions.rs: runs_seen=1→2 (first repeated-churn trigger post-#4124 extraction)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-18T12:28:27Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-16T16:28:44Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4187,
+        "merged_at": "2026-12-18T10:33:45Z",
+        "at": "2026-12-18T12:28:27Z"
       }
     },
     {

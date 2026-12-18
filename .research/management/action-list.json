@@ -825,18 +825,6 @@
       "last_updated": "2026-12-01T04:31:37Z"
     },
     {
-      "id": "pm-qa-worker-supervision-contract-test-2026-12-04",
-      "action": "Author a worker-supervision contract test template for background tasks (panic surfaces as log + metric + optional restart) and require it for every new worker route — opened against the #3794 report/automation workers first",
-      "owner_role": "pm-qa",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-04",
-      "first_open_at": "2026-12-04T04:14:00Z"
-    },
-    {
       "id": "pm-security-shepherd-4010-voice-webhook-rls-release-2026-12-06",
       "action": "Shepherd PR #4010 (api-handlers voice-webhook RLS no release on error) through merge — security gate: RLS connection must be released on panic AND Err paths so tenant context does not leak to the next pooled borrower. Pair review with pm-qa's panic-path assertion (pm-qa-4010-voice-webhook-rls-release-test-2026-12-04).",
       "owner_role": "pm-security",
@@ -1282,23 +1270,6 @@
       "source": "pm-analysis 2026-12-16"
     },
     {
-      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/sessions.rs",
-      "action": "reality-server routes/sso/sessions.rs: runs_seen=1→2 (first repeated-churn trigger post-#4124 extraction)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=1 conf=medium vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-16T16:28:44Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
       "id": "stalled-review-pr-4016",
       "action": "stalled review: PR #4016 pm-qa worker-supervision contract test template (9d idle, template possibly obsoleted by #4129 syndication drain supervision)",
       "owner_role": "pm-devops",
@@ -1383,29 +1354,11 @@
       "last_updated": "2026-12-17T18:31:21Z"
     },
     {
-      "id": "code-review-reality-server-favorites-read-amplification",
-      "action": "reality server favorites read amplification",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-17T16:27:26Z (tier1d reality-server score=1 vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T16:27:26Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 1,
-        "vector": "refactor",
-        "generated": "2026-10-01"
-      }
-    },
-    {
       "id": "code-review-reality-server-sso-rs-reqwest-no-timeout",
       "action": "reality server sso rs reqwest no timeout",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-server score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -1416,43 +1369,8 @@
         "score": 2,
         "vector": "bug",
         "generated": "2026-08-27"
-      }
-    },
-    {
-      "id": "code-review-reality-web-account-edit-wrong-locale-strings",
-      "action": "reality web account edit wrong locale strings",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T16:48:51Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-25"
-      }
-    },
-    {
-      "id": "code-review-reality-web-realtor-dashboard-total-mislabel",
-      "action": "reality web realtor dashboard total mislabel",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T16:48:51Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-08-25"
-      }
+      },
+      "last_updated": "2026-12-18T12:34:03Z"
     },
     {
       "id": "code-review-reality-web-realtor-section-no-i18n",
@@ -1472,42 +1390,6 @@
         "generated": "2026-08-25"
       },
       "last_updated": "2026-12-18T10:40:59Z"
-    },
-    {
-      "id": "code-review-reality-web-import-mutations-silent-fail",
-      "action": "reality web import mutations silent fail",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T16:48:51Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-20"
-      }
-    },
-    {
-      "id": "code-review-reality-web-sso-callback-error-passthrough",
-      "action": "reality web sso callback error passthrough",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T16:48:51Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-20"
-      }
     },
     {
       "id": "gh-issue-4157",
@@ -1601,18 +1483,6 @@
       "retry_round": 1
     },
     {
-      "id": "pm-integration-doc-sso-failure-mode-matrix-2026-12-18",
-      "action": "Document the SSO failure-mode matrix (DB-out fail-safe, refresh cache invalidation, logout revoke) in docs/api and reality-server docs",
-      "owner_role": "pm-integration",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-18",
-      "first_open_at": "2026-12-18T06:41:53Z"
-    },
-    {
       "id": "pm-integration-land-sso-extract-draft-4179-2026-12-18",
       "action": "Land or close draft #4179 (SSO extract) after sso/tests.rs coverage for #4156/#4158/#4152 is confirmed",
       "owner_role": "pm-integration",
@@ -1635,18 +1505,6 @@
       "depends_on": [
         "UNRESOLVED:pm-security"
       ],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-18",
-      "first_open_at": "2026-12-18T06:41:53Z"
-    },
-    {
-      "id": "pm-integration-confirm-logout-revoke-openapi-2026-12-18",
-      "action": "Confirm /logout revoke failure semantics from #4177 are in OpenAPI responses or record decision",
-      "owner_role": "pm-integration",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-18",
@@ -1705,6 +1563,291 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-18",
       "first_open_at": "2026-12-18T06:41:53Z"
+    },
+    {
+      "id": "code-review-mobile-native-kmp-inquiry-pending-postfilter",
+      "action": "InquiryRepository client-side PENDING filter mismatches paginated page sizes",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-18T12:29:35Z (score=2 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:35Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-mobile-native-kmp-inquiry-viewings-page-cap",
+      "action": "Inquiry viewings tab silently truncates: hard-coded limit=100, no pagination, client-side filter",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-18T12:29:35Z (score=2 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:35Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-mobile-native-kmp-apiclient-health-tostring",
+      "action": "ApiClient.healthCheck returns Ktor response.toString() instead of body text",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-18T12:29:35Z (score=1 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:35Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "stalled-review-pr-4031",
+      "action": "Stalled review: PR #4031 open 8d (cargo update to clear cargo-deny advisories)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-18T12:29:35Z (score=1 conf=high vector=dx)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:35Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      }
+    },
+    {
+      "id": "code-review-reality-web-profile-mock-data-shipped",
+      "action": "reality web profile mock data shipped",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-18"
+      }
+    },
+    {
+      "id": "code-review-reality-web-comparison-fetch-unvalidated-cast",
+      "action": "reality web comparison fetch unvalidated cast",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-18"
+      }
+    },
+    {
+      "id": "code-review-reality-web-comparison-localstorage-unvalidated",
+      "action": "reality web comparison localstorage unvalidated",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-18"
+      }
+    },
+    {
+      "id": "code-review-reality-web-inquiries-page-no-i18n",
+      "action": "reality web inquiries page no i18n",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "in-progress",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d reality-web score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-08-18"
+      },
+      "last_updated": "2026-12-18T12:34:03Z"
+    },
+    {
+      "id": "code-review-reality-web-savedsearches-no-i18n",
+      "action": "reality web savedsearches no i18n",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d reality-web score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-08-18"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-install-swallowed-db-error",
+      "action": "api handlers install swallowed db error",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-17"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-platform-admin-audit-swallow",
+      "action": "api handlers platform admin audit swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-17"
+      }
+    },
+    {
+      "id": "code-review-reality-server-saved-search-alert-cap-dataloss",
+      "action": "reality server saved search alert cap dataloss",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-17"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-ai-tenant-config-env",
+      "action": "api handlers ai tenant config env",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-17"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-facilities-swallowed-errors",
+      "action": "ppt web ui facilities swallowed errors",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-16"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-moderation-unvalidated-cast",
+      "action": "ppt web ui moderation unvalidated cast",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-16"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-portfoliolist-mock-data",
+      "action": "ppt web ui portfoliolist mock data",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-16"
+      }
     }
   ],
   "generated": "2026-12-18T04:13:25Z"
