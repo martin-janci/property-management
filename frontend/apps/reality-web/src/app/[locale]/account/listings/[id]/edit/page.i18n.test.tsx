@@ -11,7 +11,7 @@
  * Slovak string survives. They fail on `main`, where the Slovak literals exist.
  */
 
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ListingEditPage from './page';
 
@@ -98,5 +98,34 @@ describe('listing-edit page i18n', () => {
     render(<ListingEditPage />);
     expect(await screen.findByText('errorRequestFailed')).toBeInTheDocument();
     expect(screen.queryByText('Request failed (500)')).toBeNull();
+  });
+
+  // Direct regression guard for code-review-reality-web-account-edit-wrong-locale-strings:
+  // the save fallback at page.tsx:233 was the sibling of the original bug, which
+  // hardcoded the Slovak literal "Uloženie zlyhalo, skúste znova." so en/de/cs
+  // visitors editing under /<locale>/account/listings/<id>/edit saw Slovak save
+  // errors. The load-error path above is covered; this pins the SAVE path too —
+  // it must flow through `useRealtorErrorMessage` (the `realtor.*` catalog), so a
+  // network failure renders the translated `errorNetwork` key and neither the raw
+  // English dev copy nor the old hardcoded Slovak literal survives.
+  it('shows a translated save error, not a hardcoded Slovak/English literal, when the save fails', async () => {
+    const { RealtorApiError, updateListing } = await import('@/lib/realtor-api');
+    vi.mocked(updateListing).mockRejectedValueOnce(
+      new RealtorApiError('Network error. Please try again.', 0, 'network')
+    );
+    render(<ListingEditPage />);
+    await screen.findByRole('heading', { name: 'title' });
+
+    // Walk the wizard to the final (summary) step where Save lives. Each step
+    // renders exactly one "next" control (its label is the `next` key under the
+    // test mock); clicking it four times lands on step 5.
+    for (let i = 0; i < 4; i++) {
+      fireEvent.click(screen.getByRole('button', { name: 'next' }));
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'save' }));
+
+    expect(await screen.findByText('errorNetwork')).toBeInTheDocument();
+    expect(screen.queryByText('Uloženie zlyhalo, skúste znova.')).toBeNull();
+    expect(screen.queryByText('Network error. Please try again.')).toBeNull();
   });
 });
