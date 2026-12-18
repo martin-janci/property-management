@@ -1,95 +1,64 @@
+// Structural data for the for-agents landing page. All human-readable copy
+// lives in the next-intl catalog (`pages.forAgents.*`) so every supported
+// locale (sk/cs/de/en/pl/hu) renders translated text — see for-agents/page.tsx
+// and src/i18n/for-agents-messages.test.ts. This file only carries the stable,
+// locale-independent skeleton: ids, icons, numeric prices and layout flags.
+
 export interface Feature {
   id: string;
   icon: string;
-  title: string;
-  description: string;
+  /** `pages.forAgents.*` key for the card title. */
+  titleKey: string;
+  /** `pages.forAgents.*` key for the card description. */
+  descKey: string;
 }
 
 export interface PricingPlan {
   id: string;
-  name: string;
   price: number;
-  period: string;
   currency: string;
-  features: string[];
+  /** `pages.forAgents.*` key for the plan name. */
+  nameKey: string;
+  /** `pages.forAgents.*` key resolving to a string[] of plan features. */
+  featuresKey: string;
   highlighted?: boolean;
 }
 
-export const MOCK_FEATURES: Feature[] = [
-  {
-    id: 'listings',
-    icon: '📋',
-    title: 'Neobmedzené inzeráty',
-    description: 'Publikujte ľubovoľný počet nehnuteľností bez skrytých poplatkov.',
-  },
-  {
-    id: 'leads',
-    icon: '📨',
-    title: 'Správa dopytov',
-    description: 'Centralizovaná schránka pre všetky dopyty od záujemcov.',
-  },
+export const FEATURES: Feature[] = [
+  { id: 'listings', icon: '📋', titleKey: 'featureListingsTitle', descKey: 'featureListingsDesc' },
+  { id: 'leads', icon: '📨', titleKey: 'featureLeadsTitle', descKey: 'featureLeadsDesc' },
   {
     id: 'analytics',
     icon: '📊',
-    title: 'Analytika & štatistiky',
-    description: 'Sledujte výkonnosť ponúk, zobrazenia a konverzie v reálnom čase.',
+    titleKey: 'featureAnalyticsTitle',
+    descKey: 'featureAnalyticsDesc',
   },
-  {
-    id: 'crm',
-    icon: '🤝',
-    title: 'CRM integrácia',
-    description: 'Prepojte s populárnymi CRM systémami cez XML feed alebo API.',
-  },
-  {
-    id: 'brand',
-    icon: '🎨',
-    title: 'Vlastný branding',
-    description: 'Logo, farby a profilová stránka agentúry s vlastnou URL adresou.',
-  },
-  {
-    id: 'team',
-    icon: '👥',
-    title: 'Tímový prístup',
-    description: 'Pridajte viacerých maklérov a spravujte oprávnenia centrálne.',
-  },
+  { id: 'crm', icon: '🤝', titleKey: 'featureCrmTitle', descKey: 'featureCrmDesc' },
+  { id: 'brand', icon: '🎨', titleKey: 'featureBrandTitle', descKey: 'featureBrandDesc' },
+  { id: 'team', icon: '👥', titleKey: 'featureTeamTitle', descKey: 'featureTeamDesc' },
 ];
 
-export const MOCK_PRICING: PricingPlan[] = [
+export const PRICING: PricingPlan[] = [
   {
     id: 'starter',
-    name: 'Štart',
     price: 29,
-    period: 'mesiac',
     currency: '€',
-    features: ['Do 10 aktívnych inzerátov', 'Základná štatistika', 'E-mailová podpora'],
+    nameKey: 'planStarterName',
+    featuresKey: 'planStarterFeatures',
   },
   {
     id: 'pro',
-    name: 'Profesionál',
     price: 79,
-    period: 'mesiac',
     currency: '€',
     highlighted: true,
-    features: [
-      'Neobmedzené inzeráty',
-      'Správa dopytov',
-      'Pokročilá analytika',
-      'CRM integrácia',
-      'Prioritná podpora',
-    ],
+    nameKey: 'planProName',
+    featuresKey: 'planProFeatures',
   },
   {
     id: 'agency',
-    name: 'Agentúra',
     price: 199,
-    period: 'mesiac',
     currency: '€',
-    features: [
-      'Všetko v Profesionál',
-      'Tím do 20 maklérov',
-      'Vlastný branding',
-      'Dedikovaný account manager',
-      'SLA 99,9 %',
-    ],
+    nameKey: 'planAgencyName',
+    featuresKey: 'planAgencyFeatures',
   },
 ];

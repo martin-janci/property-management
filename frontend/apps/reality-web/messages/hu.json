@@ -500,7 +500,50 @@
       "title": "Ügynököknek és irodáknak",
       "heroTitle": "Sell more with Reality Portal",
       "heroBadge": "For agents & agencies",
-      "heroIntro": "Tools, analytics and reach across millions of buyers and renters in one place."
+      "heroIntro": "Tools, analytics and reach across millions of buyers and renters in one place.",
+      "heroCtaPrimary": "Kezdje ingyen",
+      "heroCtaSecondary": "Tudjon meg többet",
+      "featureListingsTitle": "Korlátlan hirdetések",
+      "featureListingsDesc": "Tetszőleges számú ingatlant tehet közzé rejtett díjak nélkül.",
+      "featureLeadsTitle": "Megkeresések kezelése",
+      "featureLeadsDesc": "Központi postafiók az érdeklődők minden megkereséséhez.",
+      "featureAnalyticsTitle": "Analitika és statisztika",
+      "featureAnalyticsDesc": "Kövesse nyomon a hirdetések teljesítményét, a megtekintéseket és a konverziókat valós időben.",
+      "featureCrmTitle": "CRM-integráció",
+      "featureCrmDesc": "Csatlakozzon népszerű CRM-rendszerekhez XML-feed vagy API segítségével.",
+      "featureBrandTitle": "Egyéni arculat",
+      "featureBrandDesc": "Logó, színek és ügynökségi profiloldal saját URL-címmel.",
+      "featureTeamTitle": "Csapathozzáférés",
+      "featureTeamDesc": "Adjon hozzá több ügynököt, és kezelje a jogosultságokat központilag.",
+      "pricingSubtitle": "30 nap ingyen · Kötelezettség nélkül · Bármikor lemondható",
+      "pricingPopularBadge": "Legnépszerűbb",
+      "pricePeriodMonth": "hónap",
+      "planStarterName": "Start",
+      "planStarterFeatures": [
+        "Legfeljebb 10 aktív hirdetés",
+        "Alapstatisztika",
+        "E-mail támogatás"
+      ],
+      "planProName": "Professzionális",
+      "planProFeatures": [
+        "Korlátlan hirdetések",
+        "Megkeresések kezelése",
+        "Speciális analitika",
+        "CRM-integráció",
+        "Elsőbbségi támogatás"
+      ],
+      "planAgencyName": "Ügynökség",
+      "planAgencyFeatures": [
+        "Minden a Professzionális csomagból",
+        "Csapat akár 20 ügynökkel",
+        "Egyéni arculat",
+        "Dedikált ügyfélmenedzser",
+        "99,9%-os SLA"
+      ],
+      "planCta": "Próbálja ki ingyen",
+      "ctaTitle": "Kérdése van?",
+      "ctaIntro": "Csapatunk készséggel segít kiválasztani a megfelelő csomagot és beállítani a fiókját.",
+      "ctaButton": "Értékesítés megkeresése"
     },
     "help": {
       "categories": "Kategóriák",

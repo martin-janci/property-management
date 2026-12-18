@@ -500,7 +500,50 @@
       "title": "Dla agentów i agencji",
       "heroTitle": "Sell more with Reality Portal",
       "heroBadge": "For agents & agencies",
-      "heroIntro": "Tools, analytics and reach across millions of buyers and renters in one place."
+      "heroIntro": "Tools, analytics and reach across millions of buyers and renters in one place.",
+      "heroCtaPrimary": "Zacznij za darmo",
+      "heroCtaSecondary": "Dowiedz się więcej",
+      "featureListingsTitle": "Nieograniczone ogłoszenia",
+      "featureListingsDesc": "Publikuj dowolną liczbę nieruchomości bez ukrytych opłat.",
+      "featureLeadsTitle": "Zarządzanie zapytaniami",
+      "featureLeadsDesc": "Scentralizowana skrzynka na wszystkie zapytania od zainteresowanych.",
+      "featureAnalyticsTitle": "Analityka i statystyki",
+      "featureAnalyticsDesc": "Śledź skuteczność ofert, wyświetlenia i konwersje w czasie rzeczywistym.",
+      "featureCrmTitle": "Integracja z CRM",
+      "featureCrmDesc": "Połącz z popularnymi systemami CRM przez kanał XML lub API.",
+      "featureBrandTitle": "Własny branding",
+      "featureBrandDesc": "Logo, kolory i strona profilowa agencji z własnym adresem URL.",
+      "featureTeamTitle": "Dostęp zespołowy",
+      "featureTeamDesc": "Dodaj wielu agentów i zarządzaj uprawnieniami centralnie.",
+      "pricingSubtitle": "30 dni za darmo · Bez zobowiązań · Anuluj w dowolnym momencie",
+      "pricingPopularBadge": "Najpopularniejszy",
+      "pricePeriodMonth": "miesiąc",
+      "planStarterName": "Start",
+      "planStarterFeatures": [
+        "Do 10 aktywnych ogłoszeń",
+        "Podstawowe statystyki",
+        "Wsparcie e-mail"
+      ],
+      "planProName": "Profesjonalny",
+      "planProFeatures": [
+        "Nieograniczone ogłoszenia",
+        "Zarządzanie zapytaniami",
+        "Zaawansowana analityka",
+        "Integracja z CRM",
+        "Wsparcie priorytetowe"
+      ],
+      "planAgencyName": "Agencja",
+      "planAgencyFeatures": [
+        "Wszystko w Profesjonalnym",
+        "Zespół do 20 agentów",
+        "Własny branding",
+        "Dedykowany opiekun klienta",
+        "SLA 99,9%"
+      ],
+      "planCta": "Wypróbuj za darmo",
+      "ctaTitle": "Masz pytania?",
+      "ctaIntro": "Nasz zespół pomoże Ci wybrać właściwy plan i skonfigurować konto.",
+      "ctaButton": "Skontaktuj się z działem sprzedaży"
     },
     "help": {
       "categories": "Kategorie",
