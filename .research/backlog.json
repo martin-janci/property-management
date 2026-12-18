@@ -19461,7 +19461,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #4124",
         "churn-hotspot 2026-12-15",
@@ -19476,7 +19476,12 @@
       ],
       "created_at": "2026-12-15",
       "updated_at": "2026-12-16",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-18T04:29:13Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "code-review-reality-server-sync-backend-err-dupe-session",
