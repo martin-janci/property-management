@@ -117,8 +117,8 @@ opposite ends, and the fix on the client was PR #3121 (see below).
 | Endpoint (reality-server) | Auth | `401`/`403` means… | `5xx` means… |
 |---|---|---|---|
 | `GET /api/v1/users/me` | bearer (form-login) | `RequestPrincipal` rejected the token — missing/invalid/expired → **permanent** | handler `500` on a DB lookup failure → **transient** (a `404` means the user row is gone) |
-| `GET /api/v1/sso/session` | `portal_session` cookie | no/invalid session token → treat as unauthenticated | see caveat below |
-| `POST /api/v1/sso/refresh` | `portal_session` cookie | session expired/invalid | see caveat below |
+| `GET /api/v1/sso/session` | `portal_session` cookie | no/invalid session token → **permanent** | `500` on a DB/backend failure → **transient** (`session_lookup_status`) |
+| `POST /api/v1/sso/refresh` | `portal_session` cookie | session expired/invalid → **permanent** | `500` on a DB/backend failure → **transient** (`session_lookup_status`) |
 | `POST /api/v1/sso/sync` | PM token in body | `401 pm_session_expired` — PM token genuinely inactive → **permanent** | `500 session_invalidation_failed` — could not tear the portal session down → **transient, caller should retry** (`inactive_pm_token_response`) |
 | `POST /api/v1/sso/exchange`, `/sso/mobile/*` | PM token in body | `401 invalid_token` — PM introspection says inactive | a transient PM-introspection outage surfaces here as a `401 invalid_token` carrying the upstream error text — see note |
 
@@ -139,15 +139,19 @@ Server-side transient guards worth knowing about:
   (`session_invalidation_failed`), not `401`, so the caller keeps the live
   session and retries.
 
-> **Caveat (honest gap).** `get_session` and `refresh_session`
-> (`/sso/session`, `/sso/refresh`) currently map **any** `session_service`
-> error to `401` (`.map_err(|_| StatusCode::UNAUTHORIZED)`), so a transient
-> session-store failure on the cookie path is reported as a permanent `401`.
-> This is masked today because the reality-web bearer path (below) bails on a
-> transient failure *before* it reaches the cookie probe, and the cookie probe
-> only runs for users with no stored bearer session (whose optimistic user is
-> already `null`). A new consumer that relies on the cookie path directly
-> should be aware of this and not over-trust a `401` from these two endpoints.
+> **Cookie-path DB-out behavior (fixed in #4125).** `get_session` and
+> `refresh_session` (`/sso/session`, `/sso/refresh`) route their
+> `session_service` errors through `session_lookup_status`, which maps a
+> genuinely missing/expired session (`SessionLookupError::NotFound`) to `401`
+> and a DB/backend failure (`SessionLookupError::Backend`) to a retryable
+> `500`. Earlier these collapsed every error to `401`, so a transient
+> session-store failure on the cookie path was reported as a permanent `401`.
+> A consumer relying on the cookie path directly can now trust the split:
+> `401` = log out, `500` = retry.
+>
+> For the full SSO failure-mode matrix — DB-out fail-safe, refresh/revocation
+> cache invalidation, and logout revoke semantics — see
+> [`sso-failure-modes.md`](sso-failure-modes.md).
 
 ### What the reality-web client actually does
 
