@@ -10,6 +10,7 @@ import type { ColumnMapping, CsvImportPreview, CsvValidationError } from '@ppt/r
 import { useCsvImport, useCsvPreview, useMyAgency } from '@ppt/reality-api-client';
 import { useTranslations } from 'next-intl';
 import { useCallback, useState } from 'react';
+import { toSafeLogMessage } from '@/lib/safe-error';
 
 const REQUIRED_FIELDS = ['title', 'propertyType', 'transactionType', 'price'];
 const OPTIONAL_FIELDS = [
@@ -63,6 +64,11 @@ export function CsvImport() {
   const [skipInvalid, setSkipInvalid] = useState(true);
   const [isDragging, setIsDragging] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
+  // Local error state for a failed import, mirroring CrmConnection/FeedImport.
+  // Relying on `importMutation.error` alone left the failure silent in some
+  // paths and the retry button could not clear it; a dedicated flag is reset
+  // on retry/reset so a prior failure never lingers into a fresh attempt.
+  const [importError, setImportError] = useState<string | null>(null);
 
   const { data: agency } = useMyAgency();
   const {
@@ -116,6 +122,7 @@ export function CsvImport() {
 
   const handleStartImport = async () => {
     if (!file || !isMappingComplete) return;
+    setImportError(null);
     setStep('importing');
 
     try {
@@ -125,7 +132,12 @@ export function CsvImport() {
         skipInvalid,
       });
       setStep('complete');
-    } catch {
+    } catch (error) {
+      // Surface the failure to the user instead of swallowing it: log for
+      // diagnostics and keep the operator on the preview step with a visible
+      // error so the import can be retried.
+      console.error('CSV import failed:', toSafeLogMessage(error));
+      setImportError(t('csv.importFailed'));
       setStep('preview');
     }
   };
@@ -134,6 +146,7 @@ export function CsvImport() {
     setFile(null);
     setMapping({});
     setFileError(null);
+    setImportError(null);
     setStep('upload');
     importMutation.reset();
   };
@@ -218,8 +231,14 @@ export function CsvImport() {
           <CompleteStep result={importMutation.data} onNewImport={handleReset} />
         )}
 
-        {importMutation.error && (
-          <ErrorState message={t('csv.importFailed')} onRetry={() => setStep('preview')} />
+        {importError && (
+          <ErrorState
+            message={importError}
+            onRetry={() => {
+              setImportError(null);
+              setStep('preview');
+            }}
+          />
         )}
       </div>
 
