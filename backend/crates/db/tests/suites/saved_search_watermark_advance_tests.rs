@@ -22,7 +22,8 @@
 //! `portal_saved_searches` / `search_alert_queue` are not RLS-gated anyway, so
 //! no tenant context is needed for this behavioral check.
 
-use db::models::CreatePortalSavedSearch;
+use chrono::{DateTime, Duration, Utc};
+use db::models::{CreatePortalSavedSearch, PublicListingQuery};
 use db::repositories::RealityPortalRepository;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -56,6 +57,35 @@ async fn seed_saved_search(repo: &RealityPortalRepository, user_id: Uuid) -> Uui
     .await
     .expect("create saved search")
     .id
+}
+
+async fn seed_active_listing_at(
+    pool: &PgPool,
+    org: Uuid,
+    created_by: Uuid,
+    title: &str,
+    published_at: DateTime<Utc>,
+) -> Uuid {
+    sqlx::query_scalar::<_, Uuid>(
+        r#"
+        INSERT INTO listings (
+            organization_id, created_by, transaction_type, title, property_type,
+            street, city, postal_code, country, price, status, is_published, published_at
+        )
+        VALUES (
+            $1, $2, 'sale', $3, 'apartment',
+            'Main St', 'Bratislava', '81101', 'SK', 100000, 'active', true, $4
+        )
+        RETURNING id
+        "#,
+    )
+    .bind(org)
+    .bind(created_by)
+    .bind(title)
+    .bind(published_at)
+    .fetch_one(pool)
+    .await
+    .unwrap_or_else(|e| panic!("seed_active_listing_at({title}): {e}"))
 }
 
 async fn match_count(pool: &PgPool, search_id: Uuid) -> i64 {
@@ -245,5 +275,107 @@ async fn watermark_advances_past_i32_max_boundary(pool: PgPool) {
     assert!(
         last_matched_at_is_set(&pool, search).await,
         "the watermark timestamp must be stamped so the cadence window restarts",
+    );
+}
+
+/// Regression (cap-induced data loss, this code-review finding): the saved-search
+/// matcher pulls at most `match_limit` listings per query. The pre-fix worker
+/// then advanced the watermark straight to `now()`, so any matches beyond the
+/// cap — older than the captured batch but newer than the previous watermark —
+/// were stepped over on the next run and **never alerted**. Silent data loss.
+///
+/// `find_new_matches` returns `(id, published_at)` ordered by `published_at ASC`
+/// so the worker can advance the watermark only to the newest *captured* listing
+/// and keyset-paginate the remainder. This test proves the primitive end to end:
+///
+///  1. a single capped scan returns only `LIMIT` of `N > LIMIT` matches, and
+///     advancing the watermark to `now()` (the old behavior) would drop the rest
+///     forever — the data-loss shape; then
+///  2. keyset-paginating on the newest captured `published_at` drains the whole
+///     window in order, with no gaps and no duplicates.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn find_new_matches_paginates_full_window_without_loss(pool: PgPool) {
+    let repo = RealityPortalRepository::new(pool.clone());
+    let org = crate::common::seed_org(&pool, "cap-dataloss-org").await;
+    let user = seed_portal_user(&pool, "cap-dataloss@test.sk").await;
+
+    // Window base strictly before every listing we seed.
+    let base = Utc::now() - Duration::hours(1);
+
+    const N: usize = 7;
+    let mut seeded: Vec<Uuid> = Vec::new();
+    for i in 0..N {
+        let published_at = base + Duration::minutes((i as i64) + 1);
+        let id =
+            seed_active_listing_at(&pool, org, user, &format!("Cap flat {i}"), published_at).await;
+        seeded.push(id);
+    }
+
+    let query = PublicListingQuery {
+        city: Some("Bratislava".to_string()),
+        ..Default::default()
+    };
+    const LIMIT: i64 = 3;
+
+    // (1) The pre-fix bug shape: one capped scan sees only LIMIT of N, and
+    // stepping the watermark to `now()` would skip the remaining N-LIMIT.
+    let first = repo
+        .find_new_matches(&pool, &query, Some(base), LIMIT)
+        .await
+        .expect("first capped scan");
+    assert_eq!(
+        first.len(),
+        LIMIT as usize,
+        "a capped scan returns exactly the cap, not the whole window",
+    );
+    let after_now = repo
+        .find_new_matches(&pool, &query, Some(Utc::now()), LIMIT)
+        .await
+        .expect("post-now scan");
+    assert!(
+        after_now.is_empty(),
+        "advancing the watermark to now() drops every un-captured match — the data-loss bug",
+    );
+
+    // (2) The fix: keyset-paginate on the newest captured published_at.
+    let mut cursor = base;
+    let mut collected: Vec<Uuid> = Vec::new();
+    loop {
+        let batch = repo
+            .find_new_matches(&pool, &query, Some(cursor), LIMIT)
+            .await
+            .expect("paginated batch");
+        if batch.is_empty() {
+            break;
+        }
+        for w in batch.windows(2) {
+            assert!(w[0].1 <= w[1].1, "each batch must be ordered published_at ASC");
+        }
+        assert!(
+            batch.first().unwrap().1 > cursor,
+            "keyset pagination must not re-emit rows at or before the boundary",
+        );
+        collected.extend(batch.iter().map(|(id, _)| *id));
+        let full = batch.len() as i64 == LIMIT;
+        cursor = batch.last().unwrap().1;
+        if !full {
+            break;
+        }
+    }
+
+    assert_eq!(
+        collected.len(),
+        N,
+        "every match in the window must be delivered — none capped away",
+    );
+    let mut dedup = collected.clone();
+    dedup.sort();
+    dedup.dedup();
+    assert_eq!(dedup.len(), N, "no duplicate ids across paginated batches");
+    let mut seeded_sorted = seeded.clone();
+    seeded_sorted.sort();
+    assert_eq!(
+        dedup, seeded_sorted,
+        "the paginated id set must equal the seeded set exactly",
     );
 }

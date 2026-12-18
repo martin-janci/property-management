@@ -314,3 +314,51 @@ mod cadence_tests {
         assert!(is_due("weekly", Some(now - ChronoDuration::days(7)), now));
     }
 }
+
+#[cfg(test)]
+mod cap_dataloss_tests {
+    //! Regression for the cap-induced data loss (this code-review finding).
+    //!
+    //! The matcher pulls at most `match_limit` listings per query. The pre-fix
+    //! worker always advanced the watermark to `now()`, so a window with more
+    //! than `match_limit` matches had everything past the first batch silently
+    //! dropped. [`classify_batch`] is the pure decision that fixes it: a *full*
+    //! batch is `Truncated` (advance only to the newest captured `published_at`
+    //! and keep draining), a short batch is `Drained` (advance to `now()`).
+
+    use super::{classify_batch, BatchOutcome};
+    use chrono::{TimeZone, Utc};
+
+    #[test]
+    fn full_batch_is_truncated_and_advances_to_the_boundary_not_now() {
+        let boundary = Utc.with_ymd_and_hms(2026, 6, 25, 12, 0, 0).unwrap();
+        // Exactly the cap -> there may be more; must NOT be treated as drained
+        // (advancing to now() here is precisely the silent-drop bug).
+        assert_eq!(
+            classify_batch(100, 100, Some(boundary)),
+            BatchOutcome::Truncated { boundary },
+        );
+        // Defensive: a batch somehow larger than the cap is still truncated.
+        assert_eq!(
+            classify_batch(101, 100, Some(boundary)),
+            BatchOutcome::Truncated { boundary },
+        );
+    }
+
+    #[test]
+    fn short_batch_is_fully_drained() {
+        let newest = Utc.with_ymd_and_hms(2026, 6, 25, 12, 0, 0).unwrap();
+        // Fewer than the cap -> the window is exhausted; advance to now() and stop.
+        assert_eq!(classify_batch(99, 100, Some(newest)), BatchOutcome::Drained);
+        assert_eq!(classify_batch(1, 100, Some(newest)), BatchOutcome::Drained);
+    }
+
+    #[test]
+    fn empty_batch_is_drained_even_at_a_zero_or_tiny_cap() {
+        // No rows -> no boundary to advance to; always drained (advance to now()).
+        assert_eq!(classify_batch(0, 100, None), BatchOutcome::Drained);
+        assert_eq!(classify_batch(0, 1, None), BatchOutcome::Drained);
+        // A pathological zero cap with no rows must not loop forever: drained.
+        assert_eq!(classify_batch(0, 0, None), BatchOutcome::Drained);
+    }
+}
