@@ -958,7 +958,7 @@ mod cookie_security_tests {
 //      and portal permissions never leak PM-tenant scopes.
 #[cfg(test)]
 mod sso_consumer_security_tests {
-    use super::super::check_redirect_uri_allowed;
+    use super::super::redirect::check_redirect_uri_allowed;
     use super::super::role_mapping::{self, portal_roles};
 
     fn origins() -> Vec<String> {
