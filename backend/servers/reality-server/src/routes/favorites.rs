@@ -440,13 +440,12 @@ pub async fn list_favorite_ids(
         .reality_portal_repo
         .get_favorites_with_listings(principal.user_id)
         .await
-        .map_err(|e| {
-            tracing::error!(user_id = %principal.user_id, error = %e, "Failed to list favorite IDs");
-            (
-                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
-                "Internal server error".to_string(),
-            )
-        })?;
+        // Route the DB/infra error through the shared typed helper (same as
+        // every other DB call in this file) instead of hand-building a raw 500.
+        // `db_error` logs the full error server-side and returns a scrubbed,
+        // centrally-tested generic 500 — no raw driver text reaches the
+        // internet-facing client (reality-server public-surface error contract).
+        .map_err(|e| crate::util::errors::db_error("list favorite IDs", e))?;
 
     Ok(Json(favorites.into_iter().map(|f| f.listing_id).collect()))
 }
