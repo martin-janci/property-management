@@ -1193,11 +1193,26 @@ pub async fn sync_booking(
             continue;
         }
 
+        // Propagate DB errors instead of mapping them to "not found": a
+        // transient failure here must abort the sync, not silently drop a real
+        // reservation (which would masquerade as a successful import).
         let unit_conn = rental_repo
             .find_connection_by_unit_platform(room_uuid, "booking")
             .await
-            .ok()
-            .flatten();
+            .map_err(|e| {
+                tracing::error!(
+                    error = %e,
+                    reservation_id = %reservation.reservation_id,
+                    "DB error looking up unit connection during Booking.com sync"
+                );
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new(
+                        "DATABASE_ERROR",
+                        "Failed to look up unit connection",
+                    )),
+                )
+            })?;
 
         // The room mapping comes from the external feed: only accept a unit
         // connection that belongs to this organization.
@@ -1210,12 +1225,26 @@ pub async fn sync_booking(
             _ => continue,
         };
 
-        // Skip if already persisted.
+        // Skip if already persisted. Propagate DB errors rather than treating
+        // them as "not found": a swallowed error here would let the loop fall
+        // through to create_booking and attempt a duplicate insert.
         let already_exists = rental_repo
             .find_booking_by_external_id("booking", &reservation.reservation_id)
             .await
-            .ok()
-            .flatten()
+            .map_err(|e| {
+                tracing::error!(
+                    error = %e,
+                    reservation_id = %reservation.reservation_id,
+                    "DB error checking for existing Booking.com booking during sync"
+                );
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(ErrorResponse::new(
+                        "DATABASE_ERROR",
+                        "Failed to check existing booking",
+                    )),
+                )
+            })?
             .is_some();
 
         if already_exists {
