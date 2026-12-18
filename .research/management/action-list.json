@@ -1270,23 +1270,6 @@
       "source": "pm-analysis 2026-12-16"
     },
     {
-      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
-      "action": "reality-server routes/sso/tests.rs: churn-hotspot (cumulative re-emit, runs_seen=3→4)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-16T16:28:44Z (score=0 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-16T16:28:44Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 0,
-        "vector": "refactor"
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-accounting-invoice-form-no-i18n-retry2",
       "action": "ppt web ui accounting invoice form no i18n [retry 2/2 of failed code-review-ppt-web-ui-accounting-invoice-form-no-i18n]",
       "owner_role": "pm-backend",
@@ -1337,27 +1320,6 @@
         "generated": "2026-08-25"
       },
       "last_updated": "2026-12-18T10:40:59Z"
-    },
-    {
-      "id": "gh-issue-4157",
-      "action": "stalled-pr: pm-data-re-check-whether-the-100-row-cap (approved PR #4144 — non-mechanical conflict) (Closes #4157)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-17T20:26:02Z (#4157)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T20:26:02Z",
-      "issue_ref": {
-        "number": 4157,
-        "url": "https://github.com/martin-janci/property-management/issues/4157",
-        "labels": [
-          "follow-up",
-          "needs-human-review",
-          "from-stalled-pr"
-        ]
-      }
     },
     {
       "id": "pm-integration-land-sso-extract-draft-4179-2026-12-18",
@@ -1498,42 +1460,6 @@
         "generated": "2026-08-18"
       },
       "last_updated": "2026-12-18T12:34:03Z"
-    },
-    {
-      "id": "code-review-api-handlers-install-swallowed-db-error",
-      "action": "api handlers install swallowed db error",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-18T12:29:36Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-17"
-      }
-    },
-    {
-      "id": "code-review-api-handlers-platform-admin-audit-swallow",
-      "action": "api handlers platform admin audit swallow",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-18T12:29:36Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-17"
-      }
     },
     {
       "id": "code-review-reality-server-saved-search-alert-cap-dataloss",
@@ -1829,24 +1755,6 @@
         "score": 1,
         "vector": "refactor",
         "generated": "2026-08-16"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-api-client-no-onunauthorized",
-      "action": "ppt web core api client no onunauthorized",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-18T20:29:02Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-15"
       }
     },
     {
