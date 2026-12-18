@@ -1401,44 +1401,6 @@
       }
     },
     {
-      "id": "code-review-reality-server-sso-reqwest-no-timeout",
-      "action": "reality server sso reqwest no timeout",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-signals-promote 2026-12-17T16:27:26Z (tier1d reality-server score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T16:27:26Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-28"
-      },
-      "last_updated": "2026-12-18T10:40:59Z"
-    },
-    {
-      "id": "code-review-reality-server-sso-sessions-unbounded",
-      "action": "reality server sso sessions unbounded",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-server score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T16:48:51Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-28"
-      },
-      "last_updated": "2026-12-18T10:40:59Z"
-    },
-    {
       "id": "code-review-reality-server-sso-rs-reqwest-no-timeout",
       "action": "reality server sso rs reqwest no timeout",
       "owner_role": "pm-backend",
@@ -1546,25 +1508,6 @@
         "vector": "bug",
         "generated": "2026-08-20"
       }
-    },
-    {
-      "id": "code-review-reality-web-listinggrid-empty-i18n",
-      "action": "reality web listinggrid empty i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T16:48:51Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-08-20"
-      },
-      "last_updated": "2026-12-18T10:40:59Z"
     },
     {
       "id": "gh-issue-4157",
