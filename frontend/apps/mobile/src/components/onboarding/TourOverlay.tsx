@@ -136,7 +136,7 @@ export function TourOverlay({ visible, onClose }: TourOverlayProps) {
               {progress.current} / {progress.total}
             </Text>
             <Pressable onPress={handleSkip} style={styles.skipButton}>
-              <Text style={styles.skipText}>Skip Tour</Text>
+              <Text style={styles.skipText}>{t('tour.skip', { defaultValue: 'Skip Tour' })}</Text>
             </Pressable>
           </View>
 

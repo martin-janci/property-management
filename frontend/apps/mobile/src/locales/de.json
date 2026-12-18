@@ -1098,5 +1098,8 @@
   "more": {
     "title": "Mehr",
     "subtitle": "Alles Weitere in der App verfügbar."
+  },
+  "tour": {
+    "skip": "Tour überspringen"
   }
 }

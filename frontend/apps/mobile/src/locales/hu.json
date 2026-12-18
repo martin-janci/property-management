@@ -1098,5 +1098,8 @@
   "more": {
     "title": "Több",
     "subtitle": "Minden egyéb elérhető az alkalmazásban."
+  },
+  "tour": {
+    "skip": "Bemutató kihagyása"
   }
 }
