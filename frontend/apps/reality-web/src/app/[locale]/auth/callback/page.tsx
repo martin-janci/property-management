@@ -134,6 +134,15 @@ function SsoCallbackContent() {
       }
       const code = OAUTH_ERROR_CODES.has(errorParam) ? errorParam : 'unknown';
       setError(t(`errors.${code}`));
+      // Consume the one-shot CSRF nonce on the provider-error terminal state.
+      // The flow is dead here, so the nonce must not survive to be reused by a
+      // later unrelated callback. Previously `sso_state` was cleared only on
+      // the success path, so a provider error left the nonce resident in
+      // sessionStorage. Clearing it here is safe for idempotency: `error` stays
+      // in the URL, so an effect re-run re-enters THIS branch regardless of the
+      // nonce (unlike the invalid-state branch below, whose stickiness across
+      // re-runs deliberately depends on the nonce persisting).
+      sessionStorage.removeItem(SSO_STATE_KEY);
       return;
     }
 
@@ -146,6 +155,12 @@ function SsoCallbackContent() {
     // attacker-supplied callback with no `state` bypassed the nonce check
     // (GH #1826 finding-2). When no nonce was saved (server-cookie-only flow,
     // nothing to verify) the check is correctly a no-op.
+    //
+    // Note: on a mismatch we deliberately do NOT clear `sso_state`. React may
+    // re-run this effect (e.g. StrictMode double-invoke); keeping the nonce
+    // makes the failure sticky across re-runs so a mismatched callback never
+    // falls through to the redirect. The nonce is consumed only on the two
+    // genuinely terminal outcomes — success (below) and provider error (above).
     const state = searchParams.get('state');
     const savedState = sessionStorage.getItem(SSO_STATE_KEY);
 
