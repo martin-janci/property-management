@@ -28,7 +28,11 @@ const SECTIONS: ReadonlyArray<{
 function RealtorContent() {
   const t = useTranslations('pages.realtorHub');
   const { user } = useAuth();
-  const { data: listings } = useMyListings({ limit: 1 });
+  // `listingsSummary` is worded "You have {count} active listings." across all
+  // locales, so the count must reflect active listings only. Without the status
+  // filter the API returns `total` across every status (draft, pending, sold,
+  // rented, withdrawn included), mislabelling that grand total as "active".
+  const { data: listings } = useMyListings({ status: 'active', limit: 1 });
 
   return (
     <div className="container">
