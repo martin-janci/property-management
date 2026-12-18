@@ -42,8 +42,9 @@ use serde_json::{json, Value};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-/// Shared webhook secret pinned for the duration of the test process.
-const TEST_WEBHOOK_SECRET: &str = "esign-email-status-tracking-test-secret-0123456789";
+/// Shared webhook secret, sourced from the common harness so every suite — and
+/// the harness-seeded `ESIGN_WEBHOOK_SECRET` env var — agree on one value (#4168).
+const TEST_WEBHOOK_SECRET: &str = crate::common::TEST_ESIGN_WEBHOOK_SECRET;
 
 /// Provider slug used for the seeded requests. The `lightweight` provider is the
 /// in-tree default and needs no external configuration.
@@ -64,14 +65,6 @@ struct SeededRequest {
     access_token: String,
     /// Organization id (the `X-Tenant-ID` header value for the GET surface).
     org_id: Uuid,
-}
-
-/// Ensure `ESIGN_WEBHOOK_SECRET` is set before the handler reads it.
-fn ensure_webhook_secret() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        std::env::set_var("ESIGN_WEBHOOK_SECRET", TEST_WEBHOOK_SECRET);
-    });
 }
 
 /// Register + log in an org-admin, then seed a document + a `pending` signature
@@ -257,7 +250,6 @@ async fn get_signer_counts(app: &TestApp, req: &SeededRequest) -> Value {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn sent_viewed_signed_lifecycle_persists_and_surfaces(pool: PgPool) {
-    ensure_webhook_secret();
     let app = TestApp::new(pool.clone()).await;
 
     let req = seed_pending_request(&app, 1).await;
@@ -336,7 +328,6 @@ async fn sent_viewed_signed_lifecycle_persists_and_surfaces(pool: PgPool) {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn declined_lifecycle_persists_and_surfaces(pool: PgPool) {
-    ensure_webhook_secret();
     let app = TestApp::new(pool.clone()).await;
 
     let req = seed_pending_request(&app, 1).await;
@@ -387,7 +378,6 @@ async fn declined_lifecycle_persists_and_surfaces(pool: PgPool) {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn multi_signer_progress_to_completed_persists_and_surfaces(pool: PgPool) {
-    ensure_webhook_secret();
     let app = TestApp::new(pool.clone()).await;
 
     let req = seed_pending_request(&app, 2).await;
@@ -459,7 +449,6 @@ async fn multi_signer_progress_to_completed_persists_and_surfaces(pool: PgPool) 
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn multi_signer_decline_overrides_in_progress(pool: PgPool) {
-    ensure_webhook_secret();
     let app = TestApp::new(pool.clone()).await;
 
     let req = seed_pending_request(&app, 2).await;

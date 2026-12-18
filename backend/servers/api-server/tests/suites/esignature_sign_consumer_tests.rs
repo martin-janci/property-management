@@ -33,19 +33,9 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 /// Fixed HMAC secret shared by the in-test token minter and the server's
-/// `ESIGN_PROVIDER`. ≥32 bytes to clear the production floor.
-const TEST_ESIGN_SECRET: &str = "esign-sign-consumer-test-secret-0123456789";
-
-/// Ensure `ESIGN_TOKEN_SECRET` is set before the server's `ESIGN_PROVIDER`
-/// LazyLock is first touched (i.e. before the first `/sign` request).
-fn ensure_esign_secret() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        if std::env::var("ESIGN_TOKEN_SECRET").is_err() {
-            std::env::set_var("ESIGN_TOKEN_SECRET", TEST_ESIGN_SECRET);
-        }
-    });
-}
+/// `ESIGN_PROVIDER`. Sourced from the shared harness so every suite — and the
+/// harness-seeded `ESIGN_TOKEN_SECRET` env var — agree on one value (#4168).
+const TEST_ESIGN_SECRET: &str = crate::common::TEST_ESIGN_TOKEN_SECRET;
 
 /// Build a provider that mints tokens with the same secret the server uses.
 /// `ttl` lets a test mint an already-expiring token (S4).
@@ -163,7 +153,6 @@ async fn issue_token(
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn valid_link_renders_and_signs_once_then_replay_rejected(pool: PgPool) {
-    ensure_esign_secret();
     let app = TestApp::new(pool.clone()).await;
     let email = "alice@example.com";
     let (request_id, org_id, _) = seed_request_with_signer(&pool, email).await;
@@ -226,7 +215,6 @@ async fn valid_link_renders_and_signs_once_then_replay_rejected(pool: PgPool) {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn tampered_token_rejected(pool: PgPool) {
-    ensure_esign_secret();
     let app = TestApp::new(pool.clone()).await;
     let email = "bob@example.com";
     let (request_id, org_id, _) = seed_request_with_signer(&pool, email).await;
@@ -253,7 +241,6 @@ async fn tampered_token_rejected(pool: PgPool) {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn expired_token_rejected(pool: PgPool) {
-    ensure_esign_secret();
     let app = TestApp::new(pool.clone()).await;
     let email = "carol@example.com";
     let (request_id, org_id, _) = seed_request_with_signer(&pool, email).await;
@@ -277,7 +264,6 @@ async fn expired_token_rejected(pool: PgPool) {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn unissued_nonce_rejected(pool: PgPool) {
-    ensure_esign_secret();
     let app = TestApp::new(pool.clone()).await;
     let email = "dave@example.com";
     let (request_id, org_id, _) = seed_request_with_signer(&pool, email).await;

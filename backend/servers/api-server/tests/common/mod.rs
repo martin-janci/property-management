@@ -140,6 +140,19 @@ impl TestApp {
             if std::env::var("RUST_ENV").is_err() {
                 std::env::set_var("RUST_ENV", "development");
             }
+            // Seed the e-signature secrets centrally so every suite agrees on
+            // one value and the signatures route's `ESIGN_PROVIDER` LazyLock
+            // (and the per-request `ESIGN_WEBHOOK_SECRET` read) capture a known
+            // secret before any request runs. This is the fix for the
+            // cross-test pollution in issue #4168 — see the `TEST_ESIGN_*`
+            // constants above. Gated behind `is_err` like the vars above so an
+            // explicit environment override is still respected.
+            if std::env::var("ESIGN_TOKEN_SECRET").is_err() {
+                std::env::set_var("ESIGN_TOKEN_SECRET", TEST_ESIGN_TOKEN_SECRET);
+            }
+            if std::env::var("ESIGN_WEBHOOK_SECRET").is_err() {
+                std::env::set_var("ESIGN_WEBHOOK_SECRET", TEST_ESIGN_WEBHOOK_SECRET);
+            }
         });
 
         let email_service = EmailService::new(config.base_url.clone(), config.email_enabled);
@@ -210,6 +223,19 @@ impl TestApp {
             if std::env::var("RUST_ENV").is_err() {
                 std::env::set_var("RUST_ENV", "development");
             }
+            // Seed the e-signature secrets centrally so every suite agrees on
+            // one value and the signatures route's `ESIGN_PROVIDER` LazyLock
+            // (and the per-request `ESIGN_WEBHOOK_SECRET` read) capture a known
+            // secret before any request runs. This is the fix for the
+            // cross-test pollution in issue #4168 — see the `TEST_ESIGN_*`
+            // constants above. Gated behind `is_err` like the vars above so an
+            // explicit environment override is still respected.
+            if std::env::var("ESIGN_TOKEN_SECRET").is_err() {
+                std::env::set_var("ESIGN_TOKEN_SECRET", TEST_ESIGN_TOKEN_SECRET);
+            }
+            if std::env::var("ESIGN_WEBHOOK_SECRET").is_err() {
+                std::env::set_var("ESIGN_WEBHOOK_SECRET", TEST_ESIGN_WEBHOOK_SECRET);
+            }
         });
 
         let email_service = EmailService::new(config.base_url.clone(), config.email_enabled);
@@ -268,6 +294,19 @@ impl TestApp {
             }
             if std::env::var("RUST_ENV").is_err() {
                 std::env::set_var("RUST_ENV", "development");
+            }
+            // Seed the e-signature secrets centrally so every suite agrees on
+            // one value and the signatures route's `ESIGN_PROVIDER` LazyLock
+            // (and the per-request `ESIGN_WEBHOOK_SECRET` read) capture a known
+            // secret before any request runs. This is the fix for the
+            // cross-test pollution in issue #4168 — see the `TEST_ESIGN_*`
+            // constants above. Gated behind `is_err` like the vars above so an
+            // explicit environment override is still respected.
+            if std::env::var("ESIGN_TOKEN_SECRET").is_err() {
+                std::env::set_var("ESIGN_TOKEN_SECRET", TEST_ESIGN_TOKEN_SECRET);
+            }
+            if std::env::var("ESIGN_WEBHOOK_SECRET").is_err() {
+                std::env::set_var("ESIGN_WEBHOOK_SECRET", TEST_ESIGN_WEBHOOK_SECRET);
             }
         });
 
@@ -334,6 +373,19 @@ impl TestApp {
             if std::env::var("RUST_ENV").is_err() {
                 std::env::set_var("RUST_ENV", "development");
             }
+            // Seed the e-signature secrets centrally so every suite agrees on
+            // one value and the signatures route's `ESIGN_PROVIDER` LazyLock
+            // (and the per-request `ESIGN_WEBHOOK_SECRET` read) capture a known
+            // secret before any request runs. This is the fix for the
+            // cross-test pollution in issue #4168 — see the `TEST_ESIGN_*`
+            // constants above. Gated behind `is_err` like the vars above so an
+            // explicit environment override is still respected.
+            if std::env::var("ESIGN_TOKEN_SECRET").is_err() {
+                std::env::set_var("ESIGN_TOKEN_SECRET", TEST_ESIGN_TOKEN_SECRET);
+            }
+            if std::env::var("ESIGN_WEBHOOK_SECRET").is_err() {
+                std::env::set_var("ESIGN_WEBHOOK_SECRET", TEST_ESIGN_WEBHOOK_SECRET);
+            }
         });
 
         let email_service = EmailService::new(config.base_url.clone(), config.email_enabled);
@@ -398,6 +450,19 @@ impl TestApp {
             }
             if std::env::var("RUST_ENV").is_err() {
                 std::env::set_var("RUST_ENV", "development");
+            }
+            // Seed the e-signature secrets centrally so every suite agrees on
+            // one value and the signatures route's `ESIGN_PROVIDER` LazyLock
+            // (and the per-request `ESIGN_WEBHOOK_SECRET` read) capture a known
+            // secret before any request runs. This is the fix for the
+            // cross-test pollution in issue #4168 — see the `TEST_ESIGN_*`
+            // constants above. Gated behind `is_err` like the vars above so an
+            // explicit environment override is still respected.
+            if std::env::var("ESIGN_TOKEN_SECRET").is_err() {
+                std::env::set_var("ESIGN_TOKEN_SECRET", TEST_ESIGN_TOKEN_SECRET);
+            }
+            if std::env::var("ESIGN_WEBHOOK_SECRET").is_err() {
+                std::env::set_var("ESIGN_WEBHOOK_SECRET", TEST_ESIGN_WEBHOOK_SECRET);
             }
         });
 
