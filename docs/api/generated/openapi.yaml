@@ -1225,7 +1225,15 @@ paths:
   /api/v1/auth/logout:
     post:
       operationId: AuthApi_logout
-      description: Logout (invalidate tokens)
+      description: |-
+        Logout (invalidate tokens).
+
+        When the presented refresh token resolves to a live session, its revoke is
+        performed synchronously. If that revoke fails (e.g. a database fault), the
+        session would still be live while the caller was told logout succeeded, so
+        the handler surfaces a `500` with `ErrorResponse.code = "LOGOUT_FAILED"`
+        instead of swallowing the error. Unknown/already-revoked tokens still
+        return the success path, so a `500` never leaks token validity.
       parameters:
         - name: Authorization
           in: header
@@ -1235,6 +1243,12 @@ paths:
       responses:
         '204':
           description: 'There is no content to send for this request, but the headers may be useful. '
+        '500':
+          description: Internal Server Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Shared.ErrorResponse'
       tags:
         - Authentication
   /api/v1/auth/me:
@@ -8794,14 +8808,6 @@ components:
           maximum: 180
           description: Longitude (-180 to 180)
       description: GPS coordinates
-    Shared.InternalServerError:
-      type: object
-      required:
-        - body
-      properties:
-        body:
-          $ref: '#/components/schemas/Shared.ErrorResponse'
-      description: Internal Server Error
     Shared.LocalizedString:
       type: object
       required:

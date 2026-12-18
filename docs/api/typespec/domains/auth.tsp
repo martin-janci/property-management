@@ -161,12 +161,21 @@ interface AuthApi {
   @route("/refresh")
   refresh(@header("Authorization") refreshToken: string): LoginResponse | UnauthorizedError;
 
-  @doc("Logout (invalidate tokens)")
+  @doc("""
+    Logout (invalidate tokens).
+
+    When the presented refresh token resolves to a live session, its revoke is
+    performed synchronously. If that revoke fails (e.g. a database fault), the
+    session would still be live while the caller was told logout succeeded, so
+    the handler surfaces a `500` with `ErrorResponse.code = "LOGOUT_FAILED"`
+    instead of swallowing the error. Unknown/already-revoked tokens still
+    return the success path, so a `500` never leaks token validity.
+    """)
   @post
   @route("/logout")
   logout(@header("Authorization") token?: string): {
     @statusCode statusCode: 204;
-  };
+  } | InternalServerError;
 
   @doc("Request password reset")
   @post
