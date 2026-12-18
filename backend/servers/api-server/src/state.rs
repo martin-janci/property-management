@@ -969,3 +969,62 @@ impl TenantMembershipProvider for AppState {
         &self.db
     }
 }
+
+#[cfg(test)]
+mod ai_config_tests {
+    use super::AiAppConfig;
+    use std::collections::HashMap;
+
+    /// The AI-chat system-prompt config must be resolvable from a single
+    /// authoritative source (a key→value lookup) rather than scattered
+    /// per-request `std::env::var("AI_*")` calls in the message handler.
+    /// `from_lookup` exercises the parsing deterministically without mutating
+    /// process-global env (which races parallel `cargo test`), and is the
+    /// seam `from_env` wraps. Regression guard for the code-review finding
+    /// "api handler reads AI/tenant config directly from env".
+    #[test]
+    fn from_lookup_parses_all_fields() {
+        let vars: HashMap<&str, &str> = [
+            ("AI_PERSONALITY", "friendly and professional"),
+            ("AI_BUILDING_CONTEXT", "12-unit block in Bratislava"),
+            ("AI_CUSTOM_INSTRUCTIONS", "be concise ; cite the house rules "),
+            ("AI_LANGUAGE", "sk"),
+        ]
+        .into_iter()
+        .collect();
+
+        let cfg = AiAppConfig::from_lookup(|k| vars.get(k).map(|v| v.to_string()));
+
+        assert_eq!(cfg.personality.as_deref(), Some("friendly and professional"));
+        assert_eq!(
+            cfg.building_context.as_deref(),
+            Some("12-unit block in Bratislava")
+        );
+        assert_eq!(
+            cfg.custom_instructions,
+            vec!["be concise".to_string(), "cite the house rules".to_string()]
+        );
+        assert_eq!(cfg.preferred_language, "sk");
+
+        let tenant = cfg.tenant_config();
+        assert_eq!(tenant.personality, cfg.personality);
+        assert_eq!(tenant.building_context, cfg.building_context);
+        assert_eq!(tenant.custom_instructions, cfg.custom_instructions);
+        assert_eq!(tenant.preferred_language.as_deref(), Some("sk"));
+        assert!(tenant.escalation_topics.is_empty());
+    }
+
+    #[test]
+    fn from_lookup_applies_defaults_when_absent() {
+        let cfg = AiAppConfig::from_lookup(|_| None);
+
+        assert!(cfg.personality.is_none());
+        assert!(cfg.building_context.is_none());
+        assert!(cfg.custom_instructions.is_empty());
+        assert_eq!(cfg.preferred_language, "en");
+
+        let tenant = cfg.tenant_config();
+        assert_eq!(tenant.preferred_language.as_deref(), Some("en"));
+        assert!(tenant.escalation_topics.is_empty());
+    }
+}
