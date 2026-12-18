@@ -464,6 +464,64 @@ mod tests {
             enforce_pending_sso_session_capacity(&mut sessions, 0);
             assert!(sessions.is_empty());
         }
+
+        /// Ties at the eviction threshold must never leave the map *above* the
+        /// `max - 1` high-water mark — the DoS bound the cap exists to hold.
+        ///
+        /// The threshold is picked by value (`created_at`), then everything at or
+        /// older than it is dropped with a single `retain(created_at > threshold)`.
+        /// When several of the oldest sessions share one `created_at` stamp (a burst
+        /// minted inside the same clock tick), that stamp can land exactly on the
+        /// threshold, so the `retain` drops the whole tied cluster — a few *more*
+        /// than the bare `evict` count. The docstring promises this is harmless:
+        /// post-call size stays `<= target` (never exceeds the cap) and no entry
+        /// *newer* than the threshold is ever collateral. This pins both halves so a
+        /// future tweak to the select/retain logic (e.g. `>` → `>=`, or a different
+        /// nth index) can't silently break the bound.
+        #[test]
+        fn ties_at_threshold_hold_target_invariant() {
+            let now = chrono::Utc::now();
+            let max = 5usize; // batch degrades to 1 → low-water == target == 4.
+            let target = max - 1;
+            let mut sessions = HashMap::new();
+            // Three distinct newest entries …
+            for i in 0..3 {
+                sessions.insert(format!("new{i}"), session_at(now, i));
+            }
+            // … plus three sharing one *older* stamp straddling the threshold.
+            for i in 0..3 {
+                sessions.insert(format!("tied{i}"), session_at(now, 100));
+            }
+            let before = sessions.len(); // 6
+
+            enforce_pending_sso_session_capacity(&mut sessions, max);
+
+            // The DoS bound: never left above `max - 1`, so the caller's next
+            // insert still lands at `<= max`.
+            assert!(
+                sessions.len() <= target,
+                "tie over-eviction must never leave the map above the cap"
+            );
+            // The documented floor: at least `evict` were removed (ties only ever
+            // remove *more*, never fewer).
+            let evict = before - target;
+            assert!(
+                before - sessions.len() >= evict,
+                "ties must never cause fewer than `evict` removals"
+            );
+            // Every entry newer than the tied cluster survives; the whole tied
+            // (oldest) cluster is evicted.
+            for i in 0..3 {
+                assert!(
+                    sessions.contains_key(&format!("new{i}")),
+                    "a session newer than the threshold must never be collateral"
+                );
+                assert!(
+                    !sessions.contains_key(&format!("tied{i}")),
+                    "the tied oldest cluster at the threshold is evicted"
+                );
+            }
+        }
     }
 
     // ============ Pending-session per-IP cap tests ============
@@ -592,6 +650,63 @@ mod tests {
                     .count(),
                 5,
                 "an untargeted bucket is left entirely alone"
+            );
+        }
+
+        /// Ties at the eviction threshold *within a bucket* must never leave that
+        /// bucket above its `max_per_ip - 1` cap, and must never touch another
+        /// bucket — the per-IP fairness guarantee under a same-tick flood.
+        ///
+        /// Mirrors the global cap's tie test: when the flooding bucket's oldest
+        /// sessions share one `created_at` stamp that lands on the threshold, the
+        /// `retain` drops the whole tied cluster (a few more than `evict`). That is
+        /// harmless — the bucket stays `<= target`, only the bucket's own newest
+        /// survive, and a different client's session is never collateral.
+        #[test]
+        fn ties_at_threshold_within_bucket_hold_cap() {
+            let now = chrono::Utc::now();
+            let attacker = Uuid::from_u128(0xA);
+            let victim = Uuid::from_u128(0xB);
+            let max_per_ip = 4usize;
+            let target = max_per_ip - 1;
+            let mut sessions = HashMap::new();
+
+            // A different client's session — must be untouched regardless of ties.
+            sessions.insert("victim".to_string(), session_for(now, 50, victim));
+            // Attacker bucket: three distinct newest …
+            for i in 0..3 {
+                sessions.insert(format!("a{i}"), session_for(now, i, attacker));
+            }
+            // … plus three sharing one older stamp straddling the threshold.
+            for i in 0..3 {
+                sessions.insert(format!("tied{i}"), session_for(now, 100, attacker));
+            }
+
+            enforce_pending_sso_session_per_ip_cap(&mut sessions, attacker, max_per_ip);
+
+            let attacker_remaining = sessions
+                .values()
+                .filter(|s| s.ip_bucket == attacker)
+                .count();
+            assert!(
+                attacker_remaining <= target,
+                "tie over-eviction must never leave the bucket above its cap"
+            );
+            // The attacker's newest survive; the tied oldest cluster is evicted.
+            for i in 0..3 {
+                assert!(
+                    sessions.contains_key(&format!("a{i}")),
+                    "the bucket's entries newer than the threshold survive"
+                );
+                assert!(
+                    !sessions.contains_key(&format!("tied{i}")),
+                    "the bucket's tied oldest cluster at the threshold is evicted"
+                );
+            }
+            // Fairness: a different bucket is never collateral of a tie.
+            assert!(
+                sessions.contains_key("victim"),
+                "a tie in the flooding bucket must never evict another client"
             );
         }
 
