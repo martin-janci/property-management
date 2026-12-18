@@ -1310,6 +1310,20 @@ pub async fn refresh_token(
 
 // ==================== Logout (Story 1.3) ====================
 
+/// Classify the revocation of the presented refresh token during `/logout`.
+///
+/// Unlike the anti-enumeration `Ok(None)` ("token unknown / already revoked")
+/// path — which legitimately returns `200` so the endpoint can't be used to
+/// probe token validity — a *DB failure* while revoking a token that WAS found
+/// must surface as an error so the handler returns `500` instead of reporting a
+/// successful logout for a session that is still live. This mirrors
+/// [`inactive_revoke_outcome`] and the replay fan-out-revoke path: a failed
+/// revoke is propagated, never swallowed via `let _ = ...` / log-and-continue.
+/// `Ok(_)` covers both a freshly-revoked token and one already revoked.
+fn logout_revoke_outcome(result: Result<bool, sqlx::Error>) -> Result<(), sqlx::Error> {
+    result.map(|_| ())
+}
+
 /// Logout request.
 #[derive(Debug, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
@@ -1358,11 +1372,21 @@ pub async fn logout(
     // Find and revoke the token
     match state.session_repo.find_by_token_hash(&token_hash).await {
         Ok(Some(token)) => {
-            if let Err(e) = state.session_repo.revoke_token(token.id).await {
-                tracing::error!(error = %e, "Failed to revoke token");
-            } else {
-                tracing::info!(user_id = %token.user_id, "User logged out");
+            // The token resolved to a live session, so a revoke failure here
+            // means that session is still valid after we'd otherwise report a
+            // successful logout. Surface it as a 500 rather than swallowing it
+            // via log-and-continue — the anti-enumeration `Ok(None)` path below
+            // still returns 200, so this does not leak token validity (a DB
+            // fault is not an attacker-triggerable oracle).
+            if let Err(e) = logout_revoke_outcome(state.session_repo.revoke_token(token.id).await) {
+                tracing::error!(error = %e, "Failed to revoke token on logout");
+                return Err(err_response(
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "LOGOUT_FAILED",
+                    "Failed to complete logout",
+                ));
             }
+            tracing::info!(user_id = %token.user_id, "User logged out");
             // Drop this device's push registration. `device_push_tokens` has
             // no session link, so the device is identified by the token the
             // client sends; the delete is scoped to the session's user, so a
@@ -2181,6 +2205,35 @@ mod inactive_revoke_outcome_tests {
     fn revoke_success_is_ok() {
         assert!(inactive_revoke_outcome(Ok(true)).is_ok());
         assert!(inactive_revoke_outcome(Ok(false)).is_ok());
+    }
+}
+
+#[cfg(test)]
+mod logout_revoke_outcome_tests {
+    use super::logout_revoke_outcome;
+
+    /// Regression for code-review finding
+    /// `code-review-api-handlers-auth-refresh-revoke-swallowed`: `/logout`
+    /// revoked the presented refresh token with
+    /// `if let Err(e) = revoke_token(..).await { error!(..) } else { .. }` and
+    /// then unconditionally returned `200`, so a DB failure left the session
+    /// live while the caller was told logout succeeded. The outcome of a failed
+    /// revoke must surface as an error so the handler returns `500` instead of
+    /// reporting success.
+    #[test]
+    fn db_error_is_surfaced_not_swallowed() {
+        assert!(
+            logout_revoke_outcome(Err(sqlx::Error::PoolClosed)).is_err(),
+            "a DB failure while revoking a found session's token on logout must be surfaced, not swallowed"
+        );
+    }
+
+    /// A successful revoke — whether a row was revoked (`true`) or the token was
+    /// already revoked / absent (`false`) — is not an error; logout returns 200.
+    #[test]
+    fn revoke_success_is_ok() {
+        assert!(logout_revoke_outcome(Ok(true)).is_ok());
+        assert!(logout_revoke_outcome(Ok(false)).is_ok());
     }
 }
 
