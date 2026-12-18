@@ -2122,13 +2122,6 @@ export type SharedGeoLocation = {
 };
 
 /**
- * Internal Server Error
- */
-export type SharedInternalServerError = {
-    body: SharedErrorResponse;
-};
-
-/**
  * Localized content
  */
 export type SharedLocalizedString = {
@@ -3486,6 +3479,15 @@ export type AuthApiLogoutData = {
     query?: never;
     url: '/api/v1/auth/logout';
 };
+
+export type AuthApiLogoutErrors = {
+    /**
+     * Internal Server Error
+     */
+    500: SharedErrorResponse;
+};
+
+export type AuthApiLogoutError = AuthApiLogoutErrors[keyof AuthApiLogoutErrors];
 
 export type AuthApiLogoutResponses = {
     /**
