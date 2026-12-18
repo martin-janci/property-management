@@ -93,6 +93,15 @@ _Server: reality-server. Modules: agencies, agency_branding, agency_imports, age
 | POST | /api/v1/sso/sync | sync_session | done | sso_authz_tests.rs | Real; body-validated — non-401 without body (422), 401 with invalid PM token; OpenAPI drift |
 | GET | /api/v1/sso/roles | get_mapped_roles | done | sso_authz_tests.rs | Real; public static — 200 verified; OpenAPI drift |
 
+> **SSO failure modes (#4125, Epic 104.2).** The `401`-vs-`5xx` contract for
+> these endpoints is NOT "any error is 401". DB/backend outages on
+> `/sso/session`, `/sso/refresh` and the `/sso/sync` refresh path return a
+> retryable `500` (`session_lookup_status`), never a `401`; `/sso/sync` forces
+> a fresh PM introspection so a revocation propagates immediately past the 60 s
+> token cache; and `/sso/logout` + the inactive-token `/sso/sync` branch never
+> claim a false logout when invalidation fails. Full matrix:
+> [`docs/api/sso-failure-modes.md`](../../api/sso-failure-modes.md).
+
 ## agencies.rs  (mount: /api/v1/agencies)
 | Method | Path | Handler | Status | Tests | Notes |
 |---|---|---|---|---|---|
