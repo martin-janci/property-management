@@ -3,12 +3,17 @@
 /**
  * For-agents landing page — Reality Portal.
  * Screen-map: docs/screens/reality/for-agents.md
+ *
+ * All user-visible copy is sourced from the next-intl catalog
+ * (`pages.forAgents.*`) so every supported locale (sk/cs/de/en/pl/hu) renders
+ * translated text. `_mock.ts` holds only the locale-independent skeleton (ids,
+ * icons, prices, layout flags). Guarded by src/i18n/for-agents-messages.test.ts.
  */
 
 import { useTranslations } from 'next-intl';
 import { Footer, Header } from '@/components/ui';
 import { Link } from '@/i18n';
-import { MOCK_FEATURES, MOCK_PRICING } from './_mock';
+import { FEATURES, PRICING } from './_mock';
 
 // TODO: replace pricing cards with @ppt/ui-kit/Card once available
 
@@ -86,7 +91,7 @@ export default function ForAgentsPage() {
                 fontSize: '1rem',
               }}
             >
-              Začnite zadarmo
+              {t('heroCtaPrimary')}
             </a>
             <a
               href="#features"
@@ -101,7 +106,7 @@ export default function ForAgentsPage() {
                 border: '1px solid rgba(255,255,255,.2)',
               }}
             >
-              Zistiť viac
+              {t('heroCtaSecondary')}
             </a>
           </div>
         </section>
@@ -117,7 +122,7 @@ export default function ForAgentsPage() {
               marginBottom: 48,
             }}
           >
-            Čo získate
+            {t('features')}
           </h2>
           <div
             style={{
@@ -126,7 +131,7 @@ export default function ForAgentsPage() {
               gap: 24,
             }}
           >
-            {MOCK_FEATURES.map((feature) => (
+            {FEATURES.map((feature) => (
               <div
                 key={feature.id}
                 style={{
@@ -145,7 +150,7 @@ export default function ForAgentsPage() {
                     margin: '0 0 8px',
                   }}
                 >
-                  {feature.title}
+                  {t(feature.titleKey)}
                 </h3>
                 <p
                   style={{
@@ -155,7 +160,7 @@ export default function ForAgentsPage() {
                     margin: 0,
                   }}
                 >
-                  {feature.description}
+                  {t(feature.descKey)}
                 </p>
               </div>
             ))}
@@ -177,10 +182,10 @@ export default function ForAgentsPage() {
                 marginBottom: 8,
               }}
             >
-              Cenové plány
+              {t('pricing')}
             </h2>
             <p style={{ color: 'var(--ppt-fg-secondary)', textAlign: 'center', marginBottom: 48 }}>
-              30 dní zadarmo · Bez záväzkov · Zrušte kedykoľvek
+              {t('pricingSubtitle')}
             </p>
             {/* TODO: replace with @ppt/ui-kit/Card once available */}
             <div
@@ -191,115 +196,118 @@ export default function ForAgentsPage() {
                 alignItems: 'start',
               }}
             >
-              {MOCK_PRICING.map((plan) => (
-                <div
-                  key={plan.id}
-                  style={{
-                    background: plan.highlighted
-                      ? 'var(--ppt-color-primary, #2563eb)'
-                      : 'var(--ppt-bg-surface)',
-                    borderRadius: 14,
-                    padding: '32px 24px',
-                    boxShadow: plan.highlighted
-                      ? '0 8px 24px rgba(37,99,235,.35)'
-                      : '0 1px 4px rgba(0,0,0,.08)',
-                    position: 'relative',
-                    transform: plan.highlighted ? 'scale(1.03)' : 'none',
-                    color: plan.highlighted ? '#fff' : 'inherit',
-                  }}
-                >
-                  {plan.highlighted && (
-                    <span
-                      style={{
-                        position: 'absolute',
-                        top: -12,
-                        left: '50%',
-                        transform: 'translateX(-50%)',
-                        background: '#facc15',
-                        color: '#713f12',
-                        padding: '4px 14px',
-                        borderRadius: 99,
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      Najpopulárnejší
-                    </span>
-                  )}
-                  <div style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: 4 }}>
-                    {plan.name}
-                  </div>
+              {PRICING.map((plan) => {
+                const planFeatures = t.raw(plan.featuresKey) as string[];
+                return (
                   <div
+                    key={plan.id}
                     style={{
-                      fontSize: '2.5rem',
-                      fontWeight: 800,
-                      lineHeight: 1.1,
-                      marginBottom: 4,
+                      background: plan.highlighted
+                        ? 'var(--ppt-color-primary, #2563eb)'
+                        : 'var(--ppt-bg-surface)',
+                      borderRadius: 14,
+                      padding: '32px 24px',
+                      boxShadow: plan.highlighted
+                        ? '0 8px 24px rgba(37,99,235,.35)'
+                        : '0 1px 4px rgba(0,0,0,.08)',
+                      position: 'relative',
+                      transform: plan.highlighted ? 'scale(1.03)' : 'none',
+                      color: plan.highlighted ? '#fff' : 'inherit',
                     }}
                   >
-                    {plan.currency}
-                    {plan.price}
-                  </div>
-                  <div style={{ fontSize: '0.875rem', opacity: 0.7, marginBottom: 24 }}>
-                    / {plan.period}
-                  </div>
-                  <ul
-                    style={{
-                      listStyle: 'none',
-                      padding: 0,
-                      margin: '0 0 28px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 10,
-                    }}
-                  >
-                    {plan.features.map((f) => (
-                      <li
-                        key={f}
+                    {plan.highlighted && (
+                      <span
                         style={{
-                          display: 'flex',
-                          gap: 8,
-                          alignItems: 'flex-start',
-                          fontSize: '0.9375rem',
+                          position: 'absolute',
+                          top: -12,
+                          left: '50%',
+                          transform: 'translateX(-50%)',
+                          background: '#facc15',
+                          color: '#713f12',
+                          padding: '4px 14px',
+                          borderRadius: 99,
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          whiteSpace: 'nowrap',
                         }}
                       >
-                        <span
+                        {t('pricingPopularBadge')}
+                      </span>
+                    )}
+                    <div style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: 4 }}>
+                      {t(plan.nameKey)}
+                    </div>
+                    <div
+                      style={{
+                        fontSize: '2.5rem',
+                        fontWeight: 800,
+                        lineHeight: 1.1,
+                        marginBottom: 4,
+                      }}
+                    >
+                      {plan.currency}
+                      {plan.price}
+                    </div>
+                    <div style={{ fontSize: '0.875rem', opacity: 0.7, marginBottom: 24 }}>
+                      / {t('pricePeriodMonth')}
+                    </div>
+                    <ul
+                      style={{
+                        listStyle: 'none',
+                        padding: 0,
+                        margin: '0 0 28px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 10,
+                      }}
+                    >
+                      {planFeatures.map((f) => (
+                        <li
+                          key={f}
                           style={{
-                            color: plan.highlighted
-                              ? 'rgba(255,255,255,.8)'
-                              : 'var(--ppt-color-success, #10b981)',
-                            flexShrink: 0,
+                            display: 'flex',
+                            gap: 8,
+                            alignItems: 'flex-start',
+                            fontSize: '0.9375rem',
                           }}
                         >
-                          ✓
-                        </span>
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link
-                    href="/auth/register"
-                    style={{
-                      display: 'block',
-                      textAlign: 'center',
-                      textDecoration: 'none',
-                      boxSizing: 'border-box',
-                      width: '100%',
-                      padding: '12px',
-                      background: plan.highlighted ? '#fff' : 'var(--ppt-color-primary, #2563eb)',
-                      color: plan.highlighted ? 'var(--ppt-color-primary, #2563eb)' : '#fff',
-                      border: 'none',
-                      borderRadius: 8,
-                      fontWeight: 700,
-                      fontSize: '0.9375rem',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Vyskúšať zadarmo
-                  </Link>
-                </div>
-              ))}
+                          <span
+                            style={{
+                              color: plan.highlighted
+                                ? 'rgba(255,255,255,.8)'
+                                : 'var(--ppt-color-success, #10b981)',
+                              flexShrink: 0,
+                            }}
+                          >
+                            ✓
+                          </span>
+                          {f}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link
+                      href="/auth/register"
+                      style={{
+                        display: 'block',
+                        textAlign: 'center',
+                        textDecoration: 'none',
+                        boxSizing: 'border-box',
+                        width: '100%',
+                        padding: '12px',
+                        background: plan.highlighted ? '#fff' : 'var(--ppt-color-primary, #2563eb)',
+                        color: plan.highlighted ? 'var(--ppt-color-primary, #2563eb)' : '#fff',
+                        border: 'none',
+                        borderRadius: 8,
+                        fontWeight: 700,
+                        fontSize: '0.9375rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {t('planCta')}
+                    </Link>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -316,11 +324,9 @@ export default function ForAgentsPage() {
               marginBottom: 12,
             }}
           >
-            Máte otázky?
+            {t('ctaTitle')}
           </h2>
-          <p style={{ color: 'var(--ppt-fg-secondary)', marginBottom: 28 }}>
-            Náš tím je pripravený pomôcť vám vybrať správny plán a nastaviť účet.
-          </p>
+          <p style={{ color: 'var(--ppt-fg-secondary)', marginBottom: 28 }}>{t('ctaIntro')}</p>
           <Link
             href="/contact"
             style={{
@@ -334,7 +340,7 @@ export default function ForAgentsPage() {
               fontSize: '1rem',
             }}
           >
-            Kontaktovať predaj
+            {t('ctaButton')}
           </Link>
         </section>
       </main>

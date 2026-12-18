@@ -500,7 +500,50 @@
       "title": "Pro makléře a agentury",
       "heroTitle": "Prodávejte více s Reality Portálem",
       "heroBadge": "Pro makléře a agentury",
-      "heroIntro": "Nástroje, analytika a dosah na miliony kupujících a nájemců na jednom místě."
+      "heroIntro": "Nástroje, analytika a dosah na miliony kupujících a nájemců na jednom místě.",
+      "heroCtaPrimary": "Začněte zdarma",
+      "heroCtaSecondary": "Zjistit více",
+      "featureListingsTitle": "Neomezené inzeráty",
+      "featureListingsDesc": "Zveřejněte libovolný počet nemovitostí bez skrytých poplatků.",
+      "featureLeadsTitle": "Správa poptávek",
+      "featureLeadsDesc": "Centralizovaná schránka pro všechny poptávky od zájemců.",
+      "featureAnalyticsTitle": "Analytika a statistiky",
+      "featureAnalyticsDesc": "Sledujte výkon nabídek, zobrazení a konverze v reálném čase.",
+      "featureCrmTitle": "CRM integrace",
+      "featureCrmDesc": "Propojte s populárními CRM systémy přes XML feed nebo API.",
+      "featureBrandTitle": "Vlastní branding",
+      "featureBrandDesc": "Logo, barvy a profilová stránka agentury s vlastní URL adresou.",
+      "featureTeamTitle": "Týmový přístup",
+      "featureTeamDesc": "Přidejte více makléřů a spravujte oprávnění centrálně.",
+      "pricingSubtitle": "30 dní zdarma · Bez závazků · Zrušte kdykoliv",
+      "pricingPopularBadge": "Nejoblíbenější",
+      "pricePeriodMonth": "měsíc",
+      "planStarterName": "Start",
+      "planStarterFeatures": [
+        "Až 10 aktivních inzerátů",
+        "Základní statistika",
+        "E-mailová podpora"
+      ],
+      "planProName": "Profesionál",
+      "planProFeatures": [
+        "Neomezené inzeráty",
+        "Správa poptávek",
+        "Pokročilá analytika",
+        "CRM integrace",
+        "Prioritní podpora"
+      ],
+      "planAgencyName": "Agentura",
+      "planAgencyFeatures": [
+        "Vše v Profesionál",
+        "Tým až 20 makléřů",
+        "Vlastní branding",
+        "Dedikovaný account manager",
+        "SLA 99,9 %"
+      ],
+      "planCta": "Vyzkoušet zdarma",
+      "ctaTitle": "Máte otázky?",
+      "ctaIntro": "Náš tým je připraven pomoci vám vybrat správný plán a nastavit účet.",
+      "ctaButton": "Kontaktovat prodej"
     },
     "help": {
       "categories": "Kategorie",
