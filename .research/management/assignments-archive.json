@@ -8338,6 +8338,28 @@
       "merge_attempted_at": "2026-12-12T20:32:25Z"
     },
     {
+      "task_id": "code-review-api-handlers-resend-verif-invalidate-swallowed",
+      "branch": "auto-impl/code-review-api-handlers-resend-verif-in-9e2f5b77",
+      "status": "failed",
+      "claimed_at": "2026-12-18T06:34:47Z",
+      "last_updated": "2026-12-18T06:42:42Z",
+      "status_changed_at": "2026-12-18T06:42:42Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "pm-backend",
+      "implementer_summary": "pr=none status=blocked specialist=pm-backend scope_drift=false code_reuse_warn=none note=no-defect-found-already-fixed-pr3266",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-handlers-reset-token-invalidate-ignored",
       "branch": "auto-impl/code-review-api-handlers-reset-token-inv-59c336d0",
       "status": "merged",
@@ -8582,6 +8604,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-17T00:27:55Z"
+    },
+    {
+      "task_id": "code-review-api-handlers-tenant-config-rls-context-bleed",
+      "branch": "auto-impl/code-review-api-handlers-tenant-config-r-c95ac343",
+      "status": "failed",
+      "claimed_at": "2026-12-18T06:34:47Z",
+      "last_updated": "2026-12-18T06:42:58Z",
+      "status_changed_at": "2026-12-18T06:42:58Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "pm-backend",
+      "implementer_summary": "pr=none status=blocked specialist=pm-backend scope_drift=false code_reuse_warn=none note=no-defect-found; tenant_config.rs:237 already hardened via clear_or_discard (PRs #3577,#3589 / issue #3583) on dev",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-api-handlers-tenant-export-outdir-path",
@@ -25241,6 +25285,28 @@
       "merge_attempted_at": "2026-08-30T18:28:27Z"
     },
     {
+      "task_id": "code-review-reality-web-inquiry-cancel-silent-fail",
+      "branch": "auto-impl/code-review-reality-web-inquiry-cancel-s-630e5d22",
+      "status": "failed",
+      "claimed_at": "2026-12-18T06:34:47Z",
+      "last_updated": "2026-12-18T06:42:58Z",
+      "status_changed_at": "2026-12-18T06:42:58Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "pm-frontend",
+      "implementer_summary": "pr=none status=blocked specialist=pm-frontend scope_drift=false code_reuse_warn=none note=no-defect-found; cancel-error already surfaced on dev via PR#2890 (cancelInquiry.isError alert, role=alert) at page.tsx:146-150",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-inquiry-type-raw-enum",
       "branch": "auto-impl/code-review-reality-web-inquiry-type-raw-6b45afb3",
       "status": "failed",
@@ -37521,6 +37587,28 @@
       "merge_attempted_at": "2026-12-17T22:39:09Z"
     },
     {
+      "task_id": "gh-issue-4168",
+      "branch": "auto-impl/gh-issue-4168-f0f7869e",
+      "status": "merged",
+      "claimed_at": "2026-12-17T20:33:19Z",
+      "last_updated": "2026-12-18T06:41:53Z",
+      "status_changed_at": "2026-12-18T06:41:53Z",
+      "pr_number": 4180,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4180",
+      "merged_at": "2026-12-18T06:38:13Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4180 status=done specialist=rust-backend scope_drift=true(false-positive) note=centralize ESIGN_* test secrets (TEST_ENV_ONCE), remove per-suite set_var races; IG3 fail->pass; suite_4 175 pass; only pre-existing env-only dns-rebinding test fails in sandbox, CI authoritative (reclaim)",
+      "reviewer_summary": "verdict=approve head_oid=8325ef99c1a08323eb9f825490d988b035e45863 note=clean-test-isolation-fix scope+reuse-false-positive dns-test-untouched",
+      "last_reviewed_oid": "8325ef99c1a08323eb9f825490d988b035e45863",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 1,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "hotfix-no-test-pr-3497",
       "branch": "auto-impl/hotfix-no-test-pr-3497-ecc94f46",
       "status": "done",
@@ -44619,6 +44707,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "repeated-churn-backend/servers/reality-server/src/routes/sso/mod.rs",
+      "branch": "auto-impl/repeated-churn-backend-servers-reality-s-2f093786",
+      "status": "merged",
+      "claimed_at": "2026-12-17T20:33:19Z",
+      "last_updated": "2026-12-18T06:41:53Z",
+      "status_changed_at": "2026-12-18T06:41:53Z",
+      "pr_number": 4179,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4179",
+      "merged_at": "2026-12-18T06:38:42Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4179 status=done specialist=rust-backend scope_drift=true(false-positive:owner-areas gap) code_reuse_warn=none note=extracted SSO open-redirect guard into redirect.rs; sso/mod.rs 1449->1375 (reclaim)",
+      "reviewer_summary": "verdict=approve head_oid=d09e7d8c22b34a512347778f868f06ea8f20dba2 note=pure-move-verified scope-drift-false-positive reuse-none",
+      "last_reviewed_oid": "d09e7d8c22b34a512347778f868f06ea8f20dba2",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 1,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
       "branch": "auto-impl/repeated-churn-backend-servers-reality-s-fc65e78b",
       "status": "merged",
@@ -47588,5 +47698,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-18T00:42:06Z"
+  "archived_at": "2026-12-18T06:55:40Z"
 }
