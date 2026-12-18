@@ -227,4 +227,38 @@ describe('SsoCallbackPage — reality-web SSO /auth/callback flow (Story 79.2)',
     expect(screen.queryByText('arbitrary text')).not.toBeInTheDocument();
     expect(replaceSpy).not.toHaveBeenCalled();
   });
+
+  it('consumes the one-shot CSRF nonce even when the provider returns an error', async () => {
+    // A one-shot CSRF nonce must be consumed on EVERY terminal outcome of the
+    // callback, not only the success path. The error branch used to early-return
+    // before the `removeItem`, leaving the nonce in sessionStorage where a later
+    // replayed/crafted callback could reuse it. It must now be cleared up front.
+    sessionStorage.setItem(SSO_STATE_KEY, 'nonce-1');
+
+    renderCallback('?error=access_denied');
+
+    await waitFor(() => {
+      expect(screen.getByText('errors.access_denied')).toBeInTheDocument();
+    });
+    // The nonce is gone despite the error path — one-shot semantics hold.
+    expect(sessionStorage.getItem(SSO_STATE_KEY)).toBeNull();
+    expect(replaceSpy).not.toHaveBeenCalled();
+  });
+
+  it('retains the nonce on a state-token mismatch so the failure stays sticky across effect re-runs', async () => {
+    // Unlike the provider-error path, the invalid-state branch deliberately
+    // keeps `sso_state`. React can re-run the callback effect (e.g. StrictMode
+    // double-invoke); the retained nonce makes the mismatch re-fail on every
+    // run so it never falls through to the redirect. Clearing it here would
+    // reintroduce a bypass: a second run would see no saved nonce and redirect.
+    sessionStorage.setItem(SSO_STATE_KEY, 'nonce-1');
+
+    renderCallback('?state=tampered');
+
+    await waitFor(() => {
+      expect(screen.getByText('invalidState')).toBeInTheDocument();
+    });
+    expect(sessionStorage.getItem(SSO_STATE_KEY)).toBe('nonce-1');
+    expect(replaceSpy).not.toHaveBeenCalled();
+  });
 });
