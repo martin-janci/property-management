@@ -42,6 +42,43 @@ use db::models::PublicListingQuery;
 use db::{repositories::RealityPortalRepository, DbPool};
 use tokio::time::interval;
 use tracing::Instrument;
+use uuid::Uuid;
+
+/// Safety cap on how many capped batches a single search is drained in one poll
+/// pass, bounding one run to `MAX_CATCHUP_BATCHES * match_limit` listings. If a
+/// backlog is deeper than that, the watermark is left at the last committed
+/// boundary so the next poll resumes draining it — nothing is lost.
+const MAX_CATCHUP_BATCHES: usize = 50;
+
+/// What to do with a saved search's watermark after one match batch.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum BatchOutcome {
+    /// Fewer than `match_limit` rows came back: the window is fully drained.
+    /// Advance the watermark to `now()` (restart the cadence window) and stop.
+    Drained,
+    /// The batch filled the cap: more matches may remain. Advance the watermark
+    /// only to `boundary` (the newest captured `published_at`) and keep draining
+    /// — advancing to `now()` here is the cap-induced data-loss bug.
+    Truncated { boundary: DateTime<Utc> },
+}
+
+/// Decide a batch's outcome from how many rows came back versus the cap.
+///
+/// `newest_published_at` is the `published_at` of the newest captured listing
+/// (the last element of the ASC-ordered batch), or `None` when the batch is
+/// empty. A batch is `Truncated` only when it filled the cap *and* has a
+/// boundary to resume from; everything else is `Drained`. Kept pure so it is
+/// unit-testable without a DB.
+fn classify_batch(
+    returned: usize,
+    match_limit: i64,
+    newest_published_at: Option<DateTime<Utc>>,
+) -> BatchOutcome {
+    match newest_published_at {
+        Some(boundary) if returned as i64 >= match_limit => BatchOutcome::Truncated { boundary },
+        _ => BatchOutcome::Drained,
+    }
+}
 
 /// Minimum spacing between match runs for a saved search's `alert_frequency`.
 /// Unknown/missing frequencies fall back to `daily` (the create-time default).
@@ -202,49 +239,90 @@ impl SavedSearchAlertWorker {
                 }
             };
 
-            let ids = match self
-                .repo
-                .find_new_match_listing_ids(
-                    &mut *conn,
-                    &query,
-                    Some(since),
-                    self.config.match_limit,
-                )
-                .await
-            {
-                Ok(v) => v,
-                Err(e) => {
-                    tracing::warn!(id = %search.id, error = %e, "[#983] match query failed; skipping");
-                    continue;
-                }
-            };
-
-            // Enqueue any new matches AND advance the watermark atomically. The
-            // watermark advances after every completed scan (matched or not) so
-            // the cadence window restarts — otherwise a no-match search would be
-            // due again on the very next poll, defeating daily/weekly spacing.
+            // Drain the match window in keyset-paginated batches. Each scan is
+            // capped at `match_limit`; a FULL batch means more matches may remain
+            // newer than the one we just captured. The pre-fix worker ran a
+            // single capped scan and then advanced the watermark to `now()`, so a
+            // window with more than `match_limit` matches had everything past the
+            // first batch silently dropped (cap-induced data loss). Now a full
+            // batch advances the watermark only to its newest captured
+            // `published_at` and we loop, so every match is eventually delivered.
             //
-            // #983: this used to enqueue and advance as two separate statements,
-            // discarding the advance error with `let _ = …`. When the enqueue
-            // succeeded but the advance failed, the alert stayed queued while the
-            // watermark never moved, so the next due run re-enqueued a duplicate.
-            // `enqueue_and_advance_saved_search` commits both writes in one
-            // transaction, so a failed advance rolls the enqueue back (nothing is
-            // sent, the window is retried cleanly) and the error is surfaced here
-            // rather than silently dropped.
-            match self
-                .repo
-                .enqueue_and_advance_saved_search(search.id, search.user_id, &ids)
-                .await
-            {
-                Ok(()) => {
-                    if !ids.is_empty() {
-                        queued += 1;
+            // Each batch's enqueue + watermark advance commits atomically (same
+            // #983 contract as before): a failed advance rolls its enqueue back,
+            // and because the watermark only ever moves forward to a *captured*
+            // boundary, a crash mid-drain resumes from the last committed batch
+            // with no duplicate and no loss.
+            let mut cursor = since;
+            let mut batch_no = 0usize;
+            loop {
+                let matches = match self
+                    .repo
+                    .find_new_matches(&mut *conn, &query, Some(cursor), self.config.match_limit)
+                    .await
+                {
+                    Ok(v) => v,
+                    Err(e) => {
+                        tracing::warn!(id = %search.id, error = %e, "[#983] match query failed; leaving watermark in place to retry next run");
+                        break;
                     }
-                }
-                Err(e) => {
-                    tracing::warn!(id = %search.id, error = %e, "[#983] failed to enqueue alert / advance watermark; leaving watermark in place to retry next run");
-                    continue;
+                };
+
+                let ids: Vec<Uuid> = matches.iter().map(|(id, _)| *id).collect();
+                let newest = matches.last().map(|(_, ts)| *ts);
+
+                match classify_batch(matches.len(), self.config.match_limit, newest) {
+                    BatchOutcome::Drained => {
+                        // Final (partial or empty) batch: enqueue any matches and
+                        // advance to now() so the cadence window restarts.
+                        match self
+                            .repo
+                            .enqueue_and_advance_saved_search(search.id, search.user_id, &ids)
+                            .await
+                        {
+                            Ok(()) => {
+                                if !ids.is_empty() {
+                                    queued += 1;
+                                }
+                            }
+                            Err(e) => {
+                                tracing::warn!(id = %search.id, error = %e, "[#983] failed to enqueue alert / advance watermark; leaving watermark in place to retry next run");
+                            }
+                        }
+                        break;
+                    }
+                    BatchOutcome::Truncated { boundary } => {
+                        // A full batch — enqueue it and advance only to the newest
+                        // captured listing so the next scan picks up the rest.
+                        match self
+                            .repo
+                            .enqueue_and_advance_saved_search_to(
+                                search.id,
+                                search.user_id,
+                                &ids,
+                                boundary,
+                            )
+                            .await
+                        {
+                            Ok(()) => queued += 1,
+                            Err(e) => {
+                                tracing::warn!(id = %search.id, error = %e, "[#983] failed to enqueue alert / advance watermark; leaving watermark in place to retry next run");
+                                break;
+                            }
+                        }
+                        cursor = boundary;
+                        batch_no += 1;
+                        if batch_no >= MAX_CATCHUP_BATCHES {
+                            tracing::warn!(
+                                id = %search.id,
+                                batches = batch_no,
+                                "[#983] saved-search match backlog exceeds per-pass catch-up cap; \
+                                 watermark advanced to last captured boundary — remaining matches \
+                                 drain on the next poll (not dropped)"
+                            );
+                            break;
+                        }
+                    }
                 }
             }
         }

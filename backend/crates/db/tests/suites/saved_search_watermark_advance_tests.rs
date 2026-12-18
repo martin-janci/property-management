@@ -349,7 +349,10 @@ async fn find_new_matches_paginates_full_window_without_loss(pool: PgPool) {
             break;
         }
         for w in batch.windows(2) {
-            assert!(w[0].1 <= w[1].1, "each batch must be ordered published_at ASC");
+            assert!(
+                w[0].1 <= w[1].1,
+                "each batch must be ordered published_at ASC"
+            );
         }
         assert!(
             batch.first().unwrap().1 > cursor,
