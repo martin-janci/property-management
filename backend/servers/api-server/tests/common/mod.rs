@@ -23,6 +23,36 @@ use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;
 
+/// Shared HMAC secret for e-signature signing-link tokens, used by every
+/// integration-test binary.
+///
+/// The signatures route builds its `ESIGN_PROVIDER` from `ESIGN_TOKEN_SECRET`
+/// exactly once per process (a `LazyLock`), so whatever value is in the
+/// environment the first time any `/sign` or `build_signing_url` path runs is
+/// the value the whole binary verifies against. Historically each esignature
+/// suite seeded its *own* distinct secret with `set_var("ESIGN_TOKEN_SECRET",
+/// …)` "only if unset" — under a shared-process test runner (`cargo test`,
+/// used on sandbox/CI-less runners; CI itself uses `cargo nextest`, which
+/// forks a process per test) the first suite to touch the provider won, and
+/// every other suite's minted token failed verification with
+/// `401 INVALID_SIGNING_LINK` (issue #4168). Centralising the secret here —
+/// seeded in `TEST_ENV_ONCE` before any request runs, and reused by every
+/// suite's token minter — removes that cross-test dependence. Length clears
+/// the 32-byte production floor (`integrations::MIN_TOKEN_SECRET_LEN`).
+pub const TEST_ESIGN_TOKEN_SECRET: &str = "test-esign-token-secret-shared-across-suites-0123456789";
+
+/// Shared secret for the e-signature webhook `X-Webhook-Secret` header, used
+/// by every integration-test binary.
+///
+/// The webhook handler reads `ESIGN_WEBHOOK_SECRET` from the environment on
+/// *every* request. As with the token secret above, each suite used to seed
+/// its own distinct value "only if unset", so under a shared process the first
+/// suite's value leaked into later suites, whose webhook requests then
+/// mismatched and were rejected `401` (issue #4168). Seeding one shared value
+/// centrally — and having every suite send it as the header — fixes that.
+pub const TEST_ESIGN_WEBHOOK_SECRET: &str =
+    "test-esign-webhook-secret-shared-across-suites-0123456789";
+
 /// Test configuration.
 pub struct TestConfig {
     /// JWT secret for test tokens
