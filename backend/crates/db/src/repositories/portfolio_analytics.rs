@@ -273,11 +273,21 @@ impl PortfolioAnalyticsRepository {
         Ok(metrics)
     }
 
+    /// List property performance metrics for an org, one page at a time.
+    ///
+    /// `limit`/`offset` are the page window; callers (the handler) are
+    /// responsible for clamping them into a sane range before they reach here.
+    /// The previous implementation hard-coded `LIMIT 100` with no offset, so an
+    /// org with more than 100 metric rows was silently truncated with no way
+    /// for a client to page past the first 100 or even detect the truncation.
+    /// Pair this with [`Self::count_property_metrics`] to expose the full total.
     pub async fn list_property_metrics(
         &self,
         org_id: Uuid,
         building_id: Option<Uuid>,
         period_type: Option<AggregationPeriod>,
+        limit: i64,
+        offset: i64,
     ) -> Result<Vec<PropertyPerformanceMetrics>, AppError> {
         let metrics = sqlx::query_as::<_, PropertyPerformanceMetrics>(
             r#"
@@ -294,17 +304,50 @@ impl PortfolioAnalyticsRepository {
               AND ($2::UUID IS NULL OR ppm.building_id = $2)
               AND ($3::aggregation_period IS NULL OR ppm.period_type = $3)
             ORDER BY ppm.period_start DESC
-            LIMIT 100
+            LIMIT $4 OFFSET $5
             "#,
         )
         .bind(org_id)
         .bind(building_id)
         .bind(period_type)
+        .bind(limit)
+        .bind(offset)
         .fetch_all(&self.pool)
         .await
         .map_err(|e| AppError::Database(e.to_string()))?;
 
         Ok(metrics)
+    }
+
+    /// Count all property performance metrics for an org matching the same
+    /// filters as [`Self::list_property_metrics`], ignoring the page window.
+    ///
+    /// Lets the handler return a `total_count` so clients can tell whether more
+    /// rows exist beyond the current page.
+    pub async fn count_property_metrics(
+        &self,
+        org_id: Uuid,
+        building_id: Option<Uuid>,
+        period_type: Option<AggregationPeriod>,
+    ) -> Result<i64, AppError> {
+        let total = sqlx::query_scalar::<_, i64>(
+            r#"
+            SELECT COUNT(*)
+            FROM property_performance_metrics ppm
+            JOIN buildings b ON b.id = ppm.building_id
+            WHERE b.organization_id = $1
+              AND ($2::UUID IS NULL OR ppm.building_id = $2)
+              AND ($3::aggregation_period IS NULL OR ppm.period_type = $3)
+            "#,
+        )
+        .bind(org_id)
+        .bind(building_id)
+        .bind(period_type)
+        .fetch_one(&self.pool)
+        .await
+        .map_err(|e| AppError::Database(e.to_string()))?;
+
+        Ok(total)
     }
 
     // ======================== Portfolio Metrics (Story 140.3) ========================

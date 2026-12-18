@@ -1,6 +1,7 @@
 //! Portfolio Analytics routes (Epic 140).
 //! Multi-Property Portfolio Analytics with benchmarking, KPIs, and trend analysis.
 
+use crate::routes::pagination::clamp_limit;
 use crate::state::AppState;
 use api_core::extractors::{AuthUser, TenantAuthUser};
 use axum::{
@@ -308,6 +309,12 @@ async fn delete_benchmark(
 struct PropertyMetricsQuery {
     building_id: Option<Uuid>,
     period_type: Option<AggregationPeriod>,
+    /// Page size. Defaults to 50, clamped into `1..=100` at the handler
+    /// boundary so a hostile `?limit=1000000` can never reach SQL as an
+    /// unbounded `LIMIT`. Page past the cap with `offset`.
+    limit: Option<i64>,
+    /// Row offset for pagination. Defaults to 0, floored at 0.
+    offset: Option<i64>,
 }
 
 async fn list_property_metrics(
@@ -322,12 +329,39 @@ async fn list_property_metrics(
         )
     })?;
 
-    match s
+    // Clamp the page window at the boundary. Previously the repo hard-coded
+    // `LIMIT 100` with no offset, silently truncating any org with >100 metric
+    // rows and giving clients no way to page or detect the truncation.
+    let limit = clamp_limit(query.limit, 50);
+    let offset = query.offset.unwrap_or(0).max(0);
+
+    let total_count = match s
         .portfolio_analytics_repo
-        .list_property_metrics(org_id, query.building_id, query.period_type)
+        .count_property_metrics(org_id, query.building_id, query.period_type.clone())
         .await
     {
-        Ok(metrics) => Ok(Json(json!({ "metrics": metrics }))),
+        Ok(total) => total,
+        Err(e) => {
+            return Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::internal_error(&safe_error_message(&e))),
+            ));
+        }
+    };
+
+    match s
+        .portfolio_analytics_repo
+        .list_property_metrics(org_id, query.building_id, query.period_type, limit, offset)
+        .await
+    {
+        // Additive response: the `metrics` array is unchanged for existing
+        // consumers; `total_count`/`limit`/`offset` are new fields.
+        Ok(metrics) => Ok(Json(json!({
+            "metrics": metrics,
+            "total_count": total_count,
+            "limit": limit,
+            "offset": offset,
+        }))),
         Err(e) => Err((
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorResponse::internal_error(&safe_error_message(&e))),
