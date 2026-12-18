@@ -345,3 +345,89 @@ async fn comparison_crud_roundtrip(pool: PgPool) {
         "deleting an absent comparison returns false"
     );
 }
+
+/// Insert a minimal `property_performance_metrics` row for `building`, with a
+/// caller-chosen `period_start` so ordering (`period_start DESC`) is
+/// deterministic. Only the always-present / defaulted columns are set — the
+/// rest fall back to their schema defaults or NULL, enough to decode into
+/// `PropertyPerformanceMetrics` on read.
+async fn seed_metrics_row(pool: &PgPool, org: Uuid, building: Uuid, period_start: NaiveDate) {
+    let period_end = period_start
+        .checked_add_days(chrono::Days::new(27))
+        .expect("period_end");
+    sqlx::query(
+        r#"INSERT INTO property_performance_metrics
+               (organization_id, building_id, period_type, period_start, period_end,
+                occupancy_rate, total_units, occupied_units)
+           VALUES ($1, $2, 'monthly', $3, $4, 95.0, 10, 9)"#,
+    )
+    .bind(org)
+    .bind(building)
+    .bind(period_start)
+    .bind(period_end)
+    .execute(pool)
+    .await
+    .expect("seed metrics row");
+}
+
+/// Regression for the former hard-coded `LIMIT 100` in `list_property_metrics`
+/// (issue #4157). Pins the two halves of the pagination fix:
+///   * `list_property_metrics` honours the `limit`/`offset` page window — so a
+///     portfolio can page past the first page instead of being silently
+///     truncated at 100 with no offset.
+///   * `count_property_metrics` reports the full matching total, independent of
+///     the page window, so a client can tell more rows exist.
+///
+/// Three rows with distinct `period_start`s let a page size of 2 split the set
+/// across two pages; the pre-fix signature took no `limit`/`offset` and had no
+/// count method, so this test cannot even compile against the old repo — which
+/// is the "fails-before-fix" half of the IG3 TDD split (`test:` then `fix:`).
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn list_property_metrics_paginates_and_count_reports_full_total(pool: PgPool) {
+    set_ctx(&pool, None, None, true).await;
+    let org = seed_org(&pool, "pa-metrics-page").await;
+    let building = seed_building(&pool, org, "Metrics Tower").await;
+    // Oldest -> newest; `ORDER BY period_start DESC` returns newest first.
+    seed_metrics_row(&pool, org, building, day(1)).await;
+    seed_metrics_row(&pool, org, building, day(10)).await;
+    seed_metrics_row(&pool, org, building, day(20)).await;
+    let repo = PortfolioAnalyticsRepository::new(pool.clone());
+
+    // count is independent of any page window.
+    let total = repo
+        .count_property_metrics(org, None, None)
+        .await
+        .expect("count_property_metrics");
+    assert_eq!(total, 3, "count reports every matching row, not a page");
+
+    // First page: newest two (period_start DESC).
+    let page1 = repo
+        .list_property_metrics(org, None, None, 2, 0)
+        .await
+        .expect("list page 1");
+    assert_eq!(page1.len(), 2, "limit=2 returns exactly two rows");
+    assert_eq!(page1[0].period_start, day(20));
+    assert_eq!(page1[1].period_start, day(10));
+
+    // Second page via offset reaches the row a bare `LIMIT` could never expose
+    // without an offset.
+    let page2 = repo
+        .list_property_metrics(org, None, None, 2, 2)
+        .await
+        .expect("list page 2");
+    assert_eq!(page2.len(), 1, "offset=2 leaves one trailing row");
+    assert_eq!(page2[0].period_start, day(1));
+
+    // building_id filter narrows both list and count to the same subset.
+    let filtered_total = repo
+        .count_property_metrics(org, Some(building), None)
+        .await
+        .expect("count filtered");
+    assert_eq!(filtered_total, 3);
+    let other_building = seed_building(&pool, org, "Empty Annex").await;
+    let none = repo
+        .count_property_metrics(org, Some(other_building), None)
+        .await
+        .expect("count empty building");
+    assert_eq!(none, 0, "a building with no metrics counts zero");
+}
