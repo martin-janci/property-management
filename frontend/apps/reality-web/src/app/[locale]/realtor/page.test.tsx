@@ -69,9 +69,7 @@ describe('RealtorPage — active listings count', () => {
 
     // The count must come from an active-status-scoped query, not the unfiltered
     // all-status total that the "active listings" label would mislabel.
-    expect(useMyListings).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'active' })
-    );
+    expect(useMyListings).toHaveBeenCalledWith(expect.objectContaining({ status: 'active' }));
 
     // The summary shares its <p> with the greeting, so match the phrase as a
     // substring of that paragraph's text.
