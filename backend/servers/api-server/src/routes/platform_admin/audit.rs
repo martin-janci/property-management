@@ -198,17 +198,39 @@ pub async fn get_user_for_support(
             )
         })?;
 
+    // Propagate DB errors instead of coercing to an empty Vec: this is a
+    // security-relevant support view, and an operator must never mistake a
+    // transient query failure for an authoritative "no memberships / no active
+    // sessions" result when deciding whether to revoke sessions or audit access.
     let memberships = state
         .platform_admin_repo
         .get_user_memberships(id)
         .await
-        .unwrap_or_default();
+        .map_err(|e| {
+            tracing::error!(error = %e, user_id = %id, "Failed to get user memberships");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DATABASE_ERROR",
+                    "Failed to get user memberships",
+                )),
+            )
+        })?;
 
     let active_sessions = state
         .platform_admin_repo
         .get_user_sessions(id)
         .await
-        .unwrap_or_default();
+        .map_err(|e| {
+            tracing::error!(error = %e, user_id = %id, "Failed to get user sessions");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new(
+                    "DATABASE_ERROR",
+                    "Failed to get user sessions",
+                )),
+            )
+        })?;
 
     Ok(Json(SupportUserDetailResponse {
         user,
