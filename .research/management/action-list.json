@@ -1354,25 +1354,6 @@
       "last_updated": "2026-12-17T18:31:21Z"
     },
     {
-      "id": "code-review-reality-server-sso-rs-reqwest-no-timeout",
-      "action": "reality server sso rs reqwest no timeout",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-server score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-17T16:48:51Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-27"
-      },
-      "last_updated": "2026-12-18T12:34:03Z"
-    },
-    {
       "id": "code-review-reality-web-realtor-section-no-i18n",
       "action": "reality web realtor section no i18n",
       "owner_role": "pm-tech-lead",

@@ -23513,6 +23513,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-server-sso-rs-reqwest-no-timeout",
+      "branch": "auto-impl/code-review-reality-server-sso-rs-reqwes-a005d1aa",
+      "status": "failed",
+      "claimed_at": "2026-12-18T12:34:03Z",
+      "last_updated": "2026-12-18T12:43:26Z",
+      "status_changed_at": "2026-12-18T12:43:26Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=already fixed on dev by #3701; SSO reqwest client has .timeout()+.connect_timeout() via build_pm_oauth_client on AppState.pm_oauth_client, regression test present; no-op duplicate (slug differs: sso-http-no-timeout)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-server-sso-session-401-on-db-error",
       "branch": "auto-impl/code-review-reality-server-sso-session-4-c094f44a",
       "status": "merged",
@@ -47986,5 +48008,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-18T12:28:07Z"
+  "archived_at": "2026-12-18T12:43:35Z"
 }
