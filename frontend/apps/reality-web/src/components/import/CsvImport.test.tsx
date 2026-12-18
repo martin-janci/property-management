@@ -23,6 +23,7 @@ vi.mock('@ppt/reality-api-client', () => ({
   })),
 }));
 
+import { useCsvImport, useCsvPreview } from '@ppt/reality-api-client';
 import { CsvImport } from './CsvImport';
 
 function fileInput(container: HTMLElement): HTMLInputElement {
@@ -78,5 +79,68 @@ describe('CsvImport upload validation', () => {
     selectFile(container, sizedCsv('listings.csv', 1024));
 
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('CsvImport import failure feedback', () => {
+  const preview = {
+    totalRows: 2,
+    validRows: 2,
+    invalidRows: 0,
+    headers: ['Title', 'Kind', 'Deal', 'Amount'],
+    errors: [],
+    sampleData: [],
+  };
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    // Drive the component to the preview step: a parsed preview must be
+    // available so the mapping + preview steps render.
+    vi.mocked(useCsvPreview).mockReturnValue({
+      data: preview,
+      isLoading: false,
+      error: null,
+      // biome-ignore lint/suspicious/noExplicitAny: partial UseQueryResult stub
+    } as any);
+  });
+
+  function advanceToPreviewStep(container: HTMLElement) {
+    // upload -> mapping
+    selectFile(container, sizedCsv('listings.csv', 1024));
+    // Map the four required fields so the "preview" button enables.
+    const required: Array<[string, string]> = [
+      ['map-title', 'Title'],
+      ['map-propertyType', 'Kind'],
+      ['map-transactionType', 'Deal'],
+      ['map-price', 'Amount'],
+    ];
+    for (const [id, value] of required) {
+      const select = container.querySelector(`#${id}`) as HTMLSelectElement;
+      fireEvent.change(select, { target: { value } });
+    }
+    // mapping -> preview (the sub-steps use the 'import.csv' namespace, so the
+    // mocked translator echoes the bare key).
+    fireEvent.click(screen.getByRole('button', { name: 'previewImport' }));
+  }
+
+  it('surfaces an error when the import mutation rejects', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(useCsvImport).mockReturnValue({
+      mutateAsync: vi.fn().mockRejectedValue(new Error('boom')),
+      reset: vi.fn(),
+      data: undefined,
+      error: null,
+      // biome-ignore lint/suspicious/noExplicitAny: partial UseMutationResult stub
+    } as any);
+
+    const { container } = render(<CsvImport />);
+    advanceToPreviewStep(container);
+
+    fireEvent.click(screen.getByRole('button', { name: 'importListings' }));
+
+    // The failure is surfaced to the user (previously the catch swallowed it).
+    expect(await screen.findByText('csv.importFailed')).toBeInTheDocument();
+    expect(consoleError).toHaveBeenCalled();
+    consoleError.mockRestore();
   });
 });
