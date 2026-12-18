@@ -77,7 +77,41 @@
       "successTitle": "Erweiterte Sorgfaltsprüfung eingeleitet",
       "successMessage": "Erweiterte Sorgfaltsprüfung wurde erfolgreich eingeleitet.",
       "errorTitle": "EDD konnte nicht eingeleitet werden",
-      "errorMessage": "EDD konnte nicht eingeleitet werden. Bitte versuchen Sie es erneut."
+      "errorMessage": "EDD konnte nicht eingeleitet werden. Bitte versuchen Sie es erneut.",
+      "card": {
+        "title": "Erweiterte Sorgfaltsprüfung",
+        "status": {
+          "required": "Erforderlich",
+          "in_progress": "In Bearbeitung",
+          "pending_documents": "Ausstehende Dokumente",
+          "under_review": "In Prüfung",
+          "completed": "Abgeschlossen",
+          "expired": "Abgelaufen"
+        },
+        "initiated": "Eingeleitet: {{date}}",
+        "nextReview": "Nächste Prüfung: {{date}}",
+        "sourceInformation": "Herkunftsangaben",
+        "sourceOfWealth": "Herkunft des Vermögens",
+        "sourceOfFunds": "Herkunft der Mittel",
+        "notDocumented": "Nicht dokumentiert",
+        "requiredDocuments": "Erforderliche Dokumente",
+        "documentsReceived": "Erhaltene Dokumente",
+        "docStatus": {
+          "pending": "Überprüfung ausstehend",
+          "verified": "Überprüft",
+          "rejected": "Abgelehnt",
+          "expired": "Abgelaufen"
+        },
+        "expires": "Läuft ab: {{date}}",
+        "verify": "Überprüfen",
+        "pendingDocuments": "Ausstehende Dokumente",
+        "complianceNotes": "Compliance-Notizen",
+        "noNotes": "Keine Compliance-Notizen vorhanden.",
+        "uploadDocument": "Dokument hochladen",
+        "addNote": "Notiz hinzufügen",
+        "completeEdd": "EDD abschließen",
+        "completedOn": "Abgeschlossen am {{date}}"
+      }
     },
     "review": {
       "title": "Bewertung prüfen",

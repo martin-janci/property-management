@@ -77,7 +77,41 @@
       "successTitle": "Fokozott ügyfél-átvilágítás elindítva",
       "successMessage": "A fokozott ügyfél-átvilágítás sikeresen elindult.",
       "errorTitle": "Az EDD indítása sikertelen",
-      "errorMessage": "Az EDD indítása sikertelen. Kérjük, próbálja újra."
+      "errorMessage": "Az EDD indítása sikertelen. Kérjük, próbálja újra.",
+      "card": {
+        "title": "Fokozott ügyfél-átvilágítás",
+        "status": {
+          "required": "Szükséges",
+          "in_progress": "Folyamatban",
+          "pending_documents": "Függőben lévő dokumentumok",
+          "under_review": "Felülvizsgálat alatt",
+          "completed": "Befejezett",
+          "expired": "Lejárt"
+        },
+        "initiated": "Megkezdve: {{date}}",
+        "nextReview": "Következő felülvizsgálat: {{date}}",
+        "sourceInformation": "Forrásinformációk",
+        "sourceOfWealth": "Vagyon forrása",
+        "sourceOfFunds": "Pénzeszközök forrása",
+        "notDocumented": "Nincs dokumentálva",
+        "requiredDocuments": "Szükséges dokumentumok",
+        "documentsReceived": "Beérkezett dokumentumok",
+        "docStatus": {
+          "pending": "Ellenőrzésre vár",
+          "verified": "Ellenőrizve",
+          "rejected": "Elutasítva",
+          "expired": "Lejárt"
+        },
+        "expires": "Lejár: {{date}}",
+        "verify": "Ellenőrzés",
+        "pendingDocuments": "Függőben lévő dokumentumok",
+        "complianceNotes": "Megfelelőségi megjegyzések",
+        "noNotes": "Nincsenek rögzített megfelelőségi megjegyzések.",
+        "uploadDocument": "Dokumentum feltöltése",
+        "addNote": "Megjegyzés hozzáadása",
+        "completeEdd": "EDD befejezése",
+        "completedOn": "Befejezve: {{date}}"
+      }
     },
     "review": {
       "title": "Értékelés felülvizsgálata",

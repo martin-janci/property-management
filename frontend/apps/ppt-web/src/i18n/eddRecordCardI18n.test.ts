@@ -52,7 +52,9 @@ function getPath(obj: unknown, path: string): unknown {
 
 /** The full set of aml.edd.card.* leaf-key paths, from en.json. */
 const CARD_PATHS: string[] = leafPaths(
-  (en as Json).aml && ((en as Json).aml as Json).edd && (((en as Json).aml as Json).edd as Json).card,
+  (en as Json).aml &&
+    ((en as Json).aml as Json).edd &&
+    (((en as Json).aml as Json).edd as Json).card,
   'aml.edd.card'
 );
 
@@ -108,7 +110,12 @@ describe('aml.edd.card.* i18n keys', () => {
   });
 
   it('preserves the {{date}} interpolation placeholder on date-bearing keys', () => {
-    const dateKeys = ['aml.edd.card.initiated', 'aml.edd.card.nextReview', 'aml.edd.card.expires', 'aml.edd.card.completedOn'];
+    const dateKeys = [
+      'aml.edd.card.initiated',
+      'aml.edd.card.nextReview',
+      'aml.edd.card.expires',
+      'aml.edd.card.completedOn',
+    ];
     for (const [locale, bundle] of Object.entries(BUNDLES)) {
       for (const key of dateKeys) {
         const value = getPath(bundle, key) as string;

@@ -77,7 +77,41 @@
       "successTitle": "Rozšířená hloubková kontrola spuštěna",
       "successMessage": "Rozšířená hloubková kontrola byla úspěšně spuštěna.",
       "errorTitle": "Nepodařilo se spustit EDD",
-      "errorMessage": "Nepodařilo se spustit EDD. Zkuste to znovu."
+      "errorMessage": "Nepodařilo se spustit EDD. Zkuste to znovu.",
+      "card": {
+        "title": "Rozšířená hloubková kontrola",
+        "status": {
+          "required": "Vyžadováno",
+          "in_progress": "Probíhá",
+          "pending_documents": "Čekající dokumenty",
+          "under_review": "Posuzuje se",
+          "completed": "Dokončeno",
+          "expired": "Vypršelo"
+        },
+        "initiated": "Zahájeno: {{date}}",
+        "nextReview": "Další kontrola: {{date}}",
+        "sourceInformation": "Informace o zdroji",
+        "sourceOfWealth": "Zdroj majetku",
+        "sourceOfFunds": "Zdroj finančních prostředků",
+        "notDocumented": "Nezdokumentováno",
+        "requiredDocuments": "Požadované dokumenty",
+        "documentsReceived": "Přijaté dokumenty",
+        "docStatus": {
+          "pending": "Čeká na ověření",
+          "verified": "Ověřeno",
+          "rejected": "Zamítnuto",
+          "expired": "Vypršelo"
+        },
+        "expires": "Platnost do: {{date}}",
+        "verify": "Ověřit",
+        "pendingDocuments": "Čekající dokumenty",
+        "complianceNotes": "Poznámky ke shodě",
+        "noNotes": "Nejsou zaznamenány žádné poznámky ke shodě.",
+        "uploadDocument": "Nahrát dokument",
+        "addNote": "Přidat poznámku",
+        "completeEdd": "Dokončit EDD",
+        "completedOn": "Dokončeno dne {{date}}"
+      }
     },
     "review": {
       "title": "Přezkoumat hodnocení",
