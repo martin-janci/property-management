@@ -10,11 +10,14 @@ import * as api from './api';
 import type {
   CalculateMetricsRequest,
   ListPortfolioAlertsParams,
+  ListPortfoliosParams,
   MetricsSummaryParams,
 } from './types';
 
 export const portfolioPerformanceKeys = {
   all: ['portfolio-performance'] as const,
+  portfolios: (params: ListPortfoliosParams) =>
+    [...portfolioPerformanceKeys.all, 'portfolios', params] as const,
   portfolio: (id: string) => [...portfolioPerformanceKeys.all, id] as const,
   dashboardSummary: (id: string) =>
     [...portfolioPerformanceKeys.portfolio(id), 'dashboard', 'summary'] as const,
@@ -27,6 +30,13 @@ export const portfolioPerformanceKeys = {
   metricsSummary: (id: string, params: MetricsSummaryParams) =>
     [...portfolioPerformanceKeys.portfolio(id), 'metrics', 'summary', params] as const,
 };
+
+export function usePortfolios(params: ListPortfoliosParams = {}) {
+  return useQuery({
+    queryKey: portfolioPerformanceKeys.portfolios(params),
+    queryFn: () => api.listPortfolios(params),
+  });
+}
 
 export function useDashboardSummary(portfolioId: string) {
   return useQuery({

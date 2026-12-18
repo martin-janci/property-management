@@ -9,6 +9,39 @@
  * Integer counts (`i32`) and percentiles arrive as real JSON numbers.
  */
 
+/**
+ * GET /portfolios and GET /portfolios/{id}
+ *
+ * Mirrors the `PerformancePortfolio` struct served by the api-server
+ * (`/api/v1/portfolio-performance/portfolios`). Decimal fields (monetary totals
+ * and `target_return_pct`) arrive as JSON strings; integer counts arrive as
+ * real JSON numbers. Callers convert the string fields at the edge.
+ */
+export interface PerformancePortfolio {
+  id: string;
+  organization_id: string;
+  name: string;
+  description: string | null;
+  target_return_pct: string | null;
+  target_exit_year: number | null;
+  investment_strategy: string | null;
+  total_invested: string | null;
+  total_current_value: string | null;
+  total_equity: string | null;
+  total_debt: string | null;
+  property_count: number | null;
+  currency: string;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+}
+
+export interface ListPortfoliosParams {
+  /** When true, the api-server returns only active portfolios. */
+  active_only?: boolean;
+}
+
 /** GET /portfolios/{id}/dashboard/summary */
 export interface DashboardSummary {
   total_portfolio_value: string;
