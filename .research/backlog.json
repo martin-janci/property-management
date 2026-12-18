@@ -19442,7 +19442,7 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #4016",
         "stalled-review 2026-12-15"
@@ -19453,7 +19453,12 @@
       "files": [],
       "created_at": "2026-12-15",
       "updated_at": "2026-12-15",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-18T18:25:42Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs",
@@ -19641,7 +19646,7 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #4028"
       ],
@@ -19651,7 +19656,12 @@
       "files": [],
       "created_at": "2026-12-16",
       "updated_at": "2026-12-16",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-18T18:25:42Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "code-review-api-core-lease-abstraction-is-none-unwrap",
@@ -19684,7 +19694,7 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #4031"
       ],
@@ -19694,7 +19704,12 @@
       "files": [],
       "created_at": "2026-12-18",
       "updated_at": "2026-12-18",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-18T18:25:42Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "code-review-mobile-native-kmp-inquiry-viewings-page-cap",
