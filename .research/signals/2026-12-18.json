@@ -1,0 +1,242 @@
+{
+  "signals": [
+    {
+      "id": "lag-warning-2026-12-18",
+      "type": "lag_warning",
+      "source": "routine",
+      "score_delta": 0,
+      "confidence": "high",
+      "candidate_vector": "dx",
+      "evidence": [
+        "last_run_iso=2026-12-16T04:05:00Z, now=2026-12-18T04:14:37Z (~48h gap, above 36h floor)"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/mod.rs",
+      "type": "churn-hotspot",
+      "source": "routine",
+      "score_delta": 0,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "churn-hotspot 2026-12-18: 5 touches (cumulative re-emit; score_delta=0)"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "churn-hotspot",
+      "source": "routine",
+      "score_delta": 0,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "churn-hotspot 2026-12-18: 4 touches (cumulative re-emit; score_delta=0)"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/lease_abstraction.rs",
+      "type": "churn-hotspot",
+      "source": "routine",
+      "score_delta": 0,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "churn-hotspot 2026-12-18: 3 touches (already seen; cumulative re-emit; score_delta=0)"
+      ]
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/mod.rs",
+      "type": "repeated-churn",
+      "source": "routine",
+      "score_delta": 0,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "repeated-churn 2026-12-18: hotspot_history.runs_seen=4 (cumulative re-emit; score_delta=0)"
+      ]
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "repeated-churn",
+      "source": "routine",
+      "score_delta": 0,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "repeated-churn 2026-12-18: hotspot_history.runs_seen=5 (cumulative re-emit; score_delta=0)"
+      ]
+    },
+    {
+      "id": "stalled-review-pr-4031",
+      "type": "stalled-review",
+      "source": "PR #4031",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "dx",
+      "evidence": [
+        "PR #4031 open 8d (cargo update to clear cargo-deny advisories) — no reviewDecision"
+      ]
+    },
+    {
+      "id": "code-review-mobile-native-kmp-inquiry-viewings-page-cap",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-native-kmp",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/inquiry/InquiryRepository.kt:231 — getViewings() hits /api/v1/inquiries/mine with hard-coded limit=100 and NO pagination, then filters client-side for inquiryType=='viewing'. Buyers whose first 100 inquiries contain fewer viewings silently see an incomplete list; server pagination exists elsewhere."
+      ],
+      "expert": "kotlin"
+    },
+    {
+      "id": "code-review-mobile-native-kmp-inquiry-pending-postfilter",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-native-kmp",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/inquiry/InquiryRepository.kt:44 — When caller passes status=PENDING, serverFilter() returns null so no server filter is sent, yet line 52 still client-side filters AFTER pagination. The server returns a page of mixed statuses; client dropping leaves pageSize mismatched. Same bug in getRealtorInquiries (line 95)."
+      ],
+      "expert": "kotlin"
+    },
+    {
+      "id": "code-review-mobile-native-kmp-apiclient-health-tostring",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-native-kmp",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/api/ApiClient.kt:47 — healthCheck() returns Ktor HttpResponse.toString() (debug metadata) instead of .bodyAsText(). Consumers reading this as payload get 'HttpResponse[url, 200 OK]'. No tests cover it."
+      ],
+      "expert": "kotlin"
+    }
+  ],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/2026-12-18.md && head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq slurp prev state compare cursors",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq items ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "jq slurp prev seen_signals vs today non-cumulative",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "jq score cap <=8; no decay needed (no items >14d stale)",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "no new plans this run → vacuously true",
+      "observed": "0 new plans",
+      "expected": "all with adversarial pass"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "0 new plans ≤2 cap",
+      "observed": "0",
+      "expected": "≤2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only outside .research",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "secrets grep",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "diff -q backlog.md regen",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "no phases failed",
+      "observed": "no failures",
+      "expected": "no failures"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior-run plans still present",
+      "observed": "all",
+      "expected": "all"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count ≥ HEAD",
+      "observed": "24>=24",
+      "expected": "≥"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "diff -q IDEAS_TRIAGE.md regen",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "no auto-fix this run",
+      "observed": "0 actions",
+      "expected": "≤3"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "action-list+risks parse, project-state non-empty, pm_cursor/coverage_cursor in range",
+      "observed": "all valid",
+      "expected": "all valid"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no telegram token",
+      "observed": "0",
+      "expected": "0"
+    }
+  ],
+  "auto_fix_actions": []
+}

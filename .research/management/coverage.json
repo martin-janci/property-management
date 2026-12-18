@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-16T04:05:00Z",
+  "generated": "2026-12-18T04:14:15Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -386,7 +386,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-79",
-      "last_checked": "2026-12-02",
+      "last_checked": "2026-12-18",
       "screen_refs": []
     },
     {
@@ -407,7 +407,7 @@
       ],
       "gaps": [],
       "epic": "epic-79",
-      "last_checked": "2026-12-02",
+      "last_checked": "2026-12-18",
       "screen_refs": [
         {
           "screen_id": "ppt/login",
@@ -446,7 +446,7 @@
       ],
       "gaps": [],
       "epic": "epic-79",
-      "last_checked": "2026-12-02",
+      "last_checked": "2026-12-18",
       "screen_refs": [
         {
           "screen_id": "ppt/accessibility-settings",
@@ -473,7 +473,7 @@
       ],
       "gaps": [],
       "epic": "epic-79",
-      "last_checked": "2026-12-02",
+      "last_checked": "2026-12-18",
       "screen_refs": [
         {
           "screen_id": "ppt/privacy-settings",

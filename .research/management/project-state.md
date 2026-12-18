@@ -1,48 +1,50 @@
-# PPT Project State — 2026-12-16
+# Project State — 2026-12-18
 
-<sub>Generated: 2026-12-16T04:05:00Z. Canonical sources: `sprint-status.yaml`, `coverage.json`, `action-list.json`.</sub>
+<sub>Last regenerated: 2026-12-18T04:14:05Z by routine · role focus today: pm-integration, pm-scrum-master</sub>
 
-## Executive summary
+## Exec summary
 
-Steady 6-PR hardening cycle. Third SSO seam carved — #4139 extracted the callback-persistence error mapping into `sso/errors.rs`, following #4053 (roles) and #4124 (sessions). #4137 colocated the pending-session tests beside `sso/sessions.rs`, addressing the test-file churn flagged on 2026-12-15. #4138 fixed+deleted two MFA pm-security quarantine rows (not `due`-bumped). #4136 added a per-IP cap for pending SSO sessions (DoS resistance). #4135 extended the typed-400 sweep to `lease_abstraction.rs` (financial.rs / llm_document.rs already compliant). #4134 locked in a reality-server regression against the cross-user draft/inquiry read pattern. Modules-under-watch counter re-measured post-#4139 (2026-12-16): `sso/mod.rs` is **1340 total lines / 899 code LoC** — far above the 250 LoC DoD, so #4139 does **not** close the decomposition. Counter stays **2/6**; next seam named below (extract the PM OIDC provider-client helpers → `sso/pm_client.rs`).
+Delivery sprint (Epics 6/7A/8A/10A/10B/80) closed 2026-11-21. Active sprint is the Hardening & Refactor track: modules-under-watch and the pm-backend quarantine burn-down (147 rows). All 49 stories in `coverage.json` are done, so there is no feature gap backlog — planning falls back to hardening items. The 9 stalled migration-collision PRs are the main delivery drag.
 
 ## Sprint progress
 
-- **Active sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down (Track 3 KMP rescoped-out 2026-12-12).
-- **Tracks completed:** 0/2 active · Track-3 formally rescoped-out 2026-12-12.
-- **Modules-under-watch:** 2/6 (sso has FOUR seam carves now — roles.rs #4053 + cookies.rs #4064 + sessions.rs #4124 + errors.rs #4139 — counter STAYS 2/6: `sso/mod.rs` re-measured on HEAD 2026-12-16 at **1340 total lines / 899 code LoC**, well above the 250 LoC DoD, so the module is not yet decomposed). Next seam: extract PM OIDC provider-client helpers (PKCE + exchange_code_for_tokens + get_user_info + introspect_pm_token) → `sso/pm_client.rs`; follow-on: mobile-token-exchange flow → `sso/mobile.rs`. Remaining modules: sso / financial / lease / llm_document.
-- **Quarantine burn-down:** registry.toml needs re-count after #4138 (2 pm-security rows fixed+deleted). Prior count (2026-12-14): 159 open rows (pm-backend 157 / pm-security 2 / pm-devops 0).
+- **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down
+- **Epics:** 6/6 done
 
-## Shipped since last run (6 PRs)
+## Shipped since last run
 
-- **#4139** refactor(reality-server): extract SSO callback-persistence error mapping into `sso/errors.rs` (3rd seam)
-- **#4138** pm-security: de-quarantine 2 MFA security-boundary tests (fix+delete)
-- **#4137** refactor(reality-server): colocate pending-session tests beside `sso/sessions.rs`
-- **#4136** pm-security: per-IP cap for pending SSO sessions (sso/sessions.rs DoS sweep)
-- **#4135** pm-security typed-400 sweep: lease_abstraction DB-error paths (financial/llm_document already compliant)
-- **#4134** pm-security: reality-server cross-user draft/inquiry read regression
+- 30 PRs merged on dev (#4140–#4178)
+- #4145 parallel-review fix sweep — 15 code-review findings landed in one PR (+5837/-1681)
+- #4161 pm-security cross-server FK sanitizer policy (closes #4127)
+- #4143 pm-data `NOT VALID` FK on `portfolio_trends.metric_name`
+- #4167 lease_abstraction refactor (watch-item candidate)
+- #4156 SSO cache invalidation on revocation
+- #4152 SSO error-detail leak fix
+- #4158 fail-safe sync_session on DB-outage
+- #4177 /logout token-revoke propagation (no swallow)
+- #4172 argon2 params no longer panic (try_new → Result)
+- #4174 favorites add-error mapped via db_error helper
+- #4155 favorite-alerts HTTP tests
+- #4176 i18n Skip Tour string
+- #4170 NFC validUntil enforced (fail-closed)
+- #4171 lease_abstraction verify_unit_in_org helper extracted
+- #4173 reality-server parse_pm_json_response extracted
+- #4175 parallel-review-sweep policy (closes #4159)
+- #4140 docs re-measure sso/mod.rs (watch counter 2/6 stable)
 
-## What's next (top 5, from pm-scrum-master)
+## What's next — top 5
 
-1. [high] **Unblock mobile-native/KMP and swagger-ui egress in the cloud runner (#2652, #2966). Claimable work is a small share of the backlog, and backend security PRs cannot compile.** — owner: pm-scrum-master (dep: none)
-2. [high] **Decide whether #4139 closes the sso/mod.rs decomposition. Re-measure mod.rs LoC (366 before this run; threshold below 250). If still >= 250, name the next seam; if below, move mod…** — owner: pm-scrum-master (dep: none)
-3. [high] **Dispatch the 4 stalled dependabot bumps (~32d) + still-open #4116/#4110 through the 2-min auto-approve gate, same cadence as the past week's #4113/#4114/#4109 re-lands** — owner: pm-scrum-master (dep: none)
-4. [high] **Rebase & merge the approved PR queue now that cargo-deny is green on dev (#4013 quarantine burn-down, #4016 worker-supervision contract test); #4000/#4010/#4015 already landed** — owner: pm-scrum-master (dep: pm-backend)
-5. [high] **Reconcile sprint-status.yaml: flip quarantine-burndown-pm-security from ready-for-dev to done if registry.toml shows 0 pm-security rows after #4138, and re-count pm-backend rows (…** — owner: pm-scrum-master (dep: none)
+1. **[high]** Rebase/renumber migrations on stalled PRs #4006/#4018/#4019/#4024/#4025/#4028/#4031 + 2 story-2.5 — owner: pm-scrum-master (dep: pm-data)
+2. **[high]** Land 3 in-flight drafts: #4144, #4179, #4180 — owner: pm-scrum-master (dep: pm-backend)
+3. **[high]** Document SSO failure-mode matrix (DB-out, cache invalidation, logout revoke) — owner: pm-integration
+4. **[high]** Land/close draft #4179 after sso/tests.rs coverage for #4156/#4158/#4152 is confirmed — owner: pm-integration (dep: pm-qa)
+5. **[medium]** Split oversized sso/mod.rs + sso/tests.rs (9 touches this window) — owner: pm-scrum-master (dep: pm-tech-lead)
 
 ## Blockers
 
-- **Modules-under-watch counter (sso/mod.rs):** RESOLVED this run — four seam carves have landed (roles #4053, cookies #4064, sessions #4124, callback errors #4139); mod.rs re-measured on HEAD at 1340 total / 899 code LoC (above the 250 DoD), so the counter correctly stays 2/6 and the next seam (`sso/pm_client.rs`) is named. Not a blocker; tracked as in-progress Track-1 work — owner: pm-backend
-- **Migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025):** five carbon-copy PRs, 7–12 days old. One must be chosen as canonical and the rest closed — owner: pm-backend
-- **Legacy stale PRs #2555/#2559 (invoice / pay-by-square):** last reported at 139 days old on 2026-12-15, no close-or-push decision yet — owner: pm-scrum-master
+- 9 stalled open PRs (migration-number collisions) — tracked via #4157
 
 ## Role focus today
 
-**pm-scrum-master, pm-data**
-
-- **pm-scrum-master:** Reconcile sprint-status.yaml quarantine rows against registry.toml after #4138; decide whether #4139 closes the sso/mod.rs decomposition (re-measure LoC); review-or-split open PR #4133; pick next watch-module seam target (lease_abstraction.rs is the fresh churn hotspot).
-- **pm-data:** Nail down the irreversible-00256 delete evidence (prod row count + backup/export note), plan `VALIDATE CONSTRAINT` for the NOT-VALID catalog FK, re-check the 100-row pagination cap status, add sqlx::test contract smoke tests for analytics repositories.
-
-## Coverage
-
-49 stories, all **done** across 13 epics. Scan kind: upkeep (2026-12-16). Epic rechecked this cycle: **epic-6** (coverage_cursor advanced 2 → 3).
+- **pm-scrum-master:** 30 merged, 9 stalled, 3 in-flight drafts, hotspot split needed on sso/mod.rs + tests
+- **pm-integration:** SSO failure-mode matrix + FK-sanitizer policy audit + /logout OpenAPI contract + lease_abstraction external-dep audit
