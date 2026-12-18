@@ -22,8 +22,17 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../../components';
 import { trackModerationActionTaken, trackModerationAppealDecided } from '../analytics';
 import { DecideAppealDialog } from '../components/DecideAppealDialog';
-import type { ModerationCase } from '../components/ModerationCaseCard';
-import { ModerationCaseCard } from '../components/ModerationCaseCard';
+import type {
+  ModeratedContentType,
+  ModerationCase,
+  ModerationStatus,
+} from '../components/ModerationCaseCard';
+import {
+  isModeratedContentType,
+  isModerationStatus,
+  isViolationType,
+  ModerationCaseCard,
+} from '../components/ModerationCaseCard';
 import type { ModerationQueueStatsData } from '../components/ModerationQueueStats';
 import { ModerationQueueStats } from '../components/ModerationQueueStats';
 import { TakeModerationActionDialog } from '../components/TakeModerationActionDialog';
@@ -44,6 +53,22 @@ interface ActionTemplate {
   action_type: string;
   rationale_template: string;
   notify_owner: boolean;
+}
+
+// The moderation list API's JSON is typed but not runtime-validated (it comes
+// straight from `response.json()` in `@ppt/api-client`), so a server/schema
+// drift can deliver an enum value outside the unions the UI models. When a
+// required field fails its runtime guard we keep the case visible and fall back
+// to a safe default rather than asserting the union with an unchecked `as` cast
+// (code-review finding). A DEV-only warning surfaces the drift during
+// development without adding noise to production consoles.
+function fallbackEnum<T extends string>(field: string, value: string, fallback: T): T {
+  if (import.meta.env.DEV) {
+    console.warn(
+      `[moderation] unrecognized ${field} "${value}" from API; falling back to "${fallback}"`
+    );
+  }
+  return fallback;
 }
 
 export const ContentModerationPage: React.FC = () => {
@@ -96,15 +121,25 @@ export const ContentModerationPage: React.FC = () => {
   // Transform API data to component types
   const cases: ModerationCase[] = (casesData?.cases ?? []).map((c) => ({
     id: c.id,
-    content_type: c.content_type as ModerationCase['content_type'],
+    // Validate each server-sourced enum against its runtime guard instead of an
+    // unchecked `as` cast. `content_type` is display-only; an unrecognized
+    // `status` falls back to `pending` so the case still surfaces for human
+    // review (never silently hidden or treated as resolved); an unrecognized
+    // `violation_type` becomes `undefined`, which the card renders as
+    // "not specified".
+    content_type: isModeratedContentType(c.content_type)
+      ? c.content_type
+      : fallbackEnum<ModeratedContentType>('content_type', c.content_type, 'listing'),
     content_id: c.content_id,
     content_preview: c.content_preview,
     content_owner: {
       user_id: c.owner_id,
       name: c.owner_name,
     },
-    violation_type: c.violation_type as ModerationCase['violation_type'],
-    status: c.status as ModerationCase['status'],
+    violation_type: isViolationType(c.violation_type) ? c.violation_type : undefined,
+    status: isModerationStatus(c.status)
+      ? c.status
+      : fallbackEnum<ModerationStatus>('status', c.status, 'pending'),
     priority: c.priority,
     assigned_to_name: c.assigned_to_name,
     appeal_filed: c.is_appeal ?? false,

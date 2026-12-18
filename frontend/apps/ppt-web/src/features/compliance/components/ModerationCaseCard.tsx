@@ -50,6 +50,69 @@ export type ModerationActionType =
   | 'ignore'
   | 'escalate';
 
+/**
+ * Runtime allow-lists + narrowing guards for the server-sourced moderation
+ * enums. The moderation list API's JSON is *typed* but not runtime-validated
+ * (it arrives straight from `response.json()` in `@ppt/api-client`), so the
+ * values that reach the UI are plain `string`s at runtime. Validate against
+ * these lists instead of asserting the union with an unchecked `as` cast, so an
+ * API/schema drift can't push an out-of-union value into the compliance queue
+ * (and its audit trail). Mirrors `isModerationActionType` in
+ * `TakeModerationActionDialog`.
+ *
+ * The `readonly <Union>[]` annotations make the compiler reject any typo or
+ * stale member, so the arrays can't silently diverge from the unions above.
+ */
+const MODERATED_CONTENT_TYPES: readonly ModeratedContentType[] = [
+  'listing',
+  'listing_photo',
+  'user_profile',
+  'review',
+  'comment',
+  'message',
+  'announcement',
+  'document',
+  'community_post',
+];
+
+const VIOLATION_TYPES: readonly ViolationType[] = [
+  'spam',
+  'harassment',
+  'hate_speech',
+  'violence',
+  'illegal_content',
+  'misinformation',
+  'fraud',
+  'privacy',
+  'intellectual_property',
+  'inappropriate_content',
+  'other',
+];
+
+const MODERATION_STATUSES: readonly ModerationStatus[] = [
+  'pending',
+  'under_review',
+  'approved',
+  'removed',
+  'restricted',
+  'warned',
+  'appealed',
+  'appeal_approved',
+  'appeal_rejected',
+];
+
+export function isModeratedContentType(value: string): value is ModeratedContentType {
+  return (MODERATED_CONTENT_TYPES as readonly string[]).includes(value);
+}
+
+export function isViolationType(value: string): value is ViolationType {
+  return (VIOLATION_TYPES as readonly string[]).includes(value);
+}
+
+export function isModerationStatus(value: string): value is ModerationStatus {
+  return (MODERATION_STATUSES as readonly string[]).includes(value);
+}
+
 export interface ContentOwnerInfo {
   user_id: string;
   name: string;
