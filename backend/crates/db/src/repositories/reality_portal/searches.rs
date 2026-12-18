@@ -576,6 +576,37 @@ impl RealityPortalRepository {
         Ok(favorites)
     }
 
+    /// Lean projection of the caller's favorited listing IDs (newest first).
+    ///
+    /// Serves the hot `GET /api/v1/favorites/ids` hydration path, which only
+    /// needs the IDs. It previously called [`Self::get_favorites_with_listings`],
+    /// which JOINs the full `listings` row AND runs a correlated
+    /// `(SELECT url FROM listing_photos … LIMIT 1)` *per favorite* — a
+    /// read-amplification / N+1 where N price/photo lookups and a wide
+    /// projection were all discarded except `listing_id`.
+    ///
+    /// This query returns the identical ID set and order as the full fetch
+    /// (same `listings` JOIN, same `status <> 'draft'` visibility filter, same
+    /// `created_at DESC` order) but projects only `pf.listing_id` and drops the
+    /// per-row photo subquery. The JOIN + draft filter are load-bearing — a
+    /// naive `SELECT listing_id FROM portal_favorites` would leak draft or
+    /// hard-deleted listing IDs that the public surface must never expose.
+    pub async fn get_favorite_listing_ids(&self, user_id: Uuid) -> Result<Vec<Uuid>, SqlxError> {
+        sqlx::query_scalar::<_, Uuid>(
+            r#"
+            SELECT pf.listing_id
+            FROM portal_favorites pf
+            JOIN listings l ON l.id = pf.listing_id
+            WHERE pf.user_id = $1
+              AND l.status <> 'draft'
+            ORDER BY pf.created_at DESC
+            "#,
+        )
+        .bind(user_id)
+        .fetch_all(&self.pool)
+        .await
+    }
+
     /// Update favorite (notes, price alert settings).
     pub async fn update_favorite(
         &self,
