@@ -1359,6 +1359,17 @@ mod mobile_sso_error_leak_tests {
     const LEAK: &str = "SECRET_LEAK client secret for client_id reality-portal-prod rejected by \
          issuer https://pm-oauth.internal/introspect";
 
+    // Fragments of `LEAK` plus the two anyhow wrappers (`introspect_pm_token_inner`
+    // / `get_user_info`) that must never surface in the client body. Shared across
+    // this module's handler tests so the no-leak surface is spelled once.
+    const PM_LEAK_NEEDLES: &[&str] = &[
+        "SECRET_LEAK",
+        "reality-portal-prod",
+        "pm-oauth.internal",
+        "Token introspection failed",
+        "Failed to get user info",
+    ];
+
     /// Spin a throwaway PM stub on 127.0.0.1 answering `/introspect` (POST) and
     /// `/userinfo` (GET) with fixed status + body, and return its base URL.
     async fn spawn_pm_stub(
@@ -1406,21 +1417,6 @@ mod mobile_sso_error_leak_tests {
         state
     }
 
-    fn assert_no_leak(serialized: &str) {
-        for needle in [
-            "SECRET_LEAK",
-            "reality-portal-prod",
-            "pm-oauth.internal",
-            "Token introspection failed",
-            "Failed to get user info",
-        ] {
-            assert!(
-                !serialized.contains(needle),
-                "raw upstream PM error detail `{needle}` leaked into client body: {serialized}"
-            );
-        }
-    }
-
     /// `create_mobile_sso_token`: a genuine PM introspection rejection (non-2xx
     /// with a leaky body, no transport source) must become a sanitized `400`,
     /// not a `401` echoing the PM body.
@@ -1445,7 +1441,7 @@ mod mobile_sso_error_leak_tests {
 
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert_eq!(body.0.error, "invalid_token");
-        assert_no_leak(&serde_json::to_string(&body.0).expect("serialize SsoError"));
+        super::test_support::assert_body_omits(&body.0, PM_LEAK_NEEDLES);
     }
 
     /// `create_mobile_sso_token`: a PM *outage* (nothing listening — connect
@@ -1494,7 +1490,7 @@ mod mobile_sso_error_leak_tests {
 
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert_eq!(body.0.error, "user_info_failed");
-        assert_no_leak(&serde_json::to_string(&body.0).expect("serialize SsoError"));
+        super::test_support::assert_body_omits(&body.0, PM_LEAK_NEEDLES);
     }
 
     /// `exchange_pm_token`: a genuine PM introspection rejection must become a
@@ -1521,7 +1517,7 @@ mod mobile_sso_error_leak_tests {
 
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert_eq!(body.0.error, "invalid_token");
-        assert_no_leak(&serde_json::to_string(&body.0).expect("serialize SsoError"));
+        super::test_support::assert_body_omits(&body.0, PM_LEAK_NEEDLES);
     }
 
     /// `sync_session`: a genuine PM introspection rejection must become a
@@ -1548,7 +1544,7 @@ mod mobile_sso_error_leak_tests {
 
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert_eq!(body.0.error, "pm_session_invalid");
-        assert_no_leak(&serde_json::to_string(&body.0).expect("serialize SsoError"));
+        super::test_support::assert_body_omits(&body.0, PM_LEAK_NEEDLES);
     }
 
     /// Source-level regression lock: the four mobile/exchange/sync handlers must
