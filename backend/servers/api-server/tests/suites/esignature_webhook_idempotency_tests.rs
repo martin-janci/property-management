@@ -29,8 +29,9 @@ use serde_json::{json, Value};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-/// Shared webhook secret pinned for the duration of the test process.
-const TEST_WEBHOOK_SECRET: &str = "esign-webhook-idempotency-test-secret-0123456789";
+/// Shared webhook secret, sourced from the common harness so every suite — and
+/// the harness-seeded `ESIGN_WEBHOOK_SECRET` env var — agree on one value (#4168).
+const TEST_WEBHOOK_SECRET: &str = crate::common::TEST_ESIGN_WEBHOOK_SECRET;
 
 /// Provider slug used for the seeded requests. The `lightweight` provider is the
 /// in-tree default and needs no external configuration.
@@ -49,14 +50,6 @@ struct TerminalRequest {
     provider_request_id: String,
     /// Email of the single seeded signer.
     signer_email: String,
-}
-
-/// Ensure `ESIGN_WEBHOOK_SECRET` is set before the handler reads it.
-fn ensure_webhook_secret() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        std::env::set_var("ESIGN_WEBHOOK_SECRET", TEST_WEBHOOK_SECRET);
-    });
 }
 
 /// Seed user + document + a signature request in the given status with a single
@@ -167,7 +160,6 @@ async fn signed_document_id(pool: &PgPool, request_id: Uuid) -> Option<Uuid> {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn duplicate_completed_webhook_on_terminal_request_is_noop(pool: PgPool) {
-    ensure_webhook_secret();
     let app = TestApp::new(pool.clone()).await;
 
     // Request already finalized as `completed`, signer already `signed`.
@@ -219,7 +211,6 @@ async fn duplicate_completed_webhook_on_terminal_request_is_noop(pool: PgPool) {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn signer_event_on_terminal_request_does_not_retransition(pool: PgPool) {
-    ensure_webhook_secret();
     let app = TestApp::new(pool.clone()).await;
 
     // Request finalized as `completed`; signer recorded as `signed`. A late /
@@ -258,7 +249,6 @@ async fn signer_event_on_terminal_request_does_not_retransition(pool: PgPool) {
 // duplicate provider delivery for such a request must be acknowledged with a
 // 200 idempotent ack and must not mutate the signer roster.
 async fn terminal_status_acks_without_side_effects(pool: PgPool, request_status: &str) {
-    ensure_webhook_secret();
     let app = TestApp::new(pool.clone()).await;
 
     // Seed a request that is already in the given terminal status. The signer

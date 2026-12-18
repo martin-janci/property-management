@@ -31,19 +31,14 @@ use serde_json::{json, Value};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-const TEST_WEBHOOK_SECRET: &str = "esign-webhook-replay-test-secret-0123456789";
+/// Shared webhook secret, sourced from the common harness so every suite — and
+/// the harness-seeded `ESIGN_WEBHOOK_SECRET` env var — agree on one value (#4168).
+const TEST_WEBHOOK_SECRET: &str = crate::common::TEST_ESIGN_WEBHOOK_SECRET;
 const PROVIDER: &str = "lightweight";
 
 /// Message the dedupe guard returns for a replayed delivery. Pinned so the
 /// assertion drifts loudly if `routes/signatures.rs` changes the copy.
 const DUPLICATE_MSG: &str = "Duplicate webhook delivery ignored";
-
-fn ensure_webhook_secret() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        std::env::set_var("ESIGN_WEBHOOK_SECRET", TEST_WEBHOOK_SECRET);
-    });
-}
 
 /// Seed a NON-terminal (`in_progress`) signature request with a single pending
 /// signer, returning `(request_id, provider_request_id)`.
@@ -138,7 +133,6 @@ async fn request_status(pool: &PgPool, id: Uuid) -> String {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn replayed_delivery_on_non_terminal_request_is_deduped(pool: PgPool) {
-    ensure_webhook_secret();
     let (app, _store) = TestApp::with_webhook_dedupe_store(pool.clone()).await;
 
     let (request_id, provider_request_id) = seed_non_terminal_request(&pool).await;
@@ -192,7 +186,6 @@ async fn replayed_delivery_on_non_terminal_request_is_deduped(pool: PgPool) {
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn distinct_event_on_same_request_is_not_deduped(pool: PgPool) {
-    ensure_webhook_secret();
     let (app, _store) = TestApp::with_webhook_dedupe_store(pool.clone()).await;
 
     let (_request_id, provider_request_id) = seed_non_terminal_request(&pool).await;
