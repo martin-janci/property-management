@@ -14,6 +14,7 @@
 
 use crate::common::{make_app_state, mint_token, send, send_json};
 use axum::{http::Method, Router};
+use db::repositories::RealityPortalRepository;
 use reality_server::routes;
 use serde_json::json;
 use sqlx::PgPool;
@@ -139,6 +140,105 @@ async fn list_favorite_ids_authenticated_returns_2xx(pool: PgPool) {
     let app = favorites_router(pool);
     let status = send(&app, Method::GET, "/api/v1/favorites/ids", Some(&token)).await;
     assert!(status.is_success(), "expected 2xx, got {status}");
+}
+
+// ── get_favorite_listing_ids — read-amplification fix regression ─────────────
+//
+// `GET /api/v1/favorites/ids` must project ONLY the listing IDs, without the
+// full-listing JOIN + per-favorite correlated photo subquery that
+// `get_favorites_with_listings` runs (read-amplification / N+1). The dedicated
+// `get_favorite_listing_ids` query must return the identical ID *set and order*
+// the full fetch would: newest-first, and with the `status <> 'draft'`
+// visibility filter preserved. This test pins that contract so the fix can't
+// regress into either the slow path or a naive
+// `SELECT listing_id FROM portal_favorites` (which would leak draft IDs).
+
+async fn seed_listing_with_status(pool: &PgPool, tag: &str, owner: Uuid, status: &str) -> Uuid {
+    let org = sqlx::query_scalar::<_, Uuid>(
+        r#"
+        INSERT INTO organizations (name, slug, contact_email, status)
+        VALUES ($1, $2, $3, 'active')
+        RETURNING id
+        "#,
+    )
+    .bind(format!("Fav Org {tag}"))
+    .bind(format!("fav-org-{tag}"))
+    .bind(format!("{tag}@fav-org.test"))
+    .fetch_one(pool)
+    .await
+    .unwrap_or_else(|e| panic!("seed_org({tag}): {e}"));
+
+    sqlx::query_scalar::<_, Uuid>(
+        r#"
+        INSERT INTO listings
+            (organization_id, created_by, status, transaction_type,
+             title, property_type, price, currency,
+             street, city, postal_code, country)
+        VALUES ($1, $2, $3, 'sale',
+                'Fav Listing', 'apartment', 120000.00, 'EUR',
+                'Test Street 9', 'Bratislava', '81101', 'SK')
+        RETURNING id
+        "#,
+    )
+    .bind(org)
+    .bind(owner)
+    .bind(status)
+    .fetch_one(pool)
+    .await
+    .unwrap_or_else(|e| panic!("seed_listing({tag}): {e}"))
+}
+
+async fn seed_favorite_at(pool: &PgPool, user_id: Uuid, listing_id: Uuid, created_at: &str) {
+    sqlx::query(
+        "INSERT INTO portal_favorites (user_id, listing_id, created_at) \
+         VALUES ($1, $2, $3::timestamptz)",
+    )
+    .bind(user_id)
+    .bind(listing_id)
+    .bind(created_at)
+    .execute(pool)
+    .await
+    .expect("seed_favorite_at failed");
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn favorite_listing_ids_are_newest_first_and_exclude_drafts(pool: PgPool) {
+    let user = seed_user(&pool, "ids-lean").await;
+
+    // Two active listings favorited at distinct times, plus one draft listing
+    // that is also favorited (the draft must NOT surface in the IDs).
+    let older = seed_listing_with_status(&pool, "ids-older", user, "active").await;
+    let newer = seed_listing_with_status(&pool, "ids-newer", user, "active").await;
+    let draft = seed_listing_with_status(&pool, "ids-draft", user, "draft").await;
+
+    seed_favorite_at(&pool, user, older, "2026-01-01T00:00:00Z").await;
+    seed_favorite_at(&pool, user, newer, "2026-02-01T00:00:00Z").await;
+    seed_favorite_at(&pool, user, draft, "2026-03-01T00:00:00Z").await;
+
+    let repo = RealityPortalRepository::new(pool.clone());
+
+    let ids = repo
+        .get_favorite_listing_ids(user)
+        .await
+        .expect("get_favorite_listing_ids");
+
+    // Newest-first, draft excluded — exactly the IDs the full fetch would yield.
+    assert_eq!(
+        ids,
+        vec![newer, older],
+        "expected newest-first non-draft IDs [newer, older], got {ids:?}"
+    );
+
+    // Cross-check: the lean projection matches the full fetch's ID set/order.
+    let full = repo
+        .get_favorites_with_listings(user)
+        .await
+        .expect("get_favorites_with_listings");
+    let full_ids: Vec<Uuid> = full.into_iter().map(|f| f.listing_id).collect();
+    assert_eq!(
+        ids, full_ids,
+        "lean ID projection diverged from the full fetch"
+    );
 }
 
 // ── check_favorite (GET /{listing_id}/check) ─────────────────────────────────

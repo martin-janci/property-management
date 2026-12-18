@@ -436,9 +436,14 @@ pub async fn list_favorite_ids(
         return Ok(Json(Vec::new()));
     };
 
-    let favorites = state
+    // Lean ID-only projection: this endpoint discards everything but the
+    // listing IDs, so it must NOT run the full `get_favorites_with_listings`
+    // fetch (wide listing JOIN + a correlated photo subquery per favorite — a
+    // read-amplification / N+1 on this hot SSR hydration path). The dedicated
+    // repo query returns the identical ID set/order with none of that work.
+    let listing_ids = state
         .reality_portal_repo
-        .get_favorites_with_listings(principal.user_id)
+        .get_favorite_listing_ids(principal.user_id)
         .await
         // Route the DB/infra error through the shared typed helper (same as
         // every other DB call in this file) instead of hand-building a raw 500.
@@ -447,7 +452,7 @@ pub async fn list_favorite_ids(
         // internet-facing client (reality-server public-surface error contract).
         .map_err(|e| crate::util::errors::db_error("list favorite IDs", e))?;
 
-    Ok(Json(favorites.into_iter().map(|f| f.listing_id).collect()))
+    Ok(Json(listing_ids))
 }
 
 #[cfg(test)]
