@@ -5,9 +5,9 @@
  * Calls reality-server `/api/v1/auth/password-reset` to email a reset link.
  */
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
+import { Link } from '@/i18n/routing';
 import { AuthApiError, requestPasswordReset } from '@/lib/auth-api';
 import { useAuthErrorMessage } from '@/lib/auth-error';
 

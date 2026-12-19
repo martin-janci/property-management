@@ -5,11 +5,11 @@
  * Calls reality-server `POST /api/v1/auth/me/password`.
  */
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { type FormEvent, useState } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { Footer, Header } from '@/components/ui';
+import { Link } from '@/i18n/routing';
 import { AuthApiError, changePassword } from '@/lib/auth-api';
 import { useAuthErrorMessage } from '@/lib/auth-error';
 
