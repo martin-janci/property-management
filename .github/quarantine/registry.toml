@@ -16,17 +16,12 @@
 # shared 90-day burn-down deadline (2027-02-19). New quarantines must set
 # their own owner + a deadline no more than 90 days out.
 
-[[quarantine]]
-test = "backend/crates/db/src/repositories/integration.rs::non_terminal_workflow_is_updated"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database (test_pool); run with --ignored"
-
-[[quarantine]]
-test = "backend/crates/db/src/repositories/integration.rs::redelivered_event_does_not_overwrite_terminal_state"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires Postgres test database (test_pool); run with --ignored"
+# backend/crates/db/src/repositories/integration.rs::
+# esignature_webhook_idempotency_tests (2 tests —
+# redelivered_event_does_not_overwrite_terminal_state, non_terminal_workflow_is_updated)
+# were de-quarantined into the backend.yml `pg-integration-lane` (wave-3 batch 3):
+# they self-seed and assert the webhook terminal-state idempotency guard (not RLS
+# filtering), so the lane's superuser pool runs them correctly. Rows deleted.
 
 [[quarantine]]
 test = "backend/crates/db/tests/rls_penetration_tests.rs::test_cross_tenant_org_isolation"
@@ -106,11 +101,11 @@ owner = "pm-backend"
 due = "2027-02-19"
 reason = "requires database with migrations; run with --ignored"
 
-[[quarantine]]
-test = "backend/crates/db/tests/suites/agency_domain_cache_tests.rs::release_invalidates_cached_resolution"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires TEST_DATABASE_URL with migrations applied"
+# backend/crates/db/tests/suites/agency_domain_cache_tests.rs::
+# release_invalidates_cached_resolution was de-quarantined into the backend.yml
+# `pg-integration-lane` (wave-3 batch 3): it self-seeds as super-admin and asserts
+# host-resolution cache invalidation (not RLS filtering), so the lane's superuser
+# pool runs it correctly. Row deleted.
 
 [[quarantine]]
 test = "backend/crates/db/tests/suites/announcement_comments_rls_tests.rs::comment_insert_is_tenant_isolated"

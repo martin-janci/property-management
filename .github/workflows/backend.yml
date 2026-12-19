@@ -782,6 +782,17 @@ jobs:
   # the catalog RLS-coverage assertion. 10 tests were un-ignored and their
   # registry rows deleted. `test_announcement_rls_isolation` stays `#[ignore]`d
   # for the same superuser-bypass reason as the repository_tests one above.
+  #
+  # Batch 3 (wave 3, this PR): two more `crates/db` needs-postgres clusters that
+  # self-seed as super-admin and assert behaviour (not RLS filtering), so the
+  # superuser pool runs them correctly. 3 tests were un-ignored and their
+  # registry rows deleted:
+  #   - esignature_webhook_idempotency_tests:: (lib unit tests in
+  #     `crates/db/src/repositories/integration.rs`) — the terminal-state
+  #     webhook idempotency guard (2 tests).
+  #   - agency_domain_cache_tests::release_invalidates_cached_resolution — the
+  #     host-resolution cache-invalidation smoke (1 test; its 2 in-memory
+  #     sibling unit tests also match the module filter and pass trivially).
   # The filters below are MODULE paths, so the next batch only has to un-ignore
   # a test + delete its row — it runs here automatically with no YAML edit.
   #
@@ -846,13 +857,20 @@ jobs:
       #   - repository_tests::    (suite_4) — 12 core-table CRUD tests
       #                           (wave-3 batch 1); the RLS-isolation test in it
       #                           stays `#[ignore]`d (superuser bypass).
-      #   - announcement_tests::  (suite_1) — 10 CRUD/catalog tests (this batch);
+      #   - announcement_tests::  (suite_1) — 10 CRUD/catalog tests (batch 2);
       #                           announcement_tests::test_announcement_rls_isolation
       #                           stays `#[ignore]`d because it asserts RLS
       #                           *filtering* under is_super_admin=false, which
       #                           this lane's SUPERUSER pool bypasses — it needs
       #                           the non-superuser rls_test_runner role (RLS
       #                           lane), exactly like the repository_tests one.
+      #   - esignature_webhook_idempotency_tests::
+      #                           (db lib unit tests) — 2 webhook terminal-state
+      #                           idempotency-guard tests (batch 3).
+      #   - agency_domain_cache_tests::
+      #                           (suite) — host-resolution cache-invalidation
+      #                           smoke (batch 3); the 2 in-memory sibling unit
+      #                           tests also match and pass trivially.
       #
       # `seed_bootstrap` (migration 00087) is a function that does NOT auto-run,
       # so the lane DB starts empty and the tests' `DELETE ... WHERE TRUE`
@@ -867,6 +885,8 @@ jobs:
           -- --test-threads=1 --nocapture
           repository_tests::
           announcement_tests::
+          esignature_webhook_idempotency_tests::
+          agency_domain_cache_tests::
 
   # Story 80.1: RLS Security Penetration Tests (full suite)
   # NOTE: Security tests depend on the 'check' job (RLS enforcement scripts +
