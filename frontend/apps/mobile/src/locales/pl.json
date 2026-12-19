@@ -1111,5 +1111,30 @@
   },
   "tour": {
     "skip": "Pomiń przewodnik"
+  },
+  "nfc": {
+    "state": {
+      "unsupported": "NFC nie jest obsługiwane na tym urządzeniu",
+      "disabled": "NFC jest wyłączone. Włącz je w Ustawieniach",
+      "ready": "Gotowe do wejścia do budynku",
+      "reading": "Przyłóż do czytnika…",
+      "transmitting": "Przesyłanie poświadczenia…",
+      "error": "Błąd NFC. Spróbuj ponownie"
+    },
+    "access": {
+      "noActiveCredential": "Brak aktywnego poświadczenia",
+      "credentialNotFound": "Nie znaleziono poświadczenia",
+      "transmitFailed": "Nie udało się przesłać poświadczenia",
+      "transmitError": "Błąd transmisji NFC",
+      "credentialStatus": "Status poświadczenia: {{status}}",
+      "credentialExpired": "Poświadczenie wygasło",
+      "accessPointNotAuthorized": "Punkt dostępu nieautoryzowany",
+      "timeRestricted": "Dostęp o tej porze jest niedozwolony",
+      "granted": "Dostęp przyznany: {{name}}",
+      "unknownAccessPoint": "Nieznany"
+    },
+    "wallet": {
+      "passDescription": "Wejście do {{building}}"
+    }
   }
 }

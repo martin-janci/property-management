@@ -3,6 +3,7 @@
  *
  * Epic 49 - Story 49.4: NFC Building Access
  */
+import i18n from 'i18next';
 import { NativeModules, Platform, Vibration } from 'react-native';
 
 import { NFCCredentialManager } from './NFCCredentialManager';
@@ -15,6 +16,19 @@ import type {
   NFCTapEvent,
   WalletPass,
 } from './types';
+
+/**
+ * Localize a user-facing NFC/wallet string through the shared i18next
+ * singleton (the same instance configured in `../i18n`). This controller is a
+ * plain class rather than a React component, so — mirroring `../i18n/format.ts`
+ * and `../voice/VoiceCommands.ts` — it reads the app's *active* language from
+ * the singleton instead of the `useTranslation` hook. The rendered access
+ * result / hardware-state copy therefore follows the language the user picked
+ * in-app instead of being hardcoded English.
+ */
+function t(key: string, params?: Record<string, string>): string {
+  return i18n.t(`nfc.${key}`, params ?? {});
+}
 
 // Native module interfaces
 interface NativeNFCModule {
@@ -172,7 +186,7 @@ export class NFCAccessController {
         accessPointId,
         accessPointName,
         denialReason: 'invalid_credential',
-        message: 'No active credential',
+        message: t('access.noActiveCredential'),
       };
     }
 
@@ -184,7 +198,7 @@ export class NFCAccessController {
         accessPointId,
         accessPointName,
         denialReason: 'invalid_credential',
-        message: 'Credential not found',
+        message: t('access.credentialNotFound'),
       };
     }
 
@@ -201,13 +215,13 @@ export class NFCAccessController {
           if (!success) {
             validationResult.granted = false;
             validationResult.denialReason = 'hardware_error';
-            validationResult.message = 'Failed to transmit credential';
+            validationResult.message = t('access.transmitFailed');
           }
         }
       } catch {
         validationResult.granted = false;
         validationResult.denialReason = 'hardware_error';
-        validationResult.message = 'NFC transmission error';
+        validationResult.message = t('access.transmitError');
       }
     }
 
@@ -279,7 +293,7 @@ export class NFCAccessController {
         accessPointId,
         accessPointName: this.getAccessPointName(credential, accessPointId),
         denialReason,
-        message: `Credential is ${credential.status}`,
+        message: t('access.credentialStatus', { status: credential.status }),
       };
     }
 
@@ -291,7 +305,7 @@ export class NFCAccessController {
         accessPointId,
         accessPointName: this.getAccessPointName(credential, accessPointId),
         denialReason: 'credential_expired',
-        message: 'Credential has expired',
+        message: t('access.credentialExpired'),
       };
     }
 
@@ -302,9 +316,9 @@ export class NFCAccessController {
         granted: false,
         timestamp,
         accessPointId,
-        accessPointName: 'Unknown',
+        accessPointName: t('access.unknownAccessPoint'),
         denialReason: 'access_point_not_allowed',
-        message: 'Access point not authorized',
+        message: t('access.accessPointNotAuthorized'),
       };
     }
 
@@ -357,7 +371,7 @@ export class NFCAccessController {
           accessPointId,
           accessPointName: accessPoint.name,
           denialReason: 'time_restriction',
-          message: 'Access not allowed at this time',
+          message: t('access.timeRestricted'),
         };
       }
     }
@@ -368,7 +382,7 @@ export class NFCAccessController {
       timestamp,
       accessPointId,
       accessPointName: accessPoint.name,
-      message: `Access granted: ${accessPoint.name}`,
+      message: t('access.granted', { name: accessPoint.name }),
     };
   }
 
@@ -377,7 +391,7 @@ export class NFCAccessController {
    */
   private getAccessPointName(credential: NFCCredential, accessPointId: string): string {
     const accessPoint = credential.accessPoints.find((ap) => ap.id === accessPointId);
-    return accessPoint?.name ?? 'Unknown';
+    return accessPoint?.name ?? t('access.unknownAccessPoint');
   }
 
   /**
@@ -409,7 +423,7 @@ export class NFCAccessController {
       // and match the provisioning profile. See docs/ios-wallet-setup.md
       passTypeIdentifier: 'pass.bit.two.three.ppt.access',
       serialNumber: credential.id,
-      description: `${credential.buildingName} Access`,
+      description: t('wallet.passDescription', { building: credential.buildingName }),
       organizationName: 'Property Management',
       style: 'generic',
       nfcData: credential.encryptedData,
@@ -481,17 +495,17 @@ export class NFCAccessController {
   getStateDescription(): string {
     switch (this.state) {
       case 'unsupported':
-        return 'NFC is not supported on this device';
+        return t('state.unsupported');
       case 'disabled':
-        return 'NFC is disabled. Enable it in Settings';
+        return t('state.disabled');
       case 'ready':
-        return 'Ready for building access';
+        return t('state.ready');
       case 'reading':
-        return 'Hold near the reader...';
+        return t('state.reading');
       case 'transmitting':
-        return 'Transmitting credential...';
+        return t('state.transmitting');
       case 'error':
-        return 'NFC error. Please try again';
+        return t('state.error');
     }
   }
 

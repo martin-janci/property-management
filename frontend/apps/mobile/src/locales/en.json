@@ -1103,5 +1103,30 @@
   },
   "tour": {
     "skip": "Skip Tour"
+  },
+  "nfc": {
+    "state": {
+      "unsupported": "NFC is not supported on this device",
+      "disabled": "NFC is disabled. Enable it in Settings",
+      "ready": "Ready for building access",
+      "reading": "Hold near the reader...",
+      "transmitting": "Transmitting credential...",
+      "error": "NFC error. Please try again"
+    },
+    "access": {
+      "noActiveCredential": "No active credential",
+      "credentialNotFound": "Credential not found",
+      "transmitFailed": "Failed to transmit credential",
+      "transmitError": "NFC transmission error",
+      "credentialStatus": "Credential is {{status}}",
+      "credentialExpired": "Credential has expired",
+      "accessPointNotAuthorized": "Access point not authorized",
+      "timeRestricted": "Access not allowed at this time",
+      "granted": "Access granted: {{name}}",
+      "unknownAccessPoint": "Unknown"
+    },
+    "wallet": {
+      "passDescription": "{{building}} Access"
+    }
   }
 }

@@ -1103,5 +1103,30 @@
   },
   "tour": {
     "skip": "Bemutató kihagyása"
+  },
+  "nfc": {
+    "state": {
+      "unsupported": "Az NFC nem támogatott ezen az eszközön",
+      "disabled": "Az NFC ki van kapcsolva. Kapcsolja be a Beállításokban",
+      "ready": "Készen áll az épület beléptetésére",
+      "reading": "Tartsa az olvasóhoz…",
+      "transmitting": "Hitelesítő adat küldése…",
+      "error": "NFC-hiba. Kérjük, próbálja újra"
+    },
+    "access": {
+      "noActiveCredential": "Nincs aktív hitelesítő adat",
+      "credentialNotFound": "A hitelesítő adat nem található",
+      "transmitFailed": "A hitelesítő adat küldése sikertelen",
+      "transmitError": "NFC-átviteli hiba",
+      "credentialStatus": "A hitelesítő adat állapota: {{status}}",
+      "credentialExpired": "A hitelesítő adat lejárt",
+      "accessPointNotAuthorized": "A beléptetési pont nem engedélyezett",
+      "timeRestricted": "A belépés ebben az időpontban nem engedélyezett",
+      "granted": "Belépés engedélyezve: {{name}}",
+      "unknownAccessPoint": "Ismeretlen"
+    },
+    "wallet": {
+      "passDescription": "Belépés – {{building}}"
+    }
   }
 }
