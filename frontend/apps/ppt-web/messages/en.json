@@ -1,4 +1,36 @@
 {
+  "complianceDashboard": {
+    "title": "Compliance Dashboard",
+    "subtitle": "Monitor government portal submissions and compliance status",
+    "newSubmission": "New Submission",
+    "overview": "Overview",
+    "upcomingDeadlines": "Upcoming Deadlines",
+    "pendingSubmissions": "Pending Submissions ({{total}})",
+    "selectAllValidated": "Select all validated",
+    "submitting": "Submitting...",
+    "submitSelected": "Submit Selected ({{selected}})",
+    "batchSubmitFailed": "Batch submission failed",
+    "view": "View",
+    "empty": {
+      "title": "All caught up!",
+      "description": "No pending submissions at this time."
+    },
+    "table": {
+      "reference": "Reference",
+      "type": "Type",
+      "period": "Period",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "stats": {
+      "totalConnections": "Total Connections",
+      "activeConnections": "Active Connections",
+      "totalSubmissions": "Total Submissions",
+      "thisMonth": "This Month",
+      "pendingSubmissions": "Pending Submissions",
+      "rejected": "Rejected"
+    }
+  },
   "aml": {
     "dashboard": {
       "title": "AML Compliance Dashboard",

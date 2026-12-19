@@ -4,6 +4,7 @@
  */
 
 import type { GovernmentPortalStats } from '@ppt/api-client';
+import { useTranslation } from 'react-i18next';
 
 interface ComplianceDashboardWidgetProps {
   stats: GovernmentPortalStats;
@@ -45,10 +46,11 @@ function StatCard({ label, value, variant = 'default', icon }: StatCardProps) {
 }
 
 export function ComplianceDashboardWidget({ stats }: ComplianceDashboardWidgetProps) {
+  const { t } = useTranslation();
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <StatCard
-        label="Total Connections"
+        label={t('complianceDashboard.stats.totalConnections')}
         value={stats.totalConnections}
         icon={
           <svg
@@ -69,7 +71,7 @@ export function ComplianceDashboardWidget({ stats }: ComplianceDashboardWidgetPr
       />
 
       <StatCard
-        label="Active Connections"
+        label={t('complianceDashboard.stats.activeConnections')}
         value={stats.activeConnections}
         variant="success"
         icon={
@@ -91,7 +93,7 @@ export function ComplianceDashboardWidget({ stats }: ComplianceDashboardWidgetPr
       />
 
       <StatCard
-        label="Total Submissions"
+        label={t('complianceDashboard.stats.totalSubmissions')}
         value={stats.totalSubmissions}
         icon={
           <svg
@@ -112,7 +114,7 @@ export function ComplianceDashboardWidget({ stats }: ComplianceDashboardWidgetPr
       />
 
       <StatCard
-        label="This Month"
+        label={t('complianceDashboard.stats.thisMonth')}
         value={stats.submissionsThisMonth}
         icon={
           <svg
@@ -133,7 +135,7 @@ export function ComplianceDashboardWidget({ stats }: ComplianceDashboardWidgetPr
       />
 
       <StatCard
-        label="Pending Submissions"
+        label={t('complianceDashboard.stats.pendingSubmissions')}
         value={stats.pendingSubmissions}
         variant={stats.pendingSubmissions > 0 ? 'warning' : 'default'}
         icon={
@@ -155,7 +157,7 @@ export function ComplianceDashboardWidget({ stats }: ComplianceDashboardWidgetPr
       />
 
       <StatCard
-        label="Rejected"
+        label={t('complianceDashboard.stats.rejected')}
         value={stats.rejectedSubmissions}
         variant={stats.rejectedSubmissions > 0 ? 'danger' : 'default'}
         icon={

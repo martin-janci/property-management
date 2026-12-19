@@ -1,4 +1,36 @@
 {
+  "complianceDashboard": {
+    "title": "Compliance-Dashboard",
+    "subtitle": "Überwachen Sie Einreichungen an Behördenportale und den Compliance-Status",
+    "newSubmission": "Neue Einreichung",
+    "overview": "Übersicht",
+    "upcomingDeadlines": "Anstehende Fristen",
+    "pendingSubmissions": "Ausstehende Einreichungen ({{total}})",
+    "selectAllValidated": "Alle validierten auswählen",
+    "submitting": "Wird gesendet...",
+    "submitSelected": "Ausgewählte senden ({{selected}})",
+    "batchSubmitFailed": "Stapelübermittlung fehlgeschlagen",
+    "view": "Anzeigen",
+    "empty": {
+      "title": "Alles erledigt!",
+      "description": "Derzeit keine ausstehenden Einreichungen."
+    },
+    "table": {
+      "reference": "Referenz",
+      "type": "Typ",
+      "period": "Zeitraum",
+      "status": "Status",
+      "actions": "Aktionen"
+    },
+    "stats": {
+      "totalConnections": "Verbindungen gesamt",
+      "activeConnections": "Aktive Verbindungen",
+      "totalSubmissions": "Einreichungen gesamt",
+      "thisMonth": "Diesen Monat",
+      "pendingSubmissions": "Ausstehende Einreichungen",
+      "rejected": "Abgelehnt"
+    }
+  },
   "aml": {
     "dashboard": {
       "title": "AML-Compliance-Dashboard",

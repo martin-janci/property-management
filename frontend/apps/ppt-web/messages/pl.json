@@ -1,4 +1,36 @@
 {
+  "complianceDashboard": {
+    "title": "Panel zgodności",
+    "subtitle": "Monitoruj zgłoszenia do portali rządowych i status zgodności",
+    "newSubmission": "Nowe zgłoszenie",
+    "overview": "Przegląd",
+    "upcomingDeadlines": "Nadchodzące terminy",
+    "pendingSubmissions": "Oczekujące zgłoszenia ({{total}})",
+    "selectAllValidated": "Zaznacz wszystkie zweryfikowane",
+    "submitting": "Wysyłanie...",
+    "submitSelected": "Wyślij zaznaczone ({{selected}})",
+    "batchSubmitFailed": "Zbiorcze wysyłanie nie powiodło się",
+    "view": "Wyświetl",
+    "empty": {
+      "title": "Wszystko załatwione!",
+      "description": "Obecnie brak oczekujących zgłoszeń."
+    },
+    "table": {
+      "reference": "Numer referencyjny",
+      "type": "Typ",
+      "period": "Okres",
+      "status": "Status",
+      "actions": "Akcje"
+    },
+    "stats": {
+      "totalConnections": "Łączna liczba połączeń",
+      "activeConnections": "Aktywne połączenia",
+      "totalSubmissions": "Łączna liczba zgłoszeń",
+      "thisMonth": "W tym miesiącu",
+      "pendingSubmissions": "Oczekujące zgłoszenia",
+      "rejected": "Odrzucone"
+    }
+  },
   "aml": {
     "dashboard": {
       "title": "Panel zgodności AML",

@@ -1,4 +1,36 @@
 {
+  "complianceDashboard": {
+    "title": "Panel súladu",
+    "subtitle": "Sledujte podania na vládne portály a stav súladu",
+    "newSubmission": "Nové podanie",
+    "overview": "Prehľad",
+    "upcomingDeadlines": "Nadchádzajúce termíny",
+    "pendingSubmissions": "Čakajúce podania ({{total}})",
+    "selectAllValidated": "Vybrať všetky overené",
+    "submitting": "Odosiela sa...",
+    "submitSelected": "Odoslať vybrané ({{selected}})",
+    "batchSubmitFailed": "Hromadné odoslanie zlyhalo",
+    "view": "Zobraziť",
+    "empty": {
+      "title": "Všetko vybavené!",
+      "description": "Momentálne nie sú žiadne čakajúce podania."
+    },
+    "table": {
+      "reference": "Referencia",
+      "type": "Typ",
+      "period": "Obdobie",
+      "status": "Stav",
+      "actions": "Akcie"
+    },
+    "stats": {
+      "totalConnections": "Celkové pripojenia",
+      "activeConnections": "Aktívne pripojenia",
+      "totalSubmissions": "Celkové podania",
+      "thisMonth": "Tento mesiac",
+      "pendingSubmissions": "Čakajúce podania",
+      "rejected": "Zamietnuté"
+    }
+  },
   "aml": {
     "dashboard": {
       "title": "Prehľad súladu s AML",
