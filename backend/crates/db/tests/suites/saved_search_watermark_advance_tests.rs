@@ -382,3 +382,51 @@ async fn find_new_matches_paginates_full_window_without_loss(pool: PgPool) {
         "the paginated id set must equal the seeded set exactly",
     );
 }
+
+/// IG3 regression (watermark-race / dual meaning of `last_matched_at`, this
+/// finding): a *due* match run that finds nothing new must NOT drag the content
+/// watermark forward to `now()`.
+///
+/// Advancing to `now()` there is the race: `now()` is strictly later than the
+/// match query's MVCC snapshot, so any listing published between the snapshot
+/// and `now()` lands with `published_at <= last_matched_at` and is stepped over
+/// on the next run — never alerted. The content watermark must only ever move
+/// to a *proven-scanned* boundary; cadence ("I ran") belongs to a separate
+/// clock, not the watermark.
+///
+/// Pre-fix the no-match path stamped `last_matched_at = now()`, so this test
+/// fails (the watermark jumps to `now()`). Post-fix the content watermark is
+/// left untouched and only the separate cadence clock advances.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn no_match_run_does_not_advance_content_watermark(pool: PgPool) {
+    let repo = RealityPortalRepository::new(pool.clone());
+    let user = seed_portal_user(&pool, "watermark-race-nomatch@test.sk").await;
+    let search = seed_saved_search(&repo, user).await;
+
+    // Pin a known content watermark strictly in the past.
+    let watermark = Utc::now() - Duration::hours(6);
+    sqlx::query("UPDATE portal_saved_searches SET last_matched_at = $2 WHERE id = $1")
+        .bind(search)
+        .bind(watermark)
+        .execute(&pool)
+        .await
+        .expect("pin watermark");
+
+    // A due run that matched nothing.
+    repo.enqueue_and_advance_saved_search(search, user, &[])
+        .await
+        .expect("no-match run should commit");
+
+    let after: DateTime<Utc> =
+        sqlx::query_scalar("SELECT last_matched_at FROM portal_saved_searches WHERE id = $1")
+            .bind(search)
+            .fetch_one(&pool)
+            .await
+            .expect("read last_matched_at");
+
+    assert_eq!(
+        after, watermark,
+        "a no-match run must leave the content watermark untouched — advancing it \
+         to now() silently drops listings published in the query->now() gap",
+    );
+}
