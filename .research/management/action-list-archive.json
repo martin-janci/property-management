@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-18T22:31:11Z",
+  "archived_at": "2026-12-19T02:35:52Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -6913,6 +6913,31 @@
         "merged_pr": 3768,
         "merged_at": "2026-11-24T00:35:32Z",
         "at": "2026-11-24T00:39:24Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-ai-tenant-config-env",
+      "action": "api handlers ai tenant config env",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d api-handlers score=1 vector=bug) | gc1-reconcile 2026-12-19T02:26:55Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-17"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4198,
+        "merged_at": "2026-12-19T00:40:19Z",
+        "at": "2026-12-19T02:26:55Z"
       }
     },
     {
@@ -15729,6 +15754,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-unverified-jwt-role",
+      "action": "ppt web core unverified jwt role",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d ppt-web-core score=1 vector=bug) | gc1-reconcile 2026-12-19T02:26:55Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T20:29:02Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-15"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4196,
+        "merged_at": "2026-12-19T00:39:00Z",
+        "at": "2026-12-19T02:26:55Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-usewebsocket-handler-dep-gap",
       "action": "[STALE-DROP: already fixed on dev in PR#3796/adf0eb2; no gap remains] ppt web core usewebsocket handler dep gap",
       "owner_role": "pm-backend",
@@ -17095,6 +17145,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-compliance-alert-i18n",
+      "action": "ppt web ui compliance alert i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2026-12-19T02:26:55Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T20:29:02Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-15"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4197,
+        "merged_at": "2026-12-19T00:43:47Z",
+        "at": "2026-12-19T02:26:55Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-conditionbuilder-number-coerce-zero",
       "action": "ppt web ui conditionbuilder number coerce zero",
       "owner_role": "pm-backend",
@@ -18109,6 +18184,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-22T02:24:51Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-facilities-swallowed-errors",
+      "action": "ppt web ui facilities swallowed errors",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-12-19T02:35:51Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-16"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4199,
+        "merged_at": "2026-12-19T02:25:41Z",
+        "at": "2026-12-19T02:35:51Z"
       }
     },
     {
@@ -19206,6 +19306,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-moderation-unvalidated-cast",
+      "action": "ppt web ui moderation unvalidated cast",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-12-19T02:35:51Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-16"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4201,
+        "merged_at": "2026-12-19T02:25:56Z",
+        "at": "2026-12-19T02:35:51Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-move-folder-dialog-hardcoded-sk",
       "action": "ppt web ui move folder dialog hardcoded sk",
       "owner_role": "pm-backend",
@@ -19724,6 +19849,31 @@
         "merged_pr": 3891,
         "merged_at": "2026-11-28T04:37:41Z",
         "at": "2026-11-28T06:23:55Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-portfoliolist-mock-data",
+      "action": "ppt web ui portfoliolist mock data",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-12-19T02:35:51Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-16"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4200,
+        "merged_at": "2026-12-19T02:25:24Z",
+        "at": "2026-12-19T02:35:51Z"
       }
     },
     {
@@ -23343,6 +23493,31 @@
         "commit": "c447f5890879000b816fb715e0bc1570cca43572",
         "subject": "code-review-reality-server-reports-status-filter-unvalidated: validate list_my_reports status filter (#3205)",
         "at": "2026-10-31T18:30:02Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-saved-search-alert-cap-dataloss",
+      "action": "reality server saved search alert cap dataloss",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d reality-server score=2 vector=bug) | gc1-reconcile 2026-12-19T02:35:51Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-17"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4202,
+        "merged_at": "2026-12-19T02:25:59Z",
+        "at": "2026-12-19T02:35:51Z"
       }
     },
     {
@@ -42979,6 +43154,25 @@
       }
     },
     {
+      "id": "pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11-retry1",
+      "action": "[RECONCILED-DROP: PR #4035 already MERGED (landed) — task complete] Mark #4035 (nightly cargo-deny issue-opener on dev) ready-for-review and land as the regression gate against recurrence of the yanked-crate dev-wide block [retry 1/2 of failed pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-19T02:27:51Z (retry_of=pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T00:42:26Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:27:51Z",
+      "retry_of": "pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11",
+      "retry_round": 1,
+      "reconciled": {
+        "at": "2026-12-19T02:27:00Z",
+        "by": "dispatcher-2026-12-19-phase3-github-truth",
+        "reason": "PR #4035 already MERGED (landed) — task complete"
+      }
+    },
+    {
       "id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
       "action": "Land the 2026-12-01 i18n warn→error lint-flip burn-down: merge or close the 10+ open `code-review-*-i18n-retry1` items + drafts #3676/#3677 within 9 days",
       "owner_role": "pm-scrum-master",
@@ -43117,6 +43311,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-11T14:28:51Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-merge-4024-dup-migration-2026-12-07-retry1",
+      "action": "Merge PR #4024 (mergeable_state=clean) which renames 00252_automation_engine → 00254 and bumps pin-project-lite 0.2.17→0.2.19 — the only viable unblocker for backend CI on every open PR [retry 1/2 of failed pm-scrum-master-merge-4024-dup-migration-2026-12-07]",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-18T18:26:28Z (retry_of=pm-scrum-master-merge-4024-dup-migration-2026-12-07 reason=failed-no-pr cooldown_ok newest_failure=2026-12-11T12:36:18Z) | gc1-reconcile 2026-12-19T02:26:55Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T18:26:28Z",
+      "retry_of": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-19T02:26:55Z"
       }
     },
     {
@@ -43451,6 +43666,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T00:24:08Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07-retry1",
+      "action": "[RECONCILED-DROP: PR #3987 already CLOSED (not merged) — rebase moot] Manually rebase quarantined PR #3987 (sprint-status counters) — 3 auto-rebase attempts exhausted on a non-mechanical conflict; reviewer verdict was approve, so a hand merge is viable [retry 1/2 of failed pm-scrum-master-rebase-quarantined-3987-2026-12-07]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-19T00:26:32Z (retry_of=pm-scrum-master-rebase-quarantined-3987-2026-12-07 reason=failed-no-pr cooldown_ok newest_failure=2026-12-11T22:40:58Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T00:26:32Z",
+      "retry_of": "pm-scrum-master-rebase-quarantined-3987-2026-12-07",
+      "retry_round": 1,
+      "reconciled": {
+        "at": "2026-12-19T02:27:00Z",
+        "by": "dispatcher-2026-12-19-phase3-github-truth",
+        "reason": "PR #3987 already CLOSED (not merged) — rebase moot"
       }
     },
     {
@@ -45371,6 +45605,27 @@
       }
     },
     {
+      "id": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09-retry1",
+      "action": "Sequence the 4 remaining Track 1 decompositions (sso, financial, lease, llm_document). Pair them with the churn hotspots: financial.rs repo (243 changes), automation.rs, person_month_submissions.rs, membership.rs, and common/tasks.rs (366). Several of these are not in the 6-module watch list. [retry 1/2 of failed pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09]",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-19T00:26:32Z (retry_of=pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09 reason=failed-no-pr cooldown_ok newest_failure=2026-12-11T22:40:58Z) | gc1-reconcile 2026-12-19T02:26:55Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T00:26:32Z",
+      "retry_of": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-19T02:26:55Z"
+      }
+    },
+    {
       "id": "pm-tech-lead-split-ai-platform-announcements-monoliths",
       "action": "Add ai.rs (3142 LOC), platform_admin.rs (2762), announcements.rs (2722) to the module-split backlog; add a CI grep/clippy lint that flags mutating handlers binding `_principal` (discarded principal) — the pattern behind the ai.rs IDOR cluster",
       "owner_role": "pm-tech-lead",
@@ -45418,6 +45673,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T00:24:08Z"
+      }
+    },
+    {
+      "id": "pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09-retry1",
+      "action": "Split or hold #4029. Do not merge a large multi-feature PR while the base is red, and require that it not touch Cargo.lock if it duplicates the CI fix. [retry 1/2 of failed pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09]",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-19T00:26:32Z (retry_of=pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09 reason=failed-no-pr cooldown_ok newest_failure=2026-12-11T22:40:58Z) | gc1-reconcile 2026-12-19T02:26:55Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T00:26:32Z",
+      "retry_of": "pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-19T02:26:55Z"
       }
     },
     {
