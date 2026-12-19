@@ -1434,42 +1434,6 @@
       "last_updated": "2026-12-18T12:34:03Z"
     },
     {
-      "id": "code-review-reality-web-compare-label-currency-guard",
-      "action": "reality web compare label currency guard",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-18T20:29:02Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-16"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-workflow-builder-i18n",
-      "action": "ppt web ui workflow builder i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-18T20:29:02Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-08-16"
-      }
-    },
-    {
       "id": "code-review-reality-web-compare-exportpdf-stub",
       "action": "reality web compare exportpdf stub",
       "owner_role": "pm-tech-lead",
@@ -1514,24 +1478,6 @@
       "first_open_at": "2026-12-19T02:27:51Z",
       "retry_of": "stalled-review-pr-3262",
       "retry_round": 1
-    },
-    {
-      "id": "code-review-ppt-web-ui-disputelist-i18n-gap",
-      "action": "ppt web ui disputelist i18n gap",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:36:42Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-08-15"
-      }
     },
     {
       "id": "code-review-ppt-web-ui-autorules-mutate-unhandled",
@@ -1732,18 +1678,6 @@
       }
     },
     {
-      "id": "pm-scrum-master-reconcile-sprint-counters-2026-12-19",
-      "action": "Reconcile sprint-status current_sprint counters: record #4180 (test-secret pollution fix) and the quarantine registry count (147 as of 12-16) against the live registry",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-19",
-      "first_open_at": "2026-12-19T04:20:50Z"
-    },
-    {
       "id": "pm-scrum-master-continue-quarantine-burndown-2026-12-19",
       "action": "Continue quarantine burn-down: convert \"requires Postgres test DB\" #[ignore] tests to the gated CI Postgres lane (the pattern used by #4130) and delete their registry rows",
       "owner_role": "pm-scrum-master",
@@ -1794,30 +1728,6 @@
     {
       "id": "pm-tech-lead-verify-saved-search-keyset-pagination-2026-12-19",
       "action": "Verify keyset pagination in find_new_matches and enqueue_and_advance_saved_search_to. The cursor is published_at alone; confirm it orders/compares on (published_at, id) tuple. Add a test for more than match_limit rows sharing one timestamp.",
-      "owner_role": "pm-tech-lead",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-19",
-      "first_open_at": "2026-12-19T04:20:50Z"
-    },
-    {
-      "id": "pm-tech-lead-supervise-4-background-workers-2026-12-19",
-      "action": "Land the named follow-up PR that routes the 4 unsupervised loops through services::spawn_background_worker: scheduler_tick, push_fanout, quiet_hours_drain and notification_digest. Include a supervised_<worker>_restarts_after_a_panicking_tick test per worker. Close #4189 using the same test template as #4016.",
-      "owner_role": "pm-tech-lead",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-19",
-      "first_open_at": "2026-12-19T04:20:50Z"
-    },
-    {
-      "id": "pm-tech-lead-regression-tests-for-4194-4195-2026-12-19",
-      "action": "Add tests for the two DB-error-propagation fixes that merged without them (#4194 platform_admin/audit.rs, #4195 integrations/install.rs). Use the same fault-injection pattern as the supervision template, then re-check that no other handler swallows sqlx::Error into an empty or 200 response.",
       "owner_role": "pm-tech-lead",
       "priority": "high",
       "dependency": "none",

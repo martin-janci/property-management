@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-19T08:30:40Z",
+  "archived_at": "2026-12-19T10:44:28Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -17691,6 +17691,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-disputelist-i18n-gap",
+      "action": "ppt web ui disputelist i18n gap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2026-12-19T10:44:25Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-15"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-19T10:44:25Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-disputes-cards-no-i18n",
       "action": "ppt web ui disputes cards no i18n",
       "owner_role": "pm-tech-lead",
@@ -21411,6 +21436,30 @@
         "merged_pr": 3020,
         "merged_at": "2026-10-07T10:39:34Z",
         "at": "2026-10-07T14:28:37Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-workflow-builder-i18n",
+      "action": "ppt web ui workflow builder i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d ppt-web-ui score=1 vector=bug) | dev-reconcile 2026-12-19T10:44:26Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T20:29:02Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-16"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "2331cad66022dfb12351a7ea3135e2437e81989c",
+        "subject": "code-review-ppt-web-ui-workflow-builder-i18n: localize ActionBuilder action-type sub-label (#4211)",
+        "at": "2026-12-19T10:44:26Z"
       }
     },
     {
@@ -25282,6 +25331,30 @@
       "retry_of": "code-review-reality-web-compare-button-i18n",
       "retry_round": 2,
       "last_updated": "2026-12-14T02:31:58Z"
+    },
+    {
+      "id": "code-review-reality-web-compare-label-currency-guard",
+      "action": "reality web compare label currency guard",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d reality-web score=2 vector=bug) | dev-reconcile 2026-12-19T10:44:26Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T20:29:02Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-16"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "9423322c1ae63af256957cc5d5c14f0db64057aa",
+        "subject": "code-review-reality-web-compare-label-currency-guard: guard compare currency-match against raw-code mismatches (#4210)",
+        "at": "2026-12-19T10:44:26Z"
+      }
     },
     {
       "id": "code-review-reality-web-compare-url-unvalidated-body",
@@ -43883,6 +43956,25 @@
       }
     },
     {
+      "id": "pm-scrum-master-reconcile-sprint-counters-2026-12-19",
+      "action": "Reconcile sprint-status current_sprint counters: record #4180 (test-secret pollution fix) and the quarantine registry count (147 as of 12-16) against the live registry",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19 | gc1-reconcile 2026-12-19T10:44:25Z",
+      "first_open_at": "2026-12-19T04:20:50Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4207,
+        "merged_at": "2026-12-19T08:39:23Z",
+        "at": "2026-12-19T10:44:25Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-reconcile-sprint-status-test-hardening-batch-items-480-487-s-2026-11-20",
       "action": "Reconcile sprint-status test_hardening_batch (items #480-#487 still marked open, batch in-progress) against GitHub issue state and close or defer",
       "owner_role": "pm-scrum-master",
@@ -45730,6 +45822,25 @@
       }
     },
     {
+      "id": "pm-tech-lead-regression-tests-for-4194-4195-2026-12-19",
+      "action": "Add tests for the two DB-error-propagation fixes that merged without them (#4194 platform_admin/audit.rs, #4195 integrations/install.rs). Use the same fault-injection pattern as the supervision template, then re-check that no other handler swallows sqlx::Error into an empty or 200 response.",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19 | gc1-reconcile 2026-12-19T10:44:25Z",
+      "first_open_at": "2026-12-19T04:20:50Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4208,
+        "merged_at": "2026-12-19T08:39:26Z",
+        "at": "2026-12-19T10:44:25Z"
+      }
+    },
+    {
       "id": "pm-tech-lead-remove-dead-handler-modules",
       "action": "Remove dead duplicate AuthHandler/BuildingHandler modules so security fixes cannot diverge between handler/route copies",
       "owner_role": "pm-tech-lead",
@@ -45927,6 +46038,24 @@
         "merged_pr": 3659,
         "merged_at": "2026-11-20T10:37:06Z",
         "at": "2026-11-20T10:37:13Z"
+      }
+    },
+    {
+      "id": "pm-tech-lead-supervise-4-background-workers-2026-12-19",
+      "action": "Land the named follow-up PR that routes the 4 unsupervised loops through services::spawn_background_worker: scheduler_tick, push_fanout, quiet_hours_drain and notification_digest. Include a supervised_<worker>_restarts_after_a_panicking_tick test per worker. Close #4189 using the same test template as #4016.",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19 | dev-reconcile 2026-12-19T10:44:26Z",
+      "first_open_at": "2026-12-19T04:20:50Z",
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "023df8972f94e8420e91cbec31b039c345143519",
+        "subject": "pm-tech-lead-supervise-4-background-workers-2026-12-19: supervise scheduler/push/quiet-hours/digest workers (#4189) (#4209)",
+        "at": "2026-12-19T10:44:26Z"
       }
     },
     {
