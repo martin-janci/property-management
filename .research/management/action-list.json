@@ -1690,18 +1690,6 @@
       "first_open_at": "2026-12-19T04:20:50Z"
     },
     {
-      "id": "pm-scrum-master-triage-4189-quarantine-sla-2026-12-19",
-      "action": "Triage #4189 (quarantine-SLA follow-up for pm-qa worker supervision contract test, from closed PR #4016) and assign an owner and due date",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-19",
-      "first_open_at": "2026-12-19T04:20:50Z"
-    },
-    {
       "id": "pm-scrum-master-decompose-churn-hotspots-2026-12-19",
       "action": "Schedule a decomposition task for the churn hotspots, keeping just verify green with no behaviour change: PortfolioListPage.tsx, reality-server saved_search_alerts.rs, reality-web for-agents/page.tsx",
       "owner_role": "pm-scrum-master",

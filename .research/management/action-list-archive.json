@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-19T10:44:28Z",
+  "archived_at": "2026-12-19T12:27:49Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -45023,6 +45023,25 @@
         "reason": "triage issue #4001 closed; PR #3987 closed; moot"
       },
       "archived_at": "2026-12-18T18:34:17Z"
+    },
+    {
+      "id": "pm-scrum-master-triage-4189-quarantine-sla-2026-12-19",
+      "action": "Triage #4189 (quarantine-SLA follow-up for pm-qa worker supervision contract test, from closed PR #4016) and assign an owner and due date",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19 | gc1-reconcile 2026-12-19T12:27:21Z",
+      "first_open_at": "2026-12-19T04:20:50Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-19T12:27:21Z"
+      }
     },
     {
       "id": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote",
