@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-18T04:19:47Z",
+  "last_run_iso": "2026-12-19T04:21:53Z",
   "last_run_ms": 0,
-  "last_pr_seen": 4178,
-  "last_issue_seen": 4168,
-  "last_commit_sha": "1bd49fc86d06913162ae14676fc9040f28dbafb8",
+  "last_pr_seen": 4202,
+  "last_issue_seen": 4189,
+  "last_commit_sha": "68c811e8c3cec123dd52678a8607b3bac6253efb",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -906,6 +906,21 @@
       "runs_seen": 2,
       "last_seen": "2026-12-18",
       "recent_churn": 3
+    },
+    "frontend/apps/ppt-web/src/features/portfolio-performance/pages/PortfolioListPage.tsx": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-19",
+      "recent_churn": 253
+    },
+    "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-19",
+      "recent_churn": 232
+    },
+    "backend/servers/reality-server/src/services/saved_search_alerts.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-19",
+      "recent_churn": 208
     }
   },
   "seen_signals": [
@@ -1018,6 +1033,7 @@
     "churn-hotspot-backend/servers/reality-server/src/routes/sso/mod.rs",
     "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs",
     "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
+    "churn-hotspot-backend/servers/reality-server/src/services/saved_search_alerts.rs",
     "churn-hotspot-backend/servers/reality-server/src/services/search_alert_drainer.rs",
     "churn-hotspot-backend/servers/reality-server/src/util/errors.rs",
     "churn-hotspot-backend/servers/reality-server/tests/suites/agency_imports_pagination_tests.rs",
@@ -1081,6 +1097,7 @@
     "churn-hotspot-frontend/apps/ppt-web/src/features/documents/components/MoveFolderDialog.tsx",
     "churn-hotspot-frontend/apps/ppt-web/src/features/iot/hooks/useIotWebSocket.reconnect.test.tsx",
     "churn-hotspot-frontend/apps/ppt-web/src/features/meters/hooks/useOcrMeterReading.test.tsx",
+    "churn-hotspot-frontend/apps/ppt-web/src/features/portfolio-performance/pages/PortfolioListPage.tsx",
     "churn-hotspot-frontend/apps/ppt-web/src/features/registry/pages/RegistryPage.tsx",
     "churn-hotspot-frontend/apps/ppt-web/src/features/workflow-automation/pages/CreateRulePage.tsx",
     "churn-hotspot-frontend/apps/ppt-web/src/features/workflow-automation/pages/TemplateLibraryPage.tsx",
@@ -1090,6 +1107,7 @@
     "churn-hotspot-frontend/apps/ppt-web/src/routes/groups/core.tsx",
     "churn-hotspot-frontend/apps/ppt-web/src/routes/groups/rentals.tsx",
     "churn-hotspot-frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.tsx",
+    "churn-hotspot-frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx",
     "churn-hotspot-frontend/apps/reality-web/src/app/[locale]/realtor/[id]/page.tsx",
     "churn-hotspot-frontend/apps/reality-web/src/app/[locale]/report/page.tsx",
     "churn-hotspot-frontend/apps/reality-web/src/app/[locale]/sell/page.tsx",
@@ -1411,6 +1429,7 @@
     "code-review-reality-web-listingform-nan-validation",
     "code-review-reality-web-listingform-no-i18n",
     "code-review-reality-web-listings-page-no-error-state",
+    "code-review-reality-web-next-link-drops-locale",
     "code-review-reality-web-oauth-error-description-phishing",
     "code-review-reality-web-preview-hardcoded-alt-text",
     "code-review-reality-web-preview-hardcoded-price",
@@ -1425,6 +1444,8 @@
     "code-review-reality-web-report-page-no-submit",
     "code-review-reality-web-sell-wizard-no-persist",
     "code-review-reality-web-share-comparison-404",
+    "code-review-reality-web-t-raw-cast",
+    "code-review-reality-web-use-client-landing",
     "code-review-reality-web-viewsource-untrusted-cast",
     "dep-update-noise-2026-05-20",
     "dep-update-noise-2026-05-23",
@@ -1535,6 +1556,8 @@
     "hotfix-no-test-pr-3762",
     "hotfix-no-test-pr-3848",
     "hotfix-no-test-pr-3900",
+    "hotfix-no-test-pr-4194",
+    "hotfix-no-test-pr-4195",
     "hotfix-no-test-pr-497",
     "hotfix-no-test-pr-532",
     "hotfix-no-test-pr-553",
@@ -1686,6 +1709,10 @@
     "screen-map-drift-pr-3985-reality",
     "screen-map-drift-pr-3999-ppt",
     "screen-map-drift-pr-4008-ppt",
+    "screen-map-drift-pr-4181-reality",
+    "screen-map-drift-pr-4184-reality",
+    "screen-map-drift-pr-4186-reality",
+    "screen-map-drift-pr-4190-reality",
     "screen-map-drift-pr-460-reality",
     "screen-map-drift-pr-464-ppt",
     "screen-map-drift-pr-547-ppt",
@@ -1731,6 +1758,7 @@
     "stalled-review-pr-4025",
     "stalled-review-pr-4028",
     "stalled-review-pr-4031",
+    "stalled-review-pr-4036",
     "stalled-review-pr-988",
     "standing-scan-admin-web-noop-save-paths",
     "standing-scan-aml-review-decision-cast",
@@ -1807,13 +1835,13 @@
     "reality-server": "2026-12-15",
     "ppt-web-ui": "2026-12-07",
     "ppt-web-core": "2026-12-09",
-    "reality-web": "2026-12-06",
+    "reality-web": "2026-12-19",
     "mobile-rn": "2026-12-10",
     "mobile-native-kmp": "2026-12-18"
   },
   "stats": {
-    "runs": 149,
-    "vectors_created": 686,
+    "runs": 150,
+    "vectors_created": 696,
     "plans_created": 42,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1829,9 +1857,9 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 0,
+    "next_index": 1,
     "role_last_run": {
-      "pm-tech-lead": "2026-12-09",
+      "pm-tech-lead": "2026-12-19",
       "pm-backend": "2026-12-10",
       "pm-frontend": "2026-12-11",
       "pm-qa": "2026-12-12",
@@ -1839,10 +1867,10 @@
       "pm-security": "2026-12-15",
       "pm-data": "2026-12-16",
       "pm-integration": "2026-12-18",
-      "pm-scrum-master": "2026-12-18"
+      "pm-scrum-master": "2026-12-19"
     }
   },
   "coverage_cursor": {
-    "next_index": 4
+    "next_index": 5
   }
 }

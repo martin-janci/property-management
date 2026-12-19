@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-18T04:13:43Z",
+  "generated": "2026-12-19T04:21:11Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1845,6 +1845,86 @@
       "impact": "high",
       "mitigation": "Audit pass using the #4161 policy",
       "owner_role": "pm-integration",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-quarantine-burndown-slow-2026-12-19",
+      "risk": "Quarantine burn-down is slow, with about 147 rows left and a due date of 2027-02-19. The quarantine-age-gate CI would then fail all PRs.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Burn down in batches through the gated Postgres lane; track the weekly row delta; do not bump due.",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-merged-work-not-tied-to-sprint-2026-12-19",
+      "risk": "Merged work (about 23 PRs) is not tied to tracked sprint items, so the sprint counters drift from reality.",
+      "probability": "high",
+      "impact": "low",
+      "mitigation": "Run a periodic reconcile of the sprint-status counters against merged PRs and the registry.",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-test-secret-pollution-recur-2026-12-19",
+      "risk": "Test-secret pollution (fixed by #4180) may recur in other suites and livelock verify.",
+      "probability": "low",
+      "impact": "medium",
+      "mitigation": "Add a guard or lint for the shared test-secret pattern.",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-draft-prs-pile-up-2026-12-19",
+      "risk": "Dispatcher-opened draft PRs pile up unreviewed (4 new drafts), and stalled-PR churn recurs (#4157 was one).",
+      "probability": "medium",
+      "impact": "low",
+      "mitigation": "Set a review SLA for draft code-review PRs and run the stalled-PR reconcile on its regular cadence.",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-tech-lead-saved-search-pagination-tie-lossage-2026-12-19",
+      "risk": "Saved-search alert pagination may still lose or duplicate matches. Cursor is published_at only; rows that tie at the boundary timestamp, or exceed match_limit at one timestamp, could be skipped. Drained path also advances watermark to worker-side Utc::now(), missing late-committed listings.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Use a (published_at, id) tuple cursor. Take the Drained watermark from the DB snapshot or the max captured timestamp. Add tie and late-commit tests.",
+      "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-tech-lead-unsupervised-workers-silent-stop-2026-12-19",
+      "risk": "Four long-running workers (scheduler_tick, push_fanout, quiet_hours_drain, notification_digest) are still unsupervised. A single panic silently stops scheduling, push or digest delivery for the life of the process.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Ship the named supervision PR. Add worker-liveness metrics or heartbeat alerts.",
+      "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-tech-lead-fix-prs-without-tests-2026-12-19",
+      "risk": "Several fixes in this batch merged without tests (two DB-error-propagation fixes and the heavy slice of review-finding fixes). Untested fixes can regress silently, and the quarantine lane already holds 147 #[ignore]d tests.",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Require a regression test with every fix PR. Prioritize quarantine rows that cover touched paths (alerts, SSO, saved searches) in the burn-down.",
+      "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-tech-lead-saved-search-replica-dup-alerts-2026-12-19",
+      "risk": "The saved-search worker holds a global-read RLS connection for the whole run and does not look leader-elected; multiple replicas could enqueue duplicate alerts.",
+      "probability": "low",
+      "impact": "medium",
+      "mitigation": "Take an advisory lock per pass or per search, or add a unique key on (search_id, listing_id) in search_alert_queue.",
+      "owner_role": "pm-tech-lead",
       "trigger": null,
       "status": "open"
     }

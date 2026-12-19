@@ -286,3 +286,11 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - [ ] Confirm quarantine `registry.toml` ↔ sprint-status `items_completed` invariant (hard ±1 CI assert) — owner: pm-devops
 - [ ] Approve 'unknown-FK → typed 400' as a cross-server sanitization policy (docs/api/error-sanitize-policy.md) — owner: pm-tech-lead
 - [ ] Slot the 2 pm-security RLS quarantine rows into the pm-qa W2 slice (2026-12-19 → 2026-12-26) OR formally bump `due` with pm-security sign-off — owner: pm-scrum-master
+
+## 2026-12-19 — Phase 1.6 (pm-scrum-master + pm-tech-lead)
+
+- [ ] Decide whether to add a lightweight 'ad-hoc hardening / code-review fixes' workstream to current_sprint so merged non-tracked PRs are counted — owner: pm-scrum-master
+- [ ] Decide whether to prioritize decomposing PortfolioListPage.tsx and saved_search_alerts.rs now, or accept them as hotspots until the next churn cycle — owner: pm-tech-lead
+- [ ] Choose saved-search cursor and watermark semantics: tuple cursor, DB-snapshot watermark, and whether cadence gets its own column — owner: pm-backend (pm-tech-lead ADR)
+- [ ] State the worker deployment model (single-instance vs advisory-lock/leader-elected) for all background workers — owner: pm-tech-lead with pm-devops
+- [ ] Adopt a rule that bug-fix PRs, DB-error-propagation fixes in particular, ship with a regression test — owner: pm-tech-lead with pm-scrum-master

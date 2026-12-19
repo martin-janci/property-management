@@ -1330,10 +1330,12 @@
       "depends_on": [
         "UNRESOLVED:pm-qa"
       ],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-18",
-      "first_open_at": "2026-12-18T06:41:53Z"
+      "first_open_at": "2026-12-18T06:41:53Z",
+      "resolved_at": "2026-12-19T04:20:50Z",
+      "resolved_by": "PR #4179"
     },
     {
       "id": "pm-integration-verify-fk-sanitizer-consistency-2026-12-18",
@@ -1372,10 +1374,12 @@
       "depends_on": [
         "UNRESOLVED:pm-backend"
       ],
-      "status": "open",
+      "status": "done",
       "deadline": null,
       "source": "pm-analysis 2026-12-18",
-      "first_open_at": "2026-12-18T06:41:53Z"
+      "first_open_at": "2026-12-18T06:41:53Z",
+      "resolved_at": "2026-12-19T04:20:50Z",
+      "resolved_by": "PR #4179, #4180 merged; #4144 quarantined separately"
     },
     {
       "id": "pm-scrum-master-split-sso-mod-tests-2026-12-18",
@@ -1830,7 +1834,151 @@
         "vector": "bug",
         "generated": "2026-08-05"
       }
+    },
+    {
+      "id": "pm-scrum-master-reconcile-sprint-counters-2026-12-19",
+      "action": "Reconcile sprint-status current_sprint counters: record #4180 (test-secret pollution fix) and the quarantine registry count (147 as of 12-16) against the live registry",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-scrum-master-continue-quarantine-burndown-2026-12-19",
+      "action": "Continue quarantine burn-down: convert \"requires Postgres test DB\" #[ignore] tests to the gated CI Postgres lane (the pattern used by #4130) and delete their registry rows",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-scrum-master-triage-4189-quarantine-sla-2026-12-19",
+      "action": "Triage #4189 (quarantine-SLA follow-up for pm-qa worker supervision contract test, from closed PR #4016) and assign an owner and due date",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-scrum-master-land-draft-prs-4203-4206-2026-12-19",
+      "action": "Review and land draft code-review PRs #4203-#4206 (mobile-rn i18n, ppt-web-ui compliance prompts, File Dispute discard)",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-scrum-master-decompose-churn-hotspots-2026-12-19",
+      "action": "Schedule a decomposition task for the churn hotspots, keeping just verify green with no behaviour change: PortfolioListPage.tsx, reality-server saved_search_alerts.rs, reality-web for-agents/page.tsx",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-scrum-master-open-kmp-egress-issue-2026-12-19",
+      "action": "Open a fresh infra issue for the KMP/AGP dl.google.com egress unblock, with an owner and date, so the parked Track 3 mobile-native items can re-enter a sprint",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-tech-lead-verify-saved-search-keyset-pagination-2026-12-19",
+      "action": "Verify keyset pagination in find_new_matches and enqueue_and_advance_saved_search_to. The cursor is published_at alone; confirm it orders/compares on (published_at, id) tuple. Add a test for more than match_limit rows sharing one timestamp.",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-tech-lead-supervise-4-background-workers-2026-12-19",
+      "action": "Land the named follow-up PR that routes the 4 unsupervised loops through services::spawn_background_worker: scheduler_tick, push_fanout, quiet_hours_drain and notification_digest. Include a supervised_<worker>_restarts_after_a_panicking_tick test per worker. Close #4189 using the same test template as #4016.",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-tech-lead-regression-tests-for-4194-4195-2026-12-19",
+      "action": "Add tests for the two DB-error-propagation fixes that merged without them (#4194 platform_admin/audit.rs, #4195 integrations/install.rs). Use the same fault-injection pattern as the supervision template, then re-check that no other handler swallows sqlx::Error into an empty or 200 response.",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-tech-lead-saved-search-watermark-semantics-2026-12-19",
+      "action": "Resolve the watermark race and the dual meaning of last_matched_at. Either stamp the Drained-path advance with the query snapshot timestamp (or DB now() inside the same transaction) instead of worker-side Utc::now(), or add a separate last_run_at column for cadence. Document single-instance vs multi-replica behavior for the worker.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-tech-lead-sso-mod-decomposition-seam-2026-12-19",
+      "action": "Continue the sso/mod.rs decomposition with the named next seam, sso/pm_client.rs, and then sso/mobile.rs. Defer new SSO features until the seam is cut.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
+    },
+    {
+      "id": "pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19",
+      "action": "Triage the PortfolioListPage.tsx (253 churn) and for-agents/page.tsx (232 churn) hotspots. Decide whether to extract components or leave them.",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19",
+      "first_open_at": "2026-12-19T04:20:50Z"
     }
   ],
-  "generated": "2026-12-18T04:13:25Z"
+  "generated": "2026-12-19T04:20:50Z"
 }

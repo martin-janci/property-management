@@ -19775,7 +19775,210 @@
       "created_at": "2026-12-18",
       "updated_at": "2026-12-18",
       "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4181-reality",
+      "title": "Screen-map drift: PR #4181 realtor route without reality/realtor-*.md update",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4181"
+      ],
+      "evidence": [
+        "PR #4181 touched reality-web realtor route + test without updating docs/screens/reality/realtor-*.md"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/realtor/page.tsx",
+        "docs/screens/reality/realtor-detail.md"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4184-reality",
+      "title": "Screen-map drift: PR #4184 SSO callback route without reality/oauth-callback.md update",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4184"
+      ],
+      "evidence": [
+        "PR #4184 touched reality-web auth/callback route + test without updating docs/screens/reality/oauth-callback.md"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/auth/callback/page.tsx",
+        "docs/screens/reality/oauth-callback.md"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4186-reality",
+      "title": "Screen-map drift: PR #4186 account-listing-edit tests without reality/account-listing-edit.md update",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4186"
+      ],
+      "evidence": [
+        "PR #4186 touched reality-web account/listings/[id]/edit i18n test without updating docs/screens/reality/account-listing-edit.md"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.i18n.test.tsx",
+        "docs/screens/reality/account-listing-edit.md"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4190-reality",
+      "title": "Screen-map drift: PR #4190 for-agents i18n without reality/for-agents.md update",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4190"
+      ],
+      "evidence": [
+        "PR #4190 touched reality-web for-agents/page.tsx + _mock.ts without updating docs/screens/reality/for-agents.md"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx",
+        "docs/screens/reality/for-agents.md"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
+    },
+    {
+      "id": "hotfix-no-test-pr-4194",
+      "title": "Add regression test for platform-admin support-user-detail DB-error propagation (#4194)",
+      "vector": "test-gap",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4194"
+      ],
+      "evidence": [
+        "fix(api-server) PR #4194 propagated DB errors in platform-admin support user detail with no *test* file in diff"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/platform_admin/audit.rs"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
+    },
+    {
+      "id": "hotfix-no-test-pr-4195",
+      "title": "Add regression test for Booking.com reservation-sync DB-error propagation (#4195)",
+      "vector": "test-gap",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4195"
+      ],
+      "evidence": [
+        "fix(api-server) PR #4195 propagated DB errors in integrations/install.rs with no *test* file in diff"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/integrations/install.rs"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-4036",
+      "title": "Stalled dependabot PR #4036 (compose-bom bump) 8d with no reviewDecision",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4036"
+      ],
+      "evidence": [
+        "PR #4036 chore(deps) compose-bom bump open 8d, no reviewDecision; author=dependabot"
+      ],
+      "files": [
+        "mobile-native/gradle/libs.versions.toml"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
+    },
+    {
+      "id": "code-review-reality-web-next-link-drops-locale",
+      "title": "Replace next/link with locale-aware Link in agency inquiries + sibling pages",
+      "vector": "bug",
+      "confidence": "high",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-19"
+      ],
+      "evidence": [
+        "frontend/apps/reality-web/src/app/[locale]/agency/inquiries/page.tsx:12 imports Link from next/link instead of @/i18n/routing; with localePrefix:as-needed+defaultLocale:sk clicks drop /en/ prefix; repeats across ~13 pages"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/agency/inquiries/page.tsx"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
+    },
+    {
+      "id": "code-review-reality-web-use-client-landing",
+      "title": "Drop use client from static for-agents landing page (SSR/bundle size)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-19"
+      ],
+      "evidence": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx:1 — marketing page marked use client with no client-only APIs; useTranslations works in RSC so remove directive"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
+    },
+    {
+      "id": "code-review-reality-web-t-raw-cast",
+      "title": "Guard t.raw(featuresKey) with Array.isArray before .map on for-agents pricing",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-19"
+      ],
+      "evidence": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx:200 — planFeatures = t.raw(plan.featuresKey) as string[] is unchecked; locale drift makes planFeatures.map at line 264 throw TypeError and take route down"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx"
+      ],
+      "created_at": "2026-12-19",
+      "updated_at": "2026-12-19",
+      "plan": null
     }
-  ],
-  "generated": "2026-12-11T04:00:00Z"
+  ]
 }

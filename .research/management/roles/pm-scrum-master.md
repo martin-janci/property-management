@@ -1,54 +1,34 @@
-# pm-scrum-master — 2026-12-18
+# pm-scrum-master — 2026-12-19
 
 ## Summary
 
-Delivery sprint (Epics 6/7A/8A/10A/10B/80) closed 2026-11-21. Active sprint is Hardening & Refactor — modules-under-watch + pm-backend quarantine burn-down (147 rows). All 49 stories in `coverage.json` are done; planning falls back to hardening items. 9 stalled migration-collision PRs are the main delivery drag.
-
-## Sprint progress
-
-- **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down
-- **Epics:** 6/6 done
-
-## Shipped since last run
-
-- 30 PRs merged on dev (#4140–#4178)
-- #4145 parallel-review fix sweep (15 code-review findings landed)
-- #4161 pm-security cross-server FK sanitizer policy
-- #4143 pm-data `NOT VALID` FK on `portfolio_trends.metric_name`
-- #4167 lease_abstraction refactor (watch-item candidate)
-- #4156 SSO cache invalidation on refresh
-- #4155 favorite-alerts tests
-- #4138 pm-security quarantine rows cleared
-- #4130 announcement tests → gated CI Postgres lane (quarantine 157→147)
+The delivery sprint (Epics 6/7A/8A/10A/10B/80 etc.) is closed. The active sprint is the Hardening & Refactor track: modules under watch plus the release-248 quarantine burn-down. In the last 24h, 23 PRs merged, mostly SSO and reality-web hardening, error-propagation fixes and i18n. They map to ad-hoc hardening, not to a tracked sprint item, and the sprint-status counters need a refresh.
 
 ## Next actions
 
-- **[high]** Rebase/renumber migrations on stalled PRs (#4006, #4018, #4019, #4024, #4025, #4028, #4031 + 2 story-2.5) — owner: pm-data — DoD: each merged/rebased/closed
-- **[high]** Land 3 in-flight drafts: #4144 (pm-data pagination), #4179 (SSO extract), #4180 (ESIGN test-isolation) — owner: pm-backend — DoD: all three green and merged
-- **[medium]** Continue quarantine burn-down via gated CI Postgres-lane batches — owner: pm-devops — DoD: registry below 147
-- **[medium]** Split oversized sso/mod.rs + sso/tests.rs (9 touches this window) — owner: pm-tech-lead — DoD: modules decomposed; tests green; watch recorded
-- **[low]** Reconcile sprint-status counters: add lease_abstraction (#4167) to watch items — owner: none — DoD: counters match merged PRs & live registry
-- **[low]** Coverage scan — look for new stories (coverage.json 49/49 done) — owner: pm-qa — DoD: scan recorded or new gap list created
+1. **[high]** Reconcile sprint-status current_sprint counters: record #4180 (test-secret pollution fix) and the quarantine registry count (147 as of 12-16) against the live registry — owner: pm-backend. DoD: quarantine-burndown-pm-backend row count matches `check-quarantine-age.py --summary`; note added for #4180.
+2. **[high]** Continue quarantine burn-down: convert "requires Postgres test DB" `#[ignore]` tests to the gated CI Postgres lane (the pattern used by #4130) and delete their registry rows — owner: pm-backend. DoD: registry row count drops below 147 with CI green; target 0 before the 2027-02-19 due date.
+3. **[medium]** Triage #4189 (quarantine-SLA follow-up for the pm-qa worker supervision contract test, from closed PR #4016) and assign an owner and due date — owner: pm-qa. DoD: owner and due date set on #4189, or it is folded into the quarantine registry.
+4. **[medium]** Review and land draft code-review PRs #4203-#4206 (mobile-rn i18n, ppt-web-ui compliance prompts, File Dispute discard) — owner: pm-frontend. DoD: each PR is merged or closed with its CI gates green.
+5. **[medium]** Schedule a decomposition task for the churn hotspots, keeping `just verify` green with no behaviour change: PortfolioListPage.tsx (#4200 wired it to the API), reality-server saved_search_alerts.rs (#4202), reality-web for-agents/page.tsx — owner: pm-tech-lead. DoD: split tasks are listed under Track 1 watch items, or the hotspots are explicitly accepted as not oversized.
+6. **[low]** Open a fresh infra issue for the KMP/AGP dl.google.com egress unblock, with an owner and date, so the parked Track 3 mobile-native items can re-enter a sprint — owner: pm-devops. DoD: open issue exists with owner and date; re-entry trigger from the decision note is referenced.
 
 ## Risks
 
-- **Migration-collision recurrence** stalls PRs (high × medium) — mitigate via CI migration-uniqueness check + auto-renumber rebaser
-- **Quarantine due date 2027-02-19** missed, 147 rows left (medium × high) — weekly burn target ~15 rows, batch PG-lane conversions
-- **SSO churn hotspot** hides regressions (medium × medium) — finish #4179; decompose with test coverage held
-- **Large sweep PRs** (#4145 +5837/-1681) reduce review depth (medium × medium) — follow parallel-review policy from #4159; cap PR size
+- **[P:medium / I:high]** Quarantine burn-down is slow, with about 147 rows left and a due date of 2027-02-19. The quarantine-age-gate CI would then fail all PRs. Mitigation: burn down in batches through the gated Postgres lane; track the weekly row delta; do not bump `due`.
+- **[P:high / I:low]** Merged work (about 23 PRs) is not tied to tracked sprint items, so the sprint counters drift from reality. Mitigation: run a periodic reconcile of the sprint-status counters against merged PRs and the registry.
+- **[P:low / I:medium]** Test-secret pollution (fixed by #4180) may recur in other suites and livelock `verify`. Mitigation: add a guard or lint for the shared test-secret pattern.
+- **[P:medium / I:low]** Dispatcher-opened draft PRs pile up unreviewed (4 new drafts), and stalled-PR churn recurs (#4157 was one). Mitigation: set a review SLA for draft code-review PRs and run the stalled-PR reconcile on its regular cadence.
+- **[P:high / I:medium]** Track 3 mobile-native items stay parked because the egress unblock is operator-only and has no owner or date. Mitigation: pm-devops opens a fresh issue with a date; keep the items rescoped-out until the trigger fires.
 
 ## Open questions
 
-1. Rebaser run for the 2 story-2.5 feat/acc PRs — their PR numbers?
-2. Should lease_abstraction.rs be formally added to modules-under-watch?
-3. Is mobile-native backlog (4 items, parked 2026-12-12) re-scoped next sprint?
+- Which item, if any, do the 23 merged PRs count against under current_sprint.workstreams?
+- Is the live quarantine registry still at 147 rows after #4180, #4202 and the other merges?
+- Who owns #4189, and is it a registry row or a standalone follow-up?
+- Is the exact set of 4 draft PRs #4203-#4206 still open, and are their CI gates green?
 
 ## Decisions needed
 
-- Close or re-author PRs stalled >14 days — owner: pm-scrum-master
-- Automate migration renumbering in CI/rebaser — owner: pm-devops
-- Weekly quarantine burn-down target — owner: pm-backend
-
-## Blockers
-
-- 9 stalled open PRs (migration-number collisions after concurrent merges; #4157 tracks)
+- Decide whether to add a lightweight "ad-hoc hardening / code-review fixes" workstream to current_sprint so merged non-tracked PRs are counted — owner: pm-scrum-master.
+- Decide whether to prioritize decomposing PortfolioListPage.tsx and saved_search_alerts.rs now, or accept them as hotspots until the next churn cycle — owner: pm-tech-lead.

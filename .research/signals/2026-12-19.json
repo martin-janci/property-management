@@ -1,0 +1,289 @@
+{
+  "generated": "2026-12-19T04:24:44Z",
+  "signals": [
+    {
+      "id": "stalled-review-pr-4036",
+      "type": "stalled-review",
+      "source": "PR #4036",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4036 (chore(deps) compose-bom bump) open 8d with no reviewDecision; author=dependabot"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dx"
+    },
+    {
+      "id": "screen-map-drift-pr-4181-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4181",
+      "score_delta": 2,
+      "evidence": [
+        "PR #4181 touched frontend/apps/reality-web/src/app/[locale]/realtor/page.{tsx,test.tsx} without updating docs/screens/reality/realtor-*.md"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "test-gap"
+    },
+    {
+      "id": "screen-map-drift-pr-4184-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4184",
+      "score_delta": 2,
+      "evidence": [
+        "PR #4184 touched frontend/apps/reality-web/src/app/[locale]/auth/callback/page.{tsx,test.tsx} without updating docs/screens/reality/oauth-callback.md"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "test-gap"
+    },
+    {
+      "id": "screen-map-drift-pr-4186-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4186",
+      "score_delta": 2,
+      "evidence": [
+        "PR #4186 touched frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.i18n.test.tsx without updating docs/screens/reality/account-listing-edit.md"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "test-gap"
+    },
+    {
+      "id": "screen-map-drift-pr-4190-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4190",
+      "score_delta": 2,
+      "evidence": [
+        "PR #4190 touched frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx + _mock.ts without updating docs/screens/reality/for-agents.md"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "test-gap"
+    },
+    {
+      "id": "hotfix-no-test-pr-4194",
+      "type": "hotfix-no-test",
+      "source": "PR #4194",
+      "score_delta": 2,
+      "evidence": [
+        "fix(api-server) PR #4194 (platform_admin/audit.rs DB-error propagation) merged with no *test* file in diff"
+      ],
+      "confidence": "high",
+      "candidate_vector": "test-gap"
+    },
+    {
+      "id": "hotfix-no-test-pr-4195",
+      "type": "hotfix-no-test",
+      "source": "PR #4195",
+      "score_delta": 2,
+      "evidence": [
+        "fix(api-server) PR #4195 (integrations/install.rs Booking.com reservation sync DB-error) merged with no *test* file in diff"
+      ],
+      "confidence": "high",
+      "candidate_vector": "test-gap"
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/ppt-web/src/features/portfolio-performance/pages/PortfolioListPage.tsx",
+      "type": "churn-hotspot",
+      "source": "churn-24h",
+      "score_delta": 1,
+      "evidence": [
+        "frontend/apps/ppt-web/src/features/portfolio-performance/pages/PortfolioListPage.tsx: 253 lines changed this run (PR #4200 wiring to portfolios API)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx",
+      "type": "churn-hotspot",
+      "source": "churn-24h",
+      "score_delta": 1,
+      "evidence": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx: 232 lines changed this run (PR #4190 localization)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/services/saved_search_alerts.rs",
+      "type": "churn-hotspot",
+      "source": "churn-24h",
+      "score_delta": 1,
+      "evidence": [
+        "backend/servers/reality-server/src/services/saved_search_alerts.rs: 208 lines changed this run (PR #4202 pagination data-loss fix)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "code-review-reality-web-next-link-drops-locale",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "reality-web",
+      "score_delta": 2,
+      "confidence": "high",
+      "candidate_vector": "bug",
+      "evidence": [
+        "frontend/apps/reality-web/src/app/[locale]/agency/inquiries/page.tsx:12 — imports Link from 'next/link' instead of locale-aware Link from @/i18n/routing; combined with localePrefix: 'as-needed' and defaultLocale: 'sk', clicking <Link href={`/listings/${inquiry.listingId}`}> at line 49 from /en/agency/inquiries drops the /en/ prefix; same anti-pattern repeats across ~13 pages (account, realtor, inquiries, saved-searches, agency/import, agency/inquiries, forbidden, security, auth/forgot-password, not-found)"
+      ],
+      "expert": "frontend",
+      "title": "Replace next/link with locale-aware Link in agency inquiries + sibling pages",
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/agency/inquiries/page.tsx"
+      ]
+    },
+    {
+      "id": "code-review-reality-web-use-client-landing",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "reality-web",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx:1 — static marketing page (no useState/useEffect/event handlers/browser APIs; only useTranslations + static anchors + <Link>) is marked 'use client', forcing client hydration and shipping the next-intl client runtime for a SEO landing page"
+      ],
+      "expert": "frontend",
+      "title": "Drop 'use client' from static for-agents landing page",
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx"
+      ]
+    },
+    {
+      "id": "code-review-reality-web-t-raw-cast",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "reality-web",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx:200 — const planFeatures = t.raw(plan.featuresKey) as string[]; is an unchecked assertion; if a locale catalog drifts and the key becomes missing/string/object, planFeatures.map(...) at line 264 throws TypeError and takes the whole route down for that locale"
+      ],
+      "expert": "frontend",
+      "title": "Guard t.raw(featuresKey) with Array.isArray before .map on pricing cards",
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx"
+      ]
+    }
+  ],
+  "auto_fix_actions": [],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f .research/briefs/2026-12-19.md && head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "cursors/seen_signals advanced vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no double-counted non-cumulative signal with non-zero delta",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "no score > 8; decay n/a (no stale open items)",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "n/a — no plans promoted this run",
+      "observed": "0 new plans",
+      "expected": "0 new plans"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "n/a — no new plans",
+      "observed": "0 new plans",
+      "expected": "≤2 new plans"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "staged diff .research/-only",
+      "observed": "0 files outside",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secret or private hostname in added lines",
+      "observed": "0 matches",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md regen byte-identical",
+      "observed": "diff -q: exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "no failed phase to list",
+      "observed": "all phases ok",
+      "expected": "listed truthfully"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "all prior plan slugs still in plans/ or _archive/",
+      "observed": "missing=0",
+      "expected": "missing=0"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive grows or holds",
+      "observed": "cur=24 head=24",
+      "expected": "cur >= head"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md regen byte-identical",
+      "observed": "diff -q: exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "no auto-fix actions this run",
+      "observed": "auto_fix_actions=0",
+      "expected": "<=1 pr + <=1 issue + <=1 comment; idempotent"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid + GC7",
+      "observed": "action-list+risks parse; pm_cursor 0..7; GC7 advanced",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram token in staged added lines",
+      "observed": "0 matches",
+      "expected": "0"
+    }
+  ],
+  "auto_fix_skipped_reason": "no candidate — no signal met confidence=high + score≥3 + allowlist (highest-confidence drift signals are score=2 medium-confidence; the one high-confidence +2 bug finding is a multi-file code change outside the allowlist)"
+}
