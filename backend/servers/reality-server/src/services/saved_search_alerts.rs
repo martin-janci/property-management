@@ -9,21 +9,54 @@
 //!    published listings across all orgs — the same context the public portal
 //!    request path uses),
 //! 2. for each alert-enabled saved search, finds listings published since the
-//!    search's `last_matched_at` watermark that match its criteria,
+//!    search's `last_matched_at` **content watermark** that match its criteria,
 //!    3. enqueues a pending row in `search_alert_queue` and advances the
-//!    watermark (`last_matched_at`, `match_count`).
+//!    watermark (`last_matched_at`, `match_count`) and the cadence clock
+//!    (`last_run_at`).
 //!
 //! On a search's first sighting (no watermark) it only sets the watermark — it
 //! does not alert on the entire back-catalogue.
 //!
-//! Cadence (Story 16.3 follow-up): each search carries an `alert_frequency`
-//! (`instant` / `daily` / `weekly`). The worker still polls on a fixed interval,
-//! but only *runs matching* for a search once its frequency window has elapsed
-//! since the last match run (`last_matched_at`): `instant` every poll, `daily`
-//! at most once per 24 h, `weekly` once per 7 days. After a due run the watermark
-//! always advances — even when nothing matched — so the next run starts a fresh
-//! window (otherwise a no-match daily search would rescan on every poll and the
-//! cadence would have no effect). An unrecognised frequency falls back to daily.
+//! ## Two timestamps: content watermark vs cadence clock (migration 00264)
+//!
+//! `last_matched_at` and `last_run_at` mean two different things and must not be
+//! conflated (that conflation was a silent data-loss race — the watermark-semantics
+//! finding):
+//!
+//! - **`last_matched_at` — content watermark.** The newest listing `published_at`
+//!   already considered. The match query pages `published_at > last_matched_at`.
+//!   It only ever advances to a *captured* boundary (the newest `published_at` a
+//!   scan actually returned), never to `now()`. `now()` is strictly later than the
+//!   match query's MVCC snapshot, so stamping the watermark with it would step over
+//!   any listing published between the snapshot and `now()` — never alerting on it.
+//!   (The one exception is the first-sighting baseline, which deliberately starts
+//!   "now" to skip the back-catalogue.)
+//! - **`last_run_at` — cadence clock.** When the worker last ran a due match pass.
+//!   Stamped `now()` on *every* due run, match or not. Drives the `alert_frequency`
+//!   window (`is_due`): `instant` every poll, `daily` at most once per 24 h,
+//!   `weekly` once per 7 days. An unrecognised frequency falls back to daily.
+//!
+//! Keeping them separate lets a no-match run restart its cadence window (so a
+//! daily search doesn't rescan every poll) WITHOUT dragging the content watermark
+//! forward past unscanned listings.
+//!
+//! ## Deployment: single-instance only (no multi-replica coordination)
+//!
+//! This worker holds **no lock, lease, or leader election** — `run_once` lists
+//! alertable searches and processes them with plain reads + per-search advance
+//! transactions. It is therefore safe to run on **exactly one** reality-server
+//! instance. If two or more replicas run it concurrently they will each list the
+//! same due searches, each enqueue alerts, and each advance the watermark — so an
+//! owner gets **duplicate alerts** and the watermark leapfrogs (one replica's
+//! advance hides matches from another mid-scan). The per-search advance is atomic
+//! against itself, but there is no cross-replica mutual exclusion.
+//!
+//! In a multi-replica deployment, enable the worker on a single instance (set
+//! `SAVED_SEARCH_ALERT_ENABLED=false` on the others), or front it with a leader
+//! election / `pg_advisory_lock` before scaling out. A future multi-replica
+//! story should add a `SELECT … FOR UPDATE SKIP LOCKED` claim per search or a
+//! session-level advisory lock around `run_once` (cf. the `pg_advisory_xact_lock`
+//! already used by `routes::compare`).
 //!
 //! Delivery (#983): queued rows are surfaced to the owning portal user as an
 //! in-app feed via `GET /api/v1/saved-searches/alerts` (+ `…/{id}/read` and
@@ -90,11 +123,16 @@ fn min_match_interval(frequency: &str) -> ChronoDuration {
     }
 }
 
-/// Whether a saved search is due for a match run given its last run watermark and
-/// the current time. A search with no watermark (first sighting) is always due —
-/// the worker uses that run to establish the watermark without alerting on history.
-fn is_due(frequency: &str, last_matched_at: Option<DateTime<Utc>>, now: DateTime<Utc>) -> bool {
-    match last_matched_at {
+/// Whether a saved search is due for a match run given its cadence clock
+/// (`last_run_at`) and the current time. A search that has never run (first
+/// sighting, `None`) is always due — the worker uses that run to establish the
+/// content watermark without alerting on history.
+///
+/// Keyed on `last_run_at` (the cadence clock), NOT `last_matched_at` (the content
+/// watermark) — see the module docs. A no-match run still advances `last_run_at`,
+/// so cadence throttles correctly even when the watermark stays put.
+fn is_due(frequency: &str, last_run_at: Option<DateTime<Utc>>, now: DateTime<Utc>) -> bool {
+    match last_run_at {
         None => true,
         Some(last) => now - last >= min_match_interval(frequency),
     }
@@ -215,19 +253,16 @@ impl SavedSearchAlertWorker {
         for search in searches {
             // First sighting: establish the watermark, don't alert on history.
             let Some(since) = search.last_matched_at else {
-                if let Err(e) = self
-                    .repo
-                    .enqueue_and_advance_saved_search(search.id, search.user_id, &[])
-                    .await
-                {
+                if let Err(e) = self.repo.establish_saved_search_watermark(search.id).await {
                     tracing::warn!(id = %search.id, error = %e, "[#983] failed to establish first-sighting watermark; will retry next run");
                 }
                 continue;
             };
 
             // Cadence: skip searches whose alert_frequency window hasn't elapsed
-            // since their last match run. `instant` is always due.
-            if !is_due(&search.alert_frequency, Some(since), now) {
+            // since their last RUN (`last_run_at`, not the content watermark —
+            // migration 00264). `instant` is always due.
+            if !is_due(&search.alert_frequency, search.last_run_at, now) {
                 continue;
             }
 
@@ -244,9 +279,12 @@ impl SavedSearchAlertWorker {
             // newer than the one we just captured. The pre-fix worker ran a
             // single capped scan and then advanced the watermark to `now()`, so a
             // window with more than `match_limit` matches had everything past the
-            // first batch silently dropped (cap-induced data loss). Now a full
-            // batch advances the watermark only to its newest captured
-            // `published_at` and we loop, so every match is eventually delivered.
+            // first batch silently dropped (cap-induced data loss). Now EVERY
+            // advance — full batch, final partial batch, or no-match run — anchors
+            // the content watermark to a captured `published_at` (or leaves it
+            // untouched when nothing matched), never `now()`, so no listing is
+            // raced past. Cadence is carried by `last_run_at`, stamped on every
+            // advance / no-match run, so the frequency window still restarts.
             //
             // Each batch's enqueue + watermark advance commits atomically (same
             // #983 contract as before): a failed advance rolls its enqueue back,
@@ -273,20 +311,38 @@ impl SavedSearchAlertWorker {
 
                 match classify_batch(matches.len(), self.config.match_limit, newest) {
                     BatchOutcome::Drained => {
-                        // Final (partial or empty) batch: enqueue any matches and
-                        // advance to now() so the cadence window restarts.
-                        match self
-                            .repo
-                            .enqueue_and_advance_saved_search(search.id, search.user_id, &ids)
-                            .await
-                        {
-                            Ok(()) => {
-                                if !ids.is_empty() {
-                                    queued += 1;
+                        // Final batch for this window. Two sub-cases:
+                        match newest {
+                            // Partial batch WITH matches: enqueue them and advance
+                            // the content watermark to the newest captured
+                            // published_at — never now() (that would race-drop
+                            // listings published after the query snapshot). The
+                            // cadence clock is stamped inside the same advance.
+                            Some(boundary) => {
+                                match self
+                                    .repo
+                                    .enqueue_and_advance_saved_search_to(
+                                        search.id,
+                                        search.user_id,
+                                        &ids,
+                                        boundary,
+                                    )
+                                    .await
+                                {
+                                    Ok(()) => queued += 1,
+                                    Err(e) => {
+                                        tracing::warn!(id = %search.id, error = %e, "[#983] failed to enqueue alert / advance watermark; leaving watermark in place to retry next run");
+                                    }
                                 }
                             }
-                            Err(e) => {
-                                tracing::warn!(id = %search.id, error = %e, "[#983] failed to enqueue alert / advance watermark; leaving watermark in place to retry next run");
+                            // Nothing new this run: bump ONLY the cadence clock
+                            // (last_run_at) so the frequency window restarts, and
+                            // leave the content watermark where it is — advancing
+                            // it to now() here is the dual-meaning race.
+                            None => {
+                                if let Err(e) = self.repo.mark_saved_search_run(search.id).await {
+                                    tracing::warn!(id = %search.id, error = %e, "[#983] failed to advance cadence clock; will retry next run");
+                                }
                             }
                         }
                         break;

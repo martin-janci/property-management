@@ -97,7 +97,13 @@ impl RealityPortalRepository {
     // `portal_saved_searches` and `search_alert_queue` are not RLS-gated.
     // ========================================================================
 
-    /// All alert-enabled saved searches, oldest-checked first.
+    /// All alert-enabled saved searches, least-recently-run first.
+    ///
+    /// Ordered by the cadence clock (`last_run_at`), not the content watermark
+    /// (`last_matched_at`), since migration 00264 split the two: the worker wants
+    /// to process the searches that are most overdue for a run first, and
+    /// never-run searches (`NULLS FIRST`) ahead of them. Backed by
+    /// `idx_portal_saved_searches_cadence`.
     pub async fn list_alertable_saved_searches<'e, E>(
         &self,
         executor: E,
@@ -109,7 +115,7 @@ impl RealityPortalRepository {
             r#"
             SELECT * FROM portal_saved_searches
             WHERE alerts_enabled = true
-            ORDER BY last_matched_at ASC NULLS FIRST
+            ORDER BY last_run_at ASC NULLS FIRST
             LIMIT 5000
             "#,
         )
@@ -214,48 +220,23 @@ impl RealityPortalRepository {
         Ok(())
     }
 
-    /// Advance a saved search's match watermark (`last_matched_at = now()`) and
-    /// add `new_matches` to its running `match_count`.
+    /// Advance a saved search's content watermark (`last_matched_at`) to an
+    /// **explicit** `matched_at` — always the newest *captured* listing's
+    /// `published_at`, never `now()` — while stamping the cadence clock
+    /// (`last_run_at = now()`) and adding `new_matches` to `match_count`.
     ///
-    /// `match_count` is stored as `bigint` (i64) — see migration 00232 and
-    /// #2814. The pre-widening `int4` column could overflow near `i32::MAX`
-    /// and wedge the search forever once PR #2812 made the advance atomic
-    /// (a failed advance rolls the enqueue back). `bigint` pushes the ceiling
-    /// far past any realistic per-search match volume.
-    pub async fn mark_saved_search_matched<'e, E>(
-        &self,
-        executor: E,
-        id: Uuid,
-        new_matches: i64,
-    ) -> Result<(), SqlxError>
-    where
-        E: Executor<'e, Database = Postgres>,
-    {
-        sqlx::query(
-            r#"
-            UPDATE portal_saved_searches
-            SET last_matched_at = now(),
-                match_count = match_count + $2,
-                updated_at = now()
-            WHERE id = $1
-            "#,
-        )
-        .bind(id)
-        .bind(new_matches)
-        .execute(executor)
-        .await?;
-        Ok(())
-    }
-
-    /// Advance a saved search's match watermark to an **explicit** `matched_at`
-    /// timestamp (rather than `now()`), adding `new_matches` to `match_count`.
+    /// Anchoring the watermark to the captured boundary rather than `now()` is
+    /// the watermark-race fix (migration 00264 + the watermark-semantics finding):
+    /// `now()` is strictly later than the match query's MVCC snapshot, so
+    /// advancing there steps over any listing published in the gap between the
+    /// snapshot and `now()` (both the single-batch race and the cap-induced loss).
+    /// Advancing only to a row the scan actually saw means the next scan
+    /// (`published_at > matched_at`) re-covers that gap. `last_run_at` separately
+    /// carries cadence, so the `alert_frequency` window still restarts.
     ///
-    /// Used by the alert worker's keyset-pagination catch-up: when a scan fills
-    /// the `match_limit` cap, the worker advances the watermark only to the
-    /// newest *captured* listing's `published_at` — not `now()` — so the next
-    /// scan (`published_at > matched_at`) picks up the matches beyond the cap
-    /// instead of stepping over them. Advancing to `now()` there is exactly the
-    /// cap-induced data-loss bug this guards against.
+    /// `match_count` is `bigint` (i64) — see migration 00232 / #2814; the
+    /// pre-widening `int4` could overflow near `i32::MAX` and wedge the search
+    /// once the advance became atomic (a failed advance rolls the enqueue back).
     pub async fn mark_saved_search_matched_at<'e, E>(
         &self,
         executor: E,
@@ -270,6 +251,7 @@ impl RealityPortalRepository {
             r#"
             UPDATE portal_saved_searches
             SET last_matched_at = $3,
+                last_run_at = now(),
                 match_count = match_count + $2,
                 updated_at = now()
             WHERE id = $1
@@ -283,9 +265,62 @@ impl RealityPortalRepository {
         Ok(())
     }
 
+    /// Establish a saved search's content watermark on its **first sighting** by
+    /// the alert worker: stamp both `last_matched_at` (the content watermark) and
+    /// `last_run_at` (the cadence clock) to `now()` without enqueuing anything, so
+    /// matching starts from "now" rather than alerting on the entire
+    /// back-catalogue.
+    ///
+    /// This is the ONE place `last_matched_at` is set to `now()` — a deliberate
+    /// baseline, not a scan boundary. Every subsequent advance anchors the
+    /// watermark to a captured `published_at` via [`mark_saved_search_matched_at`]
+    /// / [`enqueue_and_advance_saved_search_to`].
+    pub async fn establish_saved_search_watermark(&self, id: Uuid) -> Result<(), SqlxError> {
+        sqlx::query(
+            r#"
+            UPDATE portal_saved_searches
+            SET last_matched_at = now(),
+                last_run_at = now(),
+                updated_at = now()
+            WHERE id = $1
+            "#,
+        )
+        .bind(id)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    /// Record that the alert worker ran a due match pass that found **nothing
+    /// new**: bump only the cadence clock (`last_run_at = now()`), leaving the
+    /// content watermark (`last_matched_at`) untouched.
+    ///
+    /// Splitting cadence from the watermark (migration 00264) is what fixes the
+    /// dual-meaning race. A no-match `daily`/`weekly` run must restart its
+    /// frequency window so it doesn't rescan on every poll — but it must NOT
+    /// advance the content watermark to `now()`, which would step over listings
+    /// published between the match query's snapshot and `now()` (silent loss).
+    /// `last_run_at` carries the cadence; `last_matched_at` carries only
+    /// proven-scanned content.
+    pub async fn mark_saved_search_run(&self, id: Uuid) -> Result<(), SqlxError> {
+        sqlx::query(
+            r#"
+            UPDATE portal_saved_searches
+            SET last_run_at = now(),
+                updated_at = now()
+            WHERE id = $1
+            "#,
+        )
+        .bind(id)
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
     /// Atomically enqueue a saved-search alert (when `listing_ids` is non-empty)
-    /// **and** advance the search's match watermark, committing both writes in a
-    /// single transaction.
+    /// **and** advance the search's content watermark to `watermark` — the newest
+    /// captured listing's `published_at` — while stamping the cadence clock, all
+    /// in a single transaction.
     ///
     /// #983 finding: the alert worker used to enqueue and then advance the
     /// watermark as two separate autocommitted statements, discarding the
@@ -301,55 +336,21 @@ impl RealityPortalRepository {
     /// `portal_saved_searches` and `search_alert_queue` are not RLS-gated, so
     /// this runs on a plain pool connection without a tenant/global-read context.
     ///
-    /// Advances the watermark to `now()` — use when the scan is the *final* one
-    /// for the window (fewer matches than the cap, or none). When a scan fills
-    /// the cap and more matches remain, use
-    /// [`enqueue_and_advance_saved_search_to`] so the watermark stops at the
-    /// newest captured listing and the rest are picked up, not dropped.
+    /// `watermark` is ALWAYS the newest captured `published_at` (never `now()`),
+    /// whether the batch filled the `match_limit` cap (more may remain — the next
+    /// scan keyset-paginates `published_at > watermark`) or was the final partial
+    /// batch for the window. Each batch commits atomically, so a crash mid-drain
+    /// resumes from the last committed boundary with no duplicate and no loss.
+    /// A due run that captured no matches uses [`mark_saved_search_run`] instead
+    /// (cadence only, watermark untouched).
     ///
-    /// [`enqueue_and_advance_saved_search_to`]: RealityPortalRepository::enqueue_and_advance_saved_search_to
-    pub async fn enqueue_and_advance_saved_search(
-        &self,
-        saved_search_id: Uuid,
-        user_id: Uuid,
-        listing_ids: &[Uuid],
-    ) -> Result<(), SqlxError> {
-        self.enqueue_and_advance_inner(saved_search_id, user_id, listing_ids, None)
-            .await
-    }
-
-    /// Like [`enqueue_and_advance_saved_search`], but advances the watermark to
-    /// an explicit `watermark` timestamp instead of `now()`.
-    ///
-    /// This is the keyset-pagination half of the cap-induced data-loss fix: when
-    /// a scan fills the `match_limit` cap, the worker enqueues the captured batch
-    /// and advances the watermark only to the newest captured listing's
-    /// `published_at`, so the next scan (`published_at > watermark`) resumes
-    /// exactly where this batch ended — covering the matches beyond the cap
-    /// rather than stepping past them. Each batch commits atomically, so a crash
-    /// mid-drain resumes from the last committed boundary (no duplicate, no loss).
-    ///
-    /// [`enqueue_and_advance_saved_search`]: RealityPortalRepository::enqueue_and_advance_saved_search
+    /// [`mark_saved_search_run`]: RealityPortalRepository::mark_saved_search_run
     pub async fn enqueue_and_advance_saved_search_to(
         &self,
         saved_search_id: Uuid,
         user_id: Uuid,
         listing_ids: &[Uuid],
         watermark: DateTime<Utc>,
-    ) -> Result<(), SqlxError> {
-        self.enqueue_and_advance_inner(saved_search_id, user_id, listing_ids, Some(watermark))
-            .await
-    }
-
-    /// Shared transactional body: enqueue the batch (when non-empty) and advance
-    /// the watermark — to `watermark` when `Some`, otherwise `now()` — committing
-    /// both writes together.
-    async fn enqueue_and_advance_inner(
-        &self,
-        saved_search_id: Uuid,
-        user_id: Uuid,
-        listing_ids: &[Uuid],
-        watermark: Option<DateTime<Utc>>,
     ) -> Result<(), SqlxError> {
         let mut tx = self.pool.begin().await?;
         // Enqueue first, then advance — same ordering as the (now-atomic) worker.
@@ -364,16 +365,8 @@ impl RealityPortalRepository {
             .await?;
         }
         let new_matches = listing_ids.len() as i64;
-        match watermark {
-            Some(ts) => {
-                self.mark_saved_search_matched_at(&mut *tx, saved_search_id, new_matches, ts)
-                    .await?
-            }
-            None => {
-                self.mark_saved_search_matched(&mut *tx, saved_search_id, new_matches)
-                    .await?
-            }
-        }
+        self.mark_saved_search_matched_at(&mut *tx, saved_search_id, new_matches, watermark)
+            .await?;
         tx.commit().await?;
         Ok(())
     }
