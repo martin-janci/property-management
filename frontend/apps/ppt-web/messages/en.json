@@ -2412,6 +2412,7 @@
       "nextStep5": "A resolution will be proposed and tracked",
       "filing": "Filing…",
       "submit": "File Dispute",
+      "discardConfirm": "Discard this dispute? Your saved draft will be removed.",
       "types": {
         "noise": "Noise",
         "noiseDesc": "Excessive noise, disturbances, quiet hours violations",

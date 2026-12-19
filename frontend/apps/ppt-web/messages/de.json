@@ -2412,6 +2412,7 @@
       "nextStep5": "Eine Lösung wird vorgeschlagen und nachverfolgt",
       "filing": "Wird eingereicht…",
       "submit": "Streitigkeit einreichen",
+      "discardConfirm": "Diese Streitigkeit verwerfen? Ihr gespeicherter Entwurf wird entfernt.",
       "types": {
         "noise": "Lärm",
         "noiseDesc": "Übermäßiger Lärm, Störungen, Verstöße gegen die Ruhezeiten",

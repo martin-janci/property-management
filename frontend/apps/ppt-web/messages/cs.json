@@ -2458,6 +2458,7 @@
       "nextStep5": "Bude navrženo řešení a sledováno jeho plnění",
       "filing": "Podává se…",
       "submit": "Podat spor",
+      "discardConfirm": "Zahodit tento spor? Váš uložený návrh bude odstraněn.",
       "types": {
         "noise": "Hluk",
         "noiseDesc": "Nadměrný hluk, rušení, porušování nočního klidu",

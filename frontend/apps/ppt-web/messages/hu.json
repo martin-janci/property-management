@@ -2412,6 +2412,7 @@
       "nextStep5": "Megoldási javaslat születik, amelynek teljesítését nyomon követjük",
       "filing": "Benyújtás…",
       "submit": "Vita benyújtása",
+      "discardConfirm": "Elveti ezt a vitát? A mentett piszkozat törlődik.",
       "types": {
         "noise": "Zaj",
         "noiseDesc": "Túlzott zaj, zavarás, a csendes órák megsértése",

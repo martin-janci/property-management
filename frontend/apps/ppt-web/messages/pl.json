@@ -2458,6 +2458,7 @@
       "nextStep5": "Zostanie zaproponowane rozwiązanie, którego realizacja będzie monitorowana",
       "filing": "Zgłaszanie…",
       "submit": "Złóż spór",
+      "discardConfirm": "Odrzucić ten spór? Zapisany szkic zostanie usunięty.",
       "types": {
         "noise": "Hałas",
         "noiseDesc": "Nadmierny hałas, zakłócanie spokoju, naruszanie ciszy nocnej",
