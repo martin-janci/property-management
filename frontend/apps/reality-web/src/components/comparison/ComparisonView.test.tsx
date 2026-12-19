@@ -197,6 +197,74 @@ describe('ComparisonView — shape guard on malformed comparison entries', () =>
   });
 });
 
+describe('ComparisonView — currency-match guard keys off the effective display currency', () => {
+  it('does not warn about "different currencies" when codes differ only by case', async () => {
+    // Bug (`code-review-reality-web-compare-label-currency-guard`):
+    // `currenciesMatch()` compared the raw `currency` strings, but ISO-4217
+    // codes are case-insensitive and the price formatter (Intl.NumberFormat)
+    // renders 'eur' and 'EUR' identically as €. The raw-string compare saw
+    // 'eur' !== 'EUR', falsely tripped the "different currencies" warning
+    // label, and disabled price-best highlighting even though both listings
+    // price in the SAME currency.
+    seed([makeListing('a', 100000, 60, 'eur'), makeListing('b', 200000, 80, 'EUR')]);
+
+    const { container } = render(
+      <ComparisonProvider>
+        <ComparisonView />
+      </ComparisonProvider>
+    );
+
+    await waitFor(() => expect(container.querySelector('table')).toBeTruthy());
+
+    // Same effective currency → no mismatch warning.
+    expect(container.querySelector('.currency-warning')).toBeNull();
+
+    // ...and price highlighting stays enabled: the cheaper listing (A) wins.
+    const priceRow = container.querySelectorAll('tbody tr')[0];
+    const priceCells = priceRow.querySelectorAll('td.value-cell');
+    expect(priceCells).toHaveLength(2);
+    expect(priceCells[0].className).toContain('highlight-best');
+  });
+
+  it('does not warn when an invalid currency code falls back to the same default as a valid one', async () => {
+    // '€' is not a well-formed ISO-4217 code, so the formatter degrades it to
+    // the default EUR — the very currency the 'EUR' listing renders in. The
+    // warning (and the disabled highlight) must reflect the *effective* display
+    // currency the user sees, not the raw code, or it misleads the user about
+    // currencies that in fact match.
+    seed([makeListing('a', 100000, 60, '€'), makeListing('b', 200000, 80, 'EUR')]);
+
+    const { container } = render(
+      <ComparisonProvider>
+        <ComparisonView />
+      </ComparisonProvider>
+    );
+
+    await waitFor(() => expect(container.querySelector('table')).toBeTruthy());
+    expect(container.querySelector('.currency-warning')).toBeNull();
+  });
+
+  it('still warns and disables price highlighting for genuinely different currencies', async () => {
+    // Guard-rail: the normalization must not swallow a real multi-currency
+    // comparison. 'EUR' vs 'USD' are different → warning shown, price highlight
+    // suppressed.
+    seed([makeListing('a', 100000, 60, 'EUR'), makeListing('b', 200000, 80, 'USD')]);
+
+    const { container } = render(
+      <ComparisonProvider>
+        <ComparisonView />
+      </ComparisonProvider>
+    );
+
+    await waitFor(() => expect(container.querySelector('table')).toBeTruthy());
+    expect(container.querySelector('.currency-warning')).not.toBeNull();
+
+    const priceRow = container.querySelectorAll('tbody tr')[0];
+    const priceCells = priceRow.querySelectorAll('td.value-cell');
+    expect(priceCells[0].className).not.toContain('highlight-best');
+  });
+});
+
 describe('ComparisonView — sentinel (not "NaN") for untrusted numeric fields', () => {
   it('renders "-" instead of "NaN" in the price + price-per-m² rows for a non-numeric price', async () => {
     // Bug (`code-review-reality-web-comparison-unchecked-cast`): the `price`
