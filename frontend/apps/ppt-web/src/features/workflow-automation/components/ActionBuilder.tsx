@@ -106,6 +106,16 @@ export function ActionBuilder({ actions, onChange, disabled }: ActionBuilderProp
     return actionTypes.find((a) => a.value === type)?.icon ?? '⚙️';
   };
 
+  // The action's underlying type is shown as a muted secondary label (distinct
+  // from `action.name`, which can be a custom name stored on an existing rule).
+  // Route it through the existing `typeXxx` i18n keys instead of the old
+  // `type.replace(/_/g, ' ')` string surgery, which rendered an English-only
+  // label ("send notification") to every locale.
+  const getActionTypeLabel = (type: ActionType) => {
+    const labelKey = actionTypes.find((a) => a.value === type)?.labelKey;
+    return labelKey ? t(labelKey) : type.replace(/_/g, ' ');
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -165,9 +175,7 @@ export function ActionBuilder({ actions, onChange, disabled }: ActionBuilderProp
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-2">
                   <h4 className="font-medium text-gray-900">{action.name}</h4>
-                  <span className="text-xs text-gray-400 capitalize">
-                    {action.type.replace(/_/g, ' ')}
-                  </span>
+                  <span className="text-xs text-gray-400">{getActionTypeLabel(action.type)}</span>
                 </div>
 
                 {/* Action-specific config UI */}
