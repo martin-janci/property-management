@@ -77,7 +77,41 @@
       "successTitle": "Wzmożona należyta staranność rozpoczęta",
       "successMessage": "Wzmożona należyta staranność została pomyślnie rozpoczęta.",
       "errorTitle": "Nie udało się rozpocząć EDD",
-      "errorMessage": "Nie udało się rozpocząć EDD. Spróbuj ponownie."
+      "errorMessage": "Nie udało się rozpocząć EDD. Spróbuj ponownie.",
+      "card": {
+        "title": "Wzmożona należyta staranność",
+        "status": {
+          "required": "Wymagane",
+          "in_progress": "W toku",
+          "pending_documents": "Oczekujące dokumenty",
+          "under_review": "W trakcie przeglądu",
+          "completed": "Zakończone",
+          "expired": "Wygasłe"
+        },
+        "initiated": "Rozpoczęto: {{date}}",
+        "nextReview": "Następny przegląd: {{date}}",
+        "sourceInformation": "Informacje o źródle",
+        "sourceOfWealth": "Źródło majątku",
+        "sourceOfFunds": "Źródło środków",
+        "notDocumented": "Nieudokumentowane",
+        "requiredDocuments": "Wymagane dokumenty",
+        "documentsReceived": "Otrzymane dokumenty",
+        "docStatus": {
+          "pending": "Oczekuje na weryfikację",
+          "verified": "Zweryfikowane",
+          "rejected": "Odrzucone",
+          "expired": "Wygasłe"
+        },
+        "expires": "Wygasa: {{date}}",
+        "verify": "Zweryfikuj",
+        "pendingDocuments": "Oczekujące dokumenty",
+        "complianceNotes": "Notatki dotyczące zgodności",
+        "noNotes": "Brak zapisanych notatek dotyczących zgodności.",
+        "uploadDocument": "Prześlij dokument",
+        "addNote": "Dodaj notatkę",
+        "completeEdd": "Zakończ EDD",
+        "completedOn": "Zakończono dnia {{date}}"
+      }
     },
     "review": {
       "title": "Przejrzyj ocenę",

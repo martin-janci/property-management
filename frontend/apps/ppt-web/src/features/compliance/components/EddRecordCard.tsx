@@ -5,6 +5,7 @@
  */
 
 import type React from 'react';
+import { useTranslation } from 'react-i18next';
 
 export type EddStatus =
   | 'required'
@@ -60,40 +61,6 @@ export interface EddRecordCardProps {
   isManager?: boolean;
 }
 
-const getStatusLabel = (status: EddStatus): string => {
-  switch (status) {
-    case 'required':
-      return 'Required';
-    case 'in_progress':
-      return 'In Progress';
-    case 'pending_documents':
-      return 'Pending Documents';
-    case 'under_review':
-      return 'Under Review';
-    case 'completed':
-      return 'Completed';
-    case 'expired':
-      return 'Expired';
-    default:
-      return status;
-  }
-};
-
-const getDocStatusLabel = (status: DocumentVerificationStatus): string => {
-  switch (status) {
-    case 'pending':
-      return 'Pending Verification';
-    case 'verified':
-      return 'Verified';
-    case 'rejected':
-      return 'Rejected';
-    case 'expired':
-      return 'Expired';
-    default:
-      return status;
-  }
-};
-
 const formatDate = (dateStr: string): string => {
   return new Date(dateStr).toLocaleDateString('en-GB', {
     year: 'numeric',
@@ -120,6 +87,7 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
   showActions = true,
   isManager = false,
 }) => {
+  const { t } = useTranslation();
   const pendingDocs = record.documents_requested.filter(
     (docType) => !record.documents_received.some((d) => d.document_type === docType)
   );
@@ -133,42 +101,44 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
     <div className="edd-record-card">
       <div className="edd-record-header">
         <div className="edd-record-title">
-          <h3>Enhanced Due Diligence</h3>
+          <h3>{t('aml.edd.card.title')}</h3>
           <span className={`edd-status-badge ${record.status}`}>
-            {getStatusLabel(record.status)}
+            {t(`aml.edd.card.status.${record.status}`)}
           </span>
         </div>
         <div className="edd-record-meta">
-          <span>Initiated: {formatDate(record.initiated_at)}</span>
+          <span>{t('aml.edd.card.initiated', { date: formatDate(record.initiated_at) })}</span>
           {record.next_review_date && (
-            <span>Next Review: {formatDate(record.next_review_date)}</span>
+            <span>
+              {t('aml.edd.card.nextReview', { date: formatDate(record.next_review_date) })}
+            </span>
           )}
         </div>
       </div>
 
       {/* Source of Wealth/Funds */}
       <div className="edd-sources-section">
-        <h4>Source Information</h4>
+        <h4>{t('aml.edd.card.sourceInformation')}</h4>
         <div className="edd-sources-grid">
           <div className="edd-source-item">
-            <label>Source of Wealth</label>
-            <p>{record.source_of_wealth || 'Not documented'}</p>
+            <label>{t('aml.edd.card.sourceOfWealth')}</label>
+            <p>{record.source_of_wealth || t('aml.edd.card.notDocumented')}</p>
           </div>
           <div className="edd-source-item">
-            <label>Source of Funds</label>
-            <p>{record.source_of_funds || 'Not documented'}</p>
+            <label>{t('aml.edd.card.sourceOfFunds')}</label>
+            <p>{record.source_of_funds || t('aml.edd.card.notDocumented')}</p>
           </div>
         </div>
       </div>
 
       {/* Documents Section */}
       <div className="edd-documents-section">
-        <h4>Required Documents</h4>
+        <h4>{t('aml.edd.card.requiredDocuments')}</h4>
 
         {/* Documents Received */}
         {record.documents_received.length > 0 && (
           <div className="edd-documents-received">
-            <h5>Documents Received</h5>
+            <h5>{t('aml.edd.card.documentsReceived')}</h5>
             <ul className="edd-documents-list">
               {record.documents_received.map((doc) => (
                 <li key={doc.id} className={`edd-document-item ${doc.verification_status}`}>
@@ -178,11 +148,11 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
                     </span>
                     <span className="edd-document-filename">{doc.original_filename}</span>
                     <span className={`edd-document-status ${doc.verification_status}`}>
-                      {getDocStatusLabel(doc.verification_status)}
+                      {t(`aml.edd.card.docStatus.${doc.verification_status}`)}
                     </span>
                     {doc.expiry_date && (
                       <span className="edd-document-expiry">
-                        Expires: {formatDate(doc.expiry_date)}
+                        {t('aml.edd.card.expires', { date: formatDate(doc.expiry_date) })}
                       </span>
                     )}
                   </div>
@@ -192,7 +162,7 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
                       className="edd-verify-button"
                       onClick={() => onVerifyDocument(record.id, doc.id)}
                     >
-                      Verify
+                      {t('aml.edd.card.verify')}
                     </button>
                   )}
                 </li>
@@ -204,7 +174,7 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
         {/* Pending Documents */}
         {pendingDocs.length > 0 && (
           <div className="edd-documents-pending">
-            <h5>Pending Documents</h5>
+            <h5>{t('aml.edd.card.pendingDocuments')}</h5>
             <ul className="edd-pending-list">
               {pendingDocs.map((docType, index) => (
                 <li key={index} className="edd-pending-item">
@@ -219,7 +189,7 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
 
       {/* Compliance Notes */}
       <div className="edd-notes-section">
-        <h4>Compliance Notes</h4>
+        <h4>{t('aml.edd.card.complianceNotes')}</h4>
         {record.compliance_notes.length > 0 ? (
           <ul className="edd-notes-list">
             {record.compliance_notes.map((note) => (
@@ -233,7 +203,7 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
             ))}
           </ul>
         ) : (
-          <p className="edd-no-notes">No compliance notes recorded.</p>
+          <p className="edd-no-notes">{t('aml.edd.card.noNotes')}</p>
         )}
       </div>
 
@@ -246,7 +216,7 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
               className="edd-action-button secondary"
               onClick={() => onUploadDocument(record.id)}
             >
-              Upload Document
+              {t('aml.edd.card.uploadDocument')}
             </button>
           )}
           {isManager && onAddNote && (
@@ -255,7 +225,7 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
               className="edd-action-button secondary"
               onClick={() => onAddNote(record.id)}
             >
-              Add Note
+              {t('aml.edd.card.addNote')}
             </button>
           )}
           {isManager && canComplete && onComplete && (
@@ -264,7 +234,7 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
               className="edd-action-button primary"
               onClick={() => onComplete(record.id)}
             >
-              Complete EDD
+              {t('aml.edd.card.completeEdd')}
             </button>
           )}
         </div>
@@ -273,7 +243,7 @@ export const EddRecordCard: React.FC<EddRecordCardProps> = ({
       {/* Completed Info */}
       {record.completed_at && (
         <div className="edd-completed-info">
-          <span>Completed on {formatDate(record.completed_at)}</span>
+          <span>{t('aml.edd.card.completedOn', { date: formatDate(record.completed_at) })}</span>
         </div>
       )}
     </div>

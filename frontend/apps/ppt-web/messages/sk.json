@@ -77,7 +77,41 @@
       "successTitle": "Rozšírená hĺbková kontrola spustená",
       "successMessage": "Rozšírená hĺbková kontrola bola úspešne spustená.",
       "errorTitle": "Nepodarilo sa spustiť EDD",
-      "errorMessage": "Nepodarilo sa spustiť EDD. Skúste to znova."
+      "errorMessage": "Nepodarilo sa spustiť EDD. Skúste to znova.",
+      "card": {
+        "title": "Rozšírená hĺbková kontrola",
+        "status": {
+          "required": "Vyžaduje sa",
+          "in_progress": "Prebieha",
+          "pending_documents": "Čakajúce dokumenty",
+          "under_review": "Posudzuje sa",
+          "completed": "Dokončené",
+          "expired": "Expirované"
+        },
+        "initiated": "Začaté: {{date}}",
+        "nextReview": "Ďalšia kontrola: {{date}}",
+        "sourceInformation": "Informácie o zdroji",
+        "sourceOfWealth": "Zdroj majetku",
+        "sourceOfFunds": "Zdroj finančných prostriedkov",
+        "notDocumented": "Nezdokumentované",
+        "requiredDocuments": "Požadované dokumenty",
+        "documentsReceived": "Prijaté dokumenty",
+        "docStatus": {
+          "pending": "Čaká na overenie",
+          "verified": "Overené",
+          "rejected": "Zamietnuté",
+          "expired": "Expirované"
+        },
+        "expires": "Platnosť do: {{date}}",
+        "verify": "Overiť",
+        "pendingDocuments": "Čakajúce dokumenty",
+        "complianceNotes": "Poznámky k súladu",
+        "noNotes": "Nie sú zaznamenané žiadne poznámky k súladu.",
+        "uploadDocument": "Nahrať dokument",
+        "addNote": "Pridať poznámku",
+        "completeEdd": "Dokončiť EDD",
+        "completedOn": "Dokončené dňa {{date}}"
+      }
     },
     "review": {
       "title": "Preskúmať hodnotenie",

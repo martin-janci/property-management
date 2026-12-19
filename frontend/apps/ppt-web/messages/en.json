@@ -77,7 +77,41 @@
       "successTitle": "Enhanced Due Diligence initiated",
       "successMessage": "Enhanced Due Diligence initiated successfully.",
       "errorTitle": "Failed to initiate EDD",
-      "errorMessage": "Failed to initiate EDD. Please try again."
+      "errorMessage": "Failed to initiate EDD. Please try again.",
+      "card": {
+        "title": "Enhanced Due Diligence",
+        "status": {
+          "required": "Required",
+          "in_progress": "In Progress",
+          "pending_documents": "Pending Documents",
+          "under_review": "Under Review",
+          "completed": "Completed",
+          "expired": "Expired"
+        },
+        "initiated": "Initiated: {{date}}",
+        "nextReview": "Next Review: {{date}}",
+        "sourceInformation": "Source Information",
+        "sourceOfWealth": "Source of Wealth",
+        "sourceOfFunds": "Source of Funds",
+        "notDocumented": "Not documented",
+        "requiredDocuments": "Required Documents",
+        "documentsReceived": "Documents Received",
+        "docStatus": {
+          "pending": "Pending Verification",
+          "verified": "Verified",
+          "rejected": "Rejected",
+          "expired": "Expired"
+        },
+        "expires": "Expires: {{date}}",
+        "verify": "Verify",
+        "pendingDocuments": "Pending Documents",
+        "complianceNotes": "Compliance Notes",
+        "noNotes": "No compliance notes recorded.",
+        "uploadDocument": "Upload Document",
+        "addNote": "Add Note",
+        "completeEdd": "Complete EDD",
+        "completedOn": "Completed on {{date}}"
+      }
     },
     "review": {
       "title": "Review Assessment",
