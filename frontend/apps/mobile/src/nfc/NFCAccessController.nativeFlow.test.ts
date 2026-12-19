@@ -26,6 +26,7 @@
  */
 import { NativeModules, Platform, Vibration } from 'react-native';
 
+import { initNfcTestI18n } from './testI18n';
 import type { NFCCredential, NFCHardwareState } from './types';
 
 interface NativeNFCMock {
@@ -128,6 +129,13 @@ async function makeReadyController(
 function seedActiveCredential(controller: Controller, id: string | null): void {
   (controller as unknown as { activeCredentialId: string | null }).activeCredentialId = id;
 }
+
+// The controller localizes its result/state copy and the Wallet pass
+// description through the i18next singleton; initialise the real bundles so the
+// English assertions below hold.
+beforeAll(async () => {
+  await initNfcTestI18n();
+});
 
 beforeEach(() => {
   for (const fn of Object.values(nfc)) {

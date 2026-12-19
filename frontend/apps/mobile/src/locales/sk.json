@@ -1109,5 +1109,30 @@
   },
   "tour": {
     "skip": "Preskočiť prehliadku"
+  },
+  "nfc": {
+    "state": {
+      "unsupported": "NFC nie je na tomto zariadení podporované",
+      "disabled": "NFC je vypnuté. Zapnite ho v Nastaveniach",
+      "ready": "Pripravené na vstup do budovy",
+      "reading": "Priložte k čítačke…",
+      "transmitting": "Prenášam poverenie…",
+      "error": "Chyba NFC. Skúste to znova"
+    },
+    "access": {
+      "noActiveCredential": "Žiadne aktívne poverenie",
+      "credentialNotFound": "Poverenie sa nenašlo",
+      "transmitFailed": "Prenos poverenia zlyhal",
+      "transmitError": "Chyba prenosu NFC",
+      "credentialStatus": "Stav poverenia: {{status}}",
+      "credentialExpired": "Platnosť poverenia vypršala",
+      "accessPointNotAuthorized": "Prístupový bod nie je autorizovaný",
+      "timeRestricted": "Prístup v tomto čase nie je povolený",
+      "granted": "Prístup povolený: {{name}}",
+      "unknownAccessPoint": "Neznámy"
+    },
+    "wallet": {
+      "passDescription": "Vstup do {{building}}"
+    }
   }
 }

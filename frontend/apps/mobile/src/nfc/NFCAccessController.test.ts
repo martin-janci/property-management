@@ -27,6 +27,7 @@
  */
 import { NFCAccessController } from './NFCAccessController';
 import type { NFCCredentialManager } from './NFCCredentialManager';
+import { initNfcTestI18n } from './testI18n';
 import type { AccessPoint, CredentialStatus, NFCCredential, TimeRestriction } from './types';
 
 const API_BASE_URL = 'http://localhost:8080';
@@ -105,6 +106,13 @@ async function tap(options: {
   const result = await controller.handleTap(accessPointId, accessPointName);
   return { controller, manager, result, getById, logSpy, usageSpy };
 }
+
+// The controller localizes its result/state copy through the i18next singleton
+// (jest mocks `../i18n` away, so initialise the real bundles here); assertions
+// below pin the English output.
+beforeAll(async () => {
+  await initNfcTestI18n();
+});
 
 afterEach(() => {
   jest.restoreAllMocks();

@@ -1101,5 +1101,30 @@
   },
   "tour": {
     "skip": "Tour überspringen"
+  },
+  "nfc": {
+    "state": {
+      "unsupported": "NFC wird auf diesem Gerät nicht unterstützt",
+      "disabled": "NFC ist deaktiviert. Aktivieren Sie es in den Einstellungen",
+      "ready": "Bereit für den Gebäudezugang",
+      "reading": "An das Lesegerät halten…",
+      "transmitting": "Berechtigung wird übertragen…",
+      "error": "NFC-Fehler. Bitte erneut versuchen"
+    },
+    "access": {
+      "noActiveCredential": "Keine aktive Berechtigung",
+      "credentialNotFound": "Berechtigung nicht gefunden",
+      "transmitFailed": "Übertragung der Berechtigung fehlgeschlagen",
+      "transmitError": "NFC-Übertragungsfehler",
+      "credentialStatus": "Berechtigungsstatus: {{status}}",
+      "credentialExpired": "Berechtigung ist abgelaufen",
+      "accessPointNotAuthorized": "Zugangspunkt nicht autorisiert",
+      "timeRestricted": "Zugang zu dieser Zeit nicht erlaubt",
+      "granted": "Zugang gewährt: {{name}}",
+      "unknownAccessPoint": "Unbekannt"
+    },
+    "wallet": {
+      "passDescription": "Zugang {{building}}"
+    }
   }
 }

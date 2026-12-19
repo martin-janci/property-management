@@ -25,6 +25,7 @@
  * vulnerable code and pass against the fix.
  */
 import { NFCAccessController } from './NFCAccessController';
+import { initNfcTestI18n } from './testI18n';
 import type { AccessAttemptResult, NFCCredential } from './types';
 
 /** An active credential that expired at the given instant. */
@@ -66,6 +67,12 @@ function fetchWithServerDate(serverIso: string): jest.Mock {
     json: async () => ({ credentials: [] }),
   }));
 }
+
+// Initialise i18next (real bundles) before the fake-timer beforeEach so the
+// controller's localized `message` resolves to English for the assertions.
+beforeAll(async () => {
+  await initNfcTestI18n();
+});
 
 describe('NFCAccessController expiry — server-authoritative clock', () => {
   const VALID_UNTIL = '2024-01-01T00:00:00.000Z';
