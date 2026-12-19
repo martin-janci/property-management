@@ -246,6 +246,84 @@ describe('FileDisputePage', () => {
   });
 });
 
+// ── Discard / cancel: the Cancel + Back controls must actually abandon the
+// in-progress dispute — confirm when there is unsaved work, then drop the
+// auto-saved draft so a cancelled dispute is not silently restored next time.
+// Before the fix these controls only navigated away and left the draft behind,
+// so "cancelling" quietly kept the state it appeared to discard. ──
+describe('FileDisputePage · discard / cancel', () => {
+  const DRAFT_KEY = 'ppt-dispute-filing-draft';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('leaves immediately without a prompt when nothing has been entered', () => {
+    const confirmSpy = vi.spyOn(window, 'confirm');
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /^cancel$/i }));
+
+    expect(confirmSpy).not.toHaveBeenCalled();
+    expect(mockNavigate).toHaveBeenCalledWith('/disputes');
+  });
+
+  it('asks for confirmation once the form is dirty and stays put when declined', () => {
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    renderPage();
+
+    fireEvent.change(screen.getByLabelText(/^subject/i), {
+      target: { value: 'Half-written dispute subject' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: /^cancel$/i }));
+
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('clears the saved draft and navigates away when the discard is confirmed', () => {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({
+        values: { type: 'noise', subject: 'Recovered subject', description: '', unitId: '' },
+        savedAt: Date.now(),
+      })
+    );
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderPage();
+
+    // A restored draft counts as in-progress work, so discarding must confirm.
+    fireEvent.click(screen.getByRole('button', { name: /^cancel$/i }));
+
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('/disputes');
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+  });
+
+  it('discards via the Back link through the same confirm-then-clear path', () => {
+    localStorage.setItem(
+      DRAFT_KEY,
+      JSON.stringify({
+        values: { type: 'noise', subject: 'Recovered subject', description: '', unitId: '' },
+        savedAt: Date.now(),
+      })
+    );
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    renderPage();
+
+    fireEvent.click(screen.getByRole('button', { name: /back to disputes/i }));
+
+    expect(confirmSpy).toHaveBeenCalledTimes(1);
+    expect(mockNavigate).toHaveBeenCalledWith('/disputes');
+    expect(localStorage.getItem(DRAFT_KEY)).toBeNull();
+  });
+});
+
 // ── AC-4: draft auto-save ──
 describe('FileDisputePage · draft auto-save', () => {
   const DRAFT_KEY = 'ppt-dispute-filing-draft';
