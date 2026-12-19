@@ -58,9 +58,13 @@ export function PendingBookingsPage() {
           limit: PAGE_SIZE,
           offset,
         }),
-        listFacilities(buildingId).catch(
-          (): Awaited<ReturnType<typeof listFacilities>> => ({ items: [], total: 0 })
-        ),
+        listFacilities(buildingId).catch((error): Awaited<ReturnType<typeof listFacilities>> => {
+          // Degrade gracefully — the pending bookings still render without
+          // resolved names — but don't swallow the failure silently: log it
+          // so the outage leaves a trace like every other path in this page.
+          console.error('Failed to resolve facility names for pending bookings:', error);
+          return { items: [], total: 0 };
+        }),
       ]);
       if (requestId !== requestSeq.current) return;
       const names = new Map(
