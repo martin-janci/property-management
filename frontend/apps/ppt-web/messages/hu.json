@@ -1,4 +1,36 @@
 {
+  "complianceDashboard": {
+    "title": "Megfelelőségi irányítópult",
+    "subtitle": "Kövesse nyomon a kormányzati portálokra történő beküldéseket és a megfelelőségi állapotot",
+    "newSubmission": "Új beküldés",
+    "overview": "Áttekintés",
+    "upcomingDeadlines": "Közelgő határidők",
+    "pendingSubmissions": "Függőben lévő beküldések ({{total}})",
+    "selectAllValidated": "Az összes érvényesített kijelölése",
+    "submitting": "Beküldés folyamatban...",
+    "submitSelected": "Kijelöltek beküldése ({{selected}})",
+    "batchSubmitFailed": "A kötegelt beküldés sikertelen",
+    "view": "Megtekintés",
+    "empty": {
+      "title": "Minden kész!",
+      "description": "Jelenleg nincsenek függőben lévő beküldések."
+    },
+    "table": {
+      "reference": "Hivatkozás",
+      "type": "Típus",
+      "period": "Időszak",
+      "status": "Állapot",
+      "actions": "Műveletek"
+    },
+    "stats": {
+      "totalConnections": "Összes kapcsolat",
+      "activeConnections": "Aktív kapcsolatok",
+      "totalSubmissions": "Összes beküldés",
+      "thisMonth": "Ebben a hónapban",
+      "pendingSubmissions": "Függőben lévő beküldések",
+      "rejected": "Elutasítva"
+    }
+  },
   "aml": {
     "dashboard": {
       "title": "AML megfelelőségi irányítópult",

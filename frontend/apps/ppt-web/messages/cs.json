@@ -1,4 +1,36 @@
 {
+  "complianceDashboard": {
+    "title": "Panel shody",
+    "subtitle": "Sledujte podání na vládní portály a stav shody",
+    "newSubmission": "Nové podání",
+    "overview": "Přehled",
+    "upcomingDeadlines": "Nadcházející termíny",
+    "pendingSubmissions": "Čekající podání ({{total}})",
+    "selectAllValidated": "Vybrat všechna ověřená",
+    "submitting": "Odesílá se...",
+    "submitSelected": "Odeslat vybrané ({{selected}})",
+    "batchSubmitFailed": "Hromadné odeslání selhalo",
+    "view": "Zobrazit",
+    "empty": {
+      "title": "Vše vyřízeno!",
+      "description": "Momentálně nejsou žádná čekající podání."
+    },
+    "table": {
+      "reference": "Reference",
+      "type": "Typ",
+      "period": "Období",
+      "status": "Stav",
+      "actions": "Akce"
+    },
+    "stats": {
+      "totalConnections": "Celková připojení",
+      "activeConnections": "Aktivní připojení",
+      "totalSubmissions": "Celková podání",
+      "thisMonth": "Tento měsíc",
+      "pendingSubmissions": "Čekající podání",
+      "rejected": "Zamítnuto"
+    }
+  },
   "aml": {
     "dashboard": {
       "title": "Dashboard souladu AML",

@@ -4,7 +4,9 @@
  */
 
 import type { GovernmentPortalStats, RegulatorySubmission } from '@ppt/api-client';
+import { formatDate as formatDateShared } from '@ppt/shared';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ComplianceDashboardWidget } from '../components/ComplianceDashboardWidget';
 import { DeadlineCountdown } from '../components/DeadlineCountdown';
 import { SubmissionStatusBadge } from '../components/SubmissionStatusBadge';
@@ -26,6 +28,7 @@ export function ComplianceDashboardPage({
   onNavigateToNewSubmission,
   onBatchSubmit,
 }: ComplianceDashboardPageProps) {
+  const { t } = useTranslation();
   const [selectedSubmissions, setSelectedSubmissions] = useState<string[]>([]);
   const [isBatchSubmitting, setIsBatchSubmitting] = useState(false);
   const [batchError, setBatchError] = useState<string | null>(null);
@@ -57,19 +60,15 @@ export function ComplianceDashboardPage({
       await onBatchSubmit(selectedSubmissions);
       setSelectedSubmissions([]);
     } catch (err) {
-      setBatchError(err instanceof Error ? err.message : 'Batch submission failed');
+      setBatchError(
+        err instanceof Error ? err.message : t('complianceDashboard.batchSubmitFailed')
+      );
     } finally {
       setIsBatchSubmitting(false);
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    });
-  };
+  const formatDate = (dateString: string) => formatDateShared(dateString);
 
   const validatedSubmissions = pendingSubmissions.filter((s) => s.status === 'validated');
 
@@ -102,10 +101,8 @@ export function ComplianceDashboardPage({
       {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Compliance Dashboard</h1>
-          <p className="mt-1 text-gray-500">
-            Monitor government portal submissions and compliance status
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('complianceDashboard.title')}</h1>
+          <p className="mt-1 text-gray-500">{t('complianceDashboard.subtitle')}</p>
         </div>
         <button
           type="button"
@@ -121,20 +118,24 @@ export function ComplianceDashboardPage({
           >
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
           </svg>
-          New Submission
+          {t('complianceDashboard.newSubmission')}
         </button>
       </div>
 
       {/* Statistics */}
       <section className="mb-8">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Overview</h2>
+        <h2 className="text-lg font-semibold text-gray-900 mb-4">
+          {t('complianceDashboard.overview')}
+        </h2>
         <ComplianceDashboardWidget stats={stats} />
       </section>
 
       {/* Upcoming Deadlines */}
       {stats.upcomingDueDates.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">Upcoming Deadlines</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">
+            {t('complianceDashboard.upcomingDeadlines')}
+          </h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {stats.upcomingDueDates.map((deadline) => (
               <DeadlineCountdown
@@ -152,7 +153,7 @@ export function ComplianceDashboardPage({
       <section>
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-semibold text-gray-900">
-            Pending Submissions ({pendingSubmissions.length})
+            {t('complianceDashboard.pendingSubmissions', { total: pendingSubmissions.length })}
           </h2>
           {validatedSubmissions.length > 0 && (
             <div className="flex items-center gap-3">
@@ -166,7 +167,7 @@ export function ComplianceDashboardPage({
                   onChange={handleSelectAll}
                   className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                 />
-                Select all validated
+                {t('complianceDashboard.selectAllValidated')}
               </label>
               <button
                 type="button"
@@ -196,7 +197,7 @@ export function ComplianceDashboardPage({
                         d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                       />
                     </svg>
-                    Submitting...
+                    {t('complianceDashboard.submitting')}
                   </>
                 ) : (
                   <>
@@ -214,7 +215,9 @@ export function ComplianceDashboardPage({
                         d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
                       />
                     </svg>
-                    Submit Selected ({selectedSubmissions.length})
+                    {t('complianceDashboard.submitSelected', {
+                      selected: selectedSubmissions.length,
+                    })}
                   </>
                 )}
               </button>
@@ -261,8 +264,10 @@ export function ComplianceDashboardPage({
                 d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
               />
             </svg>
-            <h3 className="mt-4 text-lg font-medium text-gray-900">All caught up!</h3>
-            <p className="mt-1 text-gray-500">No pending submissions at this time.</p>
+            <h3 className="mt-4 text-lg font-medium text-gray-900">
+              {t('complianceDashboard.empty.title')}
+            </h3>
+            <p className="mt-1 text-gray-500">{t('complianceDashboard.empty.description')}</p>
           </div>
         ) : (
           <div className="overflow-hidden rounded-lg border border-gray-200">
@@ -271,19 +276,19 @@ export function ComplianceDashboardPage({
                 <tr>
                   <th className="w-12 px-4 py-3" />
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    Reference
+                    {t('complianceDashboard.table.reference')}
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    Type
+                    {t('complianceDashboard.table.type')}
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    Period
+                    {t('complianceDashboard.table.period')}
                   </th>
                   <th className="px-4 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
-                    Status
+                    {t('complianceDashboard.table.status')}
                   </th>
                   <th className="px-4 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">
-                    Actions
+                    {t('complianceDashboard.table.actions')}
                   </th>
                 </tr>
               </thead>
@@ -330,7 +335,7 @@ export function ComplianceDashboardPage({
                           onClick={() => onNavigateToSubmission(submission.id)}
                           className="text-sm text-gray-600 hover:text-gray-900"
                         >
-                          View
+                          {t('complianceDashboard.view')}
                         </button>
                       </td>
                     </tr>
