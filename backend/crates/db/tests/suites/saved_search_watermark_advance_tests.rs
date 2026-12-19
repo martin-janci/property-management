@@ -10,7 +10,7 @@
 //! stayed `pending` in the queue while the watermark never moved — so the next
 //! due run re-found the same listings and enqueued a **duplicate** alert.
 //!
-//! `RealityPortalRepository::enqueue_and_advance_saved_search` fixes that by
+//! `RealityPortalRepository::enqueue_and_advance_saved_search_to` fixes that by
 //! committing both writes in a single transaction. This test guards that
 //! contract directly against the DB, independent of the worker's poll loop:
 //!  - on success both writes land, and
@@ -109,6 +109,27 @@ async fn last_matched_at_is_set(pool: &PgPool, search_id: Uuid) -> bool {
     .expect("read last_matched_at")
 }
 
+async fn last_run_at_is_set(pool: &PgPool, search_id: Uuid) -> bool {
+    sqlx::query_scalar::<_, bool>(
+        "SELECT last_run_at IS NOT NULL FROM portal_saved_searches WHERE id = $1",
+    )
+    .bind(search_id)
+    .fetch_one(pool)
+    .await
+    .expect("read last_run_at")
+}
+
+/// Read the content watermark (`last_matched_at`) — `None` when unset.
+async fn last_matched_at(pool: &PgPool, search_id: Uuid) -> Option<DateTime<Utc>> {
+    sqlx::query_scalar::<_, Option<DateTime<Utc>>>(
+        "SELECT last_matched_at FROM portal_saved_searches WHERE id = $1",
+    )
+    .bind(search_id)
+    .fetch_one(pool)
+    .await
+    .expect("read last_matched_at")
+}
+
 /// On success, the enqueue and the watermark advance both land: one pending
 /// alert is queued, `match_count` grows by the number of matches, and
 /// `last_matched_at` is stamped.
@@ -120,7 +141,8 @@ async fn enqueue_and_advance_commits_both_writes(pool: PgPool) {
 
     let l1 = Uuid::new_v4();
     let l2 = Uuid::new_v4();
-    repo.enqueue_and_advance_saved_search(search, user, &[l1, l2])
+    let boundary = Utc::now() - Duration::minutes(5);
+    repo.enqueue_and_advance_saved_search_to(search, user, &[l1, l2], boundary)
         .await
         .expect("enqueue + advance should commit");
 
@@ -134,23 +156,35 @@ async fn enqueue_and_advance_commits_both_writes(pool: PgPool) {
         2_i64,
         "match_count must advance by the number of matched listings",
     );
+    // The content watermark anchors to the captured boundary (~5m ago) — never
+    // now(). Assert by distance-from-now so Postgres's microsecond truncation of
+    // the chrono instant can't make an exact-equality check flaky.
+    let stored = last_matched_at(&pool, search)
+        .await
+        .expect("the content watermark must be stamped after a completed scan");
     assert!(
-        last_matched_at_is_set(&pool, search).await,
-        "the watermark timestamp must be stamped after a completed scan",
+        stored < Utc::now() - Duration::minutes(1),
+        "the content watermark must anchor to the captured boundary (~5m ago), not now(): got {stored}",
+    );
+    assert!(
+        last_run_at_is_set(&pool, search).await,
+        "the cadence clock must be stamped on a completed scan",
     );
 }
 
-/// A no-match run advances only the watermark (no queue row), so the cadence
-/// window still restarts.
+/// A due no-match run advances ONLY the cadence clock (`last_run_at`) — no queue
+/// row, and the content watermark is left untouched. Splitting cadence from the
+/// watermark (migration 00264) is what lets the frequency window restart without
+/// racing past listings (see `no_match_run_does_not_advance_content_watermark`).
 #[sqlx::test(migrator = "db::MIGRATOR")]
-async fn enqueue_and_advance_with_no_matches_only_advances_watermark(pool: PgPool) {
+async fn no_match_run_advances_cadence_not_watermark(pool: PgPool) {
     let repo = RealityPortalRepository::new(pool.clone());
     let user = seed_portal_user(&pool, "watermark-nomatch@test.sk").await;
     let search = seed_saved_search(&repo, user).await;
 
-    repo.enqueue_and_advance_saved_search(search, user, &[])
+    repo.mark_saved_search_run(search)
         .await
-        .expect("no-match advance should commit");
+        .expect("no-match cadence bump should commit");
 
     assert_eq!(
         repo.count_pending_search_alerts(user).await.unwrap(),
@@ -158,8 +192,12 @@ async fn enqueue_and_advance_with_no_matches_only_advances_watermark(pool: PgPoo
         "a no-match run must not queue an alert",
     );
     assert!(
-        last_matched_at_is_set(&pool, search).await,
-        "a no-match run must still advance the watermark",
+        last_run_at_is_set(&pool, search).await,
+        "a no-match run must still advance the cadence clock so the window restarts",
+    );
+    assert!(
+        !last_matched_at_is_set(&pool, search).await,
+        "a no-match run must NOT advance the content watermark (it was never set here)",
     );
 }
 
@@ -192,7 +230,7 @@ async fn failed_watermark_advance_rolls_back_enqueue(pool: PgPool) {
 
     let listing = Uuid::new_v4();
     let err = repo
-        .enqueue_and_advance_saved_search(search, user, &[listing])
+        .enqueue_and_advance_saved_search_to(search, user, &[listing], Utc::now())
         .await
         .expect_err("advance overflow must surface as an error, not be swallowed");
     // Sanity: it is a DB error (the overflow), not some other failure.
@@ -218,7 +256,7 @@ async fn failed_watermark_advance_rolls_back_enqueue(pool: PgPool) {
         .await
         .expect("reset match_count");
 
-    repo.enqueue_and_advance_saved_search(search, user, &[listing])
+    repo.enqueue_and_advance_saved_search_to(search, user, &[listing], Utc::now())
         .await
         .expect("retry run should commit");
 
@@ -255,7 +293,7 @@ async fn watermark_advances_past_i32_max_boundary(pool: PgPool) {
         .expect("prime match_count past i32::MAX");
 
     let listing = Uuid::new_v4();
-    repo.enqueue_and_advance_saved_search(search, user, &[listing])
+    repo.enqueue_and_advance_saved_search_to(search, user, &[listing], Utc::now())
         .await
         .expect(
             "advance past i32::MAX must commit — the pre-widening column overflowed here and \
@@ -274,7 +312,11 @@ async fn watermark_advances_past_i32_max_boundary(pool: PgPool) {
     );
     assert!(
         last_matched_at_is_set(&pool, search).await,
-        "the watermark timestamp must be stamped so the cadence window restarts",
+        "the content watermark must be stamped after a matched run",
+    );
+    assert!(
+        last_run_at_is_set(&pool, search).await,
+        "the cadence clock must be stamped so the frequency window restarts",
     );
 }
 
@@ -380,5 +422,54 @@ async fn find_new_matches_paginates_full_window_without_loss(pool: PgPool) {
     assert_eq!(
         dedup, seeded_sorted,
         "the paginated id set must equal the seeded set exactly",
+    );
+}
+
+/// IG3 regression (watermark-race / dual meaning of `last_matched_at`, this
+/// finding): a *due* match run that finds nothing new must NOT drag the content
+/// watermark forward to `now()`.
+///
+/// Advancing to `now()` there is the race: `now()` is strictly later than the
+/// match query's MVCC snapshot, so any listing published between the snapshot
+/// and `now()` lands with `published_at <= last_matched_at` and is stepped over
+/// on the next run — never alerted. The content watermark must only ever move
+/// to a *proven-scanned* boundary; cadence ("I ran") belongs to a separate
+/// clock, not the watermark.
+///
+/// Pre-fix the no-match path stamped `last_matched_at = now()`, so this test
+/// fails (the watermark jumps to `now()`). Post-fix the content watermark is
+/// left untouched and only the separate cadence clock advances.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn no_match_run_does_not_advance_content_watermark(pool: PgPool) {
+    let repo = RealityPortalRepository::new(pool.clone());
+    let user = seed_portal_user(&pool, "watermark-race-nomatch@test.sk").await;
+    let search = seed_saved_search(&repo, user).await;
+
+    // Pin a known content watermark strictly in the past, then read back the
+    // DB-canonical (microsecond-truncated) value so the comparison can't trip on
+    // Postgres truncating the chrono nanosecond instant.
+    let watermark = Utc::now() - Duration::hours(6);
+    sqlx::query("UPDATE portal_saved_searches SET last_matched_at = $2 WHERE id = $1")
+        .bind(search)
+        .bind(watermark)
+        .execute(&pool)
+        .await
+        .expect("pin watermark");
+    let pinned = last_matched_at(&pool, search).await;
+
+    // A due run that matched nothing: cadence-only advance.
+    repo.mark_saved_search_run(search)
+        .await
+        .expect("no-match run should commit");
+
+    assert_eq!(
+        last_matched_at(&pool, search).await,
+        pinned,
+        "a no-match run must leave the content watermark untouched — advancing it \
+         to now() silently drops listings published in the query->now() gap",
+    );
+    assert!(
+        last_run_at_is_set(&pool, search).await,
+        "the no-match run must still advance the cadence clock (last_run_at)",
     );
 }
