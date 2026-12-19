@@ -1322,22 +1322,6 @@
       "last_updated": "2026-12-18T10:40:59Z"
     },
     {
-      "id": "pm-integration-land-sso-extract-draft-4179-2026-12-18",
-      "action": "Land or close draft #4179 (SSO extract) after sso/tests.rs coverage for #4156/#4158/#4152 is confirmed",
-      "owner_role": "pm-integration",
-      "priority": "high",
-      "dependency": "pm-qa",
-      "depends_on": [
-        "UNRESOLVED:pm-qa"
-      ],
-      "status": "done",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-18",
-      "first_open_at": "2026-12-18T06:41:53Z",
-      "resolved_at": "2026-12-19T04:20:50Z",
-      "resolved_by": "PR #4179"
-    },
-    {
       "id": "pm-integration-verify-fk-sanitizer-consistency-2026-12-18",
       "action": "Verify #4161 typed-400 unknown-FK policy is applied consistently across api-server and reality-server error mappings",
       "owner_role": "pm-integration",
@@ -1364,22 +1348,6 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-18",
       "first_open_at": "2026-12-18T06:41:53Z"
-    },
-    {
-      "id": "pm-scrum-master-land-inflight-drafts-4144-4179-4180-2026-12-18",
-      "action": "Land 3 in-flight drafts: #4144 pm-data pagination, #4179 SSO extract, #4180 ESIGN test-isolation",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "dependency": "pm-backend",
-      "depends_on": [
-        "UNRESOLVED:pm-backend"
-      ],
-      "status": "done",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-18",
-      "first_open_at": "2026-12-18T06:41:53Z",
-      "resolved_at": "2026-12-19T04:20:50Z",
-      "resolved_by": "PR #4179, #4180 merged; #4144 quarantined separately"
     },
     {
       "id": "pm-scrum-master-split-sso-mod-tests-2026-12-18",

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-19T03:01:55Z",
+  "archived_at": "2026-12-19T06:33:19Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -41948,6 +41948,22 @@
       }
     },
     {
+      "id": "pm-integration-land-sso-extract-draft-4179-2026-12-18",
+      "action": "Land or close draft #4179 (SSO extract) after sso/tests.rs coverage for #4156/#4158/#4152 is confirmed",
+      "owner_role": "pm-integration",
+      "priority": "high",
+      "dependency": "pm-qa",
+      "depends_on": [
+        "UNRESOLVED:pm-qa"
+      ],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-18",
+      "first_open_at": "2026-12-18T06:41:53Z",
+      "resolved_at": "2026-12-19T04:20:50Z",
+      "resolved_by": "PR #4179"
+    },
+    {
       "id": "pm-integration-pm-api-client-timeout-2026-11-29",
       "action": "Confirm PM API client in reality-server has explicit timeouts and retries; #3907 graceful-fail returns 503 rather than panicking or going silent",
       "owner_role": "pm-integration",
@@ -43217,6 +43233,22 @@
         "by": "dispatcher-2026-12-19-phase3-github-truth",
         "reason": "PR #4035 already MERGED (landed) — task complete"
       }
+    },
+    {
+      "id": "pm-scrum-master-land-inflight-drafts-4144-4179-4180-2026-12-18",
+      "action": "Land 3 in-flight drafts: #4144 pm-data pagination, #4179 SSO extract, #4180 ESIGN test-isolation",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "pm-backend",
+      "depends_on": [
+        "UNRESOLVED:pm-backend"
+      ],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-18",
+      "first_open_at": "2026-12-18T06:41:53Z",
+      "resolved_at": "2026-12-19T04:20:50Z",
+      "resolved_by": "PR #4179, #4180 merged; #4144 quarantined separately"
     },
     {
       "id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
