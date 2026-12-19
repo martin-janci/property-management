@@ -16,8 +16,10 @@ import type {
   CashFlowTrendPoint,
   DashboardSummary,
   ListPortfolioAlertsParams,
+  ListPortfoliosParams,
   MetricsSummaryParams,
   PerformanceAlert,
+  PerformancePortfolio,
   PortfolioFinancialMetrics,
   PortfolioMetricsSummary,
   PropertyPerformanceCard,
@@ -38,6 +40,12 @@ function buildQueryString(params: Record<string, unknown>): string {
   }
   const qs = searchParams.toString();
   return qs ? `?${qs}` : '';
+}
+
+export function listPortfolios(params: ListPortfoliosParams = {}): Promise<PerformancePortfolio[]> {
+  return authenticatedFetchJson<PerformancePortfolio[]>(
+    `${baseUrl()}${API_BASE}/portfolios${buildQueryString({ ...params })}`
+  );
 }
 
 export function getDashboardSummary(portfolioId: string): Promise<DashboardSummary> {
