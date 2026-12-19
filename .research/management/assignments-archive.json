@@ -17394,6 +17394,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-console-error-committed",
+      "branch": "auto-impl/code-review-ppt-web-ui-console-error-com-3c495f1b",
+      "status": "merged",
+      "claimed_at": "2026-12-19T14:29:57Z",
+      "last_updated": "2026-12-19T20:24:20Z",
+      "status_changed_at": "2026-12-19T20:24:20Z",
+      "pr_number": 4218,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4218",
+      "merged_at": "2026-12-19T18:29:15Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4218 status=done specialist=react-web scope_drift=true note=added DEV-gated lib/logger (logError/logWarn); routed 15 raw console.error across 6 ppt-web feature files + dropped logged request payloads; verify green (17524 tests), TDD split present",
+      "reviewer_summary": "verdict=approve head_oid=10c233af759fe8d9d9132305f66afb2778f0dab0 note=clean-dev-gated-logger (logError/logWarn DEV-gated); scope_drift=false-positive (all paths under ppt-web, react-web owner); payload-leak removed; posted COMMENT review (no self-approve) [dispatcher 2026-12-19 review] [dispatcher 2026-12-19: approved+green; draft; merge auto-mode-blocked (Undermining Oversight) — ref #3215]",
+      "last_reviewed_oid": "10c233af759fe8d9d9132305f66afb2778f0dab0",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-19T16:34:10Z"
+    },
+    {
       "task_id": "code-review-ppt-web-ui-content-mod-overdue-noop",
       "branch": "auto-impl/code-review-ppt-web-ui-content-mod-overd-df2d14c3",
       "status": "merged",
@@ -41244,6 +41266,28 @@
       "merge_attempted_at": "2026-11-22T10:37:49Z"
     },
     {
+      "task_id": "pm-scrum-master-continue-quarantine-burndown-2026-12-19",
+      "branch": "auto-impl/pm-scrum-master-continue-quarantine-burn-afd462c3",
+      "status": "merged",
+      "claimed_at": "2026-12-19T06:33:04Z",
+      "last_updated": "2026-12-19T20:24:20Z",
+      "status_changed_at": "2026-12-19T20:24:20Z",
+      "pr_number": 4212,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4212",
+      "merged_at": "2026-12-19T18:28:31Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "[dispatcher 12-19: PR 4212 created by implementer, dispatcher linked in Phase 2] [dispatcher 12-19 12:2x: fix-round-1 pushed new commits (head de9b49a3), PR open → review; re-review pending (no GH-write this session)]",
+      "reviewer_summary": "verdict=approve head_oid=de9b49a3bcf280737274978cfd9e92932d132f7f note=fix-round-1 resolves prior pg-lane RED (esignature_workflows inline-create + org contact_email seed); CI all-green incl pg-integration-lane; posted COMMENT review (no self-approve) [dispatcher 12-19 re-review] [dispatcher 12-19: merge attempted, BLOCKED by auto-mode (direct PUT .../merge + CCR auto_merge both denied); PR promoted to ready, approved+green+mergeable but dispatcher cannot execute merge under auto-mode — ref issue #3215]",
+      "last_reviewed_oid": "de9b49a3bcf280737274978cfd9e92932d132f7f",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 1,
+      "merge_attempted_at": "2026-12-19T16:34:10Z"
+    },
+    {
       "task_id": "pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req",
       "branch": "auto-impl/pm-scrum-master-continue-the-quarantine-d9cd18c5",
       "status": "failed",
@@ -41354,6 +41398,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-12-16T10:28:10Z"
+    },
+    {
+      "task_id": "pm-scrum-master-decompose-churn-hotspots-2026-12-19",
+      "branch": "auto-impl/pm-scrum-master-decompose-churn-hotspots-ebba7816",
+      "status": "merged",
+      "claimed_at": "2026-12-19T14:29:57Z",
+      "last_updated": "2026-12-19T20:24:20Z",
+      "status_changed_at": "2026-12-19T20:24:20Z",
+      "pr_number": 4216,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4216",
+      "merged_at": "2026-12-19T18:29:08Z",
+      "specialist": "generic",
+      "implementer_summary": "pr=4216 status=done specialist=generic note=pm-scrum-master planning triage note (docs/process/triage/2026-12-19-churn-hotspot-decomposition-schedule.md); schedules for-agents+PortfolioListPage decomposition (pm-frontend), accepts saved_search_alerts.rs as already-factored; verify green; draft PR vs dev",
+      "reviewer_summary": "verdict=approve head_oid=037c154c7875f4f204291292b2863e9aa918dcb7 note=docs-only-planning-artifact-verified-ci-green; posted COMMENT review (no self-approve) [dispatcher 2026-12-19 review] [dispatcher 2026-12-19: approved+green; draft; merge auto-mode-blocked (Undermining Oversight) — ref #3215]",
+      "last_reviewed_oid": "037c154c7875f4f204291292b2863e9aa918dcb7",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-19T16:34:10Z"
     },
     {
       "task_id": "pm-scrum-master-decompose-sso-mod-rs-next-watch-module-2026-12-11",
@@ -44310,6 +44376,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-tech-lead-saved-search-watermark-semantics-2026-12-19",
+      "branch": "auto-impl/pm-tech-lead-saved-search-watermark-sema-f2426e03",
+      "status": "merged",
+      "claimed_at": "2026-12-19T08:30:16Z",
+      "last_updated": "2026-12-19T20:24:20Z",
+      "status_changed_at": "2026-12-19T20:24:20Z",
+      "pr_number": 4214,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4214",
+      "merged_at": "2026-12-19T18:27:39Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4214 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=split last_run_at(cadence) from last_matched_at(watermark) via migration 00264; fmt+clippy --workspace clean; watermark suite 6/6; 1 env-only SSRF test in untouched api-server fails (proxy); IG3 2-commit split; draft PR #4214",
+      "reviewer_summary": "verdict=approve head_oid=9855db3559fa5df826e7f1c01097eec3c91af107 note=Option-B (separate last_run_at) resolves watermark race+dual meaning; migration additive/safe; CI compile green, DB lanes in_progress — merge deferred (ci-pending) [dispatcher 12-19: merge attempted, BLOCKED — CCR auto_merge HTTP 422 (PR already clean/green, no required reviews so nothing to queue behind) AND direct PUT .../merge denied by auto-mode oversight; approved+green but unmergeable by dispatcher — ref issue #3215]",
+      "last_reviewed_oid": "9855db3559fa5df826e7f1c01097eec3c91af107",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-19T16:34:10Z"
+    },
+    {
       "task_id": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09",
       "branch": "auto-impl/pm-tech-lead-sequence-the-4-remaining-tr-4efa61fe",
       "status": "failed",
@@ -44466,6 +44554,28 @@
       "merge_attempted_at": null,
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "pm-tech-lead-sso-mod-decomposition-seam-2026-12-19",
+      "branch": "auto-impl/pm-tech-lead-sso-mod-decomposition-seam-1bd21df9",
+      "status": "merged",
+      "claimed_at": "2026-12-19T08:30:16Z",
+      "last_updated": "2026-12-19T20:24:20Z",
+      "status_changed_at": "2026-12-19T20:24:20Z",
+      "pr_number": 4213,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4213",
+      "merged_at": "2026-12-19T18:29:02Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4213 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=extracted sso/pm_client.rs + sso/mobile.rs seams (verbatim move); clippy/sso-tests/fmt green independently; consolidated just-verify blocked by host cargo-lock starvation (CI authoritative)",
+      "reviewer_summary": "verdict=approve head_oid=f8def889ffc034a232de0598d5f2d4b4c2dcef62 note=clean verbatim sso seam split; scope-drift justified(task-named files); sec invariants preserved; CI 'check' red=postgres16 pull flake (clippy skipped, hand-verified) + test-shards pending — merge deferred; failed-job re-run attempted (workflow already running) [dispatcher 2026-12-19 16:24: CI now all-green (postgres16 flake cleared); approved; merge auto-mode-blocked (Undermining Oversight) — ref #3215]",
+      "last_reviewed_oid": "f8def889ffc034a232de0598d5f2d4b4c2dcef62",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-19T16:34:10Z"
     },
     {
       "task_id": "pm-tech-lead-supervise-4-background-workers-2026-12-19",
@@ -49013,5 +49123,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-19T14:53:46Z"
+  "archived_at": "2026-12-19T20:28:47Z"
 }

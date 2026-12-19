@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-19T14:54:00Z",
+  "archived_at": "2026-12-19T20:28:53Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -17505,6 +17505,30 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-13T02:23:05Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-console-error-committed",
+      "action": "ppt web ui console error committed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=bug) | dev-reconcile 2026-12-19T20:25:06Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-05"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "584217e31c61a64fd0319c62932f522e84117c01",
+        "subject": "code-review-ppt-web-ui-console-error-committed: route committed console.error through DEV-gated logger (#4218)",
+        "at": "2026-12-19T20:25:06Z"
       }
     },
     {
@@ -46008,6 +46032,24 @@
         "merged_pr": 3861,
         "merged_at": "2026-11-27T12:27:47Z",
         "at": "2026-11-27T14:24:31Z"
+      }
+    },
+    {
+      "id": "pm-tech-lead-saved-search-watermark-semantics-2026-12-19",
+      "action": "Resolve the watermark race and the dual meaning of last_matched_at. Either stamp the Drained-path advance with the query snapshot timestamp (or DB now() inside the same transaction) instead of worker-side Utc::now(), or add a separate last_run_at column for cadence. Document single-instance vs multi-replica behavior for the worker.",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19 | dev-reconcile 2026-12-19T20:25:06Z",
+      "first_open_at": "2026-12-19T04:20:50Z",
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "e20c4b0543b55f7bd1ad1250074a50d63c6f4f46",
+        "subject": "pm-tech-lead-saved-search-watermark-semantics-2026-12-19: split saved-search cadence clock from content watermark (#4214)",
+        "at": "2026-12-19T20:25:06Z"
       }
     },
     {

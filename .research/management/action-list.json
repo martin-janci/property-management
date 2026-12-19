@@ -1552,24 +1552,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-console-error-committed",
-      "action": "ppt web ui console error committed",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:36:42Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-08-05"
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-error-strings-i18n",
       "action": "ppt web ui error strings i18n",
       "owner_role": "pm-backend",
@@ -1646,18 +1628,6 @@
       "action": "Verify keyset pagination in find_new_matches and enqueue_and_advance_saved_search_to. The cursor is published_at alone; confirm it orders/compares on (published_at, id) tuple. Add a test for more than match_limit rows sharing one timestamp.",
       "owner_role": "pm-tech-lead",
       "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-19",
-      "first_open_at": "2026-12-19T04:20:50Z"
-    },
-    {
-      "id": "pm-tech-lead-saved-search-watermark-semantics-2026-12-19",
-      "action": "Resolve the watermark race and the dual meaning of last_matched_at. Either stamp the Drained-path advance with the query snapshot timestamp (or DB now() inside the same transaction) instead of worker-side Utc::now(), or add a separate last_run_at column for cadence. Document single-instance vs multi-replica behavior for the worker.",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
       "dependency": "none",
       "depends_on": [],
       "status": "open",
