@@ -17570,6 +17570,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-disputelist-i18n-gap",
+      "branch": "auto-impl/code-review-ppt-web-ui-disputelist-i18n-a3f0f63c",
+      "status": "failed",
+      "claimed_at": "2026-12-19T08:30:16Z",
+      "last_updated": "2026-12-19T08:37:35Z",
+      "status_changed_at": "2026-12-19T08:37:35Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web scope_drift=false code_reuse_warn=none note=already-fixed: DisputeList screen fully i18n'd (PR #2883 + commit 0c09ee494); no hardcoded strings remain",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-disputes-cards-no-i18n",
       "branch": "auto-impl/code-review-ppt-web-ui-disputes-cards-no-289a29fa",
       "status": "merged",
@@ -42044,6 +42066,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-reconcile-sprint-counters-2026-12-19",
+      "branch": "auto-impl/pm-scrum-master-reconcile-sprint-counter-6f68212b",
+      "status": "merged",
+      "claimed_at": "2026-12-19T06:33:04Z",
+      "last_updated": "2026-12-19T08:39:52Z",
+      "status_changed_at": "2026-12-19T08:39:52Z",
+      "pr_number": 4207,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4207",
+      "merged_at": "2026-12-19T08:39:23Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=96304aa4847779e74ec7c220f2fe68feaf65f58e note=verified-live-census-142;201-142=59-correct;yaml-parses-at-head;registry-147-matches;scope-clean;posted-COMMENT(author-cannot-self-approve)",
+      "last_reviewed_oid": "96304aa4847779e74ec7c220f2fe68feaf65f58e",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-19T08:38:10Z"
+    },
+    {
       "task_id": "pm-scrum-master-reconcile-sprint-status-test-hardening-batch-items-480-487-s-2026-11-20",
       "branch": "auto-impl/pm-scrum-master-reconcile-sprint-status-0f9cbfc2",
       "status": "merged",
@@ -44042,6 +44086,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-tech-lead-regression-tests-for-4194-4195-2026-12-19",
+      "branch": "auto-impl/pm-tech-lead-regression-tests-for-4194-4-987c3ffa",
+      "status": "merged",
+      "claimed_at": "2026-12-19T06:33:04Z",
+      "last_updated": "2026-12-19T08:39:52Z",
+      "status_changed_at": "2026-12-19T08:39:52Z",
+      "pr_number": 4208,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4208",
+      "merged_at": "2026-12-19T08:39:26Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=418409f8237fbdbeb2a5275da75eb502d81fbf48 note=test-only-regression-#4194-verified-CI-green;posted-COMMENT(self-approve-blocked)",
+      "last_reviewed_oid": "418409f8237fbdbeb2a5275da75eb502d81fbf48",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-19T08:38:10Z"
     },
     {
       "task_id": "pm-tech-lead-resolve-issue-3357-stalled-dispatcher-decide-which-approved-2026-11-20",
@@ -48771,5 +48837,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-19T06:35:50Z"
+  "archived_at": "2026-12-19T08:40:21Z"
 }
