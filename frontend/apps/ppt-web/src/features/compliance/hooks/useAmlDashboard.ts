@@ -19,6 +19,7 @@ import {
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../components';
+import { logError } from '../../../lib/logger';
 import type { AmlCountryRisksTableProps } from '../components/AmlCountryRisksTable';
 import type { AmlRiskAssessment } from '../components/AmlRiskAssessmentCard';
 import type { AmlThresholdsDisplay } from '../components/AmlThresholdsSection';
@@ -192,7 +193,7 @@ export function useAmlDashboard(): UseAmlDashboardResult {
             });
           },
           onError: (err) => {
-            console.error('Failed to initiate EDD:', err);
+            logError('Failed to initiate EDD:', err);
             showToast({
               type: 'error',
               title: t('aml.edd.errorTitle'),
@@ -223,7 +224,7 @@ export function useAmlDashboard(): UseAmlDashboardResult {
             });
           },
           onError: (err) => {
-            console.error('Failed to review assessment:', err);
+            logError('Failed to review assessment:', err);
             showToast({
               type: 'error',
               title: t('aml.review.errorTitle'),

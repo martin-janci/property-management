@@ -16,6 +16,7 @@ import type React from 'react';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../components';
+import { logError } from '../../../lib/logger';
 import type { DsaTransparencyReport } from '../components/DsaTransparencyReportCard';
 import { DsaTransparencyReportCard } from '../components/DsaTransparencyReportCard';
 
@@ -99,7 +100,7 @@ export const DsaReportsPage: React.FC = () => {
           setPeriodEnd('');
         },
         onError: (err) => {
-          console.error('Failed to generate report:', err);
+          logError('Failed to generate report:', err);
           setFormError(t('dsa.generate.error'));
         },
       }
@@ -117,7 +118,7 @@ export const DsaReportsPage: React.FC = () => {
           });
         },
         onError: (err) => {
-          console.error('Failed to publish report:', err);
+          logError('Failed to publish report:', err);
           showToast({
             type: 'error',
             title: t('dsa.publish.errorTitle'),
@@ -133,7 +134,7 @@ export const DsaReportsPage: React.FC = () => {
     (reportId: string) => {
       downloadPdf.mutate(reportId, {
         onError: (err) => {
-          console.error('Failed to download report:', err);
+          logError('Failed to download report:', err);
           showToast({
             type: 'error',
             title: t('dsa.download.errorTitle'),

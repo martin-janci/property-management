@@ -20,6 +20,7 @@ import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '../../../components';
+import { logError } from '../../../lib/logger';
 import { trackModerationActionTaken, trackModerationAppealDecided } from '../analytics';
 import { DecideAppealDialog } from '../components/DecideAppealDialog';
 import type {
@@ -178,7 +179,7 @@ export const ContentModerationPage: React.FC = () => {
     (caseId: string) => {
       assignCase.mutate(caseId, {
         onError: (err) => {
-          console.error('Failed to assign case:', err);
+          logError('Failed to assign case:', err);
           showToast({ type: 'error', title: t('moderation.prompts.assignError') });
         },
       });
@@ -212,7 +213,7 @@ export const ContentModerationPage: React.FC = () => {
         });
       },
       onError: (err: unknown) => {
-        console.error(logLabel, err);
+        logError(logLabel, err);
         showToast({
           type: 'error',
           title: t(`moderation.dialogs.${dialog}.errorTitle`),

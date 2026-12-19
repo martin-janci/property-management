@@ -27,6 +27,7 @@ import type * as React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { logError } from '../../../../lib/logger';
 import {
   CategoryPreferenceCard,
   DigestPreferences,
@@ -74,12 +75,9 @@ export function AdvancedNotificationSettingsPage() {
         request: { channels: { [channel]: enabled } },
       });
     } catch (error) {
-      console.error('Failed to update category notification preference', {
-        category,
-        channel,
-        enabled,
-        error,
-      });
+      // Log the error only — never the update payload (category/channel/enabled),
+      // which is request context that must not reach the browser console.
+      logError('Failed to update category notification preference', error);
       setUpdateError(t('settings.notifications.advanced.errors.category'));
     }
   };
@@ -301,7 +299,7 @@ export function AdvancedNotificationSettingsPage() {
                 try {
                   await updateQuietHours.mutateAsync(updates);
                 } catch (error) {
-                  console.error('Failed to update quiet hours', { updates, error });
+                  logError('Failed to update quiet hours', error);
                   setUpdateError(t('settings.notifications.advanced.errors.quietHours'));
                 }
               }}
@@ -317,7 +315,7 @@ export function AdvancedNotificationSettingsPage() {
                 try {
                   await updateDigest.mutateAsync(updates);
                 } catch (error) {
-                  console.error('Failed to update digest preferences', { updates, error });
+                  logError('Failed to update digest preferences', error);
                   setUpdateError(t('settings.notifications.advanced.errors.digest'));
                 }
               }}
@@ -335,7 +333,7 @@ export function AdvancedNotificationSettingsPage() {
             try {
               await updateGrouping.mutateAsync(updates);
             } catch (error) {
-              console.error('Failed to update grouping settings', { updates, error });
+              logError('Failed to update grouping settings', error);
               setUpdateError(t('settings.notifications.advanced.errors.grouping'));
             }
           }}

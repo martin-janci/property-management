@@ -17,6 +17,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmationDialog } from '../../../components';
 import { useOrganization } from '../../../hooks';
+import { logError } from '../../../lib/logger';
 import { EmergencyContactForm, EmergencyContactsList } from '../components';
 import '../styles/emergency-contacts.css';
 
@@ -68,7 +69,7 @@ export const EmergencyContactDirectoryPage: React.FC<EmergencyContactDirectoryPa
         setContacts(data);
       } catch (err) {
         setError(t('emergency.errors.failedToLoad'));
-        console.error('Failed to load emergency contacts:', err);
+        logError('Failed to load emergency contacts:', err);
       } finally {
         setIsLoading(false);
       }
@@ -101,7 +102,7 @@ export const EmergencyContactDirectoryPage: React.FC<EmergencyContactDirectoryPa
       setContacts(data);
     } catch (err) {
       setError(t('emergency.errors.failedToReload'));
-      console.error('Failed to reload emergency contacts:', err);
+      logError('Failed to reload emergency contacts:', err);
     }
   }, [organizationId, filterType, showInactive, t]);
 
@@ -116,7 +117,7 @@ export const EmergencyContactDirectoryPage: React.FC<EmergencyContactDirectoryPa
       await reloadContacts();
     } catch (err) {
       setError(t('emergency.errors.failedToCreate'));
-      console.error('Failed to create emergency contact:', err);
+      logError('Failed to create emergency contact:', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -136,7 +137,7 @@ export const EmergencyContactDirectoryPage: React.FC<EmergencyContactDirectoryPa
       await reloadContacts();
     } catch (err) {
       setError(t('emergency.errors.failedToUpdate'));
-      console.error('Failed to update emergency contact:', err);
+      logError('Failed to update emergency contact:', err);
     } finally {
       setIsSubmitting(false);
     }
@@ -167,7 +168,7 @@ export const EmergencyContactDirectoryPage: React.FC<EmergencyContactDirectoryPa
       await reloadContacts();
     } catch (err) {
       setError(t('emergency.errors.failedToDelete'));
-      console.error('Failed to delete emergency contact:', err);
+      logError('Failed to delete emergency contact:', err);
     } finally {
       setIsDeleting(false);
     }
