@@ -816,7 +816,9 @@
     "readingHistory": "Historia odczytów",
     "submitNewReading": "Prześlij nowy odczyt",
     "listTitle": "Liczniki",
-    "listSubtitle": "Liczniki przypisane do Twojego lokalu."
+    "listSubtitle": "Liczniki przypisane do Twojego lokalu.",
+    "lastReadingLabel": "Ostatni odczyt:",
+    "noReadingYet": "— brak odczytu"
   },
   "esignature": {
     "title": "Prosba o podpis",

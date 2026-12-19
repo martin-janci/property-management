@@ -814,7 +814,9 @@
     "readingHistory": "Reading history",
     "submitNewReading": "Submit new reading",
     "listTitle": "Meters",
-    "listSubtitle": "Meters registered to your unit."
+    "listSubtitle": "Meters registered to your unit.",
+    "lastReadingLabel": "Last reading:",
+    "noReadingYet": "— no reading yet"
   },
   "esignature": {
     "title": "Signature Request",
