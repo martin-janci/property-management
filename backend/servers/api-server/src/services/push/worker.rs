@@ -221,32 +221,45 @@ impl PushFanoutWorker {
         }
     }
 
-    /// Spawn the background task and return its `JoinHandle`.
+    /// Supervised-worker name passed to
+    /// [`services::spawn_background_worker`](crate::services::spawn_background_worker)
+    /// and asserted by the per-worker supervision regression test (#4189).
+    pub const WORKER_NAME: &'static str = "api-server.push-fanout";
+
+    /// Spawn the background task under panic supervision and return its
+    /// `JoinHandle`.
+    ///
+    /// Routed through [`services::spawn_background_worker`](crate::services::spawn_background_worker)
+    /// rather than a bare `tokio::spawn`, so a panic inside a fanout tick is
+    /// caught, logged + counted (`supervised_worker_panics_total`) and the loop
+    /// restarted instead of silently killing the worker for the rest of the
+    /// process (#4189, follow-up to #4016).
     pub fn start(self) -> tokio::task::JoinHandle<()> {
         let poll_secs = self.config.poll_interval_secs;
-        tokio::spawn(
+        if !self.config.enabled {
+            tracing::info!("[8A-3] PushFanoutWorker disabled — not starting");
+            return tokio::spawn(async {});
+        }
+
+        tracing::info!(
+            poll_interval_secs = self.config.poll_interval_secs,
+            fcm_configured = self.adapter.fcm.fcm_config.is_configured(),
+            apns_configured = self.adapter.apns.apns_config.is_configured(),
+            "[8A-3] PushFanoutWorker started"
+        );
+
+        let worker = Arc::new(self);
+        crate::services::spawn_background_worker(Self::WORKER_NAME, move || {
+            let worker = Arc::clone(&worker);
             async move {
-                if !self.config.enabled {
-                    tracing::info!("[8A-3] PushFanoutWorker disabled — not starting");
-                    return;
-                }
-
-                tracing::info!(
-                    poll_interval_secs = self.config.poll_interval_secs,
-                    fcm_configured = self.adapter.fcm.fcm_config.is_configured(),
-                    apns_configured = self.adapter.apns.apns_config.is_configured(),
-                    "[8A-3] PushFanoutWorker started"
-                );
-
-                let mut ticker = interval(Duration::from_secs(self.config.poll_interval_secs));
-
+                let mut ticker = interval(Duration::from_secs(worker.config.poll_interval_secs));
                 loop {
                     ticker.tick().await;
-                    self.process_pending_jobs().await;
+                    worker.process_pending_jobs().await;
                 }
             }
-            .instrument(tracing::info_span!("bg.push_fanout", poll_secs = poll_secs,)),
-        )
+            .instrument(tracing::info_span!("bg.push_fanout", poll_secs = poll_secs,))
+        })
     }
 
     /// Process pending push jobs from the queue.

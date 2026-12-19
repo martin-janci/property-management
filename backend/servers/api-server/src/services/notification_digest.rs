@@ -259,32 +259,46 @@ impl NotificationDigestWorker {
         }
     }
 
-    /// Spawn the background task and return its `JoinHandle`.
+    /// Supervised-worker name passed to
+    /// [`services::spawn_background_worker`](crate::services::spawn_background_worker)
+    /// and asserted by the per-worker supervision regression test (#4189).
+    pub const WORKER_NAME: &'static str = "api-server.notification-digest";
+
+    /// Spawn the background task under panic supervision and return its
+    /// `JoinHandle`.
+    ///
+    /// Routed through [`services::spawn_background_worker`](crate::services::spawn_background_worker)
+    /// rather than a bare `tokio::spawn`, so a panic inside a digest sweep is
+    /// caught, logged + counted (`supervised_worker_panics_total`) and the loop
+    /// restarted instead of silently killing the worker for the rest of the
+    /// process (#4189, follow-up to #4016).
     pub fn start(self) -> tokio::task::JoinHandle<()> {
         let poll_secs = self.config.poll_interval_secs;
-        tokio::spawn(
+        if !self.config.enabled {
+            tracing::info!("[2B.3] NotificationDigestWorker disabled — not starting");
+            return tokio::spawn(async {});
+        }
+        tracing::info!(
+            poll_interval_secs = self.config.poll_interval_secs,
+            inactivity_hours = self.config.inactivity_hours,
+            "[2B.3] NotificationDigestWorker started"
+        );
+        describe_sweep_metrics();
+        let worker = std::sync::Arc::new(self);
+        crate::services::spawn_background_worker(Self::WORKER_NAME, move || {
+            let worker = std::sync::Arc::clone(&worker);
             async move {
-                if !self.config.enabled {
-                    tracing::info!("[2B.3] NotificationDigestWorker disabled — not starting");
-                    return;
-                }
-                tracing::info!(
-                    poll_interval_secs = self.config.poll_interval_secs,
-                    inactivity_hours = self.config.inactivity_hours,
-                    "[2B.3] NotificationDigestWorker started"
-                );
-                describe_sweep_metrics();
-                let mut ticker = interval(Duration::from_secs(self.config.poll_interval_secs));
+                let mut ticker = interval(Duration::from_secs(worker.config.poll_interval_secs));
                 loop {
                     ticker.tick().await;
-                    self.process_due(Utc::now()).await;
+                    worker.process_due(Utc::now()).await;
                 }
             }
             .instrument(tracing::info_span!(
                 "bg.notification_digest",
                 poll_secs = poll_secs
-            )),
-        )
+            ))
+        })
     }
 
     /// One tick. The worker runs in every api-server replica, so the sweep is

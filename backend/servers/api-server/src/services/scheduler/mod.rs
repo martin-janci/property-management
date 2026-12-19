@@ -298,36 +298,47 @@ impl Scheduler {
         ticker
     }
 
-    /// Start the scheduler background loop.
+    /// Supervised-worker name passed to
+    /// [`services::spawn_background_worker`](crate::services::spawn_background_worker)
+    /// and asserted by the per-worker supervision regression test (#4189).
+    pub const WORKER_NAME: &'static str = "api-server.scheduler-tick";
+
+    /// Start the scheduler background loop under panic supervision.
     ///
-    /// This spawns a tokio task that runs indefinitely,
-    /// checking for scheduled tasks at the configured interval.
+    /// Routed through [`services::spawn_background_worker`](crate::services::spawn_background_worker)
+    /// rather than a bare `tokio::spawn`, so a panic inside a tick is caught,
+    /// logged + counted (`supervised_worker_panics_total`) and the loop
+    /// restarted instead of silently killing the scheduler for the rest of the
+    /// process (#4189, follow-up to #4016). The scheduler is shared into the
+    /// supervisor's per-attempt factory via an `Arc`, so each restart rebuilds
+    /// the loop future from the same instance.
     pub fn start(self) -> tokio::task::JoinHandle<()> {
         let interval_secs = self.config.interval_secs;
-        tokio::spawn(
+        if !self.config.enabled {
+            tracing::info!("Scheduler disabled, not starting background tasks");
+            return tokio::spawn(async {});
+        }
+
+        tracing::info!(
+            "Starting background scheduler with {}s interval",
+            self.config.interval_secs
+        );
+
+        let scheduler = Arc::new(self);
+        crate::services::spawn_background_worker(Self::WORKER_NAME, move || {
+            let scheduler = Arc::clone(&scheduler);
             async move {
-                if !self.config.enabled {
-                    tracing::info!("Scheduler disabled, not starting background tasks");
-                    return;
-                }
-
-                tracing::info!(
-                    "Starting background scheduler with {}s interval",
-                    self.config.interval_secs
-                );
-
-                let mut ticker = Self::build_ticker(self.config.interval_secs);
-
+                let mut ticker = Self::build_ticker(scheduler.config.interval_secs);
                 loop {
                     ticker.tick().await;
-                    self.run_scheduled_tasks().await;
+                    scheduler.run_scheduled_tasks().await;
                 }
             }
             .instrument(tracing::info_span!(
                 "bg.scheduler_tick",
                 interval_secs = interval_secs,
-            )),
-        )
+            ))
+        })
     }
 
     /// Run all scheduled tasks.
