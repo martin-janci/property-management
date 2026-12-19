@@ -43,6 +43,7 @@ use db::{
 };
 use integrations::{
     GeocodingService, LlmClient, PubSubService, RedisClient, SessionStore, StorageService,
+    TenantAiConfig,
 };
 
 /// Airbnb integration configuration loaded once at startup (issue #711).
@@ -197,6 +198,81 @@ impl PortalAppConfig {
     pub fn from_env() -> Self {
         Self {
             webhook_secret: std::env::var("PORTAL_WEBHOOK_SECRET").unwrap_or_default(),
+        }
+    }
+}
+
+/// AI-chat system-prompt configuration loaded once at startup (Epic 91,
+/// Story 97.1).
+///
+/// Previously the AI-chat message handler
+/// (`routes/ai/sessions.rs::send_message`) built its `TenantAiConfig` by
+/// calling `std::env::var("AI_PERSONALITY" | "AI_BUILDING_CONTEXT" |
+/// "AI_CUSTOM_INSTRUCTIONS" | "AI_LANGUAGE")` **per request**. That diverged
+/// from the project pattern of resolving configuration once at boot and
+/// wiring it into `AppState` (mirroring [`AirbnbAppConfig`] /
+/// [`StripeAppConfig`]): a missing/misconfigured value was only discovered
+/// when a user hit the endpoint, and the config was read off the process
+/// environment on the hot path rather than a single authoritative source.
+///
+/// We now resolve these at server boot and stash them on `AppState`. The
+/// handler receives the config via `State(state)` and maps it to the
+/// `integrations::TenantAiConfig` the LLM client expects via
+/// [`AiAppConfig::tenant_config`], without touching the environment per
+/// request. When a true per-tenant `tenant_ai_config` table lands, only
+/// [`AiAppConfig::from_env`] / the handler's lookup need change — the handler
+/// shape stays the same.
+#[derive(Debug, Clone, Default)]
+pub struct AiAppConfig {
+    /// `AI_PERSONALITY` — optional custom persona injected into the system
+    /// prompt (e.g. "friendly and professional"). Absent ⇒ `None`.
+    pub personality: Option<String>,
+    /// `AI_BUILDING_CONTEXT` — optional building/context blurb appended to the
+    /// system prompt. Absent ⇒ `None`.
+    pub building_context: Option<String>,
+    /// `AI_CUSTOM_INSTRUCTIONS` — `;`-separated extra instruction lines, each
+    /// trimmed. Absent/empty ⇒ empty vec.
+    pub custom_instructions: Vec<String>,
+    /// `AI_LANGUAGE` — preferred response language (BCP-47-ish code). Absent ⇒
+    /// `"en"`.
+    pub preferred_language: String,
+}
+
+impl AiAppConfig {
+    /// Load from the standard env vars. Thin adapter over [`from_lookup`] so
+    /// the parsing logic can be unit-tested without mutating the process
+    /// environment (`std::env::set_var` races with concurrent reads under
+    /// parallel `cargo test`).
+    ///
+    /// [`from_lookup`]: AiAppConfig::from_lookup
+    pub fn from_env() -> Self {
+        Self::from_lookup(|key| std::env::var(key).ok())
+    }
+
+    /// Build from an arbitrary key→value lookup. The env adapter
+    /// ([`from_env`](AiAppConfig::from_env)) is the thin `std::env::var`
+    /// wrapper over this; keep the two in lockstep.
+    fn from_lookup(lookup: impl Fn(&str) -> Option<String>) -> Self {
+        Self {
+            personality: lookup("AI_PERSONALITY"),
+            building_context: lookup("AI_BUILDING_CONTEXT"),
+            custom_instructions: lookup("AI_CUSTOM_INSTRUCTIONS")
+                .map(|s| s.split(';').map(|i| i.trim().to_string()).collect())
+                .unwrap_or_default(),
+            preferred_language: lookup("AI_LANGUAGE").unwrap_or_else(|| "en".to_string()),
+        }
+    }
+
+    /// Map into the `integrations::TenantAiConfig` the LLM client consumes.
+    /// `escalation_topics` is not env-driven today, so it stays empty —
+    /// preserving the exact shape the handler produced before.
+    pub fn tenant_config(&self) -> TenantAiConfig {
+        TenantAiConfig {
+            personality: self.personality.clone(),
+            building_context: self.building_context.clone(),
+            custom_instructions: self.custom_instructions.clone(),
+            preferred_language: Some(self.preferred_language.clone()),
+            escalation_topics: vec![],
         }
     }
 }
@@ -495,6 +571,11 @@ pub struct AppState {
     /// `webhook_secret` is empty and verifies the `X-Webhook-Signature` HMAC
     /// over the raw body before acting.
     pub portal_config: PortalAppConfig,
+    /// AI-chat system-prompt configuration loaded once at startup (Epic 91,
+    /// Story 97.1). Eliminates per-request `std::env::var("AI_*")` reads in
+    /// the AI-chat message handler; the handler maps it to a
+    /// [`integrations::TenantAiConfig`] via [`AiAppConfig::tenant_config`].
+    pub ai_config: AiAppConfig,
     /// Trusted reverse-proxy allowlist loaded once at startup from
     /// `TRUSTED_PROXY_CIDRS` (issue #2789). Gates whether `X-Forwarded-For` /
     /// `CF-Connecting-IP` are believed when resolving a request's client IP for
@@ -837,6 +918,10 @@ impl AppState {
             // connection-scoped receiver can fail closed and verify signatures
             // without a per-request env read.
             portal_config: PortalAppConfig::from_env(),
+            // Epic 91 / Story 97.1: AI-chat system-prompt env vars cached at
+            // startup so the message handler never calls `std::env::var` per
+            // request.
+            ai_config: AiAppConfig::from_env(),
             // Issue #2789: trusted reverse-proxy allowlist cached at startup so
             // client-IP resolution can gate forwarding-header trust on the
             // socket peer without a per-request env read.
@@ -967,5 +1052,77 @@ impl AppState {
 impl TenantMembershipProvider for AppState {
     fn db_pool(&self) -> &DbPool {
         &self.db
+    }
+}
+
+#[cfg(test)]
+mod ai_config_tests {
+    use super::AiAppConfig;
+    use std::collections::HashMap;
+
+    /// The AI-chat system-prompt config must be resolvable from a single
+    /// authoritative source (a key→value lookup) rather than scattered
+    /// per-request `std::env::var("AI_*")` calls in the message handler.
+    /// `from_lookup` exercises the parsing deterministically without mutating
+    /// process-global env (which races parallel `cargo test`), and is the
+    /// seam `from_env` wraps. Regression guard for the code-review finding
+    /// "api handler reads AI/tenant config directly from env".
+    #[test]
+    fn from_lookup_parses_all_fields() {
+        let vars: HashMap<&str, &str> = [
+            ("AI_PERSONALITY", "friendly and professional"),
+            ("AI_BUILDING_CONTEXT", "12-unit block in Bratislava"),
+            (
+                "AI_CUSTOM_INSTRUCTIONS",
+                "be concise ; cite the house rules ",
+            ),
+            ("AI_LANGUAGE", "sk"),
+        ]
+        .into_iter()
+        .collect();
+
+        let cfg = AiAppConfig::from_lookup(|k| vars.get(k).map(|v| v.to_string()));
+
+        assert_eq!(
+            cfg.personality.as_deref(),
+            Some("friendly and professional")
+        );
+        assert_eq!(
+            cfg.building_context.as_deref(),
+            Some("12-unit block in Bratislava")
+        );
+        // `;`-separated, each entry trimmed (matches the prior handler behaviour).
+        assert_eq!(
+            cfg.custom_instructions,
+            vec!["be concise".to_string(), "cite the house rules".to_string()]
+        );
+        assert_eq!(cfg.preferred_language, "sk");
+
+        // The LLM client consumes a `TenantAiConfig`; the mapping must preserve
+        // every field and wrap the language in `Some`, leaving `escalation_topics`
+        // empty (not env-driven today) — the exact shape the handler built inline.
+        let tenant = cfg.tenant_config();
+        assert_eq!(tenant.personality, cfg.personality);
+        assert_eq!(tenant.building_context, cfg.building_context);
+        assert_eq!(tenant.custom_instructions, cfg.custom_instructions);
+        assert_eq!(tenant.preferred_language.as_deref(), Some("sk"));
+        assert!(tenant.escalation_topics.is_empty());
+    }
+
+    /// Absent keys must degrade gracefully: optional fields become `None`,
+    /// instructions become empty, and the language defaults to `"en"` —
+    /// matching the pre-refactor `unwrap_or_else(|_| "en")` fallback.
+    #[test]
+    fn from_lookup_applies_defaults_when_absent() {
+        let cfg = AiAppConfig::from_lookup(|_| None);
+
+        assert!(cfg.personality.is_none());
+        assert!(cfg.building_context.is_none());
+        assert!(cfg.custom_instructions.is_empty());
+        assert_eq!(cfg.preferred_language, "en");
+
+        let tenant = cfg.tenant_config();
+        assert_eq!(tenant.preferred_language.as_deref(), Some("en"));
+        assert!(tenant.escalation_topics.is_empty());
     }
 }
