@@ -816,7 +816,9 @@
     "readingHistory": "Historie odečtů",
     "submitNewReading": "Odeslat nový odečet",
     "listTitle": "Měřiče",
-    "listSubtitle": "Měřiče registrované k vaší jednotce."
+    "listSubtitle": "Měřiče registrované k vaší jednotce.",
+    "lastReadingLabel": "Poslední odečet:",
+    "noReadingYet": "— zatím žádný odečet"
   },
   "esignature": {
     "title": "Zadost o podpis",

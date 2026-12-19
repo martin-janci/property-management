@@ -816,7 +816,9 @@
     "readingHistory": "História odpočtov",
     "submitNewReading": "Odoslať nový odpočet",
     "listTitle": "Merače",
-    "listSubtitle": "Merače registrované k vašej jednotke."
+    "listSubtitle": "Merače registrované k vašej jednotke.",
+    "lastReadingLabel": "Posledný odpočet:",
+    "noReadingYet": "— zatiaľ žiadny odpočet"
   },
   "esignature": {
     "title": "Ziadost o podpis",

@@ -181,10 +181,10 @@ export function MetersScreen({ onNavigate }: MetersScreenProps) {
               </View>
 
               <Text style={s.cardBody}>
-                Last reading:{' '}
+                {t('meters.lastReadingLabel')}{' '}
                 {meter.lastReading != null
                   ? `${meter.lastReading} ${meter.unit}`
-                  : '— no reading yet'}
+                  : t('meters.noReadingYet')}
                 {meter.lastReadingAt ? ` (${formatDate(meter.lastReadingAt)})` : ''}
               </Text>
 

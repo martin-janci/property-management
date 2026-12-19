@@ -814,7 +814,9 @@
     "readingHistory": "Leolvasási előzmények",
     "submitNewReading": "Új leolvasás beküldése",
     "listTitle": "Mérők",
-    "listSubtitle": "Az Ön egységéhez regisztrált mérők."
+    "listSubtitle": "Az Ön egységéhez regisztrált mérők.",
+    "lastReadingLabel": "Legutóbbi leolvasás:",
+    "noReadingYet": "— még nincs leolvasás"
   },
   "esignature": {
     "title": "Alairasi keres",
