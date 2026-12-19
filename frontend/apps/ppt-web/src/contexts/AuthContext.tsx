@@ -304,6 +304,11 @@ export function deriveActiveRole(
   if (!tenants || tenants.length === 0) return undefined;
 
   const claims = decodeJwtPayload(accessToken);
+  // The access token is decoded here WITHOUT verifying its signature, so no
+  // authorization decision may trust a value lifted straight out of the
+  // payload. `tenant_id` is used only as a *selector* into the authoritative,
+  // server-provided `tenants` list: a tampered id can at most pick a membership
+  // the user genuinely holds (an unknown id matches nothing and falls through).
   const tenantId =
     claims && typeof claims.tenant_id === 'string' ? (claims.tenant_id as string) : null;
   if (tenantId) {
@@ -311,13 +316,13 @@ export function deriveActiveRole(
     if (match) return match.role;
   }
 
-  // Embedded `role` claim wins next.
-  if (claims && typeof claims.role === 'string') {
-    const claimRole = claims.role as TenantRole;
-    if (ROLE_PRIORITY.includes(claimRole)) return claimRole;
-  }
-
-  // Highest privilege available — preferable to insertion-order tenants[0].
+  // SECURITY: never honour an embedded `role` claim read from the unverified
+  // JWT payload — a forged token could inject a higher-privilege role the user
+  // does not actually hold and escalate the client-side UI (the server stays
+  // the authorization source of truth, but gated UI should not mislead). The
+  // server-provided `tenants` memberships are the sole authority: when the
+  // tenant_id claim does not resolve, fall back to the highest-privilege role
+  // the user genuinely holds rather than to insertion-order tenants[0].
   for (const role of ROLE_PRIORITY) {
     if (tenants.some((t) => t.role === role)) return role;
   }

@@ -120,10 +120,24 @@ describe('deriveActiveRole (multi-tenant role selection)', () => {
     expect(deriveActiveRole(jwt({}), tenants)).toBe('manager');
   });
 
-  it('honours JWT `role` claim when tenants list does not match tenant_id', () => {
+  it('ignores an unverified JWT `role` claim that is not backed by a membership', () => {
+    // SECURITY: the access token is decoded client-side WITHOUT signature
+    // verification, so a tampered payload could inject any `role`. An injected
+    // role the user does not actually hold must NOT be honoured — the
+    // server-provided memberships are the sole authority. Here tenant_id does
+    // not resolve, so the highest real membership (manager) wins, NOT the
+    // injected org_admin.
     const token = jwt({ tenant_id: 'unknown', role: 'org_admin' });
-    // role from JWT outranks both memberships
-    expect(deriveActiveRole(token, tenants)).toBe('org_admin');
+    expect(deriveActiveRole(token, tenants)).toBe('manager');
+  });
+
+  it('does not escalate to a tampered super_admin `role` claim', () => {
+    // Regression for the "unverified client-side JWT role" finding: an attacker
+    // who rewrites the unsigned JWT payload with `role: super_admin` must not
+    // gain super_admin in the UI. deriveActiveRole must only ever return a role
+    // present in the authoritative `tenants` list.
+    const token = jwt({ tenant_id: 'unknown', role: 'super_admin' });
+    expect(deriveActiveRole(token, tenants)).toBe('manager');
   });
 
   it('returns undefined when no memberships exist', () => {
