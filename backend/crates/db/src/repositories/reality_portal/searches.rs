@@ -142,11 +142,17 @@ impl RealityPortalRepository {
         executor: E,
         q: &PublicListingQuery,
         since: Option<DateTime<Utc>>,
+        after_id: Option<Uuid>,
         limit: i64,
     ) -> Result<Vec<(Uuid, DateTime<Utc>)>, SqlxError>
     where
         E: Executor<'e, Database = Postgres>,
     {
+        // NOTE(test commit): `after_id` is the id half of the `(published_at, id)`
+        // keyset cursor. It is wired into the SQL in the following `fix:` commit;
+        // here the resume predicate is still `published_at` alone so the tied-
+        // timestamp regression test fails as required for the before/after proof.
+        let _ = after_id;
         sqlx::query_as::<_, (Uuid, DateTime<Utc>)>(
             r#"
             SELECT l.id, l.published_at
