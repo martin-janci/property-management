@@ -19866,7 +19866,7 @@
       "vector": "test-gap",
       "confidence": "high",
       "score": 2,
-      "status": "open",
+      "status": "dropped",
       "sources": [
         "PR #4194"
       ],
@@ -19878,7 +19878,12 @@
       ],
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-19T22:27:05Z",
+        "assignment_status": "failed",
+        "pr_number": null
+      }
     },
     {
       "id": "hotfix-no-test-pr-4195",
