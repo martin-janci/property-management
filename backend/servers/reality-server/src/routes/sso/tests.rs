@@ -200,9 +200,8 @@ mod session_lookup_status_tests {
 
 #[cfg(test)]
 mod sso_callback_error_sanitization_tests {
-    use super::super::{
-        invalid_redirect_uri_response, sso_callback_internal_error, sso_callback_sanitized_error,
-    };
+    use super::super::errors::sso_callback_sanitized_error;
+    use super::super::{invalid_redirect_uri_response, sso_callback_internal_error};
     use axum::http::StatusCode;
 
     /// Security regression (code-review finding
@@ -335,7 +334,7 @@ mod sso_callback_error_sanitization_tests {
 /// exercise the DB-free introspection core against a stubbed PM endpoint.
 #[cfg(test)]
 mod introspect_negcache_tests {
-    use super::super::introspect_pm_token_inner;
+    use super::super::pm_client::introspect_pm_token_inner;
     use crate::state::TokenValidationCache;
     use axum::{http::StatusCode, routing::post, Router};
 
@@ -472,7 +471,7 @@ mod introspect_negcache_tests {
 // behaviour the sync path must not exhibit.
 #[cfg(test)]
 mod token_cache_invalidation_tests {
-    use super::super::introspect_pm_token_inner;
+    use super::super::pm_client::introspect_pm_token_inner;
     use crate::state::TokenValidationCache;
     use axum::{extract::State, http::StatusCode, routing::post, Router};
     use std::sync::{
