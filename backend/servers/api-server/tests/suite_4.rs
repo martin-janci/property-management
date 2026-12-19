@@ -67,3 +67,5 @@ mod integration_sync_tests;
 mod integrations_batch4_tests;
 #[path = "suites/operations_platform_admin_db_tests.rs"]
 mod operations_platform_admin_db_tests;
+#[path = "suites/support_user_detail_db_error_propagation_tests.rs"]
+mod support_user_detail_db_error_propagation_tests;
