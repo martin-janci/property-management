@@ -175,7 +175,7 @@ export function FileDisputePage({
     control,
     handleSubmit,
     watch,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<DisputeFormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
@@ -220,13 +220,29 @@ export function FileDisputePage({
     clear();
   });
 
+  // Cancel / discard. Leaving the form abandons the in-progress dispute, so the
+  // Cancel button and the Back link both route through here. When the user has
+  // entered anything — or an auto-saved draft exists / was restored — confirm
+  // before throwing it away, then drop the persisted draft so a cancelled
+  // dispute is not silently restored into the form on the next visit. Before
+  // this, both controls merely navigated away and left the auto-saved draft
+  // behind, so "cancelling" quietly kept the very state it appeared to discard.
+  const handleDiscard = React.useCallback(() => {
+    const hasContent = isDirty || savedAt !== null || restored !== null;
+    if (hasContent && !window.confirm(t('disputes.file.discardConfirm'))) {
+      return;
+    }
+    clear();
+    navigate('/disputes');
+  }, [isDirty, savedAt, restored, clear, navigate, t]);
+
   return (
     <div className="max-w-2xl mx-auto px-4 py-8">
       {/* Header */}
       <div className="mb-6">
         <button
           type="button"
-          onClick={() => navigate('/disputes')}
+          onClick={handleDiscard}
           className="text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1 mb-4"
         >
           ← {t('common.backToDisputes')}
@@ -468,7 +484,7 @@ export function FileDisputePage({
         <div className="flex justify-end gap-3 pt-4 border-t">
           <button
             type="button"
-            onClick={() => navigate('/disputes')}
+            onClick={handleDiscard}
             disabled={isSubmitting}
             className="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
           >
