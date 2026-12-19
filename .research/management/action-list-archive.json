@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-19T12:27:49Z",
+  "archived_at": "2026-12-19T14:54:00Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -13145,6 +13145,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-api-401-no-refresh",
+      "action": "ppt-web-core: hand-rolled axios client's 401 handler is dead code — AuthContext wires it with getToken only, so expired-token requests fail without silent refresh or logout",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-19T14:53:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-12"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-19T14:53:46Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-api-401-no-request-replay",
       "action": "ppt-web lib/api.ts axios 401 interceptor never replays the failed request; AuthContext refreshes in the background without awaiting, so the request that hit an expired token always rejects and TanStack Query retries can race/exhaust before the rotated token lands (raw getApiClient() consumers get a hard rejection)",
       "owner_role": "pm-frontend",
@@ -14003,6 +14028,31 @@
         "merged_pr": 3490,
         "merged_at": "2026-11-13T17:03:25Z",
         "at": "2026-11-13T20:27:07Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-errorhandler-i18n",
+      "action": "ppt-web-core: errorHandler.ts hardcodes every user-facing error title/message in English — parseApiError has no i18n, so all error toasts/form banners are English-only for sk/cs/de",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-core score=1 vector=refactor) | gc1-reconcile 2026-12-19T14:53:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-08-12"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-19T14:53:46Z"
       }
     },
     {
@@ -15189,6 +15239,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-16T04:27:06Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-perf-metrics-listener-leak",
+      "action": "ppt-web-core: usePerformanceMetrics adds window 'load' and 'visibilitychange' listeners that its cleanup never removes — listeners leak and duplicate on every effect re-run",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-core score=1 vector=bug) | gc1-reconcile 2026-12-19T14:53:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-12"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-19T14:53:46Z"
       }
     },
     {
@@ -16792,6 +16867,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-13T08:25:53Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-autorules-mutate-unhandled",
+      "action": "ppt web ui autorules mutate unhandled",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-12-19T14:53:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-14"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-19T14:53:46Z"
       }
     },
     {

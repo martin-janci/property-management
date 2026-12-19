@@ -1480,24 +1480,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-ppt-web-ui-autorules-mutate-unhandled",
-      "action": "ppt web ui autorules mutate unhandled",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:36:42Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-14"
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-execmonitor-retry-unhandled",
       "action": "ppt web ui execmonitor retry unhandled",
       "owner_role": "pm-backend",
@@ -1531,60 +1513,6 @@
         "score": 1,
         "vector": "refactor",
         "generated": "2026-08-14"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-api-401-no-refresh",
-      "action": "ppt-web-core: hand-rolled axios client's 401 handler is dead code — AuthContext wires it with getToken only, so expired-token requests fail without silent refresh or logout",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:36:42Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-12"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-errorhandler-i18n",
-      "action": "ppt-web-core: errorHandler.ts hardcodes every user-facing error title/message in English — parseApiError has no i18n, so all error toasts/form banners are English-only for sk/cs/de",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-core score=1 vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:36:42Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 1,
-        "vector": "refactor",
-        "generated": "2026-08-12"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-perf-metrics-listener-leak",
-      "action": "ppt-web-core: usePerformanceMetrics adds window 'load' and 'visibilitychange' listeners that its cleanup never removes — listeners leak and duplicate on every effect re-run",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:36:42Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-08-12"
       }
     },
     {
