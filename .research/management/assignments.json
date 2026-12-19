@@ -137,18 +137,18 @@
     {
       "task_id": "pm-tech-lead-sso-mod-decomposition-seam-2026-12-19",
       "branch": "auto-impl/pm-tech-lead-sso-mod-decomposition-seam-1bd21df9",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-19T08:30:16Z",
-      "last_updated": "2026-12-19T08:30:16Z",
-      "status_changed_at": "2026-12-19T08:30:16Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-19T09:57:07Z",
+      "status_changed_at": "2026-12-19T09:57:07Z",
+      "pr_number": 4213,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4213",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4213 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=extracted sso/pm_client.rs + sso/mobile.rs seams (verbatim move); clippy/sso-tests/fmt green independently; consolidated just-verify blocked by host cargo-lock starvation (CI authoritative)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -201,5 +201,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-19T08:49:56Z"
+  "generated": "2026-12-19T09:57:07Z"
 }
