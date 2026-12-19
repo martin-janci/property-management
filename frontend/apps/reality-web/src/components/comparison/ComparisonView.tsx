@@ -15,6 +15,28 @@ import { useComparison } from '../../lib/comparison-context';
 import { formatPrice as formatPriceIntl } from '../../lib/format';
 import { parseListingSummary } from './listingSummarySchema';
 
+/** Fallback display currency, mirroring the shared `formatPrice` helper. */
+const DEFAULT_CURRENCY = 'EUR';
+
+/**
+ * Resolve the *effective* display currency for a listing — the one the price
+ * formatter actually renders. ISO-4217 codes are three ASCII letters and
+ * case-insensitive, so `Intl.NumberFormat` (via `formatPrice`) renders 'eur'
+ * and 'EUR' identically; any non-conforming value (a symbol like '€', an empty
+ * string, a wrong-length code, or `undefined`) degrades to {@link DEFAULT_CURRENCY}.
+ *
+ * The comparison view's "different currencies" warning label and its
+ * price-highlight suppression must key off this effective currency, not the
+ * raw code: a raw-string compare flagged 'eur' vs 'EUR' (the same currency) and
+ * '€' vs 'EUR' (both fall back to EUR) as a multi-currency comparison and
+ * misled the user while needlessly disabling the best-price highlight.
+ */
+function effectiveCurrency(currency: unknown): string {
+  return typeof currency === 'string' && /^[A-Za-z]{3}$/.test(currency)
+    ? currency.toUpperCase()
+    : DEFAULT_CURRENCY;
+}
+
 interface ComparisonRow {
   /** Stable, translation-independent identifier (used for keys + highlight logic). */
   id: string;
@@ -231,11 +253,16 @@ export function ComparisonView() {
     showToast(t('toast.pdfComingSoon'), 'info');
   };
 
-  // Check if all listings use the same currency
+  // Check if all listings render in the same *effective* currency. Compare the
+  // display currency the formatter actually uses (see `effectiveCurrency`), not
+  // the raw code, so case-only differences and invalid codes that both fall
+  // back to EUR are not mistaken for a genuine multi-currency comparison.
   const currenciesMatch = () => {
     if (renderableListings.length < 2) return true;
-    const firstCurrency = renderableListings[0]?.currency ?? 'EUR';
-    return renderableListings.every((l: ListingSummary) => (l.currency ?? 'EUR') === firstCurrency);
+    const firstCurrency = effectiveCurrency(renderableListings[0]?.currency);
+    return renderableListings.every(
+      (l: ListingSummary) => effectiveCurrency(l.currency) === firstCurrency
+    );
   };
 
   const getHighlightClass = (row: ComparisonRow, listing: ListingSummary) => {
