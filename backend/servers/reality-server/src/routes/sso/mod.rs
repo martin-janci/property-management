@@ -48,15 +48,14 @@ use sessions::{
 
 /// SSO callback step-failure → sanitized client-response mapping (the shared
 /// log-then-generic error policy for the callback and the mobile/exchange/sync
-/// JSON handlers). Split out of this file for navigability; the three helpers
-/// used by handlers in this file are re-exported so call sites still reach them
-/// as `routes::sso::{sso_callback_sanitized_error, sso_callback_internal_error,
-/// sso_callback_pm_call_error}`; the internal `pm_call_failed_unreachable`
-/// classifier stays module-private and its test reaches it via `errors::`.
+/// JSON handlers). Split out of this file for navigability; the helpers used by
+/// handlers in this file are imported below, and the mobile handlers reach the
+/// same policy via `super::errors` (`sso_callback_sanitized_error` is used only
+/// there now); the internal `pm_call_failed_unreachable` classifier stays
+/// module-private and its test reaches it via `errors::`.
 mod errors;
 use errors::{
     invalid_redirect_uri_response, sso_callback_internal_error, sso_callback_pm_call_error,
-    sso_callback_sanitized_error,
 };
 
 /// Open-redirect guard for the user-supplied `redirect_uri` (issue #820, P2).
@@ -65,6 +64,33 @@ use errors::{
 /// by the open-redirect tests as `routes::sso::redirect::check_redirect_uri_allowed`.
 mod redirect;
 use redirect::ensure_redirect_uri_allowed;
+
+/// PM OAuth provider client — the outbound token-exchange / userinfo /
+/// token-introspection calls plus the `OAuthTokens` / `TokenIntrospectionResponse`
+/// response shapes. Split out of this file for navigability; `OAuthTokens` is
+/// re-exported so `state.rs` keeps `crate::routes::sso::OAuthTokens`, the
+/// handler-facing call helpers are imported below, and the DB-free
+/// `introspect_pm_token_inner` core (and the `TokenIntrospectionResponse` it
+/// returns) are reached by their tests via `routes::sso::pm_client::…`.
+mod pm_client;
+pub use pm_client::OAuthTokens;
+use pm_client::{
+    exchange_code_for_tokens, get_user_info, introspect_pm_token, introspect_pm_token_fresh,
+};
+
+/// Mobile deep-link SSO handlers (`/api/v1/sso/mobile/*`) and their request /
+/// response types. Split out of this file for navigability; the handlers and
+/// types are re-exported (including the utoipa `__path_*` items the OpenAPI
+/// registration in `main.rs` resolves) so the router here, `main.rs`, and the
+/// tests still reach them as `routes::sso::{create_mobile_sso_token,
+/// validate_mobile_sso_token, CreateMobileSsoTokenRequest, MobileSsoTokenResponse,
+/// ValidateMobileSsoTokenRequest, SessionResponse}`.
+mod mobile;
+pub use mobile::{
+    __path_create_mobile_sso_token, __path_validate_mobile_sso_token, create_mobile_sso_token,
+    validate_mobile_sso_token, CreateMobileSsoTokenRequest, MobileSsoTokenResponse,
+    SessionResponse, ValidateMobileSsoTokenRequest,
+};
 
 /// Create SSO router.
 pub fn router() -> Router<AppState> {
@@ -471,170 +497,6 @@ pub async fn sso_logout(
     ))
 }
 
-// ==================== Mobile Deep-Link SSO ====================
-
-/// Request to create mobile SSO token.
-#[derive(Debug, Deserialize, ToSchema)]
-pub struct CreateMobileSsoTokenRequest {
-    /// PM access token to verify user identity
-    pub pm_access_token: String,
-}
-
-/// Mobile SSO token response.
-#[derive(Debug, Serialize, ToSchema)]
-pub struct MobileSsoTokenResponse {
-    /// Short-lived SSO token for deep-link
-    pub sso_token: String,
-    /// Token expiry in seconds (5 minutes)
-    pub expires_in: u64,
-    /// Deep-link URL format
-    pub deep_link: String,
-}
-
-/// Create a short-lived mobile SSO token.
-#[utoipa::path(
-    post,
-    path = "/api/v1/sso/mobile/token",
-    tag = "SSO",
-    request_body = CreateMobileSsoTokenRequest,
-    responses(
-        (status = 200, description = "SSO token created", body = MobileSsoTokenResponse),
-        (status = 400, description = "PM rejected the token introspection (bad/expired PM token)", body = SsoError),
-        (status = 401, description = "PM token is inactive", body = SsoError),
-        (status = 500, description = "Failed to create the user or SSO token (internal)", body = SsoError),
-        (status = 503, description = "Identity provider (PM) unreachable — retryable", body = SsoError)
-    )
-)]
-pub async fn create_mobile_sso_token(
-    State(state): State<AppState>,
-    Json(request): Json<CreateMobileSsoTokenRequest>,
-) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
-    // Validate PM access token by introspecting it.
-    //
-    // SECURITY: the introspection error wraps the verbatim PM response body
-    // (see `introspect_pm_token_inner`), which must never reach this
-    // unauthenticated caller. A PM *outage* (connect refused / timeout) is a
-    // retryable 503; a genuine rejection is a 400 — the raw error is logged
-    // server-side only (log-then-generic, see `sso_callback_pm_call_error`).
-    let token_info = introspect_pm_token(&state, &request.pm_access_token)
-        .await
-        .map_err(|e| sso_callback_pm_call_error(e, "invalid_token", "Invalid or expired token"))?;
-
-    if !token_info.active {
-        return Err((
-            StatusCode::UNAUTHORIZED,
-            Json(SsoError::new("token_inactive", "PM token is not active")),
-        ));
-    }
-
-    // Get user info. Same sanitization: `get_user_info` wraps the raw PM
-    // userinfo response body, which must not reach the client.
-    let user_info = get_user_info(&state, &request.pm_access_token)
-        .await
-        .map_err(|e| {
-            sso_callback_pm_call_error(
-                e,
-                "user_info_failed",
-                "Could not retrieve your profile from the identity provider",
-            )
-        })?;
-
-    // Create short-lived SSO token (5 minutes, one-time use)
-    let sso_token = state
-        .sso_token_service
-        .create_mobile_token(&user_info, chrono::Duration::minutes(5))
-        .await
-        .map_err(|e| {
-            sso_callback_internal_error(
-                "token_create_failed",
-                "Could not create SSO token at this time",
-                &e,
-            )
-        })?;
-
-    Ok(Json(MobileSsoTokenResponse {
-        sso_token: sso_token.clone(),
-        expires_in: 300, // 5 minutes
-        deep_link: format!("reality://sso?token={}", urlencoding::encode(&sso_token)),
-    }))
-}
-
-/// Request to validate mobile SSO token.
-#[derive(Debug, Deserialize, ToSchema)]
-pub struct ValidateMobileSsoTokenRequest {
-    /// SSO token from deep-link
-    pub sso_token: String,
-}
-
-/// Session response after mobile SSO validation.
-#[derive(Debug, Serialize, ToSchema)]
-pub struct SessionResponse {
-    /// Session token for API authentication
-    pub session_token: String,
-    /// User information
-    pub user: SsoUserInfo,
-    /// Session expiry in seconds
-    pub expires_in: u64,
-}
-
-/// Validate mobile SSO token and create session.
-#[utoipa::path(
-    post,
-    path = "/api/v1/sso/mobile/validate",
-    tag = "SSO",
-    request_body = ValidateMobileSsoTokenRequest,
-    responses(
-        (status = 200, description = "Session created", body = SessionResponse),
-        (status = 401, description = "Invalid or expired token", body = SsoError),
-        (status = 500, description = "Failed to create the user or session (internal)", body = SsoError)
-    )
-)]
-pub async fn validate_mobile_sso_token(
-    State(state): State<AppState>,
-    Json(request): Json<ValidateMobileSsoTokenRequest>,
-) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
-    // Validate and consume SSO token (one-time use). A failure here means the
-    // token is unknown / already-consumed / expired — a client error (401) —
-    // but the underlying error is logged server-side and only the fixed generic
-    // message is returned, never `e.to_string()` (log-then-generic convention).
-    let user_info = state
-        .sso_token_service
-        .validate_and_consume_token(&request.sso_token)
-        .await
-        .map_err(|e| {
-            sso_callback_sanitized_error(
-                StatusCode::UNAUTHORIZED,
-                "invalid_token",
-                "Invalid or expired token",
-                &e,
-            )
-        })?;
-
-    // Create or update portal user
-    let portal_user = state
-        .user_service
-        .upsert_sso_user(&user_info)
-        .await
-        .map_err(|e| {
-            sso_callback_internal_error("user_create_failed", "Failed to create or update user", &e)
-        })?;
-
-    // Create session
-    let session_token = state
-        .session_service
-        .create_mobile_session(portal_user.id)
-        .await
-        .map_err(|e| {
-            sso_callback_internal_error("session_create_failed", "Failed to create session", &e)
-        })?;
-
-    Ok(Json(SessionResponse {
-        session_token,
-        user: user_info,
-        expires_in: 7 * 24 * 60 * 60, // 7 days
-    }))
-}
-
 // ==================== Session Management ====================
 
 /// Map a [`SessionLookupError`] to the HTTP status the SSO session endpoints
@@ -771,24 +633,6 @@ pub struct PendingSsoSession {
     pub ip_bucket: uuid::Uuid,
 }
 
-/// Token response from PM OAuth.
-#[derive(Debug, Deserialize)]
-pub struct OAuthTokens {
-    pub access_token: String,
-    pub refresh_token: Option<String>,
-    pub token_type: String,
-    pub expires_in: u64,
-}
-
-/// Token introspection response.
-#[derive(Debug, Deserialize)]
-pub struct TokenIntrospectionResponse {
-    pub active: bool,
-    pub sub: Option<String>,
-    pub client_id: Option<String>,
-    pub scope: Option<String>,
-}
-
 // ==================== Helper Functions ====================
 
 /// Generate PKCE code verifier (43-128 chars).
@@ -816,200 +660,6 @@ fn generate_code_challenge(verifier: &str) -> String {
     use sha2::{Digest, Sha256};
     let hash = Sha256::digest(verifier.as_bytes());
     base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, hash)
-}
-
-/// Parse a PM OAuth JSON response, or turn a non-2xx status into an error that
-/// carries the response body.
-///
-/// Shared by [`exchange_code_for_tokens`] and [`get_user_info`] so the
-/// "if not success, read the body into the error; else deserialize the JSON"
-/// shape lives in exactly one place. The returned error wraps the verbatim PM
-/// response body, so callers keep logging it server-side only and never surface
-/// it to the client (log-then-generic convention, see `errors`).
-async fn parse_pm_json_response<T: serde::de::DeserializeOwned>(
-    response: reqwest::Response,
-    failure_context: &str,
-) -> Result<T, anyhow::Error> {
-    if !response.status().is_success() {
-        let error_text = response.text().await.unwrap_or_default();
-        return Err(anyhow::anyhow!("{failure_context}: {error_text}"));
-    }
-
-    Ok(response.json().await?)
-}
-
-/// Exchange authorization code for tokens.
-async fn exchange_code_for_tokens(
-    state: &AppState,
-    code: &str,
-    code_verifier: &str,
-) -> Result<OAuthTokens, anyhow::Error> {
-    let response = state
-        .pm_oauth_client
-        .post(&state.config.pm_oauth_token_url)
-        .form(&[
-            ("grant_type", "authorization_code"),
-            ("code", code),
-            ("redirect_uri", &state.config.sso_callback_url),
-            ("client_id", &state.config.pm_client_id),
-            ("client_secret", &state.config.pm_client_secret),
-            ("code_verifier", code_verifier),
-        ])
-        .send()
-        .await?;
-
-    parse_pm_json_response(response, "Token exchange failed").await
-}
-
-/// Get user info from PM OAuth server.
-async fn get_user_info(state: &AppState, access_token: &str) -> Result<SsoUserInfo, anyhow::Error> {
-    let response = state
-        .pm_oauth_client
-        .get(&state.config.pm_userinfo_url)
-        .bearer_auth(access_token)
-        .send()
-        .await?;
-
-    parse_pm_json_response(response, "Failed to get user info").await
-}
-
-/// Introspect PM token with caching (Epic 104.2).
-///
-/// Uses cached validation result if available and not expired (60 second TTL).
-/// This reduces load on the PM API and improves response times for repeated
-/// token validations.
-async fn introspect_pm_token(
-    state: &AppState,
-    token: &str,
-) -> Result<TokenIntrospectionResponse, anyhow::Error> {
-    introspect_pm_token_inner(
-        &state.token_cache,
-        &state.pm_oauth_client,
-        &state.config.pm_introspect_url,
-        &state.config.pm_client_id,
-        &state.config.pm_client_secret,
-        token,
-        false,
-    )
-    .await
-}
-
-/// Introspect PM token, first EVICTING any cached validation for `token` so the
-/// result reflects the authoritative live PM state (Epic 104.2 cache
-/// invalidation).
-///
-/// SECURITY (code-review finding
-/// `code-review-reality-server-sso-token-cache-no-invalidate`): the token
-/// validation cache short-circuits introspection for up to its 60 s TTL. On a
-/// revocation-propagation path — `sync_session`, whose entire job is to carry a
-/// PM-side logout / token revocation through to the portal session — a stale
-/// *positive* cache entry (`active=true` written before the token was revoked)
-/// would hide the revocation for the rest of the TTL, so the sync would read
-/// `active=true`, skip invalidation, and leave the portal session usable after
-/// PM sign-out. Evicting the entry first forces a live introspection, so
-/// revocation is observed immediately instead of up to a minute late. The cache
-/// is then re-populated with the fresh verdict via the normal success path.
-async fn introspect_pm_token_fresh(
-    state: &AppState,
-    token: &str,
-) -> Result<TokenIntrospectionResponse, anyhow::Error> {
-    introspect_pm_token_inner(
-        &state.token_cache,
-        &state.pm_oauth_client,
-        &state.config.pm_introspect_url,
-        &state.config.pm_client_id,
-        &state.config.pm_client_secret,
-        token,
-        true,
-    )
-    .await
-}
-
-/// DB-free core of [`introspect_pm_token`], taking only the token cache and the
-/// PM introspection endpoint config so the negative-cache-poisoning invariant
-/// is unit-testable without an `AppState`/database.
-///
-/// Negative-cache poisoning guard: an introspection *failure* — a PM 5xx
-/// outage, a 502/504 gateway error, or a transport error — tells us nothing
-/// about the token's real state. RFC 7662 reports a genuinely inactive token as
-/// an HTTP 2xx carrying `{"active": false}`, so a real "inactive" verdict is
-/// always recorded via the success path below. We therefore cache ONLY
-/// successful responses; a non-2xx status returns an error WITHOUT writing the
-/// cache, so a transient PM outage cannot deny every session presenting that
-/// token for the full cache TTL (Epic 104.2).
-async fn introspect_pm_token_inner(
-    token_cache: &crate::state::TokenValidationCache,
-    client: &reqwest::Client,
-    introspect_url: &str,
-    client_id: &str,
-    client_secret: &str,
-    token: &str,
-    force_refresh: bool,
-) -> Result<TokenIntrospectionResponse, anyhow::Error> {
-    // Cache invalidation (code-review finding
-    // `code-review-reality-server-sso-token-cache-no-invalidate`): callers on a
-    // revocation-propagation path pass `force_refresh` to evict any stale entry
-    // for this token BEFORE the cache read below, so a positive verdict cached
-    // before the token was revoked can never short-circuit a live re-check. A
-    // non-2xx introspection still returns an error without re-caching (the
-    // negative-cache-poisoning guard below), so eviction on this path is
-    // fail-safe: it can only drop a stale entry, never install a bad one.
-    if force_refresh {
-        token_cache.invalidate(token).await;
-    }
-
-    // Story 104.2: Check cache first
-    if let Some(cached) = token_cache.get(token).await {
-        tracing::debug!(active = cached.active, "SSO token validation cache hit");
-        return Ok(TokenIntrospectionResponse {
-            active: cached.active,
-            sub: cached.sub,
-            client_id: None,
-            scope: cached.scope,
-        });
-    }
-
-    // Cache miss - perform actual introspection
-    tracing::debug!("SSO token validation cache miss, calling PM API");
-    let response = client
-        .post(introspect_url)
-        .form(&[
-            ("token", token),
-            ("client_id", client_id),
-            ("client_secret", client_secret),
-        ])
-        .send()
-        .await?;
-
-    let status = response.status();
-    if !status.is_success() {
-        let error_text = response.text().await.unwrap_or_default();
-        // Do NOT cache: a non-2xx introspection response (PM 5xx/outage,
-        // gateway error, auth misconfig) is not a genuine `active=false`
-        // verdict. Caching it as inactive would poison the negative cache and
-        // deny otherwise-valid sessions for the full TTL during a transient PM
-        // introspection outage.
-        return Err(anyhow::anyhow!(
-            "Token introspection failed ({status}): {error_text}"
-        ));
-    }
-
-    let result: TokenIntrospectionResponse = response.json().await?;
-
-    // Story 104.2: Cache the definitive validation result — including a genuine
-    // `active=false`, which arrives here as an HTTP 2xx per RFC 7662.
-    token_cache
-        .set(
-            token,
-            result.active,
-            result.sub.clone(),
-            result.scope.clone(),
-        )
-        .await;
-
-    tracing::debug!(active = result.active, "SSO token validated and cached");
-
-    Ok(result)
 }
 
 // ==================== Story 96.3: SSO Token Exchange & Session Sync ====================
