@@ -113,7 +113,20 @@ pub struct PortalSavedSearch {
     pub criteria: serde_json::Value,
     pub alerts_enabled: bool,
     pub alert_frequency: String,
+    /// Content watermark: the newest listing `published_at` the alert worker has
+    /// scanned up to. `find_new_matches` pages `published_at > last_matched_at`.
+    /// Only ever advances to a *captured* boundary (never `now()`, save the
+    /// first-sighting baseline) so listings published in the match-query→commit
+    /// gap are not raced past. Distinct from [`Self::last_run_at`] (cadence) since
+    /// migration 00264 — see that migration and the watermark-semantics finding.
     pub last_matched_at: Option<DateTime<Utc>>,
+    /// Cadence clock: when the worker last ran a match pass for this search.
+    /// Stamped `now()` on every due run (whether or not anything matched) and
+    /// drives the `alert_frequency` `is_due` check. Kept separate from
+    /// `last_matched_at` (migration 00264) so the frequency window can restart
+    /// without dragging the content watermark forward. Mirrors the `last_run_at`
+    /// cadence convention used by report_schedules / workflows / automation_rules.
+    pub last_run_at: Option<DateTime<Utc>>,
     /// Running total of listings matched by this saved search across every
     /// alert run. Widened to `bigint` (i64) in migration 00232 so a long-lived,
     /// high-traffic search can never wedge itself on integer overflow — see
