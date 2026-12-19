@@ -1086,11 +1086,18 @@ fn require_lookup<T>(
     log_msg: &str,
     user_msg: &'static str,
 ) -> Result<Option<T>, (StatusCode, Json<ErrorResponse>)> {
-    // Pre-fix (PR #4195) behavior, reintroduced in this `test:` commit so the
-    // regression test goes red; the following `fix:` commit restores the
-    // error-propagating implementation.
-    let _ = (reservation_id, log_msg, user_msg);
-    Ok(result.ok().flatten())
+    result.map_err(|e| {
+        tracing::error!(
+            error = %e,
+            reservation_id = %reservation_id,
+            "{}",
+            log_msg
+        );
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new("DATABASE_ERROR", user_msg)),
+        )
+    })
 }
 
 /// Trigger Booking.com sync.
