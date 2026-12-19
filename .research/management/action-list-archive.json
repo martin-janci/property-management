@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-19T02:35:52Z",
+  "archived_at": "2026-12-19T03:01:55Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -17405,6 +17405,29 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-createdispute-fake-submit",
+      "action": "[RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] ppt web ui createdispute fake submit",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T20:29:02Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-15"
+      },
+      "reconciled": {
+        "at": "2026-12-19T02:46:00Z",
+        "by": "dispatcher-2026-12-19-phase4-implementer-truth",
+        "reason": "already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-createfault-mock-ai",
       "action": "ppt-web CreateFault page uses hardcoded mock AI triage response instead of real API — ships fake data",
       "owner_role": "pm-backend",
@@ -17542,6 +17565,29 @@
         "merged_pr": 2883,
         "merged_at": "2026-08-30T04:38:30Z",
         "at": "2026-08-30T06:23:27Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-disputedetail-i18n-gap",
+      "action": "[RECONCILED-DROP: already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)] ppt web ui disputedetail i18n gap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T20:29:02Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-15"
+      },
+      "reconciled": {
+        "at": "2026-12-19T02:46:00Z",
+        "by": "dispatcher-2026-12-19-phase4-implementer-truth",
+        "reason": "already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)"
       }
     },
     {

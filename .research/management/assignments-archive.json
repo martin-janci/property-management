@@ -17306,6 +17306,28 @@
       "merge_attempted_at": "2026-08-30T02:34:32Z"
     },
     {
+      "task_id": "code-review-ppt-web-ui-createdispute-fake-submit",
+      "branch": "auto-impl/code-review-ppt-web-ui-createdispute-fak-c37cfa3b",
+      "status": "failed",
+      "claimed_at": "2026-12-19T02:27:00Z",
+      "last_updated": "2026-12-19T02:46:00Z",
+      "status_changed_at": "2026-12-19T02:46:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=ppt-frontend note=already-resolved-on-dev: fake-submit stub removed 61c7bb18c, real useCreateDispute wired 8faca5cb6, regression test exists",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-createfault-mock-ai",
       "branch": "auto-impl/code-review-ppt-web-ui-createfault-mock-db4ff5b5",
       "status": "merged",
@@ -17436,6 +17458,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-08-30T04:35:02Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-disputedetail-i18n-gap",
+      "branch": "auto-impl/code-review-ppt-web-ui-disputedetail-i18-e18f4610",
+      "status": "failed",
+      "claimed_at": "2026-12-19T02:27:00Z",
+      "last_updated": "2026-12-19T02:46:00Z",
+      "status_changed_at": "2026-12-19T02:46:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=frontend-ppt-web note=already-resolved-on-dev: disputes screens localized in commit 0c09ee494 (ancestor of base)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-ppt-web-ui-disputes-cards-no-i18n",
@@ -48639,5 +48683,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-19T02:32:01Z"
+  "archived_at": "2026-12-19T03:01:54Z"
 }
