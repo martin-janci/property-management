@@ -51,7 +51,12 @@ export type {
   ViolationType,
 } from './ModerationCaseCard';
 // Story 67.4: Content Moderation Dashboard
-export { ModerationCaseCard } from './ModerationCaseCard';
+export {
+  isModeratedContentType,
+  isModerationStatus,
+  isViolationType,
+  ModerationCaseCard,
+} from './ModerationCaseCard';
 export type {
   ModerationQueueStatsData,
   ModerationQueueStatsProps,
