@@ -181,18 +181,18 @@
     {
       "task_id": "code-review-ppt-web-ui-workflow-builder-i18n",
       "branch": "auto-impl/code-review-ppt-web-ui-workflow-builder-a79b366f",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-19T08:30:16Z",
-      "last_updated": "2026-12-19T08:30:16Z",
-      "status_changed_at": "2026-12-19T08:30:16Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-19T08:49:56Z",
+      "status_changed_at": "2026-12-19T08:49:56Z",
+      "pr_number": 4211,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4211",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=4211 status=done specialist=react-web scope_drift=false code_reuse_warn=none note=localized ActionBuilder action-type sub-label via existing automation.actionBuilder.typeXxx keys; TDD 2-commit split (7 fail pre-fix, pass post); verify green 17522 tests",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -201,5 +201,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-19T08:40:21Z"
+  "generated": "2026-12-19T08:49:56Z"
 }
