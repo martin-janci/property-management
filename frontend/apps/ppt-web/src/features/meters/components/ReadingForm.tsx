@@ -7,6 +7,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getActiveLocale } from '../../../lib/locale';
+import { logError } from '../../../lib/logger';
 import { useOcrMeterReading } from '../hooks';
 import type { Meter, ReadingFormData } from '../types';
 import { type OcrCorrection, OcrPreviewCard, type OcrResult } from './OcrPreviewCard';
@@ -135,7 +136,7 @@ export function ReadingForm({
           // NOT the user-facing feedback. Keep stale preview state clear so a
           // previous successful result can't linger behind a failed retake.
           setShowOcrPreview(false);
-          console.error('OCR processing failed', err);
+          logError('OCR processing failed', err);
         }
       }
     }
