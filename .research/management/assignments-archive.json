@@ -38614,6 +38614,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "hotfix-no-test-pr-4194",
+      "branch": "auto-impl/hotfix-no-test-pr-4194-34854637",
+      "status": "failed",
+      "claimed_at": "2026-12-19T20:24:20Z",
+      "last_updated": "2026-12-19T20:24:20Z",
+      "status_changed_at": "2026-12-19T20:24:20Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "ppt-rust-backend",
+      "implementer_summary": "pr=none status=done specialist=ppt-rust-backend scope_drift=false code_reuse_warn=none note=regression-test-already-on-dev-via-#4208 [dispatcher: benign dedup — IG3 test already merged under PR #4208; no PR opened]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "integrations-webhook-hardening-audit-2026-07-23",
       "branch": "auto-impl/integrations-webhook-hardening-audit-202-9c0fcfa0",
       "status": "merged",
@@ -49123,5 +49145,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-19T20:28:47Z"
+  "archived_at": "2026-12-19T20:37:00Z"
 }

@@ -1828,6 +1828,222 @@
         "score": 1,
         "vector": "dx"
       }
+    },
+    {
+      "id": "code-review-reality-web-pricemap-hardcoded-sk",
+      "action": "reality web pricemap hardcoded sk",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-05"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-perf-listener-leak",
+      "action": "ppt web core perf listener leak",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-02"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-portfolio-dash-mock",
+      "action": "ppt web ui portfolio dash mock",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d ppt-web-ui score=2 vector=completeness)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "completeness",
+        "generated": "2026-08-02"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-dialog-i18n-gap",
+      "action": "ppt web ui dialog i18n gap",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d ppt-web-ui score=1 vector=i18n)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "i18n",
+        "generated": "2026-08-02"
+      }
+    },
+    {
+      "id": "code-review-reality-web-listings-page-no-iserror",
+      "action": "reality web listings page no iserror",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-24"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-profile-mock-data",
+      "action": "reality web realtor profile mock data",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-24"
+      }
+    },
+    {
+      "id": "code-review-reality-web-profile-pages-i18n-gap",
+      "action": "reality web profile pages i18n gap",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-07-24"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-board-vote-wrong-member-id",
+      "action": "api handlers board vote wrong member id",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=3 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 3,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-layout-admin-db-err-422",
+      "action": "api handlers layout admin db err 422",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-regional-compliance-fabricated-minutes",
+      "action": "api handlers regional compliance fabricated minutes",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-layout-to-value-null-swallow",
+      "action": "api handlers layout to value null swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-lease-extraction-placeholder-stub",
+      "action": "api handlers lease extraction placeholder stub",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      }
     }
   ],
   "generated": "2026-12-19T04:20:50Z"
