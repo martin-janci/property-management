@@ -2114,25 +2114,34 @@ mod esignature_webhook_idempotency_tests {
     //! terminal state. `update_esignature_workflow_by_external_id` enforces
     //! this with a `status <> ALL($terminal)` guard in its `WHERE` clause.
     //!
-    //! These tests require a live database and are therefore tagged
-    //! `#[ignore]`; run them with:
+    //! These tests need a live, migrated Postgres. They are self-gating on
+    //! `TEST_DATABASE_URL` (see `test_pool`): they no-op in the sharded `test`
+    //! job and in local `just verify` (neither sets `TEST_DATABASE_URL`) and do
+    //! real work only in the `pg-integration-lane` of
+    //! `.github/workflows/backend.yml`, which points `TEST_DATABASE_URL` at a
+    //! freshly-migrated Postgres. Mirrors the `connect_gated` pattern of the
+    //! `crates/db` repository/announcement suites and the REDIS_URL self-gate of
+    //! the Redis integration-test lane (issue #681). To run locally:
     //!
     //! ```bash
-    //! cargo test -p db -- --ignored --test-threads=1
+    //! TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/ppt_test \
+    //!   cargo test -p db -- --test-threads=1 esignature_webhook_idempotency_tests::
     //! ```
     use super::*;
     use sqlx::postgres::PgPoolOptions;
     use std::time::Duration;
 
-    async fn test_pool() -> DbPool {
-        let url = std::env::var("TEST_DATABASE_URL")
-            .unwrap_or_else(|_| "postgres://postgres:postgres@localhost:5432/ppt_test".to_string());
-        PgPoolOptions::new()
+    /// Self-gating pool: `None` when `TEST_DATABASE_URL` is unset so the tests
+    /// no-op outside the `pg-integration-lane`. See the module doc.
+    async fn test_pool() -> Option<DbPool> {
+        let url = std::env::var("TEST_DATABASE_URL").ok()?;
+        let pool = PgPoolOptions::new()
             .max_connections(1)
             .acquire_timeout(Duration::from_secs(5))
             .connect(&url)
             .await
-            .expect("test db pool")
+            .expect("connect to TEST_DATABASE_URL");
+        Some(pool)
     }
 
     /// Seed a minimal organization + user + document + workflow, returning the
@@ -2209,9 +2218,12 @@ mod esignature_webhook_idempotency_tests {
     /// A re-delivered webhook event for an already-terminal workflow MUST NOT
     /// mutate its status (idempotency guard).
     #[tokio::test]
-    #[ignore = "requires Postgres test database (test_pool); run with --ignored"]
     async fn redelivered_event_does_not_overwrite_terminal_state() {
-        let pool = test_pool().await;
+        let Some(pool) = test_pool().await else {
+            // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op;
+            // the real run is the backend.yml pg-integration-lane.
+            return;
+        };
         let external_id = "idem-terminal-001";
         cleanup(&pool, external_id).await;
 
@@ -2253,9 +2265,12 @@ mod esignature_webhook_idempotency_tests {
 
     /// A non-terminal workflow is still updated normally (guard is scoped).
     #[tokio::test]
-    #[ignore = "requires Postgres test database (test_pool); run with --ignored"]
     async fn non_terminal_workflow_is_updated() {
-        let pool = test_pool().await;
+        let Some(pool) = test_pool().await else {
+            // No TEST_DATABASE_URL (sharded `test` job / local verify): no-op;
+            // the real run is the backend.yml pg-integration-lane.
+            return;
+        };
         let external_id = "idem-nonterminal-001";
         cleanup(&pool, external_id).await;
 

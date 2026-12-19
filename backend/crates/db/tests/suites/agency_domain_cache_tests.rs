@@ -110,7 +110,6 @@ async fn mock_invalidator_records_calls() {
 /// cargo test --test agency_domain_cache_tests -- --ignored --test-threads=1
 /// ```
 #[tokio::test]
-#[ignore = "requires TEST_DATABASE_URL with migrations applied"]
 async fn release_invalidates_cached_resolution() {
     use db::models::agency_domain::{AgencyDomainKind, CreateAgencyDomain};
     use db::models::organization::CreateOrganization;
@@ -118,8 +117,12 @@ async fn release_invalidates_cached_resolution() {
     use sqlx::postgres::PgPoolOptions;
     use std::time::Duration;
 
-    let database_url = std::env::var("TEST_DATABASE_URL")
-        .unwrap_or_else(|_| "postgres://postgres:postgres@localhost:5432/ppt_test".to_string());
+    // Self-gating on TEST_DATABASE_URL: no-op in the sharded `test` job and
+    // local `just verify` (neither sets it); does real work only in the
+    // backend.yml pg-integration-lane, which points it at a migrated Postgres.
+    let Some(database_url) = std::env::var("TEST_DATABASE_URL").ok() else {
+        return;
+    };
     let pool = PgPoolOptions::new()
         .max_connections(2)
         .acquire_timeout(Duration::from_secs(5))
