@@ -118,25 +118,40 @@ impl RealityPortalRepository {
     }
 
     /// Published listings matching a saved search's criteria as `(id,
-    /// published_at)` pairs, optionally only those published after `since`,
-    /// ordered **`published_at` ASC** (oldest unseen first) and capped at
-    /// `limit`. Mirrors the public `search_listings` filter set so on-demand and
-    /// alert matching agree. Requires the executor's connection to be in
-    /// global-read context to see cross-org published rows.
+    /// published_at)` pairs, keyset-paginated on the `(published_at, id)` cursor
+    /// `(since, after_id)` and capped at `limit`, ordered **`(published_at, id)`
+    /// ASC** (oldest unseen first, with `id` as the deterministic tiebreak).
+    /// Mirrors the public `search_listings` filter set so on-demand and alert
+    /// matching agree. Requires the executor's connection to be in global-read
+    /// context to see cross-org published rows.
     ///
-    /// ## Why `(id, published_at)` ASC, and why that matters for data loss
+    /// ## Why the cursor is the `(published_at, id)` tuple, not `published_at`
     ///
-    /// The alert worker caps each scan at `limit` to bound the alert payload.
-    /// Previously this returned only `id`s ordered `published_at DESC`, and the
-    /// worker then advanced the watermark to `now()`. When a window held more
-    /// than `limit` matches, everything past the newest `limit` was stepped over
-    /// on the next run and **never alerted** — a silent, cap-induced data loss.
+    /// The alert worker caps each scan at `limit` to bound the alert payload and
+    /// then resumes from the newest captured row. The original form returned only
+    /// `id`s ordered `published_at DESC` and advanced the watermark to `now()`, so
+    /// a window deeper than `limit` had everything past the first batch stepped
+    /// over and **never alerted** — a silent, cap-induced data loss.
     ///
-    /// Returning the `published_at` of each row and ordering ASC lets the worker
-    /// advance the watermark only to the *newest captured* listing and then
-    /// keyset-paginate (`published_at > boundary`) through the remainder, so
-    /// every match is eventually delivered. The last element of a full batch is
-    /// the pagination boundary.
+    /// Returning `published_at` per row and resuming on it fixed the deep-window
+    /// case, but a `published_at`-only cursor (`ORDER BY published_at ASC`, resume
+    /// `published_at > boundary`) still loses data when **more than `limit`
+    /// listings share a single `published_at`**: a capped scan advances the
+    /// boundary to that shared timestamp `T` and `published_at > T` then skips the
+    /// remaining tied rows (and the order within a tie group is non-deterministic
+    /// to boot). Keying on the full `(published_at, id)` tuple — resume predicate
+    /// `(published_at, id) > (since, after_id)`, matching `ORDER BY` — walks
+    /// *through* a tie group in a stable total order, so every match is eventually
+    /// delivered. On the first scan of a window `after_id` is `None`, collapsing
+    /// the predicate to `published_at > since`. The last element of a full batch is
+    /// the next `(published_at, id)` boundary.
+    ///
+    /// The DB watermark column (`last_matched_at`) stores only a timestamp, so the
+    /// in-run drain (which keeps the id cursor in memory) is fully tie-safe; a
+    /// crash that lands *exactly* on a mid-tie-group boundary would resume with
+    /// `after_id = None` and could re-skip that tie group's tail. Closing that
+    /// last gap needs a `(timestamp, id)` watermark column — a schema change left
+    /// as a follow-up.
     pub async fn find_new_matches<'e, E>(
         &self,
         executor: E,
@@ -148,11 +163,15 @@ impl RealityPortalRepository {
     where
         E: Executor<'e, Database = Postgres>,
     {
-        // NOTE(test commit): `after_id` is the id half of the `(published_at, id)`
-        // keyset cursor. It is wired into the SQL in the following `fix:` commit;
-        // here the resume predicate is still `published_at` alone so the tied-
-        // timestamp regression test fails as required for the before/after proof.
-        let _ = after_id;
+        // Keyset cursor is the `(published_at, id)` tuple:
+        //   (l.published_at, l.id) > ($12, $14)
+        // expressed as `published_at > $12 OR (published_at = $12 AND id > $14)`.
+        // On the first scan of a window `after_id` is NULL ($14 IS NULL), so the
+        // tie branch collapses and the predicate is a plain `published_at > since`
+        // — rows strictly after the watermark. On a resume scan `after_id` carries
+        // the last captured id, so the tie branch walks *through* rows sharing the
+        // boundary `published_at` instead of skipping them. `ORDER BY` matches the
+        // cursor exactly, giving a stable total order the keyset can page on.
         sqlx::query_as::<_, (Uuid, DateTime<Utc>)>(
             r#"
             SELECT l.id, l.published_at
@@ -170,8 +189,12 @@ impl RealityPortalRepository {
                 AND ($9::int IS NULL OR l.rooms <= $9)
                 AND ($10::text IS NULL OR l.city ILIKE '%' || $10 || '%')
                 AND ($11::text IS NULL OR l.country = $11)
-                AND ($12::timestamptz IS NULL OR l.published_at > $12)
-            ORDER BY l.published_at ASC
+                AND (
+                    $12::timestamptz IS NULL
+                    OR l.published_at > $12
+                    OR (l.published_at = $12 AND $14::uuid IS NOT NULL AND l.id > $14)
+                )
+            ORDER BY l.published_at ASC, l.id ASC
             LIMIT $13
             "#,
         )
@@ -188,6 +211,7 @@ impl RealityPortalRepository {
         .bind(&q.country)
         .bind(since)
         .bind(limit)
+        .bind(after_id)
         .fetch_all(executor)
         .await
     }

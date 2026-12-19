@@ -421,8 +421,7 @@ async fn find_new_matches_paginates_tied_published_at_without_loss(pool: PgPool)
     const N: usize = 7;
     let mut seeded: Vec<Uuid> = Vec::new();
     for i in 0..N {
-        let id =
-            seed_active_listing_at(&pool, org, user, &format!("Tie flat {i}"), tied_at).await;
+        let id = seed_active_listing_at(&pool, org, user, &format!("Tie flat {i}"), tied_at).await;
         seeded.push(id);
     }
 
