@@ -1452,60 +1452,6 @@
       }
     },
     {
-      "id": "code-review-mobile-rn-meters-hardcoded-label",
-      "action": "mobile rn meters hardcoded label",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d mobile-rn score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-18T20:29:02Z",
-      "signal_ref": {
-        "segment": "mobile-rn",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-08-16"
-      }
-    },
-    {
-      "id": "code-review-mobile-rn-nfc-wallet-hardcoded-i18n",
-      "action": "mobile rn nfc wallet hardcoded i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d mobile-rn score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-18T20:29:02Z",
-      "signal_ref": {
-        "segment": "mobile-rn",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-08-16"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-compliance-prompt-i18n-gap",
-      "action": "ppt web ui compliance prompt i18n gap",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-18T20:29:02Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-08-16"
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-workflow-builder-i18n",
       "action": "ppt web ui workflow builder i18n",
       "owner_role": "pm-backend",
@@ -1539,24 +1485,6 @@
         "score": 1,
         "vector": "refactor",
         "generated": "2026-08-16"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-createdispute-stub-discard",
-      "action": "ppt web ui createdispute stub discard",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-18T20:29:02Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-15"
       }
     },
     {
@@ -1830,18 +1758,6 @@
     {
       "id": "pm-scrum-master-triage-4189-quarantine-sla-2026-12-19",
       "action": "Triage #4189 (quarantine-SLA follow-up for pm-qa worker supervision contract test, from closed PR #4016) and assign an owner and due date",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-19",
-      "first_open_at": "2026-12-19T04:20:50Z"
-    },
-    {
-      "id": "pm-scrum-master-land-draft-prs-4203-4206-2026-12-19",
-      "action": "Review and land draft code-review PRs #4203-#4206 (mobile-rn i18n, ppt-web-ui compliance prompts, File Dispute discard)",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "dependency": "none",
