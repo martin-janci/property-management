@@ -2114,6 +2114,12 @@ mod esignature_webhook_idempotency_tests {
     //! terminal state. `update_esignature_workflow_by_external_id` enforces
     //! this with a `status <> ALL($terminal)` guard in its `WHERE` clause.
     //!
+    //! Schema note: `esignature_workflows` exists in no migration (it is part of
+    //! the unmounted Epic-84 e-signature surface — ROADMAP(PAP-122)). Like
+    //! `tests/suites/esignature_workflow_repo_tests.rs`, `test_pool` creates the
+    //! table inline (`ensure_esignature_workflows_table`) as the superuser pool
+    //! so the repo contract can be exercised before the table is migrated.
+    //!
     //! These tests need a live, migrated Postgres. They are self-gating on
     //! `TEST_DATABASE_URL` (see `test_pool`): they no-op in the sharded `test`
     //! job and in local `just verify` (neither sets `TEST_DATABASE_URL`) and do
@@ -2141,7 +2147,45 @@ mod esignature_webhook_idempotency_tests {
             .connect(&url)
             .await
             .expect("connect to TEST_DATABASE_URL");
+        ensure_esignature_workflows_table(&pool).await;
         Some(pool)
+    }
+
+    /// Create the `esignature_workflows` table if it is not already present.
+    ///
+    /// `esignature_workflows` exists in no migration — it is part of the
+    /// unmounted Epic-84 e-signature surface (see `routes/integrations/
+    /// webhook.rs`, ROADMAP(PAP-122)). The repo methods under test query it, so
+    /// the test creates the table inline as the superuser pool, mirroring
+    /// `tests/suites/esignature_workflow_repo_tests.rs::
+    /// ensure_esignature_workflows_table`. Column set matches `ESignatureWorkflow`
+    /// (the repo uses `RETURNING *`/`SELECT *`). Idempotent, so it is safe on the
+    /// shared pg-integration-lane database.
+    async fn ensure_esignature_workflows_table(pool: &DbPool) {
+        sqlx::query(
+            r#"
+            CREATE TABLE IF NOT EXISTS esignature_workflows (
+                id                   UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                organization_id      UUID NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+                document_id          UUID NOT NULL REFERENCES documents(id) ON DELETE CASCADE,
+                provider             TEXT NOT NULL DEFAULT 'internal',
+                external_envelope_id TEXT,
+                title                TEXT NOT NULL,
+                message              TEXT,
+                status               TEXT NOT NULL DEFAULT 'draft',
+                expires_at           TIMESTAMPTZ,
+                reminder_enabled     BOOLEAN NOT NULL DEFAULT FALSE,
+                reminder_days        INT,
+                created_by           UUID NOT NULL REFERENCES users(id),
+                completed_at         TIMESTAMPTZ,
+                created_at           TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                updated_at           TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            )
+            "#,
+        )
+        .execute(pool)
+        .await
+        .expect("create esignature_workflows table");
     }
 
     /// Seed a minimal organization + user + document + workflow, returning the
@@ -2149,9 +2193,11 @@ mod esignature_webhook_idempotency_tests {
     /// or non-terminal `status` with the given `external_envelope_id`.
     async fn seed_workflow(pool: &DbPool, external_id: &str, status: &str) -> Uuid {
         let org_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO organizations (name, slug) VALUES ('Idem Test Org', $1) RETURNING id",
+            r#"INSERT INTO organizations (name, slug, contact_email, status)
+               VALUES ('Idem Test Org', $1, $2, 'active') RETURNING id"#,
         )
         .bind(format!("idem-test-{external_id}"))
+        .bind(format!("idem-test-{external_id}@orgs.test"))
         .fetch_one(pool)
         .await
         .expect("seed org");
