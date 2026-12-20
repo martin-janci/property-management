@@ -113,13 +113,22 @@ pub struct PortalSavedSearch {
     pub criteria: serde_json::Value,
     pub alerts_enabled: bool,
     pub alert_frequency: String,
-    /// Content watermark: the newest listing `published_at` the alert worker has
-    /// scanned up to. `find_new_matches` pages `published_at > last_matched_at`.
-    /// Only ever advances to a *captured* boundary (never `now()`, save the
+    /// Content watermark (timestamp half): the newest listing `published_at` the
+    /// alert worker has scanned up to. Paired with [`Self::last_matched_id`] it is
+    /// the `(published_at, id)` keyset cursor `find_new_matches` resumes on. Only
+    /// ever advances to a *captured* boundary (never `now()`, save the
     /// first-sighting baseline) so listings published in the match-query→commit
     /// gap are not raced past. Distinct from [`Self::last_run_at`] (cadence) since
     /// migration 00264 — see that migration and the watermark-semantics finding.
     pub last_matched_at: Option<DateTime<Utc>>,
+    /// Content watermark (id half, migration 00265): the `id` of the newest
+    /// captured listing, paired with [`Self::last_matched_at`] to form the
+    /// `(published_at, id)` keyset cursor. Persisting it lets a drain that crashes
+    /// mid-tie-group (many listings sharing one `published_at`) resume on the full
+    /// tuple instead of re-skipping the tie group's tail. `None` (never-captured /
+    /// pre-migration) collapses the resume predicate to `published_at >
+    /// last_matched_at`.
+    pub last_matched_id: Option<Uuid>,
     /// Cadence clock: when the worker last ran a match pass for this search.
     /// Stamped `now()` on every due run (whether or not anything matched) and
     /// drives the `alert_frequency` `is_due` check. Kept separate from

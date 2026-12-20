@@ -142,7 +142,7 @@ async fn enqueue_and_advance_commits_both_writes(pool: PgPool) {
     let l1 = Uuid::new_v4();
     let l2 = Uuid::new_v4();
     let boundary = Utc::now() - Duration::minutes(5);
-    repo.enqueue_and_advance_saved_search_to(search, user, &[l1, l2], boundary)
+    repo.enqueue_and_advance_saved_search_to(search, user, &[l1, l2], boundary, Some(l2))
         .await
         .expect("enqueue + advance should commit");
 
@@ -230,7 +230,7 @@ async fn failed_watermark_advance_rolls_back_enqueue(pool: PgPool) {
 
     let listing = Uuid::new_v4();
     let err = repo
-        .enqueue_and_advance_saved_search_to(search, user, &[listing], Utc::now())
+        .enqueue_and_advance_saved_search_to(search, user, &[listing], Utc::now(), Some(listing))
         .await
         .expect_err("advance overflow must surface as an error, not be swallowed");
     // Sanity: it is a DB error (the overflow), not some other failure.
@@ -256,7 +256,7 @@ async fn failed_watermark_advance_rolls_back_enqueue(pool: PgPool) {
         .await
         .expect("reset match_count");
 
-    repo.enqueue_and_advance_saved_search_to(search, user, &[listing], Utc::now())
+    repo.enqueue_and_advance_saved_search_to(search, user, &[listing], Utc::now(), Some(listing))
         .await
         .expect("retry run should commit");
 
@@ -293,7 +293,7 @@ async fn watermark_advances_past_i32_max_boundary(pool: PgPool) {
         .expect("prime match_count past i32::MAX");
 
     let listing = Uuid::new_v4();
-    repo.enqueue_and_advance_saved_search_to(search, user, &[listing], Utc::now())
+    repo.enqueue_and_advance_saved_search_to(search, user, &[listing], Utc::now(), Some(listing))
         .await
         .expect(
             "advance past i32::MAX must commit — the pre-widening column overflowed here and \
@@ -531,6 +531,123 @@ async fn find_new_matches_paginates_tied_published_at_without_loss(pool: PgPool)
     assert_eq!(
         dedup, seeded_sorted,
         "the paginated id set must equal the seeded set exactly",
+    );
+}
+
+/// Read the id half of the content watermark (`last_matched_id`, migration
+/// 00265) — `None` when unset.
+async fn last_matched_id(pool: &PgPool, search_id: Uuid) -> Option<Uuid> {
+    sqlx::query_scalar::<_, Option<Uuid>>(
+        "SELECT last_matched_id FROM portal_saved_searches WHERE id = $1",
+    )
+    .bind(search_id)
+    .fetch_one(pool)
+    .await
+    .expect("read last_matched_id")
+}
+
+/// Regression (keyset crash-recovery, migration 00265): the in-run drain keeps
+/// the id half of the `(published_at, id)` keyset cursor so a tie group is walked
+/// through within one pass. But the DB watermark used to store only the timestamp
+/// (`last_matched_at`), so a crash that committed a batch landing EXACTLY on a
+/// mid-tie-group boundary resumed on the next run with `after_id = None`,
+/// collapsing the resume to `published_at > T` — which steps over the tie group's
+/// uncaptured tail. Silent data loss across a restart.
+///
+/// Persisting both halves (`last_matched_at` + `last_matched_id`) closes the gap:
+/// `enqueue_and_advance_saved_search_to` advances the id atomically with the
+/// timestamp, and a cold resume seeds the keyset cursor from the full persisted
+/// tuple. This test proves it by committing a partial drain of a tie group,
+/// reading the watermark back from the DB (the only state a cold restart has),
+/// and resuming from THAT — asserting the tie group's tail is delivered exactly
+/// once. With the pre-migration (timestamp-only) watermark the resume would see
+/// `after_id = None` and return nothing, losing the tail.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn persisted_matched_id_resumes_mid_tie_group_after_crash(pool: PgPool) {
+    let repo = RealityPortalRepository::new(pool.clone());
+    let org = crate::common::seed_org(&pool, "tie-crash-org").await;
+    let user = seed_portal_user(&pool, "tie-crash@test.sk").await;
+    let search = seed_saved_search(&repo, user).await;
+
+    let base = Utc::now() - Duration::hours(1);
+    let tied_at = base + Duration::minutes(1);
+
+    const N: usize = 5;
+    let mut seeded: Vec<Uuid> = Vec::new();
+    for i in 0..N {
+        let id =
+            seed_active_listing_at(&pool, org, user, &format!("Crash flat {i}"), tied_at).await;
+        seeded.push(id);
+    }
+
+    let query = PublicListingQuery {
+        city: Some("Bratislava".to_string()),
+        ..Default::default()
+    };
+    const LIMIT: i64 = 2;
+
+    // Capture ONE batch (LIMIT of N tied rows) and commit the advance — exactly
+    // what the worker does for a full/truncated batch — then "crash". The commit
+    // persists the (published_at, id) watermark to the DB.
+    let batch = repo
+        .find_new_matches(&pool, &query, Some(base), None, LIMIT)
+        .await
+        .expect("first capped scan of the tie group");
+    assert_eq!(batch.len(), LIMIT as usize, "capped scan returns the cap");
+    let captured_ids: Vec<Uuid> = batch.iter().map(|(id, _)| *id).collect();
+    let (last_id, last_ts) = *batch.last().unwrap();
+    repo.enqueue_and_advance_saved_search_to(search, user, &captured_ids, last_ts, Some(last_id))
+        .await
+        .expect("advance the (published_at, id) watermark atomically");
+
+    // The watermark the DB now holds is the ONLY state a cold restart has.
+    assert_eq!(
+        last_matched_id(&pool, search).await,
+        Some(last_id),
+        "the id half of the keyset watermark must be persisted (migration 00265)",
+    );
+    let resume_ts = last_matched_at(&pool, search)
+        .await
+        .expect("timestamp half of the watermark must be persisted");
+
+    // Cold resume: page from the persisted tuple until drained.
+    let mut cursor_ts = resume_ts;
+    let mut cursor_id = last_matched_id(&pool, search).await;
+    let mut tail: Vec<Uuid> = Vec::new();
+    loop {
+        let b = repo
+            .find_new_matches(&pool, &query, Some(cursor_ts), cursor_id, LIMIT)
+            .await
+            .expect("resume batch");
+        if b.is_empty() {
+            break;
+        }
+        tail.extend(b.iter().map(|(id, _)| *id));
+        let last = *b.last().unwrap();
+        cursor_ts = last.1;
+        cursor_id = Some(last.0);
+        if (b.len() as i64) < LIMIT {
+            break;
+        }
+    }
+
+    assert_eq!(
+        tail.len(),
+        N - LIMIT as usize,
+        "a cold resume from the persisted (published_at, id) watermark must deliver the \
+         tie group's tail — the timestamp-only watermark would resume with after_id=None \
+         and lose it",
+    );
+    // The full set (first batch + resumed tail) is exactly the seeded set, once.
+    let mut all = captured_ids.clone();
+    all.extend(tail.iter().copied());
+    all.sort();
+    all.dedup();
+    let mut seeded_sorted = seeded.clone();
+    seeded_sorted.sort();
+    assert_eq!(
+        all, seeded_sorted,
+        "no tied row skipped or duplicated across the crash boundary",
     );
 }
 

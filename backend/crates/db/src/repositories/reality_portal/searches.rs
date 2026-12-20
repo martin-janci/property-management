@@ -271,14 +271,21 @@ impl RealityPortalRepository {
         id: Uuid,
         new_matches: i64,
         matched_at: DateTime<Utc>,
+        matched_id: Option<Uuid>,
     ) -> Result<(), SqlxError>
     where
         E: Executor<'e, Database = Postgres>,
     {
+        // `last_matched_id` (migration 00265) is the id half of the
+        // `(published_at, id)` keyset watermark. Advancing it together with
+        // `last_matched_at` keeps the persisted cursor a full tuple, so a crash
+        // mid-tie-group resumes on `(matched_at, matched_id)` instead of losing
+        // the id half and re-skipping the tie group's tail.
         sqlx::query(
             r#"
             UPDATE portal_saved_searches
             SET last_matched_at = $3,
+                last_matched_id = $4,
                 last_run_at = now(),
                 match_count = match_count + $2,
                 updated_at = now()
@@ -288,6 +295,7 @@ impl RealityPortalRepository {
         .bind(id)
         .bind(new_matches)
         .bind(matched_at)
+        .bind(matched_id)
         .execute(executor)
         .await?;
         Ok(())
@@ -308,6 +316,7 @@ impl RealityPortalRepository {
             r#"
             UPDATE portal_saved_searches
             SET last_matched_at = now(),
+                last_matched_id = NULL,
                 last_run_at = now(),
                 updated_at = now()
             WHERE id = $1
@@ -364,11 +373,13 @@ impl RealityPortalRepository {
     /// `portal_saved_searches` and `search_alert_queue` are not RLS-gated, so
     /// this runs on a plain pool connection without a tenant/global-read context.
     ///
-    /// `watermark` is ALWAYS the newest captured `published_at` (never `now()`),
-    /// whether the batch filled the `match_limit` cap (more may remain — the next
-    /// scan keyset-paginates `published_at > watermark`) or was the final partial
-    /// batch for the window. Each batch commits atomically, so a crash mid-drain
-    /// resumes from the last committed boundary with no duplicate and no loss.
+    /// `watermark` / `watermark_id` are ALWAYS the newest captured
+    /// `(published_at, id)` (never `now()`), whether the batch filled the
+    /// `match_limit` cap (more may remain — the next scan keyset-paginates
+    /// `(published_at, id) > (watermark, watermark_id)`) or was the final partial
+    /// batch for the window. Persisting both halves (migration 00265) means a
+    /// crash mid-drain — even one on a mid-tie-group boundary — resumes from the
+    /// last committed tuple boundary with no duplicate and no loss.
     /// A due run that captured no matches uses [`mark_saved_search_run`] instead
     /// (cadence only, watermark untouched).
     ///
@@ -379,6 +390,7 @@ impl RealityPortalRepository {
         user_id: Uuid,
         listing_ids: &[Uuid],
         watermark: DateTime<Utc>,
+        watermark_id: Option<Uuid>,
     ) -> Result<(), SqlxError> {
         let mut tx = self.pool.begin().await?;
         // Enqueue first, then advance — same ordering as the (now-atomic) worker.
@@ -393,8 +405,18 @@ impl RealityPortalRepository {
             .await?;
         }
         let new_matches = listing_ids.len() as i64;
-        self.mark_saved_search_matched_at(&mut *tx, saved_search_id, new_matches, watermark)
-            .await?;
+        // Advance the full `(published_at, id)` keyset watermark atomically with
+        // the enqueue (migration 00265): `watermark` is the newest captured
+        // `published_at` and `watermark_id` its row id, so a crash before the next
+        // batch resumes on the whole tuple.
+        self.mark_saved_search_matched_at(
+            &mut *tx,
+            saved_search_id,
+            new_matches,
+            watermark,
+            watermark_id,
+        )
+        .await?;
         tx.commit().await?;
         Ok(())
     }

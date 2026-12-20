@@ -307,8 +307,16 @@ impl SavedSearchAlertWorker {
             // drain correct when more than `match_limit` matches share a single
             // `published_at`: resuming on the tuple walks through the tie group
             // instead of `published_at > boundary` skipping its remainder.
+            //
+            // Both halves are persisted (`last_matched_at` + `last_matched_id`,
+            // migration 00265), so the cursor seeds from the DB watermark. A crash
+            // that committed a batch landing exactly on a mid-tie-group boundary
+            // resumes on the full `(last_matched_at, last_matched_id)` tuple and
+            // walks through the tie group's tail rather than re-skipping it. A
+            // never-captured search (`last_matched_id` NULL) seeds `after_id` None,
+            // collapsing the first scan to `published_at > since`.
             let mut cursor_ts = since;
-            let mut cursor_id: Option<Uuid> = None;
+            let mut cursor_id: Option<Uuid> = search.last_matched_id;
             let mut batch_no = 0usize;
             loop {
                 let matches = match self
@@ -341,7 +349,7 @@ impl SavedSearchAlertWorker {
                             // published_at — never now() (that would race-drop
                             // listings published after the query snapshot). The
                             // cadence clock is stamped inside the same advance.
-                            Some((_boundary_id, boundary)) => {
+                            Some((boundary_id, boundary)) => {
                                 match self
                                     .repo
                                     .enqueue_and_advance_saved_search_to(
@@ -349,6 +357,7 @@ impl SavedSearchAlertWorker {
                                         search.user_id,
                                         &ids,
                                         boundary,
+                                        Some(boundary_id),
                                     )
                                     .await
                                 {
@@ -375,10 +384,12 @@ impl SavedSearchAlertWorker {
                         boundary_id,
                     } => {
                         // A full batch — enqueue it and advance only to the newest
-                        // captured listing so the next scan picks up the rest. The
-                        // id half of the keyset cursor is threaded in memory and
-                        // drives the next `find_new_matches` scan so tied
-                        // `published_at` rows past the cap are not skipped.
+                        // captured listing so the next scan picks up the rest. Both
+                        // halves of the keyset cursor are persisted (migration
+                        // 00265: `last_matched_at` + `last_matched_id`) and thread
+                        // the next `find_new_matches` scan so tied `published_at`
+                        // rows past the cap are not skipped, in-run or after a
+                        // crash that resumes from the committed boundary.
                         match self
                             .repo
                             .enqueue_and_advance_saved_search_to(
@@ -386,6 +397,7 @@ impl SavedSearchAlertWorker {
                                 search.user_id,
                                 &ids,
                                 boundary_published_at,
+                                Some(boundary_id),
                             )
                             .await
                         {
