@@ -11,11 +11,11 @@ use axum::{
 };
 use common::errors::{sanitized_db_error, ErrorResponse};
 use db::models::lease_abstraction::{
-    ApproveExtraction, CreateExtractionCorrection, CreateLeaseDocument, CreateLeaseExtraction,
-    ImportExtractionRequest, LeaseDocumentQuery, ProcessDocumentRequest, RejectExtraction,
+    ApproveExtraction, CreateExtractionCorrection, CreateLeaseDocument, ImportExtractionRequest,
+    LeaseDocumentQuery, ProcessDocumentRequest, RejectExtraction,
 };
 use serde_json::json;
-use tracing::{info, warn};
+use tracing::info;
 use uuid::Uuid;
 
 mod validation;
@@ -171,6 +171,24 @@ async fn delete_document(
 }
 
 /// Process a document with AI extraction.
+///
+/// Story 133.2: AI lease-term extraction is **not implemented**. The real
+/// pipeline — (1) retrieve the document from storage, (2) convert it to text
+/// (OCR for images, PDF parsing for PDFs), (3) send it to the LLM for a
+/// structured extraction, and (4) parse the response into confidence-scored
+/// fields — is not wired up.
+///
+/// This handler previously fabricated a success response: it flipped the
+/// document to `processing`, created an extraction record populated entirely
+/// with `None` fields and `model_used: "placeholder"` at confidence 0, then
+/// marked the document `completed`/`review_required`. Callers — and the
+/// downstream review/import flow that reads those records — could mistake the
+/// empty, invented extraction for a real one. Until the extraction pipeline
+/// lands it fails closed with `501 NOT_IMPLEMENTED`, leaving the document in
+/// its original state, so no caller acts on fabricated data.
+///
+/// The document-existence (404) and already-processed (409) guards are kept so
+/// bad requests are still rejected before the honest 501.
 async fn process_document(
     State(s): State<AppState>,
     TenantAuthUser(user): TenantAuthUser,
@@ -203,111 +221,24 @@ async fn process_document(
         ));
     }
 
-    // Update document status to processing
-    s.lease_abstraction_repo
-        .update_document_status(id, "processing", None)
-        .await
-        .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
+    info!(
+        "Lease document {} process requested, but AI extraction is not implemented",
+        id
+    );
 
-    info!("Processing lease document {} with AI extraction", id);
-
-    // Perform AI extraction (this would use LLM in production)
-    let extraction_result = perform_ai_extraction(&s, &doc).await;
-
-    match extraction_result {
-        Ok(extraction_data) => {
-            // Create extraction record
-            let extraction = s
-                .lease_abstraction_repo
-                .create_extraction(extraction_data)
-                .await
-                .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
-
-            // Update document status based on extraction confidence
-            let overall_confidence = extraction.overall_confidence.unwrap_or_default();
-            let new_status = if overall_confidence >= rust_decimal::Decimal::new(80, 0) {
-                "completed"
-            } else {
-                "review_required"
-            };
-
-            s.lease_abstraction_repo
-                .update_document_status(id, new_status, None)
-                .await
-                .map_err(|e| sanitized_db_error("lease_abstraction", e))?;
-
-            Ok(Json(json!({
-                "status": "processed",
-                "extraction_id": extraction.id,
-                "overall_confidence": extraction.overall_confidence,
-                "fields_extracted": extraction.fields_extracted,
-                "fields_flagged": extraction.fields_flagged,
-                "document_status": new_status
-            })))
-        }
-        Err(error_msg) => {
-            // Update document status to failed
-            s.lease_abstraction_repo
-                .update_document_status(id, "failed", Some(&error_msg))
-                .await
-                .ok();
-
-            warn!("AI extraction failed for document {}: {}", id, error_msg);
-
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ErrorResponse::internal_error("AI extraction failed")),
-            ))
-        }
-    }
-}
-
-/// Perform AI extraction using LLM.
-///
-/// Story 133.2: This function would integrate with the LLM client to extract
-/// lease terms from the document. For now, it returns a placeholder extraction.
-async fn perform_ai_extraction(
-    _state: &AppState,
-    doc: &db::models::lease_abstraction::LeaseDocument,
-) -> Result<CreateLeaseExtraction, String> {
-    // In production, this would:
-    // 1. Retrieve document from storage
-    // 2. Convert to text (OCR for images, PDF parsing for PDFs)
-    // 3. Send to LLM for extraction
-    // 4. Parse LLM response into structured data
-
-    // Placeholder extraction result
-    Ok(CreateLeaseExtraction {
-        document_id: doc.id,
-        tenant_name: None,
-        tenant_name_confidence: None,
-        tenant_name_location: None,
-        landlord_name: None,
-        landlord_name_confidence: None,
-        landlord_name_location: None,
-        property_address: None,
-        property_address_confidence: None,
-        property_address_location: None,
-        lease_start_date: None,
-        lease_start_date_confidence: None,
-        lease_start_date_location: None,
-        lease_end_date: None,
-        lease_end_date_confidence: None,
-        lease_end_date_location: None,
-        monthly_rent: None,
-        monthly_rent_confidence: None,
-        monthly_rent_location: None,
-        rent_currency: "EUR".to_string(),
-        security_deposit: None,
-        security_deposit_confidence: None,
-        security_deposit_location: None,
-        payment_due_day: None,
-        payment_due_day_confidence: None,
-        payment_due_day_location: None,
-        special_clauses: serde_json::json!([]),
-        model_used: Some("placeholder".to_string()),
-        extraction_duration_ms: Some(0),
-    })
+    // Fail closed: no storage retrieval, OCR/PDF text extraction, or LLM call
+    // exists, so no extraction can be produced. Do NOT mutate the document
+    // status and do NOT create a fabricated extraction record.
+    Err((
+        StatusCode::NOT_IMPLEMENTED,
+        Json(ErrorResponse::new(
+            "LEASE_EXTRACTION_NOT_IMPLEMENTED",
+            "AI lease-term extraction is not yet implemented: the document \
+             text-extraction (OCR/PDF) and LLM pipeline are not wired up, so no \
+             extraction fields, confidence scores, or document status change can \
+             be produced.",
+        )),
+    ))
 }
 
 // =============================================================================
