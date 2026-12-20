@@ -27,11 +27,14 @@ import { geometryFor, priceToColor } from './_geometry';
 
 type TransactionType = 'sale' | 'rent';
 
-const PROPERTY_OPTIONS: { value: PriceMapPropertyType; label: string }[] = [
-  { value: 'all', label: 'Všetky' },
-  { value: 'apartment', label: 'Byty' },
-  { value: 'house', label: 'Domy' },
-  { value: 'land', label: 'Pozemky' },
+// Labels resolve through next-intl at render time (see `pages.priceMap.*`)
+// so the strip follows the active locale instead of the Slovak literals it
+// previously hardcoded.
+const PROPERTY_OPTIONS: { value: PriceMapPropertyType; labelKey: string }[] = [
+  { value: 'all', labelKey: 'propertyAll' },
+  { value: 'apartment', labelKey: 'propertyApartment' },
+  { value: 'house', labelKey: 'propertyHouse' },
+  { value: 'land', labelKey: 'propertyLand' },
 ];
 
 const fmtPrice = (v: number | null | undefined, locale: string) =>
@@ -76,30 +79,32 @@ export default function PriceMapPage() {
 
     return [
       {
-        label: 'Priemerná cena / m²',
+        label: t('insightAvgPrice'),
         value: fmtPrice(avgPpm2, locale),
-        trend: `${priced.length} lokalít`,
+        trend: t('locationsCount', { count: priced.length }),
       },
       {
-        label: 'Najdrahšia lokalita',
+        label: t('insightDearest'),
         value: dearest?.district_name ?? '—',
         trend: dearest ? `${fmtPrice(dearest.avg_price_per_m2, locale)} / m²` : '',
       },
       {
-        label: 'Najväčší rast',
+        label: t('insightTrending'),
         value: trending?.district_name ?? '—',
         trend:
           trending?.trend_pct_qoq != null
-            ? `${trending.trend_pct_qoq > 0 ? '+' : ''}${trending.trend_pct_qoq} % QoQ`
+            ? t('qoq', {
+                value: `${trending.trend_pct_qoq > 0 ? '+' : ''}${trending.trend_pct_qoq}`,
+              })
             : '',
       },
       {
-        label: 'Aktívne inzeráty',
+        label: t('activeListings'),
         value: formatNumber(totalListings, locale),
-        trend: `${districts.length} lokalít`,
+        trend: t('locationsCount', { count: districts.length }),
       },
     ];
-  }, [districts, locale]);
+  }, [districts, locale, t]);
 
   const mappable = districts.filter((d) => geometryFor(d.district_id, d.district_name));
 
@@ -171,7 +176,7 @@ export default function PriceMapPage() {
                   fontSize: '0.875rem',
                 }}
               >
-                {opt.label}
+                {t(opt.labelKey)}
               </button>
             ))}
           </div>
@@ -191,11 +196,11 @@ export default function PriceMapPage() {
           >
             {isLoading ? (
               <div style={{ color: 'var(--ppt-fg-secondary)', fontSize: '0.9375rem' }}>
-                Načítavam dáta…
+                {t('loading')}
               </div>
             ) : isError ? (
               <div style={{ color: 'var(--ppt-color-danger, #ef4444)', fontSize: '0.9375rem' }}>
-                Dáta o cenách sa nepodarilo načítať.
+                {t('loadError')}
               </div>
             ) : mappable.length === 0 ? (
               <div
@@ -206,14 +211,13 @@ export default function PriceMapPage() {
                   maxWidth: 360,
                 }}
               >
-                Pre vybrané lokality zatiaľ nie je dostupný mapový podklad. Štatistiky nájdete v
-                zozname vpravo.
+                {t('noGeometry')}
               </div>
             ) : (
               <svg
                 viewBox="0 80 400 200"
                 style={{ width: '100%', maxWidth: 600, height: 'auto' }}
-                aria-label="Mapa cien podľa lokality"
+                aria-label={t('mapAriaLabel')}
               >
                 {mappable.map((district) => (
                   <path
@@ -254,13 +258,25 @@ export default function PriceMapPage() {
               }}
             >
               <div style={{ fontWeight: 600, marginBottom: 6, color: 'var(--ppt-fg-primary)' }}>
-                Cena / m²
+                {t('legendTitle')}
               </div>
               {[
-                { color: '#65a30d', label: 'do 3 500 €' },
-                { color: '#d97706', label: '3 500 – 5 000 €' },
-                { color: '#ea580c', label: '5 000 – 5 500 €' },
-                { color: '#dc2626', label: 'nad 5 500 €' },
+                { color: '#65a30d', label: t('legendUnder', { price: fmtPrice(3500, locale) }) },
+                {
+                  color: '#d97706',
+                  label: t('legendRange', {
+                    from: fmtPrice(3500, locale),
+                    to: fmtPrice(5000, locale),
+                  }),
+                },
+                {
+                  color: '#ea580c',
+                  label: t('legendRange', {
+                    from: fmtPrice(5000, locale),
+                    to: fmtPrice(5500, locale),
+                  }),
+                },
+                { color: '#dc2626', label: t('legendOver', { price: fmtPrice(5500, locale) }) },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -304,7 +320,7 @@ export default function PriceMapPage() {
                     fontSize: '0.875rem',
                   }}
                 >
-                  ← Späť na prehľad
+                  ← {t('backToOverview')}
                 </button>
                 <h2
                   style={{
@@ -319,18 +335,21 @@ export default function PriceMapPage() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                   {[
                     {
-                      label: 'Priem. cena / m²',
+                      label: t('detailAvgPrice'),
                       value: fmtPrice(selected.avg_price_per_m2, locale),
                     },
                     {
-                      label: 'Trend (medzikvartálne)',
+                      label: t('detailTrend'),
                       value:
                         selected.trend_pct_qoq == null
                           ? '—'
                           : `${selected.trend_pct_qoq > 0 ? '+' : ''}${selected.trend_pct_qoq} %`,
                       positive: (selected.trend_pct_qoq ?? 0) > 0,
                     },
-                    { label: 'Aktívne inzeráty', value: String(selected.listing_count) },
+                    {
+                      label: t('activeListings'),
+                      value: formatNumber(selected.listing_count, locale),
+                    },
                   ].map((row) => (
                     <div
                       key={row.label}
@@ -374,7 +393,7 @@ export default function PriceMapPage() {
                     fontSize: '0.9375rem',
                   }}
                 >
-                  Zobraziť inzeráty v tejto lokalite
+                  {t('viewListings')}
                 </a>
               </div>
             ) : (
@@ -387,7 +406,7 @@ export default function PriceMapPage() {
                     margin: '0 0 6px',
                   }}
                 >
-                  Prehľad lokalít
+                  {t('overviewTitle')}
                 </h2>
                 <p
                   style={{
@@ -396,19 +415,19 @@ export default function PriceMapPage() {
                     marginBottom: 20,
                   }}
                 >
-                  Kliknite na lokalitu pre detailné štatistiky.
+                  {t('clickHint')}
                 </p>
                 {isLoading ? (
                   <p style={{ fontSize: '0.875rem', color: 'var(--ppt-fg-secondary)' }}>
-                    Načítavam dáta…
+                    {t('loading')}
                   </p>
                 ) : isError ? (
                   <p style={{ fontSize: '0.875rem', color: 'var(--ppt-color-danger, #ef4444)' }}>
-                    Dáta o cenách sa nepodarilo načítať.
+                    {t('loadError')}
                   </p>
                 ) : districts.length === 0 ? (
                   <p style={{ fontSize: '0.875rem', color: 'var(--ppt-fg-secondary)' }}>
-                    Pre zvolené filtre nie sú dostupné žiadne dáta.
+                    {t('noData')}
                   </p>
                 ) : (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
