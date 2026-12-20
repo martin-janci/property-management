@@ -163,7 +163,7 @@
     "toast": {
       "linkCopied": "Odkaz na porovnání zkopírován do schránky!",
       "shareUrl": "Sdílejte tuto adresu URL: {url}",
-      "pdfComingSoon": "Export do PDF již brzy!"
+      "pdfUnavailable": "Export do PDF není v tomto prohlížeči dostupný."
     },
     "currencyWarning": "Poznámka: Nemovitosti používají různé měny. Zvýrazňování porovnání cen je vypnuto.",
     "propertyHeader": "Nemovitost",

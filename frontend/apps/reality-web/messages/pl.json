@@ -163,7 +163,7 @@
     "toast": {
       "linkCopied": "Link do porównania skopiowany do schowka!",
       "shareUrl": "Udostępnij ten adres URL: {url}",
-      "pdfComingSoon": "Eksport do PDF już wkrótce!"
+      "pdfUnavailable": "Eksport do PDF nie jest dostępny w tej przeglądarce."
     },
     "currencyWarning": "Uwaga: Nieruchomości używają różnych walut. Wyróżnianie porównania cen jest wyłączone.",
     "propertyHeader": "Nieruchomość",

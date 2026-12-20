@@ -163,7 +163,7 @@
     "toast": {
       "linkCopied": "Odkaz na porovnanie skopírovaný do schránky!",
       "shareUrl": "Zdieľajte túto adresu URL: {url}",
-      "pdfComingSoon": "Export do PDF čoskoro!"
+      "pdfUnavailable": "Export do PDF nie je v tomto prehliadači dostupný."
     },
     "currencyWarning": "Poznámka: Nehnuteľnosti používajú rôzne meny. Zvýrazňovanie porovnania cien je vypnuté.",
     "propertyHeader": "Nehnuteľnosť",

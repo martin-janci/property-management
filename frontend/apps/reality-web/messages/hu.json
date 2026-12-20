@@ -163,7 +163,7 @@
     "toast": {
       "linkCopied": "Összehasonlítási link a vágólapra másolva!",
       "shareUrl": "Ossza meg ezt az URL-t: {url}",
-      "pdfComingSoon": "A PDF exportálás hamarosan!"
+      "pdfUnavailable": "A PDF exportálás ebben a böngészőben nem érhető el."
     },
     "currencyWarning": "Megjegyzés: Az ingatlanok különböző pénznemeket használnak. Az árösszehasonlítás kiemelése le van tiltva.",
     "propertyHeader": "Ingatlan",
