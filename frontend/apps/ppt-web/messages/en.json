@@ -5144,6 +5144,7 @@
     "showAllTours": "Show all tours",
     "welcomeTitle": "Welcome!",
     "welcomeUser": "Welcome, {{name}}!",
+    "welcomeIconLabel": "Welcome",
     "welcomeDescription": "Let us help you get started with a quick tour of the platform features.",
     "availableTours": "Available Tours",
     "startFirstTour": "Start First Tour",

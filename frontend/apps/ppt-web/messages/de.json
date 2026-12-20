@@ -9034,6 +9034,7 @@
     "showAllTours": "Alle Touren anzeigen",
     "welcomeTitle": "Willkommen!",
     "welcomeUser": "Willkommen, {{name}}!",
+    "welcomeIconLabel": "Willkommen",
     "welcomeDescription": "Wir helfen Ihnen mit einer kurzen Tour durch die Funktionen der Plattform beim Einstieg.",
     "availableTours": "Verfügbare Touren",
     "startFirstTour": "Erste Tour starten",

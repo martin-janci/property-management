@@ -9206,6 +9206,7 @@
     "showAllTours": "Pokaż wszystkie przewodniki",
     "welcomeTitle": "Witamy!",
     "welcomeUser": "Witaj, {{name}}!",
+    "welcomeIconLabel": "Witamy",
     "welcomeDescription": "Pomożemy Ci rozpocząć dzięki krótkiemu przewodnikowi po funkcjach platformy.",
     "availableTours": "Dostępne przewodniki",
     "startFirstTour": "Rozpocznij pierwszy przewodnik",
