@@ -95,18 +95,18 @@
     {
       "task_id": "code-review-api-handlers-lease-extraction-placeholder-stub",
       "branch": "auto-impl/code-review-api-handlers-lease-extractio-d74fdf15",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-20T14:28:24Z",
-      "last_updated": "2026-12-20T14:28:24Z",
-      "status_changed_at": "2026-12-20T14:28:24Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-20T15:29:40Z",
+      "status_changed_at": "2026-12-20T15:29:40Z",
+      "pr_number": 4238,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4238",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4238 status=partial->PR specialist=rust-backend scope_drift=false code_reuse_warn=none note=lease_abstraction.process_document fails closed with 501 (was fabricating 200); IG3 two-commit split; local verify env-blocked (no Postgres), CI validates; draft PR opened by dispatcher Phase2 branch-exists path",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -137,5 +137,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-20T14:40:51Z"
+  "generated": "2026-12-20T15:29:40Z"
 }
