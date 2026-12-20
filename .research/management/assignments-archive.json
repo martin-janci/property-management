@@ -18015,6 +18015,28 @@
       "merge_attempted_at": "2026-09-01T14:34:21Z"
     },
     {
+      "task_id": "code-review-ppt-web-ui-error-strings-i18n",
+      "branch": "auto-impl/code-review-ppt-web-ui-error-strings-i18-ee3590d5",
+      "status": "failed",
+      "claimed_at": "2026-12-20T02:32:47Z",
+      "last_updated": "2026-12-20T02:42:58Z",
+      "status_changed_at": "2026-12-20T02:42:58Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked note=stale: both files already fully internationalized on dev; all 9 locale keys present in en/sk/cs/de - no fix to land",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-errorboundary-raw-message-prod",
       "branch": "auto-impl/code-review-ppt-web-ui-errorboundary-raw-f7017a70",
       "status": "merged",
@@ -19437,6 +19459,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-24T00:33:46Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-moderation-prompt-unvalidated",
+      "branch": "auto-impl/code-review-ppt-web-ui-moderation-prompt-e2d5c92a",
+      "status": "failed",
+      "claimed_at": "2026-12-20T02:32:47Z",
+      "last_updated": "2026-12-20T02:42:58Z",
+      "status_changed_at": "2026-12-20T02:42:58Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "frontend",
+      "implementer_summary": "pr=none status=blocked note=already-fixed-in-dev: typed moderation/appeal dialogs + fallbackEnum guards + tests (PRs #3715,#4201) - stale finding",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-ppt-web-ui-moderation-unvalidated-cast",
@@ -21412,6 +21456,28 @@
       "reviewer_summary": "verdict=approve head_oid=56537efd97897979c7f91cf6d23d5bf5159c9335 note=clean scoped i18n fix; CI green; posted COMMENT (self-approve blocked)",
       "last_reviewed_oid": "56537efd97897979c7f91cf6d23d5bf5159c9335",
       "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-workflow-pages-i18n-gap",
+      "branch": "auto-impl/code-review-ppt-web-ui-workflow-pages-i1-6ad8cb77",
+      "status": "failed",
+      "claimed_at": "2026-12-20T02:32:47Z",
+      "last_updated": "2026-12-20T02:42:58Z",
+      "status_changed_at": "2026-12-20T02:42:58Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked note=already-fixed on dev: workflow-automation pages use t()/Trans; automation.* present in all 6 locales; regression guard in place - stale finding",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -45710,6 +45776,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "refactor-mobile-navbutton-born-artifact-2026-12-01-retry1",
+      "branch": "auto-impl/refactor-mobile-navbutton-born-artifact-e71ff39e",
+      "status": "merged",
+      "claimed_at": "2026-12-20T00:32:21Z",
+      "last_updated": "2026-12-20T02:42:58Z",
+      "status_changed_at": "2026-12-20T02:42:58Z",
+      "pr_number": 4225,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4225",
+      "merged_at": "2026-12-20T02:39:54Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4225 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=NavButton a11y props (accessibilityRole/label/selected) + 3 tests; verify green 141/1475; drift=task own mobile files; IG3 two-commit proof",
+      "reviewer_summary": "verdict=approve head_oid=1a0b902e53f98f43e61243cfb934fe220a5fdbfe note=navbutton-a11y-in-scope-ci-green",
+      "last_reviewed_oid": "1a0b902e53f98f43e61243cfb934fe220a5fdbfe",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "refactor-notification-rs-hotspot",
       "branch": "auto-impl/refactor-notification-rs-hotspot-1a4dfe31",
       "status": "merged",
@@ -49299,5 +49387,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-20T02:30:33Z"
+  "archived_at": "2026-12-20T02:43:18Z"
 }

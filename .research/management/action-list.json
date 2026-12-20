@@ -1484,42 +1484,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-workflow-pages-i18n-gap",
-      "action": "ppt web ui workflow pages i18n gap",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:36:42Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "refactor",
-        "generated": "2026-08-14"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-moderation-prompt-unvalidated",
-      "action": "ppt web ui moderation prompt unvalidated",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:36:42Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-05"
-      }
-    },
-    {
       "id": "code-review-reality-web-comparison-export-pdf-stub",
       "action": "reality web comparison export pdf stub",
       "owner_role": "pm-backend",
@@ -1533,24 +1497,6 @@
       "signal_ref": {
         "segment": "reality-web",
         "score": 2,
-        "vector": "bug",
-        "generated": "2026-08-05"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-error-strings-i18n",
-      "action": "ppt web ui error strings i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:36:42Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
         "vector": "bug",
         "generated": "2026-08-05"
       }

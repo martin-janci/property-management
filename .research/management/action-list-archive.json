@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-20T02:33:05Z",
+  "archived_at": "2026-12-20T02:43:19Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -18162,6 +18162,24 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-error-strings-i18n",
+      "action": "[STALE: already fixed on dev] ppt web ui error strings i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-05"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-errorboundary-raw-message-prod",
       "action": "ppt web ui errorboundary raw message prod",
       "owner_role": "pm-backend",
@@ -19598,6 +19616,24 @@
         "merged_pr": 3766,
         "merged_at": "2026-11-24T00:35:26Z",
         "at": "2026-11-24T00:39:24Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-moderation-prompt-unvalidated",
+      "action": "[STALE: already fixed on dev] ppt web ui moderation prompt unvalidated",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-05"
       }
     },
     {
@@ -21584,6 +21620,24 @@
         "commit": "2331cad66022dfb12351a7ea3135e2437e81989c",
         "subject": "code-review-ppt-web-ui-workflow-builder-i18n: localize ActionBuilder action-type sub-label (#4211)",
         "at": "2026-12-19T10:44:26Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-workflow-pages-i18n-gap",
+      "action": "[STALE: already fixed on dev] ppt web ui workflow pages i18n gap",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-08-14"
       }
     },
     {
