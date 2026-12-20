@@ -19782,7 +19782,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4181"
       ],
@@ -19795,7 +19795,12 @@
       ],
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-20T02:29:09Z",
+        "assignment_status": "merged",
+        "pr_number": 4221
+      }
     },
     {
       "id": "screen-map-drift-pr-4184-reality",
@@ -19803,7 +19808,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4184"
       ],
@@ -19816,7 +19821,12 @@
       ],
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-20T02:29:09Z",
+        "assignment_status": "merged",
+        "pr_number": 4219
+      }
     },
     {
       "id": "screen-map-drift-pr-4186-reality",
@@ -19824,7 +19834,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4186"
       ],
@@ -19837,7 +19847,12 @@
       ],
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-20T02:29:09Z",
+        "assignment_status": "merged",
+        "pr_number": 4220
+      }
     },
     {
       "id": "screen-map-drift-pr-4190-reality",
@@ -19845,7 +19860,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4190"
       ],
@@ -19858,7 +19873,12 @@
       ],
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-20T02:29:09Z",
+        "assignment_status": "merged",
+        "pr_number": 4224
+      }
     },
     {
       "id": "hotfix-no-test-pr-4194",
@@ -19891,7 +19911,7 @@
       "vector": "test-gap",
       "confidence": "high",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4195"
       ],
@@ -19903,7 +19923,12 @@
       ],
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-20T02:29:09Z",
+        "assignment_status": "merged",
+        "pr_number": 4223
+      }
     },
     {
       "id": "stalled-review-pr-4036",
@@ -19931,7 +19956,7 @@
       "vector": "bug",
       "confidence": "high",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-19"
       ],
@@ -19943,7 +19968,12 @@
       ],
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-20T02:29:09Z",
+        "assignment_status": "merged",
+        "pr_number": 4222
+      }
     },
     {
       "id": "code-review-reality-web-use-client-landing",

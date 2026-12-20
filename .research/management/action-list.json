@@ -1466,25 +1466,11 @@
       "retry_round": 1
     },
     {
-      "id": "stalled-review-pr-3262-retry1",
-      "action": "stalled review: PR #3262 feat(ppt-web) wire budgets list/create/detail to api-server (27d idle) [retry 1/2 of failed stalled-review-pr-3262]",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-19T02:27:51Z (retry_of=stalled-review-pr-3262 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T00:42:26Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T02:27:51Z",
-      "retry_of": "stalled-review-pr-3262",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-ppt-web-ui-execmonitor-retry-unhandled",
       "action": "ppt web ui execmonitor retry unhandled",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -1502,7 +1488,7 @@
       "action": "ppt web ui workflow pages i18n gap",
       "owner_role": "pm-tech-lead",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=refactor)",
       "deadline": null,
       "dependency": null,
@@ -1520,7 +1506,7 @@
       "action": "ppt web ui moderation prompt unvalidated",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -1556,7 +1542,7 @@
       "action": "ppt web ui error strings i18n",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -1624,46 +1610,12 @@
       "first_open_at": "2026-12-19T04:20:50Z"
     },
     {
-      "id": "code-review-reality-web-next-link-drops-locale",
-      "action": "Replace next/link with locale-aware Link in agency inquiries + sibling pages",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=2 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T16:32:39Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "hotfix-no-test-pr-4195",
       "action": "Add regression test for Booking.com reservation-sync DB-error propagation (#4195)",
       "owner_role": "pm-qa",
       "priority": "low",
       "status": "open",
       "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=2 conf=high vector=test-gap)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T16:32:39Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "test-gap"
-      }
-    },
-    {
-      "id": "screen-map-drift-pr-4181-reality",
-      "action": "Screen-map drift: PR #4181 realtor route without reality/realtor-*.md update",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=2 conf=medium vector=test-gap)",
       "deadline": null,
       "dependency": null,
       "depends_on": [],
@@ -1694,23 +1646,6 @@
     {
       "id": "screen-map-drift-pr-4186-reality",
       "action": "Screen-map drift: PR #4186 account-listing-edit tests without reality/account-listing-edit.md update",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=2 conf=medium vector=test-gap)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T16:32:39Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "test-gap"
-      }
-    },
-    {
-      "id": "screen-map-drift-pr-4190-reality",
-      "action": "Screen-map drift: PR #4190 for-agents i18n without reality/for-agents.md update",
       "owner_role": "pm-qa",
       "priority": "low",
       "status": "open",
