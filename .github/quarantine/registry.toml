@@ -210,27 +210,6 @@ due = "2027-02-19"
 reason = "TestApp router exposes /ai/workflows but the handler returns a status outside the assert_rejected 4xx set under test conditions; covered by the chat/llm/sent..."
 
 [[quarantine]]
-test = "backend/servers/api-server/tests/suites/analytics_portfolio_success_tests.rs::pa_list_comparisons_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "#3104"
-reason = "#3104: list_comparisons repo SELECTs a `name` column that does not exist in the property_comparisons schema (migration 00091) -> 500 Database error. Needs a ..."
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/analytics_portfolio_success_tests.rs::pp_get_dashboard_summary_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "#3104"
-reason = "#3104: PortfolioPerformanceRepository::get_dashboard_summary calls get_portfolio(portfolio_id, Uuid::nil()) (repositories/portfolio_performance.rs:1337) so t..."
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/analytics_portfolio_success_tests.rs::pp_get_metrics_summary_succeeds"
-owner = "pm-backend"
-due = "2027-02-19"
-ticket = "#3104"
-reason = "#3104: 500 Portfolio not found despite seeded portfolio; server-side route lookup bug requires investigation"
-
-[[quarantine]]
 test = "backend/servers/api-server/tests/suites/auth_partial_backfill_batch1_tests.rs::verify_email_with_valid_token_returns_200"
 owner = "pm-backend"
 due = "2027-02-19"
@@ -284,18 +263,6 @@ test = "backend/servers/api-server/tests/suites/caddy_ask_tests.rs::prod_mode_wr
 owner = "pm-backend"
 due = "2027-02-19"
 reason = "mutates process env (RUST_ENV/INTERNAL_API_TOKEN); flakes under parallel runner — run with --ignored --test-threads=1"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/compliance_wave1b_tests.rs::complete_edd_transitions_status_to_completed"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "EDD complete returns 500 - server-side bug, tracked separately"
-
-[[quarantine]]
-test = "backend/servers/api-server/tests/suites/compliance_wave1b_tests.rs::initiate_edd_creates_record_and_returns_body_shape"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "EDD initiation returns 500 - server-side bug, tracked separately"
 
 [[quarantine]]
 test = "backend/servers/api-server/tests/suites/disputes_happy_path_tests.rs::dispute_actions_escalations_happy_path"
