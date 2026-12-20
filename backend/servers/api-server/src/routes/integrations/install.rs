@@ -1068,6 +1068,38 @@ pub async fn connect_booking(
     })))
 }
 
+/// Resolve a repository lookup inside the Booking.com reservation-sync loop,
+/// propagating a DB error as `500 DATABASE_ERROR` instead of swallowing it.
+///
+/// Regression guard for PR #4195 (`code-review-api-handlers-install-swallowed-db-error`):
+/// the two per-reservation lookups in [`sync_booking`] previously used
+/// `.await.ok().flatten()`, which mapped **any** `Err` (DB timeout, pool
+/// exhaustion, deadlock) to `None`. That silently dropped a real Booking.com
+/// reservation (masquerading as a successful import) or let the loop fall
+/// through to a duplicate `create_booking` insert. Routing both lookups through
+/// this helper forces a transient DB failure to abort the sync and surface the
+/// error — and keeps the swallow-vs-propagate decision in one unit-testable
+/// place so the regression can't silently return.
+fn require_lookup<T>(
+    result: Result<Option<T>, sqlx::Error>,
+    reservation_id: &str,
+    log_msg: &str,
+    user_msg: &'static str,
+) -> Result<Option<T>, (StatusCode, Json<ErrorResponse>)> {
+    result.map_err(|e| {
+        tracing::error!(
+            error = %e,
+            reservation_id = %reservation_id,
+            "{}",
+            log_msg
+        );
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new("DATABASE_ERROR", user_msg)),
+        )
+    })
+}
+
 /// Trigger Booking.com sync.
 #[utoipa::path(
     post,
@@ -1196,23 +1228,14 @@ pub async fn sync_booking(
         // Propagate DB errors instead of mapping them to "not found": a
         // transient failure here must abort the sync, not silently drop a real
         // reservation (which would masquerade as a successful import).
-        let unit_conn = rental_repo
-            .find_connection_by_unit_platform(room_uuid, "booking")
-            .await
-            .map_err(|e| {
-                tracing::error!(
-                    error = %e,
-                    reservation_id = %reservation.reservation_id,
-                    "DB error looking up unit connection during Booking.com sync"
-                );
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(ErrorResponse::new(
-                        "DATABASE_ERROR",
-                        "Failed to look up unit connection",
-                    )),
-                )
-            })?;
+        let unit_conn = require_lookup(
+            rental_repo
+                .find_connection_by_unit_platform(room_uuid, "booking")
+                .await,
+            &reservation.reservation_id,
+            "DB error looking up unit connection during Booking.com sync",
+            "Failed to look up unit connection",
+        )?;
 
         // The room mapping comes from the external feed: only accept a unit
         // connection that belongs to this organization.
@@ -1228,24 +1251,15 @@ pub async fn sync_booking(
         // Skip if already persisted. Propagate DB errors rather than treating
         // them as "not found": a swallowed error here would let the loop fall
         // through to create_booking and attempt a duplicate insert.
-        let already_exists = rental_repo
-            .find_booking_by_external_id("booking", &reservation.reservation_id)
-            .await
-            .map_err(|e| {
-                tracing::error!(
-                    error = %e,
-                    reservation_id = %reservation.reservation_id,
-                    "DB error checking for existing Booking.com booking during sync"
-                );
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(ErrorResponse::new(
-                        "DATABASE_ERROR",
-                        "Failed to check existing booking",
-                    )),
-                )
-            })?
-            .is_some();
+        let already_exists = require_lookup(
+            rental_repo
+                .find_booking_by_external_id("booking", &reservation.reservation_id)
+                .await,
+            &reservation.reservation_id,
+            "DB error checking for existing Booking.com booking during sync",
+            "Failed to check existing booking",
+        )?
+        .is_some();
 
         if already_exists {
             continue;
@@ -2448,5 +2462,55 @@ mod tests {
             webhook_url,
             "https://api.ppt.example.org/api/v1/integrations/webhooks/portal/cid"
         );
+    }
+
+    // ---- Booking.com reservation-sync DB-error propagation (PR #4195) ----
+    //
+    // Regression for `code-review-api-handlers-install-swallowed-db-error`:
+    // the two per-reservation lookups in `sync_booking` previously used
+    // `.await.ok().flatten()`, mapping ANY repository `Err` (DB timeout, pool
+    // exhaustion, deadlock) to `None`. That swallowed a transient DB failure:
+    // a real reservation was silently dropped from the import, or the loop fell
+    // through to a duplicate `create_booking` insert. Both lookups now route
+    // through `require_lookup`, which must surface the error as 500.
+    //
+    // These tests exercise that exact swallow-vs-propagate decision: on the
+    // pre-fix behavior (`result.ok()`) the Err case would yield `Ok(None)` and
+    // `db_error_propagates_as_500` fails; `require_lookup`'s `?`-propagation
+    // makes it pass.
+
+    #[test]
+    fn require_lookup_db_error_propagates_as_500() {
+        // A transient DB failure (modelled as a closed pool) must NOT be
+        // swallowed into `None` — it must abort the sync with 500 DATABASE_ERROR.
+        let result: Result<Option<i32>, sqlx::Error> = Err(sqlx::Error::PoolClosed);
+        let (status, body) = require_lookup(
+            result,
+            "RES-123",
+            "DB error during Booking.com sync",
+            "Failed to look up unit connection",
+        )
+        .expect_err("a repository Err must propagate, not resolve to None");
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(body.0.code, "DATABASE_ERROR");
+    }
+
+    #[test]
+    fn require_lookup_passes_through_found_row() {
+        // The success path is unchanged: a found row resolves to `Some(_)`.
+        let result: Result<Option<i32>, sqlx::Error> = Ok(Some(42));
+        let resolved = require_lookup(result, "RES-123", "unused", "unused")
+            .expect("Ok must not be mapped to an error");
+        assert_eq!(resolved, Some(42));
+    }
+
+    #[test]
+    fn require_lookup_passes_through_missing_row() {
+        // A genuine "not found" (no DB error) still resolves to `None` — only
+        // errors are promoted to 500, so the skip/dedup logic is preserved.
+        let result: Result<Option<i32>, sqlx::Error> = Ok(None);
+        let resolved = require_lookup(result, "RES-123", "unused", "unused")
+            .expect("Ok(None) is a valid not-found, not an error");
+        assert_eq!(resolved, None);
     }
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-19T04:21:11Z",
+  "generated": "2026-12-20T04:05:00Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1925,6 +1925,36 @@
       "impact": "medium",
       "mitigation": "Take an advisory lock per pass or per search, or add a unique key on (search_id, listing_id) in search_alert_queue.",
       "owner_role": "pm-tech-lead",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-backend-4215-conflict-watermark-split-2026-12-20",
+      "risk": "PR #4215 has stalled and conflicts with #4214 watermark+cadence split. A rushed rebase could reintroduce the bug where watermark was set to now() instead of the captured boundary.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Rebase deliberately. Keep last_matched_at as a captured boundary only; keep last_run_at as cadence clock. Retain saved_search_watermark_advance_tests.rs suite as the gate.",
+      "owner_role": "pm-backend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-backend-4227-board-vote-authz-member-2026-12-20",
+      "risk": "A board vote recorded against the wrong member id (#4227) affects governance integrity and could expose a tenant-scoping or authz hole.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Derive the member from the authenticated principal and check against org/building RLS. Add negative tests. Audit existing vote rows for mis-attribution.",
+      "owner_role": "pm-backend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-backend-bg-workers-cross-replica-coord-2026-12-20",
+      "risk": "The 4 supervised background workers (#4209: scheduler, push, quiet-hours, digest) have no cross-replica coordination (no lock/leader election) and no visible restart-storm or backoff limit.",
+      "probability": "low",
+      "impact": "medium",
+      "mitigation": "Confirm supervisor applies backoff and emits metrics/alerts on repeated restarts. Document single-instance assumption for each worker, or add advisory-lock leader election.",
+      "owner_role": "pm-backend",
       "trigger": null,
       "status": "open"
     }

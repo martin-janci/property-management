@@ -5,9 +5,9 @@
  * Screen-map: docs/screens/reality/security.md
  */
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Footer, Header } from '@/components/ui';
+import { Link } from '@/i18n/routing';
 import { MOCK_FRAUD_SCENARIOS, MOCK_GUARANTEES } from './_mock';
 
 export default function SecurityPage() {

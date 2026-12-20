@@ -76,6 +76,7 @@ UC-49 agency acquisition funnel. This is the public-facing marketing page; the a
 
 ### Specific (recent)
 
+- All user-visible copy is localized via the next-intl `pages.forAgents.*` catalog across all six portal locales (sk/cs/de/en/pl/hu); `_mock.ts` now holds only the locale-independent skeleton (ids, icons, numeric prices, layout flags) and message-key references. Plan feature bullet lists are read via `t.raw`. Parity is guarded by `src/i18n/for-agents-messages.test.ts`.
 - Pricing in EUR; show local currency for CZ (CZK) and AT (EUR same) based on locale.
 - "Verified-agency badge" feature links to `reality/security` (the trust angle).
 - Customer logos must have written permission per logo (legal); if not, omit or use category placeholders.
@@ -84,5 +85,6 @@ UC-49 agency acquisition funnel. This is the public-facing marketing page; the a
 
 <!-- newest entries on top -->
 
+- 2026-12-19 — agent: sync w/ PR #4190 — for-agents landing fully localized via next-intl `pages.forAgents.*` (sk/cs/de/en/pl/hu); `_mock.ts` reduced to locale-independent skeleton + key refs; coverage guard `for-agents-messages.test.ts` added. buildStatus/apiStatus unchanged (still in-progress / n/a).
 - 2026-12-08 — agent: pricing-card CTAs (no handler) now link to /auth/register; contact CTA uses locale-aware Link
 - 2026-05-09 — agent: bootstrapped from bundle (pages/for-agents.html + mobile-new-pages.html MAgents frame); UC-49; child agency-dashboard

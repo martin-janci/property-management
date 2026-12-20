@@ -6175,7 +6175,6 @@
       "emptyBody": "A végrehajtási naplók itt jelennek meg, amikor az automatizálások lefutnak.",
       "clearFilters": "Szűrők törlése",
       "showing": "{{total}} végrehajtásból {{shown}} megjelenítve",
-      "retrying": "Végrehajtás újrapróbálása...",
       "statusPending": "Függőben",
       "statusRunning": "Fut",
       "statusCompleted": "Befejezve",
@@ -6206,12 +6205,7 @@
       "showStackTrace": "Hívási verem megjelenítése",
       "actionResults": "Műveleti eredmények",
       "triggerContext": "Kiváltó környezete",
-      "retryExecution": "Végrehajtás újrapróbálása",
-      "close": "Bezárás",
-      "retrySuccessTitle": "Végrehajtás újrapróbálva",
-      "retrySuccessMessage": "A végrehajtás újrapróbálásra lett ütemezve.",
-      "retryErrorTitle": "Az újrapróbálás sikertelen",
-      "retryErrorMessage": "A végrehajtást nem sikerült újrapróbálni."
+      "close": "Bezárás"
     },
     "templates": {
       "weekly_maintenance_report": {

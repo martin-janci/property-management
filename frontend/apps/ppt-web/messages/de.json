@@ -6716,7 +6716,6 @@
       "emptyBody": "Ausführungsprotokolle werden hier angezeigt, wenn Ihre Automatisierungen ausgeführt werden.",
       "clearFilters": "Filter löschen",
       "showing": "{{shown}} von {{total}} Ausführungen werden angezeigt",
-      "retrying": "Ausführung wird wiederholt...",
       "statusPending": "Ausstehend",
       "statusRunning": "Läuft",
       "statusCompleted": "Abgeschlossen",
@@ -6747,12 +6746,7 @@
       "showStackTrace": "Stacktrace anzeigen",
       "actionResults": "Aktionsergebnisse",
       "triggerContext": "Auslöserkontext",
-      "retryExecution": "Ausführung wiederholen",
-      "close": "Schließen",
-      "retrySuccessTitle": "Ausführung wiederholt",
-      "retrySuccessMessage": "Die Ausführung wurde zur Wiederholung eingereiht.",
-      "retryErrorTitle": "Wiederholung fehlgeschlagen",
-      "retryErrorMessage": "Die Ausführung konnte nicht wiederholt werden."
+      "close": "Schließen"
     },
     "templates": {
       "weekly_maintenance_report": {

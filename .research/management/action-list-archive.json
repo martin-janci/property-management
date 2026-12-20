@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-19T22:29:48Z",
+  "archived_at": "2026-12-20T02:43:19Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -18162,6 +18162,24 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-error-strings-i18n",
+      "action": "[STALE: already fixed on dev] ppt web ui error strings i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-05"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-errorboundary-raw-message-prod",
       "action": "ppt web ui errorboundary raw message prod",
       "owner_role": "pm-backend",
@@ -19598,6 +19616,24 @@
         "merged_pr": 3766,
         "merged_at": "2026-11-24T00:35:26Z",
         "at": "2026-11-24T00:39:24Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-moderation-prompt-unvalidated",
+      "action": "[STALE: already fixed on dev] ppt web ui moderation prompt unvalidated",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-05"
       }
     },
     {
@@ -21584,6 +21620,24 @@
         "commit": "2331cad66022dfb12351a7ea3135e2437e81989c",
         "subject": "code-review-ppt-web-ui-workflow-builder-i18n: localize ActionBuilder action-type sub-label (#4211)",
         "at": "2026-12-19T10:44:26Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-workflow-pages-i18n-gap",
+      "action": "[STALE: already fixed on dev] ppt web ui workflow pages i18n gap",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-08-14"
       }
     },
     {
@@ -27023,6 +27077,29 @@
         "merged_pr": 2890,
         "merged_at": "2026-08-30T16:40:38Z",
         "at": "2026-08-30T18:24:58Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-next-link-drops-locale",
+      "action": "Replace next/link with locale-aware Link in agency inquiries + sibling pages",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=2 conf=high vector=bug) | dev-reconcile 2026-12-20T02:28:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T16:32:39Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "7dcc328f2f826b78e6d741e63422eba8f45c9e42",
+        "subject": "code-review-reality-web-next-link-drops-locale: use locale-aware Link on agency inquiries + sibling pages (#4222)",
+        "at": "2026-12-20T02:28:58Z"
       }
     },
     {
@@ -48974,6 +49051,52 @@
       }
     },
     {
+      "id": "screen-map-drift-pr-4181-reality",
+      "action": "Screen-map drift: PR #4181 realtor route without reality/realtor-*.md update",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=2 conf=medium vector=test-gap) | dev-reconcile 2026-12-20T02:28:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T16:32:39Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "00c5a60820a9f4f93516ec7c8f6035c8c216aab9",
+        "subject": "screen-map-drift-pr-4181-reality: sync realtor hub screen-map with PR #4181 (#4221)",
+        "at": "2026-12-20T02:28:58Z"
+      }
+    },
+    {
+      "id": "screen-map-drift-pr-4190-reality",
+      "action": "Screen-map drift: PR #4190 for-agents i18n without reality/for-agents.md update",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=2 conf=medium vector=test-gap) | dev-reconcile 2026-12-20T02:28:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T16:32:39Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "fe501583f46004cd93fa121355e94dc0b0fd32ac",
+        "subject": "screen-map-drift-pr-4190-reality: sync for-agents screen-map with PR #4190 i18n (#4224)",
+        "at": "2026-12-20T02:28:58Z"
+      }
+    },
+    {
       "id": "sec-ammonia-supply-chain-audit-2026-07-23",
       "action": "Post-#2446 (RUSTSEC-2026-0213 ammonia bump) — run a cargo-audit sweep against the workspace to catch any other pinned crates with open advisories",
       "owner_role": "pm-security",
@@ -49275,6 +49398,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T02:24:16Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3262-retry1",
+      "action": "stalled review: PR #3262 feat(ppt-web) wire budgets list/create/detail to api-server (27d idle) [retry 1/2 of failed stalled-review-pr-3262]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-19T02:27:51Z (retry_of=stalled-review-pr-3262 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T00:42:26Z) | gc1-reconcile 2026-12-20T02:28:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:27:51Z",
+      "retry_of": "stalled-review-pr-3262",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-20T02:28:58Z"
       }
     },
     {

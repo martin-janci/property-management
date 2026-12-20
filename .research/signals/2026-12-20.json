@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-20",
+  "run_iso": "2026-12-20T04:05:00Z",
+  "signals": [
+    {
+      "id": "screen-map-drift-pr-4222-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4222",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #4222 touched 13 frontend/apps/reality-web/src/app/[locale]/**/page.tsx files (locale-aware Link swap on account, agency inquiries, saved-searches, security, etc.) with NO docs/screens/reality/ update. Heuristic may be false positive: PR #4224/#4219/#4220/#4221 all did explicit screen-map syncs but #4222 did not."
+      ]
+    },
+    {
+      "id": "code-review-ppt-web-ui-errbdry-raw-console",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "ppt-web-ui",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "security",
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/ErrorBoundary.tsx:84 — componentDidCatch calls raw console.error('ErrorBoundary caught an error:', error) unconditionally; in production builds the full Error object is written to end-user devtools, bypassing the UI-side DEV gate enforced by the prod-leak test fixture; should route through lib/logger.ts#logError introduced by PR #4218.",
+        "frontend/apps/ppt-web/src/components/ErrorBoundary.tsx:85 — same pattern for componentStack; line 127 same pattern for clipboard-copy failure."
+      ],
+      "expert": "frontend"
+    },
+    {
+      "id": "code-review-ppt-web-ui-bell-no-error-branch",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "ppt-web-ui",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/NotificationBell/NotificationBell.tsx:11 — useUnreadNotificationCount() destructured as {data: unread = 0} with no isError, no onError, no surrounding ErrorBoundary visible; a 401 after token expiry, transient network/API failure, or schema drift silently makes the bell show zero unread forever (no toast, no DEV logger call, no retry)."
+      ],
+      "expert": "frontend"
+    },
+    {
+      "id": "code-review-ppt-web-ui-langsw-raw-console",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "ppt-web-ui",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/LanguageSwitcher.tsx:12 — .catch((error: unknown) => { console.error('Failed to change language:', error); }) uses raw committed console.error instead of DEV-gated logError from src/lib/logger.ts that PR #4218 introduced to eliminate exactly this anti-pattern; direct miss from that sweep, leaves users with zero UI feedback on silent language-switch failure."
+      ],
+      "expert": "frontend"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate — today's medium-confidence findings don't meet the confidence=high + score>=3 certainty bar",
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f brief + head -1 match",
+      "observed": "match",
+      "expected": "match"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state advancement jq",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog id uniqueness",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no re-score on non-cumulative",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "no score > 8",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "no new plans → vacuous",
+      "observed": "no new plans",
+      "expected": "no new plans"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "≤2 new plans",
+      "observed": "0",
+      "expected": "≤2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "only .research/ staged",
+      "observed": "0 non-.research/ paths",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md regen byte-identity",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "phase failure honesty",
+      "observed": "none",
+      "expected": "none"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "plan promotions converge",
+      "observed": "no missing",
+      "expected": "no missing"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive ≥ prior count",
+      "observed": "24 ≥ 24",
+      "expected": "≥"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md regen byte-identity",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix_actions cap",
+      "observed": "0",
+      "expected": "≤1/≤1/≤1"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "mgmt artifacts valid + cursors advanced",
+      "observed": "pass",
+      "expected": "pass"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram token",
+      "observed": "0",
+      "expected": "0"
+    }
+  ]
+}

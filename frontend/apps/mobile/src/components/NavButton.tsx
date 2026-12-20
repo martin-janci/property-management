@@ -4,7 +4,9 @@
  * Extracted verbatim from `App.tsx` (churn-hotspot refactor) so the bottom-nav
  * presentation lives in one focused module instead of bloating the app shell.
  * Pure presentational: all state (which tab is active, the sync badge node)
- * is passed in by the shell. Behaviour is unchanged from the inline version.
+ * is passed in by the shell. Visual behaviour is unchanged from the inline
+ * version; it additionally carries the button accessibility semantics the
+ * rest of the app's interactive controls use (role + label + selected state).
  */
 
 import type { ReactNode } from 'react';
@@ -22,7 +24,13 @@ export interface NavButtonProps {
 
 export function NavButton({ icon, label, isActive, onPress, badge, syncBadge }: NavButtonProps) {
   return (
-    <Pressable style={styles.navButton} onPress={onPress}>
+    <Pressable
+      style={styles.navButton}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected: isActive }}
+    >
       <View style={styles.navIconContainer}>
         <Text style={styles.navIcon}>{icon}</Text>
         {badge != null && badge > 0 && (

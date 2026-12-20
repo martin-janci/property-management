@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-19 04:17 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-20 04:05 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -327,13 +327,16 @@
 | 2 | bug | reality-server sync_session mints a duplicate live session on refresh_session SessionLookupError::Backend (DB outage) — PR #4125 backend-outage-not-401 hardening only applied to get_session/refresh_session | `backend/servers/reality-server/src/routes/sso/mod.rs` (+1) | ppt-dev-review 2026-12-15 (segment reality-server) | 2026-12-15 | done | — |
 | 2 | bug | Inquiry viewings tab silently truncates: hard-coded limit=100, no pagination, client-side filter | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/inquiry/InquiryRepository.kt` | rotating-expert-review 2026-12-18 | 2026-12-18 | open | — |
 | 2 | bug | InquiryRepository client-side PENDING filter mismatches paginated page sizes | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/inquiry/InquiryRepository.kt` | rotating-expert-review 2026-12-18 | 2026-12-18 | open | — |
-| 2 | test-gap | Screen-map drift: PR #4181 realtor route without reality/realtor-*.md update | `frontend/apps/reality-web/src/app/[locale]/realtor/page.tsx` (+1) | PR #4181 | 2026-12-19 | open | — |
-| 2 | test-gap | Screen-map drift: PR #4184 SSO callback route without reality/oauth-callback.md update | `frontend/apps/reality-web/src/app/[locale]/auth/callback/page.tsx` (+1) | PR #4184 | 2026-12-19 | open | — |
-| 2 | test-gap | Screen-map drift: PR #4186 account-listing-edit tests without reality/account-listing-edit.md update | `frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.i18n.test.tsx` (+1) | PR #4186 | 2026-12-19 | open | — |
-| 2 | test-gap | Screen-map drift: PR #4190 for-agents i18n without reality/for-agents.md update | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4190 | 2026-12-19 | open | — |
-| 2 | test-gap | Add regression test for platform-admin support-user-detail DB-error propagation (#4194) | `backend/servers/api-server/src/routes/platform_admin/audit.rs` | PR #4194 | 2026-12-19 | open | — |
-| 2 | test-gap | Add regression test for Booking.com reservation-sync DB-error propagation (#4195) | `backend/servers/api-server/src/routes/integrations/install.rs` | PR #4195 | 2026-12-19 | open | — |
-| 2 | bug | Replace next/link with locale-aware Link in agency inquiries + sibling pages | `frontend/apps/reality-web/src/app/[locale]/agency/inquiries/page.tsx` | rotating-expert-review 2026-12-19 | 2026-12-19 | open | — |
+| 2 | test-gap | Screen-map drift: PR #4181 realtor route without reality/realtor-*.md update | `frontend/apps/reality-web/src/app/[locale]/realtor/page.tsx` (+1) | PR #4181 | 2026-12-19 | done | — |
+| 2 | test-gap | Screen-map drift: PR #4184 SSO callback route without reality/oauth-callback.md update | `frontend/apps/reality-web/src/app/[locale]/auth/callback/page.tsx` (+1) | PR #4184 | 2026-12-19 | done | — |
+| 2 | test-gap | Screen-map drift: PR #4186 account-listing-edit tests without reality/account-listing-edit.md update | `frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.i18n.test.tsx` (+1) | PR #4186 | 2026-12-19 | done | — |
+| 2 | test-gap | Screen-map drift: PR #4190 for-agents i18n without reality/for-agents.md update | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4190 | 2026-12-19 | done | — |
+| 2 | test-gap | Add regression test for platform-admin support-user-detail DB-error propagation (#4194) | `backend/servers/api-server/src/routes/platform_admin/audit.rs` | PR #4194 | 2026-12-19 | dropped | — |
+| 2 | test-gap | Add regression test for Booking.com reservation-sync DB-error propagation (#4195) | `backend/servers/api-server/src/routes/integrations/install.rs` | PR #4195 | 2026-12-19 | done | — |
+| 2 | bug | Replace next/link with locale-aware Link in agency inquiries + sibling pages | `frontend/apps/reality-web/src/app/[locale]/agency/inquiries/page.tsx` | rotating-expert-review 2026-12-19 | 2026-12-19 | done | — |
+| 2 | test-gap | reality-web locale-aware Link swap (#4222) touched 13 route pages without updating docs/screens/reality | `frontend/apps/reality-web/src/app/[locale]/account/page.tsx` (+2) | PR #4222 | 2026-12-20 | open | — |
+| 2 | security | ppt-web ErrorBoundary.tsx componentDidCatch leaks full Error to production devtools (raw console.error) | `frontend/apps/ppt-web/src/components/ErrorBoundary.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | open | — |
+| 2 | bug | ppt-web NotificationBell silently shows 0 unread on any useUnreadNotificationCount error (401/network/schema drift) | `frontend/apps/ppt-web/src/components/NotificationBell/NotificationBell.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | open | — |
 | 1 | triage | Issue #836 (no labels, OPEN): Code review: Epic 2B-C — Mobile push & device registration (origin/dev) | — | #836 (+1) | 2026-05-31 | done | — |
 | 1 | triage | Issue #845 (no labels, OPEN): Code review: Epic 14 — IoT alerts, correlations, thresholds (origin/dev) | — | #845 (+1) | 2026-05-31 | done | — |
 | 1 | triage | Issue #849 (no labels, OPEN): Code review: Epic 10B+143 — Admin impersonation, Help, Board meetings auth (origin/dev) | — | #849 (+1) | 2026-05-31 | done | — |
@@ -720,6 +723,7 @@
 | 1 | dx | Stalled dependabot PR #4036 (compose-bom bump) 8d with no reviewDecision | `mobile-native/gradle/libs.versions.toml` | PR #4036 | 2026-12-19 | open | — |
 | 1 | refactor | Drop use client from static for-agents landing page (SSR/bundle size) | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` | rotating-expert-review 2026-12-19 | 2026-12-19 | open | — |
 | 1 | bug | Guard t.raw(featuresKey) with Array.isArray before .map on for-agents pricing | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` | rotating-expert-review 2026-12-19 | 2026-12-19 | open | — |
+| 1 | refactor | ppt-web LanguageSwitcher.tsx uses raw console.error after PR #4218 DEV-gated logger sweep | `frontend/apps/ppt-web/src/components/LanguageSwitcher.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | open | — |
 | 0 | dx | Portfolio dashboard: alert mark-read/resolve mutations + property-card click navigation are no-op stubs | `frontend/apps/ppt-web/src/features/portfolio-performance/pages/PortfolioDashboardPage.tsx` | PR #328 (+1) | 2026-06-04 | dropped | — |
 | 0 | bug | Announcer: untracked clear-then-set timeouts can resurrect a stale screen-reader message | `frontend/apps/ppt-web/src/components/Announcer.tsx` | code-review ppt-web-ui 2026-05-24 (+1) | 2026-06-07 | dropped | — |
 | 0 | triage | Issue #779 (no labels, OPEN): Current dev review: consolidated priority rollup (origin/dev snapshot) | — | #779 | 2026-06-13 | dropped | — |
