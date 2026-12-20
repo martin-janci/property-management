@@ -1476,35 +1476,6 @@
       "first_open_at": "2026-12-19T04:20:50Z"
     },
     {
-      "id": "pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19",
-      "action": "Triage the PortfolioListPage.tsx (253 churn) and for-agents/page.tsx (232 churn) hotspots. Decide whether to extract components or leave them.",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-19",
-      "first_open_at": "2026-12-19T04:20:50Z"
-    },
-    {
-      "id": "stalled-review-pr-4036",
-      "action": "Stalled dependabot PR #4036 (compose-bom bump) 8d with no reviewDecision",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=1 conf=high vector=dx)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T16:32:39Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "dx"
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-dialog-i18n-gap",
       "action": "ppt web ui dialog i18n gap",
       "owner_role": "pm-tech-lead",
@@ -1635,24 +1606,6 @@
       "signal_ref": {
         "segment": "mobile-rn",
         "score": 2,
-        "vector": "bug",
-        "generated": "2026-07-22"
-      }
-    },
-    {
-      "id": "code-review-mobile-alert-i18n-gap",
-      "action": "mobile alert i18n gap",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d mobile-rn score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-20T14:40:12Z",
-      "signal_ref": {
-        "segment": "mobile-rn",
-        "score": 1,
         "vector": "bug",
         "generated": "2026-07-22"
       }

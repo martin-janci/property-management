@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-20T22:32:17Z",
+  "archived_at": "2026-12-20T22:46:45Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -9814,6 +9814,31 @@
         "merged_pr": 3908,
         "merged_at": "2026-11-28T14:36:00Z",
         "at": "2026-11-28T16:23:06Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-alert-i18n-gap",
+      "action": "mobile alert i18n gap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d mobile-rn score=1 vector=bug) | gc1-reconcile 2026-12-20T22:46:45Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-22"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-20T22:46:45Z"
       }
     },
     {
@@ -46850,6 +46875,25 @@
       }
     },
     {
+      "id": "pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19",
+      "action": "Triage the PortfolioListPage.tsx (253 churn) and for-agents/page.tsx (232 churn) hotspots. Decide whether to extract components or leave them.",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-19 | gc1-reconcile 2026-12-20T22:46:45Z",
+      "first_open_at": "2026-12-19T04:20:50Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-20T22:46:45Z"
+      }
+    },
+    {
       "id": "qa-verify-gate-adoption-checkin-2026-07-23",
       "action": "Confirm every open PR (#2478/#2481/#2482/#2490/#2491) has run `just verify` locally (per #2444 verify gate) — enforcement or advisory-only?",
       "owner_role": "pm-qa",
@@ -50436,6 +50480,30 @@
         "at": "2026-12-18T18:25:41Z"
       },
       "archived_at": "2026-12-18T18:34:17Z"
+    },
+    {
+      "id": "stalled-review-pr-4036",
+      "action": "Stalled dependabot PR #4036 (compose-bom bump) 8d with no reviewDecision",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=1 conf=high vector=dx) | gc1-reconcile 2026-12-20T22:46:45Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T16:32:39Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-20T22:46:45Z"
+      }
     },
     {
       "id": "test-gap-81-2-report-exec-history-download-e2e",
