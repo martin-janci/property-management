@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-20T16:28:05Z",
+  "archived_at": "2026-12-20T18:40:11Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -20159,6 +20159,29 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-portfolio-dash-mock",
+      "action": "ppt web ui portfolio dash mock",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d ppt-web-ui score=2 vector=completeness)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "completeness",
+        "generated": "2026-08-02"
+      },
+      "dev_reconciled": {
+        "note": "stale duplicate — already landed out of band",
+        "evidence": "PR #2664/#4200 (portfolio dashboard+list wired to real API)",
+        "closed_at": "2026-12-20T18:39:49Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-portfolio-dash-no-i18n",
       "action": "ppt web ui portfolio dash no i18n",
       "owner_role": "pm-tech-lead",
@@ -27112,6 +27135,29 @@
       }
     },
     {
+      "id": "code-review-reality-web-listings-page-no-iserror",
+      "action": "reality web listings page no iserror",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-24"
+      },
+      "dev_reconciled": {
+        "note": "stale duplicate — already landed out of band",
+        "evidence": "PR #2984 (listings isError branch + retry)",
+        "closed_at": "2026-12-20T18:39:49Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-listings-page-param-nan",
       "action": "reality web listings page param nan",
       "owner_role": "pm-backend",
@@ -28066,6 +28112,29 @@
         "merged_pr": 3484,
         "merged_at": "2026-11-13T15:43:53Z",
         "at": "2026-11-13T18:24:20Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-profile-mock-data",
+      "action": "reality web realtor profile mock data",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-24"
+      },
+      "dev_reconciled": {
+        "note": "stale duplicate — already landed out of band",
+        "evidence": "PR #3225 (realtor/[id] real data + honest contact)",
+        "closed_at": "2026-12-20T18:39:49Z"
       }
     },
     {

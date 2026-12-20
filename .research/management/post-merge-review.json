@@ -1,9 +1,31 @@
 {
-  "generated": "2026-12-19T14:38:48Z",
+  "generated": "2026-12-20T18:27:49Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-12-20T18:27:49Z",
+      "prs_scanned": 15,
+      "clean": [
+        4235,
+        4234,
+        4233,
+        4232,
+        4231,
+        4230,
+        4226,
+        4227,
+        4229,
+        4225,
+        4224,
+        4220,
+        4223,
+        4222,
+        4219
+      ],
+      "with_issues": []
+    },
     {
       "run_at": "2026-12-19T14:38:48Z",
       "prs_scanned": 15,
@@ -545,29 +567,6 @@
         }
       ],
       "note": "15 newest unreviewed PRs merged to dev 2026-11-21..23 (newest-15 cap; 6 older unreviewed -- #3706,#3704,#3702,#3700,#3699,#3701 -- roll to next run). 14 clean, 1 follow-up (#3738 for PR #3730). Very strong backend hardening sweep: #3731 stops raw sqlx-error leak (DB connection-string host/port/creds) into push PushFailed message across apns/combined/fcm w/ non-leak regression tests; #3734 RlsPool::acquire_with_rls now discards (detach+close) the connection + fails closed when set_request_context fails, closing the voice-webhook stale-RLS-context bleed (follow-up to #3583) w/ thorough bleed test; #3737 voice OAuth transport faults -> temporarily_unavailable (503) not server_error (500), RFC6749 5.2, w/ test; #3735 workflow send_email action actually delivers via shared EmailService instead of log-and-succeed (EmailExecutor::new registered once in mod.rs, no per-exec cost) w/ failure-surfacing test; #3729 malformed folder_id -> 400 not swallowed-to-None w/ integration test; #3712 docgen rejects empty/blank LLM completion (EmptyCompletion) instead of persisting blank doc w/ tests; #3708 ai_summarize surfaces persist error (was `let _ =`) + releases RLS. Frontend: #3733 decimal-safe integer-cents invoice paid/partially_paid classification (no float/toFixed/epsilon) w/ toCents unit tests; #3732 drops dead MANAGER_ROLES gate on /leases/violations/:id so the tenant dispute flow is reachable (in-page isManager gating retained; backend remains the authz boundary) w/ real-ProtectedRoute regression test + screen-map update; #3707 surfaces swallowed facility-availability error w/ loading/alert states + cancel-guarded effect; #3705 RN messages/announcements search placeholders routed through i18n (6 locales) w/ tests; #3710 admin-web contract alignment (impersonation actor/id field renames + bare-array tolerance, announcement end_at tri-state double_option, tenant-slug real lookup replacing demo stub, agency-suspend reason dialog, registerOAuthClient camelCase fix) w/ wire-contract tests; #3709 admin audit viewer keyset-paging + actor/capability/outcome/target filters w/ actor_email join, mediation-case now returns sessions+attendance (was []), feature-stats 404 on unknown feature w/ tests. #3728 screen-map-drift reconcile (docs only). No JSON-key-case (PR #473) regressions found. PR labels applied via GitHub MCP issue_write (gh writes are 403 in cloud). DISPATCHER_OWNED_COMMIT=1: wrote artifact + marker only, deferred commit to orchestrator Phase 6."
-    },
-    {
-      "run_at": "2026-11-22T18:33:59Z",
-      "prs_scanned": 15,
-      "clean": [
-        3726,
-        3725,
-        3724,
-        3727,
-        3723,
-        3722,
-        3721,
-        3720,
-        3719,
-        3718,
-        3715,
-        3714,
-        3717,
-        3716,
-        3713
-      ],
-      "with_issues": [],
-      "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1). repo=martin-janci/property-management, window=14d (merged>=2026-11-08), base=dev, max_prs=15, labels=follow-up,from-merged-review. No Task fan-out tool available to this reviewer; all 15 diffs reviewed inline. Scanned the 15 newest in-window dev merges lacking post-merge-reviewed/no-review-needed (all merged 2026-11-22): #3726 push worker bounded requeue-RPUSH retry (retry_bounded, surfaces final err instead of silently dropping a BLPOP'd job on transient Redis NOAUTH/LOADING/reset) + 3 injected op/sleep unit tests (clean); #3725 FCM 2xx-with-unparseable-body classified delivered-not-retried via pure classify_fcm_outcome (duplicate-delivery guard) + 4 tests (clean); #3724 characterization tests for extract_alexa_command_text slot fallbacks + new pure apns_reason_indicates_stale mirroring FCM stale-token set + tests (clean); #3727 new admin operator-roster endpoint /admin/memberships/organizations/{org_id}/members gated by MembershipsRevoke (not org membership), audited per read, + 403-without-cap integration test; hardcoded limit 500 is an operator-view ceiling, acceptable (clean); #3723 ppt-web mediation sessions load-error surfaced (isError/onRetry) instead of false empty state + i18n across 6 locales + 2 tests (clean); #3722 voice OAuth refresh rate-limiter unit tests (throttle-after-max + per-principal isolation), test-only (clean); #3721 ppt-web ranked-ballot seeds displayed default ranking into castAnswers so the shown ballot is the POSTed ballot + failing-on-main regression test (clean); #3720 characterization tests pinning application-list URL helpers in high-churn leases.tsx, test-only (clean); #3719 WS-opener inventory guard: scans src for every `new WebSocket(` and asserts each is registered with a no-token-in-URL hygiene test (follow-up to #3696), test-only (clean); #3718 ppt-pr-merge locale-JSON key-union 3-way resolver (merge-locale-json.py, fail-exit-2 on same-key divergence, non-ASCII preserved) + skill doc + 10-case smoke test; tooling, not runtime (clean); #3715 accessible in-app PromptDialog + usePromptDialog replacing window.prompt()/alert() on privacy/voting/moderation pages + focus-trap + tests incl. never-calls-window.prompt (clean); #3714 thread active i18n locale through ppt-web date/number formatters via new lib/locale getActiveLocale(); getUserLocale kept as deprecated re-export; uniform mechanical change + regression test incl. Intl grouping (clean); #3717 ppt-web queryKeys test: resolver-based audit of AUTHED_QUERY_KEY_ROOTS vs every useQuery/useInfinite/useSuspense call site (covers bare module-const queryKey blind spot, fails loud on unresolved), test-only (clean); #3716 mobile NotificationsScreen + More tab i18n burn-down: header/chips/states/relative-time routed through react-i18next + translations across 6 locales + regression test asserting keys render, English literals gone, {{count}} token survives (clean); #3713 dispatcher .research/signals-promote.sh dev-truth guard (#3711): excludes findings already resolved on dev via coverage-done stems + anchored '<id>:' commit-subject join, both fail-open; + 3 new smoke-test cases; tooling (clean). 15 clean, 0 follow-ups opened (no-noise rule honoured). Uniformly tightly-scoped auto-impl / code-review / characterization products, each shipping a regression or characterization test. No JSON-key-case (PR #473) regressions: Rust test diffs (#3726/#3725/#3724/#3722) use pure-fn asserts or single-word json accessors, no snake_case json[] against camelCase DTOs. All 15 labeled post-merge-reviewed via GitHub MCP. DISPATCHER_OWNED_COMMIT=1: wrote post-merge-review.json + last-merged-review.txt only; deferred commit/push to orchestrator Phase 6."
     }
   ]
 }

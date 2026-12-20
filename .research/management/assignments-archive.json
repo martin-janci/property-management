@@ -19994,6 +19994,28 @@
       "merge_attempted_at": "2026-11-29T06:31:48Z"
     },
     {
+      "task_id": "code-review-ppt-web-ui-portfolio-dash-mock",
+      "branch": "auto-impl/code-review-ppt-web-ui-portfolio-dash-mo-2fd785bc",
+      "status": "failed",
+      "claimed_at": "2026-12-20T18:21:00Z",
+      "last_updated": "2026-12-20T18:39:49Z",
+      "status_changed_at": "2026-12-20T18:39:49Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web scope_drift=false code_reuse_warn=none note=already-fixed-or-stale: portfolio dash/list already API-wired on dev (#2664 dashboard, #4200 list); no mock data; cannot write fails-before-fix test",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-portfolio-dash-no-i18n",
       "branch": "auto-impl/code-review-ppt-web-ui-portfolio-dash-no-c58d99c5",
       "status": "merged",
@@ -26911,6 +26933,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-web-listings-page-no-iserror",
+      "branch": "auto-impl/code-review-reality-web-listings-page-no-a7c7ed43",
+      "status": "failed",
+      "claimed_at": "2026-12-20T18:21:00Z",
+      "last_updated": "2026-12-20T18:39:49Z",
+      "status_changed_at": "2026-12-20T18:39:49Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "frontend",
+      "implementer_summary": "pr=none status=blocked specialist=frontend scope_drift=false code_reuse_warn=none note=already-fixed-or-stale: resolved by PR #2984; listings page branches on isError with retry",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-listings-page-param-nan",
       "branch": "auto-impl/code-review-reality-web-listings-page-pa-58d2b3bf",
       "status": "merged",
@@ -27843,6 +27887,28 @@
       "reviewer_summary": "verdict=approve head_oid=69d6a42eddd9af9243a792a0052ff40d3fad6877 note=clean-i18n-fix-6locale-parity-scope-drift-owner-label-only-CI-not-yet-run",
       "last_reviewed_oid": "69d6a42eddd9af9243a792a0052ff40d3fad6877",
       "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-realtor-profile-mock-data",
+      "branch": "auto-impl/code-review-reality-web-realtor-profile-3534f0ff",
+      "status": "failed",
+      "claimed_at": "2026-12-20T18:21:00Z",
+      "last_updated": "2026-12-20T18:39:49Z",
+      "status_changed_at": "2026-12-20T18:39:49Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=blocked specialist=nextjs-web scope_drift=false code_reuse_warn=none note=already-fixed-or-stale: resolved by PR #3225; realtor/[id] wired to real data, honest contact",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -49655,5 +49721,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-20T14:40:51Z"
+  "archived_at": "2026-12-20T18:39:59Z"
 }

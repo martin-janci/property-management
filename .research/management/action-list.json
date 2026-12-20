@@ -1523,24 +1523,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-portfolio-dash-mock",
-      "action": "ppt web ui portfolio dash mock",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d ppt-web-ui score=2 vector=completeness)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T20:36:22Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "completeness",
-        "generated": "2026-08-02"
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-dialog-i18n-gap",
       "action": "ppt web ui dialog i18n gap",
       "owner_role": "pm-tech-lead",
@@ -1556,42 +1538,6 @@
         "score": 1,
         "vector": "i18n",
         "generated": "2026-08-02"
-      }
-    },
-    {
-      "id": "code-review-reality-web-listings-page-no-iserror",
-      "action": "reality web listings page no iserror",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T20:36:22Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-07-24"
-      }
-    },
-    {
-      "id": "code-review-reality-web-realtor-profile-mock-data",
-      "action": "reality web realtor profile mock data",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T20:36:22Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-07-24"
       }
     },
     {
@@ -1710,7 +1656,7 @@
       "action": "ppt-web ErrorBoundary.tsx componentDidCatch leaks full Error to production devtools (raw console.error)",
       "owner_role": "pm-security",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=2 conf=medium vector=security)",
       "deadline": null,
       "dependency": null,
