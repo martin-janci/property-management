@@ -9,11 +9,11 @@
 
 import type { Inquiry, InquiryStatus } from '@ppt/reality-api-client';
 import { useReceivedInquiries } from '@ppt/reality-api-client';
-import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { Footer, Header } from '@/components/ui';
+import { Link } from '@/i18n/routing';
 import { formatDate } from '@/lib/format';
 
 const STATUS_VALUES: ReadonlyArray<InquiryStatus | 'all'> = [

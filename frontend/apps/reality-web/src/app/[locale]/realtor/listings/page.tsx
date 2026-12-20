@@ -8,10 +8,10 @@
 
 import type { AgencyListing } from '@ppt/reality-api-client';
 import { useMyListings } from '@ppt/reality-api-client';
-import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { ProtectedRoute } from '@/components/auth';
 import { Footer, Header } from '@/components/ui';
+import { Link } from '@/i18n/routing';
 import { formatPrice } from '@/lib/format';
 
 function ListingCard({ listing }: { listing: AgencyListing }) {

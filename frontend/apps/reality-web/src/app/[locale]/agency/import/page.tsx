@@ -6,11 +6,11 @@
 
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { CrmConnection, CsvImport, FeedImport } from '@/components/import';
+import { Link } from '@/i18n/routing';
 
 type ImportTab = 'csv' | 'crm' | 'feed';
 

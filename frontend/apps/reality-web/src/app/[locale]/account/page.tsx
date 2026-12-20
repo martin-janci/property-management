@@ -6,10 +6,10 @@
  * Lists account-related actions for an authenticated user.
  */
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ProtectedRoute } from '@/components/auth';
 import { Footer, Header } from '@/components/ui';
+import { Link } from '@/i18n/routing';
 import { useAuth } from '@/lib/auth-context';
 
 const SECTIONS: ReadonlyArray<{
