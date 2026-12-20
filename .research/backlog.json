@@ -19981,7 +19981,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-19"
       ],
@@ -19993,7 +19993,12 @@
       ],
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-20T14:24:31Z",
+        "assignment_status": "merged",
+        "pr_number": 4231
+      }
     },
     {
       "id": "code-review-reality-web-t-raw-cast",
@@ -20001,7 +20006,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-19"
       ],
@@ -20013,7 +20018,12 @@
       ],
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-20T14:24:31Z",
+        "assignment_status": "merged",
+        "pr_number": 4230
+      }
     },
     {
       "id": "screen-map-drift-pr-4222-reality",

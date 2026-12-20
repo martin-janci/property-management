@@ -7846,6 +7846,28 @@
       "merge_attempted_at": "2026-11-27T00:36:09Z"
     },
     {
+      "task_id": "code-review-api-handlers-layout-to-value-null-swallow",
+      "branch": "auto-impl/code-review-api-handlers-layout-to-value-19034825",
+      "status": "failed",
+      "claimed_at": "2026-12-20T14:28:24Z",
+      "last_updated": "2026-12-20T14:36:31Z",
+      "status_changed_at": "2026-12-20T14:36:31Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust",
+      "implementer_summary": "pr=none status=done specialist=rust scope_drift=false code_reuse_warn=none note=already-fixed-on-dev by #2606 (15e16e976); all to_value sites in layout/admin.rs+tenant.rs use .map_err(internal_error)?; no diff, no empty PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-handlers-listing-detail-photos-silent-drop",
       "branch": "auto-impl/code-review-api-handlers-listing-detail-27ab569e",
       "owner_role": "pm-backend",
@@ -8332,6 +8354,28 @@
       "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": true,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-api-handlers-regional-compliance-fabricated-minutes",
+      "branch": "auto-impl/code-review-api-handlers-regional-compli-fb53f30c",
+      "status": "failed",
+      "claimed_at": "2026-12-20T14:28:24Z",
+      "last_updated": "2026-12-20T14:36:31Z",
+      "status_changed_at": "2026-12-20T14:36:31Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=already-fixed-on-dev; fabricated vote-minutes resolved by #2670 (+#3824/#4145); 3 regression tests; nothing to change",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
@@ -39142,6 +39186,30 @@
       "merge_attempted_at": "2026-11-21T08:43:19Z"
     },
     {
+      "task_id": "pm-backend-resolve-4228-keyset-pagination",
+      "branch": "auto-impl/pm-backend-resolve-4228-keyset-paginatio-daed1590",
+      "status": "merged",
+      "claimed_at": "2026-12-20T08:28:48Z",
+      "last_updated": "2026-12-20T14:39:40Z",
+      "status_changed_at": "2026-12-20T14:39:40Z",
+      "pr_number": 4235,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4235",
+      "merged_at": "2026-12-20T14:39:16Z",
+      "specialist": "db-migration",
+      "implementer_summary": "pr=4235 status=done specialist=db-migration scope_drift=false code_reuse_warn=none note=clean reimpl of #4215 on fresh branch (closes #4228); keyset matcher resumes on (published_at,id) tuple + migration 00265 persists last_matched_id for crash-safe tie drain; db+reality-server tests green (suite_4 + worker/drainer), fmt+clippy workspace clean; sole red is known env api-server DNS-rebind proxy test (not in diff) [dispatcher 12-20: fast-path in-progress->review; supersedes quarantined #4215 — do NOT close #4215 until #4235 lands]",
+      "reviewer_summary": "verdict=approve head_oid=fd68c37137487bf1849e5c0d68ca49b763414581 note=clean-keyset-tuple-fix+additive-migration-00265+CI-green; posted-as-COMMENT (bot cannot self-approve); PR still draft",
+      "last_reviewed_oid": "fd68c37137487bf1849e5c0d68ca49b763414581",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-20T14:37:45Z",
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id",
       "branch": "auto-impl/pm-backend-resolve-the-stalled-pr-3288-v-7a15ff18",
       "status": "failed",
@@ -49587,5 +49655,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-20T12:32:49Z"
+  "archived_at": "2026-12-20T14:40:51Z"
 }
