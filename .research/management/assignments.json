@@ -11,8 +11,8 @@
       "pr_url": "https://github.com/martin-janci/property-management/pull/4144",
       "merged_at": null,
       "specialist": "rust-backend",
-      "implementer_summary": "pr=4144 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=portfolio-analytics /properties/metrics cap fixed (limit/offset+total_count+regression test, IG3 proven); justified scope-drift (api-server route+test outside pm-data db/**); unrelated sandbox SSRF fail; draft CI authoritative; surfaced KMP follow-up [dispatcher 12-16: auto-rebase failed \u2014 REAL non-mechanical conflict in portfolio_analytics.rs; dev already shipped overlapping /properties/metrics pagination fix; likely superseded, needs human decision]",
-      "reviewer_summary": "verdict=approve head_oid=8cbb0a738bdd15151ea68f5a0e2cc8335c55d8bd note=pagination-correct,total_count-independent,response-additive,scope-drift-justified,IG3-valid,snake_case-consistent;DNS-rebind-fail-unrelated-CI-authoritative; comment(no-self-approve) [dispatcher: rebase attempted this run \u2014 conflict in backend/servers/api-server/src/routes/portfolio_analytics.rs is NON-MECHANICAL (source), mechanical auto-rebase cannot resolve; needs implementer/human rebase] [dispatcher 2026-12-17: 3rd mechanical rebase confirmed non-mechanical source conflict; quarantined + needs-human-review label + issue #4157]",
+      "implementer_summary": "pr=4144 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=portfolio-analytics /properties/metrics cap fixed (limit/offset+total_count+regression test, IG3 proven); justified scope-drift (api-server route+test outside pm-data db/**); unrelated sandbox SSRF fail; draft CI authoritative; surfaced KMP follow-up [dispatcher 12-16: auto-rebase failed — REAL non-mechanical conflict in portfolio_analytics.rs; dev already shipped overlapping /properties/metrics pagination fix; likely superseded, needs human decision]",
+      "reviewer_summary": "verdict=approve head_oid=8cbb0a738bdd15151ea68f5a0e2cc8335c55d8bd note=pagination-correct,total_count-independent,response-additive,scope-drift-justified,IG3-valid,snake_case-consistent;DNS-rebind-fail-unrelated-CI-authoritative; comment(no-self-approve) [dispatcher: rebase attempted this run — conflict in backend/servers/api-server/src/routes/portfolio_analytics.rs is NON-MECHANICAL (source), mechanical auto-rebase cannot resolve; needs implementer/human rebase] [dispatcher 2026-12-17: 3rd mechanical rebase confirmed non-mechanical source conflict; quarantined + needs-human-review label + issue #4157]",
       "last_reviewed_oid": "8cbb0a738bdd15151ea68f5a0e2cc8335c55d8bd",
       "scope_drift": true,
       "code_reuse_warn": null,
@@ -22,7 +22,7 @@
       "fix_rounds": 0,
       "merge_attempted_at": null,
       "quarantined_at": "2026-12-17T02:34:15Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in portfolio_analytics.rs \u2014 needs manual rebase"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in portfolio_analytics.rs — needs manual rebase"
     },
     {
       "task_id": "pm-tech-lead-verify-saved-search-keyset-pagination-2026-12-19",
@@ -35,8 +35,8 @@
       "pr_url": "https://github.com/martin-janci/property-management/pull/4215",
       "merged_at": null,
       "specialist": "rust-backend",
-      "implementer_summary": "[dispatcher 12-19: branch missing after 232m (>120m grace); sandbox-reclaim re-spawn #1] [dispatcher 12-19 12:2x: reclaim #1 succeeded \u2014 branch+PR #4215 exist; linked, in-progress\u2192review (re-review pending: no GH-write this session)]",
-      "reviewer_summary": "verdict=approve head_oid=bd59971e22a36efbde391443e23165b8a2570b7d note=keyset on (published_at,id) tuple verified correct; fixes real cap+tie data-loss bug; regression test IG3-valid; CI all-green; posted COMMENT review (self-approve 422-blocked) [dispatcher 12-19 first review] [dispatcher 2026-12-19 16:24: approved+green+clean; merge auto-mode-blocked (Undermining Oversight) \u2014 ref #3215] [dispatcher 2026-12-19 20:24: auto-rebase attempt #1 -> rebased=false, non-mechanical conflict in saved_search_watermark_advance_tests.rs (overlaps merged #4214); stays review, needs manual/implementer rebase]",
+      "implementer_summary": "[dispatcher 12-19: branch missing after 232m (>120m grace); sandbox-reclaim re-spawn #1] [dispatcher 12-19 12:2x: reclaim #1 succeeded — branch+PR #4215 exist; linked, in-progress→review (re-review pending: no GH-write this session)]",
+      "reviewer_summary": "verdict=approve head_oid=bd59971e22a36efbde391443e23165b8a2570b7d note=keyset on (published_at,id) tuple verified correct; fixes real cap+tie data-loss bug; regression test IG3-valid; CI all-green; posted COMMENT review (self-approve 422-blocked) [dispatcher 12-19 first review] [dispatcher 2026-12-19 16:24: approved+green+clean; merge auto-mode-blocked (Undermining Oversight) — ref #3215] [dispatcher 2026-12-19 20:24: auto-rebase attempt #1 -> rebased=false, non-mechanical conflict in saved_search_watermark_advance_tests.rs (overlaps merged #4214); stays review, needs manual/implementer rebase]",
       "last_reviewed_oid": "bd59971e22a36efbde391443e23165b8a2570b7d",
       "scope_drift": false,
       "code_reuse_warn": null,
@@ -191,7 +191,7 @@
       "pr_url": "https://github.com/martin-janci/property-management/pull/4235",
       "merged_at": null,
       "specialist": "db-migration",
-      "implementer_summary": "pr=4235 status=done specialist=db-migration scope_drift=false code_reuse_warn=none note=clean reimpl of #4215 on fresh branch (closes #4228); keyset matcher resumes on (published_at,id) tuple + migration 00265 persists last_matched_id for crash-safe tie drain; db+reality-server tests green (suite_4 + worker/drainer), fmt+clippy workspace clean; sole red is known env api-server DNS-rebind proxy test (not in diff) [dispatcher 12-20: fast-path in-progress->review; supersedes quarantined #4215 \u2014 do NOT close #4215 until #4235 lands]",
+      "implementer_summary": "pr=4235 status=done specialist=db-migration scope_drift=false code_reuse_warn=none note=clean reimpl of #4215 on fresh branch (closes #4228); keyset matcher resumes on (published_at,id) tuple + migration 00265 persists last_matched_id for crash-safe tie drain; db+reality-server tests green (suite_4 + worker/drainer), fmt+clippy workspace clean; sole red is known env api-server DNS-rebind proxy test (not in diff) [dispatcher 12-20: fast-path in-progress->review; supersedes quarantined #4215 — do NOT close #4215 until #4235 lands]",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": false,
@@ -205,5 +205,5 @@
       "quarantine_reason": null
     }
   ],
-  "generated": "2026-12-20T09:41:17Z"
+  "generated": "2026-12-20T10:28:00Z"
 }

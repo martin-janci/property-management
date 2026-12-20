@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-20T08:29:01Z",
+  "archived_at": "2026-12-20T10:27:41Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -44410,6 +44410,25 @@
       "source": "pm-analysis 2026-11-09",
       "resolved_at": "2026-11-13",
       "resolved_by": "resolved by dispatcher burst: 58 PRs merged in 4-day window"
+    },
+    {
+      "id": "pm-scrum-master-remeasure-sso-mod-rs-2026-12-20",
+      "action": "Re-measure sso/mod.rs after #4213 and decide if watch-reality-server-routes-sso is done (DoD: ≤250 LoC non-blank non-comment); if yes, flip to done and advance modules-under-watch counter to 3/6",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-20 | gc1-reconcile 2026-12-20T10:26:32Z",
+      "first_open_at": "2026-12-20T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-20T10:26:32Z"
+      }
     },
     {
       "id": "pm-scrum-master-reset-sprint-status-yaml-hardening-track-2026-11-21",

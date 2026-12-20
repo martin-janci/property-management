@@ -1831,18 +1831,6 @@
       "first_open_at": "2026-12-20T04:05:00Z"
     },
     {
-      "id": "pm-scrum-master-remeasure-sso-mod-rs-2026-12-20",
-      "action": "Re-measure sso/mod.rs after #4213 and decide if watch-reality-server-routes-sso is done (DoD: ≤250 LoC non-blank non-comment); if yes, flip to done and advance modules-under-watch counter to 3/6",
-      "owner_role": "pm-tech-lead",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-20",
-      "first_open_at": "2026-12-20T04:05:00Z"
-    },
-    {
       "id": "pm-scrum-master-reconcile-track2-counters-2026-12-20",
       "action": "Reconcile Track 2 counters with check-quarantine-age.py --summary after #4212; delete 5 stale registry rows left by #4145 (fix+delete policy)",
       "owner_role": "pm-backend",
@@ -1853,6 +1841,74 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-20",
       "first_open_at": "2026-12-20T04:05:00Z"
+    },
+    {
+      "id": "code-review-ppt-web-ui-bell-no-error-branch",
+      "action": "ppt-web NotificationBell silently shows 0 unread on any useUnreadNotificationCount error (401/network/schema drift)",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=2 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T10:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-errbdry-raw-console",
+      "action": "ppt-web ErrorBoundary.tsx componentDidCatch leaks full Error to production devtools (raw console.error)",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=2 conf=medium vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T10:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "security"
+      }
+    },
+    {
+      "id": "screen-map-drift-pr-4222-reality",
+      "action": "reality-web locale-aware Link swap (#4222) touched 13 route pages without updating docs/screens/reality",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=2 conf=medium vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T10:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-langsw-raw-console",
+      "action": "ppt-web LanguageSwitcher.tsx uses raw console.error after PR #4218 DEV-gated logger sweep",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T10:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
     }
   ],
   "generated": "2026-12-20T04:05:00Z"
