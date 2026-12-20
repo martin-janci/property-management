@@ -203,18 +203,18 @@
     {
       "task_id": "code-review-reality-web-compare-exportpdf-stub",
       "branch": "auto-impl/code-review-reality-web-compare-exportpd-856c42f9",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-20T00:32:21Z",
-      "last_updated": "2026-12-20T00:32:21Z",
-      "status_changed_at": "2026-12-20T00:32:21Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-20T00:40:41Z",
+      "status_changed_at": "2026-12-20T00:40:41Z",
+      "pr_number": 4226,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4226",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4226 status=done specialist=nextjs-web scope_drift=true code_reuse_warn=none note=comparison Export PDF stub now drives window.print() + print CSS + guard/fallback toast; i18n x6 locales; IG3 2-commit regression test; VERIFY OK; reality-web 775 tests green; drift=owner pm-tech-lead vs reality-web",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -245,5 +245,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-20T00:39:09Z"
+  "generated": "2026-12-20T00:40:41Z"
 }
