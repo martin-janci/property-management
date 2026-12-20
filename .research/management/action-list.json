@@ -1719,24 +1719,6 @@
       }
     },
     {
-      "id": "code-review-api-handlers-board-vote-wrong-member-id",
-      "action": "api handlers board vote wrong member id",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=3 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T20:36:22Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 3,
-        "vector": "bug",
-        "generated": "2026-07-23"
-      }
-    },
-    {
       "id": "code-review-api-handlers-layout-admin-db-err-422",
       "action": "api handlers layout admin db err 422",
       "owner_role": "pm-backend",

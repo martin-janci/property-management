@@ -42616,6 +42616,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-remeasure-sso-mod-rs-2026-12-20",
+      "branch": "auto-impl/pm-scrum-master-remeasure-sso-mod-rs-202-52fe6d7b",
+      "status": "failed",
+      "claimed_at": "2026-12-20T08:28:48Z",
+      "last_updated": "2026-12-20T08:35:37Z",
+      "status_changed_at": "2026-12-20T08:35:37Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=pm-tech-lead scope_drift=false code_reuse_warn=none note=measurement-only, no code delta; re-measured reality-server sso/mod.rs @origin/dev (post-#4213) = 654 non-blank non-comment LoC (DoD <=250) -> watch-reality-server-routes-sso NOT done, counter stays 2/6; 654->250 refactor is separate out-of-scope work [dispatcher 12-20: pr=none fast-path -> failed; measurement recorded, no coverage flip (correctly not-done)]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "pm-scrum-master-reset-sprint-status-yaml-hardening-track-2026-11-21",
       "branch": "auto-impl/pm-scrum-master-reset-sprint-status-yaml-01f4f4e9",
       "status": "merged",
@@ -49431,5 +49455,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-20T06:46:45Z"
+  "archived_at": "2026-12-20T08:38:31Z"
 }

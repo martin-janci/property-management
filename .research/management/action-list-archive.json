@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-20T06:42:32Z",
+  "archived_at": "2026-12-20T08:29:01Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -7184,6 +7184,31 @@
         "merged_pr": 4177,
         "merged_at": "2026-12-18T00:39:57Z",
         "at": "2026-12-18T04:29:11Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-board-vote-wrong-member-id",
+      "action": "api handlers board vote wrong member id",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=3 vector=bug) | gc1-reconcile 2026-12-20T08:26:10Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 3,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4227,
+        "merged_at": "2026-12-20T06:34:31Z",
+        "at": "2026-12-20T08:26:10Z"
       }
     },
     {
