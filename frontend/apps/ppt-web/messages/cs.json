@@ -7746,6 +7746,7 @@
       "showRead": "Zobrazit přečtené",
       "markAllRead": "Označit vše jako přečtené",
       "failedToLoad": "Oznámení se nepodařilo načíst",
+      "bellError": "Oznámení (počet nepřečtených není k dispozici)",
       "emptyAll": "Nemáte žádná oznámení.",
       "empty": "Vše máte přečtené.",
       "bellUnread_one": "Oznámení ({{count}} nepřečtené)",

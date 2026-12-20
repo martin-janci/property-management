@@ -7798,6 +7798,7 @@
       "showRead": "Gelesene anzeigen",
       "markAllRead": "Alle als gelesen markieren",
       "failedToLoad": "Benachrichtigungen konnten nicht geladen werden",
+      "bellError": "Benachrichtigungen (Anzahl ungelesener nicht verfügbar)",
       "emptyAll": "Sie haben keine Benachrichtigungen.",
       "empty": "Sie sind auf dem neuesten Stand.",
       "bellUnread_one": "Benachrichtigungen ({{count}} ungelesen)",

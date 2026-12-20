@@ -7798,6 +7798,7 @@
       "showRead": "Olvasottak megjelenítése",
       "markAllRead": "Összes megjelölése olvasottként",
       "failedToLoad": "Az értesítések betöltése nem sikerült",
+      "bellError": "Értesítések (olvasatlanok száma nem érhető el)",
       "emptyAll": "Nincsenek értesítései.",
       "empty": "Mindent elolvasott.",
       "bellUnread_one": "Értesítések ({{count}} olvasatlan)",
