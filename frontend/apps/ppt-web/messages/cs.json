@@ -6652,7 +6652,6 @@
       "emptyBody": "Záznamy spuštění se zde zobrazí, když se vaše automatizace spustí.",
       "clearFilters": "Vymazat filtry",
       "showing": "Zobrazuje se {{shown}} z {{total}} spuštění",
-      "retrying": "Opakuje se spuštění...",
       "statusPending": "Čeká se",
       "statusRunning": "Probíhá",
       "statusCompleted": "Dokončeno",
@@ -6683,12 +6682,7 @@
       "showStackTrace": "Zobrazit zásobník volání",
       "actionResults": "Výsledky akcí",
       "triggerContext": "Kontext spouštěče",
-      "retryExecution": "Opakovat spuštění",
-      "close": "Zavřít",
-      "retrySuccessTitle": "Spuštění zopakováno",
-      "retrySuccessMessage": "Spuštění bylo zařazeno k opakování.",
-      "retryErrorTitle": "Opakování se nezdařilo",
-      "retryErrorMessage": "Spuštění se nepodařilo zopakovat."
+      "close": "Zavřít"
     },
     "templates": {
       "weekly_maintenance_report": {

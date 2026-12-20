@@ -8461,7 +8461,6 @@
       "emptyBody": "Execution logs will appear here when your automations run.",
       "clearFilters": "Clear filters",
       "showing": "Showing {{shown}} of {{total}} executions",
-      "retrying": "Retrying execution...",
       "statusPending": "Pending",
       "statusRunning": "Running",
       "statusCompleted": "Completed",
@@ -8492,12 +8491,7 @@
       "showStackTrace": "Show stack trace",
       "actionResults": "Action Results",
       "triggerContext": "Trigger Context",
-      "retryExecution": "Retry Execution",
-      "close": "Close",
-      "retrySuccessTitle": "Execution retried",
-      "retrySuccessMessage": "The execution was queued for retry.",
-      "retryErrorTitle": "Retry failed",
-      "retryErrorMessage": "The execution could not be retried."
+      "close": "Close"
     },
     "templates": {
       "weekly_maintenance_report": {
