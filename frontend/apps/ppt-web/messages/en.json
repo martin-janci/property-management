@@ -9249,6 +9249,7 @@
       "showRead": "Show read",
       "markAllRead": "Mark all as read",
       "failedToLoad": "Failed to load notifications",
+      "bellError": "Notifications (unread count unavailable)",
       "emptyAll": "You have no notifications.",
       "empty": "You are all caught up.",
       "bellUnread_one": "Notifications ({{count}} unread)",

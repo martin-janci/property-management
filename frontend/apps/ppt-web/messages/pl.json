@@ -7940,6 +7940,7 @@
       "showRead": "Pokaż przeczytane",
       "markAllRead": "Oznacz wszystkie jako przeczytane",
       "failedToLoad": "Nie udało się załadować powiadomień",
+      "bellError": "Powiadomienia (liczba nieprzeczytanych niedostępna)",
       "emptyAll": "Nie masz żadnych powiadomień.",
       "empty": "Wszystko na bieżąco.",
       "bellUnread_one": "Powiadomienia ({{count}} nieprzeczytane)",

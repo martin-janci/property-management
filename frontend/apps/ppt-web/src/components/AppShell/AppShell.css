@@ -64,6 +64,16 @@
   text-align: center;
 }
 
+/*
+ * Error/indeterminate state: the unread count could not be fetched. Use a
+ * neutral amber marker (not the red count badge) so it does not read as "0
+ * unread" — we simply don't know the count.
+ */
+.shell .shell-bell__badge--error {
+  background: #d97706;
+  min-width: 1.1rem;
+}
+
 .shell .shell-brand {
   display: inline-flex;
   align-items: center;
