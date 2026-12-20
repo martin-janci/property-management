@@ -73,18 +73,18 @@
     {
       "task_id": "code-review-api-handlers-layout-admin-db-err-422",
       "branch": "auto-impl/code-review-api-handlers-layout-admin-db-44be3957",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-20T14:28:24Z",
-      "last_updated": "2026-12-20T14:28:24Z",
-      "status_changed_at": "2026-12-20T14:28:24Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-20T15:30:42Z",
+      "status_changed_at": "2026-12-20T15:30:42Z",
+      "pr_number": 4239,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4239",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4239 status=partial->PR specialist=rust-backend scope_drift=false code_reuse_warn=none note=layout/admin.rs publish: parse_stored_draft maps corrupt stored draft to 500 (was 422); IG3 two-commit split; fmt+clippy green, local test-band env-blocked (no Postgres); CI validates; draft PR opened by dispatcher Phase2 branch-exists path",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -137,5 +137,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-20T15:29:40Z"
+  "generated": "2026-12-20T15:30:42Z"
 }
