@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-20T10:27:41Z",
+  "archived_at": "2026-12-20T12:33:07Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -15267,6 +15267,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-perf-listener-leak",
+      "action": "ppt web core perf listener leak",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-20T12:32:56Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-02"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4234,
+        "merged_at": "2026-12-20T12:31:09Z",
+        "at": "2026-12-20T12:32:56Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-perf-metrics-listener-leak",
       "action": "ppt-web-core: usePerformanceMetrics adds window 'load' and 'visibilitychange' listeners that its cleanup never removes — listeners leak and duplicate on every effect re-run",
       "owner_role": "pm-backend",
@@ -25536,6 +25561,31 @@
       "last_updated": "2026-12-14T02:31:58Z"
     },
     {
+      "id": "code-review-reality-web-compare-exportpdf-stub",
+      "action": "reality web compare exportpdf stub",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T20:29:02Z (tier1d reality-web score=1 vector=refactor) | gc1-reconcile 2026-12-20T12:32:56Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T20:29:02Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-08-16"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4226,
+        "merged_at": "2026-12-20T12:30:30Z",
+        "at": "2026-12-20T12:32:56Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-compare-label-currency-guard",
       "action": "reality web compare label currency guard",
       "owner_role": "pm-backend",
@@ -26671,6 +26721,31 @@
       }
     },
     {
+      "id": "code-review-reality-web-listing-edit-pages-no-i18n",
+      "action": "reality web listing edit pages no i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d reality-web score=1 vector=bug) | gc1-reconcile 2026-12-20T12:32:56Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-05"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4232,
+        "merged_at": "2026-12-20T12:31:02Z",
+        "at": "2026-12-20T12:32:56Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-listing-edit-price-zero",
       "action": "reality-web listing edit handleSave coerces empty price to 0 via `Number(form.price) || 0` — silent price=0 persist",
       "owner_role": "pm-backend",
@@ -27285,6 +27360,31 @@
       "first_open_at": "2026-12-03T00:27:08Z",
       "retry_of": "code-review-reality-web-pricemap-hardcoded-locale",
       "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-pricemap-hardcoded-sk",
+      "action": "reality web pricemap hardcoded sk",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=1 vector=bug) | gc1-reconcile 2026-12-20T12:32:56Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-05"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4233,
+        "merged_at": "2026-12-20T12:31:06Z",
+        "at": "2026-12-20T12:32:56Z"
+      }
     },
     {
       "id": "code-review-reality-web-profile-mock-data",
@@ -28590,6 +28690,30 @@
       }
     },
     {
+      "id": "code-review-reality-web-t-raw-cast",
+      "action": "Guard t.raw(featuresKey) with Array.isArray before .map on for-agents pricing",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=1 conf=medium vector=bug) | gc1-reconcile 2026-12-20T12:32:56Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T16:32:39Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4230,
+        "merged_at": "2026-12-20T12:30:54Z",
+        "at": "2026-12-20T12:32:56Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-ui-kit-migration-debt",
       "action": "reality web ui kit migration debt",
       "owner_role": "pm-tech-lead",
@@ -28637,6 +28761,30 @@
         "merged_pr": 3533,
         "merged_at": "2026-11-15T02:37:19Z",
         "at": "2026-11-15T04:24:10Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-use-client-landing",
+      "action": "Drop use client from static for-agents landing page (SSR/bundle size)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-19T16:32:39Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-20T12:32:56Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T16:32:39Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4231,
+        "merged_at": "2026-12-20T12:30:58Z",
+        "at": "2026-12-20T12:32:56Z"
       }
     },
     {
