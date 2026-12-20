@@ -197,7 +197,12 @@ export default function ForAgentsPage() {
               }}
             >
               {PRICING.map((plan) => {
-                const planFeatures = t.raw(plan.featuresKey) as string[];
+                // `t.raw(...)` is typed `unknown` and resolves to a non-array
+                // (e.g. undefined) when the plan-feature message is
+                // missing/misconfigured; guard before mapping so a bad catalog
+                // degrades to an empty bullet list instead of crashing render.
+                const rawFeatures = t.raw(plan.featuresKey);
+                const planFeatures: string[] = Array.isArray(rawFeatures) ? rawFeatures : [];
                 return (
                   <div
                     key={plan.id}
