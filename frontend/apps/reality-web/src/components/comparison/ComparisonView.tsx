@@ -249,8 +249,18 @@ export function ComparisonView() {
   };
 
   const handleExportPDF = () => {
-    // In a real implementation, this would generate a PDF
-    showToast(t('toast.pdfComingSoon'), 'info');
+    // Export the comparison by handing the current view to the browser's native
+    // print pipeline, which every major browser can "Save as PDF" from. The
+    // print-scoped stylesheet below (`@media print`) hides the interactive
+    // chrome (action buttons, share URL, remove buttons, toast) so the output
+    // is just the comparison table. Guard `window.print` for non-browser / SSR
+    // / test environments where it is unavailable, degrading to an
+    // informational toast instead of throwing.
+    if (typeof window !== 'undefined' && typeof window.print === 'function') {
+      window.print();
+      return;
+    }
+    showToast(t('toast.pdfUnavailable'), 'info');
   };
 
   // Check if all listings render in the same *effective* currency. Compare the
@@ -630,6 +640,31 @@ export function ComparisonView() {
           th,
           td {
             padding: 12px;
+          }
+        }
+
+        /* Export PDF: the action routes through the browser's native print →
+           "Save as PDF". Hide the interactive chrome so the printed/exported
+           document is just the comparison table (the currency warning is kept
+           — it is meaningful context for the exported comparison). */
+        @media print {
+          .actions,
+          .share-url,
+          .remove-btn,
+          .toast {
+            display: none !important;
+          }
+
+          .comparison-view {
+            padding: 0;
+          }
+
+          .comparison-table {
+            overflow-x: visible;
+          }
+
+          table {
+            min-width: 0;
           }
         }
       `}</style>

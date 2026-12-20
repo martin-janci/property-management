@@ -163,7 +163,7 @@
     "toast": {
       "linkCopied": "Comparison link copied to clipboard!",
       "shareUrl": "Share this URL: {url}",
-      "pdfComingSoon": "PDF export coming soon!"
+      "pdfUnavailable": "PDF export is not available in this browser."
     },
     "currencyWarning": "Note: Properties use different currencies. Price comparison highlighting is disabled.",
     "propertyHeader": "Property",

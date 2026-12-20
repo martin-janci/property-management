@@ -22,7 +22,7 @@
 /// <reference types="vitest/globals" />
 
 import type { ListingSummary } from '@ppt/reality-api-client';
-import { render, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Stub next-intl so localized strings + locale resolve in jsdom without a
@@ -84,6 +84,7 @@ beforeEach(() => {
 afterEach(() => {
   window.localStorage.clear();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 describe('ComparisonView — best-value highlight with untrusted numeric fields', () => {
@@ -301,5 +302,56 @@ describe('ComparisonView — sentinel (not "NaN") for untrusted numeric fields',
     expect(priceCells[1].textContent).toBe('-');
     // ...while the well-formed listing still renders a real amount.
     expect(priceCells[0].textContent ?? '').toMatch(/\d/);
+  });
+});
+
+describe('ComparisonView — Export PDF action', () => {
+  it('invokes the browser print pipeline when the user exports to PDF', async () => {
+    // Bug (`code-review-reality-web-compare-exportpdf-stub`): the Export PDF
+    // action was a stub — `handleExportPDF` only showed a "coming soon" toast
+    // and never produced anything. It now hands the comparison view to the
+    // browser's native print → "Save as PDF" pipeline (`window.print()`), with
+    // a print-scoped stylesheet hiding the interactive chrome. This test fails
+    // on the stub, where `window.print` was never called.
+    const printSpy = vi.fn();
+    // jsdom exposes `window.print`; `window === globalThis`, so stubbing the
+    // global `print` makes `typeof window.print === 'function'` true.
+    vi.stubGlobal('print', printSpy);
+
+    seed([makeListing('a', 100000), makeListing('b', 200000)]);
+
+    render(
+      <ComparisonProvider>
+        <ComparisonView />
+      </ComparisonProvider>
+    );
+
+    const exportBtn = await screen.findByRole('button', { name: /actions\.exportPdf/ });
+    fireEvent.click(exportBtn);
+
+    expect(printSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('degrades to an informational toast when the browser has no print support', async () => {
+    // Guard-rail: in an environment without `window.print` (SSR / older
+    // browsers / a test harness) the handler must not throw — it falls back to
+    // an informational toast instead of crashing the whole comparison view.
+    vi.stubGlobal('print', undefined);
+
+    seed([makeListing('a', 100000), makeListing('b', 200000)]);
+
+    const { container } = render(
+      <ComparisonProvider>
+        <ComparisonView />
+      </ComparisonProvider>
+    );
+
+    const exportBtn = await screen.findByRole('button', { name: /actions\.exportPdf/ });
+    expect(() => fireEvent.click(exportBtn)).not.toThrow();
+
+    // The fallback toast surfaces (the next-intl mock returns the key verbatim).
+    await waitFor(() =>
+      expect(container.querySelector('.toast')?.textContent).toContain('toast.pdfUnavailable')
+    );
   });
 });
