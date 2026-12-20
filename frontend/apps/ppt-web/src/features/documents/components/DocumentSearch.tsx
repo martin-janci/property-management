@@ -12,7 +12,7 @@ import {
   type OcrStatus,
   useDocumentSearch,
 } from '@ppt/api-client';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DocumentSearchResult as SearchResultCard } from './DocumentSearchResult';
 
@@ -47,12 +47,27 @@ export function DocumentSearch({
   // RLS-aware audience filter (7a-3): forwarded to backend; server enforces RLS on top.
   const [accessScopeFilter, setAccessScopeFilter] = useState<AccessScope | undefined>();
 
-  // Debounce search query
-  const debounceTimeout = useMemo(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-    return (value: string) => {
-      clearTimeout(timeout);
-      timeout = setTimeout(() => setDebouncedQuery(value), 300);
+  // Debounce search query. The pending timer id lives in a ref (not a closure
+  // variable) so the unmount cleanup below can clear it. Without that cleanup a
+  // keystroke within the 300ms window leaves a timer pending across unmount,
+  // which then fires setDebouncedQuery on an unmounted component
+  // (setState-after-unmount — a leaked timer).
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const debounceTimeout = useCallback((value: string) => {
+    if (debounceTimerRef.current) {
+      clearTimeout(debounceTimerRef.current);
+    }
+    debounceTimerRef.current = setTimeout(() => setDebouncedQuery(value), 300);
+  }, []);
+
+  // Clear any pending debounce timer on unmount.
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+        debounceTimerRef.current = null;
+      }
     };
   }, []);
 
