@@ -225,18 +225,18 @@
     {
       "task_id": "refactor-mobile-navbutton-born-artifact-2026-12-01-retry1",
       "branch": "auto-impl/refactor-mobile-navbutton-born-artifact-e71ff39e",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-20T00:32:21Z",
-      "last_updated": "2026-12-20T00:32:21Z",
-      "status_changed_at": "2026-12-20T00:32:21Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-20T00:39:09Z",
+      "status_changed_at": "2026-12-20T00:39:09Z",
+      "pr_number": 4225,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4225",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=4225 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=NavButton a11y props (accessibilityRole/label/selected) + 3 tests; verify green 141/1475; drift=task own mobile files; IG3 two-commit proof",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -245,5 +245,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-20T00:35:59Z"
+  "generated": "2026-12-20T00:39:09Z"
 }
