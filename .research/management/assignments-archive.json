@@ -25483,6 +25483,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-web-comparison-export-pdf-stub",
+      "branch": "auto-impl/code-review-reality-web-comparison-expor-3bb2fa74",
+      "status": "failed",
+      "claimed_at": "2026-12-20T20:34:18Z",
+      "last_updated": "2026-12-20T20:39:08Z",
+      "status_changed_at": "2026-12-20T20:39:08Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=blocked specialist=nextjs-web scope_drift=false code_reuse_warn=none note=already-merged: fix landed in origin/dev as PR #4226 (commit 344f4560e); handleExportPDF window.print() + fail-closed toast.pdfUnavailable + @media print; branch diff vs dev empty, nothing pushed; mark duplicate",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": true,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-comparison-fetch-unvalidated-cast",
       "branch": "auto-impl/code-review-reality-web-comparison-fetch-05787a5e",
       "status": "failed",
@@ -49721,5 +49743,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-20T18:39:59Z"
+  "archived_at": "2026-12-20T20:43:04Z"
 }
