@@ -9035,6 +9035,7 @@
     "showAllTours": "Összes túra megjelenítése",
     "welcomeTitle": "Üdvözöljük!",
     "welcomeUser": "Üdvözöljük, {{name}}!",
+    "welcomeIconLabel": "Üdvözöljük",
     "welcomeDescription": "Segítünk az első lépésekben a platform funkcióinak rövid bemutatásával.",
     "availableTours": "Elérhető túrák",
     "startFirstTour": "Első túra indítása",
