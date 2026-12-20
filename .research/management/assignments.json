@@ -49,28 +49,6 @@
       "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in backend/crates/db/tests/suites/saved_search_watermark_advance_tests.rs - needs manual rebase"
     },
     {
-      "task_id": "code-review-api-handlers-board-vote-wrong-member-id",
-      "branch": "auto-impl/code-review-api-handlers-board-vote-wron-73315075",
-      "status": "review",
-      "claimed_at": "2026-12-19T22:29:37Z",
-      "last_updated": "2026-12-20T02:42:58Z",
-      "status_changed_at": "2026-12-20T02:28:32Z",
-      "pr_number": 4227,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4227",
-      "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": "verdict=approve head_oid=c98d305c33e515bb6c9f2a51bc880b05a8bdc3dc note=test-only regression guard valid; snake_case JSON matches MotionVote",
-      "last_reviewed_oid": "c98d305c33e515bb6c9f2a51bc880b05a8bdc3dc",
-      "scope_drift": null,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
-    },
-    {
       "task_id": "code-review-reality-web-compare-exportpdf-stub",
       "branch": "auto-impl/code-review-reality-web-compare-exportpd-856c42f9",
       "status": "review",
@@ -84,28 +62,6 @@
       "implementer_summary": "pr=4226 status=done specialist=nextjs-web scope_drift=true code_reuse_warn=none note=comparison Export PDF stub now drives window.print() + print CSS + guard/fallback toast; i18n x6 locales; IG3 2-commit regression test; VERIFY OK; reality-web 775 tests green; drift=owner pm-tech-lead vs reality-web",
       "reviewer_summary": "verdict=approve head_oid=e0b6dbbc724031d70ac5ddef6e7a34fc64b03c5b note=approved on-scope; CI red is PRE-EXISTING unrelated accounting-web SignupForm TS2339 (not a regression) - merge blocked until repo-wide fix",
       "last_reviewed_oid": "e0b6dbbc724031d70ac5ddef6e7a34fc64b03c5b",
-      "scope_drift": true,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
-    },
-    {
-      "task_id": "code-review-ppt-web-ui-execmonitor-retry-unhandled",
-      "branch": "auto-impl/code-review-ppt-web-ui-execmonitor-retry-ac256cea",
-      "status": "review",
-      "claimed_at": "2026-12-20T02:32:47Z",
-      "last_updated": "2026-12-20T02:57:19Z",
-      "status_changed_at": "2026-12-20T02:54:50Z",
-      "pr_number": 4229,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4229",
-      "merged_at": null,
-      "specialist": "react-web",
-      "implementer_summary": "pr=4229 status=done specialist=react-web scope_drift=true(false-positive, frontend-only) note=removed dead ExecutionDetailsModal onRetry prop+retry button & 6 orphaned automation.execution.retry* i18n keys across 6 locales; verify green",
-      "reviewer_summary": "verdict=approve head_oid=8d1e68e2ca9537b734ca7cece660ad4ac3b9b956 note=dead-code-removal-verified-locale-parity-ok-scopedrift-false-positive",
-      "last_reviewed_oid": "8d1e68e2ca9537b734ca7cece660ad4ac3b9b956",
       "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -225,5 +181,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-20T02:57:19Z"
+  "generated": "2026-12-20T06:46:45Z"
 }
