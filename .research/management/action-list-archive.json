@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-20T20:43:15Z",
+  "archived_at": "2026-12-20T22:32:17Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -7841,6 +7841,31 @@
       }
     },
     {
+      "id": "code-review-api-handlers-layout-admin-db-err-422",
+      "action": "api handlers layout admin db err 422",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=2 vector=bug) | gc1-reconcile 2026-12-20T22:28:33Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4239,
+        "merged_at": "2026-12-20T22:25:19Z",
+        "at": "2026-12-20T22:28:33Z"
+      }
+    },
+    {
       "id": "code-review-api-handlers-layout-resolved-err-leak",
       "action": "api handlers layout resolved err leak",
       "owner_role": "pm-backend",
@@ -7888,6 +7913,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-20T16:27:16Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-lease-extraction-placeholder-stub",
+      "action": "api handlers lease extraction placeholder stub",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=1 vector=bug) | gc1-reconcile 2026-12-20T22:28:33Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4238,
+        "merged_at": "2026-12-20T22:25:57Z",
+        "at": "2026-12-20T22:28:33Z"
       }
     },
     {
@@ -17059,6 +17109,30 @@
         "merged_pr": 3894,
         "merged_at": "2026-11-28T06:40:44Z",
         "at": "2026-11-28T06:42:17Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-bell-no-error-branch",
+      "action": "ppt-web NotificationBell silently shows 0 unread on any useUnreadNotificationCount error (401/network/schema drift)",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=2 conf=medium vector=bug) | gc1-reconcile 2026-12-20T22:28:33Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T10:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4237,
+        "merged_at": "2026-12-20T22:26:01Z",
+        "at": "2026-12-20T22:28:33Z"
       }
     },
     {
@@ -44651,6 +44725,25 @@
         "merged_pr": 3986,
         "merged_at": "2026-12-01T12:41:08Z",
         "at": "2026-12-01T14:30:15Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-reconcile-track2-counters-2026-12-20",
+      "action": "Reconcile Track 2 counters with check-quarantine-age.py --summary after #4212; delete 5 stale registry rows left by #4145 (fix+delete policy)",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-20 | gc1-reconcile 2026-12-20T22:28:33Z",
+      "first_open_at": "2026-12-20T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4236,
+        "merged_at": "2026-12-20T22:26:06Z",
+        "at": "2026-12-20T22:28:33Z"
       }
     },
     {

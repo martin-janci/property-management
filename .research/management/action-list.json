@@ -1543,42 +1543,6 @@
       "last_updated": "2026-12-20T20:34:18Z"
     },
     {
-      "id": "code-review-api-handlers-layout-admin-db-err-422",
-      "action": "api handlers layout admin db err 422",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T20:36:22Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-07-23"
-      }
-    },
-    {
-      "id": "code-review-api-handlers-lease-extraction-placeholder-stub",
-      "action": "api handlers lease extraction placeholder stub",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-19T20:36:22Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-07-23"
-      }
-    },
-    {
       "id": "pm-backend-review-4227-board-vote-member-id",
       "action": "Review #4227 (board vote uses the wrong member id) before it leaves draft; verify voter identity comes from authenticated membership not request, add cross-member regression test",
       "owner_role": "pm-backend",
@@ -1605,35 +1569,6 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-20",
       "first_open_at": "2026-12-20T04:05:00Z"
-    },
-    {
-      "id": "pm-scrum-master-reconcile-track2-counters-2026-12-20",
-      "action": "Reconcile Track 2 counters with check-quarantine-age.py --summary after #4212; delete 5 stale registry rows left by #4145 (fix+delete policy)",
-      "owner_role": "pm-backend",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-20",
-      "first_open_at": "2026-12-20T04:05:00Z"
-    },
-    {
-      "id": "code-review-ppt-web-ui-bell-no-error-branch",
-      "action": "ppt-web NotificationBell silently shows 0 unread on any useUnreadNotificationCount error (401/network/schema drift)",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=2 conf=medium vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-20T10:27:08Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 2,
-        "vector": "bug"
-      }
     },
     {
       "id": "code-review-ppt-web-ui-errbdry-raw-console",
