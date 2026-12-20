@@ -73,13 +73,15 @@ fn parse_stored_manifest(
 
 /// Parse a `ScreenConfig` loaded from the DB (the stored draft row).
 ///
-/// NOTE (test commit): this deliberately keeps the pre-fix mapping — a stored
-/// draft parse failure is routed through [`bad_request`] (422). The regression
-/// test added in this commit fails against it; the following fix commit corrects
-/// the mapping to a sanitized [`internal_error`] (500).
+/// Like [`parse_stored_manifest`], this is internal state, not caller input: the
+/// draft was already shape-gated on write (see `put_draft`). A parse failure here
+/// means the persisted row is corrupt — an infra fault — so it maps through
+/// [`internal_error`] to a sanitized `500`, never a client-facing `422` that
+/// would echo the raw serde error text (which embeds the stored JSON's shape).
+/// Mirrors `resolved.rs`'s treatment of the identical "stored published config
+/// invalid" case.
 fn parse_stored_draft(raw: serde_json::Value) -> Result<layout_core::ScreenConfig, ErrorResponse> {
-    serde_json::from_value(raw)
-        .map_err(|e| bad_request(vec![format!("stored draft is not a valid ScreenConfig: {e}")]))
+    serde_json::from_value(raw).map_err(internal_error)
 }
 
 /// Platform-admin gate shared by every handler: validate the super-admin bearer
@@ -279,7 +281,8 @@ pub async fn put_manifest(
     responses((status = 200, description = "Published"),
               (status = 404, description = "Unknown screen"),
               (status = 409, description = "No registry manifests uploaded yet, or draft changed during publish (retry)"),
-              (status = 422, description = "Validation errors — publish blocked")))]
+              (status = 422, description = "Validation errors — publish blocked"),
+              (status = 500, description = "Stored draft is corrupt (sanitized)")))]
 pub async fn publish(
     State(state): State<AppState>,
     headers: axum::http::HeaderMap,
@@ -291,6 +294,10 @@ pub async fn publish(
 
     let cfg_row = load_config(&repo, &mut conn, &req.screen).await?;
 
+    // The draft is stored internal state (shape-gated on write by `put_draft`),
+    // not caller input — a parse failure is a corrupt-row infra fault, so it maps
+    // to a sanitized 500 (not a 422 echoing the raw serde error). See
+    // `parse_stored_draft`.
     let draft: layout_core::ScreenConfig = parse_stored_draft(cfg_row.draft.clone())?;
     // The exact draft value we validated — publish is guarded on it (TOCTOU).
     let validated_draft = cfg_row.draft.clone();
