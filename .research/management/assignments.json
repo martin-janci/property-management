@@ -95,18 +95,18 @@
     {
       "task_id": "code-review-ppt-web-ui-execmonitor-retry-unhandled",
       "branch": "auto-impl/code-review-ppt-web-ui-execmonitor-retry-ac256cea",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-20T02:32:47Z",
-      "last_updated": "2026-12-20T02:32:47Z",
-      "status_changed_at": "2026-12-20T02:32:47Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-20T02:57:19Z",
+      "status_changed_at": "2026-12-20T02:54:50Z",
+      "pr_number": 4229,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4229",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=4229 status=done specialist=react-web scope_drift=true(false-positive, frontend-only) note=removed dead ExecutionDetailsModal onRetry prop+retry button & 6 orphaned automation.execution.retry* i18n keys across 6 locales; verify green",
+      "reviewer_summary": "verdict=approve head_oid=8d1e68e2ca9537b734ca7cece660ad4ac3b9b956 note=dead-code-removal-verified-locale-parity-ok-scopedrift-false-positive",
+      "last_reviewed_oid": "8d1e68e2ca9537b734ca7cece660ad4ac3b9b956",
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -115,5 +115,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-20T02:43:19Z"
+  "generated": "2026-12-20T02:57:19Z"
 }
