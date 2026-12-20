@@ -139,6 +139,37 @@ function remapActionIds(action: QueuedAction, mapping: Map<string, string>): voi
   }
 }
 
+/**
+ * Does this queued action target any of the given temp ids? (cascade-drop of
+ * dependents whose parent CREATE was permanently rejected — see `processQueue`.)
+ *
+ * Mirrors `remapActionIds`' reference model exactly: a dependent UPDATE/DELETE
+ * points at a temp id through its explicit `localId` marker, its `endpoint`
+ * path segment, or an id embedded in its JSON `body`. Returns false fast for
+ * the common empty-set case so it costs nothing when no CREATE was dropped.
+ */
+function actionReferencesTempId(action: QueuedAction, tempIds: ReadonlySet<string>): boolean {
+  if (tempIds.size === 0) return false;
+  if (action.localId && tempIds.has(action.localId)) return true;
+
+  let bodyJson: string | null = null;
+  if (typeof action.body === 'string') {
+    bodyJson = action.body;
+  } else if (action.body !== undefined && action.body !== null) {
+    try {
+      bodyJson = JSON.stringify(action.body);
+    } catch {
+      bodyJson = null;
+    }
+  }
+
+  for (const tempId of tempIds) {
+    if (action.endpoint.includes(tempId)) return true;
+    if (bodyJson?.includes(tempId)) return true;
+  }
+  return false;
+}
+
 export interface SyncProgress {
   total: number;
   current: number;
@@ -413,6 +444,13 @@ export function useOfflineSupport(): UseOfflineSupportReturn {
         // rewritten before they are dispatched.
         const tempIdToServerId = new Map<string, string>();
 
+        // Temp ids of CREATEs PERMANENTLY rejected (4xx) this cycle. The entity
+        // will never exist server-side, so any queued UPDATE/DELETE targeting
+        // one of these is doomed — it is cascade-dropped (and surfaced) WITHOUT
+        // firing a request that could only 404 (mobile-offline-4xx-drop).
+        // Contrast `tempIdToServerId`, which records the SUCCESS case.
+        const droppedCreateTempIds = new Set<string>();
+
         for (let i = 0; i < queue.length; i++) {
           const action = queue[i];
 
@@ -420,6 +458,35 @@ export function useOfflineSupport(): UseOfflineSupportReturn {
           // it, so a dependent UPDATE/DELETE hits the freshly created resource
           // rather than the stale temp id.
           remapActionIds(action, tempIdToServerId);
+
+          // Cascade-drop a dependent edit whose parent CREATE was PERMANENTLY
+          // rejected (4xx) earlier this cycle: the target entity will never
+          // exist server-side, so dispatching would only 404. Drop + surface it
+          // directly instead of burning a doomed request, then keep draining —
+          // permanent drops never halt the cycle (mobile-offline-4xx-drop).
+          if (actionReferencesTempId(action, droppedCreateTempIds)) {
+            action.retries++;
+            failed++;
+            terminalFailureIds.add(action.id);
+            droppedPermanent.push(action);
+            // Keep the cascade transitive: a chained CREATE that itself targeted
+            // a dropped temp id can never materialise either, so its own temp id
+            // must also doom its dependents.
+            if (action.localId) {
+              droppedCreateTempIds.add(action.localId);
+            }
+            console.error('Action dropped — parent CREATE permanently failed (4xx):', action);
+            const cascadeProgress: SyncProgress = {
+              total,
+              current: i + 1,
+              failed,
+              pending: total - success - failed,
+              isComplete: false,
+            };
+            setSyncProgress(cascadeProgress);
+            onProgress?.(cascadeProgress);
+            continue;
+          }
 
           try {
             const result = await executeQueuedAction(action);
@@ -460,6 +527,13 @@ export function useOfflineSupport(): UseOfflineSupportReturn {
               // error — the drop used to be silent (console.error only), so an
               // offline-created item rejected by the server just disappeared.
               droppedPermanent.push(action);
+              // If a CREATE carrying a temp id is permanently rejected its
+              // entity will never exist — record the temp id so dependent edits
+              // queued against it are cascade-dropped above instead of each
+              // firing a doomed request that can only 404 (mobile-offline-4xx-drop).
+              if (action.localId) {
+                droppedCreateTempIds.add(action.localId);
+              }
               console.error('Action permanently failed (4xx), dropping:', action);
               // A terminal failure can't block its successors — skip it and keep
               // draining the rest of the queue this cycle.
@@ -513,18 +587,39 @@ export function useOfflineSupport(): UseOfflineSupportReturn {
         // then the during-flush arrivals, preserving overall FIFO.
         const latest = await getQueuedActions();
         const byId = new Map(queue.map((a) => [a.id, a] as const));
-        const carriedForward = queue.filter(
-          (a) => !succeededIds.has(a.id) && !terminalFailureIds.has(a.id)
-        );
-        const newlyEnqueued = latest
-          .filter((a) => !flushStartIds.has(a.id))
+        // Carry forward everything that neither succeeded nor terminally failed
+        // — EXCEPT dependents of a CREATE permanently dropped this cycle. If the
+        // loop halted on a transient failure before reaching such a dependent it
+        // would otherwise be persisted still pointing at a temp id the server
+        // will never know, only to 404 next cycle. Drop + surface it now
+        // instead, so the cascade holds even across a mid-cycle halt
+        // (mobile-offline-4xx-drop).
+        const carriedForward: QueuedAction[] = [];
+        for (const a of queue) {
+          if (succeededIds.has(a.id) || terminalFailureIds.has(a.id)) continue;
+          if (actionReferencesTempId(a, droppedCreateTempIds)) {
+            failed++;
+            droppedPermanent.push(a);
+            continue;
+          }
+          carriedForward.push(a);
+        }
+        const newlyEnqueued: QueuedAction[] = [];
+        for (const a of latest) {
+          if (flushStartIds.has(a.id)) continue;
           // A during-flush arrival may itself reference a temp id that was
           // resolved in this run (e.g. an edit queued right after the create);
           // apply the remap so its replay next cycle targets the server id.
-          .map((a) => {
-            remapActionIds(a, tempIdToServerId);
-            return a;
-          });
+          remapActionIds(a, tempIdToServerId);
+          // …or it may target a CREATE that was just permanently dropped, in
+          // which case it is equally doomed — cascade-drop + surface it too.
+          if (actionReferencesTempId(a, droppedCreateTempIds)) {
+            failed++;
+            droppedPermanent.push(a);
+            continue;
+          }
+          newlyEnqueued.push(a);
+        }
         // Prefer the original (post-retry-increment) objects for carried items
         // so their bumped `retries` count is what gets persisted. Also apply the
         // temp→server id remap before persisting: a cycle that halts on a
