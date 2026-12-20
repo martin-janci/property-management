@@ -17,6 +17,7 @@
 
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { logError } from '../lib/logger';
 import './ErrorBoundary.css';
 
 /** Props for the ErrorBoundary component */
@@ -80,9 +81,10 @@ class ErrorBoundaryInternal extends Component<ErrorBoundaryInternalProps, ErrorB
    * Log error information and call optional error handler.
    */
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    // Log to console for development
-    console.error('ErrorBoundary caught an error:', error);
-    console.error('Component stack:', errorInfo.componentStack);
+    // Diagnostic logging, DEV-gated so the full Error object (which can carry
+    // internal server/DB/stack detail) is never written to production devtools.
+    logError('ErrorBoundary caught an error:', error);
+    logError('Component stack:', errorInfo.componentStack);
 
     // Update state with error info
     this.setState({ errorInfo });
@@ -123,8 +125,9 @@ class ErrorBoundaryInternal extends Component<ErrorBoundaryInternalProps, ErrorB
     } catch (copyError) {
       // Clipboard API failed (e.g., permissions denied, insecure context)
       // Modern browsers (Chrome 63+, Firefox 53+, Safari 13.1+) all support Clipboard API
-      // We log the error for debugging rather than using deprecated fallbacks
-      console.error('Failed to copy error details to clipboard:', copyError);
+      // We log the error for debugging rather than using deprecated fallbacks.
+      // DEV-gated so the raw failure detail is not leaked to production devtools.
+      logError('Failed to copy error details to clipboard:', copyError);
     }
   };
 
