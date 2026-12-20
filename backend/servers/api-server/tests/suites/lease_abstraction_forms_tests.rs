@@ -200,13 +200,89 @@ async fn process_lease_document_succeeds(pool: PgPool) {
         )
         .await;
 
-    // 200 = processing started; 409 = already processing; 503 = LLM unavailable in test
+    // The seeded document has status 'completed' and no `force`, so the
+    // already-processed guard returns 409 before extraction is attempted.
     let status = resp.status;
     assert!(
-        status == StatusCode::OK
-            || status == StatusCode::CONFLICT
-            || status == StatusCode::SERVICE_UNAVAILABLE,
-        "expected 200/409/503, got {status}"
+        status == StatusCode::CONFLICT || status == StatusCode::NOT_IMPLEMENTED,
+        "expected 409 (already processed) or 501 (extraction not implemented), got {status}"
+    );
+}
+
+// POST /api/v1/lease-abstraction/documents/{id}/process → 501 NOT_IMPLEMENTED
+//
+// Regression guard (code-review-api-handlers-lease-extraction-placeholder-stub):
+// `process_document` used to fabricate a 200 success — it flipped the document
+// to `processing`, created an extraction record with all-`None` fields and
+// `model_used: "placeholder"` at confidence 0, then marked the document
+// `completed`/`review_required` — despite doing no storage read, OCR/PDF parse,
+// or LLM call. It now fails closed with 501 so callers never act on an invented
+// extraction, and the document status is left untouched. Using `force: true`
+// bypasses the already-processed (409) guard so the extraction path is reached.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn process_lease_document_fails_closed_not_implemented(pool: PgPool) {
+    let app = TestApp::new(pool.clone()).await;
+    let user = TestUser::default();
+    let (token, org_id) = create_authenticated_user_with_org(&app, &user, "la-process-501").await;
+    let user_id = user_id_for(&pool, &user.email).await;
+    let doc_id = seed_lease_document(&pool, org_id, user_id).await;
+
+    let resp = app
+        .execute(
+            app.session(token, org_id)
+                .post(&format!(
+                    "/api/v1/lease-abstraction/documents/{doc_id}/process"
+                ))
+                .json(json!({ "force": true }))
+                .build(),
+        )
+        .await;
+
+    assert_eq!(
+        resp.status,
+        StatusCode::NOT_IMPLEMENTED,
+        "process must fail closed with 501, not return a fabricated extraction; body={}",
+        resp.text()
+    );
+    let body = resp.text();
+    assert!(
+        body.contains("LEASE_EXTRACTION_NOT_IMPLEMENTED"),
+        "response must carry the honest not-implemented code; body={body}"
+    );
+    // None of the fabricated success fields may leak into the fail-closed body.
+    assert!(
+        !body.contains("\"extraction_id\""),
+        "response must not carry a fabricated extraction id; body={body}"
+    );
+    assert!(
+        !body.contains("\"overall_confidence\""),
+        "response must not carry a fabricated confidence score; body={body}"
+    );
+
+    // The document status must be untouched (still 'completed' from seeding),
+    // never flipped to 'processing'/'failed'/'review_required' by the stub.
+    let status: String =
+        sqlx::query_scalar::<_, String>("SELECT status FROM lease_documents WHERE id = $1")
+            .bind(doc_id)
+            .fetch_one(&pool)
+            .await
+            .expect("fetch lease_document status");
+    assert_eq!(
+        status, "completed",
+        "document status must be left untouched by the fail-closed handler"
+    );
+
+    // And no extraction record may have been created.
+    let extraction_count: i64 = sqlx::query_scalar::<_, i64>(
+        "SELECT COUNT(*) FROM lease_extractions WHERE document_id = $1",
+    )
+    .bind(doc_id)
+    .fetch_one(&pool)
+    .await
+    .expect("count lease_extractions");
+    assert_eq!(
+        extraction_count, 0,
+        "no extraction record may be created by the fail-closed handler"
     );
 }
 
