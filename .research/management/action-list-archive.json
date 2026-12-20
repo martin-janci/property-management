@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-20T12:33:07Z",
+  "archived_at": "2026-12-20T16:28:05Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -7866,6 +7866,31 @@
       }
     },
     {
+      "id": "code-review-api-handlers-layout-to-value-null-swallow",
+      "action": "api handlers layout to value null swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=1 vector=bug) | gc1-reconcile 2026-12-20T16:27:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-20T16:27:16Z"
+      }
+    },
+    {
       "id": "code-review-api-handlers-listing-detail-photos-silent-drop",
       "action": "api-server listing-detail silently drops photos on serialization edge case",
       "owner_role": "pm-backend",
@@ -8342,6 +8367,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-12T08:35:27Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-regional-compliance-fabricated-minutes",
+      "action": "api handlers regional compliance fabricated minutes",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d api-handlers score=2 vector=bug) | gc1-reconcile 2026-12-20T16:27:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-23"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-20T16:27:16Z"
       }
     },
     {
@@ -41204,6 +41254,25 @@
         "merged_pr": 3693,
         "merged_at": "2026-11-21T08:43:19Z",
         "at": "2026-11-21T10:30:37Z"
+      }
+    },
+    {
+      "id": "pm-backend-resolve-4228-keyset-pagination",
+      "action": "Resolve the non-mechanical conflict in #4228 and land #4215 — matcher orders+pages on (published_at, id) tuple; watermark persists both fields with a migration if column is new",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-20 | gc1-reconcile 2026-12-20T16:27:16Z",
+      "first_open_at": "2026-12-20T04:05:00Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4235,
+        "merged_at": "2026-12-20T14:39:16Z",
+        "at": "2026-12-20T16:27:16Z"
       }
     },
     {
