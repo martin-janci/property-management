@@ -89,26 +89,37 @@ enum BatchOutcome {
     /// Fewer than `match_limit` rows came back: the window is fully drained.
     /// Advance the watermark to `now()` (restart the cadence window) and stop.
     Drained,
-    /// The batch filled the cap: more matches may remain. Advance the watermark
-    /// only to `boundary` (the newest captured `published_at`) and keep draining
-    /// — advancing to `now()` here is the cap-induced data-loss bug.
-    Truncated { boundary: DateTime<Utc> },
+    /// The batch filled the cap: more matches may remain. Keep draining, resuming
+    /// from the newest captured row's **`(published_at, id)` keyset cursor** — not
+    /// `published_at` alone. The id component is what lets the resume scan walk
+    /// *through* a group of rows sharing one `published_at`: a `published_at`-only
+    /// boundary + `published_at > boundary` resume silently steps over every tied
+    /// row past the cap (the same cap-induced data-loss shape #983 fixed, just
+    /// triggered by a timestamp tie). Advancing to `now()` here is the original
+    /// cap-induced data-loss bug.
+    Truncated {
+        boundary_published_at: DateTime<Utc>,
+        boundary_id: Uuid,
+    },
 }
 
 /// Decide a batch's outcome from how many rows came back versus the cap.
 ///
-/// `newest_published_at` is the `published_at` of the newest captured listing
-/// (the last element of the ASC-ordered batch), or `None` when the batch is
-/// empty. A batch is `Truncated` only when it filled the cap *and* has a
-/// boundary to resume from; everything else is `Drained`. Kept pure so it is
-/// unit-testable without a DB.
+/// `newest` is the newest captured listing — the last element of the
+/// `(published_at, id)` ASC-ordered batch as `(id, published_at)` — or `None`
+/// when the batch is empty. A batch is `Truncated` only when it filled the cap
+/// *and* has a boundary to resume from; everything else is `Drained`. Kept pure
+/// so it is unit-testable without a DB.
 fn classify_batch(
     returned: usize,
     match_limit: i64,
-    newest_published_at: Option<DateTime<Utc>>,
+    newest: Option<(Uuid, DateTime<Utc>)>,
 ) -> BatchOutcome {
-    match newest_published_at {
-        Some(boundary) if returned as i64 >= match_limit => BatchOutcome::Truncated { boundary },
+    match newest {
+        Some((id, published_at)) if returned as i64 >= match_limit => BatchOutcome::Truncated {
+            boundary_published_at: published_at,
+            boundary_id: id,
+        },
         _ => BatchOutcome::Drained,
     }
 }
@@ -291,12 +302,32 @@ impl SavedSearchAlertWorker {
             // and because the watermark only ever moves forward to a *captured*
             // boundary, a crash mid-drain resumes from the last committed batch
             // with no duplicate and no loss.
-            let mut cursor = since;
+            // Keyset cursor is the `(published_at, id)` tuple of the last captured
+            // row, not `published_at` alone. The id component is what keeps the
+            // drain correct when more than `match_limit` matches share a single
+            // `published_at`: resuming on the tuple walks through the tie group
+            // instead of `published_at > boundary` skipping its remainder.
+            //
+            // Both halves are persisted (`last_matched_at` + `last_matched_id`,
+            // migration 00265), so the cursor seeds from the DB watermark. A crash
+            // that committed a batch landing exactly on a mid-tie-group boundary
+            // resumes on the full `(last_matched_at, last_matched_id)` tuple and
+            // walks through the tie group's tail rather than re-skipping it. A
+            // never-captured search (`last_matched_id` NULL) seeds `after_id` None,
+            // collapsing the first scan to `published_at > since`.
+            let mut cursor_ts = since;
+            let mut cursor_id: Option<Uuid> = search.last_matched_id;
             let mut batch_no = 0usize;
             loop {
                 let matches = match self
                     .repo
-                    .find_new_matches(&mut *conn, &query, Some(cursor), self.config.match_limit)
+                    .find_new_matches(
+                        &mut *conn,
+                        &query,
+                        Some(cursor_ts),
+                        cursor_id,
+                        self.config.match_limit,
+                    )
                     .await
                 {
                     Ok(v) => v,
@@ -307,7 +338,7 @@ impl SavedSearchAlertWorker {
                 };
 
                 let ids: Vec<Uuid> = matches.iter().map(|(id, _)| *id).collect();
-                let newest = matches.last().map(|(_, ts)| *ts);
+                let newest = matches.last().copied();
 
                 match classify_batch(matches.len(), self.config.match_limit, newest) {
                     BatchOutcome::Drained => {
@@ -318,7 +349,7 @@ impl SavedSearchAlertWorker {
                             // published_at — never now() (that would race-drop
                             // listings published after the query snapshot). The
                             // cadence clock is stamped inside the same advance.
-                            Some(boundary) => {
+                            Some((boundary_id, boundary)) => {
                                 match self
                                     .repo
                                     .enqueue_and_advance_saved_search_to(
@@ -326,6 +357,7 @@ impl SavedSearchAlertWorker {
                                         search.user_id,
                                         &ids,
                                         boundary,
+                                        Some(boundary_id),
                                     )
                                     .await
                                 {
@@ -347,16 +379,25 @@ impl SavedSearchAlertWorker {
                         }
                         break;
                     }
-                    BatchOutcome::Truncated { boundary } => {
+                    BatchOutcome::Truncated {
+                        boundary_published_at,
+                        boundary_id,
+                    } => {
                         // A full batch — enqueue it and advance only to the newest
-                        // captured listing so the next scan picks up the rest.
+                        // captured listing so the next scan picks up the rest. Both
+                        // halves of the keyset cursor are persisted (migration
+                        // 00265: `last_matched_at` + `last_matched_id`) and thread
+                        // the next `find_new_matches` scan so tied `published_at`
+                        // rows past the cap are not skipped, in-run or after a
+                        // crash that resumes from the committed boundary.
                         match self
                             .repo
                             .enqueue_and_advance_saved_search_to(
                                 search.id,
                                 search.user_id,
                                 &ids,
-                                boundary,
+                                boundary_published_at,
+                                Some(boundary_id),
                             )
                             .await
                         {
@@ -366,7 +407,8 @@ impl SavedSearchAlertWorker {
                                 break;
                             }
                         }
-                        cursor = boundary;
+                        cursor_ts = boundary_published_at;
+                        cursor_id = Some(boundary_id);
                         batch_no += 1;
                         if batch_no >= MAX_CATCHUP_BATCHES {
                             tracing::warn!(
@@ -462,29 +504,45 @@ mod cap_dataloss_tests {
 
     use super::{classify_batch, BatchOutcome};
     use chrono::{TimeZone, Utc};
+    use uuid::Uuid;
 
     #[test]
     fn full_batch_is_truncated_and_advances_to_the_boundary_not_now() {
         let boundary = Utc.with_ymd_and_hms(2026, 6, 25, 12, 0, 0).unwrap();
+        let id = Uuid::from_u128(1);
         // Exactly the cap -> there may be more; must NOT be treated as drained
-        // (advancing to now() here is precisely the silent-drop bug).
+        // (advancing to now() here is precisely the silent-drop bug). The boundary
+        // carries the id so the resume scan keysets on (published_at, id).
         assert_eq!(
-            classify_batch(100, 100, Some(boundary)),
-            BatchOutcome::Truncated { boundary },
+            classify_batch(100, 100, Some((id, boundary))),
+            BatchOutcome::Truncated {
+                boundary_published_at: boundary,
+                boundary_id: id
+            },
         );
         // Defensive: a batch somehow larger than the cap is still truncated.
         assert_eq!(
-            classify_batch(101, 100, Some(boundary)),
-            BatchOutcome::Truncated { boundary },
+            classify_batch(101, 100, Some((id, boundary))),
+            BatchOutcome::Truncated {
+                boundary_published_at: boundary,
+                boundary_id: id
+            },
         );
     }
 
     #[test]
     fn short_batch_is_fully_drained() {
         let newest = Utc.with_ymd_and_hms(2026, 6, 25, 12, 0, 0).unwrap();
+        let id = Uuid::from_u128(1);
         // Fewer than the cap -> the window is exhausted; advance to now() and stop.
-        assert_eq!(classify_batch(99, 100, Some(newest)), BatchOutcome::Drained);
-        assert_eq!(classify_batch(1, 100, Some(newest)), BatchOutcome::Drained);
+        assert_eq!(
+            classify_batch(99, 100, Some((id, newest))),
+            BatchOutcome::Drained
+        );
+        assert_eq!(
+            classify_batch(1, 100, Some((id, newest))),
+            BatchOutcome::Drained
+        );
     }
 
     #[test]
