@@ -362,7 +362,7 @@ async fn find_new_matches_paginates_full_window_without_loss(pool: PgPool) {
     // (1) The pre-fix bug shape: one capped scan sees only LIMIT of N, and
     // stepping the watermark to `now()` would skip the remaining N-LIMIT.
     let first = repo
-        .find_new_matches(&pool, &query, Some(base), LIMIT)
+        .find_new_matches(&pool, &query, Some(base), None, LIMIT)
         .await
         .expect("first capped scan");
     assert_eq!(
@@ -371,7 +371,7 @@ async fn find_new_matches_paginates_full_window_without_loss(pool: PgPool) {
         "a capped scan returns exactly the cap, not the whole window",
     );
     let after_now = repo
-        .find_new_matches(&pool, &query, Some(Utc::now()), LIMIT)
+        .find_new_matches(&pool, &query, Some(Utc::now()), None, LIMIT)
         .await
         .expect("post-now scan");
     assert!(
@@ -379,12 +379,13 @@ async fn find_new_matches_paginates_full_window_without_loss(pool: PgPool) {
         "advancing the watermark to now() drops every un-captured match — the data-loss bug",
     );
 
-    // (2) The fix: keyset-paginate on the newest captured published_at.
-    let mut cursor = base;
+    // (2) The fix: keyset-paginate on the newest captured (published_at, id).
+    let mut cursor_ts = base;
+    let mut cursor_id: Option<Uuid> = None;
     let mut collected: Vec<Uuid> = Vec::new();
     loop {
         let batch = repo
-            .find_new_matches(&pool, &query, Some(cursor), LIMIT)
+            .find_new_matches(&pool, &query, Some(cursor_ts), cursor_id, LIMIT)
             .await
             .expect("paginated batch");
         if batch.is_empty() {
@@ -392,17 +393,20 @@ async fn find_new_matches_paginates_full_window_without_loss(pool: PgPool) {
         }
         for w in batch.windows(2) {
             assert!(
-                w[0].1 <= w[1].1,
-                "each batch must be ordered published_at ASC"
+                (w[0].1, w[0].0) < (w[1].1, w[1].0),
+                "each batch must be ordered by (published_at, id) ASC"
             );
         }
+        let first_row = *batch.first().unwrap();
         assert!(
-            batch.first().unwrap().1 > cursor,
-            "keyset pagination must not re-emit rows at or before the boundary",
+            cursor_id.is_none() || (first_row.1, first_row.0) > (cursor_ts, cursor_id.unwrap()),
+            "keyset pagination must not re-emit rows at or before the (published_at, id) cursor",
         );
         collected.extend(batch.iter().map(|(id, _)| *id));
         let full = batch.len() as i64 == LIMIT;
-        cursor = batch.last().unwrap().1;
+        let last = *batch.last().unwrap();
+        cursor_ts = last.1;
+        cursor_id = Some(last.0);
         if !full {
             break;
         }
@@ -417,6 +421,111 @@ async fn find_new_matches_paginates_full_window_without_loss(pool: PgPool) {
     dedup.sort();
     dedup.dedup();
     assert_eq!(dedup.len(), N, "no duplicate ids across paginated batches");
+    let mut seeded_sorted = seeded.clone();
+    seeded_sorted.sort();
+    assert_eq!(
+        dedup, seeded_sorted,
+        "the paginated id set must equal the seeded set exactly",
+    );
+}
+
+/// Regression (keyset tie on `published_at`, this code-review finding): the
+/// matcher caps each scan at `match_limit` and keyset-paginates on the newest
+/// captured row. The pre-fix cursor was `published_at` **alone** — `ORDER BY
+/// published_at ASC`, resume `published_at > boundary`. When MORE than
+/// `match_limit` listings share a single `published_at`, the first capped scan
+/// captures `match_limit` of them, advances the boundary to that shared
+/// timestamp `T`, and the resume predicate `published_at > T` then steps over
+/// every remaining tied row — silent, cap-induced data loss identical in shape
+/// to the one #983 set out to kill, just triggered by a timestamp tie instead of
+/// a deep window. (A `published_at`-only order is also non-deterministic *within*
+/// the tie group, so which rows land in the cap vs. get dropped is arbitrary.)
+///
+/// The fix orders and compares on the `(published_at, id)` tuple, so the resume
+/// predicate is `(published_at, id) > (T, last_id)`, which walks *through* the
+/// tie group in a stable total order. This test seeds `N > match_limit` listings
+/// at ONE identical `published_at` and proves the paginated drain returns all `N`
+/// exactly once, ordered by `(published_at, id)`.
+///
+/// Before the fix this test fails at the final count assertion: only the first
+/// `LIMIT` rows are ever returned and the rest are skipped.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn find_new_matches_paginates_tied_published_at_without_loss(pool: PgPool) {
+    let repo = RealityPortalRepository::new(pool.clone());
+    let org = crate::common::seed_org(&pool, "tie-keyset-org").await;
+    let user = seed_portal_user(&pool, "tie-keyset@test.sk").await;
+
+    // Window base strictly before the listings, which ALL share one timestamp.
+    let base = Utc::now() - Duration::hours(1);
+    let tied_at = base + Duration::minutes(1);
+
+    const N: usize = 7;
+    let mut seeded: Vec<Uuid> = Vec::new();
+    for i in 0..N {
+        let id = seed_active_listing_at(&pool, org, user, &format!("Tie flat {i}"), tied_at).await;
+        seeded.push(id);
+    }
+
+    let query = PublicListingQuery {
+        city: Some("Bratislava".to_string()),
+        ..Default::default()
+    };
+    const LIMIT: i64 = 3;
+
+    // Keyset-paginate on the (published_at, id) tuple, exactly as the worker does.
+    let mut cursor_ts = base;
+    let mut cursor_id: Option<Uuid> = None;
+    let mut collected: Vec<Uuid> = Vec::new();
+    let mut batches = 0usize;
+    loop {
+        let batch = repo
+            .find_new_matches(&pool, &query, Some(cursor_ts), cursor_id, LIMIT)
+            .await
+            .expect("tied-timestamp batch");
+        if batch.is_empty() {
+            break;
+        }
+        batches += 1;
+        assert!(
+            batches <= N + 1,
+            "pagination must terminate, not spin on the tie group",
+        );
+        // Every row shares `tied_at`, so a correct total order is pure id ASC.
+        for w in batch.windows(2) {
+            assert!(
+                (w[0].1, w[0].0) < (w[1].1, w[1].0),
+                "rows must be ordered by (published_at, id) ASC even on a timestamp tie",
+            );
+        }
+        let first_row = *batch.first().unwrap();
+        assert!(
+            cursor_id.is_none() || (first_row.1, first_row.0) > (cursor_ts, cursor_id.unwrap()),
+            "resume must advance past the (published_at, id) cursor — proves the tuple \
+             cursor, not published_at alone (which on a tie would re-emit or skip)",
+        );
+        let full = batch.len() as i64 == LIMIT;
+        let last = *batch.last().unwrap();
+        collected.extend(batch.iter().map(|(id, _)| *id));
+        cursor_ts = last.1;
+        cursor_id = Some(last.0);
+        if !full {
+            break;
+        }
+    }
+
+    assert_eq!(
+        collected.len(),
+        N,
+        "every tied-timestamp match must be delivered — none skipped by the cap+tie",
+    );
+    let mut dedup = collected.clone();
+    dedup.sort();
+    dedup.dedup();
+    assert_eq!(
+        dedup.len(),
+        N,
+        "no duplicate ids across paginated batches on the tie group",
+    );
     let mut seeded_sorted = seeded.clone();
     seeded_sorted.sort();
     assert_eq!(

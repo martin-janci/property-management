@@ -148,11 +148,18 @@ impl RealityPortalRepository {
         executor: E,
         q: &PublicListingQuery,
         since: Option<DateTime<Utc>>,
+        after_id: Option<Uuid>,
         limit: i64,
     ) -> Result<Vec<(Uuid, DateTime<Utc>)>, SqlxError>
     where
         E: Executor<'e, Database = Postgres>,
     {
+        // NOTE (keyset step 1 of 2): `after_id` (the id half of the
+        // `(published_at, id)` keyset cursor) is plumbed through the signature
+        // and bound as `$14`, but the scan below still resumes on `published_at`
+        // ALONE (`l.published_at > $12`, `ORDER BY l.published_at ASC`). That is
+        // the pre-fix behaviour and loses data on a timestamp tie — the tuple
+        // cursor lands in the follow-up `fix:` commit.
         sqlx::query_as::<_, (Uuid, DateTime<Utc>)>(
             r#"
             SELECT l.id, l.published_at
@@ -171,6 +178,7 @@ impl RealityPortalRepository {
                 AND ($10::text IS NULL OR l.city ILIKE '%' || $10 || '%')
                 AND ($11::text IS NULL OR l.country = $11)
                 AND ($12::timestamptz IS NULL OR l.published_at > $12)
+                AND ($14::uuid IS NULL OR TRUE)
             ORDER BY l.published_at ASC
             LIMIT $13
             "#,
@@ -188,6 +196,7 @@ impl RealityPortalRepository {
         .bind(&q.country)
         .bind(since)
         .bind(limit)
+        .bind(after_id)
         .fetch_all(executor)
         .await
     }
