@@ -1,5 +1,3 @@
-'use client';
-
 /**
  * For-agents landing page — Reality Portal.
  * Screen-map: docs/screens/reality/for-agents.md
