@@ -63,4 +63,26 @@ describe('NavButton', () => {
     );
     expect(screen.getByText(SYNC)).toBeOnTheScreen();
   });
+
+  it('exposes a button role whose accessible name is the tab label', async () => {
+    // The tab is icon-first; without an explicit role + label, assistive tech
+    // would announce it as an unlabelled container. Match the repo convention
+    // (Pressable + accessibilityRole="button") used by the sibling components.
+    await render(<NavButton icon="🔧" label={FAULTS} isActive={false} onPress={jest.fn()} />);
+    expect(screen.getByRole('button', { name: FAULTS })).toBeOnTheScreen();
+  });
+
+  it('marks the active tab as selected for assistive tech', async () => {
+    await render(<NavButton icon="🏠" label={HOME} isActive onPress={jest.fn()} />);
+    expect(screen.getByRole('button', { name: HOME }).props.accessibilityState?.selected).toBe(
+      true
+    );
+  });
+
+  it('marks an inactive tab as not selected', async () => {
+    await render(<NavButton icon="🔔" label={ALERTS} isActive={false} onPress={jest.fn()} />);
+    expect(screen.getByRole('button', { name: ALERTS }).props.accessibilityState?.selected).toBe(
+      false
+    );
+  });
 });
