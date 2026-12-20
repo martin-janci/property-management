@@ -8,9 +8,12 @@
 //! org + org-admin member, mints a real HS256 access token, and drives a board
 //! endpoint asserting an HTTP-level 2xx.
 //!
-//! `motions/{id}/vote` (`cast_vote`) is intentionally omitted: the handler uses
-//! the motion id as a placeholder `board_member_id`, so a real 2xx requires
-//! production board-member resolution that does not exist yet.
+//! `motions/{id}/vote` (`cast_vote`) resolves the caller's own active
+//! board-member row and records the ballot against it (fixed in 779887c7b;
+//! the handler previously used the motion id as a placeholder
+//! `board_member_id`). `cast_vote_records_callers_board_member_id` is a
+//! regression guard for that resolution — see the code-review finding
+//! `board-vote-wrong-member-id`.
 
 use crate::common;
 
@@ -121,11 +124,15 @@ impl Ctx {
     }
 
     fn id_of(resp_body: Value) -> Uuid {
+        Self::id_of_field(resp_body, "id")
+    }
+
+    fn id_of_field(resp_body: Value, field: &str) -> Uuid {
         resp_body
-            .get("id")
+            .get(field)
             .and_then(|v| v.as_str())
             .and_then(|s| s.parse().ok())
-            .expect("id field")
+            .unwrap_or_else(|| panic!("{field} field: {resp_body}"))
     }
 
     /// Create a meeting via the API and return its id.
@@ -583,6 +590,60 @@ async fn end_motion_voting_succeeds(pool: PgPool) {
         json!({}),
     ))
     .await;
+}
+
+/// Regression guard for the code-review finding `board-vote-wrong-member-id`.
+///
+/// The ballot must be attributed to the *caller's own active board-member row*,
+/// never to the motion id. The original handler wrote
+/// `let board_member_id = motion_id;` as an explicit placeholder (fixed in
+/// 779887c7b by resolving via `find_active_board_member_id`); under that bug
+/// every vote collapsed onto the motion's own UUID, so the real voter was never
+/// recorded and any per-member tally keyed on `board_member_id` collided. This
+/// test fails against the placeholder code (`board_member_id == motion_id`) and
+/// passes once the caller's member row is resolved.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn cast_vote_records_callers_board_member_id(pool: PgPool) {
+    let ctx = setup(pool, "motvote").await;
+    // The caller is an active board member of the org (role president).
+    let member_id = ctx.create_member().await;
+    let meeting = ctx.create_meeting().await;
+    let motion = ctx.create_motion(meeting).await;
+    // A ballot is only accepted while voting is open.
+    ctx.assert_ok(ctx.post(
+        &format!("/api/v1/board-meetings/motions/{motion}/start-voting"),
+        json!({}),
+    ))
+    .await;
+
+    let resp = ctx
+        .app
+        .execute(
+            ctx.post(
+                &format!("/api/v1/board-meetings/motions/{motion}/vote"),
+                json!({ "motion_id": motion, "vote": "in_favor" }),
+            )
+            .build(),
+        )
+        .await;
+    assert_eq!(
+        resp.status,
+        StatusCode::OK,
+        "cast_vote should 200: {}",
+        resp.text()
+    );
+
+    let recorded = Ctx::id_of_field(resp.json_value(), "board_member_id");
+    // Attributed to the caller's board-member row ...
+    assert_eq!(
+        recorded, member_id,
+        "vote must be recorded against the caller's board-member id"
+    );
+    // ... and never to the motion id (the original placeholder bug).
+    assert_ne!(
+        recorded, motion,
+        "vote must NOT be attributed to the motion id (placeholder-member regression)"
+    );
 }
 
 #[sqlx::test(migrator = "db::MIGRATOR")]
