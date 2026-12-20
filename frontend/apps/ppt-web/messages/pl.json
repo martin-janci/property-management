@@ -6285,7 +6285,6 @@
       "emptyBody": "Dzienniki wykonań pojawią się tutaj, gdy Twoje automatyzacje zostaną uruchomione.",
       "clearFilters": "Wyczyść filtry",
       "showing": "Wyświetlanie {{shown}} z {{total}} wykonań",
-      "retrying": "Ponawianie wykonania...",
       "statusPending": "Oczekujące",
       "statusRunning": "W trakcie",
       "statusCompleted": "Zakończone",
@@ -6316,12 +6315,7 @@
       "showStackTrace": "Pokaż ślad stosu",
       "actionResults": "Wyniki akcji",
       "triggerContext": "Kontekst wyzwalacza",
-      "retryExecution": "Ponów wykonanie",
-      "close": "Zamknij",
-      "retrySuccessTitle": "Wykonanie ponowione",
-      "retrySuccessMessage": "Wykonanie zostało skolejkowane do ponowienia.",
-      "retryErrorTitle": "Ponowienie nie powiodło się",
-      "retryErrorMessage": "Nie udało się ponowić wykonania."
+      "close": "Zamknij"
     },
     "templates": {
       "weekly_maintenance_report": {

@@ -6652,7 +6652,6 @@
       "emptyBody": "Záznamy spustení sa tu zobrazia, keď sa vaše automatizácie spustia.",
       "clearFilters": "Zrušiť filtre",
       "showing": "Zobrazuje sa {{shown}} z {{total}} spustení",
-      "retrying": "Opakuje sa spustenie...",
       "statusPending": "Čaká sa",
       "statusRunning": "Prebieha",
       "statusCompleted": "Dokončené",
@@ -6683,12 +6682,7 @@
       "showStackTrace": "Zobraziť zásobník volaní",
       "actionResults": "Výsledky akcií",
       "triggerContext": "Kontext spúšťača",
-      "retryExecution": "Opakovať spustenie",
-      "close": "Zavrieť",
-      "retrySuccessTitle": "Spustenie zopakované",
-      "retrySuccessMessage": "Spustenie bolo zaradené na opakovanie.",
-      "retryErrorTitle": "Opakovanie zlyhalo",
-      "retryErrorMessage": "Spustenie sa nepodarilo zopakovať."
+      "close": "Zavrieť"
     },
     "templates": {
       "weekly_maintenance_report": {

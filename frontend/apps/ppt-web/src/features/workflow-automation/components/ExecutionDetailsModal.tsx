@@ -12,7 +12,6 @@ import { getActiveLocale } from '../../../lib/locale';
 interface ExecutionDetailsModalProps {
   log: ExecutionLog;
   onClose: () => void;
-  onRetry?: (log: ExecutionLog) => void;
 }
 
 const statusConfig: Record<
@@ -57,7 +56,7 @@ function formatDuration(ms: number): string {
   return `${Math.floor(ms / 60000)}m ${Math.floor((ms % 60000) / 1000)}s`;
 }
 
-export function ExecutionDetailsModal({ log, onClose, onRetry }: ExecutionDetailsModalProps) {
+export function ExecutionDetailsModal({ log, onClose }: ExecutionDetailsModalProps) {
   const { t } = useTranslation();
   const status = statusConfig[log.status] ?? statusConfig.pending;
 
@@ -255,32 +254,7 @@ export function ExecutionDetailsModal({ log, onClose, onRetry }: ExecutionDetail
         </div>
 
         {/* Footer */}
-        <div className="p-6 border-t border-gray-200 flex justify-between">
-          <div>
-            {log.status === 'failed' && onRetry && (
-              <button
-                type="button"
-                onClick={() => onRetry(log)}
-                className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
-              >
-                <svg
-                  className="w-4 h-4 mr-2"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                  />
-                </svg>
-                {t('automation.execution.retryExecution')}
-              </button>
-            )}
-          </div>
+        <div className="p-6 border-t border-gray-200 flex justify-end">
           <button
             type="button"
             onClick={onClose}
