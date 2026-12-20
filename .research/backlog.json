@@ -20014,6 +20014,89 @@
       "created_at": "2026-12-19",
       "updated_at": "2026-12-19",
       "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4222-reality",
+      "title": "reality-web locale-aware Link swap (#4222) touched 13 route pages without updating docs/screens/reality",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4222"
+      ],
+      "evidence": [
+        "PR #4222 touched 13 frontend/apps/reality-web/src/app/[locale]/**/page.tsx files (locale-aware Link swap on account, agency inquiries, saved-searches, security, etc.) with NO docs/screens/reality/ update. Heuristic may be false positive: PR #4224/#4219/#4220/#4221 all did explicit screen-map syncs but #4222 did not."
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/account/page.tsx",
+        "frontend/apps/reality-web/src/app/[locale]/agency/inquiries/page.tsx",
+        "frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx"
+      ],
+      "created_at": "2026-12-20",
+      "updated_at": "2026-12-20",
+      "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-ui-errbdry-raw-console",
+      "title": "ppt-web ErrorBoundary.tsx componentDidCatch leaks full Error to production devtools (raw console.error)",
+      "vector": "security",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review ppt-web-ui 2026-12-20"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/ErrorBoundary.tsx:84 — componentDidCatch calls raw console.error(ErrorBoundary caught..., error) unconditionally; in production builds the full Error object is written to end-user devtools, bypassing UI-side DEV gate enforced by prod-leak test fixture; should route through lib/logger.ts#logError introduced by PR #4218.",
+        "frontend/apps/ppt-web/src/components/ErrorBoundary.tsx:85 — same pattern for componentStack; line 127 same pattern for clipboard-copy failure."
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/components/ErrorBoundary.tsx"
+      ],
+      "created_at": "2026-12-20",
+      "updated_at": "2026-12-20",
+      "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-ui-bell-no-error-branch",
+      "title": "ppt-web NotificationBell silently shows 0 unread on any useUnreadNotificationCount error (401/network/schema drift)",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review ppt-web-ui 2026-12-20"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/NotificationBell/NotificationBell.tsx:11 — useUnreadNotificationCount() destructured as {data: unread = 0} with no isError, no onError, no surrounding ErrorBoundary; a 401 after token expiry, transient network/API failure, or schema drift silently makes the bell show zero unread forever (no toast, no DEV logger call, no retry)."
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/components/NotificationBell/NotificationBell.tsx"
+      ],
+      "created_at": "2026-12-20",
+      "updated_at": "2026-12-20",
+      "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-ui-langsw-raw-console",
+      "title": "ppt-web LanguageSwitcher.tsx uses raw console.error after PR #4218 DEV-gated logger sweep",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review ppt-web-ui 2026-12-20"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/components/LanguageSwitcher.tsx:12 — .catch((error: unknown) => { console.error(Failed to change language:, error); }) uses raw committed console.error instead of DEV-gated logError from src/lib/logger.ts that PR #4218 introduced to eliminate exactly this anti-pattern; direct miss from that sweep, leaves users with zero UI feedback on silent language-switch failure."
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/components/LanguageSwitcher.tsx"
+      ],
+      "created_at": "2026-12-20",
+      "updated_at": "2026-12-20",
+      "plan": null
     }
   ]
 }

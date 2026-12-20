@@ -1,56 +1,44 @@
-# Project State — 2026-12-19
+# Project State — 2026-12-20
 
-<sub>Last regenerated: 2026-12-19T04:19:00Z by routine · role focus today: pm-tech-lead, pm-scrum-master</sub>
+<sub>Last regenerated: 2026-12-20T04:05:00Z by routine · role focus today: pm-backend, pm-scrum-master</sub>
 
 ## Exec summary
 
-Delivery sprint (Epics 6/7A/8A/10A/10B/80) closed 2026-11-21. Active sprint is the Hardening & Refactor track: modules-under-watch (2/6) and the pm-backend quarantine burn-down (147 rows, due 2027-02-19). All 49 stories in `coverage.json` are done, so planning falls back to hardening items. Today's slice shipped 23 PRs across SSO hardening, reality-web i18n/error-handling fixes, two uncovered DB-error-propagation fixes, and one saved-search pagination data-loss fix.
+Delivery sprint (Epics 6/7A/8A/10A/10B/80) closed 2026-11-21. Active sprint is the Hardening & Refactor track: modules-under-watch (2/6) and the pm-backend quarantine burn-down (142 live rows, due 2027-02-19). All 49 stories in `coverage.json` are done, so planning falls back to hardening items. Today's slice shipped 21 PRs — of which 4 moved sprint tracks (#4209 worker supervision, #4212 de-quarantine 3 DB tests, #4213 SSO pm_client+mobile seam extraction, #4214 saved-search cadence-clock/watermark split); the rest were code-review auto-fixes, screen-map syncs, and regression-test PRs.
 
 ## Sprint progress
 
 - **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down
-- **Epics:** 7/7 done (coverage scope)
+- **Epics:** 7/7 done (coverage scope). Modules-under-watch: 2/6 (SSO seam extracted via #4213 but `sso/mod.rs` LoC not re-measured; counter stays 2/6 until confirmed). Quarantine: 59/201 (live census 142; #4212 de-quarantined 3 db tests but registry file lags live census by ~5 rows after #4145).
 
 ## Shipped since last run
 
-- 23 PRs merged on dev (#4179–#4202)
-- #4179 reality-server SSO open-redirect guard extracted
-- #4180 test-secret pollution fix (unblocks api-server verify suite_4; closes #4168)
-- #4181 UC-51 realtor hub count scoped to active listings
-- #4182 SSO failure-mode matrix docs
-- #4183 /logout `LOGOUT_FAILED` TypeSpec
-- #4184 reality-web SSO callback nonce handling (one-shot CSRF consumed on provider error)
-- #4185 reality-web CSV import mutation error surfacing
-- #4186 reality-web account edit locale strings
-- #4187 sso/sessions.rs tie-at-threshold invariant
-- #4188 favorites `/ids` N+1 photo subquery fix
-- #4190 reality-web for-agents i18n
-- #4191 agency inquiries i18n locale-parity guard
-- #4192 SSO no-leak body assertion helper
-- #4193 paginate portfolio-analytics `/properties/metrics` + `total_count`
-- #4194 fix(api-server) platform-admin support user detail DB-error propagation (no test)
-- #4195 fix(api-server) Booking.com reservation sync DB-error propagation (no test)
-- #4196 ppt-web-core stop trusting unverified JWT role claim for UI role gating
-- #4197 EDD record card i18n (`aml.edd.card.*`)
-- #4198 api-handlers resolve per-request AI/tenant config env reads into boot-time AppState
-- #4199 facilities swallowed facility-lookup error logged
-- #4200 PortfolioListPage wired to the portfolios API (was mock data)
-- #4201 validate moderation API enums instead of unchecked casts
-- #4202 reality-server paginate saved-search alert matching (data-loss fix)
+- 21 PRs merged on dev (#4203–#4225)
+- #4209 pm-tech-lead supervise 4 background workers (scheduler/push/quiet-hours/digest) — closes stalled-PR issue #4189 (quarantine-SLA)
+- #4212 pm-scrum-master continue quarantine burn-down — de-quarantine 3 needs-postgres db tests into CI pg lane
+- #4213 pm-tech-lead extract SSO pm_client + mobile seams from `sso/mod.rs` (modules-under-watch item)
+- #4214 pm-tech-lead split saved-search cadence clock from content watermark (reality-server)
+- #4223 regression test for Booking.com sync DB-error propagation (api-server) — paired with #4195
+- #4208 regression tests for #4194 DB-error propagation
+- #4207 reconcile sprint counters to live quarantine registry
+- #4216 schedule churn-hotspot decomposition
+- 10 UI/i18n fixes: #4203 (MetersScreen last-reading label), #4204 (NFCAccessController), #4205 (File Dispute discard), #4206 (government-portal compliance), #4210 (compare currency-match guard), #4211 (ActionBuilder sub-label), #4218 (DEV-gated logger — committed console.error swept), #4222 (locale-aware Link on reality-web account/agency/realtor pages), #4225 (NavButton a11y role/label/selected)
+- 4 screen-map syncs: #4219 (oauth-callback), #4220 (account-listing-edit), #4221 (realtor hub), #4224 (for-agents i18n)
 
 ## What's next — top 5
 
-1. **[high]** Verify `(published_at, id)` tuple cursor + `match_limit+1` same-timestamp test in `saved_search_alerts.rs::find_new_matches` / `enqueue_and_advance_saved_search_to` — owner: pm-backend (dep: pm-tech-lead ADR).
-2. **[high]** Supervise 4 remaining background loops (`scheduler_tick`, `push_fanout`, `quiet_hours_drain`, `notification_digest`) via `services::spawn_background_worker` + panic-restart tests; close #4189 — owner: pm-backend.
-3. **[high]** Add regression tests for #4194 + #4195 DB-error propagation fixes, and sweep for other swallowed `sqlx::Error` sites — owner: pm-backend.
-4. **[high]** Reconcile sprint-status counters against the live quarantine registry (147 rows, 54/201 burned), record #4180 against the modules-under-watch workstream — owner: pm-backend.
-5. **[medium]** Review and land draft code-review PRs #4203-#4206 (mobile-rn i18n, ppt-web-ui compliance prompt, File Dispute discard) — owner: pm-frontend.
+1. **Unblock PR #4215** (saved-search keyset matcher on (published_at, id)) — resolve non-mechanical conflict in #4228; this also closes follow-up #4217 where tie-timestamp matches are silently dropped. — owner: pm-backend / pm-tech-lead
+2. **Re-measure `sso/mod.rs` LoC after #4213** and decide if modules-under-watch item flips to done (DoD: ≤250 LoC non-blank non-comment). If yes, counter advances to 3/6. — owner: pm-tech-lead
+3. **Reconcile Track 2 counters** with `check-quarantine-age.py --summary` after #4212; delete 5 stale registry rows left by #4145 (fix+delete policy). — owner: pm-backend
+4. **Review and merge #4227** (fix board vote wrong member id) — correctness fix with security implications; verify voter identity comes from authenticated membership not from request body; add cross-member regression test. — owner: pm-backend (with pm-security review)
+5. **Start next Track 1 decomposition** — pick `financial.rs` (~85K LoC, largest untouched watch module) for a behavior-preserving split PR. — owner: pm-backend
 
 ## Blockers
 
-- Track 3 mobile-native backlog (4 items, rescoped-out) — KMP/AGP `dl.google.com` egress blocked in the cloud runner; no open issue/owner. **Mitigation:** pm-devops to open a fresh tracking issue with owner + date; re-entry trigger from the decision note is referenced.
+- **PR #4215 / issue #4228** — non-mechanical merge conflict stalling the saved-search tie-timestamp fix (#4217 open). owner: pm-tech-lead
+- **Track 3 mobile-native (KMP)** — parked (rescoped-out 2026-12-12). Operator-only infra unblock needed (`dl.google.com` egress or `ppt-bridge` MCP). owner: pm-devops
 
 ## Role focus today
 
-- **pm-tech-lead:** `saved_search_alerts.rs` keyset + watermark semantics; worker supervision rollout; sso/mod.rs decomposition seam; churn-hotspot triage for PortfolioListPage.tsx + for-agents.
-- **pm-scrum-master:** reconcile sprint-status with 23 merged PRs; quarantine burn-down cadence; #4189 triage; draft PR #4203-#4206 landing SLA.
+- `pm-backend` (rotating role): 5 next-actions around saved-search keyset, board-vote authz, worker lock, sprint-status reconcile, quarantine burn-down.
+- `pm-scrum-master` (always-on): sprint synthesis, re-measurement of SSO decomposition, financial.rs decomposition kickoff.

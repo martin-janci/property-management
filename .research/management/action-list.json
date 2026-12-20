@@ -1456,14 +1456,16 @@
       "action": "churn-watch: NavButton.tsx newly extracted from App.tsx in PR #3980 (84 lines) — monitor stability [retry 1/2 of failed refactor-mobile-navbutton-born-artifact-2026-12-01]",
       "owner_role": "pm-tech-lead",
       "priority": "low",
-      "status": "open",
+      "status": "done",
       "source": "dispatcher-retry-remint 2026-12-19T02:27:51Z (retry_of=refactor-mobile-navbutton-born-artifact-2026-12-01 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T00:42:26Z)",
       "deadline": null,
       "dependency": null,
       "depends_on": [],
       "first_open_at": "2026-12-19T02:27:51Z",
       "retry_of": "refactor-mobile-navbutton-born-artifact-2026-12-01",
-      "retry_round": 1
+      "retry_round": 1,
+      "closed_at": "2026-12-20T04:05:00Z",
+      "closed_by": "PR #4225"
     },
     {
       "id": "code-review-ppt-web-ui-execmonitor-retry-unhandled",
@@ -1872,7 +1874,67 @@
         "vector": "bug",
         "generated": "2026-07-23"
       }
+    },
+    {
+      "id": "pm-backend-resolve-4228-keyset-pagination",
+      "action": "Resolve the non-mechanical conflict in #4228 and land #4215 — matcher orders+pages on (published_at, id) tuple; watermark persists both fields with a migration if column is new",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-20",
+      "first_open_at": "2026-12-20T04:05:00Z"
+    },
+    {
+      "id": "pm-backend-review-4227-board-vote-member-id",
+      "action": "Review #4227 (board vote uses the wrong member id) before it leaves draft; verify voter identity comes from authenticated membership not request, add cross-member regression test",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "pm-security",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-20",
+      "first_open_at": "2026-12-20T04:05:00Z"
+    },
+    {
+      "id": "pm-backend-saved-search-worker-lock",
+      "action": "Add pg_advisory_lock or FOR UPDATE SKIP LOCKED around saved-search worker run_once, or enforce single-replica deploy constraint for reality-server background workers",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "pm-devops",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-20",
+      "first_open_at": "2026-12-20T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-remeasure-sso-mod-rs-2026-12-20",
+      "action": "Re-measure sso/mod.rs after #4213 and decide if watch-reality-server-routes-sso is done (DoD: ≤250 LoC non-blank non-comment); if yes, flip to done and advance modules-under-watch counter to 3/6",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-20",
+      "first_open_at": "2026-12-20T04:05:00Z"
+    },
+    {
+      "id": "pm-scrum-master-reconcile-track2-counters-2026-12-20",
+      "action": "Reconcile Track 2 counters with check-quarantine-age.py --summary after #4212; delete 5 stale registry rows left by #4145 (fix+delete policy)",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-20",
+      "first_open_at": "2026-12-20T04:05:00Z"
     }
   ],
-  "generated": "2026-12-19T04:20:50Z"
+  "generated": "2026-12-20T04:05:00Z"
 }

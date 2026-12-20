@@ -294,3 +294,10 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - [ ] Choose saved-search cursor and watermark semantics: tuple cursor, DB-snapshot watermark, and whether cadence gets its own column — owner: pm-backend (pm-tech-lead ADR)
 - [ ] State the worker deployment model (single-instance vs advisory-lock/leader-elected) for all background workers — owner: pm-tech-lead with pm-devops
 - [ ] Adopt a rule that bug-fix PRs, DB-error-propagation fixes in particular, ship with a regression test — owner: pm-tech-lead with pm-scrum-master
+
+## 2026-12-20 — Phase 1.6 (pm-scrum-master + pm-backend)
+
+- [ ] Decide the pagination fix shape for #4215: composite `(published_at, id)` tuple keyset vs monotonic sequence column — owner: pm-tech-lead / pm-backend
+- [ ] Decide whether #4213 closes the SSO modules-under-watch item (counter 2/6 → 3/6) or whether further seams are required — owner: pm-tech-lead
+- [ ] Decide whether the 2027-02-19 quarantine deadline is realistic at the current burn rate or whether to plan an extension / batch conversion — owner: pm-backend / pm-devops
+- [ ] Decide whether to enforce single-replica for background workers at deploy time or add advisory-lock leader election in code — owner: pm-devops / pm-backend

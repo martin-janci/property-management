@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-19T04:21:36Z",
+  "generated": "2026-12-20T04:05:00Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -1000,7 +1000,7 @@
       ],
       "gaps": [],
       "epic": "epic-80",
-      "last_checked": "2026-12-05",
+      "last_checked": "2026-12-20",
       "screen_refs": [
         {
           "screen_id": "ppt/disputes",
@@ -1040,7 +1040,7 @@
       ],
       "gaps": [],
       "epic": "epic-80",
-      "last_checked": "2026-12-05",
+      "last_checked": "2026-12-20",
       "screen_refs": [
         {
           "screen_id": "ppt/file-dispute",
@@ -1069,7 +1069,7 @@
       ],
       "gaps": [],
       "epic": "epic-80",
-      "last_checked": "2026-12-05",
+      "last_checked": "2026-12-20",
       "screen_refs": [
         {
           "screen_id": "ppt/dispute-detail",
@@ -1359,6 +1359,6 @@
       "screen_refs": []
     }
   ],
-  "last_upkeep_note": "pm-data rotation (Phase 1.6) — no coverage story matched merged PRs #4134-#4139 (all pm-security SSO/MFA work, not mapped to coverage epics); epic-6 rechecked (stories still done)",
-  "last_rechecked_epic": "epic-6"
+  "last_upkeep_note": "Routine upkeep 2026-12-20: refreshed last_checked for epic-80 stories (all done). No merged PRs since last run mapped to coverage stories.",
+  "last_rechecked_epic": "epic-80"
 }
