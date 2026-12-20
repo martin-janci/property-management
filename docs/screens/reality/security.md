@@ -23,6 +23,7 @@ sharedComponents:
   - portal-footer
   - tip-card
   - guarantee-grid
+  - next-intl
 designSources:
   - adapter: claude-design
     file: guest-registration-v2-design-system/project/pages/security.html
@@ -69,12 +70,14 @@ owner: reality-frontend
 UC-23 anti-fraud + trust signal. Linked from "Bezpečnosť" footer column on every page; complements `reality/report-listing` (the action) with education.
 
 ### Specific (recent)
+- Internal navigation uses the locale-aware `Link` from `@/i18n/routing` (next-intl `createNavigation`), not raw `next/link` — `next/link` drops the `/[locale]` prefix for non-default-locale (sk/cs/de) users (PR #4222).
 
 - 3-scam list is SK-specific (deposit before viewing, fake-link emails impersonating agents). DE/CZ/AT may have different scam patterns — localize copy.
 - "Nahlásiť" CTA must surface on every long page as sticky FAB or inline banner.
 - Guarantees grid mirrors `reality/home` value strip — keep numbers in sync (1,120 verified agents, 98% passport, 5y history, 48h pre-approval).
 
 ## Agent Log
+- 2026-12-20 — agent: swapped `next/link` → locale-aware `Link` from `@/i18n/routing` (PR #4222) so internal hrefs preserve the active `/[locale]` segment under next-intl `localePrefix: 'as-needed'`; presentation-only, no API/build change.
 
 <!-- newest entries on top -->
 

@@ -31,6 +31,7 @@ sharedComponents:
   - empty-state
   - error-state
   - bell-toggle
+  - next-intl
 designSources:
   - adapter: claude-design
     file: guest-registration-v2-design-system/project/pages/saved-searches.html
@@ -98,6 +99,7 @@ owner: reality-frontend
 UC-45 saved searches & alerts. Each saved search is a serialized filter state from `reality/listings` plus an alert frequency. Alert delivery is server-side (push + e-mail at the chosen cadence). "Spustiť" reapplies the filters to the listings page; "Upraviť" reopens the same modal pre-populated. Lives behind UC-47 portal account auth.
 
 ### Specific (recent)
+- Internal navigation uses the locale-aware `Link` from `@/i18n/routing` (next-intl `createNavigation`), not raw `next/link` — `next/link` drops the `/[locale]` prefix for non-default-locale (sk/cs/de) users (PR #4222).
 
 - `lastMatch` strings ("pred 2 h", "pred 11 h", "včera") are produced by a humanizer — must use locale-aware relative-time (`Intl.RelativeTimeFormat` for sk/cs/de/en/pl/hu).
 - Bell toggle has 3 visual states: filled (alerts on, brand-600 stroke + fill), outline-with-slash (alerts off, muted), and confirming-delete (red ring during confirmation overlay). Tooltip via `data-tip` attribute.
@@ -115,6 +117,7 @@ UC-45 saved searches & alerts. Each saved search is a serialized filter state fr
 - **Empty-state guard hardening (PR #3985, 2026-12-12):** `SavedSearchesContent`'s empty-state branch was tightened from `!searches || searches.length === 0` to `!Array.isArray(searches) || searches.length === 0`, so a non-array query result (e.g. an unexpected envelope/object instead of the mapped `SavedSearch[]`) renders the empty state rather than throwing on `.length`/`.map`. Pure defensive guard — no rendered-output change for the normal array path, no endpoint/i18n change. `buildStatus: shipped`, `apiStatus: partial` unchanged.
 
 ## Agent Log
+- 2026-12-20 — agent: swapped `next/link` → locale-aware `Link` from `@/i18n/routing` (PR #4222) so internal hrefs preserve the active `/[locale]` segment under next-intl `localePrefix: 'as-needed'`; presentation-only, no API/build change.
 - 2026-12-16 — agent: parallel-review-round2 — View link maps saved `query` to the listings `q` param.
 - 2026-12-12 — agent: screen-map drift reconcile for PR #3985 ("30 expert reviews — security/correctness fixes"), which touched reality-web `app/[locale]/saved-searches/page.tsx` without updating docs/screens. Shipped change: `SavedSearchesContent` empty-state guard hardened `!searches` → `!Array.isArray(searches)` so a non-array query result renders the empty state instead of throwing. While reconciling, documented the shipped pre-redesign implementation vs. the redesign target (the checklist/designSource describe the modal/accordion redesign; shipped is the simpler checkbox-toggle + 3-skeleton version) and the three data hooks; added `saved_searches_delete` to `endpoints` (shipped `useDeleteSavedSearch` → `DELETE /{id}`, a catalogued operationId). The alert toggle's partial `PUT /{id}` is uncatalogued so it stays out of `endpoints` and is noted instead. Frontmatter otherwise unchanged: `buildStatus: shipped`, `apiStatus: partial`.
 - 2026-11-20 — agent: mobile-native saved searches mapped to server `criteria`/`alerts_enabled`; update uses PUT.
