@@ -6630,6 +6630,30 @@
       "merge_attempted_at": "2026-11-22T18:30:17Z"
     },
     {
+      "task_id": "code-review-api-core-workflow-cond-fail-open",
+      "branch": "auto-impl/code-review-api-core-workflow-cond-fail-03cb41b2",
+      "status": "failed",
+      "claimed_at": "2026-12-21T04:30:14Z",
+      "last_updated": "2026-12-21T04:37:31Z",
+      "status_changed_at": "2026-12-21T04:37:31Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend scope_drift=false code_reuse_warn=none note=stale finding: evaluate_conditions_list already fails closed on dev via PR#2769/4ed75d5 (gh-issue-2768); 3 regression tests present; no defect",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-api-core-workflow-cond-parse-failopen",
       "branch": "auto-impl/code-review-api-core-workflow-cond-parse-dd416f1f",
       "status": "failed",
@@ -19261,6 +19285,30 @@
       "merge_attempted_at": "2026-11-29T22:40:19Z"
     },
     {
+      "task_id": "code-review-ppt-web-ui-invoicelist-noop-view",
+      "branch": "auto-impl/code-review-ppt-web-ui-invoicelist-noop-0c9f2bf9",
+      "status": "failed",
+      "claimed_at": "2026-12-21T04:30:14Z",
+      "last_updated": "2026-12-21T04:37:31Z",
+      "status_changed_at": "2026-12-21T04:37:31Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web scope_drift=false code_reuse_warn=none note=stale finding: accounting-invoice-row no-op already fixed on dev by e5e595927 + wired to detail view 85d450eec; no residual no-op; no empty PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-iot-dashboard-swallows-query-errors",
       "branch": "auto-impl/code-review-ppt-web-ui-iot-dashboard-swa-eb76cc86",
       "status": "merged",
@@ -27063,6 +27111,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-listings-no-error-branch",
+      "branch": "auto-impl/code-review-reality-web-listings-no-erro-a8400ef2",
+      "status": "failed",
+      "claimed_at": "2026-12-21T04:30:14Z",
+      "last_updated": "2026-12-21T04:37:31Z",
+      "status_changed_at": "2026-12-21T04:37:31Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=blocked specialist=nextjs-web scope_drift=false code_reuse_warn=none note=stale finding: listings error branches already shipped (index PR#2984, detail->error.tsx); FeaturedListings/CategoryCards null-on-error deliberate+test-locked; stale dup of code-review-reality-web-listings-page-no-error-state",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-reality-web-listings-no-error-state",
@@ -50051,5 +50123,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-21T02:41:34Z"
+  "archived_at": "2026-12-21T04:39:36Z"
 }

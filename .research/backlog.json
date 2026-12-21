@@ -20036,7 +20036,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4222"
       ],
@@ -20050,7 +20050,12 @@
       ],
       "created_at": "2026-12-20",
       "updated_at": "2026-12-20",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-21T04:25:58Z",
+        "assignment_status": "merged",
+        "pr_number": 4243
+      }
     },
     {
       "id": "code-review-ppt-web-ui-errbdry-raw-console",
