@@ -705,33 +705,42 @@ export function useOfflineSupport(): UseOfflineSupportReturn {
   // Add action to offline queue
   const addToQueue = useCallback(
     async (action: Omit<QueuedAction, 'id' | 'timestamp' | 'retries'>): Promise<void> => {
-      try {
-        // Serialize the whole read-modify-write through the queue lock so two
-        // concurrent enqueues can't both read the same snapshot and have the
-        // later write clobber the earlier one (silent offline data loss). The
-        // id/timestamp are generated inside the critical section so a retried
-        // waiter still gets a fresh, unique id.
-        await runExclusive(async () => {
-          const newAction: QueuedAction = {
-            ...action,
-            id: `${Date.now()}-${Math.random().toString(36).substring(2)}`,
-            timestamp: Date.now(),
-            retries: 0,
-          };
+      // A persistence failure here is NOT swallowed — it propagates to the
+      // awaiting caller. addToQueue is how the offline/sync queue accepts
+      // offline-created content (a fault reported or a meter reading taken
+      // while offline); if the AsyncStorage write fails (device storage full /
+      // quota exceeded) the action was never persisted, so resolving normally
+      // would report a false success and lose the content with no user signal.
+      // The screens that enqueue (ReportFaultScreen / MeterReadingScreen)
+      // already `await addToQueue` inside a try/catch and surface a user-facing
+      // alert on rejection; the old `catch → console.error → resolve` path
+      // swallowed the failure and made that handling unreachable
+      // (code-review-mobile-rn-queue-swallow-error).
+      //
+      // Serialize the whole read-modify-write through the queue lock so two
+      // concurrent enqueues can't both read the same snapshot and have the
+      // later write clobber the earlier one (silent offline data loss). The
+      // id/timestamp are generated inside the critical section so a retried
+      // waiter still gets a fresh, unique id. runExclusive releases the lock on
+      // rejection too, so a failed enqueue never wedges later ones.
+      await runExclusive(async () => {
+        const newAction: QueuedAction = {
+          ...action,
+          id: `${Date.now()}-${Math.random().toString(36).substring(2)}`,
+          timestamp: Date.now(),
+          retries: 0,
+        };
 
-          // Re-read the queue immediately before writing so an enqueue that
-          // races a concurrent flush appends to the freshest queue rather than
-          // to a stale snapshot read earlier (issue #1767). Combined with
-          // processQueue merging by id, this keeps a fault enqueued mid-flush
-          // from being lost.
-          const queue = await getQueuedActions();
-          queue.push(newAction);
-          await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-          setQueuedActionsCount(queue.length);
-        });
-      } catch (error) {
-        console.error('Failed to add to queue:', error);
-      }
+        // Re-read the queue immediately before writing so an enqueue that
+        // races a concurrent flush appends to the freshest queue rather than
+        // to a stale snapshot read earlier (issue #1767). Combined with
+        // processQueue merging by id, this keeps a fault enqueued mid-flush
+        // from being lost.
+        const queue = await getQueuedActions();
+        queue.push(newAction);
+        await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+        setQueuedActionsCount(queue.length);
+      });
     },
     [getQueuedActions, runExclusive]
   );
