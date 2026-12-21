@@ -10212,6 +10212,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-mobile-rn-announcements-i18n",
+      "branch": "auto-impl/code-review-mobile-rn-announcements-i18n-ccf27e9e",
+      "status": "merged",
+      "claimed_at": "2026-12-21T20:31:54Z",
+      "last_updated": "2026-12-21T22:35:42Z",
+      "status_changed_at": "2026-12-21T22:35:42Z",
+      "pr_number": 4250,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4250",
+      "merged_at": "2026-12-21T22:34:22Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4250 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=fixed announcements.by single-brace->{{author}} in 6 mobile locales (literal {author} was rendering); IG3 2-commit + verify green 1488 tests",
+      "reviewer_summary": "verdict=approve i18next single->double-brace fix across 6 locales; scope_drift false-flag (owner-hint only, all paths mobile); solid real-i18next regression test; posted COMMENT (same-org APPROVE blocked)",
+      "last_reviewed_oid": "02877033c6d475bd63a226011ba43937990fcb43",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-mobile-rn-auth-restore-stale-token",
       "branch": "auto-impl/code-review-mobile-rn-auth-restore-stale-49311340",
       "status": "merged",
@@ -12476,6 +12498,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-08-23T08:36:36Z"
+    },
+    {
+      "task_id": "code-review-mobile-rn-voice-module-no-tests",
+      "branch": "auto-impl/code-review-mobile-rn-voice-module-no-te-91707ab5",
+      "status": "merged",
+      "claimed_at": "2026-12-21T20:31:54Z",
+      "last_updated": "2026-12-21T22:35:42Z",
+      "status_changed_at": "2026-12-21T22:35:42Z",
+      "pr_number": 4251,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4251",
+      "merged_at": "2026-12-21T22:34:29Z",
+      "specialist": "react-native-frontend",
+      "implementer_summary": "pr=4251 status=done specialist=react-native-frontend scope_drift=false code_reuse_warn=none note=added 70 passing tests for RN voice module (parse+controller); verify green; surfaced out-of-scope parser gap (2 getSuggestedCommands phrases parse unknown)",
+      "reviewer_summary": "verdict=approve tests-only (+470/-0, 2 files) meaningful voice-module coverage (NLU/action/controller verified vs impl); no scope drift; CI green; posted COMMENT (id 6449754669)",
+      "last_reviewed_oid": "23c362001e313e9d7b873b83067f713bc751e93a",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-mobile-rn-voice-module-unwired",
@@ -50485,5 +50529,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-21T20:44:16Z"
+  "archived_at": "2026-12-21T22:35:50Z"
 }
