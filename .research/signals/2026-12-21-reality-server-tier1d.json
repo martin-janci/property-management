@@ -1,0 +1,29 @@
+{
+  "generator": "dev-review",
+  "generated_at": "2026-12-21",
+  "segment_reviewed": "reality-server",
+  "selection_reason": "churn-aligned (dispatcher tier1d, demand-driven; claimable buffer starved AND dominated by stale/already-fixed findings — fresh findings against CURRENT dev code required). Phase-1 churn over the last 14 days is dominated by reality-server: backend/servers/reality-server/src/routes/sso/mod.rs (16 touches), .../routes/sso/sessions.rs (4), .../state.rs (4), .../routes/sso/sessions.rs + sso/mod.rs cluster — the hottest CODE churn in the tree (frontend i18n JSON and lockfiles excluded). Churn-aligned selection (priority #1) overrides review_cursor, which would otherwise pick ppt-web-core (2026-12-09, oldest). Saturation check against backlog.json: 0 open code-review-finding rows touch reality-server/sso (open code-review rows are mobile-native-kmp only) — not saturated. Static review only (no compile/run): Rust + Security grep hit-list over the churn-hot SSO surface plus the broader segment — unwrap()/expect()/panic! in non-test code, unsafe, todo!/unimplemented!, format!-into-sqlx (SQL injection), StatusCode::OK-on-error, open-redirect/CSRF binding, PKCE pending-session DoS caps, token-introspection cache invalidation, PM-role privilege-escalation derivation, agency-endpoint tenant scoping, swallowed Results, LIKE-metachar escaping. The SSO surface (sso/mod.rs, sessions.rs, pm_client.rs, mobile.rs, redirect.rs, roles.rs) is exceptionally mature: nearly every risky line carries an inline comment referencing a PRIOR code-review finding that has since been FIXED (login-CSRF sso_state cookie binding H1; redirect_uri allowlist re-validation; PKCE pending-session TTL sweep + global + per-IP capacity caps; introspect_pm_token_fresh cache eviction on the sync revocation path; negative-cache-poisoning guard; derive_pm_roles intersection-only narrowing for privilege-escalation #2249; log-then-generic PM-body sanitization). Discards verified benign this run: handlers/inquiries/mod.rs:272 chars().next().unwrap() guarded by the cleaned.is_empty() early-return at L267; routes/sso/mod.rs:313 extract_sso_state_cookie().unwrap_or_default() is a deliberate empty-string fallback that then fails the sso_state_matches check; state.rs panic!s (L83/L102/L108) are startup JWT_SECRET config fail-fast; routes/listings.rs:753 & routes/agency_insights.rs:287 & price_map.rs:448 format!-built SQL all carry documented sqlx::AssertSqlSafe proofs (interpolated tokens are whitelisted literals, user input bound as params); articles.rs:158 / price_map.rs:190 LIKE patterns now backslash-escape metacharacters with ESCAPE-default + regression tests (the 2026-11-09 tier1d articles-like-wildcard finding is RESOLVED — concrete confirmation the backlog is dominated by already-fixed findings); agency_insights.rs handlers all gate on require_member(agency_id, principal.user_id) BEFORE any query; services/email.rs:509 let _=(token,locale) suppresses unused-vars in the non-debug no-op mailer fallback; listings.rs:390 let _ = track_view(...) is explicit fire-and-forget telemetry. The one finding below is the genuine open gap that survived verification; the segment is otherwise notably clean.",
+  "experts_used": [
+    "rust",
+    "security"
+  ],
+  "findings_count": 1,
+  "signals": [
+    {
+      "id": "code-review-reality-server-mark-read-result-swallowed",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "reality-server",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "rust",
+      "evidence": [
+        "backend/servers/reality-server/src/routes/inquiries.rs:763 — in the realtor inquiry-detail handler, the fallible mark-as-read write is discarded entirely: `let _ = state.reality_portal_repo.mark_inquiry_read_for_realtor(id, principal.user_id).await;`. The surrounding code (e.g. list_inquiry_messages at the very next statement, ~L770) maps DB errors via crate::util::errors::db_error, but this call's Result is dropped with `let _ =` and no tracing call.",
+        "Callee verified non-logging: backend/crates/db/src/repositories/reality_portal/inquiries.rs:207 `mark_inquiry_read_for_realtor` returns Result<bool, SqlxError>, propagates every DB error via `?` (EXISTS ownership probe + UPDATE listing_inquiries SET status='read', read_at=NOW()), and logs NOTHING internally. So a transient failure of the UPDATE (or the ownership probe) is swallowed silently at the call site — the handler still returns 200 with the thread, but the inquiry stays unread/unseen, the realtor's unread count/badge stays wrong, and there is ZERO server-side diagnostic trace. This differs from the accepted-benign drainer swallow pattern (search_alert_drainer run_once logs its own error branches); here nothing logs.",
+        "Impact: correctness + observability gap on an authenticated realtor-facing endpoint, low severity (ownership is already verified by the preceding get_inquiry_for_realtor lookup, so no security exposure, and the Ok(false) not-owned branch is defensively unreachable). Fresh: distinct from the DONE IDOR findings (security-realtors-mark-inquiry-read-idor, security-inquiry-read-idor) which fixed WHO may mark-read, not the swallowed-Result-after-the-fix; no open backlog row covers it.",
+        "Landable backend-only fix: stop discarding the Result — either propagate it (`.map_err(|e| crate::util::errors::db_error(\"mark inquiry read\", e))?;` to match the sibling calls) or, to keep it best-effort, log the failure explicitly: `if let Err(e) = state.reality_portal_repo.mark_inquiry_read_for_realtor(id, principal.user_id).await { tracing::warn!(error = %e, inquiry_id = %id, \"failed to mark inquiry read\"); }`. Confidence medium: static review only — the swallow and the non-logging callee are code-verified end-to-end, but no runtime failure was reproduced."
+      ]
+    }
+  ]
+}

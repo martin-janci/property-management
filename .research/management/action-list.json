@@ -1753,6 +1753,306 @@
       "first_open_at": "2026-12-21T06:31:00Z",
       "retry_of": "stalled-review-pr-3634",
       "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-comparison-tray-i18n-retry2",
+      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web comparison tray i18n [retry 2/2 of failed code-review-reality-web-comparison-tray-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T16:26:12Z (retry_of=code-review-reality-web-comparison-tray-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:12Z",
+      "retry_of": "code-review-reality-web-comparison-tray-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-web-listing-grid-empty-i18n-retry2",
+      "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web listing grid empty i18n [retry 2/2 of failed code-review-reality-web-listing-grid-empty-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T16:26:12Z (retry_of=code-review-reality-web-listing-grid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T06:34:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:12Z",
+      "retry_of": "code-review-reality-web-listing-grid-empty-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-server-realtors-err-string-status-retry1",
+      "action": "[SUPERSEDED by PRs #3302,#3345] reality server realtors err string status [retry 1/2 of failed code-review-reality-server-realtors-err-string-status]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T16:26:12Z (retry_of=code-review-reality-server-realtors-err-string-status reason=failed-no-pr cooldown_ok newest_failure=2026-11-30T20:40:55Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:12Z",
+      "retry_of": "code-review-reality-server-realtors-err-string-status",
+      "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-3272-retry1",
+      "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle) [retry 1/2 of failed stalled-review-pr-3272]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T16:26:12Z (retry_of=stalled-review-pr-3272 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T02:53:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:12Z",
+      "retry_of": "stalled-review-pr-3272",
+      "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-3276-retry1",
+      "action": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle) [retry 1/2 of failed stalled-review-pr-3276]",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T16:26:12Z (retry_of=stalled-review-pr-3276 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T02:53:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:12Z",
+      "retry_of": "stalled-review-pr-3276",
+      "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-3288-retry1",
+      "action": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle) [retry 1/2 of failed stalled-review-pr-3288]",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T16:26:12Z (retry_of=stalled-review-pr-3288 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T02:53:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:12Z",
+      "retry_of": "stalled-review-pr-3288",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-server-sso-redirect-backslash",
+      "action": "reality server sso redirect backslash",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-16"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-filedispute-t-shadow-i18n",
+      "action": "ppt web ui filedispute t shadow i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-16"
+      }
+    },
+    {
+      "id": "code-review-reality-server-login-sso-account-enum",
+      "action": "reality server login sso account enum",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-16"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-auth-stale-token-init",
+      "action": "ppt web core auth stale token init",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-15"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-invoice-mut-noerr",
+      "action": "ppt web ui invoice mut noerr",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-15"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-paymatch-mut-noerr",
+      "action": "ppt web ui paymatch mut noerr",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-15"
+      }
+    },
+    {
+      "id": "code-review-reality-web-pricealert-mut-noerr",
+      "action": "reality web pricealert mut noerr",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-15"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-nav-aria-no-i18n",
+      "action": "ppt web core nav aria no i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-15"
+      }
+    },
+    {
+      "id": "code-review-reality-server-view-no-visibility-gate",
+      "action": "reality server view no visibility gate",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-15"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-announcements-i18n",
+      "action": "mobile rn announcements i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d mobile-rn score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-14"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-queue-swallow-error",
+      "action": "mobile rn queue swallow error",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d mobile-rn score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-14"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-voice-module-no-tests",
+      "action": "mobile rn voice module no tests",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d mobile-rn score=1 vector=test)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "test",
+        "generated": "2026-07-14"
+      }
     }
   ],
   "generated": "2026-12-20T04:05:00Z"
