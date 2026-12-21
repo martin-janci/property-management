@@ -1559,23 +1559,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-langsw-raw-console",
-      "action": "ppt-web LanguageSwitcher.tsx uses raw console.error after PR #4218 DEV-gated logger sweep",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=1 conf=medium vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-20T10:27:08Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
       "id": "code-review-mobile-offline-4xx-drop",
       "action": "mobile offline 4xx drop",
       "owner_role": "pm-backend",
@@ -1970,6 +1953,90 @@
       "first_open_at": "2026-12-21T06:31:00Z",
       "retry_of": "code-review-reality-server-inquiries-no-rate-limit",
       "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-server-pwreset-email-not-wired-retry2",
+      "action": "reality server pwreset email not wired [retry 2/2 of failed code-review-reality-server-pwreset-email-not-wired]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=code-review-reality-server-pwreset-email-not-wired reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T10:40:42Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "code-review-reality-server-pwreset-email-not-wired",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-ppt-web-ui-registry-page-silent-mutation-errors-retry2",
+      "action": "ppt web ui registry page silent mutation errors [retry 2/2 of failed code-review-ppt-web-ui-registry-page-silent-mutation-errors]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=code-review-ppt-web-ui-registry-page-silent-mutation-errors reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "code-review-ppt-web-ui-registry-page-silent-mutation-errors",
+      "retry_round": 2
+    },
+    {
+      "id": "stalled-review-pr-4000-retry1",
+      "action": "PR #4000 (watch-module decompose record) stalled 7d, comments only [retry 1/2 of failed stalled-review-pr-4000]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=stalled-review-pr-4000 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "stalled-review-pr-4000",
+      "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-4006-retry1",
+      "action": "stalled-review: PR #4006 fix(db) 00252 migration renumber + yanked pin-project-lite bump [retry 1/2 of failed stalled-review-pr-4006]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=stalled-review-pr-4006 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "stalled-review-pr-4006",
+      "retry_round": 1
+    },
+    {
+      "id": "test-gap-pr-3900-no-regression-test-retry2",
+      "action": "test-gap-pr-3900-no-regression-test [retry 2/2 of failed test-gap-pr-3900-no-regression-test]",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=test-gap-pr-3900-no-regression-test reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "test-gap-pr-3900-no-regression-test",
+      "retry_round": 2
+    },
+    {
+      "id": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry1",
+      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch) — verify required CI contexts are green, then let auto-approve-pr.yml merge them [retry 1/2 of failed pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T04:57:05Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
+      "retry_round": 1
     }
   ],
   "generated": "2026-12-20T04:05:00Z"

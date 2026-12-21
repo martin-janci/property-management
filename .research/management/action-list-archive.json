@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-21T06:46:55Z",
+  "archived_at": "2026-12-21T08:29:47Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -19379,6 +19379,30 @@
         "merged_pr": 3343,
         "merged_at": "2026-11-06T12:35:13Z",
         "at": "2026-11-06T14:25:26Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-langsw-raw-console",
+      "action": "ppt-web LanguageSwitcher.tsx uses raw console.error after PR #4218 DEV-gated logger sweep",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=1 conf=medium vector=refactor) | gc1-reconcile 2026-12-21T08:25:51Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T10:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4244,
+        "merged_at": "2026-12-21T06:26:42Z",
+        "at": "2026-12-21T08:25:51Z"
       }
     },
     {
