@@ -2179,7 +2179,10 @@
         "submit": "Beküldés",
         "submitting": "Beküldés folyamatban…",
         "submittedSuccess": "Beadvány benyújtva",
-        "submitError": "A beadvány benyújtása sikertelen"
+        "submitError": "A beadvány benyújtása sikertelen",
+        "loadError": "A beadványok betöltése sikertelen.",
+        "loadErrorRetry": "Újra",
+        "loadErrorRetrying": "Újrapróbálás…"
       }
     },
     "draftSavedAgo": "Piszkozat mentve · {{time}}",

@@ -2209,7 +2209,10 @@
         "submit": "Wyślij",
         "submitting": "Wysyłanie…",
         "submittedSuccess": "Pismo złożone",
-        "submitError": "Nie udało się złożyć pisma"
+        "submitError": "Nie udało się złożyć pisma",
+        "loadError": "Nie udało się wczytać pism.",
+        "loadErrorRetry": "Spróbuj ponownie",
+        "loadErrorRetrying": "Ponawianie…"
       }
     },
     "draftSavedAgo": "Szkic zapisany · {{time}}",

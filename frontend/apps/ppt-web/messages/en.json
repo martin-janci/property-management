@@ -2179,7 +2179,10 @@
         "submit": "Submit",
         "submitting": "Submitting…",
         "submittedSuccess": "Submission filed",
-        "submitError": "Failed to file submission"
+        "submitError": "Failed to file submission",
+        "loadError": "Could not load submissions.",
+        "loadErrorRetry": "Retry",
+        "loadErrorRetrying": "Retrying…"
       }
     },
     "draftSavedAgo": "Draft saved · {{time}}",
