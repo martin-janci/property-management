@@ -1083,6 +1083,9 @@
         "weekly": "Týdně"
       },
       "newCount": "{count} nových",
+      "priceFrom": "Od {price}",
+      "priceRange": "{min} – {max}",
+      "priceUpTo": "Do {price}",
       "startSearching": "Začít hledat",
       "subtitle": "Spravujte svá uložená hledání a nechte se upozornit, když nové nabídky odpovídají vašim kritériím.",
       "title": "Uložená hledání",

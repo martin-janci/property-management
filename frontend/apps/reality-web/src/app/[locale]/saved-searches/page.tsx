@@ -17,12 +17,10 @@ import { useState } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { Footer, Header } from '@/components/ui';
 import { Link } from '@/i18n/routing';
+import { formatPrice } from '@/lib/format';
 
 /** Narrow translator shape — just what {@link buildFilterSummary} needs. */
-type FilterSummaryTranslator = (
-  key: string,
-  values?: Record<string, string | number>
-) => string;
+type FilterSummaryTranslator = (key: string, values?: Record<string, string | number>) => string;
 
 /**
  * Build the human-readable one-line summary of a saved search's filters.
@@ -49,10 +47,24 @@ export function buildFilterSummary(
     parts.push(filters.city);
   }
 
-  if (filters.priceMin || filters.priceMax) {
-    const min = filters.priceMin?.toLocaleString(locale) ?? '0';
-    const max = filters.priceMax?.toLocaleString(locale) ?? '+';
-    parts.push(`€${min} - €${max}`);
+  const { priceMin, priceMax } = filters;
+  if (priceMin != null || priceMax != null) {
+    // Format each bound with the locale-aware currency helper (correct digit
+    // grouping + € placement for the active route locale) instead of a
+    // hardcoded '€' glyph, ambient `toLocaleString()`, and the literal
+    // '€0' / '€+' open-bound artifacts.
+    if (priceMin != null && priceMax != null) {
+      parts.push(
+        t('priceRange', {
+          min: formatPrice(priceMin, locale),
+          max: formatPrice(priceMax, locale),
+        })
+      );
+    } else if (priceMin != null) {
+      parts.push(t('priceFrom', { price: formatPrice(priceMin, locale) }));
+    } else if (priceMax != null) {
+      parts.push(t('priceUpTo', { price: formatPrice(priceMax, locale) }));
+    }
   }
 
   return parts.length > 0 ? parts.join(' • ') : t('allListings');

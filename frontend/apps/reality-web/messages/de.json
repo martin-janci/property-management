@@ -1079,6 +1079,9 @@
         "weekly": "Wöchentlich"
       },
       "newCount": "{count} neue",
+      "priceFrom": "Ab {price}",
+      "priceRange": "{min} – {max}",
+      "priceUpTo": "Bis {price}",
       "startSearching": "Suche starten",
       "subtitle": "Verwalten Sie Ihre gespeicherten Suchen und lassen Sie sich benachrichtigen, wenn neue Angebote Ihren Kriterien entsprechen.",
       "title": "Gespeicherte Suchen",
