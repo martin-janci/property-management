@@ -1083,6 +1083,9 @@
         "weekly": "Hetente"
       },
       "newCount": "{count} új",
+      "priceFrom": "{price}-tól",
+      "priceRange": "{min} – {max}",
+      "priceUpTo": "{price}-ig",
       "startSearching": "Keresés indítása",
       "subtitle": "Kezelje mentett kereséseit, és kapjon értesítést, amikor új hirdetések felelnek meg a feltételeinek.",
       "title": "Mentett keresések",

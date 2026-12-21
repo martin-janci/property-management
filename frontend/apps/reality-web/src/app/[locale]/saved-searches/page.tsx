@@ -12,15 +12,68 @@ import {
   useSavedSearches,
   useToggleSearchAlert,
 } from '@ppt/reality-api-client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ProtectedRoute } from '@/components/auth';
 import { Footer, Header } from '@/components/ui';
 import { Link } from '@/i18n/routing';
+import { formatPrice } from '@/lib/format';
+
+/** Narrow translator shape — just what {@link buildFilterSummary} needs. */
+type FilterSummaryTranslator = (key: string, values?: Record<string, string | number>) => string;
+
+/**
+ * Build the human-readable one-line summary of a saved search's filters.
+ *
+ * Extracted from the card component so the locale/i18n behaviour is unit
+ * testable without rendering React + the api-client hooks.
+ */
+export function buildFilterSummary(
+  filters: SavedSearch['filters'],
+  locale: string,
+  t: FilterSummaryTranslator
+): string {
+  const parts: string[] = [];
+
+  if (filters.transactionType) {
+    parts.push(filters.transactionType === 'sale' ? t('forSale') : t('forRent'));
+  }
+
+  if (filters.propertyType?.length) {
+    parts.push(filters.propertyType.join(', '));
+  }
+
+  if (filters.city) {
+    parts.push(filters.city);
+  }
+
+  const { priceMin, priceMax } = filters;
+  if (priceMin != null || priceMax != null) {
+    // Format each bound with the locale-aware currency helper (correct digit
+    // grouping + € placement for the active route locale) instead of a
+    // hardcoded '€' glyph, ambient `toLocaleString()`, and the literal
+    // '€0' / '€+' open-bound artifacts.
+    if (priceMin != null && priceMax != null) {
+      parts.push(
+        t('priceRange', {
+          min: formatPrice(priceMin, locale),
+          max: formatPrice(priceMax, locale),
+        })
+      );
+    } else if (priceMin != null) {
+      parts.push(t('priceFrom', { price: formatPrice(priceMin, locale) }));
+    } else if (priceMax != null) {
+      parts.push(t('priceUpTo', { price: formatPrice(priceMax, locale) }));
+    }
+  }
+
+  return parts.length > 0 ? parts.join(' • ') : t('allListings');
+}
 
 function SavedSearchCard({ search }: { search: SavedSearch }) {
   const t = useTranslations('pages.savedSearches');
   const tError = useTranslations('error');
+  const locale = useLocale();
   const deleteSearch = useDeleteSavedSearch();
   const toggleAlert = useToggleSearchAlert();
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
@@ -34,29 +87,7 @@ function SavedSearchCard({ search }: { search: SavedSearch }) {
     setShowDeleteConfirm(false);
   };
 
-  const getFilterSummary = () => {
-    const parts: string[] = [];
-
-    if (search.filters.transactionType) {
-      parts.push(search.filters.transactionType === 'sale' ? t('forSale') : t('forRent'));
-    }
-
-    if (search.filters.propertyType?.length) {
-      parts.push(search.filters.propertyType.join(', '));
-    }
-
-    if (search.filters.city) {
-      parts.push(search.filters.city);
-    }
-
-    if (search.filters.priceMin || search.filters.priceMax) {
-      const min = search.filters.priceMin?.toLocaleString() ?? '0';
-      const max = search.filters.priceMax?.toLocaleString() ?? '+';
-      parts.push(`€${min} - €${max}`);
-    }
-
-    return parts.length > 0 ? parts.join(' • ') : t('allListings');
-  };
+  const getFilterSummary = () => buildFilterSummary(search.filters, locale, t);
 
   const searchUrl = `/listings?${new URLSearchParams(
     Object.entries(search.filters)

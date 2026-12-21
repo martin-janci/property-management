@@ -1083,6 +1083,9 @@
         "weekly": "Co tydzień"
       },
       "newCount": "{count} nowych",
+      "priceFrom": "Od {price}",
+      "priceRange": "{min} – {max}",
+      "priceUpTo": "Do {price}",
       "startSearching": "Rozpocznij wyszukiwanie",
       "subtitle": "Zarządzaj swoimi zapisanymi wyszukiwaniami i otrzymuj powiadomienia, gdy nowe oferty spełnią Twoje kryteria.",
       "title": "Zapisane wyszukiwania",
