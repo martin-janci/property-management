@@ -663,4 +663,41 @@ describe('useOfflineSupport.processQueue — issue #1767', () => {
     expect(readQueue()).toHaveLength(0);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
+
+  it('(n) two offline actions enqueued concurrently are BOTH persisted (no lost write)', async () => {
+    // Regression for silent offline data loss: `addToQueue` is a
+    // read-modify-write over AsyncStorage (getQueuedActions → push → setItem)
+    // and the read and write straddle awaits. Two enqueues fired in the same
+    // tick (e.g. a screen that queues two mutations at once, or rapid taps)
+    // both read the SAME empty/stale snapshot, then the second setItem clobbers
+    // the first — one queued edit vanishes with no error. The writes must be
+    // serialized so neither enqueue is lost.
+    await mountHook();
+
+    await act(async () => {
+      await Promise.all([
+        api.addToQueue({
+          type: 'CREATE',
+          endpoint: '/api/v1/faults',
+          method: 'POST',
+          body: { title: 'A' },
+        }),
+        api.addToQueue({
+          type: 'CREATE',
+          endpoint: '/api/v1/faults',
+          method: 'POST',
+          body: { title: 'B' },
+        }),
+      ]);
+    });
+
+    const bodies = readQueue()
+      .map((a) => (a.body as { title: string }).title)
+      .sort();
+    // Both survived; neither enqueue was clobbered by the other's write.
+    expect(readQueue()).toHaveLength(2);
+    expect(bodies).toEqual(['A', 'B']);
+    // The exposed count agrees with what was persisted.
+    expect(api.queuedActionsCount).toBe(2);
+  });
 });
