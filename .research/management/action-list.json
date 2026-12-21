@@ -1685,24 +1685,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-saved-search-hardcoded-i18n",
-      "action": "reality web saved search hardcoded i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-20T14:40:12Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2026-07-17"
-      }
-    },
-    {
       "id": "code-review-reality-web-comparison-tray-i18n-retry2",
       "action": "[DUP: resolved by ab98ecf (comparison-i18n-gap); no remaining work] reality web comparison tray i18n [retry 2/2 of failed code-review-reality-web-comparison-tray-i18n]",
       "owner_role": "pm-backend",
@@ -2023,20 +2005,6 @@
       "first_open_at": "2026-12-21T08:26:40Z",
       "retry_of": "test-gap-pr-3900-no-regression-test",
       "retry_round": 2
-    },
-    {
-      "id": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry1",
-      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch) — verify required CI contexts are green, then let auto-approve-pr.yml merge them [retry 1/2 of failed pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
-      "owner_role": "pm-devops",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T04:57:05Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-21T08:26:40Z",
-      "retry_of": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
-      "retry_round": 1
     }
   ],
   "generated": "2026-12-20T04:05:00Z"
