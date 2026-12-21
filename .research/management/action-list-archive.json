@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-21T10:25:18Z",
+  "archived_at": "2026-12-21T14:35:02Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -3874,6 +3874,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-13T08:25:53Z"
+      }
+    },
+    {
+      "id": "closed-not-merged-pr-4023-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] PR #4023 closed unmerged: bump yanked pin-project-lite — superseded by #4024 (combined migration rename + lockfile bump) [retry 1/2 of failed closed-not-merged-pr-4023]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T06:31:00Z (retry_of=closed-not-merged-pr-4023 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T06:38:13Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T06:31:00Z",
+      "retry_of": "closed-not-merged-pr-4023",
+      "retry_round": 1,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
       }
     },
     {
@@ -17045,6 +17064,27 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-automationrules-mutation-no-catch-retry2",
+      "action": "ppt web ui automationrules mutation no catch [retry 2/2 of failed code-review-ppt-web-ui-automationrules-mutation-no-catch]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T06:31:00Z (retry_of=code-review-ppt-web-ui-automationrules-mutation-no-catch reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T06:38:35Z) | gc1-reconcile 2026-12-21T14:26:04Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T06:31:00Z",
+      "retry_of": "code-review-ppt-web-ui-automationrules-mutation-no-catch",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-21T14:26:04Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-autorules-mutate-unhandled",
       "action": "ppt web ui autorules mutate unhandled",
       "owner_role": "pm-backend",
@@ -21090,6 +21130,27 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-registry-page-silent-mutation-errors-retry2",
+      "action": "ppt web ui registry page silent mutation errors [retry 2/2 of failed code-review-ppt-web-ui-registry-page-silent-mutation-errors]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=code-review-ppt-web-ui-registry-page-silent-mutation-errors reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z) | gc1-reconcile 2026-12-21T14:26:04Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "code-review-ppt-web-ui-registry-page-silent-mutation-errors",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-21T14:26:04Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-registry-rules-form-i18n",
       "action": "ppt web ui registry rules form i18n",
       "owner_role": "pm-backend",
@@ -23217,6 +23278,27 @@
       }
     },
     {
+      "id": "code-review-reality-server-inquiries-no-rate-limit-retry2",
+      "action": "reality server inquiries no rate limit [retry 2/2 of failed code-review-reality-server-inquiries-no-rate-limit]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T06:31:00Z (retry_of=code-review-reality-server-inquiries-no-rate-limit reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T10:40:42Z) | gc1-reconcile 2026-12-21T14:26:04Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T06:31:00Z",
+      "retry_of": "code-review-reality-server-inquiries-no-rate-limit",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-21T14:26:04Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-inquiries-no-ratelimit",
       "action": "reality-server: InquiryResult::RateLimited variant is defined but never constructed or matc...",
       "owner_role": "pm-backend",
@@ -23881,6 +23963,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-13T10:53:57Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-pwreset-email-not-wired-retry2",
+      "action": "reality server pwreset email not wired [retry 2/2 of failed code-review-reality-server-pwreset-email-not-wired]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=code-review-reality-server-pwreset-email-not-wired reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T10:40:42Z) | gc1-reconcile 2026-12-21T14:26:04Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "code-review-reality-server-pwreset-email-not-wired",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-21T14:26:04Z"
       }
     },
     {
@@ -44330,6 +44433,25 @@
       "gc1_closed": "objective met on dev #3994; obsolete-done 2026-12-12T06:45:30Z"
     },
     {
+      "id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22-retry2",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] Land the 2026-12-01 i18n warn→error lint-flip burn-down: merge or close the 10+ open `code-review-*-i18n-retry1` items + drafts #3676/#3677 within 9 days [retry 2/2 of failed pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T04:26:52Z (retry_of=pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T06:45:30Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T04:26:52Z",
+      "retry_of": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
+      "retry_round": 2,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-land-voice-device-idor",
       "action": "Land the security-voice-device-idor plan (ready in .research/plans/)",
       "owner_role": "pm-scrum-master",
@@ -44961,6 +45083,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T12:26:02Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] Verify sprint-status modules-under-watch counter reads 2/6 post-#3997 and that watch-backend-repositories-vote is marked done in development_status [retry 1/2 of failed pm-scrum-master-record-vote-split-counter-ack-2026-12-04]",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T06:31:00Z (retry_of=pm-scrum-master-record-vote-split-counter-ack-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T10:39:17Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T06:31:00Z",
+      "retry_of": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
+      "retry_round": 1,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
       }
     },
     {
@@ -46048,6 +46189,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T12:26:02Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-triage-open-prs-2026-11-25-retry2",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] Triage open PRs: #3786 epic-gap-audit round 12, drafts #3787/#3788/#3789, stale #2555/#2559 (UC-ACC-05 wiring open since July). [retry 2/2 of failed pm-scrum-master-triage-open-prs-2026-11-25]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T06:31:00Z (retry_of=pm-scrum-master-triage-open-prs-2026-11-25 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T10:39:17Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T06:31:00Z",
+      "retry_of": "pm-scrum-master-triage-open-prs-2026-11-25",
+      "retry_round": 2,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
       }
     },
     {
@@ -50186,6 +50346,25 @@
       }
     },
     {
+      "id": "stalled-review-pr-3272-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle) [retry 1/2 of failed stalled-review-pr-3272]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T04:26:52Z (retry_of=stalled-review-pr-3272 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T02:53:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T04:26:52Z",
+      "retry_of": "stalled-review-pr-3272",
+      "retry_round": 1,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-3276",
       "action": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle)",
       "owner_role": "pm-security",
@@ -50210,6 +50389,25 @@
       }
     },
     {
+      "id": "stalled-review-pr-3276-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle) [retry 1/2 of failed stalled-review-pr-3276]",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T04:26:52Z (retry_of=stalled-review-pr-3276 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T02:53:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T04:26:52Z",
+      "retry_of": "stalled-review-pr-3276",
+      "retry_round": 1,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-3288",
       "action": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle)",
       "owner_role": "pm-security",
@@ -50231,6 +50429,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T04:27:44Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3288-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle) [retry 1/2 of failed stalled-review-pr-3288]",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T04:26:52Z (retry_of=stalled-review-pr-3288 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T02:53:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T04:26:52Z",
+      "retry_of": "stalled-review-pr-3288",
+      "retry_round": 1,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
       }
     },
     {
@@ -50382,6 +50599,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T10:26:25Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3447-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] stalled review: PR #3447 chore(deps-dev) bump vitest 4.1.11->5.1.2 (19d idle, major) [retry 1/2 of failed stalled-review-pr-3447]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T04:26:52Z (retry_of=stalled-review-pr-3447 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T08:40:21Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T04:26:52Z",
+      "retry_of": "stalled-review-pr-3447",
+      "retry_round": 1,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
       }
     },
     {
@@ -50543,6 +50779,25 @@
       }
     },
     {
+      "id": "stalled-review-pr-4000-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] PR #4000 (watch-module decompose record) stalled 7d, comments only [retry 1/2 of failed stalled-review-pr-4000]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=stalled-review-pr-4000 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "stalled-review-pr-4000",
+      "retry_round": 1,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-4006",
       "action": "stalled-review: PR #4006 fix(db) 00252 migration renumber + yanked pin-project-lite bump",
       "owner_role": "pm-devops",
@@ -50564,6 +50819,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-13T22:24:07Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-4006-retry1",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] stalled-review: PR #4006 fix(db) 00252 migration renumber + yanked pin-project-lite bump [retry 1/2 of failed stalled-review-pr-4006]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=stalled-review-pr-4006 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "stalled-review-pr-4006",
+      "retry_round": 1,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
       }
     },
     {
@@ -51075,6 +51349,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-13T22:24:07Z"
+      }
+    },
+    {
+      "id": "test-gap-pr-3900-no-regression-test-retry2",
+      "action": "[DISPATCHER-DROP 2026-12-21: provably already-resolved/obsolete on dev per originals; not re-claiming] test-gap-pr-3900-no-regression-test [retry 2/2 of failed test-gap-pr-3900-no-regression-test]",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T08:26:40Z (retry_of=test-gap-pr-3900-no-regression-test reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T08:26:40Z",
+      "retry_of": "test-gap-pr-3900-no-regression-test",
+      "retry_round": 2,
+      "dispatcher_dropped": {
+        "at": "2026-12-21T14:32:50Z",
+        "reason": "stale-retry-already-resolved-on-dev",
+        "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
       }
     },
     {
