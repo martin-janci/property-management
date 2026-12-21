@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-21T04:30:44Z",
+  "archived_at": "2026-12-21T06:46:55Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -18297,6 +18297,28 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-dsareports-i18n",
+      "action": "ppt web ui dsareports i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-17"
+      },
+      "stale_signal_closed": {
+        "at": "2026-12-21T06:44:45Z",
+        "evidence": "implementer verified finding already resolved on origin/dev; no diff, no PR"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-editfaultpage-no-i18n",
       "action": "ppt web ui editfaultpage no i18n",
       "owner_role": "pm-backend",
@@ -21407,6 +21429,28 @@
         "merged_pr": 2634,
         "merged_at": "2026-08-03T10:15:45Z",
         "at": "2026-08-03T10:16:35Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-sessions-unknown-cast",
+      "action": "ppt web ui sessions unknown cast",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-16"
+      },
+      "stale_signal_closed": {
+        "at": "2026-12-21T06:44:45Z",
+        "evidence": "implementer verified finding already resolved on origin/dev; no diff, no PR"
       }
     },
     {
@@ -27604,6 +27648,28 @@
         "merged_pr": 4233,
         "merged_at": "2026-12-20T12:31:06Z",
         "at": "2026-12-20T12:32:56Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-profile-hardcoded-locale",
+      "action": "reality web profile hardcoded locale",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-17"
+      },
+      "stale_signal_closed": {
+        "at": "2026-12-21T06:44:45Z",
+        "evidence": "implementer verified finding already resolved on origin/dev; no diff, no PR"
       }
     },
     {
