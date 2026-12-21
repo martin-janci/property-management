@@ -16505,6 +16505,28 @@
       "merge_attempted_at": "2026-08-03T06:25:05Z"
     },
     {
+      "task_id": "code-review-ppt-web-ui-action-queue-mocked",
+      "branch": "auto-impl/code-review-ppt-web-ui-action-queue-mock-4caa64ac",
+      "status": "failed",
+      "claimed_at": "2026-12-21T02:29:33Z",
+      "last_updated": "2026-12-21T02:41:15Z",
+      "status_changed_at": "2026-12-21T02:41:15Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=finding stale/already-fixed on dev (dev-only mock; real API wiring+tests; dup of #2456+#3366)",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-actionqueue-mock-shipped",
       "branch": "auto-impl/code-review-ppt-web-ui-actionqueue-mock-1716dfc7",
       "status": "merged",
@@ -42308,6 +42330,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11-retry1",
+      "branch": "auto-impl/pm-scrum-master-land-4035-ready-cargo-de-e778bc68",
+      "status": "failed",
+      "claimed_at": "2026-12-21T02:29:33Z",
+      "last_updated": "2026-12-21T02:41:15Z",
+      "status_changed_at": "2026-12-21T02:41:15Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend note=PR #4035 already merged to dev 2026-12-11; cargo-deny workflow live; nothing to land",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
       "branch": "auto-impl/pm-scrum-master-land-the-2026-12-01-i18n-a53c07cc",
       "status": "failed",
@@ -44053,6 +44097,28 @@
       "merged_at": null,
       "specialist": "generic",
       "implementer_summary": "pr=none status=done specialist=generic scope_drift=false code_reuse_warn=none note=already-resolved: PR #3987 closed unmerged 12-10; counter task reopened as #4051 (same file sprint-status.yaml), merged to dev 12-11; issue #4001 closed 'resolved by #4051'. No tree change or GitHub action remaining. [fast-path pr=none; no-op not a true failure]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04-retry1",
+      "branch": "auto-impl/pm-scrum-master-triage-4001-stalled-pr-3-b0448dbc",
+      "status": "failed",
+      "claimed_at": "2026-12-21T02:29:33Z",
+      "last_updated": "2026-12-21T02:41:15Z",
+      "status_changed_at": "2026-12-21T02:41:15Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=none status=blocked specialist=generic note=triage-only already-resolved: issue #4001 closed via merged PR #4051 on 2026-12-11; PR #3987 already closed",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": false,
@@ -48077,6 +48143,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "screen-map-drift-pr-4222-reality",
+      "branch": "auto-impl/screen-map-drift-pr-4222-reality-ff2196af",
+      "status": "merged",
+      "claimed_at": "2026-12-20T22:32:04Z",
+      "last_updated": "2026-12-21T02:41:15Z",
+      "status_changed_at": "2026-12-21T02:41:15Z",
+      "pr_number": 4243,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4243",
+      "merged_at": "2026-12-21T02:39:14Z",
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4243 status=done specialist=nextjs-web scope_drift=true code_reuse_warn=none note=synced 12 reality screen-maps for PR#4222 locale-aware Link swap; /screens validate strict clean 174/0; docs-only verify OK; scope_drift owner-mismatch only",
+      "reviewer_summary": "verdict=approve docs-only screen-map sync; CI green; posted as comment (self-approve 422)",
+      "last_reviewed_oid": "3aea20491758a47f0a8eb84249f876bf36eddc93",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-21T02:37:34Z"
+    },
+    {
       "task_id": "sec-ammonia-supply-chain-audit-2026-07-23",
       "branch": "auto-impl/sec-ammonia-supply-chain-audit-2026-07-2-2c2292ea",
       "status": "failed",
@@ -49963,5 +50051,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-20T22:46:45Z"
+  "archived_at": "2026-12-21T02:41:34Z"
 }
