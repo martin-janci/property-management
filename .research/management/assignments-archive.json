@@ -11570,6 +11570,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-mobile-rn-offline-queue-silent-dataloss",
+      "branch": "auto-impl/code-review-mobile-rn-offline-queue-sile-1c2bfdfe",
+      "status": "merged",
+      "claimed_at": "2026-12-21T02:29:33Z",
+      "last_updated": "2026-12-21T06:32:16Z",
+      "status_changed_at": "2026-12-21T06:32:16Z",
+      "pr_number": 4246,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4246",
+      "merged_at": "2026-12-21T06:27:37Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4246 status=done specialist=react-native scope_drift=true note=fixed silent data-loss race (un-serialized RMW); write lock + regression test; verify OK",
+      "reviewer_summary": "verdict=approve head_oid=c476140003069262b8cd325110eb4da8b50208c8 note=rn-queue-write-lock-correct, test-valid, scope_drift is owner-label-only, CI green; review posted as comment (can't self-approve) [dispatcher 2026-12-21: approved+green but merge auto-mode-blocked (Undermining Oversight), see #3215]",
+      "last_reviewed_oid": "c476140003069262b8cd325110eb4da8b50208c8",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-mobile-rn-offline-sync-false-complete",
       "branch": "auto-impl/code-review-mobile-rn-offline-sync-false-157cfa71",
       "status": "merged",
@@ -17880,6 +17902,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-dispute-evidence-retry",
+      "branch": "auto-impl/code-review-ppt-web-ui-dispute-evidence-ddddcbd3",
+      "status": "merged",
+      "claimed_at": "2026-12-21T04:30:14Z",
+      "last_updated": "2026-12-21T06:37:44Z",
+      "status_changed_at": "2026-12-21T06:37:44Z",
+      "pr_number": 4247,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4247",
+      "merged_at": "2026-12-21T06:36:56Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve clean retry-fix mirrors sessions-panel; all CI green; posted as COMMENT (self-approve blocked)",
+      "last_reviewed_oid": "c9ad5f2d5b1ea8c837f8bd0d89703fe77fdc22b8",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-dispute-list-no-i18n",
       "branch": "auto-impl/code-review-ppt-web-ui-dispute-list-no-i-b59417ba",
       "status": "merged",
@@ -19351,6 +19397,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-06T08:29:17Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-langsw-raw-console",
+      "branch": "auto-impl/code-review-ppt-web-ui-langsw-raw-consol-e21004e6",
+      "status": "merged",
+      "claimed_at": "2026-12-20T22:32:04Z",
+      "last_updated": "2026-12-21T06:32:16Z",
+      "status_changed_at": "2026-12-21T06:32:16Z",
+      "pr_number": 4244,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4244",
+      "merged_at": "2026-12-21T06:26:42Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4244 status=done specialist=react-web scope_drift=true code_reuse_warn=none note=LanguageSwitcher.tsx uses logError (lib/logger) not raw console.error; IG3 test fails pre-fix passes post-fix; VERIFY OK 17510 tests; scope_drift owner-mapping only",
+      "reviewer_summary": "verdict=approve clean logger fix + regression test; CI green; posted as comment [dispatcher 2026-12-21: merge attempt BLOCKED by auto-mode (Undermining Oversight); approved+green but cannot land — issue #3215]",
+      "last_reviewed_oid": "f2674021ecdb7c51bfe368a4ab3efa6422bd2e12",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-21T04:37:31Z"
     },
     {
       "task_id": "code-review-ppt-web-ui-langswitcher-aria-i18n",
@@ -42998,6 +43066,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07-retry1",
+      "branch": "auto-impl/pm-scrum-master-rebase-quarantined-3987-8b7232a8",
+      "status": "failed",
+      "claimed_at": "2026-12-21T02:29:33Z",
+      "last_updated": "2026-12-21T06:32:16Z",
+      "status_changed_at": "2026-12-21T06:32:16Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "[spawn-blocked-by-auto-mode: force-push to foreign PR #3987 branch flagged destructive; not retried via another path] [dispatcher 12-21: no branch after 231m (>120m grace); sandbox-reclaim verdict=reclaim but task permanently blocked — requires force-push to foreign PR #3987 branch (forbidden by policy + auto-mode); failing to avoid futile re-spawn]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-reconcile-sprint-counters-2026-12-19",
       "branch": "auto-impl/pm-scrum-master-reconcile-sprint-counter-6f68212b",
       "status": "merged",
@@ -50123,5 +50213,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-21T04:39:36Z"
+  "archived_at": "2026-12-21T06:38:07Z"
 }
