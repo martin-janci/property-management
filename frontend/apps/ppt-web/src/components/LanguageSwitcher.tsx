@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { type Locale, localeFlags, localeNames, locales } from '../i18n';
+import { logError } from '../lib/logger';
 import './LanguageSwitcher.css';
 
 export function LanguageSwitcher() {
@@ -9,7 +10,7 @@ export function LanguageSwitcher() {
   const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const newLocale = event.target.value as Locale;
     void i18n.changeLanguage(newLocale).catch((error: unknown) => {
-      console.error('Failed to change language:', error);
+      logError('Failed to change language:', error);
     });
   };
 
