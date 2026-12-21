@@ -730,7 +730,7 @@
     "empty": "Zadna oznameni",
     "emptyMessage": "Podivejte se pozdeji na aktuality",
     "pinned": "Pripnuto",
-    "by": "Od {author}",
+    "by": "Od {{author}}",
     "detail": {
       "loadError": "Nepodarilo se nacist oznameni",
       "backToList": "← Oznameni",

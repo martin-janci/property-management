@@ -728,7 +728,7 @@
     "empty": "Nincsenek kozlemenyek",
     "emptyMessage": "Nezzen vissza kesobb a frissitesekert",
     "pinned": "Kituzott",
-    "by": "{author} altal",
+    "by": "{{author}} altal",
     "detail": {
       "loadError": "A kozlemeny nem toltheto be",
       "backToList": "← Kozlemenyek",

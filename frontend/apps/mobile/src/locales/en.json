@@ -728,7 +728,7 @@
     "empty": "No announcements",
     "emptyMessage": "Check back later for updates",
     "pinned": "Pinned",
-    "by": "By {author}",
+    "by": "By {{author}}",
     "detail": {
       "loadError": "Couldn't load announcement",
       "backToList": "← Announcements",
