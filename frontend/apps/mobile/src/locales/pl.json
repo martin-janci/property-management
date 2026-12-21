@@ -730,7 +730,7 @@
     "empty": "Brak ogloszen",
     "emptyMessage": "Sprawdz pozniej, czy sa aktualizacje",
     "pinned": "Przypiete",
-    "by": "Przez {author}",
+    "by": "Przez {{author}}",
     "detail": {
       "loadError": "Nie mozna zaladowac ogloszenia",
       "backToList": "← Ogloszenia",

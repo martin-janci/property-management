@@ -728,7 +728,7 @@
     "empty": "Keine Ankundigungen",
     "emptyMessage": "Schauen Sie spater fur Updates vorbei",
     "pinned": "Angepinnt",
-    "by": "Von {author}",
+    "by": "Von {{author}}",
     "detail": {
       "loadError": "Ankundigung konnte nicht geladen werden",
       "backToList": "← Ankundigungen",

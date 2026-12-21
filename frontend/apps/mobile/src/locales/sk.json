@@ -730,7 +730,7 @@
     "empty": "Ziadne oznamenia",
     "emptyMessage": "Pozrite sa neskor pre aktuality",
     "pinned": "Pripnute",
-    "by": "Od {author}",
+    "by": "Od {{author}}",
     "detail": {
       "loadError": "Nepodarilo sa nacitat oznamenie",
       "backToList": "← Oznamenia",
