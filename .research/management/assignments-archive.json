@@ -16969,6 +16969,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-automationrules-mutation-no-catch-retry2",
+      "branch": "auto-impl/code-review-ppt-web-ui-automationrules-m-a8a1243d",
+      "status": "failed",
+      "claimed_at": "2026-12-21T12:33:17Z",
+      "last_updated": "2026-12-21T12:37:39Z",
+      "status_changed_at": "2026-12-21T12:37:39Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=already-resolved-on-dev; automation-rules UI mutations already try/catch+showToast (PRs #3840/#3060). No-op, not an implementation failure.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-autorules-mutate-unhandled",
       "branch": "auto-impl/code-review-ppt-web-ui-autorules-mutate-733f73c7",
       "status": "failed",
@@ -21067,6 +21091,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-registry-page-silent-mutation-errors-retry2",
+      "branch": "auto-impl/code-review-ppt-web-ui-registry-page-sil-e9d6ab47",
+      "status": "failed",
+      "claimed_at": "2026-12-21T12:33:17Z",
+      "last_updated": "2026-12-21T12:36:58Z",
+      "status_changed_at": "2026-12-21T12:36:58Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=already-resolved-on-dev; registry mutations already surface errors via try/catch+error toast (fix landed d5e36f072 / PR #3359). No-op — not an implementation failure.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-registry-rules-form-i18n",
       "branch": "auto-impl/code-review-ppt-web-ui-registry-rules-fo-580edd0a",
       "status": "failed",
@@ -23200,6 +23248,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-server-inquiries-no-rate-limit-retry2",
+      "branch": "auto-impl/code-review-reality-server-inquiries-no-e2c58c98",
+      "status": "failed",
+      "claimed_at": "2026-12-21T12:33:17Z",
+      "last_updated": "2026-12-21T12:37:39Z",
+      "status_changed_at": "2026-12-21T12:37:39Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend note=already-resolved-on-dev; inquiries /contact+/viewing already call enforce_inquiry_rate_limit (api_core TenantRateLimiterSet, INQUIRY_RATE_LIMIT_RPM=12); IG3 present. No-op, not an implementation failure.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-reality-server-inquiries-no-ratelimit",
       "branch": "auto-impl/code-review-reality-server-inquiries-no-e541d1a2",
       "status": "merged",
@@ -23848,6 +23920,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-server-pwreset-email-not-wired-retry2",
+      "branch": "auto-impl/code-review-reality-server-pwreset-email-de09b473",
+      "status": "failed",
+      "claimed_at": "2026-12-21T12:33:17Z",
+      "last_updated": "2026-12-21T12:37:39Z",
+      "status_changed_at": "2026-12-21T12:37:39Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend note=already-resolved-on-dev; pwreset email wired by PR #2725 (aa988284d) via SmtpPasswordResetMailer/build_password_reset_mailer + deliver_password_reset. No-op, not an implementation failure.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-reality-server-raw-db-error-leak-multi",
@@ -50323,5 +50419,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-21T08:39:29Z"
+  "archived_at": "2026-12-21T12:37:49Z"
 }
