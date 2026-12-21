@@ -73,18 +73,18 @@
     {
       "task_id": "code-review-reality-web-saved-search-hardcoded-i18n",
       "branch": "auto-impl/code-review-reality-web-saved-search-har-25da5cb7",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-21T06:37:54Z",
-      "last_updated": "2026-12-21T06:37:54Z",
-      "status_changed_at": "2026-12-21T06:37:54Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-21T06:53:23Z",
+      "status_changed_at": "2026-12-21T06:53:23Z",
+      "pr_number": 4248,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4248",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4248 status=done specialist=nextjs-web scope_drift=false note=localized saved-search price summary via shared formatPrice + 3 new catalog keys (6 locales); TDD split; verify OK ceb56f6; 811 FE tests pass",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -93,5 +93,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-21T06:46:55Z"
+  "generated": "2026-12-21T06:53:23Z"
 }
