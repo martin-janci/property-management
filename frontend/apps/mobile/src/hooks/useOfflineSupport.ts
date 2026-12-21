@@ -232,6 +232,36 @@ export function useOfflineSupport(): UseOfflineSupportReturn {
   // the same queue and double-dispatch every action.
   const syncingRef = useRef(false);
 
+  // Serialization lock for persisted-queue read-modify-write operations
+  // (silent concurrent-enqueue data loss).
+  //
+  // `addToQueue` reads the queue, pushes one action, then writes it back —
+  // and the read and the write straddle `await` boundaries. Two enqueues
+  // fired in the same tick (a screen that queues two mutations at once, two
+  // screens, rapid taps) therefore both read the SAME snapshot before either
+  // writes, and the second write clobbers the first: one queued offline edit
+  // vanishes with no error. JS being single-threaded does not help — the loss
+  // window is exactly the await between read and write.
+  //
+  // Every mutating queue operation chains through this ref so their
+  // read-modify-write sections run strictly one-at-a-time. `processQueue`
+  // already re-reads and merges under its own `syncingRef` guard (issue
+  // #1767), so it does not go through this lock; this lock closes the
+  // remaining enqueue-vs-enqueue (and enqueue-vs-clear) window.
+  const queueWriteLock = useRef<Promise<unknown>>(Promise.resolve());
+
+  const runExclusive = useCallback(<T>(fn: () => Promise<T>): Promise<T> => {
+    // Chain onto the tail of the lock regardless of whether the previous
+    // holder resolved or rejected, so one failed enqueue never wedges the
+    // queue for every later one.
+    const run = queueWriteLock.current.then(fn, fn);
+    queueWriteLock.current = run.then(
+      () => undefined,
+      () => undefined
+    );
+    return run;
+  }, []);
+
   // Get all queued actions
   const getQueuedActions = useCallback(async (): Promise<QueuedAction[]> => {
     try {
@@ -676,26 +706,34 @@ export function useOfflineSupport(): UseOfflineSupportReturn {
   const addToQueue = useCallback(
     async (action: Omit<QueuedAction, 'id' | 'timestamp' | 'retries'>): Promise<void> => {
       try {
-        const newAction: QueuedAction = {
-          ...action,
-          id: `${Date.now()}-${Math.random().toString(36).substring(2)}`,
-          timestamp: Date.now(),
-          retries: 0,
-        };
+        // Serialize the whole read-modify-write through the queue lock so two
+        // concurrent enqueues can't both read the same snapshot and have the
+        // later write clobber the earlier one (silent offline data loss). The
+        // id/timestamp are generated inside the critical section so a retried
+        // waiter still gets a fresh, unique id.
+        await runExclusive(async () => {
+          const newAction: QueuedAction = {
+            ...action,
+            id: `${Date.now()}-${Math.random().toString(36).substring(2)}`,
+            timestamp: Date.now(),
+            retries: 0,
+          };
 
-        // Re-read the queue immediately before writing so an enqueue that races
-        // a concurrent flush appends to the freshest queue rather than to a
-        // stale snapshot read earlier (issue #1767). Combined with processQueue
-        // merging by id, this keeps a fault enqueued mid-flush from being lost.
-        const queue = await getQueuedActions();
-        queue.push(newAction);
-        await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-        setQueuedActionsCount(queue.length);
+          // Re-read the queue immediately before writing so an enqueue that
+          // races a concurrent flush appends to the freshest queue rather than
+          // to a stale snapshot read earlier (issue #1767). Combined with
+          // processQueue merging by id, this keeps a fault enqueued mid-flush
+          // from being lost.
+          const queue = await getQueuedActions();
+          queue.push(newAction);
+          await AsyncStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
+          setQueuedActionsCount(queue.length);
+        });
       } catch (error) {
         console.error('Failed to add to queue:', error);
       }
     },
-    [getQueuedActions]
+    [getQueuedActions, runExclusive]
   );
 
   // Acknowledge and clear the surfaced permanent-failure list. Called by the UI
@@ -707,12 +745,17 @@ export function useOfflineSupport(): UseOfflineSupportReturn {
   // Clear the offline queue
   const clearQueue = useCallback(async (): Promise<void> => {
     try {
-      await AsyncStorage.removeItem(QUEUE_KEY);
-      setQueuedActionsCount(0);
+      // Through the same lock as addToQueue so a clear can't interleave with an
+      // in-flight enqueue's read-modify-write (which would otherwise resurrect
+      // cleared items or drop the just-enqueued one).
+      await runExclusive(async () => {
+        await AsyncStorage.removeItem(QUEUE_KEY);
+        setQueuedActionsCount(0);
+      });
     } catch (error) {
       console.error('Failed to clear queue:', error);
     }
-  }, []);
+  }, [runExclusive]);
 
   // Sync all data
   const syncData = useCallback(
