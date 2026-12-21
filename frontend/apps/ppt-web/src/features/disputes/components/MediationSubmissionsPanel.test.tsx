@@ -10,10 +10,19 @@ import { MediationSubmissionsPanel } from './MediationSubmissionsPanel';
 
 let mockSubmissions: PartySubmission[] = [];
 let mockIsLoading = false;
+let mockIsError = false;
+let mockIsFetching = false;
+const refetch = vi.fn();
 const mutateAsync = vi.fn().mockResolvedValue({});
 
 vi.mock('@ppt/api-client', () => ({
-  useDisputeSubmissions: () => ({ data: mockSubmissions, isLoading: mockIsLoading }),
+  useDisputeSubmissions: () => ({
+    data: mockSubmissions,
+    isLoading: mockIsLoading,
+    isError: mockIsError,
+    isFetching: mockIsFetching,
+    refetch,
+  }),
   useSubmitResponse: () => ({ mutateAsync, isPending: false }),
 }));
 
@@ -36,6 +45,9 @@ vi.mock('react-i18next', () => ({
         'disputes.mediation.submissions.visibleToAll': 'Visible to all parties',
         'disputes.mediation.submissions.submit': 'Submit',
         'disputes.mediation.submissions.submitting': 'Submitting…',
+        'disputes.mediation.submissions.loadError': 'Could not load submissions.',
+        'disputes.mediation.submissions.loadErrorRetry': 'Retry',
+        'disputes.mediation.submissions.loadErrorRetrying': 'Retrying…',
       };
       return map[key] ?? key;
     },
@@ -62,6 +74,9 @@ describe('MediationSubmissionsPanel', () => {
   beforeEach(() => {
     mockSubmissions = [];
     mockIsLoading = false;
+    mockIsError = false;
+    mockIsFetching = false;
+    refetch.mockClear();
     mutateAsync.mockClear();
   });
 
@@ -127,6 +142,29 @@ describe('MediationSubmissionsPanel', () => {
       content: 'Here is my response',
       is_visible_to_all: true,
     });
+  });
+
+  it('surfaces an error with a retry affordance when the submissions query fails', () => {
+    // Regression: a failed submissions (evidence) fetch must not silently
+    // collapse into the "No submissions yet." empty state — the user needs to
+    // know the load failed and be able to retry, matching MediationSessionsPanel.
+    mockIsError = true;
+    render(
+      <MediationSubmissionsPanel
+        disputeId="d-1"
+        canSubmit={false}
+        onToastSuccess={noop}
+        onToastError={noop}
+      />
+    );
+    // The empty state must NOT be shown on a failed fetch.
+    expect(screen.queryByText('No submissions yet.')).not.toBeInTheDocument();
+    // An error alert with the load-error copy is shown instead.
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent('Could not load submissions.');
+    // Retrying re-runs the query.
+    fireEvent.click(screen.getByText('Retry'));
+    expect(refetch).toHaveBeenCalledTimes(1);
   });
 
   it('disables submit when content is empty', () => {

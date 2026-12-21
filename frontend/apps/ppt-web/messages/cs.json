@@ -2209,7 +2209,10 @@
         "submit": "Odeslat",
         "submitting": "Odesílá se…",
         "submittedSuccess": "Podání odesláno",
-        "submitError": "Podání se nepodařilo odeslat"
+        "submitError": "Podání se nepodařilo odeslat",
+        "loadError": "Podání se nepodařilo načíst.",
+        "loadErrorRetry": "Zkusit znovu",
+        "loadErrorRetrying": "Zkouším znovu…"
       }
     },
     "draftSavedAgo": "Návrh uložen · {{time}}",

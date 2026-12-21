@@ -2179,7 +2179,10 @@
         "submit": "Einreichen",
         "submitting": "Wird gesendet…",
         "submittedSuccess": "Eingabe eingereicht",
-        "submitError": "Eingabe konnte nicht eingereicht werden"
+        "submitError": "Eingabe konnte nicht eingereicht werden",
+        "loadError": "Eingaben konnten nicht geladen werden.",
+        "loadErrorRetry": "Erneut versuchen",
+        "loadErrorRetrying": "Wird wiederholt…"
       }
     },
     "draftSavedAgo": "Entwurf gespeichert · {{time}}",

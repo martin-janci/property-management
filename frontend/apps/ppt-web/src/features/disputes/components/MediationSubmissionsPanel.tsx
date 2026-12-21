@@ -40,7 +40,13 @@ export function MediationSubmissionsPanel({
   onToastError,
 }: MediationSubmissionsPanelProps) {
   const { t, i18n } = useTranslation();
-  const { data: submissions = [], isLoading } = useDisputeSubmissions(disputeId);
+  const {
+    data: submissions = [],
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useDisputeSubmissions(disputeId);
   const submitResponse = useSubmitResponse(disputeId);
 
   const [submissionType, setSubmissionType] = useState<SubmissionType>('statement');
@@ -91,6 +97,22 @@ export function MediationSubmissionsPanel({
       {isLoading ? (
         <div className="flex justify-center py-8">
           <Spinner size="md" />
+        </div>
+      ) : isError ? (
+        // A failed fetch must not silently fall back to the empty state — show
+        // the failure and let the user retry (mirrors MediationSessionsPanel).
+        <div role="alert" className="py-4 text-center">
+          <p className="text-sm text-red-600">{t('disputes.mediation.submissions.loadError')}</p>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="mt-1.5 text-sm font-medium text-violet-700 hover:text-violet-900 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isFetching
+              ? t('disputes.mediation.submissions.loadErrorRetrying')
+              : t('disputes.mediation.submissions.loadErrorRetry')}
+          </button>
         </div>
       ) : submissions.length === 0 ? (
         <p className="text-sm text-gray-400 py-4">{t('disputes.mediation.submissions.empty')}</p>
