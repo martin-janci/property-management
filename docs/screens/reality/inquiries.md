@@ -29,6 +29,7 @@ sharedComponents:
   - message-bubble
   - day-strip
   - slot-grid
+  - next-intl
 designSources:
   - adapter: claude-design
     file: guest-registration-v2-design-system/project/pages/inquiries.html
@@ -86,6 +87,7 @@ owner: reality-frontend
 UC-46 contact inquiries — primary conversion surface from listing detail. Threaded chat between portal user and agent (UC-49 agency-side). Schedule panel produces a calendar booking that flows to the agent's diary; "Maklér potvrdí do 2 hodín" SLA is published in the lede.
 
 ### Specific (recent)
+- Internal navigation uses the locale-aware `Link` from `@/i18n/routing` (next-intl `createNavigation`), not raw `next/link` — `next/link` drops the `/[locale]` prefix for non-default-locale (sk/cs/de) users (PR #4222).
 
 - Two independent state machines: list-state (loaded/loading/empty/error) and thread-state (loaded/loading/empty/error) — design exposes both via separate preview switchers, implementation must track separately.
 - Avatar gradients are per-thread (8 mock combos in JS data) — implementation should hash agent ID to a stable palette so colors don't shift between renders.
@@ -103,6 +105,7 @@ UC-46 contact inquiries — primary conversion surface from listing detail. Thre
 - **Inquiry-type localization (PR #3224, 2026-11-03):** the shipped reality-web `app/[locale]/inquiries/page.tsx` `InquiryCard` previously rendered the raw `inquiry.type` enum via `.replace('_', ' ')` on the date meta line, so sk/cs/de users saw the untranslated English enum (e.g. "viewing request"). A new helper `src/lib/inquiry-type.ts` (`inquiryTypeLabel(t, type)`) routes the four known `InquiryType` values (`general`, `viewing_request`, `price_negotiation`, `availability`) through next-intl via a stable `pages.inquiries.type.<value>` key, and falls back to a humanized default (`humanizeInquiryType`: global `_`→space + capitalize) for any value the frontend type doesn't yet know. Keys added under `pages.inquiries.type` in all six catalogs (en/sk/cs/de/hu/pl); `src/lib/inquiry-type.test.ts` pins that known values resolve via `t('type.<value>')` (not the raw enum / naive `.replace`), that unknown values fall back without calling `t`, and that every locale defines all four keys. Pure i18n on the shipped baseline — no behavioral change, no endpoint change, no route change.
 
 ## Agent Log
+- 2026-12-20 — agent: swapped `next/link` → locale-aware `Link` from `@/i18n/routing` (PR #4222) so internal hrefs preserve the active `/[locale]` segment under next-intl `localePrefix: 'as-needed'`; presentation-only, no API/build change.
 - 2026-11-20 — agent: reality-server now links signed-in contact/viewing submissions to the buyer (`user_id`) and serves the buyer side: `GET /inquiries/mine/{id}`, `POST /inquiries/mine/{id}/messages` (follow-up), `POST /inquiries/mine/{id}/cancel` (viewings only). mobile-native detail/reply/cancel moved to these routes (Android cancel action re-enabled); reality-web `useMyInquiries`/`useInquiry`/`useCancelInquiry` read `/inquiries/mine*` with server-shape mapping and send the portal bearer; cancel shown only for viewing requests.
 - 2026-11-20 — agent: mobile-native inquiries read `/inquiries/mine`, viewings filtered from it (inquiry_type=viewing); reply uses `/inquiries/{id}/respond` (realtor only); cancel-viewing hidden (no server route).
 

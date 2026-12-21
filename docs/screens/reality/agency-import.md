@@ -97,6 +97,7 @@ owner: reality-frontend
 UC-50 agency property import. Connects to external CRMs / XML feeds to bulk-import listings. Mapping step is the most error-prone — auto-suggest based on field names + ML helps but can't be perfect.
 
 ### Specific (recent)
+- Internal navigation uses the locale-aware `Link` from `@/i18n/routing` (next-intl `createNavigation`), not raw `next/link` — `next/link` drops the `/[locale]` prefix for non-default-locale (sk/cs/de) users (PR #4222).
 
 - i18n (PR #2636): the whole agency/import cluster is now fully localized via next-intl — no hardcoded English left. Route `/agency/import` renders `AgencyImportPage` (a 3-tab layout: CSV · CRM · Feed) mounting `CsvImport` / `CrmConnection` / `FeedImport`; `SyncSchedule` exists in `components/import` (exported, uses `import.schedule`) but is not yet mounted in the page. Note: the shipped tab layout differs from the 9-step wizard in the design bundle above — the wizard checklist remains aspirational (`buildStatus: in-progress`).
 - i18n message keys live under the `import` namespace with nested `page` / `steps` / `csv` / `crm` / `feed` / `schedule` groups, present in all 6 reality-web locales (en, sk, cs, de, pl, hu — superset of the sk/cs/de/en named in UC-50). Follow the sibling `useTranslations('import.<group>')` pattern when adding strings; auto-derived CSV/CRM/feed field-name labels are intentionally left untranslated (technical schema identifiers, not UI copy).
@@ -107,6 +108,7 @@ UC-50 agency property import. Connects to external CRMs / XML feeds to bulk-impo
 - Provider-specific dynamic forms — keep as JSON config not hardcoded so adding 6th provider doesn't require redeploy.
 
 ## Agent Log
+- 2026-12-20 — agent: swapped `next/link` → locale-aware `Link` from `@/i18n/routing` (PR #4222) so internal hrefs preserve the active `/[locale]` segment under next-intl `localePrefix: 'as-needed'`; presentation-only, no API/build change.
 - 2026-11-20 — agent: reality-api-client: feeds use `/imports/feeds` (list/get/create/update/sync); CSV, CRM connections, schedules, feed preview/delete/history reject with NotAvailableError.
 
 <!-- newest entries on top -->
