@@ -91,6 +91,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry1",
+      "branch": "auto-impl/pm-devops-dispatch-the-dependabot-pair-4-a86b93af",
+      "status": "in-progress",
+      "claimed_at": "2026-12-21T08:29:33Z",
+      "last_updated": "2026-12-21T08:29:33Z",
+      "status_changed_at": "2026-12-21T08:29:33Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     }
   ],
   "generated": "2026-12-21T06:53:23Z"
