@@ -12012,6 +12012,28 @@
       "merge_attempted_at": "2026-11-30T00:43:43Z"
     },
     {
+      "task_id": "code-review-mobile-rn-queue-swallow-error",
+      "branch": "auto-impl/code-review-mobile-rn-queue-swallow-erro-e83458e9",
+      "status": "merged",
+      "claimed_at": "2026-12-21T20:31:54Z",
+      "last_updated": "2026-12-22T12:29:54Z",
+      "status_changed_at": "2026-12-22T12:29:54Z",
+      "pr_number": 4249,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4249",
+      "merged_at": "2026-12-22T12:28:04Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4249 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=fixed useOfflineSupport.addToQueue swallowing AsyncStorage write failures (silent offline fault/meter loss); error now propagates to existing catch; IG3 two-commit; verify OK 1477 tests; scope_drift=owner-hint-vs-mobile-area",
+      "reviewer_summary": "verdict=approve head_oid=e73210d07793625b098049638303f7048eb8a9ab note=offline-queue-swallow-fix-correct-tested-ci-green; posted COMMENT review (self-approve 422-blocked) [dispatcher 2026-12-22 reviewed at e73210d]",
+      "last_reviewed_oid": "e73210d07793625b098049638303f7048eb8a9ab",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 1,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-mobile-rn-raw-status-untranslated",
       "branch": "auto-impl/code-review-mobile-rn-raw-status-untrans-0178def7",
       "status": "failed",
@@ -23716,6 +23738,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-08-06T22:13:48Z"
+    },
+    {
+      "task_id": "code-review-reality-server-login-sso-account-enum",
+      "branch": "auto-impl/code-review-reality-server-login-sso-acc-a68a7f61",
+      "status": "merged",
+      "claimed_at": "2026-12-22T06:34:38Z",
+      "last_updated": "2026-12-22T12:29:54Z",
+      "status_changed_at": "2026-12-22T12:29:54Z",
+      "pr_number": 4252,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4252",
+      "merged_at": "2026-12-22T12:28:07Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4252 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=behavioural fix already shipped in #4133; this PR adds the missing IG3 regression guard (SSO-only + wrong-pw both return identical generic body) + non-behavioural classify_login refactor; verify green",
+      "reviewer_summary": "verdict=approve head_oid=1ab483bf96f94732f957abcbca5b6a964af6ce3f note=sso-login-enum-guard-behaviour-preserving-ci-green; posted COMMENT review (self-approve 422-blocked) [dispatcher 2026-12-22]",
+      "last_reviewed_oid": "1ab483bf96f94732f957abcbca5b6a964af6ce3f",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-reality-server-members-noauth",
@@ -42724,6 +42770,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-finish-sso-decomposition-mod-rs",
+      "branch": "auto-impl/pm-scrum-master-finish-sso-decomposition-7c0d143f",
+      "status": "merged",
+      "claimed_at": "2026-12-22T06:34:38Z",
+      "last_updated": "2026-12-22T12:29:54Z",
+      "status_changed_at": "2026-12-22T12:29:54Z",
+      "pr_number": 4253,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4253",
+      "merged_at": "2026-12-22T12:27:03Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4253 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=sso/mod.rs 657->94 nbnc via web/session_mgmt/exchange submodules (byte-identical move); fmt+clippy+all unit+SSO tests green; cargo-test nonzero ONLY from 3 pre-existing DB integ tests (no DATABASE_URL in cloud), orthogonal to diff",
+      "reviewer_summary": "verdict=approve head_oid=2f56bc8d1b1b7d765dc2bb4a8c4e7993103e7c06 note=pure-move-verified-router-identical-ci-green; posted COMMENT review (self-approve 422-blocked) [dispatcher 2026-12-22]",
+      "last_reviewed_oid": "2f56bc8d1b1b7d765dc2bb4a8c4e7993103e7c06",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "pm-scrum-master-fix-digest-candidates-inner-join-2026-11-17",
       "branch": "auto-impl/pm-scrum-master-fix-digest-candidates-in-eda25727",
       "status": "merged",
@@ -50625,5 +50695,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-22T07:15:36Z"
+  "archived_at": "2026-12-22T12:31:05Z"
 }
