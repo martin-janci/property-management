@@ -1969,17 +1969,6 @@
       "source": "pm-analysis 2026-12-22"
     },
     {
-      "id": "pm-scrum-master-finish-sso-decomposition-mod-rs",
-      "action": "Finish the SSO decomposition. pm_client.rs and mobile.rs already exist; backend/servers/reality-server/src/routes/sso/mod.rs is still 1025 lines (657 non-blank-non-comment) against a 250 LoC threshold. Bring under threshold with behaviour unchanged; counter 2/6 → 3/6",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-22"
-    },
-    {
       "id": "pm-scrum-master-reconcile-trackers-3215-4217-3104",
       "action": "Reconcile trackers: close or rewrite #3215; verify #4217 and #3104 against #4235 and #4145 and close if fixed; record SSO carves and supervised workers in sprint-status.yaml; merge duplicate KMP egress action-items",
       "owner_role": "pm-scrum-master",

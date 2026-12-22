@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-22T12:31:12Z",
+  "archived_at": "2026-12-22T14:31:28Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -44483,6 +44483,24 @@
       "status": "done",
       "deadline": null,
       "source": "2026-11-23 pm-analysis"
+    },
+    {
+      "id": "pm-scrum-master-finish-sso-decomposition-mod-rs",
+      "action": "Finish the SSO decomposition. pm_client.rs and mobile.rs already exist; backend/servers/reality-server/src/routes/sso/mod.rs is still 1025 lines (657 non-blank-non-comment) against a 250 LoC threshold. Bring under threshold with behaviour unchanged; counter 2/6 → 3/6",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22 | gc1-reconcile 2026-12-22T14:24:33Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4253,
+        "merged_at": "2026-12-22T12:27:03Z",
+        "at": "2026-12-22T14:24:33Z"
+      }
     },
     {
       "id": "pm-scrum-master-fix-digest-candidates-inner-join-2026-11-17",
