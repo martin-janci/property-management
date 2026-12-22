@@ -321,13 +321,43 @@ impl UserHandler {
         RegistrationResult::Success(portal_user)
     }
 
+    /// Generic credential-rejection body shared by every wrong-credential
+    /// outcome of [`Self::login`]: unknown email, wrong password, AND an
+    /// SSO-only account with no local password. Keeping all three byte-identical
+    /// is what stops the 401 from disclosing which emails are registered or how
+    /// an account signs in (account-enumeration oracle).
+    const INVALID_CREDENTIALS: &str = "Invalid email or password";
+
+    /// Map a login attempt's Argon2 verification result to an outcome message.
+    /// Factored out (DB-free) so the account-enumeration invariant is
+    /// unit-testable without a Postgres pool — mirroring the
+    /// [`route_password_reset`] split used for the reset-timing fix.
+    ///
+    /// `verified` is:
+    /// - `Some(Ok(true))`  — local password matched → success;
+    /// - `Some(Ok(false))` — local password did not match → generic rejection;
+    /// - `None`            — the account has no local password (SSO-only). It
+    ///   MUST reject with the SAME generic body as a wrong password, or the
+    ///   response enumerates which emails are registered SSO accounts;
+    /// - `Some(Err(_))`    — the Argon2 verify *task* failed → server error
+    ///   ("Login failed"), which is NOT a credential signal: it is also
+    ///   returned for DB errors, so it can't be used to enumerate accounts.
+    fn classify_login(verified: Option<Result<bool, String>>) -> Result<(), &'static str> {
+        match verified {
+            Some(Ok(true)) => Ok(()),
+            Some(Ok(false)) => Err(Self::INVALID_CREDENTIALS),
+            None => Err(Self::INVALID_CREDENTIALS),
+            Some(Err(_)) => Err("Login failed"),
+        }
+    }
+
     /// Login with email/password.
     pub async fn login(&self, email: &str, password: &str) -> Result<PortalUser, &'static str> {
         // Find user by email
         // Bound the Argon2 input (see `MAX_PASSWORD_BYTES`); no stored
         // password can be longer, so this is simply a wrong credential.
         if password.len() > MAX_PASSWORD_BYTES {
-            return Err("Invalid email or password");
+            return Err(Self::INVALID_CREDENTIALS);
         }
 
         let user = match self.repo.find_user_by_email(email.trim()).await {
@@ -338,7 +368,7 @@ impl UserHandler {
                 // same cost here — otherwise response latency reveals whether
                 // the email is registered.
                 let _ = std::hint::black_box(Self::hash_password_blocking(password).await);
-                return Err("Invalid email or password");
+                return Err(Self::INVALID_CREDENTIALS);
             }
             Err(_) => return Err("Login failed"),
         };
@@ -346,17 +376,19 @@ impl UserHandler {
         // Check password. An SSO-only account has no local password; answer
         // with the SAME generic message and timing as a wrong password so the
         // response does not disclose that the account exists (or how it signs
-        // in).
-        let Some(password_hash) = user.password_hash.as_ref() else {
-            let _ = std::hint::black_box(Self::hash_password_blocking(password).await);
-            return Err("Invalid email or password");
+        // in). Burn an equivalent Argon2 cost on the no-password path, then let
+        // `classify_login` collapse both to the shared generic body.
+        let verified = match user.password_hash.as_ref() {
+            Some(password_hash) => {
+                Some(Self::verify_password_blocking(password, password_hash).await)
+            }
+            None => {
+                let _ = std::hint::black_box(Self::hash_password_blocking(password).await);
+                None
+            }
         };
 
-        match Self::verify_password_blocking(password, password_hash).await {
-            Ok(true) => Ok(user),
-            Ok(false) => Err("Invalid email or password"),
-            Err(_) => Err("Login failed"),
-        }
+        Self::classify_login(verified).map(|()| user)
     }
 
     /// Create or update user from PM SSO.
