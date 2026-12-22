@@ -2045,7 +2045,9 @@
       "owner_role": "pm-frontend",
       "priority": "low",
       "dependency": "pm-scrum-master",
-      "depends_on": [],
+      "depends_on": [
+        "UNRESOLVED:pm-scrum-master"
+      ],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-22"
@@ -2056,7 +2058,9 @@
       "owner_role": "pm-frontend",
       "priority": "low",
       "dependency": "pm-tech-lead",
-      "depends_on": [],
+      "depends_on": [
+        "UNRESOLVED:pm-tech-lead"
+      ],
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-22"
