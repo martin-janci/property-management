@@ -1,0 +1,276 @@
+{
+  "date": "2026-12-22",
+  "last_run_iso": "2026-12-20T04:05:00Z",
+  "signals": [
+    {
+      "id": "lag-warning-2026-12-22",
+      "type": "lag_warning",
+      "source": "routine-cadence",
+      "score_delta": 0,
+      "confidence": "high",
+      "candidate_vector": "triage",
+      "evidence": [
+        "routine last ran 2026-12-20T04:05:00Z — 48h gap (>36h threshold); lag-floor-guard ok (2d floor)"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-4230-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4230",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #4230 (fix(reality-web): guard for-agents pricing featuresKey) touched frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx without updating docs/screens/reality/"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-4231-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4231",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #4231 (for-agents landing as Server Component) touched frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx without updating docs/screens/reality/"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-4232-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4232",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #4232 (realtor listing-edit i18n guard) touched reality-web realtor listing-edit route without updating docs/screens/reality/"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-4233-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4233",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #4233 (locale-aware price-map labels) touched frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx without updating docs/screens/reality/"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-4248-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4248",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #4248 (localize saved-search price summary) touched frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx without updating docs/screens/reality/"
+      ]
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/ppt-web/messages/en.json",
+      "type": "churn-hotspot",
+      "source": "churn-analysis 2026-12-22",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/ppt-web/messages/en.json — 4 changes this run (locale rollout for code-review fixes #4234/4237/4240/4242/4244/4247)"
+      ]
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/ppt-web/messages/sk.json",
+      "type": "churn-hotspot",
+      "source": "churn-analysis 2026-12-22",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/ppt-web/messages/sk.json — 4 changes this run (locale rollout for code-review fixes)"
+      ]
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/ppt-web/messages/cs.json",
+      "type": "churn-hotspot",
+      "source": "churn-analysis 2026-12-22",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/ppt-web/messages/cs.json — 4 changes this run (locale rollout for code-review fixes)"
+      ]
+    },
+    {
+      "id": "repeated-churn-frontend/apps/ppt-web/messages/en.json",
+      "type": "repeated-churn",
+      "source": "churn-analysis 2026-12-22",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/ppt-web/messages/en.json — runs_seen=4 after today (prior=3, last_seen=2026-11-13); i18n churn as new keys ride into UI fixes"
+      ]
+    },
+    {
+      "id": "repeated-churn-frontend/apps/ppt-web/messages/sk.json",
+      "type": "repeated-churn",
+      "source": "churn-analysis 2026-12-22",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/ppt-web/messages/sk.json — runs_seen=4 after today (prior=3, last_seen=2026-11-15); same locale-rollout pattern"
+      ]
+    },
+    {
+      "id": "code-review-mobile-rn-widget-configure-no-rollback",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-rn",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts:80 — configureWidget saves config via dataProvider.saveWidgetConfig BEFORE fetchWidgetData; a thrown fetch leaves a persisted orphan config with no data and no rollback"
+      ],
+      "expert": "frontend"
+    },
+    {
+      "id": "code-review-mobile-rn-no-top-level-errorboundary",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-rn",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "frontend/apps/mobile/src/App.tsx (523 lines) — no ErrorBoundary, componentDidCatch, setJSExceptionHandler, or ErrorUtils.setGlobalHandler; an unexpected render error in a screen renders a blank white screen with no recovery"
+      ],
+      "expert": "frontend"
+    }
+  ],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f .research/briefs/<today>.md && head -1 matches # <today>",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq compare staged state.json vs HEAD",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog.json ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no non-cumulative signal re-scored",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "no score > 8",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "new plans annotated",
+      "observed": "vacuous (0 new plans)",
+      "expected": "all annotated"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "≤2 new plans + all readiness gates",
+      "observed": "0 new plans",
+      "expected": "≤2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached contains only .research/",
+      "observed": "0 non-.research",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets/private hosts in staged diff",
+      "observed": "0 matches",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md matches regen",
+      "observed": "diff -q empty",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "phase-failure honesty",
+      "observed": "no phases failed",
+      "expected": "consistent"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "plan promotions converge",
+      "observed": "vacuous (no promotions)",
+      "expected": "no drops"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive only grows",
+      "observed": "HEAD=24 staged=24",
+      "expected": "staged ≥ HEAD"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md matches regen",
+      "observed": "diff -q empty",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix discipline",
+      "observed": "0 actions this run",
+      "expected": "≤1 each type, idempotent"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid + GC7",
+      "observed": "core+GC7 PASS (CC 6→7, PM 2→3, 13 epics)",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram secret",
+      "observed": "0 matches",
+      "expected": "0"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate met confidence=high + score≥3 + allowlist"
+}

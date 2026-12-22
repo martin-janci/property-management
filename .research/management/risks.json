@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-20T04:05:00Z",
+  "generated": "2026-12-22T04:13:56Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -1955,6 +1955,66 @@
       "impact": "medium",
       "mitigation": "Confirm supervisor applies backoff and emits metrics/alerts on repeated restarts. Document single-instance assumption for each worker, or add advisory-lock leader election.",
       "owner_role": "pm-backend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-frontend-4249-unhandled-rejection-offline-fault-2026-12-22",
+      "risk": "If #4249 merges as-is, a persistent storage failure makes an offline fault report fail with an unhandled rejection and no alert: the offline branch rejects into the catch, which calls queueForLater again. Confirmed by reading the screen code and the PR review",
+      "probability": "low",
+      "impact": "high",
+      "mitigation": "Keep it in draft until the screen handles the rejection and has a test",
+      "owner_role": "pm-frontend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-frontend-4245-rebase-may-undo-serialized-enqueue-2026-12-22",
+      "risk": "Conflict resolution on #4245 could undo the serialized enqueue or break the cascade-drop logic, losing queued offline data",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Re-review the rebased diff and require both test sets to pass",
+      "owner_role": "pm-frontend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-frontend-hardening-churn-untracked-2026-12-22",
+      "risk": "Frontend hardening churn (i18n, logging, error branches) has no sprint story or definition of done, so remaining work is not tracked",
+      "probability": "medium",
+      "impact": "low",
+      "mitigation": "Keep it opportunistic, or define a small tracked list if the research routine keeps flagging the same files",
+      "owner_role": "pm-frontend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-quarantine-pace-slips-deadline-2026-12-22",
+      "risk": "Quarantine rows still open at 2027-02-19 and the age gate fails CI; the count has not moved since 12-20 (139 open / 59 days = 2.4/day needed vs ≈2/day actual since 11-21)",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Weekly target of ≈17 rows with a checkpoint in mid-January",
+      "owner_role": "pm-backend",
+      "trigger": "Net rows-closed-per-week < 14 for 2 consecutive weeks",
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-review-findings-crowd-out-sprint-2026-12-22",
+      "risk": "Review-finding fixes crowd out both sprint tracks (15 of 20 merges since 12-20 were code-review items)",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Reserve dispatcher slots for quarantine and decomposition",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-offline-sync-prs-conflict-2026-12-22",
+      "risk": "Offline-sync PRs (#4245 cascade-drop, #4249 queue-swallow, #4246 enqueue-serialize) conflict with each other in useOfflineSupport.ts, a churn hotspot",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Land them one at a time: #4245, then #4249",
+      "owner_role": "pm-frontend",
       "trigger": null,
       "status": "open"
     }

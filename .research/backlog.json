@@ -20132,6 +20132,179 @@
         "assignment_status": "merged",
         "pr_number": 4244
       }
+    },
+    {
+      "id": "screen-map-drift-pr-4230-reality",
+      "title": "Screen-map drift: PR #4230 touched for-agents without updating docs/screens/reality",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4230"
+      ],
+      "evidence": [
+        "PR #4230 (fix(reality-web): guard for-agents pricing featuresKey) touched frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx without updating docs/screens/reality/"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx",
+        "docs/screens/reality/"
+      ],
+      "created_at": "2026-12-22",
+      "updated_at": "2026-12-22",
+      "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4231-reality",
+      "title": "Screen-map drift: PR #4231 for-agents Server Component",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4231"
+      ],
+      "evidence": [
+        "PR #4231 (for-agents landing as Server Component) touched frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx without updating docs/screens/reality/"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx",
+        "docs/screens/reality/"
+      ],
+      "created_at": "2026-12-22",
+      "updated_at": "2026-12-22",
+      "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4232-reality",
+      "title": "Screen-map drift: PR #4232 realtor listing-edit i18n",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4232"
+      ],
+      "evidence": [
+        "PR #4232 (realtor listing-edit i18n guard) touched reality-web realtor listing-edit route without updating docs/screens/reality/"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/",
+        "docs/screens/reality/"
+      ],
+      "created_at": "2026-12-22",
+      "updated_at": "2026-12-22",
+      "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4233-reality",
+      "title": "Screen-map drift: PR #4233 price-map locale-aware",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4233"
+      ],
+      "evidence": [
+        "PR #4233 (locale-aware price-map labels) touched frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx without updating docs/screens/reality/"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx",
+        "docs/screens/reality/"
+      ],
+      "created_at": "2026-12-22",
+      "updated_at": "2026-12-22",
+      "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4248-reality",
+      "title": "Screen-map drift: PR #4248 saved-search localize price",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4248"
+      ],
+      "evidence": [
+        "PR #4248 (localize saved-search price summary) touched frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx without updating docs/screens/reality/"
+      ],
+      "files": [
+        "frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx",
+        "docs/screens/reality/"
+      ],
+      "created_at": "2026-12-22",
+      "updated_at": "2026-12-22",
+      "plan": null
+    },
+    {
+      "id": "refactor-i18n-locale-rollout-churn-ppt-web",
+      "title": "i18n locale rollout: 6 ppt-web messages/*.json files co-change on every UI fix",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 3,
+      "status": "open",
+      "sources": [
+        "churn-analysis 2026-12-22"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/messages/en.json — runs_seen=4 (prior=3) after today",
+        "frontend/apps/ppt-web/messages/sk.json — runs_seen=4 (prior=3) after today",
+        "frontend/apps/ppt-web/messages/cs.json — runs_seen=2 (prior=1) after today",
+        "pattern: every ppt-web UI fix PR touches all 6 locale files simultaneously; conflict-prone and cross-cuts review scope"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/messages/en.json",
+        "frontend/apps/ppt-web/messages/sk.json",
+        "frontend/apps/ppt-web/messages/cs.json",
+        "frontend/apps/ppt-web/messages/de.json",
+        "frontend/apps/ppt-web/messages/hu.json",
+        "frontend/apps/ppt-web/messages/pl.json"
+      ],
+      "created_at": "2026-12-22",
+      "updated_at": "2026-12-22",
+      "plan": null
+    },
+    {
+      "id": "code-review-mobile-rn-widget-configure-no-rollback",
+      "title": "WidgetBridge.configureWidget leaves persisted orphan config on fetch failure",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-22"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts:80 — configureWidget saves config via dataProvider.saveWidgetConfig BEFORE fetchWidgetData; a thrown fetch leaves a persisted orphan config with no data and no rollback"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts"
+      ],
+      "created_at": "2026-12-22",
+      "updated_at": "2026-12-22",
+      "plan": null
+    },
+    {
+      "id": "code-review-mobile-rn-no-top-level-errorboundary",
+      "title": "Mobile App.tsx has no top-level ErrorBoundary — render crashes go to white screen",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-22"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/App.tsx (523 lines) — no ErrorBoundary, componentDidCatch, setJSExceptionHandler, or ErrorUtils.setGlobalHandler; an unexpected render error in a screen renders a blank white screen with no recovery"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/App.tsx"
+      ],
+      "created_at": "2026-12-22",
+      "updated_at": "2026-12-22",
+      "plan": null
     }
   ]
 }

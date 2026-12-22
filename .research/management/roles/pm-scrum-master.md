@@ -1,47 +1,62 @@
-# pm-scrum-master — 2026-12-20
+# pm-scrum-master — 2026-12-22
 
 ## Summary
 
-All 6 delivery epics are done and `coverage.json` shows 49/49 stories done — no gap-driven backlog. The active sprint is **Hardening & Refactor** with two tracks: modules-under-watch (2/6) and quarantine burn-down (59/201, live census 142). In the last day, 17 of the 21 merged PRs were code-review fixes, screen-map syncs, and regression test PRs; 4 moved sprint tracks (#4209, #4212, #4213, #4214).
+All 13 delivery epics (49 coverage stories) are done, so work is now the hardening sprint: decomposition 2/6, quarantine 62/201 with 139 open and due 2027-02-19. The 48h merges were mostly code-review fixes and moved neither counter after #4236 reconciled it.
 
-## Shipped since last run
+## Exec summary
 
-- **Track-moving (4):** #4209 supervise 4 background workers (closes #4189 quarantine-SLA), #4212 de-quarantine 3 db tests, #4213 extract SSO pm_client + mobile seams, #4214 saved-search cadence-clock/watermark split.
-- **Tests (2):** #4223 Booking.com DB-error regression test, #4208 regression tests for #4194/#4195.
-- **Scrum-master infra (2):** #4207 reconcile sprint counters, #4216 schedule churn-hotspot decomposition.
-- **UI/i18n (9):** #4203, #4204, #4205, #4206, #4210, #4211, #4218 (DEV-gated logger), #4222 (locale-aware Link on reality-web), #4225 (NavButton a11y).
-- **Screen-map docs syncs (4):** #4219, #4220, #4221, #4224.
+20 PRs merged since 12-20, so merging is working despite open issue #3215 saying it is wedged. Quarantine is the main schedule risk: 139 tests in 59 days needs about 2.4/day, against about 2/day averaged since 11-21. Two of 3 open PRs have merge conflicts (#4144, #4245) and the third has changes requested (#4249). `sprint-status.yaml` is out of date on the SSO split and on a worker-supervision follow-up that the code shows as done.
 
 ## Sprint progress
 
-- Sprint: **Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down**
-- Epics done: 6/6 delivery + 7/7 coverage (49/49 stories).
-- Modules under watch: 2/6 (SSO seam extracted via #4213 but `sso/mod.rs` LoC not re-measured).
-- Quarantine burn-down: 59/201 completed · live census 142 · registry file 147 rows (5 stale) · deadline 2027-02-19.
+- **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down
+- **Epics:** 13/13 done (coverage scope).
+- **Tracks:** modules-under-watch 2/6; quarantine burn-down 62/201 (139 open, all pm-backend; census re-run today); mobile-native (KMP) rescoped-out 0/4.
 
-## Next actions (top 5)
+## Shipped since last run
 
-1. Unblock PR #4215 — resolve #4228 non-mechanical conflict, rebase onto #4214 watermark split. Closes #4217. — owner: pm-tech-lead · priority: high
-2. Re-measure `sso/mod.rs` after #4213; flip watch item to done if ≤250 LoC (non-blank non-comment) and advance counter to 3/6. — owner: pm-tech-lead · priority: high
-3. Reconcile Track 2 counters with `check-quarantine-age.py --summary`; delete 5 stale registry rows from #4145. — owner: pm-backend · priority: high
-4. Start next watch-module decomposition — financial.rs (~85K, largest untouched). — owner: pm-backend · priority: medium
-5. Merge the 3 draft code-review PRs (#4227 board-vote first for correctness, then #4226 compare export-PDF, then #4229 ExecMonitor dead-code). — owner: pm-frontend / pm-backend · priority: medium
+- #4235 keyset saved-search matcher with persisted watermark id (resolves #4228)
+- #4236 Track 2 counter reconcile + removal of 5 stale quarantine rows
+- #4238 lease extraction fails closed (501); #4239 corrupt layout draft returns 500 not 422
+- #4246 offline-queue enqueue serialized (silent data loss); #4250 RN announcements i18n; #4251 voice module tests
+- #4237, #4240, #4242, #4244, #4247 ppt-web UI error-state, logging, i18n, retry fixes
+- #4234 DocumentSearch timer leak
+- #4230–#4233, #4241, #4248 reality-web guard, SSR, i18n fixes
+- #4243 reality screen-map drift sync
+
+## What's next — top 5
+
+1. **Burn down quarantine in batches** by moving Postgres-dependent suites into the pg-integration lane — only item with a hard CI-failing date. — owner: pm-backend
+2. **Rebase #4245 (cascade-drop offline edits)**, re-run CI and merge. Approve verdict given; now conflicting. — owner: pm-mobile
+3. **Address changes-requested verdict on #4249** (surface offline queue write failures). — owner: pm-mobile
+4. **Rebase and undraft #4144** (portfolio-analytics pagination; approve verdict since 12-16, now conflicting). — owner: pm-data
+5. **Finish SSO decomposition.** `pm_client.rs` and `mobile.rs` exist; `mod.rs` still 1025 lines (657 non-blank-non-comment) against 250 LoC threshold. — owner: pm-backend
 
 ## Blockers
 
-- **#4215 / #4228 stalled on a non-mechanical conflict** — owner: pm-tech-lead. Blocks #4217 (saved-search tie-timestamp loss).
-- **Track 3 (KMP) parked on operator-only egress unblock** — owner: pm-devops. `dl.google.com` / `ppt-bridge` MCP unblock.
+- Mobile-native (KMP) track, 4 parked items — cloud-runner dl.google.com egress (or ppt-bridge MCP) never enabled — owner: pm-devops
+- #4144, #4245 — merge conflicts with dev — owner: pm-data / pm-mobile
+- #4046 (approved PR #4016 worker-supervision contract test) — stalled on a non-mechanical conflict — owner: pm-qa
 
-## Decisions needed
+## Role focus today
 
-- Does #4213 close the SSO watch item (counter to 3/6), or are further seams required? — owner: pm-tech-lead
-- Rebase onto #4214, split tie-breaker out, or supersede #4215? — owner: pm-tech-lead
-- Is 2027-02-19 quarantine deadline realistic at the current burn rate? — owner: pm-backend / pm-devops
+- pm-backend: Quarantine burn-down first, then SSO decomposition
+- pm-mobile: #4245, then #4249
+- pm-data: Unstick #4144
+- pm-devops: Decide #3215 and the KMP egress item
+- pm-qa: Resolve the #4046 conflict
+- pm-scrum-master: Tracker and sprint-status reconcile
 
 ## Open questions
 
-- Post-#4213 LoC of `sso/mod.rs`?
-- How many registry rows did #4212 remove? New live census?
-- Did #4216 name owner/date for financial, lease, llm_document splits?
-- Who owns #4215 now? Can #4214 be rebased into it?
-- Has the pm-devops follow-up issue for `dl.google.com` egress / `ppt-bridge` unblock been opened?
+- How are PRs getting merged while #3215 (self-approval blocked) is still open? Not checked.
+- Do #4235 and #4145 fully resolve #4217 and #3104? Not verified in code.
+- Is #3996 (duplicate migration 00252, unsupervised workers) now stale?
+
+## Decisions needed
+
+- Close #3215 as resolved, or keep as live blocker — owner: pm-devops
+- Commit an owner and date for the KMP egress unblock, or leave the 4 items parked — owner: pm-devops
+- Set a fixed quarantine allocation per dispatcher cycle for January — owner: pm-scrum-master with pm-backend
+- Triage needs-human-judgement stalled-PR backlog entries (6: #2555, #2559, #4018, #4019, #4024, #4025) — owner: pm-tech-lead

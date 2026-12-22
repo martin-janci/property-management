@@ -301,3 +301,12 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - [ ] Decide whether #4213 closes the SSO modules-under-watch item (counter 2/6 → 3/6) or whether further seams are required — owner: pm-tech-lead
 - [ ] Decide whether the 2027-02-19 quarantine deadline is realistic at the current burn rate or whether to plan an extension / batch conversion — owner: pm-backend / pm-devops
 - [ ] Decide whether to enforce single-replica for background workers at deploy time or add advisory-lock leader election in code — owner: pm-devops / pm-backend
+
+## 2026-12-22 — Phase 1.6 (pm-scrum-master + pm-frontend)
+
+- [ ] Whether frontend/mobile hardening stays outside the sprint counters or gets its own tracked workstream — owner: pm-scrum-master
+- [ ] Keep or close the stale stacked UI PRs #3262 and #3272 (targeted at non-dev branches, last updated 2026-11-04) — owner: pm-tech-lead
+- [ ] Close #3215 as resolved (merging is clearly working), or keep as live blocker — owner: pm-devops
+- [ ] Commit an owner and date for the KMP egress unblock, or leave the 4 items parked — owner: pm-devops
+- [ ] Set a fixed quarantine allocation per dispatcher cycle for January (≥17 rows/week) — owner: pm-scrum-master with pm-backend
+- [ ] Triage needs-human-judgement stalled-PR backlog entries (6: #2555, #2559, #4018, #4019, #4024, #4025) — several look superseded from titles — owner: pm-tech-lead

@@ -2005,7 +2005,97 @@
       "first_open_at": "2026-12-22T00:28:08Z",
       "retry_of": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
       "retry_round": 1
+    },
+    {
+      "id": "pm-frontend-fix-4249-unhandled-rejection",
+      "action": "Fix #4249 before marking it ready: in apps/mobile/src/screens/faults/ReportFaultScreen.tsx handle a rejected queueForLater with a user-facing alert on both the offline path (line 381) and the request-failure fallback (line 402), and add a screen test",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22"
+    },
+    {
+      "id": "pm-frontend-rebase-4245-offline-cascade",
+      "action": "Rebase #4245 onto dev and resolve useOfflineSupport.ts conflicts, keeping the serialized enqueue from #4246",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22"
+    },
+    {
+      "id": "pm-frontend-land-4245-then-4249-sequential",
+      "action": "Land #4245 and #4249 one after the other, rebasing and re-running CI on the second, since both edit useOfflineSupport.ts and its test file",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22"
+    },
+    {
+      "id": "pm-frontend-triage-stacked-ui-prs-3262-3272",
+      "action": "Triage #3262 (budgets wiring) and #3272 (lease and meters UI): both conflict, target non-dev claude/* branches and were last updated 2026-11-04. Retarget to dev or close with a reason",
+      "owner_role": "pm-frontend",
+      "priority": "low",
+      "dependency": "pm-scrum-master",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22"
+    },
+    {
+      "id": "pm-frontend-recheck-partial-screens-coverage",
+      "action": "Re-check the screen refs that coverage.json still marks partial or in-progress (onboarding-tour, accessibility-settings, privacy-settings, disputes, reports, upload-document) before planning the next UI sprint",
+      "owner_role": "pm-frontend",
+      "priority": "low",
+      "dependency": "pm-tech-lead",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22"
+    },
+    {
+      "id": "pm-scrum-master-quarantine-batch-burn-pg-integration-lane",
+      "action": "Burn down quarantine in batches by moving Postgres-dependent suites into the pg-integration lane and deleting their rows. Target ≥17 rows per week; 0 open before 2027-02-19",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": "2027-02-19",
+      "source": "pm-analysis 2026-12-22"
+    },
+    {
+      "id": "pm-scrum-master-finish-sso-decomposition-mod-rs",
+      "action": "Finish the SSO decomposition. pm_client.rs and mobile.rs already exist; backend/servers/reality-server/src/routes/sso/mod.rs is still 1025 lines (657 non-blank-non-comment) against a 250 LoC threshold. Bring under threshold with behaviour unchanged; counter 2/6 → 3/6",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22"
+    },
+    {
+      "id": "pm-scrum-master-reconcile-trackers-3215-4217-3104",
+      "action": "Reconcile trackers: close or rewrite #3215; verify #4217 and #3104 against #4235 and #4145 and close if fixed; record SSO carves and supervised workers in sprint-status.yaml; merge duplicate KMP egress action-items",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "pm-devops for #3215",
+      "depends_on": [
+        "UNRESOLVED:pm-devops decision on #3215"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22"
     }
   ],
-  "generated": "2026-12-20T04:05:00Z"
+  "generated": "2026-12-22T04:13:30Z"
 }
