@@ -1030,3 +1030,52 @@ mod password_length_tests {
         assert!(issues.iter().any(|m| m.contains("at least 8 characters")));
     }
 }
+
+#[cfg(test)]
+mod login_account_enumeration_tests {
+    //! A registered SSO-only account (one with no local password hash) must
+    //! answer a login attempt with the EXACT same body as a wrong password.
+    //!
+    //! Returning a distinct message — the pre-fix `.ok_or("Account uses SSO
+    //! login")?` — turns the 401 into an account-existence oracle: an attacker
+    //! submitting candidate emails learns which ones are registered SSO
+    //! accounts from the differentiated response (and, because that arm
+    //! short-circuited before the Argon2 verify, from a timing side-channel
+    //! too). The behavioural fix shipped in #4133; these tests pin
+    //! `classify_login` — the DB-free decision `login` delegates to — so the
+    //! invariant can't silently regress again.
+    use super::UserHandler;
+
+    /// The generic body every credential rejection must share.
+    const GENERIC: &str = "Invalid email or password";
+
+    /// Core regression: an SSO-only account (`None`) and a wrong password
+    /// (`Some(Ok(false))`) must be byte-identical. This assertion FAILS against
+    /// the pre-#4133 handler, which returned the distinct "Account uses SSO
+    /// login" for the no-local-password path.
+    #[test]
+    fn sso_only_account_is_indistinguishable_from_wrong_password() {
+        let sso_only = UserHandler::classify_login(None);
+        let wrong_password = UserHandler::classify_login(Some(Ok(false)));
+
+        assert_eq!(sso_only, Err(GENERIC), "SSO-only must use the generic body");
+        assert_eq!(wrong_password, Err(GENERIC));
+        assert_eq!(
+            sso_only, wrong_password,
+            "an SSO-only account must reject with the same body as a wrong password"
+        );
+    }
+
+    /// A correct local password still succeeds, and a verify *task* failure is
+    /// a server error — deliberately NOT the generic credential body, so it
+    /// stays a non-enumerating outcome (the same string is returned for DB
+    /// errors, so it reveals nothing about the account).
+    #[test]
+    fn success_and_task_failure_are_unchanged() {
+        assert_eq!(UserHandler::classify_login(Some(Ok(true))), Ok(()));
+        assert_eq!(
+            UserHandler::classify_login(Some(Err("verify task panicked".to_string()))),
+            Err("Login failed"),
+        );
+    }
+}
