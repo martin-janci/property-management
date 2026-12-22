@@ -1797,24 +1797,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-reality-server-sso-redirect-backslash",
-      "action": "reality server sso redirect backslash",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d reality-server score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-21T16:26:23Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-07-16"
-      }
-    },
-    {
       "id": "code-review-reality-server-login-sso-account-enum",
       "action": "reality server login sso account enum",
       "owner_role": "pm-backend",
@@ -1830,60 +1812,6 @@
         "score": 1,
         "vector": "bug",
         "generated": "2026-07-16"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-invoice-mut-noerr",
-      "action": "ppt web ui invoice mut noerr",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-21T16:26:23Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-07-15"
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-paymatch-mut-noerr",
-      "action": "ppt web ui paymatch mut noerr",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-21T16:26:23Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-07-15"
-      }
-    },
-    {
-      "id": "code-review-reality-web-pricealert-mut-noerr",
-      "action": "reality web pricealert mut noerr",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-21T16:26:23Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": "2026-07-15"
       }
     },
     {
