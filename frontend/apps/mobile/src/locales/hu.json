@@ -247,6 +247,7 @@
     "queuedOnErrorMessage": "Nem sikerült elérni a kiszolgálót. A bejelentést elmentettük, és automatikusan szinkronizálódik, amint helyreáll a kapcsolat.",
     "offlineSubmitHint": "Jelenleg offline van — ezt a bejelentést elmentjük, és szinkronizáljuk, amint újra online lesz.",
     "submitButtonOffline": "Mentés és szinkronizálás később",
+    "submitFailed": "Nem sikerült elküldeni a bejelentést",
     "loadError": "A hibabejelentések nem tölthetők be",
     "emptyTitle": "Nem található hibabejelentés",
     "emptyText": "Minden probléma megoldva",

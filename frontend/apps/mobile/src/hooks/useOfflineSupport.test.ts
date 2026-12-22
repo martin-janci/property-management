@@ -700,4 +700,40 @@ describe('useOfflineSupport.processQueue — issue #1767', () => {
     // The exposed count agrees with what was persisted.
     expect(api.queuedActionsCount).toBe(2);
   });
+
+  it('(o) a queue-write failure is SURFACED (rejects), not swallowed, so the caller can alert the user', async () => {
+    // Regression for the silent swallow (code-review-mobile-rn-queue-swallow-error):
+    // `addToQueue` persists the action with `AsyncStorage.setItem`. If that
+    // write fails (device storage full / quota exceeded) the error used to be
+    // caught, logged with a dev-only `console.error`, and the promise resolved
+    // normally. The offline/sync queue path therefore reported success while
+    // the offline-created content was never persisted — ReportFaultScreen then
+    // showed "saved offline" and MeterReadingScreen's user-facing catch
+    // (`Alert('common.error', 'meters.submitFailed')`) was unreachable, so the
+    // resident lost a fault report / meter reading with no signal. The write
+    // failure must propagate to the awaiting caller.
+    await mountHook();
+
+    // Reject exactly the next persistence write (the QUEUE_KEY setItem inside
+    // addToQueue); the read via getQueuedActions still succeeds.
+    const asyncStorage = jest.requireMock('@react-native-async-storage/async-storage') as {
+      setItem: jest.Mock;
+    };
+    asyncStorage.setItem.mockRejectedValueOnce(new Error('storage write failed'));
+
+    await act(async () => {
+      await expect(
+        api.addToQueue({
+          type: 'CREATE',
+          endpoint: '/api/v1/faults',
+          method: 'POST',
+          body: { title: 'lost-if-swallowed' },
+        })
+      ).rejects.toThrow('storage write failed');
+    });
+
+    // Nothing was persisted — and crucially the failure did not resolve as a
+    // false success.
+    expect(readQueue()).toHaveLength(0);
+  });
 });

@@ -247,6 +247,7 @@
     "queuedOnErrorMessage": "Der Server war nicht erreichbar. Ihre Meldung wurde gespeichert und wird automatisch synchronisiert, sobald die Verbindung wiederhergestellt ist.",
     "offlineSubmitHint": "Sie sind offline — diese Meldung wird gespeichert und synchronisiert, sobald Sie wieder online sind.",
     "submitButtonOffline": "Speichern und später synchronisieren",
+    "submitFailed": "Meldung konnte nicht gesendet werden",
     "loadError": "Störungsmeldungen konnten nicht geladen werden",
     "emptyTitle": "Keine Störungsmeldungen gefunden",
     "emptyText": "Alle Probleme wurden behoben",

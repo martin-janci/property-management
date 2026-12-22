@@ -247,6 +247,7 @@
     "queuedOnErrorMessage": "Nepodarilo sa spojiť so serverom. Hlásenie bolo uložené a automaticky sa zosynchronizuje po obnovení pripojenia.",
     "offlineSubmitHint": "Ste offline — hlásenie sa uloží a zosynchronizuje po obnovení pripojenia.",
     "submitButtonOffline": "Uložiť a zosynchronizovať neskôr",
+    "submitFailed": "Nepodarilo sa odoslať hlásenie",
     "loadError": "Nepodarilo sa načítať poruchy",
     "emptyTitle": "Nenašli sa žiadne poruchy",
     "emptyText": "Všetky problémy boli vyriešené",

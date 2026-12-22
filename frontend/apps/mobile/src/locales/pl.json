@@ -247,6 +247,7 @@
     "queuedOnErrorMessage": "Nie udało się połączyć z serwerem. Zgłoszenie zostało zapisane i zsynchronizuje się automatycznie po przywróceniu połączenia.",
     "offlineSubmitHint": "Jesteś offline — to zgłoszenie zostanie zapisane i zsynchronizowane po ponownym połączeniu.",
     "submitButtonOffline": "Zapisz i zsynchronizuj później",
+    "submitFailed": "Nie udało się wysłać zgłoszenia",
     "loadError": "Nie można załadować usterek",
     "emptyTitle": "Nie znaleziono usterek",
     "emptyText": "Wszystkie problemy zostały rozwiązane",

@@ -247,6 +247,7 @@
     "queuedOnErrorMessage": "We couldn't reach the server. Your report was saved and will sync automatically when the connection is restored.",
     "offlineSubmitHint": "You're offline — this report will be saved and synced when you reconnect.",
     "submitButtonOffline": "Save & sync later",
+    "submitFailed": "Failed to submit report",
     "loadError": "Couldn't load faults",
     "emptyTitle": "No faults found",
     "emptyText": "All issues have been addressed",
