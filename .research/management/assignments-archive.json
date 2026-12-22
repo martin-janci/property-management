@@ -19399,6 +19399,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-invoice-mut-noerr",
+      "branch": "auto-impl/code-review-ppt-web-ui-invoice-mut-noerr-7239f7cc",
+      "status": "failed",
+      "claimed_at": "2026-12-22T06:34:38Z",
+      "last_updated": "2026-12-22T06:39:50Z",
+      "status_changed_at": "2026-12-22T06:39:50Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=done no-op: finding already fixed on dev (createMutation/deleteMutation onError via parseApiError) by #2631 & #3211; stale 2026-07-15 signal",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-invoice-qty-price-nan",
       "branch": "auto-impl/code-review-ppt-web-ui-invoice-qty-price-1ca3fd9a",
       "status": "merged",
@@ -20264,6 +20288,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-12T16:37:37Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-paymatch-mut-noerr",
+      "branch": "auto-impl/code-review-ppt-web-ui-paymatch-mut-noer-a948456f",
+      "status": "failed",
+      "claimed_at": "2026-12-22T06:34:38Z",
+      "last_updated": "2026-12-22T06:40:04Z",
+      "status_changed_at": "2026-12-22T06:40:04Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked no-op: all 3 mutations already have onError+isError banners on dev (#3970/#3373) with error-path test; stale pre-#3970 signal; empty diff",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-ppt-web-ui-payment-match-silent-fail",
@@ -24752,6 +24800,30 @@
       "merge_attempted_at": "2026-08-31T16:30:46Z"
     },
     {
+      "task_id": "code-review-reality-server-sso-redirect-backslash",
+      "branch": "auto-impl/code-review-reality-server-sso-redirect-14cbd325",
+      "status": "failed",
+      "claimed_at": "2026-12-22T06:34:38Z",
+      "last_updated": "2026-12-22T07:15:22Z",
+      "status_changed_at": "2026-12-22T07:15:22Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked no-op: backslash open-redirect already remediated on dev in #2758 (normalizes backslash + strips control chars) with passing regression tests; SSO module refactored to sso/ dir #4000/#4179; empty diff; stale 2026-07-16 signal",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-reality-server-sso-redirect-backslash-openredirect",
       "branch": "auto-impl/code-review-reality-server-sso-redirect-3ca4bc49",
       "status": "merged",
@@ -27747,6 +27819,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-10-05T10:31:30Z"
+    },
+    {
+      "task_id": "code-review-reality-web-pricealert-mut-noerr",
+      "branch": "auto-impl/code-review-reality-web-pricealert-mut-n-0824db71",
+      "status": "failed",
+      "claimed_at": "2026-12-22T06:34:38Z",
+      "last_updated": "2026-12-22T06:39:50Z",
+      "status_changed_at": "2026-12-22T06:39:50Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=blocked no-op: mark-read error handling already shipped on dev (#3021 + #3921) with test; stale 2026-07-15 signal",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-reality-web-pricealerts-raw-err-log",
@@ -50529,5 +50625,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-21T22:35:50Z"
+  "archived_at": "2026-12-22T07:15:36Z"
 }
