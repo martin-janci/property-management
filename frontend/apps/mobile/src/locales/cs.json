@@ -247,6 +247,7 @@
     "queuedOnErrorMessage": "Nepodařilo se spojit se serverem. Hlášení bylo uloženo a automaticky se synchronizuje po obnovení připojení.",
     "offlineSubmitHint": "Jste offline — hlášení se uloží a synchronizuje po obnovení připojení.",
     "submitButtonOffline": "Uložit a synchronizovat později",
+    "submitFailed": "Nepodařilo se odeslat hlášení",
     "loadError": "Nepodařilo se načíst závady",
     "emptyTitle": "Nebyly nalezeny žádné závady",
     "emptyText": "Všechny problémy byly vyřešeny",

@@ -386,4 +386,42 @@ describe('ReportFaultScreen', () => {
       expect.any(Array)
     );
   });
+
+  it('surfaces an error alert when the offline enqueue fails (no silent loss)', async () => {
+    // addToQueue now propagates a storage-write failure instead of swallowing
+    // it (code-review-mobile-rn-queue-swallow-error). The offline branch must
+    // surface that to the reporter rather than leaving an unhandled rejection
+    // with no feedback — the report was NOT saved.
+    setConnectivity(false);
+    addToQueue.mockRejectedValueOnce(new Error('QuotaExceededError'));
+    await renderScreen();
+    await fillValidForm();
+
+    await fireEvent.press(screen.getByText('faults.submitButtonOffline'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith('common.error', 'faults.submitFailed')
+    );
+    // No false "queued" success alert when the write actually failed.
+    expect(alertSpy).not.toHaveBeenCalledWith(
+      'faults.queuedTitle',
+      expect.anything(),
+      expect.anything()
+    );
+  });
+
+  it('surfaces an error alert when the online-fallback enqueue also fails', async () => {
+    // Online request fails mid-flight → fall back to the queue; if that enqueue
+    // also fails it must alert, not re-throw into an unhandled rejection.
+    mockApiRequest.mockRejectedValueOnce(new Error('network down'));
+    addToQueue.mockRejectedValueOnce(new Error('QuotaExceededError'));
+    await renderScreen();
+    await fillValidForm();
+
+    await fireEvent.press(screen.getByText('faults.submitButton'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith('common.error', 'faults.submitFailed')
+    );
+  });
 });

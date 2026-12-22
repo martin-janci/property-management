@@ -382,10 +382,23 @@ export function ReportFaultScreen({ onSuccess, onCancel }: ReportFaultScreenProp
         return;
       }
 
-      const created = await apiRequest<CreateFaultResult>('/api/v1/faults', {
-        method: 'POST',
-        body: payload,
-      });
+      let created: CreateFaultResult;
+      try {
+        created = await apiRequest<CreateFaultResult>('/api/v1/faults', {
+          method: 'POST',
+          body: payload,
+        });
+      } catch (requestError) {
+        // The request failed mid-flight. We can't tell a dropped connection
+        // from a server error here, so queue for replay: a transient/5xx error
+        // retries on reconnect, and a genuine 4xx is dropped by the queue (it
+        // marks 4xx permanent) instead of looping. The idempotency key
+        // guarantees that if the fault was in fact created, the replay won't
+        // duplicate it. A failure to enqueue is handled by the outer catch.
+        await queueForLater(payload, t('faults.queuedOnErrorMessage'));
+        void requestError;
+        return;
+      }
       // Refresh the faults list so the new report shows on return.
       queryClient.invalidateQueries({ queryKey: ['faults', 'list'] });
       // The key has been consumed; a subsequent report gets a fresh one.
@@ -394,12 +407,14 @@ export function ReportFaultScreen({ onSuccess, onCancel }: ReportFaultScreenProp
       // then alert with the real outcome (issue #2999).
       await finishOnlineCreate(created.id);
     } catch (error) {
-      // The request failed mid-flight. We can't tell a dropped connection from
-      // a server error here, so queue for replay: a transient/5xx error retries
-      // on reconnect, and a genuine 4xx is dropped by the queue (it marks 4xx
-      // permanent) instead of looping. The idempotency key guarantees that if
-      // the fault was in fact created, the replay won't duplicate it.
-      await queueForLater(payload, t('faults.queuedOnErrorMessage'));
+      // Persisting the create to the offline replay queue failed (e.g. an
+      // AsyncStorage write error — device storage full / quota exceeded). This
+      // path became reachable once addToQueue stopped swallowing write failures
+      // (code-review-mobile-rn-queue-swallow-error); it fires on both the
+      // offline branch and the online mid-flight-error fallback above. Surface
+      // it to the reporter instead of leaving an unhandled rejection with no
+      // user feedback (onPress doesn't await). Mirrors MeterReadingScreen.
+      Alert.alert(t('common.error'), t('faults.submitFailed'));
       void error;
     } finally {
       setIsSubmitting(false);
