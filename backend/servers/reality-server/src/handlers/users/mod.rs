@@ -321,13 +321,43 @@ impl UserHandler {
         RegistrationResult::Success(portal_user)
     }
 
+    /// Generic credential-rejection body shared by every wrong-credential
+    /// outcome of [`Self::login`]: unknown email, wrong password, AND an
+    /// SSO-only account with no local password. Keeping all three byte-identical
+    /// is what stops the 401 from disclosing which emails are registered or how
+    /// an account signs in (account-enumeration oracle).
+    const INVALID_CREDENTIALS: &str = "Invalid email or password";
+
+    /// Map a login attempt's Argon2 verification result to an outcome message.
+    /// Factored out (DB-free) so the account-enumeration invariant is
+    /// unit-testable without a Postgres pool — mirroring the
+    /// [`route_password_reset`] split used for the reset-timing fix.
+    ///
+    /// `verified` is:
+    /// - `Some(Ok(true))`  — local password matched → success;
+    /// - `Some(Ok(false))` — local password did not match → generic rejection;
+    /// - `None`            — the account has no local password (SSO-only). It
+    ///   MUST reject with the SAME generic body as a wrong password, or the
+    ///   response enumerates which emails are registered SSO accounts;
+    /// - `Some(Err(_))`    — the Argon2 verify *task* failed → server error
+    ///   ("Login failed"), which is NOT a credential signal: it is also
+    ///   returned for DB errors, so it can't be used to enumerate accounts.
+    fn classify_login(verified: Option<Result<bool, String>>) -> Result<(), &'static str> {
+        match verified {
+            Some(Ok(true)) => Ok(()),
+            Some(Ok(false)) => Err(Self::INVALID_CREDENTIALS),
+            None => Err(Self::INVALID_CREDENTIALS),
+            Some(Err(_)) => Err("Login failed"),
+        }
+    }
+
     /// Login with email/password.
     pub async fn login(&self, email: &str, password: &str) -> Result<PortalUser, &'static str> {
         // Find user by email
         // Bound the Argon2 input (see `MAX_PASSWORD_BYTES`); no stored
         // password can be longer, so this is simply a wrong credential.
         if password.len() > MAX_PASSWORD_BYTES {
-            return Err("Invalid email or password");
+            return Err(Self::INVALID_CREDENTIALS);
         }
 
         let user = match self.repo.find_user_by_email(email.trim()).await {
@@ -338,7 +368,7 @@ impl UserHandler {
                 // same cost here — otherwise response latency reveals whether
                 // the email is registered.
                 let _ = std::hint::black_box(Self::hash_password_blocking(password).await);
-                return Err("Invalid email or password");
+                return Err(Self::INVALID_CREDENTIALS);
             }
             Err(_) => return Err("Login failed"),
         };
@@ -346,17 +376,19 @@ impl UserHandler {
         // Check password. An SSO-only account has no local password; answer
         // with the SAME generic message and timing as a wrong password so the
         // response does not disclose that the account exists (or how it signs
-        // in).
-        let Some(password_hash) = user.password_hash.as_ref() else {
-            let _ = std::hint::black_box(Self::hash_password_blocking(password).await);
-            return Err("Invalid email or password");
+        // in). Burn an equivalent Argon2 cost on the no-password path, then let
+        // `classify_login` collapse both to the shared generic body.
+        let verified = match user.password_hash.as_ref() {
+            Some(password_hash) => {
+                Some(Self::verify_password_blocking(password, password_hash).await)
+            }
+            None => {
+                let _ = std::hint::black_box(Self::hash_password_blocking(password).await);
+                None
+            }
         };
 
-        match Self::verify_password_blocking(password, password_hash).await {
-            Ok(true) => Ok(user),
-            Ok(false) => Err("Invalid email or password"),
-            Err(_) => Err("Login failed"),
-        }
+        Self::classify_login(verified).map(|()| user)
     }
 
     /// Create or update user from PM SSO.
@@ -996,5 +1028,54 @@ mod password_length_tests {
         assert!(pw.len() > 8);
         let issues = UserHandler::validate_password(pw).unwrap_err();
         assert!(issues.iter().any(|m| m.contains("at least 8 characters")));
+    }
+}
+
+#[cfg(test)]
+mod login_account_enumeration_tests {
+    //! A registered SSO-only account (one with no local password hash) must
+    //! answer a login attempt with the EXACT same body as a wrong password.
+    //!
+    //! Returning a distinct message — the pre-fix `.ok_or("Account uses SSO
+    //! login")?` — turns the 401 into an account-existence oracle: an attacker
+    //! submitting candidate emails learns which ones are registered SSO
+    //! accounts from the differentiated response (and, because that arm
+    //! short-circuited before the Argon2 verify, from a timing side-channel
+    //! too). The behavioural fix shipped in #4133; these tests pin
+    //! `classify_login` — the DB-free decision `login` delegates to — so the
+    //! invariant can't silently regress again.
+    use super::UserHandler;
+
+    /// The generic body every credential rejection must share.
+    const GENERIC: &str = "Invalid email or password";
+
+    /// Core regression: an SSO-only account (`None`) and a wrong password
+    /// (`Some(Ok(false))`) must be byte-identical. This assertion FAILS against
+    /// the pre-#4133 handler, which returned the distinct "Account uses SSO
+    /// login" for the no-local-password path.
+    #[test]
+    fn sso_only_account_is_indistinguishable_from_wrong_password() {
+        let sso_only = UserHandler::classify_login(None);
+        let wrong_password = UserHandler::classify_login(Some(Ok(false)));
+
+        assert_eq!(sso_only, Err(GENERIC), "SSO-only must use the generic body");
+        assert_eq!(wrong_password, Err(GENERIC));
+        assert_eq!(
+            sso_only, wrong_password,
+            "an SSO-only account must reject with the same body as a wrong password"
+        );
+    }
+
+    /// A correct local password still succeeds, and a verify *task* failure is
+    /// a server error — deliberately NOT the generic credential body, so it
+    /// stays a non-enumerating outcome (the same string is returned for DB
+    /// errors, so it reveals nothing about the account).
+    #[test]
+    fn success_and_task_failure_are_unchanged() {
+        assert_eq!(UserHandler::classify_login(Some(Ok(true))), Ok(()));
+        assert_eq!(
+            UserHandler::classify_login(Some(Err("verify task panicked".to_string()))),
+            Err("Login failed"),
+        );
     }
 }
