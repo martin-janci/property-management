@@ -95,15 +95,15 @@
     {
       "task_id": "pm-scrum-master-finish-sso-decomposition-mod-rs",
       "branch": "auto-impl/pm-scrum-master-finish-sso-decomposition-7c0d143f",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-22T06:34:38Z",
-      "last_updated": "2026-12-22T06:34:38Z",
-      "status_changed_at": "2026-12-22T06:34:38Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-22T07:18:27Z",
+      "status_changed_at": "2026-12-22T07:18:27Z",
+      "pr_number": 4253,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4253",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4253 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=sso/mod.rs 657->94 nbnc via web/session_mgmt/exchange submodules (byte-identical move); fmt+clippy+all unit+SSO tests green; cargo-test nonzero ONLY from 3 pre-existing DB integ tests (no DATABASE_URL in cloud), orthogonal to diff",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": null,
@@ -141,5 +141,5 @@
       "quarantine_reason": null
     }
   ],
-  "generated": "2026-12-22T07:16:05Z"
+  "generated": "2026-12-22T07:18:27Z"
 }
