@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-22T14:31:28Z",
+  "archived_at": "2026-12-22T22:34:17Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -25405,6 +25405,30 @@
       }
     },
     {
+      "id": "code-review-reality-server-view-no-visibility-gate",
+      "action": "reality server view no visibility gate",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-15"
+      },
+      "manual_reconciled": {
+        "reason": "landed-on-dev-verified",
+        "evidence": "backend/servers/reality-server/src/routes/listings.rs:1096 record_view now gates on status=active (EXISTS probe) + error-logged track_view; test view_beacon_burst_from_one_ip_trips_rate_limit present",
+        "verified_by": "dispatcher-run 2026-12-22",
+        "at": "2026-12-22T22:33:38Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-account-edit-wrong-locale-strings",
       "action": "reality web account edit wrong locale strings",
       "owner_role": "pm-backend",
@@ -42913,6 +42937,24 @@
       "evidence": [
         "resolved: PR #3719 merged 2026-11-22 — guard WS token-in-URL strip covers every ppt-web opener"
       ]
+    },
+    {
+      "id": "pm-frontend-fix-4249-unhandled-rejection",
+      "action": "Fix #4249 before marking it ready: in apps/mobile/src/screens/faults/ReportFaultScreen.tsx handle a rejected queueForLater with a user-facing alert on both the offline path (line 381) and the request-failure fallback (line 402), and add a screen test",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22",
+      "first_open_at": "2026-12-22T16:30:06Z",
+      "manual_reconciled": {
+        "reason": "landed-on-dev-verified",
+        "evidence": "frontend/apps/mobile/src/screens/faults/ReportFaultScreen.tsx:398,409 rejected queueForLater surfaced via outer catch alert; test ReportFaultScreen.test.tsx:390 surfaces an error alert when the offline enqueue fails",
+        "verified_by": "dispatcher-run 2026-12-22",
+        "at": "2026-12-22T22:33:38Z"
+      }
     },
     {
       "id": "pm-frontend-mobile-rn-lint-gates-adopt-2026-10-28",
