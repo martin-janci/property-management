@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-21T14:35:02Z",
+  "archived_at": "2026-12-22T00:28:24Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -10283,6 +10283,31 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-announcements-i18n",
+      "action": "mobile rn announcements i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d mobile-rn score=2 vector=bug) | gc1-reconcile 2026-12-22T00:27:02Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-14"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4250,
+        "merged_at": "2026-12-21T22:34:22Z",
+        "at": "2026-12-22T00:27:02Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-auth-restore-stale-token",
       "action": "mobile-rn: the cold-start initialize() effect reads the stored access token (SecureSto...",
       "owner_role": "pm-backend",
@@ -12553,6 +12578,31 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-voice-module-no-tests",
+      "action": "mobile rn voice module no tests",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d mobile-rn score=1 vector=test) | gc1-reconcile 2026-12-22T00:27:02Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "test",
+        "generated": "2026-07-14"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4251,
+        "merged_at": "2026-12-21T22:34:29Z",
+        "at": "2026-12-22T00:27:02Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-voice-module-unwired",
       "action": "mobile rn voice module unwired",
       "owner_role": "pm-tech-lead",
@@ -13709,6 +13759,31 @@
         "generated": "2026-08-10T00:00:00Z"
       },
       "last_updated": "2026-11-25T12:40:19Z"
+    },
+    {
+      "id": "code-review-ppt-web-core-auth-stale-token-init",
+      "action": "ppt web core auth stale token init",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-22T00:27:02Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-15"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-22T00:27:02Z"
+      }
     },
     {
       "id": "code-review-ppt-web-core-authctx-init-stale-role",
@@ -15140,6 +15215,31 @@
         "merged_pr": 3547,
         "merged_at": "2026-11-15T12:33:05Z",
         "at": "2026-11-15T14:26:21Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-nav-aria-no-i18n",
+      "action": "ppt web core nav aria no i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-core score=1 vector=bug) | gc1-reconcile 2026-12-22T00:27:02Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-15"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-22T00:27:02Z"
       }
     },
     {
@@ -18930,6 +19030,31 @@
         "merged_pr": 2884,
         "merged_at": "2026-08-30T04:38:30Z",
         "at": "2026-08-30T06:23:27Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-filedispute-t-shadow-i18n",
+      "action": "ppt web ui filedispute t shadow i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-21T16:26:23Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2026-12-22T00:27:02Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T16:26:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-16"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-22T00:27:02Z"
       }
     },
     {
