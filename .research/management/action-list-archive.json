@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-23T00:43:15Z",
+  "archived_at": "2026-12-23T20:30:15Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -44502,6 +44502,27 @@
       }
     },
     {
+      "id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry1",
+      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner [retry 1/2 of failed pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-22T22:35:26Z (retry_of=pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T06:40:30Z) | gc1-reconcile 2026-12-23T20:24:39Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:26Z",
+      "retry_of": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-23T20:24:39Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-dispatcher-sweep-after-ci-green-2026-12-07",
       "action": "[CASCADED-DROP: depends_on pm-scrum-master-merge-4024-dup-migration-2026-12-07 terminal-failed] After #4024 merges and CI is green, trigger a dispatcher rebase+merge sweep across the 6 review-state PRs; re-run reviewer on #4010 (voice-webhook RLS no-release-on-error) as the first security-critical merge",
       "owner_role": "pm-scrum-master",
@@ -50890,6 +50911,27 @@
       }
     },
     {
+      "id": "stalled-review-pr-3443-retry1",
+      "action": "stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle) [retry 1/2 of failed stalled-review-pr-3443]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T04:26:52Z (retry_of=stalled-review-pr-3443 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T02:53:00Z) | gc1-reconcile 2026-12-23T20:24:39Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T04:26:52Z",
+      "retry_of": "stalled-review-pr-3443",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-23T20:24:39Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-3444",
       "action": "stalled review: PR #3444 chore(deps) bump jsonwebtoken 10.4.0->11.1.0 (18d idle)",
       "owner_role": "pm-tech-lead",
@@ -51045,6 +51087,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T16:26:54Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3634-retry1",
+      "action": "stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle) [retry 1/2 of failed stalled-review-pr-3634]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T06:31:00Z (retry_of=stalled-review-pr-3634 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T14:36:00Z) | gc1-reconcile 2026-12-23T20:24:39Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T06:31:00Z",
+      "retry_of": "stalled-review-pr-3634",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-23T20:24:39Z"
       }
     },
     {

@@ -1727,34 +1727,6 @@
       "retry_round": 1
     },
     {
-      "id": "stalled-review-pr-3443-retry1",
-      "action": "stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle) [retry 1/2 of failed stalled-review-pr-3443]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-21T04:26:52Z (retry_of=stalled-review-pr-3443 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T02:53:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-21T04:26:52Z",
-      "retry_of": "stalled-review-pr-3443",
-      "retry_round": 1
-    },
-    {
-      "id": "stalled-review-pr-3634-retry1",
-      "action": "stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle) [retry 1/2 of failed stalled-review-pr-3634]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-21T06:31:00Z (retry_of=stalled-review-pr-3634 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T14:36:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-21T06:31:00Z",
-      "retry_of": "stalled-review-pr-3634",
-      "retry_round": 1
-    },
-    {
       "id": "stalled-review-pr-3272-retry1",
       "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle) [retry 1/2 of failed stalled-review-pr-3272]",
       "owner_role": "pm-devops",
@@ -1837,20 +1809,6 @@
       "first_open_at": "2026-12-22T00:28:08Z",
       "retry_of": "code-review-reality-server-realtors-err-string-status",
       "retry_round": 1
-    },
-    {
-      "id": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22-retry2",
-      "action": "Land the 2026-12-01 i18n warn→error lint-flip burn-down: merge or close the 10+ open `code-review-*-i18n-retry1` items + drafts #3676/#3677 within 9 days [retry 2/2 of failed pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-22T00:28:08Z (retry_of=pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T06:45:30Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-22T00:28:08Z",
-      "retry_of": "pm-scrum-master-land-the-2026-12-01-i18n-warn-error-lint-flip-burn-down-merg-2026-11-22",
-      "retry_round": 2
     },
     {
       "id": "stalled-review-pr-3447-retry1",
@@ -2149,20 +2107,6 @@
       "retry_of": "test-gap-pr-3900-no-regression-test",
       "retry_round": 2,
       "last_updated": "2026-12-23T08:32:18Z"
-    },
-    {
-      "id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry1",
-      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner [retry 1/2 of failed pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-22T22:35:26Z (retry_of=pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T06:40:30Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-22T22:35:26Z",
-      "retry_of": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
-      "retry_round": 1
     }
   ],
   "generated": "2026-12-22T04:13:30Z"
