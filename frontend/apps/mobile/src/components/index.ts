@@ -1,3 +1,4 @@
+export { ErrorBoundary } from './ErrorBoundary';
 export { LanguageSwitcher } from './LanguageSwitcher';
 export type { MoreMenuProps } from './MoreMenu';
 export { MoreMenu } from './MoreMenu';

@@ -508,7 +508,12 @@
     "pleaseEnterDescription": "Kerem adjon meg leirast",
     "invalidEmailFormat": "Kerem adjon meg ervenyes e-mail cimet",
     "nothingToSave": "Nincs mit menteni",
-    "unknown": "Ismeretlen hiba"
+    "unknown": "Ismeretlen hiba",
+    "errorBoundary": {
+      "title": "Valami hiba történt",
+      "message": "Az alkalmazásban váratlan hiba lépett fel. Próbálja újra, és ha a probléma továbbra is fennáll, forduljon az ügyfélszolgálathoz.",
+      "retry": "Újrapróbálkozás"
+    }
   },
   "offline": {
     "title": "Offline",

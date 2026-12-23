@@ -508,7 +508,12 @@
     "pleaseEnterDescription": "Please enter a description",
     "invalidEmailFormat": "Please enter a valid email address",
     "nothingToSave": "Nothing to save",
-    "unknown": "Unknown error"
+    "unknown": "Unknown error",
+    "errorBoundary": {
+      "title": "Something went wrong",
+      "message": "The app ran into an unexpected problem. You can try again, and if it keeps happening, please contact support.",
+      "retry": "Try again"
+    }
   },
   "offline": {
     "title": "You are offline",

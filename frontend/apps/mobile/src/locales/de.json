@@ -508,7 +508,12 @@
     "pleaseEnterDescription": "Bitte geben Sie eine Beschreibung ein",
     "invalidEmailFormat": "Bitte geben Sie eine gultige E-Mail-Adresse ein",
     "nothingToSave": "Nichts zu speichern",
-    "unknown": "Unbekannter Fehler"
+    "unknown": "Unbekannter Fehler",
+    "errorBoundary": {
+      "title": "Etwas ist schiefgelaufen",
+      "message": "In der App ist ein unerwartetes Problem aufgetreten. Versuchen Sie es erneut, und wenn das Problem weiterhin besteht, wenden Sie sich an den Support.",
+      "retry": "Erneut versuchen"
+    }
   },
   "offline": {
     "title": "Sie sind offline",
