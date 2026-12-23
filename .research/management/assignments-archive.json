@@ -41040,6 +41040,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "pm-devops-unblock-mobile-native-cloud-builds",
+      "branch": "auto-impl/pm-devops-unblock-mobile-native-cloud-bu-6d9c0b77",
+      "status": "failed",
+      "claimed_at": "2026-12-23T06:29:57Z",
+      "last_updated": "2026-12-23T06:36:03Z",
+      "status_changed_at": "2026-12-23T06:36:03Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=none status=blocked specialist=generic scope_drift=false code_reuse_warn=none note=operator-only infra per #2652: real KMP unblock is Option 1 (whitelist dl.google.com:443 on cloud-runner proxy) or Option 2 (wire ppt-bridge MCP) — no in-repo PR can resolve; runbook track3-mobile-native-rescope-out.md already rescoped Track 3 out. Needs operator to open a fresh OPEN infra tracking issue (owner+date).",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-devops-unblock-mobile-rn-jest-expo-version-rot",
       "branch": "auto-impl/pm-devops-unblock-mobile-rn-jest-expo-ve-247cc3c3",
       "status": "merged",
@@ -50717,5 +50739,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-23T00:43:05Z"
+  "archived_at": "2026-12-23T06:36:03Z"
 }

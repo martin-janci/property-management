@@ -8,7 +8,7 @@
       "priority": "high",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "in-progress",
       "deadline": null,
       "source": "pm-analysis 2026-08-31 (carried)",
       "first_open_at": "2026-08-31T03:10:00Z",
