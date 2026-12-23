@@ -14,9 +14,11 @@
  * only. `WidgetDataProvider` is constructed with a dummy base URL and never hits
  * the network in these cases.
  */
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-import type { WidgetDeepLink, WidgetType } from './types';
+import { WIDGET_CONFIG_KEY } from '../services/localCacheKeys';
+import type { WidgetConfig, WidgetDeepLink, WidgetType } from './types';
 import { WidgetBridge } from './WidgetBridge';
 
 const ALL_WIDGET_TYPES: WidgetType[] = [
@@ -119,6 +121,70 @@ describe('WidgetBridge.getAvailableWidgetTypes', () => {
         expect(ALL_SIZES.has(size)).toBe(true);
       }
     }
+  });
+});
+
+describe('WidgetBridge.configureWidget rollback', () => {
+  // The AsyncStorage jest mock (src/test/setup.ts) is a set of bare `jest.fn()`
+  // stubs with no persistence, so back it with an in-memory store for these
+  // cases — this lets `saveWidgetConfig` / `getAllWidgetConfigs` /
+  // `removeWidgetConfig` behave like the real device storage.
+  const mockedGetItem = AsyncStorage.getItem as jest.Mock;
+  const mockedSetItem = AsyncStorage.setItem as jest.Mock;
+  let store: Record<string, string>;
+  let originalFetch: typeof globalThis.fetch;
+
+  const CONFIG: WidgetConfig = {
+    id: 'widget-notifications-rollback',
+    type: 'notifications_count',
+    size: 'small',
+    refreshInterval: 15,
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    store = {};
+    mockedGetItem.mockImplementation(async (key: string) => store[key] ?? null);
+    mockedSetItem.mockImplementation(async (key: string, value: string) => {
+      store[key] = value;
+    });
+    originalFetch = globalThis.fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it('leaves no persisted config when the initial fetch fails', async () => {
+    // fetchWidgetData → apiRequest → fetch rejects, so configureWidget throws
+    // after it has already persisted the config.
+    globalThis.fetch = jest
+      .fn()
+      .mockRejectedValue(new Error('network down')) as unknown as typeof fetch;
+
+    const bridge = makeBridge();
+
+    await expect(bridge.configureWidget(CONFIG)).rejects.toThrow('network down');
+
+    // The orphan config must have been rolled back: nothing persisted, and the
+    // config store holds no entry for it (either unset or an empty list).
+    expect(await bridge.getAllConfigs()).toEqual([]);
+    const persisted = store[WIDGET_CONFIG_KEY];
+    expect(persisted === undefined ? [] : JSON.parse(persisted)).toEqual([]);
+  });
+
+  it('persists the config when configuration succeeds', async () => {
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ groups: [], totalUnread: 0 }),
+    }) as unknown as typeof fetch;
+
+    const bridge = makeBridge();
+
+    await bridge.configureWidget(CONFIG);
+
+    expect(await bridge.getAllConfigs()).toEqual([CONFIG]);
   });
 });
 
