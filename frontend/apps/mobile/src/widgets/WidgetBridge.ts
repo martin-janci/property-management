@@ -75,19 +75,48 @@ export class WidgetBridge {
 
   /**
    * Configure a new widget.
+   *
+   * Persistence is all-or-nothing: the config is written up front (so the
+   * fetch/cache/native steps can read it back), but if any later step throws
+   * the persisted config is rolled back to its prior state. Without this a
+   * failed fetch (offline, auth expiry, API 5xx) or a failed native register
+   * would leave an orphan config in storage that no widget renders from and
+   * that `updateAllWidgets` keeps retrying forever.
    */
   async configureWidget(config: WidgetConfig): Promise<void> {
+    // Snapshot the prior state for this id so a failure can be undone:
+    // `undefined` means the widget is brand new (roll back by removing it),
+    // otherwise restore the previous config verbatim.
+    const existingConfigs = await this.dataProvider.getAllWidgetConfigs();
+    const priorConfig = existingConfigs.find((c) => c.id === config.id);
+
     // Save configuration
     await this.dataProvider.saveWidgetConfig(config);
 
-    // Fetch and cache initial data
-    const data = await this.dataProvider.fetchWidgetData(config);
-    await this.dataProvider.cacheWidgetData(config.id, data);
+    try {
+      // Fetch and cache initial data
+      const data = await this.dataProvider.fetchWidgetData(config);
+      await this.dataProvider.cacheWidgetData(config.id, data);
 
-    // Register for background updates
-    if (NativeWidget) {
-      await NativeWidget.registerForUpdates(config.id, config.refreshInterval);
-      await NativeWidget.refreshWidget(config.id, JSON.stringify(data));
+      // Register for background updates
+      if (NativeWidget) {
+        await NativeWidget.registerForUpdates(config.id, config.refreshInterval);
+        await NativeWidget.refreshWidget(config.id, JSON.stringify(data));
+      }
+    } catch (error) {
+      // Roll back the persisted config so no orphan is left behind. Guard the
+      // rollback itself so a storage failure here can't mask the original
+      // error that the caller needs to see.
+      try {
+        if (priorConfig) {
+          await this.dataProvider.saveWidgetConfig(priorConfig);
+        } else {
+          await this.dataProvider.removeWidgetConfig(config.id);
+        }
+      } catch {
+        // Best-effort rollback; surface the original failure below.
+      }
+      throw error;
     }
   }
 
