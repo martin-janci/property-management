@@ -2464,6 +2464,48 @@ mod tests {
         );
     }
 
+    // ---- portal webhook base-URL resolution: slash-only / whitespace edges ----
+    //
+    // No-regression coverage for PR #3900 that the shipped tests leave open.
+    // The fix resolves the base URL as
+    //   raw.map(|s| s.trim().trim_end_matches('/')).filter(|s| !s.is_empty())
+    // so two misconfiguration shapes collapse to empty and MUST fail closed:
+    //   (a) a value made only of slashes ("/", "//", "///"), and
+    //   (b) whitespace wrapping such a value ("  //  ").
+    // The pre-#3900 handler used `unwrap_or_else` and would have accepted a set
+    // value verbatim — e.g. API_BASE_URL="/" yields a host-less webhook URL
+    // ("//api/v1/...") that still gets published to the external portal
+    // provider. The shipped tests only cover None / "" / "   " / "\t\n" and a
+    // single trailing-slash trim, so these slash-collapse and whitespace-trim
+    // cases are the genuinely additive guard here.
+
+    #[test]
+    fn webhook_base_url_rejects_slash_only_values() {
+        // A base URL that is nothing but slashes has no host once the trailing
+        // slashes are trimmed — it must fail closed, never produce a relative,
+        // host-less webhook callback URL for the external provider.
+        for raw in ["/", "//", "///", "  //  ", "\t/\n"] {
+            let (status, body) = resolve_webhook_base_url(Some(raw.to_string()))
+                .expect_err("slash-only base URL must fail closed");
+            assert_eq!(
+                status,
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "slash-only base URL {raw:?} must fail closed with 500"
+            );
+            assert_eq!(body.0.code, "CONFIG_ERROR");
+        }
+    }
+
+    #[test]
+    fn webhook_base_url_trims_surrounding_whitespace_on_configured_value() {
+        // A real value wrapped in whitespace is accepted and normalised (the
+        // fix's leading `.trim()`), so the published webhook URL has a clean
+        // host with no stray spaces.
+        let got = resolve_webhook_base_url(Some("  https://api.ppt.example.org  ".to_string()))
+            .expect("a whitespace-wrapped configured base URL must be accepted");
+        assert_eq!(got, "https://api.ppt.example.org");
+    }
+
     // ---- Booking.com reservation-sync DB-error propagation (PR #4195) ----
     //
     // Regression for `code-review-api-handlers-install-swallowed-db-error`:
