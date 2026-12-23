@@ -97,18 +97,18 @@
     {
       "task_id": "code-review-mobile-rn-no-top-level-errorboundary",
       "branch": "auto-impl/code-review-mobile-rn-no-top-level-error-b56ddc4a",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-23T08:32:06Z",
-      "last_updated": "2026-12-23T08:32:06Z",
-      "status_changed_at": "2026-12-23T08:32:06Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-23T08:42:02Z",
+      "status_changed_at": "2026-12-23T08:42:02Z",
+      "pr_number": 4258,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4258",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=4258 status=done specialist=react-native scope_drift=false code_reuse_warn=none note=top-level ErrorBoundary wrapping App providers; localized fallback reuses ErrorState across 6 locales; 4 jest-expo tests; verify green 1565/1565",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -139,5 +139,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-23T08:41:00Z"
+  "generated": "2026-12-23T08:42:02Z"
 }
