@@ -77,23 +77,23 @@
       "branch": "auto-impl/screen-map-drift-pr-4230-reality-2cd47d7a",
       "status": "review",
       "claimed_at": "2026-12-23T00:32:59Z",
-      "last_updated": "2026-12-23T00:39:05Z",
+      "last_updated": "2026-12-23T00:41:32Z",
       "status_changed_at": "2026-12-23T00:39:05Z",
       "pr_number": 4256,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4256",
       "merged_at": null,
       "specialist": "ppt-screens",
       "implementer_summary": "pr=4256 status=done specialist=ppt-screens scope_drift=true code_reuse_warn=none note=synced docs/screens/reality/for-agents.md to PR #4230 (pricing Array.isArray guard + regression test); /screens validate 174 maps 0 err; just verify OK",
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
+      "reviewer_summary": "verdict=approve head_oid=b16b6b86f7a153e8448008d6b0619ccf604b64bb note=doc-sync-matches-pr4230; posted as COMMENT (GitHub 422 self-approval blocked, issue #3215); CI green, mergeable clean",
+      "last_reviewed_oid": "b16b6b86f7a153e8448008d6b0619ccf604b64bb",
       "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
-      "merge_attempted_at": null
+      "merge_attempted_at": "2026-12-23T00:41:32Z"
     }
   ],
-  "generated": "2026-12-23T00:39:05Z"
+  "generated": "2026-12-23T00:41:32Z"
 }
