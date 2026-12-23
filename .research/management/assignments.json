@@ -75,18 +75,18 @@
     {
       "task_id": "test-gap-pr-3900-no-regression-test-retry2",
       "branch": "auto-impl/test-gap-pr-3900-no-regression-test-retr-0f8a9014",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-23T08:32:06Z",
-      "last_updated": "2026-12-23T08:32:06Z",
-      "status_changed_at": "2026-12-23T08:32:06Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-23T09:12:22Z",
+      "status_changed_at": "2026-12-23T09:12:22Z",
+      "pr_number": 4259,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4259",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4259 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=test-only +42L api-server install.rs; additive slash-only/whitespace webhook base-url edges missed by #3900 shipped tests; IG3 fails-before-fix proven; fmt+clippy+831 non-DB tests green; 31 pre-existing sqlx-DB failures unrelated (CI has Postgres)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -139,5 +139,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-23T08:42:02Z"
+  "generated": "2026-12-23T09:12:22Z"
 }
