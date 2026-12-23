@@ -510,7 +510,12 @@
     "pleaseEnterDescription": "Prosim zadejte popis",
     "invalidEmailFormat": "Prosim zadejte platnou e-mailovou adresu",
     "nothingToSave": "Neni co ulozit",
-    "unknown": "Neznámá chyba"
+    "unknown": "Neznámá chyba",
+    "errorBoundary": {
+      "title": "Něco se pokazilo",
+      "message": "V aplikaci došlo k neočekávané chybě. Zkuste to znovu, a pokud problém přetrvává, kontaktujte podporu.",
+      "retry": "Zkusit znovu"
+    }
   },
   "offline": {
     "title": "Jste offline",

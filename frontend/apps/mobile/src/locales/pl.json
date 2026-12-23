@@ -510,7 +510,12 @@
     "pleaseEnterDescription": "Prosze podac opis",
     "invalidEmailFormat": "Prosze podac prawidlowy adres e-mail",
     "nothingToSave": "Nie ma czego zapisac",
-    "unknown": "Nieznany błąd"
+    "unknown": "Nieznany błąd",
+    "errorBoundary": {
+      "title": "Coś poszło nie tak",
+      "message": "W aplikacji wystąpił nieoczekiwany problem. Spróbuj ponownie, a jeśli problem będzie się powtarzał, skontaktuj się z pomocą techniczną.",
+      "retry": "Spróbuj ponownie"
+    }
   },
   "offline": {
     "title": "Jestes offline",

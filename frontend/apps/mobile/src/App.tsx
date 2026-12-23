@@ -3,7 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, Text, View } from 'react-native';
-import { MoreMenu, NavButton } from './components';
+import { ErrorBoundary, MoreMenu, NavButton } from './components';
 import { OfflineBanner, SyncProgressToast, SyncStatusBadge } from './components/sync';
 import { getApiBaseUrl } from './config/api';
 import { AuthProvider, useAuth } from './contexts';
@@ -485,12 +485,18 @@ function MainApp() {
 }
 
 export default function App() {
+  // Top-level boundary: a render crash anywhere in the tree shows a graceful,
+  // localized fallback instead of a white screen (release builds have no red
+  // box). It wraps the providers so even a provider-level render error is
+  // caught.
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider apiBaseUrl={API_BASE_URL}>
-        <MainApp />
-      </AuthProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider apiBaseUrl={API_BASE_URL}>
+          <MainApp />
+        </AuthProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 
