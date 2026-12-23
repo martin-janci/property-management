@@ -119,18 +119,18 @@
     {
       "task_id": "code-review-mobile-rn-widget-configure-no-rollback",
       "branch": "auto-impl/code-review-mobile-rn-widget-configure-n-7f75a821",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-23T08:32:06Z",
-      "last_updated": "2026-12-23T08:32:06Z",
-      "status_changed_at": "2026-12-23T08:32:06Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-23T08:41:00Z",
+      "status_changed_at": "2026-12-23T08:41:00Z",
+      "pr_number": 4257,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4257",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=4257 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=rollback orphan widget config on post-save failure; jest-expo test fails on dev passes with fix; verify 1563/1563",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -139,5 +139,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-23T08:34:07Z"
+  "generated": "2026-12-23T08:41:00Z"
 }
