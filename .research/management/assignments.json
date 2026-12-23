@@ -75,18 +75,18 @@
     {
       "task_id": "screen-map-drift-pr-4230-reality",
       "branch": "auto-impl/screen-map-drift-pr-4230-reality-2cd47d7a",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-23T00:32:59Z",
-      "last_updated": "2026-12-23T00:32:59Z",
-      "status_changed_at": "2026-12-23T00:32:59Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-23T00:39:05Z",
+      "status_changed_at": "2026-12-23T00:39:05Z",
+      "pr_number": 4256,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4256",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "ppt-screens",
+      "implementer_summary": "pr=4256 status=done specialist=ppt-screens scope_drift=true code_reuse_warn=none note=synced docs/screens/reality/for-agents.md to PR #4230 (pricing Array.isArray guard + regression test); /screens validate 174 maps 0 err; just verify OK",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -95,5 +95,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-23T00:34:53Z"
+  "generated": "2026-12-23T00:39:05Z"
 }
