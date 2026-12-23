@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-20T04:05:00Z",
+  "generated": "2026-12-23T04:05:00Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -503,7 +503,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-12-07",
+      "last_checked": "2026-12-23",
       "screen_refs": []
     },
     {
@@ -526,7 +526,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-12-07",
+      "last_checked": "2026-12-23",
       "screen_refs": []
     },
     {
@@ -549,7 +549,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-12-07",
+      "last_checked": "2026-12-23",
       "screen_refs": []
     },
     {
@@ -572,7 +572,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-12-07",
+      "last_checked": "2026-12-23",
       "screen_refs": []
     },
     {
@@ -598,7 +598,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-82",
-      "last_checked": "2026-12-07",
+      "last_checked": "2026-12-23",
       "screen_refs": []
     },
     {

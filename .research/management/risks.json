@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-22T04:13:56Z",
+  "generated": "2026-12-23T04:05:00Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -2017,6 +2017,50 @@
       "owner_role": "pm-frontend",
       "trigger": null,
       "status": "open"
+    },
+    {
+      "id": "pm-qa-mobile-offline-4245-unmergeable-2026-12-23",
+      "risk": "Until PR #4245 lands, dev lacks its fix: offline edits whose parent CREATE is 4xx-rejected can stay queued and fail later; this blocks the next mobile release",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Prioritise the rebase; treat as blocking the next mobile release; close #4254 once merged",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-qa 2026-12-23 (rotating role deep-dive)"
+    },
+    {
+      "id": "pm-qa-4245-rebase-silent-regression-2026-12-23",
+      "risk": "Hand-resolving the #4245 conflict silently undoes the #4246 or #4249 data-loss fixes, or drops their test cases",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Compare test case names before and after the rebase; require a fresh review on the new SHA",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-qa 2026-12-23 (rotating role deep-dive)"
+    },
+    {
+      "id": "pm-qa-login-enumeration-handler-level-2026-12-23",
+      "risk": "The login account-enumeration oracle returns unnoticed because the new tests in #4252 only cover the DB-free classify_login helper, never the full login handler or HTTP endpoint",
+      "probability": "low",
+      "impact": "medium",
+      "mitigation": "Add a Postgres-backed HTTP-level test comparing SSO-only / wrong-password / unknown-email responses (pm-qa-sso-login-enum-http-test)",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-qa 2026-12-23 (rotating role deep-dive)"
+    },
+    {
+      "id": "pm-qa-reality-screen-map-drift-2026-12-23",
+      "risk": "Reality screen-maps fall behind shipped i18n/behaviour changes — 4 drift rows still open (PRs #4231/#4232/#4233/#4248)",
+      "probability": "medium",
+      "impact": "low",
+      "mitigation": "Reconcile #4233 and #4248 in one docs PR; close #4231/#4232 as benign (Server Component / test-only)",
+      "owner_role": "pm-qa",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-qa 2026-12-23 (rotating role deep-dive)"
     }
   ]
 }

@@ -310,3 +310,11 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - [ ] Commit an owner and date for the KMP egress unblock, or leave the 4 items parked — owner: pm-devops
 - [ ] Set a fixed quarantine allocation per dispatcher cycle for January (≥17 rows/week) — owner: pm-scrum-master with pm-backend
 - [ ] Triage needs-human-judgement stalled-PR backlog entries (6: #2555, #2559, #4018, #4019, #4024, #4025) — several look superseded from titles — owner: pm-tech-lead
+
+## 2026-12-23 — Phase 1.6 (pm-scrum-master + pm-qa)
+
+- [ ] Assign a named person to resolve PR #4245 / issue #4254 (code-review-mobile-offline-4xx-drop) — the dispatcher has stopped rebasing it after 3 non-mechanical conflict failures — owner: pm-scrum-master
+- [ ] Whether PR #4245 is release-blocking for the next mobile cut (QA recommends yes — dev lacks the fix today) — owner: pm-product
+- [ ] Whether the Postgres-backed HTTP-level login-enumeration test is required before the next release (QA recommends a fast follow, not a blocker — fix is already on dev) — owner: pm-security
+- [ ] Confirm the SSO decomposition meets DoD at #4253 (mod.rs 216 lines) and advance the modules-under-watch counter to 3/6 — owner: pm-tech-lead
+- [ ] Relabel the 2 `ready` KMP backlog items as `parked`/`gated`, since Track 3 was rescoped out and the cloud runner cannot claim them — owner: pm-scrum-master

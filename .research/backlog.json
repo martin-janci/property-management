@@ -20310,6 +20310,30 @@
       "created_at": "2026-12-22",
       "updated_at": "2026-12-22",
       "plan": null
+    },
+    {
+      "id": "code-review-ppt-web-core-useactionqueue-i18n",
+      "title": "useActionQueue buildManagerQueue emits hardcoded English View/Approve labels — managers see EN buttons",
+      "vector": "bug",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review (Phase 1.5 ppt-web-core 2026-12-23 frontend)"
+      ],
+      "evidence": [
+        "frontend/apps/ppt-web/src/features/dashboard/hooks/useActionQueue.ts:158 — buildManagerQueue() production path sets actions: [{ id: \"view\", label: \"View\", ... }] for fault items; label is hardcoded English",
+        "frontend/apps/ppt-web/src/features/dashboard/hooks/useActionQueue.ts:190-191 — same production path emits label: \"Approve\" and label: \"View\" for pending-booking items (not DEV-gated — this branch runs when isActionQueueMockEnabled() is false; see lines 416-422)",
+        "frontend/apps/ppt-web/src/features/dashboard/components/ActionItem.tsx:145 and features/dashboard/components/InlineActions.tsx:103 render these labels directly as {action.label} with no t(...) lookup, so Slovak/Czech/German managers see English button text on the real dashboard"
+      ],
+      "files": [
+        "frontend/apps/ppt-web/src/features/dashboard/hooks/useActionQueue.ts",
+        "frontend/apps/ppt-web/src/features/dashboard/components/ActionItem.tsx",
+        "frontend/apps/ppt-web/src/features/dashboard/components/InlineActions.tsx"
+      ],
+      "created_at": "2026-12-23",
+      "updated_at": "2026-12-23",
+      "plan": null
     }
   ]
 }

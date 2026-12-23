@@ -1,40 +1,55 @@
-# pm-qa — 2026-12-12
+# pm-qa — 2026-12-23
 
-> Rotation slot idx 3 (next: pm-devops @ idx 4). Synthesized by the Phase 1.6 orchestrator from Phase 1 inputs + existing artifacts (Task tool not available in this cloud session; scope-limited static analysis per skill contract).
+> Rotation slot idx 3 (next: pm-devops @ idx 4). Synthesized by Phase 1.6 from Phase 1 inputs + today's merged PRs; static-analysis only, no CI run.
 
 ## Summary
 
-This cycle landed a mobile-RN test-gap burn-down (sync components #4063, AnnouncementDetailScreen #4047, vitest 5 bump #4054 unlocking both) plus the fix-to-test map for PR #3985 (#4058) and the quarantine weekly slice plan (#4057). The two biggest QA risks that remain are (a) the 35/52 untested P1 fixes from PR #3985 — clustered on authz/auth/money — and (b) the quarantine burn-down's mathematically-insufficient nominal cadence against a 69-day deadline, with W1 starting 2026-12-12.
+#4252 only partly guards the account-enumeration fix (the new assertions call the DB-free `classify_login` helper, never `login()` or `POST /api/v1/users/login`), and #4253 is green on CI (test shards + security-tests + pg-integration-lane + rls-smoke all succeeded). The main QA block is PR #4245 — approved, CI green, but `mergeable_state=dirty`; release-readiness for mobile offline sync is amber-to-red until it lands. Four reality screen-map drift rows remain from 2026-12-22.
+
+## Current focus
+
+Land #4245 safely after #4246 and #4249, add an end-to-end SSO-only login test, and clear the four reality screen-map drift rows (merge #4233+#4248 doc sync into one PR; close #4231/#4232 as benign).
+
+## Evidence
+
+- **#4252** — the new `login_account_enumeration_tests` assert on `classify_login(verified: Option<Result<bool, String>>)` only; HTTP handler + route not exercised. Reintroducing an early distinct return in `login()` would pass the new tests. The behaviour fix itself had shipped in #4133 — this PR closes the IG3 gap only at the helper level.
+- **#4253** — test shards, security-tests, pg-integration-lane and rls-smoke-test all succeeded against the new layout. `sso/tests.rs` and `sso_authz_tests.rs` exist and are untouched. "Byte-identical" is the PR's claim; no line-by-line move comparison was done here.
+- **#4245** — reviewed by `COMMENT` bots only; #4246 and #4249 (both merged) changed the same `useOfflineSupport.ts` and its test file after the PR's approval.
+- **Drift rows** — #4232 added only a test file; #4231 removed 2 lines (Server Component conversion). #4233 and #4248 changed user-visible behaviour, both with tests, neither referenced in `docs/screens/reality/`.
+
+## Gaps
+
+- No handler or HTTP test shows SSO-only + wrong-password + unknown-email return the same status and body; a regression that reintroduces a distinct early return in `login()` would silently pass.
+- Nothing guards the timing side-channel: removing the `black_box(hash_password_blocking)` Argon2 burn on the SSO-only path would not fail the new tests.
+- SSO tests cover status mapping helpers and `exchange_pm_token` but not the full `sso_callback` success path or `get_session`/`refresh_session`. Pre-dates #4253; not a regression.
+- After the #4245 rebase, a combined cascade / enqueue / write-failure test case does not yet exist.
 
 ## Next actions
 
 | # | Action | Priority | Dependency | Definition of done |
 |---|---|---|---|---|
-| 1 | Back-fill the 35 P1 regression tests catalogued in `docs/validation/fix-to-test-map-pr-3985.md` (authz → payments → OAuth → auth → accounting clusters, one PR each) | high | none | Covered-fraction from the map moves from 15/52 toward 52/52; each P1 cluster has a dedicated regression test file on dev |
-| 2 | Launch W1 of the 2026-12-04 quarantine weekly slice plan — 6 pm-devops self-gated + 2 pm-security RLS rows as whole-suite PRs | high | pm-devops + pm-security capacity | By 2026-12-19 the W1 batch is open-to-merge; registry.toml snapshot drops from 189 by W1 slice size |
-| 3 | Smoke dev base CI after #4052 (00252 repair runbook) lands — observe one green backend.yml + frontend.yml + mobile-native.yml on dev | high | UNRESOLVED:pm-backend 00252 repair merged | Dev base shows three green runs in a row; approved-queue rebases resume |
-| 4 | Add a parameterized scanConsumer contract test iterating every QR payload type: `unhandled` status + no persist + error buzz when the optional consumer dep is absent | medium | none | Test file exists under `frontend/apps/mobile/src/screens/scanner/`; parameterized `it.each` covers every payload-type variant |
-| 5 | Dispose `pm-qa-confirm-non-kmp-medium-confidence-2026-11-09` (opened 2026-11-09, no movement) — either confirm the non-KMP claim with a sign-off or escalate as blocked | medium | none | Ticket closed with sign-off, OR escalated to pm-scrum-master with explicit blocker |
-| 6 | Close or escalate `pm-qa-worker-supervision-contract-test-2026-12-04` (#4016 landed) — verify the contract test the PR added is actually running on CI and delete the follow-up item if yes | medium | none | CI job surface confirmed; action-list item marked done or re-scoped |
+| 1 | Have a human or implementer rebase #4245 onto dev, keeping #4246 serialized enqueue and #4249 write-failure surfacing, and keeping both sides' `it()` cases | high | pm-frontend | `pm-qa-rebase-4245-offline-cascade` done; no test dropped; mobile tests + typecheck green on the new head |
+| 2 | Re-review the rebased #4245 — existing approval covers head 2b37d7a only; add the combined cascade/enqueue/write-failure case | high | pm-frontend | Fresh verdict on the new SHA; combined case passes; #4254 closed |
+| 3 | Add a Postgres-backed test for `POST /api/v1/users/login` comparing SSO-only / wrong-password / unknown-email responses | medium | pm-backend | Identical status and body asserted; runs in CI without `#[ignore]`; fails if the SSO-only path returns a distinct message |
+| 4 | Add price-map + saved-searches screen-map Agent Log entries for PR #4233 and #4248 | medium | pm-frontend | Docs updated, `/screens validate` passes, both rows closed |
+| 5 | Close the #4232 drift row as test-only; close #4231 with a one-line for-agents screen-map log entry | low | pm-frontend | Both rows resolved with a stated reason |
+| 6 | Tighten drift detection to skip test-only changes and file the rows as docs-drift rather than test-gap | low | pm-tech-lead | A test-only PR such as #4232 creates no row |
 
 ## Risks
 
-| Risk | P | I | Mitigation |
-|---|---|---|---|
-| 35/52 P1 fixes from PR #3985 have no regression test — authz/auth/money clusters especially | med | high | Execute the P1 back-fill one cluster per PR; add a coverage ratchet to backend.yml so a hot-path fix without a regression test cannot merge |
-| Quarantine cadence (17/wk nominal vs 198 rows across 10 weeks) under-shoots the 2027-02-19 deadline by ~28 rows | high | med | Track W1 actuals; if under-delivery, exercise the plan's documented fallback (hold 17/wk + re-triage ~28 slips) rather than slip the deadline silently |
-| Dev base CI red at merge time (PR #4063 flagged this explicitly) masks real regressions | high | high | Block further approved-queue rebases until one green dev run post-#4052; add a PR-body check that fails when a hot-path PR reports 'dev base red' |
-| scanConsumer false-success class bug can re-regress silently with new QR payload types (NFC credential flow is next) | med | med | Add a parameterized contract test over every payload-type variant; re-run on every new payload-type addition |
-| Mobile-native QA coverage stays stub-level while track 3 is blocked on cloud-runner egress — four KMP review items waiting | med | med | Decide rescope-vs-unblock-date in-cycle; QA can't test what doesn't build |
+- **#4245 unmerged → dev lacks the fix** — offline edits whose parent CREATE is 4xx-rejected can stay queued and fail later. probability=medium, impact=high. mitigation: prioritise the rebase; treat as blocking the next mobile release.
+- **#4245 rebase silently undoes #4246/#4249** — hand-resolving the conflict drops a test case or reverts the serialized enqueue. probability=medium, impact=high. mitigation: compare test case names before and after; require a fresh review on the new SHA.
+- **Login enumeration oracle returns unnoticed** — new tests sit below the handler, so a regression at HTTP level would not fail. probability=low, impact=medium. mitigation: HTTP-level comparison test.
+- **Reality screen-maps fall behind shipped behaviour** — 4 drift rows open. probability=medium, impact=low. mitigation: reconcile #4233+#4248 in one docs PR.
 
 ## Open questions
 
-- Is the `coverage.json` note `"checker's orphan_epics [79,7a,80] contradicted by known shipped screens — matcher artifact, not queued"` still accurate, or should screens-check be re-run to reconcile?
-- When does PR #4052 (00252 duplicate-migration repair runbook) merge? The dev-base-green gate depends on it.
-- Is the W1 quarantine batch owner formally pm-qa (coordinator per #4057) or does pm-devops/pm-security own their own slices directly?
+- Is the #4245 conflict only in `useOfflineSupport.test.ts` (#4254 names it) or also in `useOfflineSupport.ts` (the action-list row names that file)? Couldn't check locally — PR head not fetched.
+- Who is the named human or implementer for the #4245 rebase? The task is open on `action-list.json` with no PR under its task name.
+- The backlog shows 2 `ready` mobile-native-kmp items; `sprint-status.yaml` has Track 3 rescoped out. Should they stay claimable?
 
 ## Decisions needed
 
-- Adopt a hot-path test-coverage ratchet on backend.yml (fail a PR that touches security/auth/billing without a regression-test file delta) — owner: pm-tech-lead
-- Formal quarantine-cadence surge adoption: approve 18–24/wk target W4–W10 OR activate the 17/wk-with-re-triage fallback — owner: pm-scrum-master
-- Track-3 rescope-vs-unblock-date decision ahead of next sprint planning — owner: pm-scrum-master
+- Assign a named person to resolve #4245/#4254 (dispatcher stopped rebasing) — owner: pm-scrum-master.
+- Whether #4245 is release-blocking for the next mobile cut (QA recommends yes) — owner: pm-product.
+- Whether the HTTP-level login test is required before the next release (QA recommends a fast follow, not a blocker; the fix is already on dev) — owner: pm-security.

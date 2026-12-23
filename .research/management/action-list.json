@@ -2160,7 +2160,79 @@
       "first_open_at": "2026-12-22T22:35:26Z",
       "retry_of": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
       "retry_round": 1
+    },
+    {
+      "id": "pm-qa-rebase-4245-offline-cascade",
+      "action": "Have a human or implementer rebase #4245 onto dev, keeping #4246 serialized enqueue and #4249 write-failure surfacing, and keeping both sides' it() cases",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-23",
+      "first_open_at": "2026-12-23T04:05:00Z"
+    },
+    {
+      "id": "pm-qa-re-review-4245-rebased",
+      "action": "Re-review the rebased #4245, since the existing approval covers head 2b37d7a only, and add the combined cascade/enqueue/write-failure case",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-23",
+      "first_open_at": "2026-12-23T04:05:00Z"
+    },
+    {
+      "id": "pm-qa-sso-login-enum-http-test",
+      "action": "Add a Postgres-backed test for POST /api/v1/users/login comparing SSO-only, wrong-password and unknown-email responses so a handler-level enumeration oracle is caught",
+      "owner_role": "pm-qa",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-23",
+      "first_open_at": "2026-12-23T04:05:00Z"
+    },
+    {
+      "id": "pm-qa-screen-map-drift-4233-4248-sync",
+      "action": "Add price-map and saved-searches screen-map Agent Log entries for PR #4233 and #4248 so the four reality drift rows can close",
+      "owner_role": "pm-qa",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-23",
+      "first_open_at": "2026-12-23T04:05:00Z"
+    },
+    {
+      "id": "pm-qa-close-drift-4231-4232",
+      "action": "Close the PR #4232 drift row as test-only, and close PR #4231 with a one-line for-agents screen-map log entry",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-23",
+      "first_open_at": "2026-12-23T04:05:00Z"
+    },
+    {
+      "id": "pm-qa-tighten-drift-detection-test-only",
+      "action": "Tighten drift detection to skip test-only changes and file the rows as docs-drift rather than test-gap",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-23",
+      "first_open_at": "2026-12-23T04:05:00Z"
     }
   ],
-  "generated": "2026-12-22T04:13:30Z"
+  "generated": "2026-12-23T04:05:00Z"
 }

@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-22 04:17 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-23 04:05 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -52,7 +52,7 @@
 | 3 | security | IDOR: equipment delete/update + maintenance update mutate any tenant's equipment by ID with no org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-25 (+2) | 2026-05-25 | done | plans/_archive/security-equipment-idor.md |
 | 3 | security | SSRF: signed-document fetch + webhook-test POST issue outbound requests to unvalidated user-controlled URLs | `backend/servers/api-server/src/routes/signatures.rs` (+2) | issue #439 (+3) | 2026-05-25 | done | plans/_archive/security-ssrf-outbound-url-validation.md |
 | 3 | security | IDOR: unlink_voice_device deactivates any device by ID with no owner/org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-23 (+2) | 2026-05-25 | done | plans/_archive/security-voice-device-idor.md |
-| 2 | test-gap | Screen-map drift: PR #4230 touched for-agents without updating docs/screens/reality | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4230 | 2026-12-22 | open | — |
+| 2 | test-gap | Screen-map drift: PR #4230 touched for-agents without updating docs/screens/reality | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4230 | 2026-12-22 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4231 for-agents Server Component | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4231 | 2026-12-22 | open | — |
 | 2 | test-gap | Screen-map drift: PR #4232 realtor listing-edit i18n | `frontend/apps/reality-web/src/app/[locale]/` (+1) | PR #4232 | 2026-12-22 | open | — |
 | 2 | test-gap | Screen-map drift: PR #4233 price-map locale-aware | `frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx` (+1) | PR #4233 | 2026-12-22 | open | — |
@@ -343,6 +343,7 @@
 | 2 | test-gap | Screen-map drift: PR #460 touched reality-web listing page without a docs/screens/reality update | `frontend/apps/reality-web/src/app/[locale]/listings/[slug]/page.tsx` | PR #460 | 2026-05-25 | closed | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
+| 1 | bug | useActionQueue buildManagerQueue emits hardcoded English View/Approve labels — managers see EN buttons | `frontend/apps/ppt-web/src/features/dashboard/hooks/useActionQueue.ts` (+2) | rotating-expert-review (Phase 1.5 ppt-web-core 2026-12-23 frontend) | 2026-12-23 | open | — |
 | 1 | bug | WidgetBridge.configureWidget leaves persisted orphan config on fetch failure | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-22 | 2026-12-22 | open | — |
 | 1 | test-gap | Mobile App.tsx has no top-level ErrorBoundary — render crashes go to white screen | `frontend/apps/mobile/src/App.tsx` | rotating-expert-review 2026-12-22 | 2026-12-22 | open | — |
 | 1 | refactor | ppt-web LanguageSwitcher.tsx uses raw console.error after PR #4218 DEV-gated logger sweep | `frontend/apps/ppt-web/src/components/LanguageSwitcher.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | done | — |
