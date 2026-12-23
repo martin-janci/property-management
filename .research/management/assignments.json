@@ -119,18 +119,18 @@
     {
       "task_id": "refactor-i18n-locale-rollout-churn-ppt-web",
       "branch": "auto-impl/refactor-i18n-locale-rollout-churn-ppt-w-d35e9469",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-23T20:29:17Z",
-      "last_updated": "2026-12-23T20:29:17Z",
-      "status_changed_at": "2026-12-23T20:29:17Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-23T20:47:53Z",
+      "status_changed_at": "2026-12-23T20:47:53Z",
+      "pr_number": 4262,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4262",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=4262 status=done specialist=react-web scope_drift=true code_reuse_warn=none note=added pnpm i18n:key helper (locale-sync core + CLI + 15 vitest tests) collapsing 6-file messages/*.json churn into one parity-safe command; VERIFY OK; scope_drift only due to pm-tech-lead having no ppt-web owner-area mapping",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -139,5 +139,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-23T20:40:09Z"
+  "generated": "2026-12-23T20:47:53Z"
 }
