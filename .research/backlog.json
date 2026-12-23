@@ -20277,7 +20277,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-22"
       ],
@@ -20289,7 +20289,12 @@
       ],
       "created_at": "2026-12-22",
       "updated_at": "2026-12-22",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-23T12:25:04Z",
+        "assignment_status": "merged",
+        "pr_number": 4257
+      }
     },
     {
       "id": "code-review-mobile-rn-no-top-level-errorboundary",
@@ -20297,7 +20302,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-22"
       ],
@@ -20309,7 +20314,12 @@
       ],
       "created_at": "2026-12-22",
       "updated_at": "2026-12-22",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-23T12:25:04Z",
+        "assignment_status": "merged",
+        "pr_number": 4258
+      }
     }
   ]
 }
