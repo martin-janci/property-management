@@ -736,4 +736,57 @@ describe('useOfflineSupport.processQueue — issue #1767', () => {
     // false success.
     expect(readQueue()).toHaveLength(0);
   });
+
+  it('(p) a dependent edit is cascade-dropped (no doomed request) when its parent CREATE is permanently rejected', async () => {
+    // Regression (mobile-offline-4xx-drop): when an offline CREATE is rejected
+    // with a permanent 4xx its entity never exists server-side, so a queued
+    // UPDATE/DELETE targeting that temp id can only ever 404. The dependent must
+    // be dropped WITHOUT firing a doomed request at the temp-id endpoint, and
+    // surfaced alongside its parent — not silently discarded after a wasted
+    // round-trip. Permanent drops never halt the cycle, so both are resolved in
+    // one flush.
+    const TEMP = 'temp-fault-n';
+    seedQueue([
+      makeAction({
+        id: 'create',
+        type: 'CREATE',
+        endpoint: '/api/v1/faults',
+        body: { title: 'malformed', localRef: TEMP },
+        localId: TEMP,
+      }),
+      makeAction({
+        id: 'dependent-update',
+        type: 'UPDATE',
+        method: 'PUT',
+        endpoint: `/api/v1/faults/${TEMP}`,
+        body: { title: 'edit', localRef: TEMP },
+        localId: TEMP,
+      }),
+    ]);
+    const fetchMock = globalThis.fetch as jest.Mock;
+    // The CREATE is permanently rejected; the dependent must never reach fetch.
+    fetchMock.mockResolvedValue(clientError(422));
+
+    await mountHook();
+
+    let result!: { success: number; failed: number };
+    await act(async () => {
+      result = await api.processQueue();
+    });
+
+    // Only the CREATE was dispatched — the dependent was cascade-dropped before
+    // any doomed request to the temp-id endpoint.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const fetchedUrls = fetchMock.mock.calls.map((c) => c[0] as string);
+    expect(fetchedUrls).toEqual(['https://api.test/api/v1/faults']);
+    expect(fetchedUrls).not.toContain(`https://api.test/api/v1/faults/${TEMP}`);
+
+    // Both the rejected CREATE and its dependent are gone from the queue…
+    expect(result).toEqual({ success: 0, failed: 2 });
+    expect(readQueue()).toHaveLength(0);
+
+    // …and BOTH are surfaced to the UI, so the drop is never silent.
+    expect(api.permanentFailures).toHaveLength(2);
+    expect(api.permanentFailures.map((a) => a.id).sort()).toEqual(['create', 'dependent-update']);
+  });
 });
