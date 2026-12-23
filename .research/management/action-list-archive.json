@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-22T22:34:17Z",
+  "archived_at": "2026-12-23T00:43:15Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -50327,6 +50327,29 @@
         "merged_pr": 4243,
         "merged_at": "2026-12-21T02:39:14Z",
         "at": "2026-12-21T04:25:56Z"
+      }
+    },
+    {
+      "id": "screen-map-drift-pr-4230-reality",
+      "action": "Screen-map drift: PR #4230 touched for-agents without updating docs/screens/reality",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=2 conf=medium vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "last_updated": "2026-12-23T00:43:05Z",
+      "dispatcher_closed": {
+        "merged_pr": 4256,
+        "merged_at": "2026-12-23T00:42:29Z",
+        "date": "2026-12-23T00:43:05Z"
       }
     },
     {
