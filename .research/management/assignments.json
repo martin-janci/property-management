@@ -73,18 +73,18 @@
     {
       "task_id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec-retry2",
       "branch": "auto-impl/pm-backend-audit-every-caller-of-the-int-ef4d1dfb",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-24T14:35:58Z",
-      "last_updated": "2026-12-24T14:35:58Z",
-      "status_changed_at": "2026-12-24T14:35:58Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-24T15:32:13Z",
+      "status_changed_at": "2026-12-24T15:32:13Z",
+      "pr_number": 4270,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4270",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4270 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=Audit: integrations WorkflowExecutor has no prod callers; added WorkflowExecutionError::is_retryable() short-circuit so deterministic-terminal errors (ActionNotImplemented/UnsupportedActionType/InvalidConfig) no longer retry through backoff + aren't hidden behind ExecutionFailed; regression tests (IG3 two-commit split); clippy/test green across 9 crates; DB tests deferred to CI.",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -93,5 +93,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-24T14:42:31Z"
+  "generated": "2026-12-24T15:32:13Z"
 }
