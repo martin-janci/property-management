@@ -20165,7 +20165,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4231"
       ],
@@ -20178,7 +20178,12 @@
       ],
       "created_at": "2026-12-22",
       "updated_at": "2026-12-22",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-24T22:25:20Z",
+        "assignment_status": "merged",
+        "pr_number": 4271
+      }
     },
     {
       "id": "screen-map-drift-pr-4232-reality",
@@ -20186,7 +20191,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4232"
       ],
@@ -20199,7 +20204,12 @@
       ],
       "created_at": "2026-12-22",
       "updated_at": "2026-12-22",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-24T22:25:20Z",
+        "assignment_status": "merged",
+        "pr_number": 4272
+      }
     },
     {
       "id": "screen-map-drift-pr-4233-reality",
@@ -20207,7 +20217,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4233"
       ],
@@ -20220,7 +20230,12 @@
       ],
       "created_at": "2026-12-22",
       "updated_at": "2026-12-22",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-24T22:25:20Z",
+        "assignment_status": "merged",
+        "pr_number": 4273
+      }
     },
     {
       "id": "screen-map-drift-pr-4248-reality",

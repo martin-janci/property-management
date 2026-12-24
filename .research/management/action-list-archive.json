@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-24T20:42:03Z",
+  "archived_at": "2026-12-24T22:36:04Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -50525,6 +50525,78 @@
         "merged_pr": 4256,
         "merged_at": "2026-12-23T00:42:29Z",
         "date": "2026-12-23T00:43:05Z"
+      }
+    },
+    {
+      "id": "screen-map-drift-pr-4231-reality",
+      "action": "Screen-map drift: PR #4231 for-agents Server Component",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-12-24T22:25:19Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4271,
+        "merged_at": "2026-12-24T20:40:30Z",
+        "at": "2026-12-24T22:25:19Z"
+      }
+    },
+    {
+      "id": "screen-map-drift-pr-4232-reality",
+      "action": "Screen-map drift: PR #4232 realtor listing-edit i18n",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-12-24T22:25:19Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4272,
+        "merged_at": "2026-12-24T20:40:45Z",
+        "at": "2026-12-24T22:25:19Z"
+      }
+    },
+    {
+      "id": "screen-map-drift-pr-4233-reality",
+      "action": "Screen-map drift: PR #4233 price-map locale-aware",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-12-24T22:25:19Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4273,
+        "merged_at": "2026-12-24T20:40:52Z",
+        "at": "2026-12-24T22:25:19Z"
       }
     },
     {
