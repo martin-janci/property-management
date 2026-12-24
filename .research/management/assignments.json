@@ -5,7 +5,7 @@
       "branch": "auto-impl/pm-data-re-check-whether-the-100-row-cap-1a4d7f4f",
       "status": "quarantined",
       "claimed_at": "2026-12-16T04:29:39Z",
-      "last_updated": "2026-12-20T20:28:47Z",
+      "last_updated": "2026-12-24T00:37:31Z",
       "status_changed_at": "2026-12-17T02:34:15Z",
       "pr_number": 4144,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4144",
@@ -29,7 +29,7 @@
       "branch": "auto-impl/pm-tech-lead-verify-saved-search-keyset-5f6ba734",
       "status": "quarantined",
       "claimed_at": "2026-12-19T06:33:04Z",
-      "last_updated": "2026-12-20T20:28:47Z",
+      "last_updated": "2026-12-24T00:37:31Z",
       "status_changed_at": "2026-12-20T02:42:58Z",
       "pr_number": 4215,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4215",
@@ -53,7 +53,7 @@
       "branch": "auto-impl/code-review-mobile-offline-4xx-drop-6f00b054",
       "status": "quarantined",
       "claimed_at": "2026-12-20T22:32:04Z",
-      "last_updated": "2026-12-22T08:37:03Z",
+      "last_updated": "2026-12-24T00:37:31Z",
       "status_changed_at": "2026-12-22T08:37:03Z",
       "pr_number": 4245,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4245",
@@ -77,7 +77,7 @@
       "branch": "auto-impl/pm-scrum-master-quarantine-batch-burn-pg-e2384114",
       "status": "review",
       "claimed_at": "2026-12-23T18:27:51Z",
-      "last_updated": "2026-12-23T20:38:57Z",
+      "last_updated": "2026-12-24T00:37:31Z",
       "status_changed_at": "2026-12-23T19:48:15Z",
       "pr_number": 4261,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4261",
@@ -99,7 +99,7 @@
       "branch": "auto-impl/refactor-i18n-locale-rollout-churn-ppt-w-d35e9469",
       "status": "review",
       "claimed_at": "2026-12-23T20:29:17Z",
-      "last_updated": "2026-12-23T22:42:12Z",
+      "last_updated": "2026-12-24T00:37:31Z",
       "status_changed_at": "2026-12-23T20:47:53Z",
       "pr_number": 4262,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4262",
@@ -117,5 +117,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-23T22:42:12Z"
+  "generated": "2026-12-24T00:37:31Z"
 }

@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "pm-devops-unblock-mobile-native-cloud-builds",
-      "action": "Unblock mobile-native/KMP builds in the cloud runner (issue #2652) \u2014 still 5+ open backlog items structurally unclaimable in cloud; now compounded by #2966 so claimable=9/72 (buffer-low)",
+      "action": "Unblock mobile-native/KMP builds in the cloud runner (issue #2652) — still 5+ open backlog items structurally unclaimable in cloud; now compounded by #2966 so claimable=9/72 (buffer-low)",
       "owner_role": "pm-devops",
       "priority": "high",
       "dependency": "none",
@@ -23,7 +23,7 @@
     },
     {
       "id": "code-review-mobile-native-kmp-create-listing-not-wired",
-      "action": "KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub \u2014 form data discarded",
+      "action": "KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded",
       "owner_role": "pm-backend",
       "priority": "medium",
       "status": "open",
@@ -40,7 +40,7 @@
     },
     {
       "id": "code-review-mobile-native-kmp-inquiries-response-contract",
-      "action": "mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` \u2014 MissingFieldException on every real /inquiries + /realtors/inquiries call",
+      "action": "mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` — MissingFieldException on every real /inquiries + /realtors/inquiries call",
       "owner_role": "pm-backend",
       "priority": "medium",
       "status": "open",
@@ -91,7 +91,7 @@
     },
     {
       "id": "code-review-mobile-native-kmp-sso-error-body-unguarded",
-      "action": "KMP realtor SSO error-body parsing is unguarded \u2014 crashes on non-JSON response",
+      "action": "KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",
@@ -247,7 +247,7 @@
     },
     {
       "id": "pm-scrum-master-unblock-kmp-swagger-ui-egress-2652-2966-2026-11-21",
-      "action": "Unblock KMP + swagger-ui egress in the cloud runner (#2652, #2966) \u2014 claimable still \u22489/72",
+      "action": "Unblock KMP + swagger-ui egress in the cloud runner (#2652, #2966) — claimable still ≈9/72",
       "owner_role": "pm-scrum-master",
       "priority": "high",
       "dependency": "none",
@@ -273,7 +273,7 @@
     },
     {
       "id": "pm-scrum-master-unblock-mobile-native-kmp-swagger-ui-egress-in-the-cloud-run-2026-11-22",
-      "action": "Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) \u2014 4 KMP backlog items still structurally unclaimable",
+      "action": "Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurally unclaimable",
       "owner_role": "pm-scrum-master",
       "priority": "high",
       "dependency": "none",
@@ -304,7 +304,7 @@
     },
     {
       "id": "code-review-api-core-idempotency-tx-across-handler",
-      "action": "[NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgres \u2014 out of rust-backend scope] api core idempotency tx across handler",
+      "action": "[NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgres — out of rust-backend scope] api core idempotency tx across handler",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "in-progress",
@@ -323,7 +323,7 @@
     },
     {
       "id": "pm-scrum-master-unblock-kmp-and-swagger-ui-egress-2652-2966-2026-11-24",
-      "action": "Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) \u2014 4 KMP backlog items still structurally unclaimable.",
+      "action": "Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurally unclaimable.",
       "owner_role": "pm-devops",
       "priority": "high",
       "dependency": "none",
@@ -679,7 +679,7 @@
     },
     {
       "id": "pm-integration-notification-retention-contract-2026-11-29",
-      "action": "Verify #3911 nil-id notification-group retention + cohort metric \u2014 check for wire-contract changes or backfill needs",
+      "action": "Verify #3911 nil-id notification-group retention + cohort metric — check for wire-contract changes or backfill needs",
       "owner_role": "pm-integration",
       "priority": "low",
       "dependency": "none",
@@ -690,7 +690,7 @@
     },
     {
       "id": "gh-issue-3941",
-      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (approved PR #3916 \u2014 non-mechanical conflict) (Closes #3941)",
+      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (approved PR #3916 — non-mechanical conflict) (Closes #3941)",
       "owner_role": "pm-tech-lead",
       "priority": "medium",
       "status": "in-progress",
@@ -725,7 +725,7 @@
     },
     {
       "id": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry1",
-      "action": "Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h \u2014 both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 1/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22]",
+      "action": "Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 1/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22]",
       "owner_role": "pm-frontend",
       "priority": "high",
       "status": "in-progress",
@@ -767,7 +767,7 @@
     },
     {
       "id": "pm-tech-lead-watch-module-graduation-rule-2026-11-30",
-      "action": "Define watch-module graduation rule (<800 LoC AND characterization tests AND runs_seen resets to 0 for 14d) \u2014 ratify or counter never ticks",
+      "action": "Define watch-module graduation rule (<800 LoC AND characterization tests AND runs_seen resets to 0 for 14d) — ratify or counter never ticks",
       "owner_role": "pm-tech-lead",
       "priority": "high",
       "dependency": "pm-scrum-master",
@@ -781,7 +781,7 @@
     },
     {
       "id": "pm-tech-lead-draft-pr-surge-audit-2026-11-30",
-      "action": "Draft-PR surge audit \u2014 11 drafts open, 5 in last 2h; confirm these are legitimate dispatcher auto-opens, not a verdict=changes retry loop",
+      "action": "Draft-PR surge audit — 11 drafts open, 5 in last 2h; confirm these are legitimate dispatcher auto-opens, not a verdict=changes retry loop",
       "owner_role": "pm-tech-lead",
       "priority": "medium",
       "dependency": "dispatcher owner",
@@ -826,7 +826,7 @@
     },
     {
       "id": "pm-security-shepherd-4010-voice-webhook-rls-release-2026-12-06",
-      "action": "Shepherd PR #4010 (api-handlers voice-webhook RLS no release on error) through merge \u2014 security gate: RLS connection must be released on panic AND Err paths so tenant context does not leak to the next pooled borrower. Pair review with pm-qa's panic-path assertion (pm-qa-4010-voice-webhook-rls-release-test-2026-12-04).",
+      "action": "Shepherd PR #4010 (api-handlers voice-webhook RLS no release on error) through merge — security gate: RLS connection must be released on panic AND Err paths so tenant context does not leak to the next pooled borrower. Pair review with pm-qa's panic-path assertion (pm-qa-4010-voice-webhook-rls-release-test-2026-12-04).",
       "owner_role": "pm-security",
       "priority": "high",
       "dependency": "pm-qa",
@@ -868,7 +868,7 @@
     },
     {
       "id": "pm-scrum-master-decompose-watch-sso-financial-lease-llm-2026-12-06",
-      "action": "Continue Track-1 watch-module decomposition \u2014 sso / financial / lease / llm_document, one per PR, behavior-preserving. 2/6 done (reports, vote); 4 modules remain.",
+      "action": "Continue Track-1 watch-module decomposition — sso / financial / lease / llm_document, one per PR, behavior-preserving. 2/6 done (reports, vote); 4 modules remain.",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "dependency": "pm-backend",
@@ -882,7 +882,7 @@
     },
     {
       "id": "gh-issue-4026",
-      "action": "ci: cargo-deny red on all backend PRs \u2014 serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes #4026) [handled out-of-band by hotfix PR #4028 \u2014 dep bump serde_json 1.0.157 + pin-project-lite 0.2.19]",
+      "action": "ci: cargo-deny red on all backend PRs — serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes #4026) [handled out-of-band by hotfix PR #4028 — dep bump serde_json 1.0.157 + pin-project-lite 0.2.19]",
       "owner_role": "pm-security",
       "priority": "high",
       "status": "in-progress",
@@ -930,7 +930,7 @@
     },
     {
       "id": "gh-issue-4033",
-      "action": "Follow-up: QR scan contact & building_access payloads have no wired consumer \u2014 silent no-op (PR #3957) (Closes #4033)",
+      "action": "Follow-up: QR scan contact & building_access payloads have no wired consumer — silent no-op (PR #3957) (Closes #4033)",
       "owner_role": "pm-tech-lead",
       "priority": "medium",
       "status": "in-progress",
@@ -990,7 +990,7 @@
     },
     {
       "id": "pm-scrum-master-resolve-4034-stalled-pr-follow-up-2026-12-11",
-      "action": "Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter update quarantined by SLA) \u2014 reopen with current counters or close with explicit skip rationale",
+      "action": "Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter update quarantined by SLA) — reopen with current counters or close with explicit skip rationale",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "dependency": "pm-backend",
@@ -1015,7 +1015,7 @@
     },
     {
       "id": "pm-qa-launch-w1-quarantine-burndown-batch-2026-12-12",
-      "action": "Launch W1 of the 2026-12-04 quarantine weekly slice plan (docs/process/triage/2026-12-04-quarantine-burndown-slice-plan.md). Target the front-loaded devops/security tracks first (6 pm-devops self-gated + 2 pm-security RLS rows) as whole-suite PRs; registry.toml snapshot is 189 live (not 190) \u2014 reconcile against the W10 buffer.",
+      "action": "Launch W1 of the 2026-12-04 quarantine weekly slice plan (docs/process/triage/2026-12-04-quarantine-burndown-slice-plan.md). Target the front-loaded devops/security tracks first (6 pm-devops self-gated + 2 pm-security RLS rows) as whole-suite PRs; registry.toml snapshot is 189 live (not 190) — reconcile against the W10 buffer.",
       "owner_role": "pm-qa",
       "priority": "high",
       "dependency": "none",
@@ -1085,18 +1085,6 @@
       "first_open_at": "2026-12-13T14:26:16Z",
       "retry_of": "pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28",
       "retry_round": 1
-    },
-    {
-      "id": "pm-devops-open-a-fresh-cloud-runner-kmp-egress-tracking-issue-per-the-track3-mob-2026-12-14",
-      "action": "Open a fresh cloud-runner KMP egress tracking issue per the track3-mobile-native-rescope-out.md re-entry trigger (old #2652 is closed \u2014 do not reopen) and attach pm-devops + a 2027-Q1 date",
-      "owner_role": "pm-devops",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-14",
-      "first_open_at": "2026-12-18T06:41:53Z"
     },
     {
       "id": "pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req-retry1",
@@ -1686,7 +1674,7 @@
     },
     {
       "id": "pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04-retry1",
-      "action": "Triage issue #4001 (stalled PR #3987 sprint-status counters/notes) \u2014 either revive author, reassign, or close PR and reopen the counter task against a fresh branch [retry 1/2 of failed pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04]",
+      "action": "Triage issue #4001 (stalled PR #3987 sprint-status counters/notes) — either revive author, reassign, or close PR and reopen the counter task against a fresh branch [retry 1/2 of failed pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04]",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "status": "in-progress",
@@ -1700,7 +1688,7 @@
     },
     {
       "id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07-retry1",
-      "action": "Manually rebase quarantined PR #3987 (sprint-status counters) \u2014 3 auto-rebase attempts exhausted on a non-mechanical conflict; reviewer verdict was approve, so a hand merge is viable [retry 1/2 of failed pm-scrum-master-rebase-quarantined-3987-2026-12-07]",
+      "action": "Manually rebase quarantined PR #3987 (sprint-status counters) — 3 auto-rebase attempts exhausted on a non-mechanical conflict; reviewer verdict was approve, so a hand merge is viable [retry 1/2 of failed pm-scrum-master-rebase-quarantined-3987-2026-12-07]",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "status": "in-progress",
@@ -1797,18 +1785,6 @@
       "retry_round": 1
     },
     {
-      "id": "pm-frontend-rebase-4245-offline-cascade",
-      "action": "Rebase #4245 onto dev and resolve useOfflineSupport.ts conflicts, keeping the serialized enqueue from #4246",
-      "owner_role": "pm-frontend",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-22",
-      "first_open_at": "2026-12-22T16:30:06Z"
-    },
-    {
       "id": "pm-frontend-triage-stacked-ui-prs-3262-3272",
       "action": "Triage #3262 (budgets wiring) and #3272 (lease and meters UI): both conflict, target non-dev claude/* branches and were last updated 2026-11-04. Retarget to dev or close with a reason",
       "owner_role": "pm-frontend",
@@ -1838,7 +1814,7 @@
     },
     {
       "id": "pm-scrum-master-quarantine-batch-burn-pg-integration-lane",
-      "action": "Burn down quarantine in batches by moving Postgres-dependent suites into the pg-integration lane and deleting their rows. Target \u226517 rows per week; 0 open before 2027-02-19",
+      "action": "Burn down quarantine in batches by moving Postgres-dependent suites into the pg-integration lane and deleting their rows. Target ≥17 rows per week; 0 open before 2027-02-19",
       "owner_role": "pm-backend",
       "priority": "high",
       "dependency": "none",
@@ -1949,7 +1925,7 @@
     },
     {
       "id": "code-review-mobile-rn-no-top-level-errorboundary",
-      "action": "Mobile App.tsx has no top-level ErrorBoundary \u2014 render crashes go to white screen",
+      "action": "Mobile App.tsx has no top-level ErrorBoundary — render crashes go to white screen",
       "owner_role": "pm-qa",
       "priority": "low",
       "status": "in-progress",
@@ -1985,7 +1961,7 @@
     },
     {
       "id": "closed-not-merged-pr-4023-retry1",
-      "action": "PR #4023 closed unmerged: bump yanked pin-project-lite \u2014 superseded by #4024 (combined migration rename + lockfile bump) [retry 1/2 of failed closed-not-merged-pr-4023]",
+      "action": "PR #4023 closed unmerged: bump yanked pin-project-lite — superseded by #4024 (combined migration rename + lockfile bump) [retry 1/2 of failed closed-not-merged-pr-4023]",
       "owner_role": "pm-devops",
       "priority": "low",
       "status": "open",
