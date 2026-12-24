@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-24T00:37:46Z",
+  "archived_at": "2026-12-24T14:36:19Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -48462,6 +48462,29 @@
         "merged_pr": 4099,
         "merged_at": "2026-12-13T08:40:22Z",
         "at": "2026-12-13T10:26:08Z"
+      }
+    },
+    {
+      "id": "refactor-i18n-locale-rollout-churn-ppt-web",
+      "action": "i18n locale rollout: 6 ppt-web messages/*.json files co-change on every UI fix",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=3 conf=high vector=refactor) | dev-reconcile 2026-12-24T14:30:42Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 3,
+        "vector": "refactor"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "3d526f4cca47e8df5dc4f40bb483511c1c63ff6b",
+        "subject": "refactor-i18n-locale-rollout-churn-ppt-web: i18n sync-key helper to collapse six-locale message edits (#4262)",
+        "at": "2026-12-24T14:30:42Z"
       }
     },
     {

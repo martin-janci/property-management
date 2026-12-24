@@ -1839,23 +1839,6 @@
       "first_open_at": "2026-12-22T16:30:06Z"
     },
     {
-      "id": "refactor-i18n-locale-rollout-churn-ppt-web",
-      "action": "i18n locale rollout: 6 ppt-web messages/*.json files co-change on every UI fix",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=3 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-22T22:35:25Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 3,
-        "vector": "refactor"
-      }
-    },
-    {
       "id": "screen-map-drift-pr-4231-reality",
       "action": "Screen-map drift: PR #4231 for-agents Server Component",
       "owner_role": "pm-qa",

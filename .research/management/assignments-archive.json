@@ -40656,6 +40656,30 @@
       "reviewer_summary": "verdict=approve head_oid=2f14c36a2088e1a50099f64b81c8135db4b66c4b note=docs-only-proposal-clean-event-spec-complete; CI green; merged by dispatcher"
     },
     {
+      "task_id": "pm-data-re-check-whether-the-100-row-cap-on-portfolio-analytics-and-reality-my",
+      "branch": "auto-impl/pm-data-re-check-whether-the-100-row-cap-1a4d7f4f",
+      "status": "failed",
+      "claimed_at": "2026-12-16T04:29:39Z",
+      "last_updated": "2026-12-24T14:30:41Z",
+      "status_changed_at": "2026-12-24T14:30:41Z",
+      "pr_number": 4144,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4144",
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4144 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=portfolio-analytics /properties/metrics cap fixed (limit/offset+total_count+regression test, IG3 proven); justified scope-drift (api-server route+test outside pm-data db/**); unrelated sandbox SSRF fail; draft CI authoritative; surfaced KMP follow-up [dispatcher 12-16: auto-rebase failed — REAL non-mechanical conflict in portfolio_analytics.rs; dev already shipped overlapping /properties/metrics pagination fix; likely superseded, needs human decision] [quarantine SLA: no operator action in 7d; closed PR #4144, filed issue #4269]",
+      "reviewer_summary": "verdict=approve head_oid=8cbb0a738bdd15151ea68f5a0e2cc8335c55d8bd note=pagination-correct,total_count-independent,response-additive,scope-drift-justified,IG3-valid,snake_case-consistent;DNS-rebind-fail-unrelated-CI-authoritative; comment(no-self-approve) [dispatcher: rebase attempted this run — conflict in backend/servers/api-server/src/routes/portfolio_analytics.rs is NON-MECHANICAL (source), mechanical auto-rebase cannot resolve; needs implementer/human rebase] [dispatcher 2026-12-17: 3rd mechanical rebase confirmed non-mechanical source conflict; quarantined + needs-human-review label + issue #4157]",
+      "last_reviewed_oid": "8cbb0a738bdd15151ea68f5a0e2cc8335c55d8bd",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 3,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": "2026-12-17T02:34:15Z",
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in portfolio_analytics.rs — needs manual rebase"
+    },
+    {
       "task_id": "pm-devops-cron-the-quarantine-cadence-summary-check-quarantine-age-py-summary-we-2026-12-14",
       "branch": "auto-impl/pm-devops-cron-the-quarantine-cadence-su-d7c28645",
       "status": "merged",
@@ -47062,6 +47086,28 @@
       "merge_attempted_at": "2026-12-13T08:38:53Z"
     },
     {
+      "task_id": "refactor-i18n-locale-rollout-churn-ppt-web",
+      "branch": "auto-impl/refactor-i18n-locale-rollout-churn-ppt-w-d35e9469",
+      "status": "merged",
+      "claimed_at": "2026-12-23T20:29:17Z",
+      "last_updated": "2026-12-24T14:35:49Z",
+      "status_changed_at": "2026-12-24T14:35:49Z",
+      "pr_number": 4262,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4262",
+      "merged_at": "2026-12-24T14:29:33Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4262 status=done specialist=react-web scope_drift=true code_reuse_warn=none note=added pnpm i18n:key helper (locale-sync core + CLI + 15 vitest tests) collapsing 6-file messages/*.json churn into one parity-safe command; VERIFY OK; scope_drift only due to pm-tech-lead having no ppt-web owner-area mapping",
+      "reviewer_summary": "verdict=approve head_oid=8b66016ee18883a531d2015ed8a4341d337333e1 note=clean i18n dev-tooling (pure locale-sync core + sync-key CLI + 15 vitest tests); no production runtime code; scope-drift benign (ppt-web owner-area gap); merge blocked by auto-mode oversight this run [dispatcher 2026-12-24: un-drafted to ready; CI all-green + mergeable=clean + approved; squash-merge AUTO-MODE-BLOCKED (Undermining Oversight) — needs human merge]",
+      "last_reviewed_oid": "8b66016ee18883a531d2015ed8a4341d337333e1",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-24T14:30:41Z"
+    },
+    {
       "task_id": "refactor-layout-editor-styles-followthrough-2026-07-23",
       "branch": "auto-impl/refactor-layout-editor-styles-followthro-b232e6df",
       "status": "merged",
@@ -51025,5 +51071,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-23T22:42:20Z"
+  "archived_at": "2026-12-24T14:36:19Z"
 }
