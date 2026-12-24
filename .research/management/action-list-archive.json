@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-24T14:36:19Z",
+  "archived_at": "2026-12-24T14:43:44Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -42024,6 +42024,25 @@
       }
     },
     {
+      "id": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id-retry2",
+      "action": "[MOOT: target PR #3288 closed-unmerged on GitHub; retry2/2 exhausted — needs re-plan as a fresh implementation, not a rebase of the closed PR] Resolve the stalled PR #3288 (vote ballot ownership, 26 days idle). Rebase it and review the authz check. Land it together with the vote.rs decomposition (watch-backend-repositories-vote), the largest repository file at about 103K, so the two do not conflict. [retry 2/2 of failed pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id]",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T08:38:11Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id",
+      "retry_round": 2,
+      "reality_check": {
+        "by": "dispatcher-pre-spawn",
+        "at": "2026-12-24T14:42:23Z",
+        "outcome": "dropped"
+      }
+    },
+    {
       "id": "pm-backend-retag-4032-4033-pm-frontend-2026-12-10",
       "action": "Re-tag gh-issue-4032 (NFC validFrom lower bound) and gh-issue-4033 (QR scan silent no-op) to owner_role=pm-frontend and set priority=medium. Both are React Native mobile (frontend/apps/mobile/), not backend; current pm-backend tag queues them against the KMP cloud-runner block.",
       "owner_role": "pm-scrum-master",
@@ -44137,6 +44156,23 @@
       "deadline": null,
       "source": "pm-analysis 2026-06-15",
       "depends_on": []
+    },
+    {
+      "id": "pm-qa-undraft-4261-rls-smoke-de-quarantine-2026-12-24",
+      "action": "[REDUNDANT: rls_smoke de-quarantine is already in-flight in open PR #4261 (review, human-gated); meta/merge task, not a fresh implementation] Review and un-draft #4261 to land the rls_smoke_tests de-quarantine (first pm-backend row delete in ~15 days)",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "status": "dropped",
+      "source": "pm-analysis 2026-12-24",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-12-24T04:13:12Z",
+      "reality_check": {
+        "by": "dispatcher-pre-spawn",
+        "at": "2026-12-24T14:42:23Z",
+        "outcome": "dropped"
+      }
     },
     {
       "id": "pm-qa-verification-badge-expiry-i18n-visual-diff",
@@ -46524,6 +46560,25 @@
       "retry_of": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote",
       "retry_round": 1,
       "last_updated": "2026-12-14T10:38:40Z"
+    },
+    {
+      "id": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote-retry2",
+      "action": "[RESOLVED: triage outcome already achieved — PRs #3288, #3276, #3444 are all CLOSED on GitHub] Triage and merge or close the stalled security PRs: #3288 (vote ballot ownership), #3276 (manager actions visible to residents) and #3444 (jsonwebtoken bump) [retry 2/2 of failed pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T10:38:40Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote",
+      "retry_round": 2,
+      "reality_check": {
+        "by": "dispatcher-pre-spawn",
+        "at": "2026-12-24T14:42:23Z",
+        "outcome": "done"
+      }
     },
     {
       "id": "pm-scrum-master-triage-churn-hotspots-oauth-integration-tests-rs-voice-webho-2026-11-20",
