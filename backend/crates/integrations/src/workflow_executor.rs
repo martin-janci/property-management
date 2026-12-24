@@ -58,6 +58,30 @@ pub enum WorkflowExecutionError {
     Timeout,
 }
 
+impl WorkflowExecutionError {
+    /// Whether retrying the action could plausibly change the outcome.
+    ///
+    /// Configuration / dispatch failures are *deterministic*: the same action
+    /// type and config fail identically on every attempt, so retrying them
+    /// only burns the retry budget and sleeps through the exponential backoff
+    /// for no benefit — worst case a misconfigured action (e.g. a `send_email`
+    /// routed at this backend-less low-level executor, which now returns
+    /// [`WorkflowExecutionError::ActionNotImplemented`]) would stall for the
+    /// whole backoff schedule before failing. These are terminal and must
+    /// short-circuit the retry loop.
+    ///
+    /// Transient failures (network, LLM, timeouts, generic execution errors)
+    /// may succeed on a later attempt, so they stay retryable.
+    pub fn is_retryable(&self) -> bool {
+        !matches!(
+            self,
+            WorkflowExecutionError::UnsupportedActionType(_)
+                | WorkflowExecutionError::ActionNotImplemented(_)
+                | WorkflowExecutionError::InvalidConfig(_)
+        )
+    }
+}
+
 // =============================================================================
 // Action Types
 // =============================================================================
@@ -307,6 +331,23 @@ impl WorkflowExecutor {
                         error = %e,
                         "Action failed"
                     );
+
+                    // Terminal (non-retryable) errors are deterministic — a
+                    // config/dispatch failure such as `ActionNotImplemented`
+                    // will fail identically on every attempt. Surface it
+                    // immediately instead of looping and sleeping through the
+                    // exponential backoff, and preserve the error variant so
+                    // callers can match on it (rather than the opaque
+                    // `ExecutionFailed("Failed after N retries: …")` wrapper
+                    // used for the exhausted-retries path below).
+                    if !e.is_retryable() {
+                        tracing::warn!(
+                            action_type = action_type,
+                            error = %e,
+                            "Action failed with a non-retryable (terminal) error; not retrying"
+                        );
+                        return Err(e);
+                    }
 
                     last_error = Some(e);
 
@@ -839,6 +880,19 @@ fn get_nested_value<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn is_retryable_classifies_terminal_vs_transient() {
+        // Config / dispatch failures are deterministic → terminal.
+        assert!(!WorkflowExecutionError::ActionNotImplemented("send_email".into()).is_retryable());
+        assert!(!WorkflowExecutionError::UnsupportedActionType("bogus".into()).is_retryable());
+        assert!(!WorkflowExecutionError::InvalidConfig("bad".into()).is_retryable());
+
+        // Transient failures may succeed on a later attempt → retryable.
+        assert!(WorkflowExecutionError::ExecutionFailed("boom".into()).is_retryable());
+        assert!(WorkflowExecutionError::Timeout.is_retryable());
+        assert!(WorkflowExecutionError::RetryLimitExceeded(3).is_retryable());
+    }
 
     #[test]
     fn test_interpolate_variables_simple() {
