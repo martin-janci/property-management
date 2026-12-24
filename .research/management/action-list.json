@@ -2099,7 +2099,19 @@
       "first_open_at": "2026-12-23T22:31:30Z",
       "retry_of": "code-review-ppt-web-core-route-groups-no-auth-guard",
       "retry_round": 2
+    },
+    {
+      "id": "pm-qa-undraft-4261-rls-smoke-de-quarantine-2026-12-24",
+      "action": "Review and un-draft #4261 to land the rls_smoke_tests de-quarantine (first pm-backend row delete in ~15 days)",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "status": "open",
+      "source": "pm-analysis 2026-12-24",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-12-24T04:13:12Z"
     }
   ],
-  "generated": "2026-12-22T04:13:30Z"
+  "generated": "2026-12-24T04:13:12Z"
 }

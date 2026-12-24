@@ -20320,6 +20320,67 @@
         "assignment_status": "merged",
         "pr_number": 4258
       }
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-native-halt",
+      "title": "WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-24 (segment: mobile-rn)"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts:163-171 — updateAllWidgets `for (...) await NativeWidget.refreshWidget(...)` has no per-iteration try/catch; a single native-side error halts refreshes for remaining widgets in the Map until the next scheduled tick."
+      ],
+      "files": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts"
+      ],
+      "created_at": "2026-12-24",
+      "updated_at": "2026-12-24",
+      "plan": null
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-i18n-labels",
+      "title": "mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-24 (segment: mobile-rn)"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetDataProvider.ts:264 — `title: latest?.title ?? 'No announcements'` ships hardcoded English fallback; translation key `announcements.empty` already exists in locales.",
+        "WidgetDataProvider.ts:364-382 — QuickActions widget labels `'Report Fault' | 'Announcements' | 'Vote' | 'Documents'` are hardcoded user-facing English strings; violates mobile-rn `no-hardcoded-strings.grit` error-level rule (flip-back 2026-12-01)."
+      ],
+      "files": [
+        "frontend/apps/mobile/src/widgets/WidgetDataProvider.ts"
+      ],
+      "created_at": "2026-12-24",
+      "updated_at": "2026-12-24",
+      "plan": null
+    },
+    {
+      "id": "code-review-mobile-rn-widget-remove-no-rollback",
+      "title": "WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review 2026-12-24 (segment: mobile-rn)"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts:126-132 — removeWidget deletes JS config via `dataProvider.removeWidgetConfig(widgetId)` before calling `NativeWidget.unregisterFromUpdates(widgetId)`; a native unregister failure leaves the OS firing refresh callbacks against an id the bridge has no config for (symmetric mirror of the #4257 orphan-config bug)."
+      ],
+      "files": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts"
+      ],
+      "created_at": "2026-12-24",
+      "updated_at": "2026-12-24",
+      "plan": null
     }
   ]
 }
