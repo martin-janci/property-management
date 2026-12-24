@@ -24305,6 +24305,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-server-realtors-err-string-status-retry1",
+      "branch": "auto-impl/code-review-reality-server-realtors-err-df0fa792",
+      "status": "failed",
+      "claimed_at": "2026-12-24T16:31:59Z",
+      "last_updated": "2026-12-24T16:41:51Z",
+      "status_changed_at": "2026-12-24T16:41:51Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=none status=blocked note=[not spawned: action marked SUPERSEDED by PRs #3302,#3345 — no work to land]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-server-record-view-no-check",
       "branch": "auto-impl/code-review-reality-server-record-view-n-df877633",
       "status": "merged",
@@ -44034,6 +44056,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04-retry1",
+      "branch": "auto-impl/pm-scrum-master-record-vote-split-counte-0ea34fd2",
+      "status": "failed",
+      "claimed_at": "2026-12-24T16:31:59Z",
+      "last_updated": "2026-12-24T16:41:51Z",
+      "status_changed_at": "2026-12-24T16:41:51Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=none status=blocked specialist=generic note=already-correct: sprint-status.yaml modules-under-watch=2/6 and watch-backend-repositories-vote=done both verified; nothing to change, no empty PR opened",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-remeasure-sso-mod-rs-2026-12-20",
       "branch": "auto-impl/pm-scrum-master-remeasure-sso-mod-rs-202-52fe6d7b",
       "status": "failed",
@@ -49785,6 +49829,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "stalled-review-pr-3447-retry1",
+      "branch": "auto-impl/stalled-review-pr-3447-retry1-3a74342e",
+      "status": "failed",
+      "claimed_at": "2026-12-24T16:31:59Z",
+      "last_updated": "2026-12-24T16:41:51Z",
+      "status_changed_at": "2026-12-24T16:41:51Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=vitest-5.1.2 already landed in dev (all package.json ^5.1.2, lockfile vitest@5.1.2); dependabot PR #3447 closed unmerged 2026-12-11 — no verify-passing work to land, PR #3447 untouched",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "stalled-review-pr-3448",
       "branch": "auto-impl/stalled-review-pr-3448-ff877737",
       "status": "merged",
@@ -51181,5 +51247,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-24T14:42:31Z"
+  "archived_at": "2026-12-24T16:42:01Z"
 }

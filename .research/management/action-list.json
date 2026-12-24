@@ -2026,6 +2026,141 @@
       "first_open_at": "2026-12-23T22:31:30Z",
       "retry_of": "code-review-ppt-web-core-route-groups-no-auth-guard",
       "retry_round": 2
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-native-halt",
+      "action": "WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=2 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:43Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-widget-remove-no-rollback",
+      "action": "WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:43Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-i18n-labels",
+      "action": "mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=1 conf=high vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:43Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-faulttimeline-no-i18n-retry2",
+      "action": "ppt web ui faulttimeline no i18n [retry 2/2 of failed code-review-ppt-web-ui-faulttimeline-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-ui-faulttimeline-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-ppt-web-ui-faulttimeline-no-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-ppt-web-ui-paymentmatch-no-i18n-retry2",
+      "action": "ppt web ui paymentmatch no i18n [retry 2/2 of failed code-review-ppt-web-ui-paymentmatch-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-ui-paymentmatch-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-ppt-web-ui-paymentmatch-no-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-server-branding-color-no-validation-retry2",
+      "action": "reality server branding color no validation [retry 2/2 of failed code-review-reality-server-branding-color-no-validation]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-reality-server-branding-color-no-validation reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-reality-server-branding-color-no-validation",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-server-sso-mobile-outage-401-retry1",
+      "action": "reality-server routes/sso/mod.rs: create_mobile_sso_token / validate / exchange / sync return 401 invalid_token on PM transport failure instead of 503 identity_provider_unavailable (callback was fixed in PR #4103, mobile not) [retry 1/2 of failed code-review-reality-server-sso-mobile-outage-401]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-reality-server-sso-mobile-outage-401 reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-reality-server-sso-mobile-outage-401",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-server-alert-workers-unsupervised-retry1",
+      "action": "reality server alert workers unsupervised [retry 1/2 of failed code-review-reality-server-alert-workers-unsupervised]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-reality-server-alert-workers-unsupervised reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T00:37:31Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-reality-server-alert-workers-unsupervised",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-core-financial-query-no-error-retry2",
+      "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web core financial query no error [retry 2/2 of failed code-review-ppt-web-core-financial-query-no-error]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-core-financial-query-no-error reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-ppt-web-core-financial-query-no-error",
+      "retry_round": 2
     }
   ],
   "generated": "2026-12-24T04:13:12Z"
