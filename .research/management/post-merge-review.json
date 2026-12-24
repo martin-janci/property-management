@@ -1,9 +1,31 @@
 {
-  "generated": "2026-12-23T00:29:59Z",
+  "generated": "2026-12-24T10:39:53Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-12-24T10:39:53Z",
+      "prs_scanned": 15,
+      "clean": [
+        4260,
+        4259,
+        4257,
+        4258,
+        4256,
+        4222,
+        4219,
+        4221,
+        4218,
+        4216,
+        4213,
+        4212,
+        4214,
+        4196,
+        4194
+      ],
+      "with_issues": []
+    },
     {
       "run_at": "2026-12-23T00:29:59Z",
       "prs_scanned": 15,
@@ -528,36 +550,6 @@
         }
       ],
       "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1). repo=martin-janci/property-management, window=14d (merged>=2026-11-12), base=dev, max_prs=15. No Task fan-out tool available; all 15 diffs reviewed inline. Scanned the 15 newest unreviewed dev merges (all merged 2026-11-26, none carrying post-merge-reviewed/no-review-needed). 14 clean, 1 follow-up (#3834). Clean set: security fabricated-pass fix w/ regression (#3824 regional-compliance vote validation — zero eligible-count + unparseable results no longer defaults to 75%/80% pass), ppt-web a11y/correctness fixes w/ tests (#3823 network-error misclassification, #3821 severity-aware Toast live-region role, #3820 per-instance ConfirmType dialog aria ids, #3811 UserMenu WAI-ARIA keyboard nav, #3810 ConditionBuilder 0-coercion), behaviour-preserving refactors+tests (#3819 i18n test dedupe, #3818 person-months helpers extract, #3817 person_months.rs guard dedupe, #3815 voice_webhooks processor/device-lookup dedupe, #3816 guest-report helpers extract), test-gaps (#3812 payment-match due-date tiebreak integration, #3800 UC-10 submission edge cases+i18n), screen-map drift reconciles (#3813 realtor-analytics PR#3740, #3814 journal newsletter PR#3764). ~19 older in-window unreviewed PRs (#3809,#3808,#3807,#3806,#3805,#3803,#3802,#3801,#3799,#3798,#3797,#3796,#3795,#3793,#3792,#3790,#3789,#3788,#3787) roll to the next run (newest-15 cap)."
-    },
-    {
-      "run_at": "2026-11-25T08:36:53Z",
-      "prs_scanned": 15,
-      "clean": [
-        3786,
-        3782,
-        3785,
-        3784,
-        3780,
-        3779,
-        3778,
-        3776,
-        3773,
-        3774,
-        3772,
-        3769,
-        3775,
-        3771
-      ],
-      "with_issues": [
-        {
-          "pr": 3783,
-          "issue": 3791,
-          "findings": 1,
-          "specialist": "ppt-web",
-          "note": "DSA report card dates hardcoded to en-GB despite full 6-locale string i18n"
-        }
-      ],
-      "note": "14 clean (push/APNs/FCM tests, i18n localizations, UC-10 person-month submissions w/ RLS, dependabot, quarantine cadence); 1 follow-up (#3791)"
     }
   ]
 }
