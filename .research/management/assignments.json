@@ -5,7 +5,7 @@
       "branch": "auto-impl/pm-tech-lead-verify-saved-search-keyset-5f6ba734",
       "status": "quarantined",
       "claimed_at": "2026-12-19T06:33:04Z",
-      "last_updated": "2026-12-24T04:34:32Z",
+      "last_updated": "2026-12-24T16:26:00Z",
       "status_changed_at": "2026-12-20T02:42:58Z",
       "pr_number": 4215,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4215",
@@ -29,7 +29,7 @@
       "branch": "auto-impl/code-review-mobile-offline-4xx-drop-6f00b054",
       "status": "quarantined",
       "claimed_at": "2026-12-20T22:32:04Z",
-      "last_updated": "2026-12-24T04:34:32Z",
+      "last_updated": "2026-12-24T16:26:00Z",
       "status_changed_at": "2026-12-22T08:37:03Z",
       "pr_number": 4245,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4245",
@@ -53,7 +53,7 @@
       "branch": "auto-impl/pm-scrum-master-quarantine-batch-burn-pg-e2384114",
       "status": "review",
       "claimed_at": "2026-12-23T18:27:51Z",
-      "last_updated": "2026-12-24T14:30:41Z",
+      "last_updated": "2026-12-24T16:26:00Z",
       "status_changed_at": "2026-12-23T19:48:15Z",
       "pr_number": 4261,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4261",
@@ -75,7 +75,7 @@
       "branch": "auto-impl/pm-backend-audit-every-caller-of-the-int-ef4d1dfb",
       "status": "review",
       "claimed_at": "2026-12-24T14:35:58Z",
-      "last_updated": "2026-12-24T15:32:13Z",
+      "last_updated": "2026-12-24T16:26:00Z",
       "status_changed_at": "2026-12-24T15:32:13Z",
       "pr_number": 4270,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4270",
@@ -93,5 +93,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-24T15:32:13Z"
+  "generated": "2026-12-24T16:26:00Z"
 }
