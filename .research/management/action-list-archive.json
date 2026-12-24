@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-24T14:43:44Z",
+  "archived_at": "2026-12-24T20:42:03Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -43768,6 +43768,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-17T16:26:24Z"
+      }
+    },
+    {
+      "id": "pm-qa-ci-migration-uniqueness-lint-2026-12-04-retry2",
+      "action": "[DEV-TRUTH DROP: already landed on dev — backend/scripts/check-migration-versions.sh wired in backend.yml (PR #1755/#4006); dev-reconcile subject-prefix heuristic missed it] [ALREADY-IMPLEMENTED on dev: backend/scripts/check-migration-versions.sh in required check job (PR #1755); the real 00252 fix is PR #4006] Add a CI lint that greps backend/migrations/ for duplicate four-digit version prefixes and fails backend.yml — prevents #3996 dup 00252 class from reaching main again [retry 2/2 of failed pm-qa-ci-migration-uniqueness-lint-2026-12-04]",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=pm-qa-ci-migration-uniqueness-lint-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "pm-qa-ci-migration-uniqueness-lint-2026-12-04",
+      "retry_round": 2,
+      "dev_reconciled": {
+        "landed": "backend/scripts/check-migration-versions.sh",
+        "via": "PR #1755 / #4006",
+        "reconciled_at": "2026-12-24T20:41:51Z"
       }
     },
     {
