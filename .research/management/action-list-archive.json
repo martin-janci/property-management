@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-25T00:36:55Z",
+  "archived_at": "2026-12-25T08:31:58Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -41846,6 +41846,27 @@
       "retry_of": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec",
       "retry_round": 1,
       "last_updated": "2026-12-14T10:38:40Z"
+    },
+    {
+      "id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec-retry2",
+      "action": "Audit every caller of the integrations WorkflowExecutor::execute for the new ActionNotImplemented error from send_email and send_notification (crates/integrations/src/workflow_executor.rs:333-387). Confirm production workflows go through api-server's ActionRegistry/EmailService, and that a failing action does not retry forever, leave a run stuck, or silently drop the workflow. [retry 2/2 of failed pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec]",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T10:38:40Z) | gc1-reconcile 2026-12-25T08:27:08Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4270,
+        "merged_at": "2026-12-25T04:27:23Z",
+        "at": "2026-12-25T08:27:08Z"
+      }
     },
     {
       "id": "pm-backend-characterize-postsplit-modules-under-watch-2026-11-21",

@@ -1876,20 +1876,6 @@
       "retry_round": 2
     },
     {
-      "id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec-retry2",
-      "action": "Audit every caller of the integrations WorkflowExecutor::execute for the new ActionNotImplemented error from send_email and send_notification (crates/integrations/src/workflow_executor.rs:333-387). Confirm production workflows go through api-server's ActionRegistry/EmailService, and that a failing action does not retry forever, leave a run stuck, or silently drop the workflow. [retry 2/2 of failed pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec]",
-      "owner_role": "pm-backend",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T10:38:40Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-23T22:31:30Z",
-      "retry_of": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec",
-      "retry_round": 2
-    },
-    {
       "id": "code-review-mobile-rn-widgetsettings-i18n-retry2",
       "action": "mobile rn widgetsettings i18n [retry 2/2 of failed code-review-mobile-rn-widgetsettings-i18n]",
       "owner_role": "pm-backend",
@@ -1922,7 +1908,7 @@
       "action": "WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=2 conf=medium vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -1932,14 +1918,15 @@
         "plan": null,
         "score": 2,
         "vector": "bug"
-      }
+      },
+      "last_updated": "2026-12-25T08:31:38Z"
     },
     {
       "id": "code-review-mobile-rn-widget-remove-no-rollback",
       "action": "WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug",
       "owner_role": "pm-tech-lead",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=1 conf=medium vector=refactor)",
       "deadline": null,
       "dependency": null,
@@ -1949,14 +1936,15 @@
         "plan": null,
         "score": 1,
         "vector": "refactor"
-      }
+      },
+      "last_updated": "2026-12-25T08:31:38Z"
     },
     {
       "id": "code-review-mobile-rn-widgets-i18n-labels",
       "action": "mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit",
       "owner_role": "pm-tech-lead",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=1 conf=high vector=refactor)",
       "deadline": null,
       "dependency": null,
@@ -1966,7 +1954,8 @@
         "plan": null,
         "score": 1,
         "vector": "refactor"
-      }
+      },
+      "last_updated": "2026-12-25T08:31:38Z"
     },
     {
       "id": "code-review-ppt-web-ui-faulttimeline-no-i18n-retry2",
