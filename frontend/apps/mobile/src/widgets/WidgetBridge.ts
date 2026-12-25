@@ -122,13 +122,23 @@ export class WidgetBridge {
 
   /**
    * Remove a widget configuration.
+   *
+   * Teardown order mirrors `configureWidget`'s setup: the native
+   * registration is torn down *before* the persisted config is deleted. If
+   * native unregister throws (and it is the step most likely to — it crosses
+   * the RN bridge into WidgetKit / AppWidgetManager) the config is left
+   * untouched, so `updateAllWidgets` can keep refreshing the widget and a
+   * later retry can complete the removal. Deleting the config first would
+   * leave the inverse of the #4257 orphan bug: a widget still registered for
+   * background updates natively with no JS config to render from, which no
+   * code path can ever clean up.
    */
   async removeWidget(widgetId: string): Promise<void> {
-    await this.dataProvider.removeWidgetConfig(widgetId);
-
     if (NativeWidget) {
       await NativeWidget.unregisterFromUpdates(widgetId);
     }
+
+    await this.dataProvider.removeWidgetConfig(widgetId);
   }
 
   /**
