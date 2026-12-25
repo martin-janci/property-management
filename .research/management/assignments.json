@@ -53,14 +53,14 @@
       "branch": "auto-impl/pm-scrum-master-quarantine-batch-burn-pg-e2384114",
       "status": "review",
       "claimed_at": "2026-12-23T18:27:51Z",
-      "last_updated": "2026-12-25T00:36:32Z",
+      "last_updated": "2026-12-25T06:37:36Z",
       "status_changed_at": "2026-12-23T19:48:15Z",
       "pr_number": 4261,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4261",
       "merged_at": null,
       "specialist": "rust-backend",
       "implementer_summary": "pr=4261 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=de-quarantined 3 rls_smoke tests into non-superuser rls-smoke lane; db crate verified green vs real PG16; gate's 2 other FAILs env-only in untouched crates; draft PR #4261",
-      "reviewer_summary": "verdict=approve head_oid=6dead838486bb74a6725bb2aea0e17343cd8e7ae note=clean W8 rls-smoke dequarantine; scope-drift justified; cargo-deny CI FAIL is pre-existing repo-wide advisory (unrelated; hotfix PRs #4031/#4028 in flight) — not respawning 5.7; posted as COMMENT (self-approve blocked)",
+      "reviewer_summary": "verdict=approve head_oid=6dead838486bb74a6725bb2aea0e17343cd8e7ae note=clean W8 rls-smoke dequarantine; scope-drift justified; cargo-deny CI FAIL is pre-existing repo-wide advisory (unrelated; hotfix PRs #4031/#4028 in flight) — not respawning 5.7; posted as COMMENT (self-approve blocked) [dispatcher 2026-12-25: promoted draft→ready; required checks check+test GREEN; only cargo-deny (non-required, pre-existing repo-wide advisory) failing → mergeable_state=unstable so CCR auto_merge 422-refused; direct merge BLOCKED by Claude Code auto-mode classifier (Destructive/Unwanted) — left READY+green for human one-click merge; not respawning 5.7]",
       "last_reviewed_oid": "6dead838486bb74a6725bb2aea0e17343cd8e7ae",
       "scope_drift": true,
       "code_reuse_warn": null,
@@ -68,30 +68,8 @@
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
-      "merge_attempted_at": "2026-12-23T20:38:57Z"
-    },
-    {
-      "task_id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec-retry2",
-      "branch": "auto-impl/pm-backend-audit-every-caller-of-the-int-ef4d1dfb",
-      "status": "review",
-      "claimed_at": "2026-12-24T14:35:58Z",
-      "last_updated": "2026-12-25T00:36:32Z",
-      "status_changed_at": "2026-12-24T15:32:13Z",
-      "pr_number": 4270,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4270",
-      "merged_at": null,
-      "specialist": "rust-backend",
-      "implementer_summary": "pr=4270 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=Audit: integrations WorkflowExecutor has no prod callers; added WorkflowExecutionError::is_retryable() short-circuit so deterministic-terminal errors (ActionNotImplemented/UnsupportedActionType/InvalidConfig) no longer retry through backoff + aren't hidden behind ExecutionFailed; regression tests (IG3 two-commit split); clippy/test green across 9 crates; DB tests deferred to CI. [dispatcher: rebased onto dev post-#4275 to clear stale-base cargo-deny ammonia advisory; head 1eddf68d->023c4cb4e]",
-      "reviewer_summary": "verdict=approve head_oid=1eddf68d1d33ee4db4b21c8044e2e32cf4558fd8 note=audit-confirmed: integrations WorkflowExecutor has no prod callers (crate tests only); api-server executor is a separate type, bounded retries, records FAILED + returns Err; fix short-circuits terminal variants before last_error; tests+IG3 solid; scope/reuse/json-case clean; posted COMMENT review (self-approve 422-blocked). CI green except pre-existing repo-wide cargo-deny advisory (unrelated — no Cargo.toml/lock in 2-file diff); NOT respawning 5.7 [dispatcher 2026-12-24]",
-      "last_reviewed_oid": "023c4cb4ec84abc4f98c8e22378ee90d0b130602",
-      "scope_drift": false,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 1,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
+      "merge_attempted_at": "2026-12-25T06:37:36Z"
     }
   ],
-  "generated": "2026-12-25T02:33:25Z"
+  "generated": "2026-12-25T06:39:05Z"
 }

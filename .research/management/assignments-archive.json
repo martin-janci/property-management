@@ -40050,6 +40050,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec-retry2",
+      "branch": "auto-impl/pm-backend-audit-every-caller-of-the-int-ef4d1dfb",
+      "status": "merged",
+      "claimed_at": "2026-12-24T14:35:58Z",
+      "last_updated": "2026-12-25T06:25:39Z",
+      "status_changed_at": "2026-12-25T06:25:39Z",
+      "pr_number": 4270,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4270",
+      "merged_at": "2026-12-25T04:27:23Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4270 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=Audit: integrations WorkflowExecutor has no prod callers; added WorkflowExecutionError::is_retryable() short-circuit so deterministic-terminal errors (ActionNotImplemented/UnsupportedActionType/InvalidConfig) no longer retry through backoff + aren't hidden behind ExecutionFailed; regression tests (IG3 two-commit split); clippy/test green across 9 crates; DB tests deferred to CI. [dispatcher: rebased onto dev post-#4275 to clear stale-base cargo-deny ammonia advisory; head 1eddf68d->023c4cb4e]",
+      "reviewer_summary": "verdict=approve head_oid=1eddf68d1d33ee4db4b21c8044e2e32cf4558fd8 note=audit-confirmed: integrations WorkflowExecutor has no prod callers (crate tests only); api-server executor is a separate type, bounded retries, records FAILED + returns Err; fix short-circuits terminal variants before last_error; tests+IG3 solid; scope/reuse/json-case clean; posted COMMENT review (self-approve 422-blocked). CI green except pre-existing repo-wide cargo-deny advisory (unrelated — no Cargo.toml/lock in 2-file diff); NOT respawning 5.7 [dispatcher 2026-12-24]",
+      "last_reviewed_oid": "023c4cb4ec84abc4f98c8e22378ee90d0b130602",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 1,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-backend-characterize-postsplit-modules-under-watch-2026-11-21",
       "branch": "auto-impl/pm-backend-characterize-postsplit-module-aa2c5b7a",
       "status": "merged",
@@ -51359,5 +51381,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-25T00:36:55Z"
+  "archived_at": "2026-12-25T06:30:39Z"
 }
