@@ -53,7 +53,7 @@
       "branch": "auto-impl/pm-scrum-master-quarantine-batch-burn-pg-e2384114",
       "status": "review",
       "claimed_at": "2026-12-23T18:27:51Z",
-      "last_updated": "2026-12-25T06:37:36Z",
+      "last_updated": "2026-12-25T22:29:05Z",
       "status_changed_at": "2026-12-23T19:48:15Z",
       "pr_number": 4261,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4261",
@@ -68,8 +68,8 @@
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
       "fix_rounds": 0,
-      "merge_attempted_at": "2026-12-25T06:37:36Z"
+      "merge_attempted_at": "2026-12-25T22:29:05Z"
     }
   ],
-  "generated": "2026-12-25T20:32:41Z"
+  "generated": "2026-12-25T22:29:05Z"
 }
