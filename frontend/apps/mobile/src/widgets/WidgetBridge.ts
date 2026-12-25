@@ -174,8 +174,19 @@ export class WidgetBridge {
     const results = await this.dataProvider.updateAllWidgets();
 
     if (NativeWidget) {
+      // Refresh each widget independently: a single widget's native refresh
+      // failure (one bad payload, a transient native-side error) must NOT abort
+      // the remaining refreshes. Previously the loop `await`ed each
+      // `refreshWidget` with no guard, so the first rejection threw out of the
+      // loop and left every later widget stale. Isolate each call and surface
+      // the per-widget error instead (mirrors the per-widget fallback in
+      // `WidgetDataProvider.updateAllWidgets`).
       for (const [widgetId, data] of results) {
-        await NativeWidget.refreshWidget(widgetId, JSON.stringify(data));
+        try {
+          await NativeWidget.refreshWidget(widgetId, JSON.stringify(data));
+        } catch (error) {
+          console.warn(`Failed to refresh widget ${widgetId}:`, error);
+        }
       }
     }
   }
