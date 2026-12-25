@@ -12966,6 +12966,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-mobile-rn-widget-remove-no-rollback",
+      "branch": "auto-impl/code-review-mobile-rn-widget-remove-no-r-cb7f8bde",
+      "status": "merged",
+      "claimed_at": "2026-12-25T08:31:20Z",
+      "last_updated": "2026-12-25T16:35:22Z",
+      "status_changed_at": "2026-12-25T16:35:22Z",
+      "pr_number": 4277,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4277",
+      "merged_at": "2026-12-25T16:34:53Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4277 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=reordered removeWidget: native unregister before JS config delete (mirrors configureWidget); failed unregister leaves config intact (no orphan); IG3 two-commit split proven; VERIFY OK; 1570 frontend tests + mobile typecheck + biome clean; draft PR #4277",
+      "reviewer_summary": "verdict=approve head_oid=f0953995bcc3c1f3cc7e6e2ea791b290898da546 note=rn-widget-remove teardown reorder correct; posted-as-comment-self-pr",
+      "last_reviewed_oid": "f0953995bcc3c1f3cc7e6e2ea791b290898da546",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-25T16:34:51Z"
+    },
+    {
       "task_id": "code-review-mobile-rn-widget-settings-alerts-i18n",
       "branch": "auto-impl/code-review-mobile-rn-widget-settings-al-42cc0abb",
       "status": "merged",
@@ -13054,6 +13076,50 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-mobile-rn-widgets-i18n-labels",
+      "branch": "auto-impl/code-review-mobile-rn-widgets-i18n-label-802a158c",
+      "status": "merged",
+      "claimed_at": "2026-12-25T08:31:20Z",
+      "last_updated": "2026-12-25T16:35:22Z",
+      "status_changed_at": "2026-12-25T16:35:22Z",
+      "pr_number": 4279,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4279",
+      "merged_at": "2026-12-25T16:35:09Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4279 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=widgets i18n: QuickActions labels + announcement fallback via i18next widgets.* (6 locales); IG3 two-commit split proven; VERIFY OK (biome+typecheck+1578 mobile tests); drift benign pm-tech-lead owner-hint on frontend/apps/mobile; draft PR #4279",
+      "reviewer_summary": "verdict=approve head_oid=0abf18d0592a5d5ffeaba588a287ef64eb19b559 note=i18n-fix-clean-scope-drift-benign-ci-green-posted-as-comment-self-pr",
+      "last_reviewed_oid": "0abf18d0592a5d5ffeaba588a287ef64eb19b559",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-25T16:34:51Z"
+    },
+    {
+      "task_id": "code-review-mobile-rn-widgets-native-halt",
+      "branch": "auto-impl/code-review-mobile-rn-widgets-native-hal-03448bea",
+      "status": "merged",
+      "claimed_at": "2026-12-25T08:31:20Z",
+      "last_updated": "2026-12-25T16:35:22Z",
+      "status_changed_at": "2026-12-25T16:35:22Z",
+      "pr_number": 4278,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4278",
+      "merged_at": "2026-12-25T16:35:06Z",
+      "specialist": "react-native",
+      "implementer_summary": "pr=4278 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=updateAllWidgets wraps each NativeWidget.refreshWidget in try/catch (per-widget console.warn, mirrors WidgetDataProvider); TDD test:+fix: split proven; verify green (biome+typecheck+full mobile jest 1569 tests); scope_drift benign owner-hint pm-backend on frontend task; draft PR #4278",
+      "reviewer_summary": "verdict=approve head_oid=396838c006180246fce6047480ac69e8f61d9b62 note=fix-correct-scope-benign-ci-green-posted-as-comment-self-pr",
+      "last_reviewed_oid": "396838c006180246fce6047480ac69e8f61d9b62",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-25T16:34:51Z"
     },
     {
       "task_id": "code-review-mobile-rn-widgets-no-tests",
@@ -51381,5 +51447,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-25T06:30:39Z"
+  "archived_at": "2026-12-25T16:37:43Z"
 }
