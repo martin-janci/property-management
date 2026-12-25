@@ -39828,6 +39828,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "gh-issue-4264",
+      "branch": "auto-impl/dep-bump-ammonia-rustsec-2026-0716",
+      "status": "merged",
+      "specialist": "rust-backend",
+      "claimed_at": "2026-12-24T22:32:53Z",
+      "last_updated": "2026-12-25T00:36:32Z",
+      "status_changed_at": "2026-12-25T00:36:32Z",
+      "pr_number": 4275,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4275",
+      "merged_at": "2026-12-25T00:30:29Z",
+      "last_reviewed_oid": "b3ccf95b2dddc8034230082b2911ce1dae3dc7de",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null,
+      "implementer_summary": "[dispatcher-direct] cargo update -p ammonia 4.2.5->4.2.7 for RUSTSEC-2026-0716 (XSS); Cargo.lock-only; keystone unblock for backend cargo-deny; PR #4275",
+      "reviewer_summary": "verdict=approve head_oid=b3ccf95b2dddc8034230082b2911ce1dae3dc7de note=clean ammonia 4.2.7 RUSTSEC-2026-0716 Cargo.lock bump; CI green; merged by dispatcher"
+    },
+    {
       "task_id": "hotfix-no-test-pr-3497",
       "branch": "auto-impl/hotfix-no-test-pr-3497-ecc94f46",
       "status": "done",
@@ -51335,5 +51359,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-24T22:35:58Z"
+  "archived_at": "2026-12-25T00:36:55Z"
 }

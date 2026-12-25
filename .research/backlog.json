@@ -20243,7 +20243,7 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4248"
       ],
@@ -20256,7 +20256,12 @@
       ],
       "created_at": "2026-12-22",
       "updated_at": "2026-12-22",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-25T00:32:03Z",
+        "assignment_status": "merged",
+        "pr_number": 4274
+      }
     },
     {
       "id": "refactor-i18n-locale-rollout-churn-ppt-web",
