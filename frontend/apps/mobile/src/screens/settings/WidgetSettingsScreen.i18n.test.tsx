@@ -177,7 +177,9 @@ describe('widgets i18n keys resolve to real, locale-defined translations', () =>
   it('every locale defines all widget keys, with {{name}} and the meta placeholders preserved', () => {
     for (const locale of [en, sk, cs, de, pl, hu]) {
       for (const key of [...alertKeys, ...copyKeys]) {
-        const value = (locale.widgets as Record<string, string>)[key];
+        // `widgets` now also holds nested objects (`data`, `quickActions`),
+        // so cast through `unknown`; every key iterated here is a flat string.
+        const value = (locale.widgets as unknown as Record<string, string>)[key];
         expect(typeof value).toBe('string');
         expect(value.length).toBeGreaterThan(0);
       }

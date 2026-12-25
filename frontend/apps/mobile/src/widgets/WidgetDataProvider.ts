@@ -4,6 +4,7 @@
  * Epic 49 - Story 49.1: Home Screen Widgets
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import i18n from 'i18next';
 
 import { WIDGET_CONFIG_KEY, WIDGET_DATA_KEY } from '../services/localCacheKeys';
 import { resolveTenantId } from '../utils/session';
@@ -18,6 +19,19 @@ import type {
   WidgetData,
   WidgetType,
 } from './types';
+
+/**
+ * Localize a user-facing widget string through the shared i18next singleton
+ * (the same instance configured in `../i18n`). `WidgetDataProvider` is a plain
+ * class driven from background tasks rather than a React component, so —
+ * mirroring `../i18n/format.ts`, `../voice/VoiceCommands.ts` and
+ * `../nfc/NFCAccessController.ts` — it reads the app's *active* language from
+ * the singleton instead of the `useTranslation` hook. The `defaultValue`
+ * fallback keeps the widget legible if the key is ever missing.
+ */
+function t(key: string, defaultValue: string): string {
+  return i18n.t(`widgets.${key}`, { defaultValue });
+}
 
 /**
  * Provides data for home screen widgets.
@@ -261,7 +275,7 @@ export class WidgetDataProvider {
     return {
       type: 'latest_announcement',
       id: latest?.id ?? '',
-      title: latest?.title ?? 'No announcements',
+      title: latest?.title ?? t('data.noAnnouncements', 'No announcements'),
       preview: '',
       createdAt: latest?.published_at ?? new Date().toISOString(),
       isUrgent: false,
@@ -361,25 +375,25 @@ export class WidgetDataProvider {
       actions: [
         {
           id: 'report-fault',
-          label: 'Report Fault',
+          label: t('quickActions.reportFault', 'Report Fault'),
           icon: '🔧',
           deepLink: 'ppt://fault/report',
         },
         {
           id: 'view-announcements',
-          label: 'Announcements',
+          label: t('quickActions.announcements', 'Announcements'),
           icon: '📢',
           deepLink: 'ppt://announcements',
         },
         {
           id: 'vote',
-          label: 'Vote',
+          label: t('quickActions.vote', 'Vote'),
           icon: '🗳️',
           deepLink: 'ppt://voting',
         },
         {
           id: 'documents',
-          label: 'Documents',
+          label: t('quickActions.documents', 'Documents'),
           icon: '📄',
           deepLink: 'ppt://documents',
         },

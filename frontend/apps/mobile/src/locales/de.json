@@ -776,7 +776,16 @@
     "refreshAll": "🔄 Alle Widgets aktualisieren",
     "instructionsTitle": "So fügen Sie Widgets hinzu",
     "instructionsIos": "1. Halten Sie den Startbildschirm gedrückt\n2. Tippen Sie oben links auf die Schaltfläche +\n3. Suchen Sie nach „PPT“\n4. Wählen Sie eine Widget-Größe und tippen Sie auf „Widget hinzufügen“",
-    "instructionsAndroid": "1. Halten Sie den Startbildschirm gedrückt\n2. Tippen Sie auf „Widgets“\n3. Suchen Sie „PPT Property Management“\n4. Ziehen Sie ein Widget auf Ihren Startbildschirm"
+    "instructionsAndroid": "1. Halten Sie den Startbildschirm gedrückt\n2. Tippen Sie auf „Widgets“\n3. Suchen Sie „PPT Property Management“\n4. Ziehen Sie ein Widget auf Ihren Startbildschirm",
+    "data": {
+      "noAnnouncements": "Keine Ankündigungen"
+    },
+    "quickActions": {
+      "reportFault": "Störung melden",
+      "announcements": "Ankündigungen",
+      "vote": "Abstimmen",
+      "documents": "Dokumente"
+    }
   },
   "permissions": {
     "denied": "Berechtigung verweigert",
