@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-24T04:13:12Z",
-  "last_run_ms": 1500,
-  "last_pr_seen": 4260,
-  "last_issue_seen": 4263,
-  "last_commit_sha": "9313859e31324a79670e3152cf69864d9cff7732",
+  "last_run_iso": "2026-12-25T04:10:02Z",
+  "last_run_ms": 60000,
+  "last_pr_seen": 4275,
+  "last_issue_seen": 4269,
+  "last_commit_sha": "9c39c39020ffd3c3b15b9697519a69c943320146",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -53,9 +53,9 @@
       "recent_churn": 4
     },
     "backend/servers/api-server/src/routes/integrations/install.rs": {
-      "runs_seen": 1,
-      "last_seen": "2026-05-26",
-      "recent_churn": 877
+      "runs_seen": 2,
+      "last_seen": "2026-12-25",
+      "recent_churn": 2
     },
     "frontend/apps/admin-web/src/pages/SystemAnnouncementsPage.tsx": {
       "runs_seen": 1,
@@ -183,9 +183,9 @@
       "recent_churn": 14
     },
     "frontend/apps/mobile/src/App.tsx": {
-      "runs_seen": 4,
-      "last_seen": "2026-12-01",
-      "recent_churn": 140
+      "runs_seen": 5,
+      "last_seen": "2026-12-25",
+      "recent_churn": 2
     },
     "frontend/apps/ppt-web/e2e/auth-refresh.spec.ts": {
       "runs_seen": 1,
@@ -921,6 +921,11 @@
       "runs_seen": 1,
       "last_seen": "2026-12-19",
       "recent_churn": 208
+    },
+    "frontend/apps/mobile/src/widgets/WidgetBridge.ts": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-25",
+      "recent_churn": 2
     }
   },
   "seen_signals": [
@@ -1846,7 +1851,8 @@
     "code-review-mobile-rn-no-top-level-errorboundary",
     "code-review-mobile-rn-widgets-native-halt",
     "code-review-mobile-rn-widgets-i18n-labels",
-    "code-review-mobile-rn-widget-remove-no-rollback"
+    "code-review-mobile-rn-widget-remove-no-rollback",
+    "churn-hotspot-frontend/apps/mobile/src/widgets/WidgetBridge.ts"
   ],
   "auto_fix_history": {},
   "review_cursor": {
@@ -1854,14 +1860,14 @@
     "api-core": "2026-12-16",
     "reality-server": "2026-12-15",
     "ppt-web-ui": "2026-12-20",
-    "ppt-web-core": "2026-12-09",
+    "ppt-web-core": "2026-12-25",
     "reality-web": "2026-12-19",
     "mobile-rn": "2026-12-24",
     "mobile-native-kmp": "2026-12-18"
   },
   "stats": {
-    "runs": 153,
-    "vectors_created": 711,
+    "runs": 154,
+    "vectors_created": 712,
     "plans_created": 42,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1877,20 +1883,20 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 4,
+    "next_index": 5,
     "role_last_run": {
       "pm-tech-lead": "2026-12-19",
       "pm-backend": "2026-12-20",
       "pm-frontend": "2026-12-22",
       "pm-qa": "2026-12-24",
-      "pm-devops": "2026-12-14",
+      "pm-devops": "2026-12-25",
       "pm-security": "2026-12-15",
       "pm-data": "2026-12-16",
       "pm-integration": "2026-12-18",
-      "pm-scrum-master": "2026-12-24"
+      "pm-scrum-master": "2026-12-25"
     }
   },
   "coverage_cursor": {
-    "next_index": 8
+    "next_index": 9
   }
 }

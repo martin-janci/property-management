@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-24 04:13 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-25 04:10 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -8,7 +8,7 @@
 | 6 | test-gap | Add regression tests for inquiry mark_as_read cross-tenant IDOR fix (PR #497) | `backend/servers/reality-server/src/routes/inquiries.rs` (+1) | PR #497 (+2) | 2026-05-26 | done | plans/_archive/test-gap-inquiry-idor-regression.md |
 | 5 | security | SECURITY: Alexa voice webhook accepts forged requests — verify_alexa_signature never checks the signature | `backend/servers/api-server/src/routes/voice_webhooks.rs` (+1) | standing-scan-2026-07-28 | 2026-07-28 | dropped | — |
 | 4 | bug | reality-server add_to_compare TOCTOU on MAX_COMPARE_LISTINGS — two concurrent POSTs can exceed the 4-item cap | `backend/servers/reality-server/src/routes/compare.rs` | rotating-expert-review reality-server 2026-10-03 (+2) | 2026-10-25 | done | — |
-| 3 | refactor | i18n locale rollout: 6 ppt-web messages/*.json files co-change on every UI fix | `frontend/apps/ppt-web/messages/en.json` (+5) | churn-analysis 2026-12-22 | 2026-12-22 | open | — |
+| 3 | refactor | i18n locale rollout: 6 ppt-web messages/*.json files co-change on every UI fix | `frontend/apps/ppt-web/messages/en.json` (+5) | churn-analysis 2026-12-22 (+1) | 2026-12-25 | done | — |
 | 3 | security | reality-server routes/sso/mod.rs: create_mobile_sso_token / validate_mobile_sso_token / exchange_pm_token / sync_session echo raw PM response body + sqlx errors via SsoError::new(code, &e.to_string()) — bypasses PR #4103 sanitized_error convention | `backend/servers/reality-server/src/routes/sso/mod.rs` | Phase 1.5 ppt-dev-review 2026-12-14 (reality-server segment) | 2026-12-14 | done | plans/code-review-reality-server-sso-mobile-error-leak.md |
 | 3 | security | api-handlers: signatures.rs store_signed_document fetch skips redirect+DNS-pinning SSRF guard (webhook-authenticated primitive) | `backend/servers/api-server/src/routes/signatures.rs` | code-review-api-handlers-2026-12-12 (+2) | 2026-12-12 | done | plans/code-review-api-handlers-signatures-ssrf-signed-doc.md |
 | 3 | test-gap | mobile biome lint flip-back deadline passed 2026-12-01 — CI gate test will now fail (#3584) | `frontend/apps/mobile/biome.json` (+2) | rotating-expert-review 2026-12-01 mobile-rn (tester) | 2026-12-01 | done | plans/code-review-mobile-rn-biome-lint-gate-tripped.md |
@@ -52,12 +52,12 @@
 | 3 | security | IDOR: equipment delete/update + maintenance update mutate any tenant's equipment by ID with no org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-25 (+2) | 2026-05-25 | done | plans/_archive/security-equipment-idor.md |
 | 3 | security | SSRF: signed-document fetch + webhook-test POST issue outbound requests to unvalidated user-controlled URLs | `backend/servers/api-server/src/routes/signatures.rs` (+2) | issue #439 (+3) | 2026-05-25 | done | plans/_archive/security-ssrf-outbound-url-validation.md |
 | 3 | security | IDOR: unlink_voice_device deactivates any device by ID with no owner/org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-23 (+2) | 2026-05-25 | done | plans/_archive/security-voice-device-idor.md |
+| 2 | test-gap | Screen-map drift: PR #4231 for-agents Server Component | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4231 (+1) | 2026-12-25 | done | — |
+| 2 | test-gap | Screen-map drift: PR #4232 realtor listing-edit i18n | `frontend/apps/reality-web/src/app/[locale]/` (+1) | PR #4232 (+1) | 2026-12-25 | done | — |
+| 2 | test-gap | Screen-map drift: PR #4233 price-map locale-aware | `frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx` (+1) | PR #4233 (+1) | 2026-12-25 | done | — |
+| 2 | test-gap | Screen-map drift: PR #4248 saved-search localize price | `frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx` (+1) | PR #4248 (+1) | 2026-12-25 | done | — |
 | 2 | bug | WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | open | — |
 | 2 | test-gap | Screen-map drift: PR #4230 touched for-agents without updating docs/screens/reality | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4230 | 2026-12-22 | done | — |
-| 2 | test-gap | Screen-map drift: PR #4231 for-agents Server Component | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4231 | 2026-12-22 | open | — |
-| 2 | test-gap | Screen-map drift: PR #4232 realtor listing-edit i18n | `frontend/apps/reality-web/src/app/[locale]/` (+1) | PR #4232 | 2026-12-22 | open | — |
-| 2 | test-gap | Screen-map drift: PR #4233 price-map locale-aware | `frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx` (+1) | PR #4233 | 2026-12-22 | open | — |
-| 2 | test-gap | Screen-map drift: PR #4248 saved-search localize price | `frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx` (+1) | PR #4248 | 2026-12-22 | open | — |
 | 2 | test-gap | reality-web locale-aware Link swap (#4222) touched 13 route pages without updating docs/screens/reality | `frontend/apps/reality-web/src/app/[locale]/account/page.tsx` (+2) | PR #4222 | 2026-12-20 | done | — |
 | 2 | security | ppt-web ErrorBoundary.tsx componentDidCatch leaks full Error to production devtools (raw console.error) | `frontend/apps/ppt-web/src/components/ErrorBoundary.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | done | — |
 | 2 | bug | ppt-web NotificationBell silently shows 0 unread on any useUnreadNotificationCount error (401/network/schema drift) | `frontend/apps/ppt-web/src/components/NotificationBell/NotificationBell.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | done | — |
@@ -344,6 +344,7 @@
 | 2 | test-gap | Screen-map drift: PR #460 touched reality-web listing page without a docs/screens/reality update | `frontend/apps/reality-web/src/app/[locale]/listings/[slug]/page.tsx` | PR #460 | 2026-05-25 | closed | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
+| 1 | refactor | mobile WidgetBridge.ts new hot spot (2 commits/14d) — correlates with open code-review-mobile-rn-widgets-* items | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | churn-analysis 2026-12-25 | 2026-12-25 | open | — |
 | 1 | refactor | mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit | `frontend/apps/mobile/src/widgets/WidgetDataProvider.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | open | — |
 | 1 | refactor | WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | open | — |
 | 1 | bug | WidgetBridge.configureWidget leaves persisted orphan config on fetch failure | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-22 | 2026-12-22 | done | — |

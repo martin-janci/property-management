@@ -20167,17 +20167,19 @@
       "score": 2,
       "status": "done",
       "sources": [
-        "PR #4231"
+        "PR #4231",
+        "PR #4271"
       ],
       "evidence": [
-        "PR #4231 (for-agents landing as Server Component) touched frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx without updating docs/screens/reality/"
+        "PR #4231 (for-agents landing as Server Component) touched frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx without updating docs/screens/reality/",
+        "resolved: PR #4271 merged 2026-12-24 — sync reality for-agents screen-map to PR #4231 (Server Component)"
       ],
       "files": [
         "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx",
         "docs/screens/reality/"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
+      "updated_at": "2026-12-25",
       "plan": null,
       "reconciled": {
         "at": "2026-12-24T22:25:20Z",
@@ -20193,17 +20195,19 @@
       "score": 2,
       "status": "done",
       "sources": [
-        "PR #4232"
+        "PR #4232",
+        "PR #4272"
       ],
       "evidence": [
-        "PR #4232 (realtor listing-edit i18n guard) touched reality-web realtor listing-edit route without updating docs/screens/reality/"
+        "PR #4232 (realtor listing-edit i18n guard) touched reality-web realtor listing-edit route without updating docs/screens/reality/",
+        "resolved: PR #4272 merged 2026-12-24 — reconcile realtor-listings-edit screen-map with PR #4232 i18n"
       ],
       "files": [
         "frontend/apps/reality-web/src/app/[locale]/",
         "docs/screens/reality/"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
+      "updated_at": "2026-12-25",
       "plan": null,
       "reconciled": {
         "at": "2026-12-24T22:25:20Z",
@@ -20219,17 +20223,19 @@
       "score": 2,
       "status": "done",
       "sources": [
-        "PR #4233"
+        "PR #4233",
+        "PR #4273"
       ],
       "evidence": [
-        "PR #4233 (locale-aware price-map labels) touched frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx without updating docs/screens/reality/"
+        "PR #4233 (locale-aware price-map labels) touched frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx without updating docs/screens/reality/",
+        "resolved: PR #4273 merged 2026-12-24 — sync price-map screen-map with locale-aware labels (PR #4233)"
       ],
       "files": [
         "frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx",
         "docs/screens/reality/"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
+      "updated_at": "2026-12-25",
       "plan": null,
       "reconciled": {
         "at": "2026-12-24T22:25:20Z",
@@ -20245,17 +20251,19 @@
       "score": 2,
       "status": "done",
       "sources": [
-        "PR #4248"
+        "PR #4248",
+        "PR #4274"
       ],
       "evidence": [
-        "PR #4248 (localize saved-search price summary) touched frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx without updating docs/screens/reality/"
+        "PR #4248 (localize saved-search price summary) touched frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx without updating docs/screens/reality/",
+        "resolved: PR #4274 merged 2026-12-24 — sync saved-searches screen-map to PR #4248 price localization"
       ],
       "files": [
         "frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx",
         "docs/screens/reality/"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
+      "updated_at": "2026-12-25",
       "plan": null,
       "reconciled": {
         "at": "2026-12-25T00:32:03Z",
@@ -20271,13 +20279,15 @@
       "score": 3,
       "status": "done",
       "sources": [
-        "churn-analysis 2026-12-22"
+        "churn-analysis 2026-12-22",
+        "PR #4262"
       ],
       "evidence": [
         "frontend/apps/ppt-web/messages/en.json — runs_seen=4 (prior=3) after today",
         "frontend/apps/ppt-web/messages/sk.json — runs_seen=4 (prior=3) after today",
         "frontend/apps/ppt-web/messages/cs.json — runs_seen=2 (prior=1) after today",
-        "pattern: every ppt-web UI fix PR touches all 6 locale files simultaneously; conflict-prone and cross-cuts review scope"
+        "pattern: every ppt-web UI fix PR touches all 6 locale files simultaneously; conflict-prone and cross-cuts review scope",
+        "resolved: PR #4262 merged 2026-12-24 — i18n sync-key helper to collapse six-locale message edits"
       ],
       "files": [
         "frontend/apps/ppt-web/messages/en.json",
@@ -20288,7 +20298,7 @@
         "frontend/apps/ppt-web/messages/pl.json"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
+      "updated_at": "2026-12-25",
       "plan": null,
       "reconciled": {
         "at": "2026-12-24T16:27:05Z",
@@ -20405,6 +20415,27 @@
       ],
       "created_at": "2026-12-24",
       "updated_at": "2026-12-24",
+      "plan": null
+    },
+    {
+      "id": "churn-mobile-widgets-widgetbridge",
+      "title": "mobile WidgetBridge.ts new hot spot (2 commits/14d) — correlates with open code-review-mobile-rn-widgets-* items",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn-analysis 2026-12-25"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts: 2 commits in the last 14d (first appearance in hotspot_history); companion test file churned at the same rate",
+        "overlaps with open backlog items code-review-mobile-rn-widgets-native-halt (score 2) / -i18n-labels (1) / -widget-remove-no-rollback (1) — a converging mobile-RN widgets instability pocket"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts"
+      ],
+      "created_at": "2026-12-25",
+      "updated_at": "2026-12-25",
       "plan": null
     }
   ]

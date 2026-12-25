@@ -1,0 +1,62 @@
+{
+  "run_iso": "2026-12-25T04:10:02Z",
+  "signals": [
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/widgets/WidgetBridge.ts",
+      "type": "churn-hotspot",
+      "source": "churn-analysis 2026-12-25",
+      "score_delta": 1,
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts: 2 commits in the last 14d window — first appearance in hotspot_history",
+        "companion test file churned at the same cadence; overlaps with existing open code-review-mobile-rn-widgets-* backlog items"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/integrations/install.rs",
+      "type": "churn-hotspot",
+      "source": "churn-analysis 2026-12-25",
+      "score_delta": 0,
+      "evidence": [
+        "backend/servers/api-server/src/routes/integrations/install.rs: 2 commits in 14d — runs_seen 1 -> 2 (cumulative re-emit; last_seen was 2026-05-26, now 2026-12-25)",
+        "dedup rule: churn-hotspot is cumulative; score_delta not re-applied on re-emit"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "repeated-churn-frontend/apps/mobile/src/App.tsx",
+      "type": "repeated-churn",
+      "source": "churn-analysis 2026-12-25",
+      "score_delta": 0,
+      "evidence": [
+        "frontend/apps/mobile/src/App.tsx: 2 commits in 14d — runs_seen 4 -> 5 (cumulative re-emit; last_seen was 2026-12-01)",
+        "stable instability proxy — steady churn across mobile-RN app shell; aligns with widget + offline-queue work that is already in backlog"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate: no signal this run met confidence=high + score>=3 + allowlist (the two allowlist-eligible actionable types fired zero signals; churn-* re-emits carry score_delta=0 by the cumulative dedup rule)",
+  "goal_checks": [
+    { "goal": "G1",  "passed": true,  "command": "test -f briefs/<today>.md && head -1 matches '# 2026-12-25'", "observed": "present", "expected": "present" },
+    { "goal": "G2",  "passed": true,  "command": "state cursors advanced vs HEAD",                              "observed": "last_pr_seen 4260->4275, last_issue_seen 4263->4269, hotspot_history 182->185, seen_signals +2, stats.runs 153->154", "expected": "true" },
+    { "goal": "G3",  "passed": true,  "command": "jq '[.items[].id] | (length == (unique | length))' backlog.json", "observed": "true", "expected": "true" },
+    { "goal": "G4",  "passed": true,  "command": "no non-cumulative signal id re-counted with score_delta!=0",  "observed": "true", "expected": "true" },
+    { "goal": "G5",  "passed": true,  "command": "no score>8; no decay candidates this run (oldest open 2026-12-18 within 14d window)", "observed": "max score 6; 0 items older than 14d", "expected": "true" },
+    { "goal": "G6",  "passed": true,  "command": "no new plans this run",                                       "observed": "0 new plans",  "expected": "no gate to check" },
+    { "goal": "G7",  "passed": true,  "command": "<=2 new plans",                                               "observed": "0",            "expected": "<=2" },
+    { "goal": "G8",  "passed": true,  "command": "git diff --cached --name-only | grep -v '^.research/' | wc -l", "observed": "0 after stage", "expected": "0" },
+    { "goal": "G9",  "passed": true,  "command": "no secrets / private hostnames in staged diff (modulo baseline doc exemption)", "observed": "0 hits", "expected": "0" },
+    { "goal": "G10", "passed": true,  "command": "backlog.md regenerated from backlog.json; byte-identical",     "observed": "match", "expected": "match" },
+    { "goal": "G11", "passed": true,  "command": "no failed phases",                                             "observed": "none",  "expected": "none" },
+    { "goal": "G12", "passed": true,  "command": "prior-run plan slugs still present (no deletions this run)",   "observed": "stable", "expected": "stable" },
+    { "goal": "G13", "passed": true,  "command": "archive count this run >= HEAD",                               "observed": "equal",  "expected": ">=HEAD" },
+    { "goal": "G14", "passed": true,  "command": "IDEAS_TRIAGE.md regenerated from backlog.json triage rows; byte-identical", "observed": "match", "expected": "match" },
+    { "goal": "G15", "passed": true,  "command": "auto_fix_actions=[] (no candidate); kill switch not set; no PR/issue/comment opened", "observed": "empty", "expected": "<=3 actions and caps" },
+    { "goal": "G16", "passed": true,  "command": "management artifacts valid; pm_cursor.next_index in 0..7; coverage_cursor advanced with pm_cursor", "observed": "pm_next 4->5, cov_next 8->9", "expected": "valid" },
+    { "goal": "G17", "passed": true,  "command": "no Telegram token value in staged diff",                       "observed": "0 hits", "expected": "0" }
+  ]
+}
