@@ -20362,7 +20362,7 @@
       "vector": "bug",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-24 (segment: mobile-rn)"
       ],
@@ -20374,7 +20374,12 @@
       ],
       "created_at": "2026-12-24",
       "updated_at": "2026-12-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-25T18:25:02Z",
+        "assignment_status": "merged",
+        "pr_number": 4278
+      }
     },
     {
       "id": "code-review-mobile-rn-widgets-i18n-labels",
@@ -20382,7 +20387,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-24 (segment: mobile-rn)"
       ],
@@ -20395,7 +20400,12 @@
       ],
       "created_at": "2026-12-24",
       "updated_at": "2026-12-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-25T18:25:02Z",
+        "assignment_status": "merged",
+        "pr_number": 4279
+      }
     },
     {
       "id": "code-review-mobile-rn-widget-remove-no-rollback",
@@ -20403,7 +20413,7 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review 2026-12-24 (segment: mobile-rn)"
       ],
@@ -20415,7 +20425,12 @@
       ],
       "created_at": "2026-12-24",
       "updated_at": "2026-12-24",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-25T18:25:02Z",
+        "assignment_status": "merged",
+        "pr_number": 4277
+      }
     },
     {
       "id": "churn-mobile-widgets-widgetbridge",
