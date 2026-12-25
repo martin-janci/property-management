@@ -778,7 +778,16 @@
     "refreshAll": "🔄 Obnoviť všetky widgety",
     "instructionsTitle": "Ako pridať widgety",
     "instructionsIos": "1. Podržte prst na domovskej obrazovke\n2. Ťuknite na tlačidlo + vľavo hore\n3. Vyhľadajte „PPT“\n4. Vyberte veľkosť widgetu a ťuknite na „Pridať widget“",
-    "instructionsAndroid": "1. Podržte prst na domovskej obrazovke\n2. Ťuknite na „Widgety“\n3. Nájdite „PPT Property Management“\n4. Presuňte widget na domovskú obrazovku"
+    "instructionsAndroid": "1. Podržte prst na domovskej obrazovke\n2. Ťuknite na „Widgety“\n3. Nájdite „PPT Property Management“\n4. Presuňte widget na domovskú obrazovku",
+    "data": {
+      "noAnnouncements": "Žiadne oznamy"
+    },
+    "quickActions": {
+      "reportFault": "Nahlásiť poruchu",
+      "announcements": "Oznamy",
+      "vote": "Hlasovať",
+      "documents": "Dokumenty"
+    }
   },
   "permissions": {
     "denied": "Povolenie zamietnutne",
