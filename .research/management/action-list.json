@@ -1820,20 +1820,6 @@
       "last_updated": "2026-12-23T08:32:18Z"
     },
     {
-      "id": "code-review-ppt-web-core-route-groups-no-auth-guard-retry2",
-      "action": "ppt web core route groups no auth guard [retry 2/2 of failed code-review-ppt-web-core-route-groups-no-auth-guard]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=code-review-ppt-web-core-route-groups-no-auth-guard reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-23T22:31:30Z",
-      "retry_of": "code-review-ppt-web-core-route-groups-no-auth-guard",
-      "retry_round": 2
-    },
-    {
       "id": "code-review-mobile-rn-widgets-native-halt",
       "action": "WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining",
       "owner_role": "pm-backend",
@@ -1886,48 +1872,6 @@
         "vector": "refactor"
       },
       "last_updated": "2026-12-25T08:31:38Z"
-    },
-    {
-      "id": "code-review-ppt-web-ui-faulttimeline-no-i18n-retry2",
-      "action": "ppt web ui faulttimeline no i18n [retry 2/2 of failed code-review-ppt-web-ui-faulttimeline-no-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-ui-faulttimeline-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-24T16:28:44Z",
-      "retry_of": "code-review-ppt-web-ui-faulttimeline-no-i18n",
-      "retry_round": 2
-    },
-    {
-      "id": "code-review-ppt-web-ui-paymentmatch-no-i18n-retry2",
-      "action": "ppt web ui paymentmatch no i18n [retry 2/2 of failed code-review-ppt-web-ui-paymentmatch-no-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-ui-paymentmatch-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-24T16:28:44Z",
-      "retry_of": "code-review-ppt-web-ui-paymentmatch-no-i18n",
-      "retry_round": 2
-    },
-    {
-      "id": "code-review-reality-server-branding-color-no-validation-retry2",
-      "action": "reality server branding color no validation [retry 2/2 of failed code-review-reality-server-branding-color-no-validation]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-reality-server-branding-color-no-validation reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-24T16:28:44Z",
-      "retry_of": "code-review-reality-server-branding-color-no-validation",
-      "retry_round": 2
     },
     {
       "id": "code-review-reality-server-alert-workers-unsupervised-retry1",
@@ -1986,20 +1930,6 @@
       "retry_round": 2
     },
     {
-      "id": "pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15-retry1",
-      "action": "Watch migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025, 7–12d, carbon-copies) — pick one canonical PR, close the other four pointing at it; schedule the CI duplicate-migration-prefix guard (pm-backend-add-ci-guard-* action-list row) ahead of them [retry 1/2 of failed pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15]",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15 reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-24T20:26:27Z",
-      "retry_of": "pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-api-handlers-budgets-raw-db-leak-retry1",
       "action": "[dup-already-on-dev] api handlers budgets raw db leak [retry 1/2 of failed code-review-api-handlers-budgets-raw-db-leak]",
       "owner_role": "pm-backend",
@@ -2043,20 +1973,6 @@
         "score": 1,
         "vector": "refactor"
       }
-    },
-    {
-      "id": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4-retry1",
-      "action": "Carry over from 2026-12-15: dispatch the stalled dependabot bumps and #4116/#4110 through the auto-approve gate, and pick one canonical PR from the migration-collision cluster (#4006/#4018/#4019/#4024/#4025), closing the other four [retry 1/2 of failed pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4]",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-25T16:26:13Z (retry_of=pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4 reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T20:39:25Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-25T16:26:13Z",
-      "retry_of": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4",
-      "retry_round": 1
     },
     {
       "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs-retry1",
@@ -2169,6 +2085,90 @@
       "first_open_at": "2026-12-26T12:28:45Z",
       "retry_of": "stalled-review-pr-4016",
       "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-4028-retry1",
+      "action": "stalled review: PR #4028 fix(backend): unblock dev CI — migration 00252 collision + pin-project-lite yank (8d idle, part of 5-PR collision retry cluster) [retry 1/2 of failed stalled-review-pr-4028]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=stalled-review-pr-4028 reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T16:23:07Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "stalled-review-pr-4028",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-comparison-fetch-unvalidated-cast-retry1",
+      "action": "reality web comparison fetch unvalidated cast [retry 1/2 of failed code-review-reality-web-comparison-fetch-unvalidated-cast]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-comparison-fetch-unvalidated-cast reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-comparison-fetch-unvalidated-cast",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-comparison-localstorage-unvalidated-retry1",
+      "action": "reality web comparison localstorage unvalidated [retry 1/2 of failed code-review-reality-web-comparison-localstorage-unvalidated]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-comparison-localstorage-unvalidated reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-comparison-localstorage-unvalidated",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-profile-mock-data-shipped-retry1",
+      "action": "reality web profile mock data shipped [retry 1/2 of failed code-review-reality-web-profile-mock-data-shipped]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-profile-mock-data-shipped reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-profile-mock-data-shipped",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-savedsearches-no-i18n-retry1",
+      "action": "reality web savedsearches no i18n [retry 1/2 of failed code-review-reality-web-savedsearches-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-savedsearches-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-savedsearches-no-i18n",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-faultlist-no-i18n-retry2",
+      "action": "[STALE: already i18n on dev commit a3a123f73] ppt web ui faultlist no i18n [retry 2/2 of failed code-review-ppt-web-ui-faultlist-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-ppt-web-ui-faultlist-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T22:33:27Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-ppt-web-ui-faultlist-no-i18n",
+      "retry_round": 2
     }
   ],
   "generated": "2026-12-24T04:13:12Z"

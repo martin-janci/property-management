@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-26T10:38:40Z",
+  "archived_at": "2026-12-26T16:25:28Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -16046,6 +16046,27 @@
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
     },
     {
+      "id": "code-review-ppt-web-core-route-groups-no-auth-guard-retry2",
+      "action": "ppt web core route groups no auth guard [retry 2/2 of failed code-review-ppt-web-core-route-groups-no-auth-guard]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=code-review-ppt-web-core-route-groups-no-auth-guard reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "code-review-ppt-web-core-route-groups-no-auth-guard",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-route-groups-no-protectedroute",
       "action": "ppt web core route groups no protectedroute",
       "owner_role": "pm-security",
@@ -19057,6 +19078,27 @@
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
     },
     {
+      "id": "code-review-ppt-web-ui-faulttimeline-no-i18n-retry2",
+      "action": "ppt web ui faulttimeline no i18n [retry 2/2 of failed code-review-ppt-web-ui-faulttimeline-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-ui-faulttimeline-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-ppt-web-ui-faulttimeline-no-i18n",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-faulttimeline-rating-repeat-crash",
       "action": "ppt web ui faulttimeline rating repeat crash",
       "owner_role": "pm-backend",
@@ -20515,6 +20557,27 @@
       "retry_of": "code-review-ppt-web-ui-paymentmatch-no-i18n",
       "retry_round": 1,
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
+    },
+    {
+      "id": "code-review-ppt-web-ui-paymentmatch-no-i18n-retry2",
+      "action": "ppt web ui paymentmatch no i18n [retry 2/2 of failed code-review-ppt-web-ui-paymentmatch-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-ui-paymentmatch-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-ppt-web-ui-paymentmatch-no-i18n",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
+      }
     },
     {
       "id": "code-review-ppt-web-ui-paymentmatch-silent-err",
@@ -22643,6 +22706,27 @@
       "retry_of": "code-review-reality-server-branding-color-no-validation",
       "retry_round": 1,
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
+    },
+    {
+      "id": "code-review-reality-server-branding-color-no-validation-retry2",
+      "action": "reality server branding color no validation [retry 2/2 of failed code-review-reality-server-branding-color-no-validation]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-reality-server-branding-color-no-validation reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-reality-server-branding-color-no-validation",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
+      }
     },
     {
       "id": "code-review-reality-server-branding-color-unvalidated",
@@ -44489,6 +44573,27 @@
       }
     },
     {
+      "id": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4-retry1",
+      "action": "Carry over from 2026-12-15: dispatch the stalled dependabot bumps and #4116/#4110 through the auto-approve gate, and pick one canonical PR from the migration-collision cluster (#4006/#4018/#4019/#4024/#4025), closing the other four [retry 1/2 of failed pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-25T16:26:13Z (retry_of=pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4 reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T20:39:25Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-25T16:26:13Z",
+      "retry_of": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-characterize-push-voice-hotspots-2026-11-24",
       "action": "Characterize high-churn hotspots surfaced this run: voice_webhooks/handlers.rs (265), services/push/apns.rs + services/push/fcm.rs (open PRs #3771/#3772) — split successors to legacy voice_webhooks.rs + push_fanout.rs hotspots.",
       "owner_role": "pm-backend",
@@ -47066,6 +47171,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-17T16:26:24Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15-retry1",
+      "action": "Watch migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025, 7–12d, carbon-copies) — pick one canonical PR, close the other four pointing at it; schedule the CI duplicate-migration-prefix guard (pm-backend-add-ci-guard-* action-list row) ahead of them [retry 1/2 of failed pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15 reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
       }
     },
     {
