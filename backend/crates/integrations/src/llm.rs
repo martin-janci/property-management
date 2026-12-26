@@ -14,11 +14,17 @@
 //! - Sentiment analysis (Story 97.4)
 //! - Context management with token limits (Story 97.1)
 
+use crate::event_bus::ExponentialBackoff;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 use thiserror::Error;
 use uuid::Uuid;
+
+/// Delay before the first retry of a transient LLM HTTP failure.
+const RETRY_BASE_DELAY: Duration = Duration::from_millis(500);
+/// Upper bound on any single retry backoff delay.
+const RETRY_MAX_DELAY: Duration = Duration::from_secs(8);
 
 /// Default token limits for different models.
 pub mod token_limits {
@@ -124,6 +130,62 @@ impl LlmClient {
         }
     }
 
+    /// Send an HTTP request, retrying transient failures.
+    ///
+    /// Honors [`LlmConfig::max_retries`], which was previously dead config: the
+    /// client built the limit into every instance but no code path ever
+    /// retried, so a single transient blip against the provider — a dropped
+    /// connection, a read timeout, or a 5xx — failed the whole call (lease
+    /// extraction, listing generation, embeddings, sentiment). This wraps the
+    /// one-shot `send()` with a bounded retry loop.
+    ///
+    /// Only idempotent-safe transient failures are retried: transport errors
+    /// ([`is_retryable_error`]) and 5xx responses ([`is_retryable_status`]). A
+    /// request that never received a 2xx response was never acted on by the
+    /// model, so repeating it cannot double-charge or duplicate work. HTTP 429
+    /// rate-limiting is intentionally NOT retried here — callers translate it
+    /// into [`LlmError::RateLimited`] carrying the provider's `retry-after`.
+    ///
+    /// Delays follow the crate's shared [`ExponentialBackoff`] schedule with
+    /// full jitter, so concurrent retriers spread their wake-ups instead of
+    /// synchronizing on a recovering provider.
+    async fn send_with_retry(
+        &self,
+        request: reqwest::RequestBuilder,
+    ) -> Result<reqwest::Response, LlmError> {
+        let backoff =
+            ExponentialBackoff::new(RETRY_BASE_DELAY, RETRY_MAX_DELAY, self.config.max_retries);
+        let mut attempt: u32 = 0;
+        loop {
+            let this_attempt = match request.try_clone() {
+                Some(req) => req,
+                // Non-cloneable (streaming) body: a retry would resend nothing,
+                // so attempt exactly once.
+                None => return request.send().await.map_err(LlmError::HttpError),
+            };
+            match this_attempt.send().await {
+                Ok(resp) => {
+                    if attempt < backoff.max_retries && is_retryable_status(resp.status().as_u16())
+                    {
+                        attempt += 1;
+                    } else {
+                        return Ok(resp);
+                    }
+                }
+                Err(e) => {
+                    if attempt < backoff.max_retries && is_retryable_error(&e) {
+                        attempt += 1;
+                    } else {
+                        return Err(LlmError::HttpError(e));
+                    }
+                }
+            }
+            if let Some(delay) = backoff.delay_for_retry(attempt) {
+                tokio::time::sleep(backoff.jittered(delay)).await;
+            }
+        }
+    }
+
     /// Whether an OpenAI API key is configured.
     ///
     /// Callers use this to decide between the live OpenAI embedding provider
@@ -147,12 +209,13 @@ impl LlmClient {
             .ok_or_else(|| LlmError::MissingApiKey("openai".to_string()))?;
 
         let response = self
-            .http_client
-            .post("https://api.openai.com/v1/chat/completions")
-            .header("Authorization", format!("Bearer {}", api_key))
-            .header("Content-Type", "application/json")
-            .json(&OpenAiRequest::from(request.clone()))
-            .send()
+            .send_with_retry(
+                self.http_client
+                    .post("https://api.openai.com/v1/chat/completions")
+                    .header("Authorization", format!("Bearer {}", api_key))
+                    .header("Content-Type", "application/json")
+                    .json(&OpenAiRequest::from(request.clone())),
+            )
             .await?;
 
         if !response.status().is_success() {
@@ -191,13 +254,14 @@ impl LlmClient {
         let anthropic_request = AnthropicRequest::from(request.clone());
 
         let response = self
-            .http_client
-            .post("https://api.anthropic.com/v1/messages")
-            .header("x-api-key", api_key)
-            .header("anthropic-version", &self.config.anthropic_api_version)
-            .header("Content-Type", "application/json")
-            .json(&anthropic_request)
-            .send()
+            .send_with_retry(
+                self.http_client
+                    .post("https://api.anthropic.com/v1/messages")
+                    .header("x-api-key", api_key)
+                    .header("anthropic-version", &self.config.anthropic_api_version)
+                    .header("Content-Type", "application/json")
+                    .json(&anthropic_request),
+            )
             .await?;
 
         if !response.status().is_success() {
@@ -257,12 +321,13 @@ impl LlmClient {
         );
 
         let response = self
-            .http_client
-            .post(&url)
-            .header("api-key", api_key)
-            .header("Content-Type", "application/json")
-            .json(&OpenAiRequest::from(request.clone()))
-            .send()
+            .send_with_retry(
+                self.http_client
+                    .post(&url)
+                    .header("api-key", api_key)
+                    .header("Content-Type", "application/json")
+                    .json(&OpenAiRequest::from(request.clone())),
+            )
             .await?;
 
         if !response.status().is_success() {
@@ -649,12 +714,13 @@ Generate:
         };
 
         let response = self
-            .http_client
-            .post("https://api.openai.com/v1/embeddings")
-            .header("Authorization", format!("Bearer {}", api_key))
-            .header("Content-Type", "application/json")
-            .json(&request)
-            .send()
+            .send_with_retry(
+                self.http_client
+                    .post("https://api.openai.com/v1/embeddings")
+                    .header("Authorization", format!("Bearer {}", api_key))
+                    .header("Content-Type", "application/json")
+                    .json(&request),
+            )
             .await?;
 
         if !response.status().is_success() {
@@ -1232,6 +1298,21 @@ pub struct BatchSentimentResult {
 // Helper Functions
 // =============================================================================
 
+/// HTTP status codes worth retrying: transient server-side failures that a
+/// later identical request may succeed against. 429 (rate limited) is handled
+/// separately by callers as [`LlmError::RateLimited`], so it is deliberately
+/// excluded here.
+fn is_retryable_status(status: u16) -> bool {
+    matches!(status, 500 | 502 | 503 | 504)
+}
+
+/// Transport-level errors worth retrying: connection failures and timeouts.
+/// These mean the request either never reached the provider or no response was
+/// received, so repeating it is safe (the model never produced output).
+fn is_retryable_error(err: &reqwest::Error) -> bool {
+    err.is_timeout() || err.is_connect()
+}
+
 fn extract_between(text: &str, start_tag: &str, end_tag: &str) -> Option<String> {
     let start = text.find(start_tag)?;
     let end = text.find(end_tag)?;
@@ -1245,6 +1326,19 @@ fn extract_between(text: &str, start_tag: &str, end_tag: &str) -> Option<String>
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_is_retryable_status() {
+        // Transient server-side failures are retried.
+        for code in [500, 502, 503, 504] {
+            assert!(is_retryable_status(code), "{code} should be retryable");
+        }
+        // Success, client errors, and 429 (handled as RateLimited by callers)
+        // are not retried here.
+        for code in [200, 400, 401, 403, 404, 409, 429, 501] {
+            assert!(!is_retryable_status(code), "{code} should not be retryable");
+        }
+    }
 
     #[test]
     fn test_extract_between() {
