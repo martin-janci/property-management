@@ -20,6 +20,7 @@
 //! after the drop so that cleanup task can execute before we re-acquire the
 //! connection. We do this with a brief `tokio::time::sleep`.
 
+use db::repositories::{AgencyBrandingRepository, TenantFeatureFlagRepository};
 use db::rls_pool::RlsPool;
 use db::tenant_context::{clear_or_discard, set_request_context};
 use sqlx::postgres::PgPoolOptions;
@@ -448,6 +449,126 @@ async fn acquire_with_rls_discards_connection_on_failed_set(pool: PgPool) {
         "fresh connection after discard must not carry super-admin context, got: {admin_after:?}"
     );
 
+    let ok: i32 = sqlx::query_scalar("SELECT 1")
+        .fetch_one(&single)
+        .await
+        .expect("fresh connection must be usable");
+    assert_eq!(ok, 1);
+}
+
+// ---------------------------------------------------------------------------
+// Test 5c — /tenant-config SYSTEM reads release through clear_or_discard
+// (issue #3583 follow-up: tenant-config RLS super-admin context bleed)
+// ---------------------------------------------------------------------------
+
+/// Helper: is the super-admin GUC absent or falsy?
+fn super_admin_falsy(v: Option<&str>) -> bool {
+    v.map(|s| s.is_empty() || s == "false" || s == "off" || s == "0")
+        .unwrap_or(true)
+}
+
+/// Happy-path coverage for the two repository `*_system` reads that back the
+/// `/tenant-config` endpoint. Each acquires a connection, places it into the
+/// super-admin SYSTEM context (RLS-bypassing), runs ONE constrained `SELECT`,
+/// then releases through `clear_or_discard`. On a `max_connections = 1` pool we
+/// assert the SAME physical connection, once recycled, carries NO super-admin
+/// context — i.e. the SYSTEM context does not bleed to the next checkout.
+///
+/// Before the #3583 follow-up these methods released via a bare
+/// `clear_request_context` whose failure was only logged while the connection
+/// was recycled anyway; they now share the hardened `clear_or_discard` release
+/// primitive used by the handler's own `fetch_organization_name`.
+#[sqlx::test]
+async fn tenant_config_system_reads_leave_no_super_admin_context(pool: PgPool) {
+    let opts = (*pool.connect_options()).clone();
+    let single = PgPoolOptions::new()
+        .max_connections(1)
+        .connect_with(opts)
+        .await
+        .expect("open single-connection pool");
+
+    let org_id = Uuid::new_v4();
+
+    // Branding read (no row for this org → Ok(None)): still sets + clears the
+    // SYSTEM context on the pooled connection.
+    let branding_repo = AgencyBrandingRepository::new(single.clone());
+    let branding = branding_repo
+        .fetch_by_organization_system(org_id)
+        .await
+        .expect("branding system read must succeed");
+    assert!(branding.is_none(), "unknown org has no branding row");
+    let admin_after = read_super_admin(&single).await;
+    assert!(
+        super_admin_falsy(admin_after.as_deref()),
+        "fetch_by_organization_system must leave no super-admin context on the \
+         recycled connection, got: {admin_after:?}"
+    );
+
+    // Feature-flag read (empty for this org): same discipline.
+    let flags_repo = TenantFeatureFlagRepository::new(single.clone());
+    let flags = flags_repo
+        .list_by_organization_system(org_id)
+        .await
+        .expect("flags system read must succeed");
+    assert!(flags.is_empty(), "unknown org has no feature flags");
+    let admin_after = read_super_admin(&single).await;
+    assert!(
+        super_admin_falsy(admin_after.as_deref()),
+        "list_by_organization_system must leave no super-admin context on the \
+         recycled connection, got: {admin_after:?}"
+    );
+}
+
+/// Regression for the tenant-config RLS super-admin context bleed: the release
+/// path the `/tenant-config` SYSTEM reads now use
+/// (`fetch_by_organization_system`, `list_by_organization_system`) must DISCARD
+/// a connection whose context clear fails rather than recycle it. This mirrors
+/// the exact sequence those methods run — acquire → super-admin SYSTEM context
+/// → (query) → `clear_or_discard` — against a connection poisoned with an
+/// aborted transaction so the clear fails, and asserts the tainted connection is
+/// NOT returned to the pool.
+///
+/// Before the fix the two methods released via `clear_request_context`, which
+/// on failure logged and let the super-admin connection drop back into the pool
+/// — the bleed this test guards against.
+#[sqlx::test]
+async fn tenant_config_system_read_release_discards_on_failed_clear(pool: PgPool) {
+    let opts = (*pool.connect_options()).clone();
+    let single = PgPoolOptions::new()
+        .max_connections(1)
+        .connect_with(opts)
+        .await
+        .expect("open single-connection pool");
+
+    let org_id = Uuid::new_v4();
+
+    // Reproduce the repo release sequence: acquire, enter super-admin SYSTEM
+    // context, then poison the connection so the context clear fails.
+    let mut conn = single.acquire().await.expect("acquire conn");
+    set_request_context(&mut *conn, Some(org_id), None, true)
+        .await
+        .expect("set super-admin SYSTEM context");
+    (&mut *conn).execute("BEGIN").await.expect("begin txn");
+    assert!(
+        (&mut *conn).execute("SELECT 1 / 0").await.is_err(),
+        "division by zero must abort the transaction"
+    );
+
+    // This is what the two tenant-config `*_system` reads now do on release.
+    clear_or_discard(conn, "list_by_organization_system").await;
+
+    assert_eq!(
+        single.size(),
+        0,
+        "a tenant-config SYSTEM-read connection whose clear failed must be \
+         discarded, not recycled with super-admin context still set"
+    );
+
+    let admin_after = read_super_admin(&single).await;
+    assert!(
+        super_admin_falsy(admin_after.as_deref()),
+        "fresh connection after discard must carry no super-admin context, got: {admin_after:?}"
+    );
     let ok: i32 = sqlx::query_scalar("SELECT 1")
         .fetch_one(&single)
         .await
