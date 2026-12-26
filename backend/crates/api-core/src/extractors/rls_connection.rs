@@ -707,4 +707,91 @@ mod tests {
         assert!(TenantRole::SuperAdmin.level() > TenantRole::Manager.level());
         assert!(TenantRole::Guest.level() < TenantRole::Resident.level());
     }
+
+    /// Regression for the RLS context pool-leak on the explicit `release()` path
+    /// (follow-up to #3583, which hardened `RlsGuard`/`RlsPool` in the `db`
+    /// crate but left the `api-core` extractors' `release()` unhardened).
+    ///
+    /// When `clear_request_context` FAILS while releasing an [`RlsConnection`]
+    /// — e.g. the session is stuck in an aborted transaction — the connection
+    /// may still carry the RLS-bypassing super-admin context it was placed into.
+    /// Returning it to the pool would let the next checkout run with tenant
+    /// isolation disabled. `release()` must instead route through
+    /// `clear_or_discard`, which detaches + hard-closes the poisoned connection
+    /// so the pool opens a fresh, context-free one on next demand.
+    ///
+    /// Before the fix (`release()` only logged the failed clear and dropped the
+    /// connection back into the pool) this asserts `size() == 0` and FAILS with
+    /// the tainted connection recycled (`size() == 1`).
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn release_discards_connection_on_failed_clear(pool: sqlx::PgPool) {
+        use sqlx::postgres::PgPoolOptions;
+        use sqlx::Executor;
+
+        // Single-connection pool against the same (isolated) test DB so we can
+        // observe whether the specific physical connection is recycled.
+        let opts = (*pool.connect_options()).clone();
+        let single = PgPoolOptions::new()
+            .max_connections(1)
+            .test_before_acquire(false)
+            .connect_with(opts)
+            .await
+            .expect("open single-connection pool");
+
+        let tenant_id = Uuid::new_v4();
+        let user_id = Uuid::new_v4();
+
+        // Acquire the one connection, place it into super-admin SYSTEM context,
+        // then poison it with an aborted transaction so the context clear that
+        // `release()` performs will fail ("current transaction is aborted").
+        let mut conn = single.acquire().await.expect("acquire conn");
+        db::tenant_context::set_request_context(&mut *conn, Some(tenant_id), Some(user_id), true)
+            .await
+            .expect("set super-admin context");
+        (&mut *conn).execute("BEGIN").await.expect("begin txn");
+        assert!(
+            (&mut *conn).execute("SELECT 1 / 0").await.is_err(),
+            "division by zero must error and abort the transaction"
+        );
+
+        // Wrap the poisoned connection in an RlsConnection and release it.
+        let mut rls = RlsConnection {
+            conn: Some(conn),
+            tenant_id,
+            user_id,
+            role: TenantRole::SuperAdmin,
+            released: false,
+        };
+        rls.release().await;
+
+        // The tainted connection must have been discarded, not recycled.
+        assert_eq!(
+            single.size(),
+            0,
+            "connection whose RLS-context clear failed must be discarded on \
+             release(), not returned to the pool"
+        );
+
+        // Next acquire opens a FRESH connection: no super-admin context, usable.
+        let admin_after: Option<String> =
+            sqlx::query_scalar("SELECT current_setting('app.is_super_admin', true)")
+                .fetch_one(&single)
+                .await
+                .ok()
+                .filter(|s: &String| !s.is_empty());
+        let admin_not_truthy = admin_after
+            .as_deref()
+            .map(|v| v.is_empty() || v == "false" || v == "off" || v == "0")
+            .unwrap_or(true);
+        assert!(
+            admin_not_truthy,
+            "fresh connection after discard must not carry super-admin context, got: {admin_after:?}"
+        );
+
+        let ok: i32 = sqlx::query_scalar("SELECT 1")
+            .fetch_one(&single)
+            .await
+            .expect("fresh connection must be usable");
+        assert_eq!(ok, 1);
+    }
 }
