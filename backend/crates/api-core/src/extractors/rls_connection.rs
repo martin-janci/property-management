@@ -145,23 +145,23 @@ impl RlsConnection {
             return;
         }
 
-        if let Some(mut conn) = self.conn.take() {
-            // Clear RLS context before returning to pool
-            if let Err(e) = db::tenant_context::clear_request_context(&mut *conn).await {
-                tracing::warn!(
-                    error = %e,
-                    tenant_id = %self.tenant_id,
-                    user_id = %self.user_id,
-                    "Failed to clear RLS context on release"
-                );
-            } else {
-                tracing::trace!(
-                    tenant_id = %self.tenant_id,
-                    user_id = %self.user_id,
-                    "RLS context cleared, connection released to pool"
-                );
-            }
-            // Connection is dropped here, returning to pool
+        if let Some(conn) = self.conn.take() {
+            // Clear RLS context before returning to pool — or DISCARD the
+            // connection if the clear FAILS, so a possibly RLS-bypassing
+            // super-admin / global-read context can never bleed onto the next
+            // checkout (issue #3583). Previously a failed clear was only logged
+            // and the connection was returned to the pool still carrying the
+            // elevated context. `clear_or_discard` is the single hardened
+            // primitive shared with `RlsGuard::release`, `acquire_public`, and
+            // the `Drop` path (via `spawn_clear_context`).
+            db::tenant_context::clear_or_discard(
+                conn,
+                &format!(
+                    "RlsConnection(tenant={}, user={}, role={:?})",
+                    self.tenant_id, self.user_id, self.role
+                ),
+            )
+            .await;
         }
 
         self.released = true;
@@ -331,14 +331,17 @@ impl SimpleRlsConnection {
             return;
         }
 
-        if let Some(mut conn) = self.conn.take() {
-            if let Err(e) = db::tenant_context::clear_request_context(&mut *conn).await {
-                tracing::warn!(
-                    error = %e,
-                    tenant_id = %self.tenant_id,
-                    "Failed to clear RLS context on release"
-                );
-            }
+        if let Some(conn) = self.conn.take() {
+            // Clear-or-discard: a failed clear discards the connection instead
+            // of returning a possibly-elevated one to the pool (issue #3583).
+            db::tenant_context::clear_or_discard(
+                conn,
+                &format!(
+                    "SimpleRlsConnection(tenant={}, user={})",
+                    self.tenant_id, self.user_id
+                ),
+            )
+            .await;
         }
 
         self.released = true;
@@ -507,15 +510,20 @@ impl HostRlsConnection {
             return;
         }
 
-        if let Some(mut conn) = self.conn.take() {
-            if let Err(e) = db::tenant_context::clear_request_context(&mut *conn).await {
-                tracing::warn!(
-                    error = %e,
-                    organization_id = %self.organization_id,
-                    is_platform_host = self.is_platform_host,
-                    "Failed to clear RLS context on release"
-                );
-            }
+        if let Some(conn) = self.conn.take() {
+            // Clear-or-discard: a failed clear discards the connection instead
+            // of returning a possibly-elevated (super-admin / global-read)
+            // connection to the pool (issue #3583). `clear_request_context`
+            // also resets `app.global_read`, so this cleans up PlatformHost
+            // connections too.
+            db::tenant_context::clear_or_discard(
+                conn,
+                &format!(
+                    "HostRlsConnection(org={}, platform_host={})",
+                    self.organization_id, self.is_platform_host
+                ),
+            )
+            .await;
         }
 
         self.released = true;
