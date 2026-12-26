@@ -1908,7 +1908,7 @@
       "action": "WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=2 conf=medium vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -1919,14 +1919,20 @@
         "score": 2,
         "vector": "bug"
       },
-      "last_updated": "2026-12-25T08:31:38Z"
+      "last_updated": "2026-12-25T08:31:38Z",
+      "reconciled": {
+        "at": "2026-12-26T04:15:07Z",
+        "assignment_status": "merged",
+        "pr_number": 4278,
+        "merged_at": "2026-12-25T16:35:06Z"
+      }
     },
     {
       "id": "code-review-mobile-rn-widget-remove-no-rollback",
       "action": "WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug",
       "owner_role": "pm-tech-lead",
       "priority": "low",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=1 conf=medium vector=refactor)",
       "deadline": null,
       "dependency": null,
@@ -1937,14 +1943,20 @@
         "score": 1,
         "vector": "refactor"
       },
-      "last_updated": "2026-12-25T08:31:38Z"
+      "last_updated": "2026-12-25T08:31:38Z",
+      "reconciled": {
+        "at": "2026-12-26T04:15:07Z",
+        "assignment_status": "merged",
+        "pr_number": 4277,
+        "merged_at": "2026-12-25T16:34:52Z"
+      }
     },
     {
       "id": "code-review-mobile-rn-widgets-i18n-labels",
       "action": "mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit",
       "owner_role": "pm-tech-lead",
       "priority": "low",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=1 conf=high vector=refactor)",
       "deadline": null,
       "dependency": null,
@@ -1955,7 +1967,13 @@
         "score": 1,
         "vector": "refactor"
       },
-      "last_updated": "2026-12-25T08:31:38Z"
+      "last_updated": "2026-12-25T08:31:38Z",
+      "reconciled": {
+        "at": "2026-12-26T04:15:07Z",
+        "assignment_status": "merged",
+        "pr_number": 4279,
+        "merged_at": "2026-12-25T16:35:08Z"
+      }
     },
     {
       "id": "code-review-ppt-web-ui-faulttimeline-no-i18n-retry2",
@@ -2211,7 +2229,128 @@
       "first_open_at": "2026-12-25T16:26:13Z",
       "retry_of": "code-review-api-handlers-tenant-config-rls-context-bleed",
       "retry_round": 1
+    },
+    {
+      "id": "pm-scrum-master-rebase-4261-quarantine-batch",
+      "action": "Rebase #4261 onto dev, re-run CI and merge it; then continue moving Postgres-dependent suites into the pg-integration lane in batches",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-scrum-master-rebase-4245-offline-4xx",
+      "action": "Rebase #4245 (cascade-drop offline edits), resolving the add/add conflict in useOfflineSupport.test.ts, then merge (issue #4254)",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-scrum-master-close-superseded-ci-fix-prs",
+      "action": "Close the superseded PRs: the seven 00252/cargo-deny CI-fix PRs (#4006, #4018, #4019, #4024, #4025, #4028, #4031), and #4215 after confirming that merged #4235 covers its tie-timestamp case",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-scrum-master-split-financial-or-lease-or-llm-document",
+      "action": "Split one of financial.rs (2717 lines), repositories/lease.rs (2523) or llm_document.rs (2281) along a domain seam",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-scrum-master-implement-portal-list-stubs",
+      "action": "Implement list_portal_connections and list_portal_inquiries (integrations/install.rs:1732, 1909), which return empty lists despite a backing table, and remove the duplicate AND status='active' at voting.rs:1376-1377",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-scrum-master-reconcile-watch-sso-done",
+      "action": "Reconcile sprint-status.yaml: mark watch-reality-server-routes-sso done (sso/mod.rs is now 216 lines, under the 250 threshold) and set modules-under-watch items_completed to 3",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-security-unmount-portal-connection-stubs",
+      "action": "Unmount or return 501 from the portal connection and inquiry routes in backend/servers/api-server/src/routes/integrations/install.rs — create returns 201 with webhook URL without persisting; list/get/delete/mark-read/archive have no org scoping. Any real implementation must add org scoping + cross-org 403/404 tests",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-security-harden-webhooks-portal-receiver",
+      "action": "Retire or harden POST /api/v1/integrations/webhooks/portal/{connection_id} (webhook/portal.rs) — HMAC+timestamp verified under one global PORTAL_WEBHOOK_SECRET, but connection_id never checked; event discarded; returns 200",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-security-clear-native-widget-on-logout",
+      "action": "Clear native widget data + registrations on logout and org switch before any PPTWidget native module ships — resetLocalData removes JS widget configs/cache but does not call native unregister/clear",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-security-dequarantine-rls-penetration-tests",
+      "action": "De-quarantine the 9 rls_penetration_tests.rs rows (due 2027-02-19, 55d away) into the gated RLS CI lane — open PR #4261 covers only rls_smoke_tests, not this file",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
+    },
+    {
+      "id": "pm-security-review-4245-offline-sync-integrity",
+      "action": "Security-review open PR #4245 (offline edits cascade-dropped after a 4xx-rejected parent CREATE) for sync integrity — ensure 401/403 after tenant switch, 408, 429 don't permanently drop queued edits; dropped edits shown to user; queue cannot replay under another user",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-26"
     }
   ],
-  "generated": "2026-12-24T04:13:12Z"
+  "generated": "2026-12-26T04:15:07Z"
 }

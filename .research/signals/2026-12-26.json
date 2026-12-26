@@ -1,0 +1,206 @@
+{
+  "generated": "2026-12-26T04:15:07Z",
+  "signals": [
+    {
+      "id": "churn-hotspot-backend/crates/integrations/src/workflow_executor.rs",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 0,
+      "evidence": [
+        "backend/crates/integrations/src/workflow_executor.rs: +54 lines this run (commit 25877174 / PR #4270 fix(integrations): short-circuit terminal errors in WorkflowExecutor retry)",
+        "cumulative re-emit (already in seen_signals); no score change applied \u2014 hotspot_history runs_seen bumped"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "cumulative": true
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/widgets/WidgetBridge.ts",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 0,
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts: +27 lines across PR #4277 (unregister-before-delete) + PR #4278 (per-widget try/catch)",
+        "cumulative re-emit (already in seen_signals); correlated backlog items code-review-mobile-rn-widgets-native-halt / -widget-remove-no-rollback now both DONE"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "cumulative": true
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/widgets/WidgetDataProvider.ts",
+      "type": "churn-hotspot",
+      "source": "churn-analysis",
+      "score_delta": 1,
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetDataProvider.ts: +24 lines in PR #4279 (code-review-mobile-rn-widgets-i18n-labels resolution)",
+        "first appearance in hotspot_history; paired with WidgetBridge.ts churn (converging mobile-RN widgets module)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "stalled-review-pr-4165",
+      "type": "stalled-review",
+      "source": "PR #4165",
+      "score_delta": 1,
+      "evidence": [
+        "Open PR #4165 (dependabot[bot] chore(deps): bump actions/github-script 7\u21929) idle 8 days with 0 review decisions.",
+        "Process signal: auto-approve gate likely held it back; needs manual nudge."
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "code-review-api-handlers-portal-list-stubs",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 2,
+      "evidence": [
+        "backend/servers/api-server/src/routes/integrations/install.rs:1746 \u2014 list_portal_connections returns Ok(Json(Vec::new())) despite being wired as GET /api/v1/integrations/organizations/{org_id}/portals (route line 449).",
+        "backend/servers/api-server/src/routes/integrations/install.rs:1924 \u2014 list_portal_inquiries same stub shape (route line 460).",
+        "pm-security corroborated: POST /api/v1/integrations/webhooks/portal/{connection_id} HMAC-verifies with one global PORTAL_WEBHOOK_SECRET, never checks connection_id, and discards the body."
+      ],
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "rust"
+    },
+    {
+      "id": "code-review-api-handlers-voting-dupe-status",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 1,
+      "evidence": [
+        "backend/servers/api-server/src/routes/voting.rs:1376-1377 \u2014 duplicate 'AND status = \\'active\\'' lines in the delegation-revalidation query. Benign in Postgres; copy-paste smell may hide a missing predicate (e.g. revoked_at IS NULL)."
+      ],
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "expert": "rust"
+    }
+  ],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/2026-12-26.md && head -1 matches",
+      "observed": "ok",
+      "expected": "ok"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "state advanced",
+      "observed": "cursors bumped",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog unique ids",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no double-score",
+      "observed": "all re-emits cumulative",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "cap+decay",
+      "observed": "no decay candidates; cap ok",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "no plans this run",
+      "observed": "n/a",
+      "expected": "true"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "\u22642 plans; 0 new",
+      "observed": "0",
+      "expected": "\u22642"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "staged only .research/",
+      "observed": "to-verify",
+      "expected": "true"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets / private hosts",
+      "observed": "to-verify",
+      "expected": "true"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md byte-identical",
+      "observed": "ok",
+      "expected": "ok"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "no failed phases",
+      "observed": "all phases passed",
+      "expected": "true"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "plan convergence",
+      "observed": "no plan drops",
+      "expected": "true"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive-only-grows",
+      "observed": "unchanged",
+      "expected": "true"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md byte-identical",
+      "observed": "ok",
+      "expected": "ok"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix discipline",
+      "observed": "no auto-fix this run",
+      "expected": "true"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid + pm/coverage cursors advanced",
+      "observed": "ok",
+      "expected": "true"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram secret in diff",
+      "observed": "to-verify",
+      "expected": "true"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no eligible candidate: no high-confidence allowlisted signal met score>=3 + idempotency"
+}

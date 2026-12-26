@@ -1,34 +1,35 @@
-# pm-security — 2026-12-15
+# pm-security — 2026-12-26
 
-> Rotating run. Last run 2026-12-06 (9 days ago).
+<sub>Last run: 2026-12-26 by routine · prior run: 2026-12-15</sub>
 
 ## Summary
 
-A heavy SSO security cycle: PR #4124 carved pending-session storage into sso/sessions.rs (bounded eviction surface), #4125 sanitized mobile/exchange/sync PM-call errors, #4132 added a per-user-namespace regression against the dispute-draft crossuser-leak. The two pm-security-owned RLS quarantine rows stay parked at 66 days to the 2027-02-19 deadline. Primary security spotlight this cycle is the new sso/sessions.rs (280 LoC) — bounds, eviction, and tenant-scoping must land tests before the module graduates from Track-1 watch.
+Static review found no security regression in the widget changes (#4277–#4279) and no proven cross-tenant leak, but the integrations portal-connection API is a stub that reports false success. No release blocker if that surface is unmounted or unused; otherwise it is must-fix before prod.
 
 ## Next actions
 
-- **[high]** Security sweep of the new sso/sessions.rs (PR #4124, 280 LoC) — audit pending-session store upper bound per IP/tenant, pending-session TTL vs cleanup cadence, and that eviction cannot drop a legitimate session held by a concurrent exchange call — dep: pm-backend — DoD: A single pr-follow-up or regression test asserts: (a) per-tenant bound + rejection on overflow, (b) TTL eviction evicts only expired rows, (c) concurrent exchange + eviction does NOT drop the exchange's row (serialisation guarantee).
-- **[high]** Harden the dispute-draft crossuser-leak regression (PR #4132 added FileDisputePageRoute.crossuser-draft.test.tsx 113 LoC on ppt-web side) with a reality-server-side counterpart — the same crossuser surface may exist on the public inquiry/listing-draft endpoint — dep: pm-backend — DoD: A reality-server integration test covers 'draft owned by user-A is not readable/editable by user-B in the same org' for every draft endpoint; the ppt-web test and the reality-server test cite each other in a shared fixture doc.
-- **[medium]** Sweep all PM-call error paths outside SSO for the typed-400/sanitize pattern (#4125 sso/mobile/exchange/sync + #4127 record_trend FK) — financial.rs, lease.rs, llm_document.rs are the next watch-module hotspots — dep: pm-backend — DoD: A single policy note at docs/api/error-sanitize-policy.md lists the four sanitize contracts (typed 400, no raw DB error body, no stack trace, no SQLSTATE leak); any route touching an external PM call gets a lint/rustdoc marker.
-- **[medium]** Plan the 2 pm-security-owned RLS/penetration quarantine rows (unchanged since the 2026-12-06 role run) for a dedicated FIX+DELETE PR well ahead of the 2027-02-19 (66 days) deadline — prefer a smaller boundary assertion over bumping `due` — dep: pm-qa — DoD: Both rows deleted from .github/quarantine/registry.toml (or rewritten as a smaller boundary assertion); the pm-qa weekly slice plan W2 (2026-12-19 → 2026-12-26) holds the PR window.
-- **[low]** Promote the record_trend typed-400 (#4127) into a cross-server policy — any 'unknown FK' from a validated input must become a typed 400, not a 500 or raw body — dep: pm-tech-lead — DoD: A short decision note + one error-sanitize-helper landed in api-core; next backend-touching PR cites it.
+1. [high] Unmount or return 501 from the portal connection and inquiry routes in `backend/servers/api-server/src/routes/integrations/install.rs`. `create` returns 201 with a webhook URL without persisting anything, `delete` returns 204 for any id, and both list routes return `[]`. `get`, `delete`, `mark-read` and `archive` have no authorization check, so any real implementation must add org scoping and a cross-org 403/404 test. DoD: no false 201/204 responses; routes either unmounted/501, or persisted with RLS and two-org negative tests on every by-id and list handler. Must-fix before prod if the feature is exposed. (dep: pm-backend)
+2. [high] Retire or harden `POST /api/v1/integrations/webhooks/portal/{connection_id}` (`webhook/portal.rs`). It verifies HMAC and timestamp with one global `PORTAL_WEBHOOK_SECRET`, never checks `connection_id`, discards the event and returns 200. DoD: route removed in favour of the persisting `routes/portal_webhooks.rs` surface, or it uses a per-connection secret, returns 404 for unknown ids and persists before returning 200. (dep: pm-backend)
+3. [medium] Clear native widget data and registrations on logout and org switch before any `PPTWidget` native module ships. `resetLocalData` removes the JS widget configs and cache but does not call native unregister or clear. DoD: session change tears down every native widget before the configs are purged; test asserts it; in-flight `updateAllWidgets` cannot repopulate the prior tenant's data. (dep: pm-mobile)
+4. [medium] De-quarantine the 9 `rls_penetration_tests.rs` rows (due 2027-02-19, 55 days away) into the gated RLS CI lane. Open PR #4261 covers `rls_smoke_tests` by its title, not this file. DoD: all 9 tests run in CI against Postgres under a non-bypass role and their registry rows are deleted. (dep: pm-qa)
+5. [medium] Security-review open PR #4245 (offline edits cascade-dropped after a 4xx-rejected parent CREATE) for sync integrity. DoD: tests show that 401/403 after a tenant switch, 408 and 429 do not permanently drop queued edits; dropped edits are shown to the user; queue cannot replay under another user. (dep: pm-mobile)
 
 ## Risks
 
-- **[medium/high]** sso/sessions.rs (new 280 LoC from #4124) may not enforce a per-tenant bound on the pending-session store — an unauthenticated flood can exhaust the store surface and deny legitimate SSO exchanges — mitigation: Add a unit + property test asserting a fixed bound + deterministic eviction (LRU-by-TTL preferred); fail CI on overflow-without-reject.
-- **[medium/high]** Crossuser-draft leak pattern (fixed on dispute drafts by #4132) may also exist on other draft entities (vote draft, lease draft, announcement draft, inquiry draft) — the dispute-draft fix narrowed one surface but did not audit the rest — mitigation: Spawn a per-entity audit action in the next cycle; share the per-user-namespace key as a repository helper so every draft table uses the same key shape.
-- **[medium/medium]** PM-call error sanitization is now partial — SSO + mobile + exchange + sync handlers covered (#4125) and record_trend covered (#4127), but financial/lease/llm_document routes still potentially leak raw DB errors — mitigation: One dedicated audit action (action 3 above) + an error-sanitize policy doc the dispatcher backlog can enumerate from.
-- **[high/medium]** 2 pm-security quarantine rows stay stale (RLS + penetration coverage) — 66 days to 2027-02-19 deadline; the pm-qa W1 slice plan started this week but the pm-security rows are NOT in W1's scope — mitigation: Coordinate W2 slice plan slot for the 2 pm-security rows; FIX+DELETE policy means a revived test (even narrower) beats a `due` bump.
+- An org admin believes a portal connection was created or revoked when nothing happened; the portal then posts to a URL that acknowledges with 200 and drops the event, losing leads. (medium / medium — mitigation: return 501 or unmount until persistence exists)
+- A future implementation of the portal by-id handlers keeps the current ignored-auth signature and introduces cross-org IDOR. (medium / high — mitigation: org-scoped queries + two-org negative tests in the same PR that adds persistence)
+- Once native widgets exist, the previous user's or tenant's announcements, faults and vote counts can stay on the home screen after logout. (medium / medium — mitigation: native teardown on session change)
+- RLS isolation regressions go undetected while the penetration tests stay quarantined. (medium / high — mitigation: move them into the gated RLS lane before 2027-02-19)
 
 ## Open questions
 
-- Does sso/sessions.rs (#4124) enforce an upper bound on pending-session count, or is the bound only time-based (TTL)?
-- Is the per-user-namespace key in #4132 (dispute draft) a shared helper the other draft tables already import, or copy-pasted inline?
-- Which of the 2 pm-security RLS quarantine rows is cheapest to revive as a smaller boundary assertion — the RLS one or the penetration one?
-- Does the record_trend typed-400 (#4127) wrap every FK column, or only metric_name?
+- Which table is meant to back `list_portal_connections` and `list_portal_inquiries`? No `portal_connections`/`portal_inquiries` migration was found — only `portal_webhook_events` (00219) and `government_portal_connections` (a different domain), so the api-handlers finding's "real backing table" is unconfirmed.
+- Does any client call the `/integrations` portal routes, or has any external portal been given a `/integrations/webhooks/portal/{id}` URL?
+- `portal_webhook_events` has no RLS and its dedup key `(portal, event_type, external_id)` has no tenant component: can two orgs' events collide in `routes/portal_webhooks.rs`?
+- Are the cargo-deny advisories targeted by open PR #4031 still present on dev?
+- Is `crates/integrations::WorkflowExecutor` used in production? No server consumer found via grep.
 
 ## Decisions needed
 
-- Approve 'unknown-FK → typed 400' as a cross-server sanitization policy (write to docs/api/error-sanitize-policy.md) — owner: pm-tech-lead
-- Slot the 2 pm-security RLS quarantine rows into the pm-qa W2 slice (2026-12-19 → 2026-12-26) OR formally bump `due` with pm-security sign-off — owner: pm-scrum-master
+- Ship the integrations portal-connection surface, or unmount it in favour of `routes/portal_webhooks.rs` — owner: pm-tech-lead.
+- Portal webhook secrets: keep one global secret or issue one per connection/tenant — owner: pm-tech-lead.

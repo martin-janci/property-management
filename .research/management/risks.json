@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-24T04:13:12Z",
+  "generated": "2026-12-26T04:15:07Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -2015,6 +2015,86 @@
       "impact": "medium",
       "mitigation": "Land them one at a time: #4245, then #4249",
       "owner_role": "pm-frontend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-quarantine-burn-down-misses-2027-02-19",
+      "risk": "Quarantine burn-down misses 2027-02-19 and the age gate fails CI. The count has not moved since 12-20",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Fixed quarantine slot in every dispatcher cycle; batch by shared lane",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-approved-prs-go-stale-on-conflicts",
+      "risk": "Approved or ready PRs go stale on non-mechanical conflicts (#4245; #4144 was closed unmerged)",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Manual rebase owner within 48h of auto-rebase exhaustion",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-stale-ci-fix-prs-reintroduce-migration-renumber",
+      "risk": "Stale CI-fix PRs get merged late and reintroduce a migration renumbering",
+      "probability": "low",
+      "impact": "high",
+      "mitigation": "Close them",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-dependabot-queue-ages-2026-12-26",
+      "risk": "Dependabot queue ages (cargo, npm, kotlin, ktor, gradle, compose, tokio, Expo and utoipa majors)",
+      "probability": "medium",
+      "impact": "low",
+      "mitigation": "Weekly triage by pm-devops",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-security-portal-connection-stub-false-success",
+      "risk": "An org admin believes a portal connection was created or revoked when nothing happened; the portal then posts to a URL that acknowledges with 200 and drops the event, losing leads",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Return 501 or unmount until persistence exists",
+      "owner_role": "pm-security",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-security-future-portal-by-id-handlers-idor",
+      "risk": "A future implementation of the portal by-id handlers keeps the current ignored-auth signature and introduces cross-org IDOR",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Require org-scoped queries and two-org negative tests in the same PR that adds persistence",
+      "owner_role": "pm-security",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-security-native-widget-cross-session-data-leak",
+      "risk": "Once native widgets exist, the previous user's or tenant's announcements, faults and vote counts can stay on the home screen after logout",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Native teardown on session change. Latent today: no PPTWidget native implementation was found in frontend/apps/mobile",
+      "owner_role": "pm-security",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-security-rls-penetration-tests-stay-quarantined",
+      "risk": "RLS isolation regressions go undetected while the penetration tests stay quarantined",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Move them into the gated RLS lane before the 2027-02-19 deadline",
+      "owner_role": "pm-security",
       "trigger": null,
       "status": "open"
     }

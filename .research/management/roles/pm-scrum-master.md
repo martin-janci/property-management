@@ -1,62 +1,55 @@
-# pm-scrum-master — 2026-12-22
+# pm-scrum-master — 2026-12-26
+
+<sub>Last run: 2026-12-26 by routine</sub>
 
 ## Summary
 
-All 13 delivery epics (49 coverage stories) are done, so work is now the hardening sprint: decomposition 2/6, quarantine 62/201 with 139 open and due 2027-02-19. The 48h merges were mostly code-review fixes and moved neither counter after #4236 reconciled it.
-
-## Exec summary
-
-20 PRs merged since 12-20, so merging is working despite open issue #3215 saying it is wedged. Quarantine is the main schedule risk: 139 tests in 59 days needs about 2.4/day, against about 2/day averaged since 11-21. Two of 3 open PRs have merge conflicts (#4144, #4245) and the third has changes requested (#4249). `sprint-status.yaml` is out of date on the SSO split and on a worker-supervision follow-up that the code shows as done.
+Delivery coverage is closed (49/49 stories done, 13/13 epics), so work is the hardening sprint: modules-under-watch is 3/6 by line count and quarantine is 62/201. Quarantine is the main risk, with 139 rows left and 55 days to 2027-02-19 (about 2.5/day, against about 1.8/day since 11-21).
 
 ## Sprint progress
 
 - **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down
-- **Epics:** 13/13 done (coverage scope).
-- **Tracks:** modules-under-watch 2/6; quarantine burn-down 62/201 (139 open, all pm-backend; census re-run today); mobile-native (KMP) rescoped-out 0/4.
+- **Epics:** 13/13 done
 
-## Shipped since last run
+## Shipped since last run (2026-12-25 → 2026-12-26)
 
-- #4235 keyset saved-search matcher with persisted watermark id (resolves #4228)
-- #4236 Track 2 counter reconcile + removal of 5 stale quarantine rows
-- #4238 lease extraction fails closed (501); #4239 corrupt layout draft returns 500 not 422
-- #4246 offline-queue enqueue serialized (silent data loss); #4250 RN announcements i18n; #4251 voice module tests
-- #4237, #4240, #4242, #4244, #4247 ppt-web UI error-state, logging, i18n, retry fixes
-- #4234 DocumentSearch timer leak
-- #4230–#4233, #4241, #4248 reality-web guard, SSR, i18n fixes
-- #4243 reality screen-map drift sync
+- #4277 code-review-mobile-rn-widget-remove-no-rollback — unregister native widget before deleting JS config
+- #4278 code-review-mobile-rn-widgets-native-halt — isolate per-widget native refresh in updateAllWidgets
+- #4279 code-review-mobile-rn-widgets-i18n-labels — localize widget quick-action + announcement labels
+- #4270 (merged 2026-12-25T04:27Z, missed by the previous brief) fix(integrations): short-circuit terminal errors in WorkflowExecutor retry
 
-## What's next — top 5
+## Next actions (top 6)
 
-1. **Burn down quarantine in batches** by moving Postgres-dependent suites into the pg-integration lane — only item with a hard CI-failing date. — owner: pm-backend
-2. **Rebase #4245 (cascade-drop offline edits)**, re-run CI and merge. Approve verdict given; now conflicting. — owner: pm-mobile
-3. **Address changes-requested verdict on #4249** (surface offline queue write failures). — owner: pm-mobile
-4. **Rebase and undraft #4144** (portfolio-analytics pagination; approve verdict since 12-16, now conflicting). — owner: pm-data
-5. **Finish SSO decomposition.** `pm_client.rs` and `mobile.rs` exist; `mod.rs` still 1025 lines (657 non-blank-non-comment) against 250 LoC threshold. — owner: pm-backend
+1. [high] Rebase #4261 onto dev, re-run CI and merge it; then continue moving Postgres-dependent suites into the pg-integration lane in batches — owner: pm-backend. DoD: #4261 green and merged (its only failing check is cargo-deny from 12-23, before the #4275 fix); registry below 139; a next batch is claimed.
+2. [high] Rebase #4245 (cascade-drop offline edits), resolving the add/add conflict in `useOfflineSupport.test.ts`, then merge (issue #4254) — owner: pm-frontend. DoD: merged with CI green and #4254 closed.
+3. [medium] Close the superseded PRs: #4006 / #4018 / #4019 / #4024 / #4025 / #4028 / #4031, and #4215 after confirming #4235 covers its tie-timestamp case — owner: pm-tech-lead.
+4. [medium] Split one of `financial.rs` (2717 lines), `repositories/lease.rs` (2523) or `llm_document.rs` (2281) along a domain seam — owner: pm-backend. DoD: behaviour-preserving PR, tests green, modules-under-watch 4/6.
+5. [medium] Implement `list_portal_connections` and `list_portal_inquiries` (`integrations/install.rs:1732,1909`), which return empty lists despite a backing table, and remove the duplicate `AND status = 'active'` at `voting.rs:1376-1377` — owner: pm-backend.
+6. [low] Reconcile sprint-status.yaml: mark `watch-reality-server-routes-sso` done (`sso/mod.rs` is now 216 lines, under the 250 threshold) and set modules-under-watch items_completed to 3; remaining watch module is named `lease.rs`, not `lease_abstraction.rs` as project-state.md says — owner: pm-scrum-master.
 
-## Blockers
+## Risks
 
-- Mobile-native (KMP) track, 4 parked items — cloud-runner dl.google.com egress (or ppt-bridge MCP) never enabled — owner: pm-devops
-- #4144, #4245 — merge conflicts with dev — owner: pm-data / pm-mobile
-- #4046 (approved PR #4016 worker-supervision contract test) — stalled on a non-mechanical conflict — owner: pm-qa
-
-## Role focus today
-
-- pm-backend: Quarantine burn-down first, then SSO decomposition
-- pm-mobile: #4245, then #4249
-- pm-data: Unstick #4144
-- pm-devops: Decide #3215 and the KMP egress item
-- pm-qa: Resolve the #4046 conflict
-- pm-scrum-master: Tracker and sprint-status reconcile
+- Quarantine burn-down misses 2027-02-19 and the age gate fails CI. The count has not moved since 12-20. (high / high — mitigation: fixed quarantine slot per dispatcher cycle; batch by shared lane)
+- Approved or ready PRs go stale on non-mechanical conflicts (#4245; #4144 was closed unmerged). (medium / medium — mitigation: manual rebase owner within 48h of auto-rebase exhaustion)
+- Stale CI-fix PRs get merged late and reintroduce a migration renumbering. (low / high — mitigation: close them)
+- Dependabot queue ages (cargo, npm, kotlin, ktor, gradle, compose, tokio, Expo and utoipa majors). (medium / low — mitigation: weekly triage by pm-devops)
 
 ## Open questions
 
-- How are PRs getting merged while #3215 (self-approval blocked) is still open? Not checked.
-- Do #4235 and #4145 fully resolve #4217 and #3104? Not verified in code.
-- Is #3996 (duplicate migration 00252, unsupervised workers) now stale?
+- Is #4215 fully superseded by #4235? Inferred from the prior run's notes and overlapping files; diffs were not compared.
+- Which owner picks up #4269 (portfolio-analytics pagination) now that #4144 is closed unmerged?
+- Is #3215 (self-approval blocked) still a live problem, given that PRs are merging?
+- Do the mobile widget churn hotspots (`WidgetBridge.ts`, `WidgetDataProvider.ts`) need a follow-up, or are they just the #4277–#4279 fixes? Backlog item `churn-mobile-widgets-widgetbridge` is open.
 
 ## Decisions needed
 
-- Close #3215 as resolved, or keep as live blocker — owner: pm-devops
-- Commit an owner and date for the KMP egress unblock, or leave the 4 items parked — owner: pm-devops
-- Set a fixed quarantine allocation per dispatcher cycle for January — owner: pm-scrum-master with pm-backend
-- Triage needs-human-judgement stalled-PR backlog entries (6: #2555, #2559, #4018, #4019, #4024, #4025) — owner: pm-tech-lead
+- Set a fixed quarantine allocation per dispatcher cycle for January — owner: pm-scrum-master with pm-backend.
+- Close the seven stale CI-fix PRs and #4215 — owner: pm-tech-lead.
+- Close or keep #3215 — owner: pm-devops.
+- Triage the 6 `needs-human-judgement` backlog items — owner: pm-tech-lead.
+
+## Blockers
+
+- #4245 offline 4xx cascade-drop (#4254) — non-mechanical test-file conflict; auto-rebase exhausted. owner: pm-frontend
+- #4269 portfolio-analytics pagination — PR #4144 closed unmerged; needs a fresh attempt. owner: pm-data
+- Mobile-native (KMP) track, 4 parked items (#4263) — `dl.google.com` egress not enabled; re-scoped out of the sprint, target 2027-Q1. owner: pm-devops

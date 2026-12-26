@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-25 04:10 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-26 04:15 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -52,11 +52,12 @@
 | 3 | security | IDOR: equipment delete/update + maintenance update mutate any tenant's equipment by ID with no org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-25 (+2) | 2026-05-25 | done | plans/_archive/security-equipment-idor.md |
 | 3 | security | SSRF: signed-document fetch + webhook-test POST issue outbound requests to unvalidated user-controlled URLs | `backend/servers/api-server/src/routes/signatures.rs` (+2) | issue #439 (+3) | 2026-05-25 | done | plans/_archive/security-ssrf-outbound-url-validation.md |
 | 3 | security | IDOR: unlink_voice_device deactivates any device by ID with no owner/org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-23 (+2) | 2026-05-25 | done | plans/_archive/security-voice-device-idor.md |
+| 2 | bug | api-handlers: list_portal_connections + list_portal_inquiries + webhooks/portal/{id} return false-success stubs (empty list, discarded body) while routes are registered | `backend/servers/api-server/src/routes/integrations/install.rs` (+1) | Phase 1.5 ppt-dev-review 2026-12-26 (api-handlers segment) | 2026-12-26 | open | — |
 | 2 | test-gap | Screen-map drift: PR #4231 for-agents Server Component | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4231 (+1) | 2026-12-25 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4232 realtor listing-edit i18n | `frontend/apps/reality-web/src/app/[locale]/` (+1) | PR #4232 (+1) | 2026-12-25 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4233 price-map locale-aware | `frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx` (+1) | PR #4233 (+1) | 2026-12-25 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4248 saved-search localize price | `frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx` (+1) | PR #4248 (+1) | 2026-12-25 | done | — |
-| 2 | bug | WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | open | — |
+| 2 | bug | WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4230 touched for-agents without updating docs/screens/reality | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4230 | 2026-12-22 | done | — |
 | 2 | test-gap | reality-web locale-aware Link swap (#4222) touched 13 route pages without updating docs/screens/reality | `frontend/apps/reality-web/src/app/[locale]/account/page.tsx` (+2) | PR #4222 | 2026-12-20 | done | — |
 | 2 | security | ppt-web ErrorBoundary.tsx componentDidCatch leaks full Error to production devtools (raw console.error) | `frontend/apps/ppt-web/src/components/ErrorBoundary.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | done | — |
@@ -344,9 +345,12 @@
 | 2 | test-gap | Screen-map drift: PR #460 touched reality-web listing page without a docs/screens/reality update | `frontend/apps/reality-web/src/app/[locale]/listings/[slug]/page.tsx` | PR #460 | 2026-05-25 | closed | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
-| 1 | refactor | mobile WidgetBridge.ts new hot spot (2 commits/14d) — correlates with open code-review-mobile-rn-widgets-* items | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | churn-analysis 2026-12-25 | 2026-12-25 | open | — |
-| 1 | refactor | mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit | `frontend/apps/mobile/src/widgets/WidgetDataProvider.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | open | — |
-| 1 | refactor | WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | open | — |
+| 1 | refactor | mobile WidgetBridge.ts new hot spot (2 commits/14d) — correlates with open code-review-mobile-rn-widgets-* items | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | churn-analysis 2026-12-25 (+1) | 2026-12-26 | open | — |
+| 1 | refactor | churn: frontend/apps/mobile/src/widgets/WidgetDataProvider.ts new hotspot (first appearance in this run's top-3 source churn) — PR #4279 i18n refactor | `frontend/apps/mobile/src/widgets/WidgetDataProvider.ts` | churn-analysis 2026-12-26 (+1) | 2026-12-26 | open | — |
+| 1 | refactor | api-handlers: duplicate AND status='active' clause in voting.rs delegation revalidation (lines 1376-1377) — copy-paste smell may hide a missing check | `backend/servers/api-server/src/routes/voting.rs` | Phase 1.5 ppt-dev-review 2026-12-26 (api-handlers segment) | 2026-12-26 | open | — |
+| 1 | dep-update | stalled review: PR #4165 chore(deps) bump actions/github-script 7 → 9 (8d idle, dependabot) | `.github/workflows` | PR #4165 (+1) | 2026-12-26 | open | — |
+| 1 | refactor | mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit | `frontend/apps/mobile/src/widgets/WidgetDataProvider.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | done | — |
+| 1 | refactor | WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | done | — |
 | 1 | bug | WidgetBridge.configureWidget leaves persisted orphan config on fetch failure | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-22 | 2026-12-22 | done | — |
 | 1 | test-gap | Mobile App.tsx has no top-level ErrorBoundary — render crashes go to white screen | `frontend/apps/mobile/src/App.tsx` | rotating-expert-review 2026-12-22 | 2026-12-22 | done | — |
 | 1 | refactor | ppt-web LanguageSwitcher.tsx uses raw console.error after PR #4218 DEV-gated logger sweep | `frontend/apps/ppt-web/src/components/LanguageSwitcher.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | done | — |
