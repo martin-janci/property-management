@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-26T16:25:28Z",
+  "archived_at": "2026-12-26T18:53:45Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -2256,6 +2256,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-18T04:29:11Z"
+      }
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs-retry1",
+      "action": "reality-server routes/sso/sessions.rs: 280 LOC first-run churn (initial extraction via PR #4124 pending SSO session store carve) [retry 1/2 of failed churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-25T16:26:13Z (retry_of=churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T00:41:57Z) | gc1-reconcile 2026-12-26T18:53:45Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-25T16:26:13Z",
+      "retry_of": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T18:53:45Z"
       }
     },
     {
@@ -7317,6 +7338,21 @@
       "last_updated": "2026-12-17T18:42:04Z"
     },
     {
+      "id": "code-review-api-handlers-budgets-raw-db-leak-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev via code-review-api-handlers-budgets-raw-db-error-leak (merged PR#3509)] [dup-already-on-dev] api handlers budgets raw db leak [retry 1/2 of failed code-review-api-handlers-budgets-raw-db-leak]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=code-review-api-handlers-budgets-raw-db-leak reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T18:42:04Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "code-review-api-handlers-budgets-raw-db-leak",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-api-handlers-capabilities-list-cross-org",
       "action": "SECURITY: admin capabilities.rs list_for_user runs grants.list_for_user(user_id) with no org/tenant scoping — cross-tenant read if AuditRead is org-scoped",
       "owner_role": "pm-security",
@@ -12290,6 +12326,21 @@
       "last_updated": "2026-12-17T18:42:04Z"
     },
     {
+      "id": "code-review-mobile-rn-scanhistory-unguarded-parse-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev; getScanHistory() guards JSON.parse + regression test QRCodeScanner.history.test.ts] [dup-already-on-dev] mobile rn scanhistory unguarded parse [retry 1/2 of failed code-review-mobile-rn-scanhistory-unguarded-parse]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=code-review-mobile-rn-scanhistory-unguarded-parse reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T18:42:04Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "code-review-mobile-rn-scanhistory-unguarded-parse",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-mobile-rn-screen-header-titles-i18n",
       "action": "mobile rn screen header titles i18n",
       "owner_role": "pm-tech-lead",
@@ -14650,6 +14701,21 @@
       "retry_of": "code-review-ppt-web-core-financial-query-no-error",
       "retry_round": 1,
       "last_updated": "2026-12-14T02:31:58Z"
+    },
+    {
+      "id": "code-review-ppt-web-core-financial-query-no-error-retry2",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev via code-review-ppt-web-core-financial-query-silent-error (merged PR#3535)] [DUPLICATE-ALREADY-ON-DEV] ppt web core financial query no error [retry 2/2 of failed code-review-ppt-web-core-financial-query-no-error]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-core-financial-query-no-error reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-ppt-web-core-financial-query-no-error",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T18:21:00Z"
     },
     {
       "id": "code-review-ppt-web-core-financial-query-silent-error",
@@ -19038,6 +19104,21 @@
       "last_updated": "2026-12-14T02:31:58Z"
     },
     {
+      "id": "code-review-ppt-web-ui-faultlist-no-i18n-retry2",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — stale — faultlist already i18n on dev (commit a3a123f73 'localize faults, news, settings and error pages')] [STALE: already i18n on dev commit a3a123f73] ppt web ui faultlist no i18n [retry 2/2 of failed code-review-ppt-web-ui-faultlist-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-ppt-web-ui-faultlist-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T22:33:27Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-ppt-web-ui-faultlist-no-i18n",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-faulttimeline-no-i18n",
       "action": "ppt web ui faulttimeline no i18n",
       "owner_role": "pm-tech-lead",
@@ -22022,6 +22103,21 @@
       "last_updated": "2026-12-14T02:31:58Z"
     },
     {
+      "id": "code-review-ppt-web-ui-suggested-q-hardcoded-en-retry2",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev; SuggestedQuestions.tsx is i18n'd (t('aiChat.suggested.*'))] [DUPLICATE-ALREADY-ON-DEV] ppt web ui suggested q hardcoded en [retry 2/2 of failed code-review-ppt-web-ui-suggested-q-hardcoded-en]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=code-review-ppt-web-ui-suggested-q-hardcoded-en reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "code-review-ppt-web-ui-suggested-q-hardcoded-en",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-toast-copy-timer-no-cleanup",
       "action": "ppt web ui toast copy timer no cleanup",
       "owner_role": "pm-backend",
@@ -22361,6 +22457,21 @@
       "last_updated": "2026-12-14T02:31:58Z"
     },
     {
+      "id": "code-review-price-map-mode-unvalidated-retry2",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev via code-review-reality-server-price-map-mode-unvalidated (merged PR#3377)] [DUPLICATE-ALREADY-ON-DEV] price map mode unvalidated [retry 2/2 of failed code-review-price-map-mode-unvalidated]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=code-review-price-map-mode-unvalidated reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "code-review-price-map-mode-unvalidated",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-price-map-unthrottled-agg-dos",
       "action": "price map unthrottled agg dos",
       "owner_role": "pm-backend",
@@ -22568,6 +22679,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-17T02:30:07Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-alert-workers-unsupervised-retry1",
+      "action": "reality server alert workers unsupervised [retry 1/2 of failed code-review-reality-server-alert-workers-unsupervised]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-reality-server-alert-workers-unsupervised reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T00:37:31Z) | gc1-reconcile 2026-12-26T18:53:45Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-reality-server-alert-workers-unsupervised",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T18:53:45Z"
       }
     },
     {
@@ -25199,6 +25331,21 @@
       "last_updated": "2026-12-18T10:47:05Z"
     },
     {
+      "id": "code-review-reality-server-sso-reqwest-no-timeout-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — already-resolved on dev — state.rs PM_OAUTH_REQUEST_TIMEOUT=15s / PM_OAUTH_CONNECT_TIMEOUT=5s] [ALREADY-RESOLVED on dev: pm_oauth_client has 15s/5s timeouts] reality server sso reqwest no timeout [retry 1/2 of failed code-review-reality-server-sso-reqwest-no-timeout]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=code-review-reality-server-sso-reqwest-no-timeout reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T10:47:05Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "code-review-reality-server-sso-reqwest-no-timeout",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-reality-server-sso-rs-reqwest-no-timeout",
       "action": "reality server sso rs reqwest no timeout",
       "owner_role": "pm-backend",
@@ -25332,6 +25479,21 @@
         "merged_at": "2026-11-22T20:45:28Z",
         "at": "2026-11-22T22:25:06Z"
       }
+    },
+    {
+      "id": "code-review-reality-server-sso-sessions-unbounded-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — already-addressed on dev — bounded by existing caps + tests (PR#4187); action-list flag [ALREADY-ADDRESSED]] [ALREADY-ADDRESSED: bounded by existing caps + #4187 tests] reality server sso sessions unbounded [retry 1/2 of failed code-review-reality-server-sso-sessions-unbounded]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=code-review-reality-server-sso-sessions-unbounded reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T10:46:13Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "code-review-reality-server-sso-sessions-unbounded",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
     },
     {
       "id": "code-review-reality-server-sso-token-cache-no-invalidate",
@@ -27309,6 +27471,27 @@
       }
     },
     {
+      "id": "code-review-reality-web-inquiry-cancel-silent-fail-retry1",
+      "action": "reality web inquiry cancel silent fail [retry 1/2 of failed code-review-reality-web-inquiry-cancel-silent-fail]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=code-review-reality-web-inquiry-cancel-silent-fail reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T06:42:58Z) | gc1-reconcile 2026-12-26T18:53:45Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "code-review-reality-web-inquiry-cancel-silent-fail",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T18:53:45Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-inquiry-type-raw-enum",
       "action": "[stale-resolved @ 2026-11-10T09:10:40Z: finding already fixed on dev (inquiry-type.ts helper + all locales present, landed c5d7ca5); implementer confirmed no diff needed, no PR] reality web inquiry type raw enum",
       "owner_role": "pm-backend",
@@ -27830,6 +28013,21 @@
         "generated": "2026-08-20"
       },
       "last_updated": "2026-12-18T10:47:05Z"
+    },
+    {
+      "id": "code-review-reality-web-listinggrid-empty-i18n-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate of #2888 — listinggrid empty state already i18n on dev] [DUPLICATE of #2888: already i18n] reality web listinggrid empty i18n [retry 1/2 of failed code-review-reality-web-listinggrid-empty-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=code-review-reality-web-listinggrid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T10:47:05Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "code-review-reality-web-listinggrid-empty-i18n",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
     },
     {
       "id": "code-review-reality-web-listings-no-error-state",

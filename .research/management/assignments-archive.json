@@ -2371,6 +2371,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs-retry1",
+      "branch": "auto-impl/churn-hotspot-backend-servers-reality-se-20f0ec68",
+      "status": "failed",
+      "claimed_at": "2026-12-26T18:21:00Z",
+      "last_updated": "2026-12-26T18:45:00Z",
+      "status_changed_at": "2026-12-26T18:45:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "ppt-rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=ppt-rust-backend scope_drift=false code_reuse_warn=none note=no-actionable-change: sso/sessions.rs already correct+hardened; tie-at-threshold edge case pinned by #4187",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
       "branch": "auto-impl/churn-hotspot-backend-servers-reality-se-507a9cbd",
       "status": "merged",
@@ -22692,6 +22716,30 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-reality-server-alert-workers-unsupervised-retry1",
+      "branch": "auto-impl/code-review-reality-server-alert-workers-cc880a37",
+      "status": "failed",
+      "claimed_at": "2026-12-26T18:21:00Z",
+      "last_updated": "2026-12-26T18:45:00Z",
+      "status_changed_at": "2026-12-26T18:45:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend scope_drift=false code_reuse_warn=none note=already landed in dev via #3995 (commit a1052a2ea); spawn_alert_worker+spawn_supervised wired for all 3 alert workers — empty diff vs dev, duplicate finding, close not retry",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-reality-server-articles-like-wildcard",
       "branch": "auto-impl/code-review-reality-server-articles-like-98b49418",
       "status": "merged",
@@ -27366,6 +27414,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-inquiry-cancel-silent-fail-retry1",
+      "branch": "auto-impl/code-review-reality-web-inquiry-cancel-s-8879e9c5",
+      "status": "failed",
+      "claimed_at": "2026-12-26T18:21:00Z",
+      "last_updated": "2026-12-26T18:45:00Z",
+      "status_changed_at": "2026-12-26T18:45:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "reality-web",
+      "implementer_summary": "pr=none status=blocked specialist=reality-web scope_drift=false code_reuse_warn=none note=already-correct: inquiries/page.tsx cancel handler already surfaces failures via cancelInquiry.isError -> role=alert (added PR #2890); no silent fail to fix",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-reality-web-inquiry-type-raw-enum",
@@ -51777,5 +51849,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-26T14:36:05Z"
+  "archived_at": "2026-12-26T18:53:45Z"
 }
