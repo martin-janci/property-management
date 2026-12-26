@@ -1805,51 +1805,6 @@
       "last_updated": "2026-12-23T08:32:18Z"
     },
     {
-      "id": "closed-not-merged-pr-4023-retry1",
-      "action": "PR #4023 closed unmerged: bump yanked pin-project-lite \u2014 superseded by #4024 (combined migration rename + lockfile bump) [retry 1/2 of failed closed-not-merged-pr-4023]",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-22T22:35:26Z (retry_of=closed-not-merged-pr-4023 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T06:38:13Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-22T22:35:26Z",
-      "retry_of": "closed-not-merged-pr-4023",
-      "retry_round": 1,
-      "last_updated": "2026-12-26T06:28:56Z"
-    },
-    {
-      "id": "stalled-review-pr-4000-retry1",
-      "action": "PR #4000 (watch-module decompose record) stalled 7d, comments only [retry 1/2 of failed stalled-review-pr-4000]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-22T22:35:26Z (retry_of=stalled-review-pr-4000 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-22T22:35:26Z",
-      "retry_of": "stalled-review-pr-4000",
-      "retry_round": 1,
-      "last_updated": "2026-12-26T06:28:56Z"
-    },
-    {
-      "id": "stalled-review-pr-4006-retry1",
-      "action": "stalled-review: PR #4006 fix(db) 00252 migration renumber + yanked pin-project-lite bump [retry 1/2 of failed stalled-review-pr-4006]",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-22T22:35:26Z (retry_of=stalled-review-pr-4006 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-22T22:35:26Z",
-      "retry_of": "stalled-review-pr-4006",
-      "retry_round": 1,
-      "last_updated": "2026-12-26T06:28:56Z"
-    },
-    {
       "id": "test-gap-pr-3900-no-regression-test-retry2",
       "action": "test-gap-pr-3900-no-regression-test [retry 2/2 of failed test-gap-pr-3900-no-regression-test]",
       "owner_role": "pm-tech-lead",
@@ -1863,36 +1818,6 @@
       "retry_of": "test-gap-pr-3900-no-regression-test",
       "retry_round": 2,
       "last_updated": "2026-12-23T08:32:18Z"
-    },
-    {
-      "id": "code-review-api-core-stmt-upload-no-tx-retry2",
-      "action": "api core stmt upload no tx [retry 2/2 of failed code-review-api-core-stmt-upload-no-tx]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=code-review-api-core-stmt-upload-no-tx reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T10:38:40Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-23T22:31:30Z",
-      "retry_of": "code-review-api-core-stmt-upload-no-tx",
-      "retry_round": 2,
-      "last_updated": "2026-12-26T06:28:56Z"
-    },
-    {
-      "id": "code-review-mobile-rn-widgetsettings-i18n-retry2",
-      "action": "mobile rn widgetsettings i18n [retry 2/2 of failed code-review-mobile-rn-widgetsettings-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=code-review-mobile-rn-widgetsettings-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-23T22:31:30Z",
-      "retry_of": "code-review-mobile-rn-widgetsettings-i18n",
-      "retry_round": 2,
-      "last_updated": "2026-12-26T06:28:56Z"
     },
     {
       "id": "code-review-ppt-web-core-route-groups-no-auth-guard-retry2",
@@ -2132,21 +2057,6 @@
         "score": 1,
         "vector": "refactor"
       }
-    },
-    {
-      "id": "pm-qa-ci-migration-uniqueness-lint-2026-12-04-retry2",
-      "action": "[ALREADY-IMPLEMENTED on dev: backend/scripts/check-migration-versions.sh in required check job (PR #1755); the real 00252 fix is PR #4006] Add a CI lint that greps backend/migrations/ for duplicate four-digit version prefixes and fails backend.yml \u2014 prevents #3996 dup 00252 class from reaching main again [retry 2/2 of failed pm-qa-ci-migration-uniqueness-lint-2026-12-04]",
-      "owner_role": "pm-qa",
-      "priority": "high",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-25T16:26:13Z (retry_of=pm-qa-ci-migration-uniqueness-lint-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-25T16:26:13Z",
-      "retry_of": "pm-qa-ci-migration-uniqueness-lint-2026-12-04",
-      "retry_round": 2,
-      "last_updated": "2026-12-26T06:28:56Z"
     },
     {
       "id": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4-retry1",
