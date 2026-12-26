@@ -121,18 +121,18 @@
     {
       "task_id": "pm-integration-audit-lease-abstraction-external-deps-2026-12-18-retry1",
       "branch": "auto-impl/pm-integration-audit-lease-abstraction-e-5642287f",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-26T18:21:00Z",
-      "last_updated": "2026-12-26T18:21:00Z",
-      "status_changed_at": "2026-12-26T18:21:00Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-26T19:50:00Z",
+      "status_changed_at": "2026-12-26T19:50:00Z",
+      "pr_number": 4283,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4283",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4283 status=partial->review specialist=rust-backend scope_drift=false code_reuse_warn=none note=LlmClient now honors max_retries via send_with_retry reusing event_bus::ExponentialBackoff (5xx+transport retried, 429 left to callers); IG3 two-commit proof; branch had 2 commits ahead, verify blocked by shared-Postgres outage (env, not change) so implementer withheld PR; dispatcher opened draft PR #4283 (Phase 2 branch-exists path), CI re-verifies",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -143,5 +143,5 @@
       "quarantine_reason": null
     }
   ],
-  "generated": "2026-12-26T19:35:00Z"
+  "generated": "2026-12-26T19:50:00Z"
 }
