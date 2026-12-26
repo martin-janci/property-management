@@ -93,6 +93,10 @@ export class WidgetBridge {
     // Save configuration
     await this.dataProvider.saveWidgetConfig(config);
 
+    // Track whether we completed the native background-update registration, so
+    // the rollback below knows whether it also has to tear that down.
+    let nativeRegistered = false;
+
     try {
       // Fetch and cache initial data
       const data = await this.dataProvider.fetchWidgetData(config);
@@ -101,9 +105,28 @@ export class WidgetBridge {
       // Register for background updates
       if (NativeWidget) {
         await NativeWidget.registerForUpdates(config.id, config.refreshInterval);
+        nativeRegistered = true;
         await NativeWidget.refreshWidget(config.id, JSON.stringify(data));
       }
     } catch (error) {
+      // Roll back the native background-update registration *before* the
+      // persisted config, but only when this is a brand-new widget. If
+      // `registerForUpdates` succeeded and a later step (`refreshWidget`) threw,
+      // the native side is now tracking a widget whose JS config we are about to
+      // remove — leaving it registered is the inverse of the #4257 orphan:
+      // a native registration with no JS config to render from that no code
+      // path can ever clean up (see `removeWidget`). When `priorConfig` exists
+      // we restore it instead of removing, so a JS config still backs the
+      // registration and tearing it down would be wrong. Guard the unregister
+      // so its own failure can't mask the original error.
+      if (nativeRegistered && !priorConfig && NativeWidget) {
+        try {
+          await NativeWidget.unregisterFromUpdates(config.id);
+        } catch {
+          // Best-effort teardown; surface the original failure below.
+        }
+      }
+
       // Roll back the persisted config so no orphan is left behind. Guard the
       // rollback itself so a storage failure here can't mask the original
       // error that the caller needs to see.
