@@ -37,12 +37,15 @@ impl TenantFeatureFlagRepository {
         .fetch_all(&mut *conn)
         .await;
 
-        if let Err(e) = crate::tenant_context::clear_request_context(&mut *conn).await {
-            tracing::warn!(
-                error = %e,
-                "Failed to clear system RLS context after list_by_organization_system"
-            );
-        }
+        // This connection was placed into the super-admin SYSTEM context above
+        // (set_request_context(.., true), which bypasses RLS). Clear it before
+        // the connection returns to the pool; if the clear FAILS the connection
+        // is discarded (detached + closed) rather than recycled, so the elevated
+        // context can never bleed into the next request on it (issue #3583). Same
+        // hardened release primitive the `/tenant-config` handler's own
+        // `fetch_organization_name` uses — the whole tenant-config SYSTEM-read
+        // flow now goes through it, not the weaker log-and-recycle path.
+        crate::tenant_context::clear_or_discard(conn, "list_by_organization_system").await;
 
         result
     }
