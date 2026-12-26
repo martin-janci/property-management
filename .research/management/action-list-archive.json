@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-26T18:53:45Z",
+  "archived_at": "2026-12-26T22:30:38Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -15512,6 +15512,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-ocr-fetch-no-auth",
+      "action": "ppt web core ocr fetch no auth",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d ppt-web-core score=3 vector=bug) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 3,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-ocr-hook-raw-fetch-no-auth",
       "action": "ppt web core ocr hook raw fetch no auth",
       "owner_role": "pm-backend",
@@ -26663,6 +26688,27 @@
       }
     },
     {
+      "id": "code-review-reality-web-comparison-fetch-unvalidated-cast-retry1",
+      "action": "reality web comparison fetch unvalidated cast [retry 1/2 of failed code-review-reality-web-comparison-fetch-unvalidated-cast]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-comparison-fetch-unvalidated-cast reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-comparison-fetch-unvalidated-cast",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-comparison-i18n-gap",
       "action": "reality web comparison i18n gap",
       "owner_role": "pm-backend",
@@ -26710,6 +26756,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-18T20:25:55Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-comparison-localstorage-unvalidated-retry1",
+      "action": "reality web comparison localstorage unvalidated [retry 1/2 of failed code-review-reality-web-comparison-localstorage-unvalidated]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-comparison-localstorage-unvalidated reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-comparison-localstorage-unvalidated",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
       }
     },
     {
@@ -28520,6 +28587,27 @@
       }
     },
     {
+      "id": "code-review-reality-web-profile-mock-data-shipped-retry1",
+      "action": "reality web profile mock data shipped [retry 1/2 of failed code-review-reality-web-profile-mock-data-shipped]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-profile-mock-data-shipped reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-profile-mock-data-shipped",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-protectedroute-i18n",
       "action": "reality-web ProtectedRoute renders untranslated auth-required gate for sk/cs/de",
       "owner_role": "pm-backend",
@@ -29559,6 +29647,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-18T20:25:55Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-savedsearches-no-i18n-retry1",
+      "action": "reality web savedsearches no i18n [retry 1/2 of failed code-review-reality-web-savedsearches-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-savedsearches-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-savedsearches-no-i18n",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
       }
     },
     {

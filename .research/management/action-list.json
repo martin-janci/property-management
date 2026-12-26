@@ -1947,62 +1947,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-reality-web-comparison-fetch-unvalidated-cast-retry1",
-      "action": "reality web comparison fetch unvalidated cast [retry 1/2 of failed code-review-reality-web-comparison-fetch-unvalidated-cast]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-comparison-fetch-unvalidated-cast reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-26T16:26:43Z",
-      "retry_of": "code-review-reality-web-comparison-fetch-unvalidated-cast",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-web-comparison-localstorage-unvalidated-retry1",
-      "action": "reality web comparison localstorage unvalidated [retry 1/2 of failed code-review-reality-web-comparison-localstorage-unvalidated]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-comparison-localstorage-unvalidated reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-26T16:26:43Z",
-      "retry_of": "code-review-reality-web-comparison-localstorage-unvalidated",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-web-profile-mock-data-shipped-retry1",
-      "action": "reality web profile mock data shipped [retry 1/2 of failed code-review-reality-web-profile-mock-data-shipped]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-profile-mock-data-shipped reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-26T16:26:43Z",
-      "retry_of": "code-review-reality-web-profile-mock-data-shipped",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-reality-web-savedsearches-no-i18n-retry1",
-      "action": "reality web savedsearches no i18n [retry 1/2 of failed code-review-reality-web-savedsearches-no-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-savedsearches-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-26T16:26:43Z",
-      "retry_of": "code-review-reality-web-savedsearches-no-i18n",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-ppt-web-core-financial-query-no-error-retry2",
       "action": "[DUPLICATE-ALREADY-ON-DEV] ppt web core financial query no error [retry 2/2 of failed code-review-ppt-web-core-financial-query-no-error]",
       "owner_role": "pm-backend",
@@ -2135,24 +2079,6 @@
       "first_open_at": "2026-12-26T20:26:07Z",
       "signal_ref": {
         "segment": "api-core",
-        "score": 3,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-ocr-fetch-no-auth",
-      "action": "ppt web core ocr fetch no auth",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d ppt-web-core score=3 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-26T20:26:07Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
         "score": 3,
         "vector": "bug",
         "generated": ""
