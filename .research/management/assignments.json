@@ -73,18 +73,18 @@
     {
       "task_id": "pm-security-audit-rls-drop-path-clear-coverage-2026-12-27",
       "branch": "auto-impl/pm-security-audit-rls-drop-path-clear-co-01c9751f",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-27T04:34:07Z",
-      "last_updated": "2026-12-27T04:34:07Z",
-      "status_changed_at": "2026-12-27T04:34:07Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-27T04:46:50Z",
+      "status_changed_at": "2026-12-27T04:46:50Z",
+      "pr_number": 4286,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4286",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4286 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=added 3 Drop-fallback (spawn_clear_context) tests on RlsConnection covering request-cancel/panic/abort RLS-leak; test-only (fix predates in #4285); fmt+clippy api-core --all-targets green; DB-backed sqlx::test run deferred to CI backend.yml (cloud mode, no PG/ppt-bridge) hence draft",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -93,5 +93,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-27T04:37:26Z"
+  "generated": "2026-12-27T04:47:36Z"
 }
