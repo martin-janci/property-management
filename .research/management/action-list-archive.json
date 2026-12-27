@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-27T20:32:04Z",
+  "archived_at": "2026-12-27T22:44:46Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4433,6 +4433,57 @@
       }
     },
     {
+      "id": "code-review-api-core-announce-roles-legacy-membership-table",
+      "action": "api core announce roles legacy membership table",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-12-27T22:23:52Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T22:23:52Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-announcement-roles-legacy-membership",
+      "action": "[LIVENESS-DONE: already fixed on dev] api core announcement roles legacy membership",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "already fixed on dev",
+        "evidence": "scheduler/mod.rs 'roles' branch (L653-659, L734-755) now JOINs user_memberships (migration 00128 canonical authz spine)",
+        "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
       "id": "code-review-api-core-api-call-client-build-expect",
       "action": "api-server workflow api_call client-build uses .expect() — panics on TLS/connect-pool misconfig instead of returning error",
       "owner_role": "pm-backend",
@@ -4704,6 +4755,31 @@
       }
     },
     {
+      "id": "code-review-api-core-authz-mw-guest-fail-open",
+      "action": "api core authz mw guest fail open",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=security) | gc1-reconcile 2026-12-27T22:23:52Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "security",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T22:23:52Z"
+      }
+    },
+    {
       "id": "code-review-api-core-bg-workers-unsupervised",
       "action": "api core bg workers unsupervised",
       "owner_role": "pm-backend",
@@ -4824,6 +4900,32 @@
         "merged_pr": 3399,
         "merged_at": "2026-11-10T20:29:49Z",
         "at": "2026-11-10T20:42:08Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-delay-duration-overflow-before-cap",
+      "action": "[LIVENESS-DONE: already fixed on dev] api core delay duration overflow before cap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "already fixed on dev",
+        "evidence": "delay.rs:63-65 to_duration() uses saturating_mul(60/3600/86400) — exact proposed fix",
+        "run": "trig_01RDNN 2026-12-27"
       }
     },
     {
@@ -5051,6 +5153,32 @@
       }
     },
     {
+      "id": "code-review-api-core-fault-report-csv-injection",
+      "action": "[LIVENESS-DROPPED: cited code refactored away on dev] api core fault report csv injection",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "dropped",
+        "reason": "cited code refactored away on dev",
+        "evidence": "reports/helpers.rs no longer contains generate_sync_csv_report/sanitize_csv_cell CSV branch; finding stale — re-file if CSV injection recurs in current reports code",
+        "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
       "id": "code-review-api-core-fcm-2xx-parse-retry",
       "action": "push/fcm.rs: 2xx FCM response with unexpected body shape triggers retry — duplicate-delivery risk",
       "owner_role": "pm-backend",
@@ -5141,6 +5269,32 @@
         "merged_pr": 2926,
         "merged_at": "2026-09-02T00:25:42Z",
         "at": "2026-09-02T00:32:55Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-fcm-malformed-token-never-evicted",
+      "action": "[LIVENESS-DROPPED: cited file no longer exists on dev] api core fcm malformed token never evicted",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "dropped",
+        "reason": "cited file no longer exists on dev",
+        "evidence": "backend/servers/api-server/src/services/push_fanout.rs absent; subsystem refactored — finding unactionable as written",
+        "run": "trig_01RDNN 2026-12-27"
       }
     },
     {
@@ -5378,6 +5532,32 @@
       }
     },
     {
+      "id": "code-review-api-core-legacy-notif-push-noop",
+      "action": "[LIVENESS-DONE: already fixed on dev] api core legacy notif push noop",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "already fixed on dev",
+        "evidence": "notification.rs Push arm of send_to_user now implemented (L472 'used to only log...'; L663 real impl); test L1194 confirms",
+        "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
       "id": "code-review-api-core-llm-unscoped-idor-footguns",
       "action": "backend/crates/db/src/repositories/llm_document.rs still exposes SIX public un-tenant-scoped methods that are the pre-remediation twins of the `_for_org` variants added for the cross-tenant IDOR fix (issue #766/#816): find_generation_reques",
       "owner_role": "pm-security",
@@ -5524,6 +5704,32 @@
       }
     },
     {
+      "id": "code-review-api-core-oauth-refresh-race-drops-revoke-guard",
+      "action": "[LIVENESS-DONE: already fixed on dev] api core oauth refresh race drops revoke guard",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "already fixed on dev",
+        "evidence": "oauth.rs:661 'if !self.repo.revoke_refresh_token(...).await? { return Err(TokenReuseDetected) }' — exact proposed atomic guard present",
+        "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
       "id": "code-review-api-core-osrng-expect",
       "action": "[archive-terminal-reconcile: terminal in archive (merged)] crypto.rs:127 SysRng.try_fill_bytes(...).expect() panics if OS CSPRNG errors during integration-credential encrypt",
       "owner_role": "pm-backend",
@@ -5533,6 +5739,32 @@
       "deadline": null,
       "dependency": null,
       "depends_on": []
+    },
+    {
+      "id": "code-review-api-core-osrng-expect-panic-auth-paths",
+      "action": "[LIVENESS-DONE: already fixed on dev PR #4117 dd3608236 — generate_token/generate_random_b64 return Result w/ CSPRNG propagation; implementer IG3-blocked, no-op avoided] api core osrng expect panic auth paths",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:44:46Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:44:46Z",
+        "status": "done",
+        "reason": "already fixed on dev (PR #4117)",
+        "evidence": "dd3608236; implementer confirmed no live panic path remains",
+        "run": "trig_01RDNN 2026-12-27"
+      }
     },
     {
       "id": "code-review-api-core-payment-matcher-multi-suggest",
@@ -5986,6 +6218,32 @@
       }
     },
     {
+      "id": "code-review-api-core-rls-context-deprecated-exported",
+      "action": "[LIVENESS-DROPPED: cited file no longer exists on dev] api core rls context deprecated exported",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "security",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "dropped",
+        "reason": "cited file no longer exists on dev",
+        "evidence": "backend/crates/api-core/src/middleware/rls_context.rs absent — finding unactionable as written",
+        "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
       "id": "code-review-api-core-rls-context-pool-leak",
       "action": "api core rls context pool leak",
       "owner_role": "pm-backend",
@@ -6415,6 +6673,32 @@
       }
     },
     {
+      "id": "code-review-api-core-stmt-import-no-tx",
+      "action": "[LIVENESS-DONE: already fixed on dev] api core stmt import no tx",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "already fixed on dev",
+        "evidence": "accounting.rs process_statement_upload now wraps header+lines in a sqlx Transaction (.begin() L213, tx.commit() L262)",
+        "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
       "id": "code-review-api-core-stmt-upload-no-tx",
       "action": "api core stmt upload no tx",
       "owner_role": "pm-backend",
@@ -6524,6 +6808,32 @@
       }
     },
     {
+      "id": "code-review-api-core-syndication-stub-never-called",
+      "action": "[LIVENESS-DONE: already fixed on dev] api core syndication stub never called",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "already fixed on dev",
+        "evidence": "syndication.rs process_syndication_job now called by queue drain (L479) + covered by syndication_processor_no_silent_success_tests & syndication_queue_drain_tests",
+        "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
       "id": "code-review-api-core-syndication-worker-missing",
       "action": "api core syndication worker missing",
       "owner_role": "pm-backend",
@@ -6588,6 +6898,32 @@
         "merged_pr": 3415,
         "merged_at": "2026-11-11T16:34:59Z",
         "at": "2026-11-11T18:24:58Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-tenant-filter-header-trust",
+      "action": "[LIVENESS-DROPPED: cited file no longer exists on dev] api core tenant filter header trust",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "dropped",
+        "reason": "cited file no longer exists on dev",
+        "evidence": "backend/crates/api-core/src/middleware/tenant_filter.rs absent — finding unactionable as written",
+        "run": "trig_01RDNN 2026-12-27"
       }
     },
     {
@@ -6780,6 +7116,58 @@
         "merged_pr": 3958,
         "merged_at": "2026-11-30T04:36:30Z",
         "at": "2026-11-30T06:23:27Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-facility-contact-fabricated-success",
+      "action": "[LIVENESS-DONE: already fixed on dev] api core voice facility contact fabricated success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "already fixed on dev",
+        "evidence": "voice_commands.rs action_book_facility now returns success:false w/ 'code review: fabricated success' fix comment; contact-manager placeholder test-guarded (L1251)",
+        "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-meter-fake-success",
+      "action": "[LIVENESS-DONE: already fixed on dev] api core voice meter fake success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-27T18:27:20Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T18:27:20Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "already fixed on dev",
+        "evidence": "voice_commands.rs action_check_meter now queries get_pending_readings_for_unit_rls (real data), no fabricated success",
+        "run": "trig_01RDNN 2026-12-27"
       }
     },
     {
@@ -18451,6 +18839,28 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-createdispute-fake-submit-retry1",
+      "action": "[RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] ppt web ui createdispute fake submit [retry 1/2 of failed code-review-ppt-web-ui-createdispute-fake-submit]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=code-review-ppt-web-ui-createdispute-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T02:35:21Z",
+      "retry_of": "code-review-ppt-web-ui-createdispute-fake-submit",
+      "retry_round": 1,
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "ghost-retry: already resolved on dev",
+        "evidence": "stub removed 61c7bb18c; real dispute pages wired 8faca5cb6 (ancestors of dev)",
+        "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-createdispute-stub-discard",
       "action": "ppt web ui createdispute stub discard",
       "owner_role": "pm-backend",
@@ -18636,6 +19046,28 @@
         "at": "2026-12-19T02:46:00Z",
         "by": "dispatcher-2026-12-19-phase4-implementer-truth",
         "reason": "already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-disputedetail-i18n-gap-retry1",
+      "action": "[RECONCILED-DROP: already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)] ppt web ui disputedetail i18n gap [retry 1/2 of failed code-review-ppt-web-ui-disputedetail-i18n-gap]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=code-review-ppt-web-ui-disputedetail-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T02:35:21Z",
+      "retry_of": "code-review-ppt-web-ui-disputedetail-i18n-gap",
+      "retry_round": 1,
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "ghost-retry: already resolved on dev",
+        "evidence": "disputes screens localized 0c09ee494 (ancestor of dev)",
+        "run": "trig_01RDNN 2026-12-27"
       }
     },
     {
@@ -19023,6 +19455,28 @@
         "score": 1,
         "vector": "bug",
         "generated": "2026-08-05"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-error-strings-i18n-retry1",
+      "action": "[STALE: already fixed on dev] ppt web ui error strings i18n [retry 1/2 of failed code-review-ppt-web-ui-error-strings-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-27T14:29:07Z (retry_of=code-review-ppt-web-ui-error-strings-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T02:42:58Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T14:29:07Z",
+      "retry_of": "code-review-ppt-web-ui-error-strings-i18n",
+      "retry_round": 1,
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "done",
+        "reason": "ghost-retry: already fixed on dev (per own action marker, verified ppt-web i18n present)",
+        "evidence": "action text self-marked [STALE: already fixed on dev]",
+        "run": "trig_01RDNN 2026-12-27"
       }
     },
     {
@@ -47773,6 +48227,24 @@
       }
     },
     {
+      "id": "pm-scrum-master-un-stall-4215-keyset-saved-search-2026-12-27",
+      "action": "Un-stall PR #4215 (saved-search keyset pagination, pm-tech-lead-verify): open 8 days, only COMMENTED reviews from author + copilot-bot, no reviewDecision. Request a human review or merge if copilot approved.",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-27 | gc1-reconcile 2026-12-27T22:23:52Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T22:23:52Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-unblock-kmp-cloud-builds-2652-2966-or-declare-the-mobile-nat",
       "action": "Unblock KMP cloud builds (#2652, #2966) or declare the mobile-native track out of cloud scope for this sprint",
       "owner_role": "pm-scrum-master",
@@ -52675,6 +53147,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-20T22:46:45Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-4215",
+      "action": "[LIVENESS-DROPPED: stale premise: PR #4215 is CLOSED (quarantine SLA), not an open stalled review; tracked by issue #4287] stalled review: PR #4215 pm-tech-lead-verify-saved-search-keyset-pagination (8d open, reviewDecision null)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-27T14:29:07Z (score=1 conf=medium vector=dx)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T14:29:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      },
+      "last_updated": "2026-12-27T22:35:43Z",
+      "dispatcher_liveness_drop": {
+        "date": "2026-12-27T22:35:43Z",
+        "status": "dropped",
+        "reason": "stale premise: PR #4215 is CLOSED (quarantine SLA), not an open stalled review; tracked by issue #4287",
+        "evidence": "gh pulls/4215 state=closed merged=false; issue #4287 open from-stalled-pr",
+        "run": "trig_01RDNN 2026-12-27"
       }
     },
     {
