@@ -46558,6 +46558,28 @@
       "merge_attempted_at": "2026-11-16T08:34:08Z"
     },
     {
+      "task_id": "pm-security-audit-rls-drop-path-clear-coverage-2026-12-27",
+      "branch": "auto-impl/pm-security-audit-rls-drop-path-clear-co-01c9751f",
+      "status": "merged",
+      "claimed_at": "2026-12-27T04:34:07Z",
+      "last_updated": "2026-12-27T08:32:35Z",
+      "status_changed_at": "2026-12-27T08:32:35Z",
+      "pr_number": 4286,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4286",
+      "merged_at": "2026-12-27T08:27:03Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4286 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=added 3 Drop-fallback (spawn_clear_context) tests on RlsConnection covering request-cancel/panic/abort RLS-leak; test-only (fix predates in #4285); fmt+clippy api-core --all-targets green; DB-backed sqlx::test run deferred to CI backend.yml (cloud mode, no PG/ppt-bridge) hence draft",
+      "reviewer_summary": "verdict=approve head_oid=5e590c02e0cd7ad98fb51060d9a9e0eadcbd338e note=test-only RLS Drop-fallback (spawn_clear_context) coverage; 3 #[sqlx::test] cases incl request-cancel race; CI green (test/pg-integration/rls-smoke/security/fmt-clippy/check); no scope-drift; code_reuse=none; posted as COMMENT (self-approve 422-blocked); review id 6519677310 [dispatcher 2026-12-27 06:2x: approved but UNMERGEABLE BY DISPATCHER — draft + COMMENT-review (no APPROVED reviewDecision) + auto-mode oversight classifier blocks self-merge; needs human approve+merge; merge-wedge tracked in #3215]",
+      "last_reviewed_oid": "5e590c02e0cd7ad98fb51060d9a9e0eadcbd338e",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-security-fix-deeplink-singleton-sso-error-body-2026-11-16",
       "branch": "auto-impl/pm-security-fix-deeplink-singleton-sso-e-481ab553",
       "status": "merged",
@@ -47002,6 +47024,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09-retry2",
+      "branch": "auto-impl/pm-tech-lead-sequence-the-4-remaining-tr-fc0da0e2",
+      "status": "failed",
+      "claimed_at": "2026-12-27T08:30:11Z",
+      "last_updated": "2026-12-27T08:33:29Z",
+      "status_changed_at": "2026-12-27T08:33:29Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend scope_drift=false code_reuse_warn=none note=deliverable already on dev: satisfied by PR #4069 (track1-rescope-churn-hotspots doc) + #4216; counter advanced 2/6->3/6 (SSO done); no new landable code — moot/already-done, recommend close not 3rd retry",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-tech-lead-split-oauth-integration-tests-rs-3427-loc-by-flow-authorize-2026-11-20",
       "branch": "auto-impl/pm-tech-lead-split-oauth-integration-tes-96a33b9e",
       "status": "merged",
@@ -47057,6 +47101,28 @@
       "merged_at": null,
       "specialist": "none",
       "implementer_summary": "pr=none status=blocked specialist=none scope_drift=false code_reuse_warn=none note=moot:PR#4029-already-merged-decision-obsolete",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09-retry2",
+      "branch": "auto-impl/pm-tech-lead-split-or-hold-4029-do-not-m-0fe1fc8b",
+      "status": "failed",
+      "claimed_at": "2026-12-27T08:30:11Z",
+      "last_updated": "2026-12-27T08:32:56Z",
+      "status_changed_at": "2026-12-27T08:32:56Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend scope_drift=false code_reuse_warn=none note=#4029 already merged 2026-12-12 (210 files, +8948); split/hold is moot and policy-only, no landable code change — not fabricating a PR",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
       "scope_drift": false,
@@ -52257,5 +52323,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-27T02:36:11Z"
+  "archived_at": "2026-12-27T08:33:29Z"
 }

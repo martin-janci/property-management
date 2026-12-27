@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-27T04:33:33Z",
+  "archived_at": "2026-12-27T08:34:00Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -48208,6 +48208,27 @@
       }
     },
     {
+      "id": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09-retry2",
+      "action": "Sequence the 4 remaining Track 1 decompositions (sso, financial, lease, llm_document). Pair them with the churn hotspots: financial.rs repo (243 changes), automation.rs, person_month_submissions.rs, membership.rs, and common/tasks.rs (366). Several of these are not in the 6-module watch list. [retry 2/2 of failed pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09]",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z) | gc1-reconcile 2026-12-27T08:33:55Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T02:35:21Z",
+      "retry_of": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T08:33:55Z"
+      }
+    },
+    {
       "id": "pm-tech-lead-split-ai-platform-announcements-monoliths",
       "action": "Add ai.rs (3142 LOC), platform_admin.rs (2762), announcements.rs (2722) to the module-split backlog; add a CI grep/clippy lint that flags mutating handlers binding `_principal` (discarded principal) — the pattern behind the ai.rs IDOR cluster",
       "owner_role": "pm-tech-lead",
@@ -48276,6 +48297,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-19T02:26:55Z"
+      }
+    },
+    {
+      "id": "pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09-retry2",
+      "action": "Split or hold #4029. Do not merge a large multi-feature PR while the base is red, and require that it not touch Cargo.lock if it duplicates the CI fix. [retry 2/2 of failed pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09]",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z) | gc1-reconcile 2026-12-27T08:33:55Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T02:35:21Z",
+      "retry_of": "pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T08:33:55Z"
       }
     },
     {

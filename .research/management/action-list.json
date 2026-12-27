@@ -2124,34 +2124,6 @@
       "retry_round": 2
     },
     {
-      "id": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09-retry2",
-      "action": "Sequence the 4 remaining Track 1 decompositions (sso, financial, lease, llm_document). Pair them with the churn hotspots: financial.rs repo (243 changes), automation.rs, person_month_submissions.rs, membership.rs, and common/tasks.rs (366). Several of these are not in the 6-module watch list. [retry 2/2 of failed pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09]",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-27T02:35:21Z",
-      "retry_of": "pm-tech-lead-sequence-the-4-remaining-track-1-decompositions-sso-financial-lease-llm--2026-12-09",
-      "retry_round": 2
-    },
-    {
-      "id": "pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09-retry2",
-      "action": "Split or hold #4029. Do not merge a large multi-feature PR while the base is red, and require that it not touch Cargo.lock if it duplicates the CI fix. [retry 2/2 of failed pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09]",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-27T02:35:21Z",
-      "retry_of": "pm-tech-lead-split-or-hold-4029-do-not-merge-a-large-multi-feature-pr-while-the-base--2026-12-09",
-      "retry_round": 2
-    },
-    {
       "id": "code-review-ppt-web-ui-createdispute-fake-submit-retry1",
       "action": "[RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] ppt web ui createdispute fake submit [retry 1/2 of failed code-review-ppt-web-ui-createdispute-fake-submit]",
       "owner_role": "pm-backend",
