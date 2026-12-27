@@ -252,7 +252,10 @@ async fn get_agency_verified_returns_200(pool: PgPool) {
         None,
     )
     .await;
-    assert_eq!(by_id, 200, "a verified agency must be served by id, got {by_id}");
+    assert_eq!(
+        by_id, 200,
+        "a verified agency must be served by id, got {by_id}"
+    );
 
     let app = agencies_router(pool);
     let by_slug = send(
