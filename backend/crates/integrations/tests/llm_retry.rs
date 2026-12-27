@@ -138,3 +138,47 @@ async fn azure_chat_gives_up_after_max_retries() {
         "expected 1 initial attempt + 2 retries = 3 connections"
     );
 }
+
+#[tokio::test]
+async fn azure_chat_does_not_retry_when_max_retries_zero() {
+    // max_retries=0 must disable retrying entirely: a single transient 503 is
+    // surfaced after exactly one attempt. Pins the lower bound of the
+    // max_retries honoring contract (a `<=` off-by-one in the retry guard would
+    // sneak in one extra attempt and regress this to 2 connections).
+    let server = FlakyServer::spawn(vec![503]).await;
+    let client = LlmClient::with_config(azure_config(server.endpoint(), 0));
+
+    let result = client.azure_openai_chat(&chat_request()).await;
+
+    assert!(
+        result.is_err(),
+        "expected the transient 503 to surface with retries disabled"
+    );
+    assert_eq!(
+        server.hits(),
+        1,
+        "max_retries=0 must make exactly one attempt (no retries)"
+    );
+}
+
+#[tokio::test]
+async fn azure_chat_does_not_retry_non_retryable_status() {
+    // 429 (rate limited) is deliberately excluded from the retry set — callers
+    // translate it into LlmError::RateLimited carrying the provider's
+    // retry-after. Even with retries budgeted, a 429 must be surfaced after a
+    // single attempt rather than hammering a throttling provider.
+    let server = FlakyServer::spawn(vec![429]).await;
+    let client = LlmClient::with_config(azure_config(server.endpoint(), 3));
+
+    let result = client.azure_openai_chat(&chat_request()).await;
+
+    assert!(
+        result.is_err(),
+        "expected the 429 to surface as an error, not be retried"
+    );
+    assert_eq!(
+        server.hits(),
+        1,
+        "a non-retryable status (429) must not trigger any retry"
+    );
+}
