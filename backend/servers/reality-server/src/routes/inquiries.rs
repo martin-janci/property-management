@@ -759,11 +759,15 @@ pub async fn get_inquiry(
             )
         })?;
 
-    // Mark as read if not already (ownership already verified above)
-    let _ = state
-        .reality_portal_repo
-        .mark_inquiry_read_for_realtor(id, principal.user_id)
-        .await;
+    // Mark as read if not already (ownership already verified above). The
+    // write's Result is routed through `mark_read_on_view_result` rather than
+    // discarded, so a DB failure surfaces instead of being silently swallowed.
+    mark_read_on_view_result(
+        state
+            .reality_portal_repo
+            .mark_inquiry_read_for_realtor(id, principal.user_id)
+            .await,
+    )?;
 
     // Load the persisted conversation thread. Ownership is already verified by
     // the `get_inquiry_for_realtor` lookup above, so scoping by inquiry id is
@@ -783,6 +787,28 @@ pub async fn get_inquiry(
         .collect();
 
     Ok(Json(InquiryDetailResponse { inquiry, messages }))
+}
+
+/// Decide what the `get_inquiry` detail handler does with the result of the
+/// best-effort "mark read on view" DB write.
+///
+/// Viewing an inquiry flips it to `read` as a side effect. This write's
+/// `Result` used to be discarded with `let _ = …await;`, so a DB failure
+/// mid-write was silently swallowed: the client got `200 OK` with a body that
+/// implied success while read-state had not actually changed, and ops had no
+/// log line. This helper routes a failure through
+/// [`crate::util::errors::db_error`] (logged server-side, generic 500 to the
+/// client) exactly like every other DB call in the handler.
+///
+/// The matched/`bool` outcome itself is intentionally ignored: ownership is
+/// already verified by the preceding `get_inquiry_for_realtor` lookup, so an
+/// `Ok(false)` (row already read / no-op update) is success here, not a 404.
+fn mark_read_on_view_result(
+    outcome: Result<bool, sqlx::Error>,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    outcome
+        .map(|_matched| ())
+        .map_err(|e| crate::util::errors::db_error("mark inquiry read", e))
 }
 
 /// Mark inquiry as read.
@@ -1131,6 +1157,39 @@ mod inquiry_result_mapping_tests {
         .expect_err("must be an error");
         assert_eq!(err.0, StatusCode::INTERNAL_SERVER_ERROR);
         assert_eq!(err.1, "Internal server error");
+    }
+}
+
+#[cfg(test)]
+mod mark_read_on_view_tests {
+    //! Regression guard: the "mark read on view" side effect in `get_inquiry`
+    //! must NOT swallow a DB failure. Before the fix the write's `Result` was
+    //! discarded with `let _ = …await;`, so a transient DB error left the
+    //! client with a `200 OK` that implied read-state had changed when it had
+    //! not — and produced no server-side signal. These tests pin the mapping
+    //! without a DB, so they run on the no-DB verify gate.
+    use super::mark_read_on_view_result;
+    use axum::http::StatusCode;
+
+    /// A DB failure while marking read-on-view must surface as a logged generic
+    /// 500 — never be swallowed into a success. This is the regression the
+    /// finding was about; it fails against the pre-fix `let _ = …` behavior.
+    #[test]
+    fn db_error_surfaces_as_500_not_swallowed() {
+        let err = mark_read_on_view_result(Err(sqlx::Error::PoolClosed))
+            .expect_err("a DB failure marking read-on-view must surface, not be swallowed");
+        assert_eq!(err.0, StatusCode::INTERNAL_SERVER_ERROR);
+        // Security contract: the generic body must not leak driver detail.
+        assert_eq!(err.1, "Internal server error");
+    }
+
+    /// Both a freshly-flipped row (`Ok(true)`) and a no-op update (`Ok(false)`,
+    /// already read / nothing changed) are success for the detail view:
+    /// ownership is verified upstream, so an unmatched row is not a 404 here.
+    #[test]
+    fn ok_outcomes_are_success_regardless_of_matched_flag() {
+        assert!(mark_read_on_view_result(Ok(true)).is_ok());
+        assert!(mark_read_on_view_result(Ok(false)).is_ok());
     }
 }
 
