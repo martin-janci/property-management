@@ -806,9 +806,9 @@ pub async fn get_inquiry(
 fn mark_read_on_view_result(
     outcome: Result<bool, sqlx::Error>,
 ) -> Result<(), (axum::http::StatusCode, String)> {
-    // NOTE (pre-fix): errors are swallowed, mirroring the old `let _ = …await;`.
-    let _ = outcome;
-    Ok(())
+    outcome
+        .map(|_matched| ())
+        .map_err(|e| crate::util::errors::db_error("mark inquiry read", e))
 }
 
 /// Mark inquiry as read.
