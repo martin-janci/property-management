@@ -4673,6 +4673,28 @@
       "merge_attempted_at": "2026-11-10T20:27:10Z"
     },
     {
+      "task_id": "code-review-api-core-delay-duration-overflow",
+      "branch": "auto-impl/code-review-api-core-delay-duration-over-f221d51f",
+      "status": "merged",
+      "claimed_at": "2026-12-27T12:37:20Z",
+      "last_updated": "2026-12-27T16:33:00Z",
+      "status_changed_at": "2026-12-27T16:33:00Z",
+      "pr_number": 4290,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4290",
+      "merged_at": "2026-12-27T16:28:50Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=0182dc97c8efe8edb7caae64c934c76ec2000a46 note=api-core Instant+Duration overflow fix correct, CI green; self-approve blocked -> posted as COMMENT",
+      "last_reviewed_oid": "0182dc97c8efe8edb7caae64c934c76ec2000a46",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-digest-abandoned-no-terminal-state",
       "branch": "auto-impl/code-review-api-core-digest-abandoned-no-9930eb3a",
       "status": "failed",
@@ -24326,6 +24348,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-reality-server-mark-read-result-swallowed",
+      "branch": "auto-impl/code-review-reality-server-mark-read-res-525d39bf",
+      "status": "merged",
+      "claimed_at": "2026-12-27T10:34:39Z",
+      "last_updated": "2026-12-27T16:33:00Z",
+      "status_changed_at": "2026-12-27T16:33:00Z",
+      "pr_number": 4288,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4288",
+      "merged_at": "2026-12-27T16:28:36Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4288 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=reality-server get_inquiry mark-read-on-view no longer swallows Result; extracted mark_read_on_view_result helper routing errors through util::errors::db_error; IG3 two-commit split (test ae0089795 fails, fix ab19d42d7 passes); fmt+clippy+lib tests GREEN; DB sqlx suite deferred to CI backend.yml (no local Postgres); draft PR #4288",
+      "reviewer_summary": "verdict=approve head_oid=ab19d42d7131d1b14969c2c7bf287d1e289e38b5 note=clean-fix (mark_read_on_view_result helper, db_error routing, 2 IG3 tests, CI green); self-approve blocked -> posted as COMMENT review 6521889575",
+      "last_reviewed_oid": "ab19d42d7131d1b14969c2c7bf287d1e289e38b5",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-server-members-noauth",
       "branch": "auto-impl/code-review-reality-server-members-noaut-65ff7787",
       "status": "failed",
@@ -25870,6 +25914,28 @@
       "reviewer_summary": "verdict=approve head_oid=9ec7fd0b679d048e748ed5f9a9a13eae38c49918 note=per-IP login throttle correctly reuses TenantRateLimiterSet+client_ip_bucket, enforced pre-credential; IG3 red-before-fix valid; scope_drift justified; CI/verify green (approval posted as COMMENT, self-approve blocked)",
       "last_reviewed_oid": "9ec7fd0b679d048e748ed5f9a9a13eae38c49918",
       "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-server-view-no-visibility-gate",
+      "branch": "auto-impl/code-review-reality-server-view-no-visib-b9384814",
+      "status": "merged",
+      "claimed_at": "2026-12-27T10:34:39Z",
+      "last_updated": "2026-12-27T16:33:00Z",
+      "status_changed_at": "2026-12-27T16:33:00Z",
+      "pr_number": 4289,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4289",
+      "merged_at": "2026-12-27T16:28:43Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4289 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=gated public agency detail reads (get_agency + get_agency_by_slug) on status=verified; pending/suspended agencies were publicly readable by id/slug though hidden from the directory; +3 IG3 404 tests (test 16722d6 fails, fix 4a9f3a0 passes); fmt+clippy+cargo test green (local PG); 1 pre-existing env-dependent api-server DNS-rebinding test fails identically on dev (api-server byte-identical); draft PR #4289",
+      "reviewer_summary": "verdict=approve head_oid=4a9f3a053bd4aaf926a54244abfa73e8810357f5 note=visibility-gate-correct ci-green; self-approve blocked -> posted as COMMENT",
+      "last_reviewed_oid": "4a9f3a053bd4aaf926a54244abfa73e8810357f5",
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -44512,6 +44578,28 @@
       "merge_attempted_at": "2026-11-28T10:45:17Z"
     },
     {
+      "task_id": "pm-scrum-master-quarantine-batch-burn-pg-integration-lane",
+      "branch": "auto-impl/pm-scrum-master-quarantine-batch-burn-pg-e2384114",
+      "status": "merged",
+      "claimed_at": "2026-12-23T18:27:51Z",
+      "last_updated": "2026-12-27T16:33:00Z",
+      "status_changed_at": "2026-12-27T16:33:00Z",
+      "pr_number": 4261,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4261",
+      "merged_at": "2026-12-27T16:28:02Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4261 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=de-quarantined 3 rls_smoke tests into non-superuser rls-smoke lane; db crate verified green vs real PG16; gate's 2 other FAILs env-only in untouched crates; draft PR #4261 [rebase clean but force-push blocked by branch-guard.sh master-substring bug; worktree 57ccf3ee ready]",
+      "reviewer_summary": "verdict=approve head_oid=6dead838486bb74a6725bb2aea0e17343cd8e7ae note=clean W8 rls-smoke dequarantine; scope-drift justified; cargo-deny CI FAIL is pre-existing repo-wide advisory (unrelated; hotfix PRs #4031/#4028 in flight) — not respawning 5.7; posted as COMMENT (self-approve blocked) [dispatcher 2026-12-25: promoted draft→ready; required checks check+test GREEN; only cargo-deny (non-required, pre-existing repo-wide advisory) failing → mergeable_state=unstable so CCR auto_merge 422-refused; direct merge BLOCKED by Claude Code auto-mode classifier (Destructive/Unwanted) — left READY+green for human one-click merge; not respawning 5.7] [dispatcher 2026-12-27 02:2x: force-push blocked by branch-guard hook, so merged origin/dev INTO branch (non-force push) to clear stale-base cargo-deny — ammonia RUSTSEC-2026-0716 already fixed on dev (4.2.7); new head ab1126641; CI re-running; re-review next cycle (head_oid changed).] [dispatcher 2026-12-27 04:2x: inline re-review of new head ab112664 — head delta is purely origin/dev merged into branch (69-commit stale-base cargo-deny sync); PR net diff vs dev unchanged = approved W8 rls-smoke dequarantine (3 files +71/-34); CI all-green; verdict=approve; last_reviewed_oid→ab112664. Still needs-human-review → Phase 5.5 human-gated SKIP (dispatcher merge blocked by auto-mode classifier); ready for human one-click merge.]",
+      "last_reviewed_oid": "ab1126641a8e6f8aebef883f3c840127e05d2432",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 2,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-25T22:29:05Z"
+    },
+    {
       "task_id": "pm-scrum-master-quarantine-burndown-watch-decompose-2026-11-25",
       "branch": "auto-impl/pm-scrum-master-quarantine-burndown-watc-5c08b552",
       "status": "merged",
@@ -52369,5 +52457,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-27T14:41:51Z"
+  "archived_at": "2026-12-27T16:38:42Z"
 }

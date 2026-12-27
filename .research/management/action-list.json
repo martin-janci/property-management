@@ -1731,18 +1731,6 @@
       "first_open_at": "2026-12-22T16:30:06Z"
     },
     {
-      "id": "pm-scrum-master-quarantine-batch-burn-pg-integration-lane",
-      "action": "Burn down quarantine in batches by moving Postgres-dependent suites into the pg-integration lane and deleting their rows. Target ≥17 rows per week; 0 open before 2027-02-19",
-      "owner_role": "pm-backend",
-      "priority": "high",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": "2027-02-19",
-      "source": "pm-analysis 2026-12-22",
-      "first_open_at": "2026-12-22T16:30:06Z"
-    },
-    {
       "id": "pm-scrum-master-reconcile-trackers-3215-4217-3104",
       "action": "Reconcile trackers: close or rewrite #3215; verify #4217 and #3104 against #4235 and #4145 and close if fixed; record SSO carves and supervised workers in sprint-status.yaml; merge duplicate KMP egress action-items",
       "owner_role": "pm-scrum-master",
@@ -1926,24 +1914,6 @@
         "generated": "2026-07-15"
       },
       "last_updated": "2026-12-27T10:35:43Z"
-    },
-    {
-      "id": "code-review-api-core-accounting-confirm-no-tx",
-      "action": "api core accounting confirm no tx",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-26T20:26:07Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
     },
     {
       "id": "code-review-api-core-accounting-cross-currency-match",

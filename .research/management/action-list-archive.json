@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-27T14:34:56Z",
+  "archived_at": "2026-12-27T16:38:42Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4089,6 +4089,31 @@
         "merged_pr": 2676,
         "merged_at": "2026-08-06T12:17:51Z",
         "at": "2026-08-06T12:19:51Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-accounting-confirm-no-tx",
+      "action": "api core accounting confirm no tx",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-12-27T16:31:46Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T16:31:46Z"
       }
     },
     {
@@ -45918,6 +45943,24 @@
         "merged_pr": 3902,
         "merged_at": "2026-11-28T10:43:36Z",
         "at": "2026-11-28T12:23:41Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-quarantine-batch-burn-pg-integration-lane",
+      "action": "Burn down quarantine in batches by moving Postgres-dependent suites into the pg-integration lane and deleting their rows. Target ≥17 rows per week; 0 open before 2027-02-19",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": "2027-02-19",
+      "source": "pm-analysis 2026-12-22 | dev-reconcile 2026-12-27T16:31:47Z",
+      "first_open_at": "2026-12-22T16:30:06Z",
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "ff32d3925e98dee68ad354c558d923183b2f7586",
+        "subject": "pm-scrum-master-quarantine-batch-burn-pg-integration-lane: de-quarantine rls_smoke_tests into the gated RLS lane (slice-plan W8) (#4261)",
+        "at": "2026-12-27T16:31:47Z"
       }
     },
     {
