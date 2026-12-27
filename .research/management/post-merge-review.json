@@ -1,9 +1,32 @@
 {
-  "generated": "2026-12-26T18:27:30Z",
+  "generated": "2026-12-27T20:40:45Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2026-12-27T20:40:45Z",
+      "prs_scanned": 15,
+      "clean": [
+        4294,
+        4293,
+        4292,
+        4291,
+        4290,
+        4289,
+        4288,
+        4261,
+        4286,
+        4285,
+        4282,
+        4280,
+        4283,
+        4085,
+        4084
+      ],
+      "with_issues": [],
+      "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1). repo=martin-janci/property-management, window=14d (merged>=2026-12-13), base=dev, max_prs=15, labels=follow-up,from-merged-review. GitHub I/O via `gh api` REST only (GraphQL / gh pr / gh issue porcelain + git-ref writes proxy-403'd in this cloud env). REST search found 17 in-window dev merges lacking post-merge-reviewed/no-review-needed; reviewed the newest-15 by merge date (merged 2026-12-26 22:35 .. 2026-12-27 18:40); the oldest 2 (#4088, #4087, from the 2026-12-13 tail) roll to the next run under the max_prs cap. No Task fan-out tool available to this reviewer, so all 15 diffs reviewed inline via `gh api pulls/<n>` Accept:diff. ALL 15 CLEAN, 0 follow-ups (no-noise rule honoured). Highlights: #4291 TenantExtractor now FAILS CLOSED on a role-lookup DB error (returns 500 instead of swallowing Err->Guest and admitting \u2014 a fail-open auth-bypass vector), matching sibling ValidatedTenantExtractor, with a dead-pool regression test proving deny + a JWT-claim bypass guard; #4290 host_tenant TenantResolutionCache deadline computed via new saturating_deadline() so an operator-misconfigured near-u64::MAX TTL no longer panics `Instant+Duration` (saturates to furthest representable instant, never collapses to now=instant-expiry), + overflow/normal unit tests; #4289 reality-server public agency detail reads (get_agency / get_agency_by_slug) now gate status='verified' like list_public_agencies so pending/suspended agencies 404 instead of leaking a non-public entity by id/slug (owner /me path stays ungated), with pending/suspended-404 + verified-200 sqlx::test suite and happy-path seeds updated to verified; #4288 reality-server get_inquiry mark-read-on-view Result routed through new mark_read_on_view_result() (logged generic 500 on DB err, Ok(true)/Ok(false) both success) instead of `let _ = ...await` swallow, with no-DB mapping tests incl generic-body-no-driver-leak; #4285 api-core RlsConnection/SimpleRlsConnection/HostRlsConnection release() now use the shared hardened clear_or_discard (discard a connection whose RLS-context clear fails rather than recycle a possibly super-admin/global-read context \u2014 issue #3583), with an aborted-txn single-conn-pool regression test asserting size()==0 + fresh-conn has no super-admin GUC; #4282 completes the same #3583 discipline on the /tenant-config SYSTEM reads (agency_branding.fetch_by_organization_system + tenant_feature_flag.list_by_organization_system) moving them off log-and-recycle onto clear_or_discard, with happy-path no-bleed + poisoned-conn-discard integration tests; #4283 integrations::LlmClient now honours the previously-dead LlmConfig.max_retries via new send_with_retry (shared ExponentialBackoff full-jitter; retries only transport timeout/connect + 5xx, excludes 429->RateLimited, single-attempt for non-cloneable streaming bodies) across all 4 provider calls, + is_retryable_status unit test and a FlakyServer retry suite; #4292 appends additive lower-bound boundary tests to tests/llm_retry.rs (max_retries=0 => exactly 1 attempt; 429 => 1 attempt no retry) complementing #4283 (no dup/conflict \u2014 merged after, 0 deletions); #4280 mobile WidgetBridge.configureWidget now tears down the native background-update registration on rollback for a brand-new widget when a later step (refreshWidget) throws (inverse of the #4257/#4257-style orphan: native registration with no JS config), guarded best-effort so it can't mask the original error and NOT run when a priorConfig is restored, with new-widget-unregister + reconfigure-no-unregister tests; #4261 de-quarantines the 3 core rls_smoke_tests into the gated backend.yml rls-smoke-test lane (slice-plan W8): #[ignore] removed, registry rows deleted, each test self-gates via new TestDb::connect_gated() (early-return no-op when TEST_DATABASE_URL unset, real non-superuser rls_test_runner work in the lane), backend.yml drops --ignored and keeps --skip on the still-quarantined phase0 test \u2014 correctly converted (no broken default no-DB job); labelled needs-human-review (CI-lane wiring) but diff is sound. Test-only characterization PRs: #4294 26 workflow_executor characterization tests (step exec/retry-wrap/dispatch-stub behaviour, meaningful asserts, no prod logic touched); #4293 rls_connection release()-success characterization (RlsConnection/Simple/HostRls clear+recycle, global_read reset) complementing #4285; #4286 rls_connection Drop-path coverage via spawn_clear_context incl request-cancel/abort race (no RLS leak on drop/panic). Docs-only screen-map reconciles: #4085 financial-invoices/payments Notes+Agent-Log for PR #4008 API base-URL unification (no frontmatter change); #4084 rentals-dashboard Notes+Agent-Log for PR #3999 connections/guests load-error state (no frontmatter change). JSON-key-case (PR #473) check N/A across the Rust test diffs: no snake_case json[] accessors added against rename_all=camelCase DTOs. Labelled all 15 post-merge-reviewed via `gh api` REST POST issues/<n>/labels (15/15 ok; #4261 already carried needs-human-review -> 2 labels). No issues opened so no breadcrumb comments. DISPATCHER_OWNED_COMMIT single-writer: wrote post-merge-review.json + last-merged-review.txt to the working tree only; NO git add/commit/push/checkout (deferred to the orchestrator's Phase 6); did not touch assignments.json/action-list.json/archives."
+    },
     {
       "run_at": "2026-12-26T18:27:30Z",
       "prs_scanned": 15,
@@ -513,36 +536,6 @@
       ],
       "with_issues": [],
       "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1, MCP-primary GitHub I/O). repo=martin-janci/property-management, window=14d (merged>=2026-11-15), base=dev, max_prs=15, labels=follow-up,from-merged-review. No Task fan-out tool available to this reviewer; all 15 diffs reviewed inline. Scanned the 15 newest in-window dev merges lacking post-merge-reviewed/no-review-needed (merged 2026-11-29 04:39..12:41); #3889-3903 already carried post-merge-reviewed from the prior run and were skipped; #3904-3927 + #3905-3925 fall below the 15-cap and roll to the next run. 15 CLEAN, 0 follow-ups. The set is the usual reviewer-gated auto-impl products, each shipping an IG3-style regression test: #3942 api-server /readiness fails closed with generic 'Database/Redis connection failed' (raw sqlx/CacheError host/port detail logged server-side only) mirroring reality-server #3896; #3938 SSO callback maps a PM transport outage (reqwest is_connect/is_timeout in the anyhow chain) to retryable 503, genuine OAuth rejections stay 400; #3939 locks the #3896 /readiness k8s status-code contract (Healthy/Degraded->200, Unhealthy->503) with explicit tests; #3936 hardens voice OAuth redirect_uri from SSRF-validate-only to an exact-match registered allow-list (near-miss trailing-slash/query/host-case all fall back to the registered default); #3931 rate-limits the public price-map double-CTE aggregation before cache/DB (per-IP 429, PRICE_MAP_RATE_LIMIT_RPM=60) closing an unthrottled-aggregation DoS; #3934/#3933 are behavior-preserving module splits (listings.rs -> crud/global/photos/publish/shared/syndication; reports/mod.rs -> schedules) that preserve the db_error()/sanitized-envelope helpers; #3937/#3935 document CONFIG_ERROR + API_BASE_URL fail-closed contract; #3932 localizes the portfolio dashboard children across 6 locales with render+parity tests; #3930/#3929/#3928 surface swallowed errors / gate a dead-click affordance / guard corrupt QR-history JSON; #3926 expands FeedbackManager unit coverage. One pre-existing non-blocking note (not filed to avoid cross-PR i18n-issue noise): the portfolio-performance components still hardcode Intl.NumberFormat('en-US') for currency, untouched by the label-i18n PR #3932."
-    },
-    {
-      "run_at": "2026-11-28T12:36:53Z",
-      "prs_scanned": 15,
-      "clean": [
-        3902,
-        3903,
-        3900,
-        3898,
-        3899,
-        3897,
-        3894,
-        3895,
-        3896,
-        3891,
-        3893,
-        3892,
-        3890,
-        3889
-      ],
-      "with_issues": [
-        {
-          "pr": 3901,
-          "issue": 3909,
-          "findings": 3,
-          "specialist": "pm-backend",
-          "note": "nil-id notification-group retention documented+logged but never enforced (no sweeper consumes the new constants); group_cohort(now) is always PostGrouping -> constant metric; helper tests don't cover the call site"
-        }
-      ],
-      "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1). repo=martin-janci/property-management, window=14d (merged>=2026-11-14), base=dev, max_prs=15, labels=follow-up,from-merged-review. No Task fan-out tool available to this reviewer; all 15 diffs reviewed inline. Scanned the 15 newest in-window dev merges lacking post-merge-reviewed/no-review-needed (merged 2026-11-28 02:45..10:43); #3846-3852 already carried post-merge-reviewed from the prior run and were skipped. 14 CLEAN, 1 with a follow-up (#3901 -> issue #3909). Clean set is the usual tightly-scoped code-review/scrum-master auto-impl products, each with an IG3-style regression test: #3900 fails-closed (500 CONFIG_ERROR) when API_BASE_URL unset for the portal webhook callback instead of a placeholder example.com domain (only other example.com ref is the OpenAPI server annotation in main.rs - legitimate, no further leak); #3893 listings handlers funnel DB errors through a db_error() helper (generic 500, no raw sqlx table/column/constraint leak); #3890 tenant-lifecycle handlers return a fixed INTERNAL_ERROR_BODY and log paths server-side (no manifest/script path leak); #3896 reality-server public /readiness returns a generic 'PM API unavailable' instead of the raw reqwest probe error (internal host/port/transport detail); #3892 errorHandler validation labels route through i18n errors.fields.* (no English leak in sk/cs/de/pl/hu); #3891 PerformanceAlert + #3894 BallotQuestion i18n localization with bundle-completeness tests; #3889/#3899 ppt-web per-route ProtectedRoute auth-guard regression tests (neighbors/privacy, messaging+community); #3895 dispute-detail route survives data=undefined/no-error without a non-null-assert crash; #3903 canonicalize-management.sh (deterministic/idempotent .research/management JSON, count+id-multiset fail-closed guard) w/ 9 tests; #3898 machine-readable quarantine burn-down series (burndown-series.py, per-workstream JSONL, idempotent-per-date, self-test fixtures) - CI commit wiring explicitly left as a documented TODO (dev is protected, GH006); #3902 mobile-native CI cloud-runner topology doc; #3897 sprint-status counter mapping (YAML/docs only). Follow-up #3901: the nil-id notification-group retention PR is observability+docs, not a fix - the unbounded-accumulation problem it frames is never enforced (grep confirms the new retention constants/functions are referenced only by one tracing::info! line + unit tests), and group_cohort(now) logs a constant since now always exceeds the #3863 cutoff. Issue #3909 proposes landing the actual sweeper/reset (or dropping the retention framing) and passing the group's real created_at to group_cohort."
     }
   ]
 }

@@ -20464,7 +20464,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn-window 2026-12-25→2026-12-27"
       ],
@@ -20476,7 +20476,12 @@
       ],
       "created_at": "2026-12-27",
       "updated_at": "2026-12-27",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-27T20:27:26Z",
+        "assignment_status": "merged",
+        "pr_number": 4293
+      }
     },
     {
       "id": "churn-integrations-llm",
@@ -20484,7 +20489,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn-window 2026-12-25→2026-12-27"
       ],
@@ -20496,7 +20501,12 @@
       ],
       "created_at": "2026-12-27",
       "updated_at": "2026-12-27",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-27T20:27:26Z",
+        "assignment_status": "merged",
+        "pr_number": 4292
+      }
     },
     {
       "id": "churn-integrations-workflow-executor-2026-12-27",
@@ -20504,7 +20514,7 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "churn-window 2026-12-25→2026-12-27",
         "hotspot_history runs_seen 1→2"
@@ -20518,7 +20528,12 @@
       ],
       "created_at": "2026-12-27",
       "updated_at": "2026-12-27",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-27T20:27:26Z",
+        "assignment_status": "merged",
+        "pr_number": 4294
+      }
     },
     {
       "id": "stalled-review-pr-4215",

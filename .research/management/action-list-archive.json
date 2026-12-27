@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-27T18:33:56Z",
+  "archived_at": "2026-12-27T20:32:04Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -1041,6 +1041,30 @@
         "vector": "chore"
       },
       "last_updated": "2026-07-23T14:34:52.019013Z"
+    },
+    {
+      "id": "churn-api-core-rls-connection",
+      "action": "backend/crates/api-core: rls_connection.rs churn hot — 1 commit / 163 lines (PR #4285 pool-leak hardening)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-27T14:29:07Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-27T20:27:23Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T14:29:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4293,
+        "merged_at": "2026-12-27T18:39:53Z",
+        "at": "2026-12-27T20:27:23Z"
+      }
     },
     {
       "id": "churn-hotspot-api-call-rs",
@@ -3766,6 +3790,54 @@
       }
     },
     {
+      "id": "churn-integrations-llm",
+      "action": "backend/crates/integrations: llm.rs churn hot — 1 commit / 144 lines (PR #4283 max_retries honor)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-27T14:29:07Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-27T20:27:23Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T14:29:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4292,
+        "merged_at": "2026-12-27T18:39:07Z",
+        "at": "2026-12-27T20:27:23Z"
+      }
+    },
+    {
+      "id": "churn-integrations-workflow-executor-2026-12-27",
+      "action": "backend/crates/integrations: workflow_executor.rs repeated-churn — runs_seen 1→2 (2026-12-01 → 2026-12-27)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-27T14:29:07Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-27T20:27:23Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T14:29:07Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4294,
+        "merged_at": "2026-12-27T18:40:25Z",
+        "at": "2026-12-27T20:27:23Z"
+      }
+    },
+    {
       "id": "churn-mobile-widgets-widgetbridge",
       "action": "mobile WidgetBridge.ts new hot spot (2 commits/14d) — correlates with open code-review-mobile-rn-widgets-* items",
       "owner_role": "pm-tech-lead",
@@ -4117,6 +4189,31 @@
       }
     },
     {
+      "id": "code-review-api-core-accounting-cross-currency-match",
+      "action": "api core accounting cross currency match",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-12-27T20:27:23Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T20:27:23Z"
+      }
+    },
+    {
       "id": "code-review-api-core-accounting-currency-blind-match",
       "action": "api core accounting currency blind match",
       "owner_role": "pm-backend",
@@ -4235,6 +4332,31 @@
         "merged_pr": 3855,
         "merged_at": "2026-11-27T04:33:07Z",
         "at": "2026-11-27T04:34:28Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-accounting-line-multimatch",
+      "action": "api core accounting line multimatch",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-12-27T20:27:23Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T20:27:23Z"
       }
     },
     {
@@ -46379,6 +46501,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-20T10:26:32Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-remeasure-sso-mod-rs-2026-12-20-retry1",
+      "action": "Re-measure sso/mod.rs after #4213 and decide if watch-reality-server-routes-sso is done (DoD: ≤250 LoC non-blank non-comment); if yes, flip to done and advance modules-under-watch counter to 3/6 [retry 1/2 of failed pm-scrum-master-remeasure-sso-mod-rs-2026-12-20]",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-27T14:29:07Z (retry_of=pm-scrum-master-remeasure-sso-mod-rs-2026-12-20 reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T08:35:37Z) | gc1-reconcile 2026-12-27T20:27:23Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T14:29:07Z",
+      "retry_of": "pm-scrum-master-remeasure-sso-mod-rs-2026-12-20",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T20:27:23Z"
       }
     },
     {

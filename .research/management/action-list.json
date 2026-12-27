@@ -1916,42 +1916,6 @@
       "last_updated": "2026-12-27T10:35:43Z"
     },
     {
-      "id": "code-review-api-core-accounting-cross-currency-match",
-      "action": "api core accounting cross currency match",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-26T20:26:07Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-accounting-line-multimatch",
-      "action": "api core accounting line multimatch",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-26T20:26:07Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-api-core-announce-roles-legacy-membership-table",
       "action": "api core announce roles legacy membership table",
       "owner_role": "pm-backend",
@@ -2118,57 +2082,6 @@
       "source": "pm-analysis 2026-12-27"
     },
     {
-      "id": "churn-api-core-rls-connection",
-      "action": "backend/crates/api-core: rls_connection.rs churn hot — 1 commit / 163 lines (PR #4285 pool-leak hardening)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-27T14:29:07Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-27T14:29:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "churn-integrations-llm",
-      "action": "backend/crates/integrations: llm.rs churn hot — 1 commit / 144 lines (PR #4283 max_retries honor)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-27T14:29:07Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-27T14:29:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
-      "id": "churn-integrations-workflow-executor-2026-12-27",
-      "action": "backend/crates/integrations: workflow_executor.rs repeated-churn — runs_seen 1→2 (2026-12-01 → 2026-12-27)",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-27T14:29:07Z (score=1 conf=high vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-27T14:29:07Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "refactor"
-      }
-    },
-    {
       "id": "stalled-review-pr-4215",
       "action": "stalled review: PR #4215 pm-tech-lead-verify-saved-search-keyset-pagination (8d open, reviewDecision null)",
       "owner_role": "pm-devops",
@@ -2197,20 +2110,6 @@
       "depends_on": [],
       "first_open_at": "2026-12-27T14:29:07Z",
       "retry_of": "code-review-ppt-web-ui-error-strings-i18n",
-      "retry_round": 1
-    },
-    {
-      "id": "pm-scrum-master-remeasure-sso-mod-rs-2026-12-20-retry1",
-      "action": "Re-measure sso/mod.rs after #4213 and decide if watch-reality-server-routes-sso is done (DoD: ≤250 LoC non-blank non-comment); if yes, flip to done and advance modules-under-watch counter to 3/6 [retry 1/2 of failed pm-scrum-master-remeasure-sso-mod-rs-2026-12-20]",
-      "owner_role": "pm-tech-lead",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-27T14:29:07Z (retry_of=pm-scrum-master-remeasure-sso-mod-rs-2026-12-20 reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T08:35:37Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-27T14:29:07Z",
-      "retry_of": "pm-scrum-master-remeasure-sso-mod-rs-2026-12-20",
       "retry_round": 1
     },
     {
