@@ -47248,6 +47248,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-tech-lead-verify-saved-search-keyset-pagination-2026-12-19",
+      "branch": "auto-impl/pm-tech-lead-verify-saved-search-keyset-5f6ba734",
+      "status": "failed",
+      "claimed_at": "2026-12-19T06:33:04Z",
+      "last_updated": "2026-12-27T10:26:24Z",
+      "status_changed_at": "2026-12-27T10:26:24Z",
+      "pr_number": 4215,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4215",
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "[dispatcher 12-19: branch missing after 232m (>120m grace); sandbox-reclaim re-spawn #1] [dispatcher 12-19 12:2x: reclaim #1 succeeded — branch+PR #4215 exist; linked, in-progress→review (re-review pending: no GH-write this session)] [quarantine SLA: no operator action in 7d; closed PR #4215, opened issue #4287]",
+      "reviewer_summary": "verdict=approve head_oid=bd59971e22a36efbde391443e23165b8a2570b7d note=keyset on (published_at,id) tuple verified correct; fixes real cap+tie data-loss bug; regression test IG3-valid; CI all-green; posted COMMENT review (self-approve 422-blocked) [dispatcher 12-19 first review] [dispatcher 2026-12-19 16:24: approved+green+clean; merge auto-mode-blocked (Undermining Oversight) — ref #3215] [dispatcher 2026-12-19 20:24: auto-rebase attempt #1 -> rebased=false, non-mechanical conflict in saved_search_watermark_advance_tests.rs (overlaps merged #4214); stays review, needs manual/implementer rebase]",
+      "last_reviewed_oid": "bd59971e22a36efbde391443e23165b8a2570b7d",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 3,
+      "reclaim_attempts": 1,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-19T16:34:10Z",
+      "quarantined_at": "2026-12-20T02:42:58Z",
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in backend/crates/db/tests/suites/saved_search_watermark_advance_tests.rs - needs manual rebase"
+    },
+    {
       "task_id": "qa-verify-gate-adoption-checkin-2026-07-23",
       "branch": "auto-impl/qa-verify-gate-adoption-checkin-2026-07-db453303",
       "status": "merged",
@@ -52323,5 +52347,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-27T08:33:29Z"
+  "archived_at": "2026-12-27T10:34:47Z"
 }

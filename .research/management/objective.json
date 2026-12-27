@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "epic_prefix": "pm-tech",
-  "selected_at": "2026-12-24T04:27:00Z",
-  "last_action": "keep",
-  "reason": "current target still has claimable work",
+  "epic_prefix": "pm-backend",
+  "selected_at": "2026-12-27T10:28:05Z",
+  "last_action": "repick",
+  "reason": "prior target 'pm-tech' exhausted; closest-to-done is 'pm-backend' (open=4 claimable=1)",
   "stats_at_selection": {
-    "open": 5,
-    "claimable": 3
+    "open": 4,
+    "claimable": 1
   }
 }
