@@ -196,6 +196,31 @@ fn load_platform_hosts(dev_mode: bool) -> Vec<String> {
 // TenantResolutionCache
 // ============================================================================
 
+/// Compute a cache deadline `now + ttl` without panicking on overflow.
+///
+/// `Instant + Duration` panics when the resulting instant is not
+/// representable. Because the TTL is operator-configurable (`ttl_secs: u64`,
+/// straight from config), a misconfigured multi-century TTL would otherwise
+/// crash the keystone resolver middleware on the very first `set`. A deadline
+/// that overflows is semantically "never expires", so we saturate to the
+/// furthest representable instant instead of panicking (and, importantly, we
+/// do *not* fall back to `now`, which would silently turn a huge TTL into an
+/// immediate expiry). `Instant` exposes no `MAX`, so probe downward from the
+/// requested offset to the largest offset that still fits.
+fn saturating_deadline(now: Instant, ttl: Duration) -> Instant {
+    if let Some(deadline) = now.checked_add(ttl) {
+        return deadline;
+    }
+    let mut secs = ttl.as_secs();
+    while secs > 0 {
+        if let Some(deadline) = now.checked_add(Duration::from_secs(secs)) {
+            return deadline;
+        }
+        secs /= 2;
+    }
+    now
+}
+
 /// A cached host-resolution entry with its own expiry instant.
 #[derive(Clone)]
 struct CachedResolution {
@@ -286,7 +311,7 @@ impl TenantResolutionCache {
             host.to_string(),
             CachedResolution {
                 value,
-                expires_at: Instant::now() + ttl,
+                expires_at: saturating_deadline(Instant::now(), ttl),
             },
         );
     }
@@ -870,6 +895,48 @@ mod tests {
         // Allow the Instant to advance past the 0s TTL.
         tokio::time::sleep(Duration::from_millis(5)).await;
         assert!(cache.get("acme.example.com").await.is_none());
+    }
+
+    #[test]
+    fn saturating_deadline_handles_overflow_and_normal_ttl() {
+        let now = Instant::now();
+        // Normal TTL: exact `now + ttl`.
+        let ttl = Duration::from_secs(300);
+        assert_eq!(saturating_deadline(now, ttl), now + ttl);
+        // Overflowing TTL: must not panic and must stay in the future
+        // (not collapse to `now`, which would mean instant expiry).
+        let saturated = saturating_deadline(now, Duration::from_secs(u64::MAX));
+        assert!(
+            saturated > now,
+            "saturated deadline must remain in the future"
+        );
+    }
+
+    #[tokio::test]
+    async fn cache_set_with_overflowing_ttl_does_not_panic() {
+        // A misconfigured, absurdly large TTL must not crash the request path.
+        // The per-entry deadline is computed as `now + ttl`; `Instant + Duration`
+        // panics when the result is not representable, so a near-`u64::MAX`
+        // TTL would take down the resolver middleware. The deadline is instead
+        // saturated to the furthest representable instant (effectively "never
+        // expires"), so `set` stores the entry and a subsequent `get` is a hit.
+        let cache = TenantResolutionCache::new(u64::MAX, u64::MAX, 16);
+        let tenant = ResolvedTenant {
+            organization_id: Uuid::new_v4(),
+            source: TenantSource::Subdomain,
+        };
+        cache.set("overflow.example.com", Some(tenant)).await;
+        assert!(
+            cache.get("overflow.example.com").await.is_some(),
+            "entry with saturated deadline should still be a live cache hit"
+        );
+
+        // Negative entries take the `negative_ttl` branch — exercise it too.
+        cache.set("overflow-neg.example.com", None).await;
+        assert!(matches!(
+            cache.get("overflow-neg.example.com").await,
+            Some(None)
+        ));
     }
 
     #[tokio::test]
