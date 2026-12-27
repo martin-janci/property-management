@@ -1,0 +1,191 @@
+{
+  "generated": "2026-12-24T04:13:12Z",
+  "signals": [
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/hooks/useOfflineSupport.ts",
+      "type": "churn-hotspot",
+      "source": "commits 36c32e7..9313859",
+      "score_delta": 0,
+      "evidence": [
+        "2026-12-24 run: 2 touches (#4245 cascade-drop re-landed via #4260 + #4246 base)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/mobile/src/locales/cs.json",
+      "type": "churn-hotspot",
+      "source": "commits 36c32e7..9313859",
+      "score_delta": 0,
+      "evidence": [
+        "2026-12-24 run: 2 touches (#4258 ErrorBoundary i18n + locale sweep)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-native-halt",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-rn",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts:163-171 — updateAllWidgets `for (...) await NativeWidget.refreshWidget(...)` has no per-iteration try/catch; a single native-side error halts refreshes for remaining widgets in the Map until the next scheduled tick."
+      ],
+      "expert": "frontend"
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-i18n-labels",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-rn",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetDataProvider.ts:264 — `title: latest?.title ?? 'No announcements'` ships hardcoded English fallback; translation key `announcements.empty` already exists in locales.",
+        "WidgetDataProvider.ts:364-382 — QuickActions widget labels `'Report Fault' | 'Announcements' | 'Vote' | 'Documents'` are hardcoded user-facing English strings; violates mobile-rn `no-hardcoded-strings.grit` error-level rule (flip-back 2026-12-01)."
+      ],
+      "expert": "frontend"
+    },
+    {
+      "id": "code-review-mobile-rn-widget-remove-no-rollback",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "mobile-rn",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts:126-132 — removeWidget deletes JS config via `dataProvider.removeWidgetConfig(widgetId)` before calling `NativeWidget.unregisterFromUpdates(widgetId)`; a native unregister failure leaves the OS firing refresh callbacks against an id the bridge has no config for (symmetric mirror of the #4257 orphan-config bug)."
+      ],
+      "expert": "tester"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate",
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f brief + grep header",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq compare staged vs HEAD cursors/seen",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "all re-emits of seen non-cumulative IDs have score_delta=0",
+      "observed": "true",
+      "expected": "true",
+      "note": "2 churn-hotspot re-emits are cumulative-type-allowlisted; 3 code-review-finding IDs are fresh. No non-cumulative re-emits with non-zero delta."
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "cap+decay checks",
+      "observed": "no score>8; no open items older than 14d (oldest open=2026-12-18)",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "every new plan has brief annotation",
+      "observed": "0 new plans this run",
+      "expected": "vacuous"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "plan readiness gates",
+      "observed": "0 new plans",
+      "expected": "vacuous"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "staged diff only in .research/",
+      "observed": "0 outside paths",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "grep secrets/hostnames",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md byte-identical to regen",
+      "observed": "diff exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "phase-failure honesty",
+      "observed": "no phase failed; brief shows 'none'",
+      "expected": "match"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "plan convergence",
+      "observed": "0 plan files removed this run",
+      "expected": "no silent deletions"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive only grows",
+      "observed": "now=24 head=24",
+      "expected": "now>=head"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md byte-identical to regen",
+      "observed": "diff exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix caps + idempotency",
+      "observed": "0 actions; kill switch not set",
+      "expected": "all caps satisfied"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts + cursor liveness",
+      "observed": "epics=13 cc_now=8 pm_now=4 (cc 7->8, pm 3->4)",
+      "expected": "all within range + advanced"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no telegram token value in diff",
+      "observed": "0",
+      "expected": "0"
+    }
+  ]
+}

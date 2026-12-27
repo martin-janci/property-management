@@ -20165,20 +20165,27 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
-        "PR #4231"
+        "PR #4231",
+        "PR #4271"
       ],
       "evidence": [
-        "PR #4231 (for-agents landing as Server Component) touched frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx without updating docs/screens/reality/"
+        "PR #4231 (for-agents landing as Server Component) touched frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx without updating docs/screens/reality/",
+        "resolved: PR #4271 merged 2026-12-24 — sync reality for-agents screen-map to PR #4231 (Server Component)"
       ],
       "files": [
         "frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx",
         "docs/screens/reality/"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
-      "plan": null
+      "updated_at": "2026-12-25",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-24T22:25:20Z",
+        "assignment_status": "merged",
+        "pr_number": 4271
+      }
     },
     {
       "id": "screen-map-drift-pr-4232-reality",
@@ -20186,20 +20193,27 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
-        "PR #4232"
+        "PR #4232",
+        "PR #4272"
       ],
       "evidence": [
-        "PR #4232 (realtor listing-edit i18n guard) touched reality-web realtor listing-edit route without updating docs/screens/reality/"
+        "PR #4232 (realtor listing-edit i18n guard) touched reality-web realtor listing-edit route without updating docs/screens/reality/",
+        "resolved: PR #4272 merged 2026-12-24 — reconcile realtor-listings-edit screen-map with PR #4232 i18n"
       ],
       "files": [
         "frontend/apps/reality-web/src/app/[locale]/",
         "docs/screens/reality/"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
-      "plan": null
+      "updated_at": "2026-12-25",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-24T22:25:20Z",
+        "assignment_status": "merged",
+        "pr_number": 4272
+      }
     },
     {
       "id": "screen-map-drift-pr-4233-reality",
@@ -20207,20 +20221,27 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
-        "PR #4233"
+        "PR #4233",
+        "PR #4273"
       ],
       "evidence": [
-        "PR #4233 (locale-aware price-map labels) touched frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx without updating docs/screens/reality/"
+        "PR #4233 (locale-aware price-map labels) touched frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx without updating docs/screens/reality/",
+        "resolved: PR #4273 merged 2026-12-24 — sync price-map screen-map with locale-aware labels (PR #4233)"
       ],
       "files": [
         "frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx",
         "docs/screens/reality/"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
-      "plan": null
+      "updated_at": "2026-12-25",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-24T22:25:20Z",
+        "assignment_status": "merged",
+        "pr_number": 4273
+      }
     },
     {
       "id": "screen-map-drift-pr-4248-reality",
@@ -20228,20 +20249,27 @@
       "vector": "test-gap",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
-        "PR #4248"
+        "PR #4248",
+        "PR #4274"
       ],
       "evidence": [
-        "PR #4248 (localize saved-search price summary) touched frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx without updating docs/screens/reality/"
+        "PR #4248 (localize saved-search price summary) touched frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx without updating docs/screens/reality/",
+        "resolved: PR #4274 merged 2026-12-24 — sync saved-searches screen-map to PR #4248 price localization"
       ],
       "files": [
         "frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx",
         "docs/screens/reality/"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
-      "plan": null
+      "updated_at": "2026-12-25",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-25T00:32:03Z",
+        "assignment_status": "merged",
+        "pr_number": 4274
+      }
     },
     {
       "id": "refactor-i18n-locale-rollout-churn-ppt-web",
@@ -20249,15 +20277,17 @@
       "vector": "refactor",
       "confidence": "high",
       "score": 3,
-      "status": "open",
+      "status": "done",
       "sources": [
-        "churn-analysis 2026-12-22"
+        "churn-analysis 2026-12-22",
+        "PR #4262"
       ],
       "evidence": [
         "frontend/apps/ppt-web/messages/en.json — runs_seen=4 (prior=3) after today",
         "frontend/apps/ppt-web/messages/sk.json — runs_seen=4 (prior=3) after today",
         "frontend/apps/ppt-web/messages/cs.json — runs_seen=2 (prior=1) after today",
-        "pattern: every ppt-web UI fix PR touches all 6 locale files simultaneously; conflict-prone and cross-cuts review scope"
+        "pattern: every ppt-web UI fix PR touches all 6 locale files simultaneously; conflict-prone and cross-cuts review scope",
+        "resolved: PR #4262 merged 2026-12-24 — i18n sync-key helper to collapse six-locale message edits"
       ],
       "files": [
         "frontend/apps/ppt-web/messages/en.json",
@@ -20268,8 +20298,13 @@
         "frontend/apps/ppt-web/messages/pl.json"
       ],
       "created_at": "2026-12-22",
-      "updated_at": "2026-12-22",
-      "plan": null
+      "updated_at": "2026-12-25",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-24T16:27:05Z",
+        "assignment_status": "merged",
+        "pr_number": 4262
+      }
     },
     {
       "id": "code-review-mobile-rn-widget-configure-no-rollback",
@@ -20319,6 +20354,108 @@
         "at": "2026-12-23T12:25:04Z",
         "assignment_status": "merged",
         "pr_number": 4258
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-native-halt",
+      "title": "WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "done",
+      "sources": [
+        "rotating-expert-review 2026-12-24 (segment: mobile-rn)"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts:163-171 — updateAllWidgets `for (...) await NativeWidget.refreshWidget(...)` has no per-iteration try/catch; a single native-side error halts refreshes for remaining widgets in the Map until the next scheduled tick."
+      ],
+      "files": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts"
+      ],
+      "created_at": "2026-12-24",
+      "updated_at": "2026-12-24",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-25T18:25:02Z",
+        "assignment_status": "merged",
+        "pr_number": 4278
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-i18n-labels",
+      "title": "mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "rotating-expert-review 2026-12-24 (segment: mobile-rn)"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetDataProvider.ts:264 — `title: latest?.title ?? 'No announcements'` ships hardcoded English fallback; translation key `announcements.empty` already exists in locales.",
+        "WidgetDataProvider.ts:364-382 — QuickActions widget labels `'Report Fault' | 'Announcements' | 'Vote' | 'Documents'` are hardcoded user-facing English strings; violates mobile-rn `no-hardcoded-strings.grit` error-level rule (flip-back 2026-12-01)."
+      ],
+      "files": [
+        "frontend/apps/mobile/src/widgets/WidgetDataProvider.ts"
+      ],
+      "created_at": "2026-12-24",
+      "updated_at": "2026-12-24",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-25T18:25:02Z",
+        "assignment_status": "merged",
+        "pr_number": 4279
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-widget-remove-no-rollback",
+      "title": "WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "rotating-expert-review 2026-12-24 (segment: mobile-rn)"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts:126-132 — removeWidget deletes JS config via `dataProvider.removeWidgetConfig(widgetId)` before calling `NativeWidget.unregisterFromUpdates(widgetId)`; a native unregister failure leaves the OS firing refresh callbacks against an id the bridge has no config for (symmetric mirror of the #4257 orphan-config bug)."
+      ],
+      "files": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts"
+      ],
+      "created_at": "2026-12-24",
+      "updated_at": "2026-12-24",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-25T18:25:02Z",
+        "assignment_status": "merged",
+        "pr_number": 4277
+      }
+    },
+    {
+      "id": "churn-mobile-widgets-widgetbridge",
+      "title": "mobile WidgetBridge.ts new hot spot (2 commits/14d) — correlates with open code-review-mobile-rn-widgets-* items",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "done",
+      "sources": [
+        "churn-analysis 2026-12-25"
+      ],
+      "evidence": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts: 2 commits in the last 14d (first appearance in hotspot_history); companion test file churned at the same rate",
+        "overlaps with open backlog items code-review-mobile-rn-widgets-native-halt (score 2) / -i18n-labels (1) / -widget-remove-no-rollback (1) — a converging mobile-RN widgets instability pocket"
+      ],
+      "files": [
+        "frontend/apps/mobile/src/widgets/WidgetBridge.ts"
+      ],
+      "created_at": "2026-12-25",
+      "updated_at": "2026-12-25",
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-27T00:24:14Z",
+        "assignment_status": "merged",
+        "pr_number": 4280
       }
     }
   ]

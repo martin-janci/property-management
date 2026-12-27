@@ -778,7 +778,16 @@
     "refreshAll": "🔄 Odśwież wszystkie widżety",
     "instructionsTitle": "Jak dodać widżety",
     "instructionsIos": "1. Przytrzymaj ekran główny\n2. Dotknij przycisku + w lewym górnym rogu\n3. Wyszukaj „PPT”\n4. Wybierz rozmiar widżetu i dotknij „Dodaj widżet”",
-    "instructionsAndroid": "1. Przytrzymaj ekran główny\n2. Dotknij „Widżety”\n3. Znajdź „PPT Property Management”\n4. Przeciągnij widżet na ekran główny"
+    "instructionsAndroid": "1. Przytrzymaj ekran główny\n2. Dotknij „Widżety”\n3. Znajdź „PPT Property Management”\n4. Przeciągnij widżet na ekran główny",
+    "data": {
+      "noAnnouncements": "Brak ogłoszeń"
+    },
+    "quickActions": {
+      "reportFault": "Zgłoś usterkę",
+      "announcements": "Ogłoszenia",
+      "vote": "Głosuj",
+      "documents": "Dokumenty"
+    }
   },
   "permissions": {
     "denied": "Odmowa uprawnien",

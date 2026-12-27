@@ -15,8 +15,11 @@
 //! 3. If resolved → fetch `agency_branding` + `tenant_feature_flags` rows
 //!    on a SYSTEM connection (we have no JWT — this endpoint is reached
 //!    by every browser hit, including bots and unauthenticated users).
-//!    Both `*_system` repository methods follow the same set/clear-context
-//!    discipline as the Phase 1 host-resolution lookup.
+//!    Both `*_system` repository methods — like this handler's own
+//!    `fetch_organization_name` — release their connection through
+//!    `tenant_context::clear_or_discard`, so a connection whose context
+//!    clear fails is discarded rather than recycled with the RLS-bypassing
+//!    super-admin context still set (issue #3583).
 //!
 //! # Caching
 //!

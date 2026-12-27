@@ -42,6 +42,9 @@ owner: reality-frontend
 ## Functionality Checklist
 
 <!-- tag with [w] / [m] / [w,m] / [-] -->
+<!-- Slovak strings below are design-reference copy; on reality-web every
+     user-visible label now resolves through next-intl `pages.priceMap.*`
+     (sk/cs/de/en/hu/pl) rather than being hardcoded — see Notes > Specific. -->
 
 ### Hero / page header
 - [ ] [w,m] H2 "Cenová mapa" + lede explaining choropleth: average €/m² per district
@@ -82,9 +85,12 @@ UC-31 market-data discovery. Powerful SEO surface + funnel into `reality/listing
 - District polygon GeoJSON from OSM administrative-boundaries dataset (level 9 for SK). Pre-bake at build time, not runtime.
 - Trend arrows follow same convention as `reality/home` neighbourhoods strip (success-600 ↑ / danger-600 ↓ / muted →).
 - Mobile map is read-only (no edit / save); add a "Zdieľať mapu" share button.
+- reality-web price-map is locale-aware (PR #4233): the filter strip (property-type chips, Predaj/Prenájom toggle), map loading/error/empty states, legend buckets, per-district insight + detail labels and the "view listings" CTA all resolve through next-intl `pages.priceMap.*` across sk/cs/de/en/hu/pl, replacing the previously hardcoded Slovak literals (so a de/cs/… visitor no longer sees Slovak copy). Insights/detail now render from live `/api/v1/price-map` data (no mock constants); SVG district outlines in `_geometry.ts` remain presentational scaffolding. Regression guard: `frontend/apps/reality-web/src/i18n/price-map-messages.test.ts` asserts every `pages.priceMap.*` key exists in all six locale message files.
+- `endpoints:` stays empty: `/api/v1/price-map` is served via a hand-written `@ppt/reality-api-client` hook (`usePriceMap`) and is not yet in the sitemap reality-server operationId registry, so it cannot be referenced here until registered — tracked as separate sitemap/endpoint-registry drift.
 
 ## Agent Log
 
 <!-- newest entries on top -->
 
+- 2026-12-24 — agent: screen-map drift sync for PR #4233 — documented reality-web price-map labels are now locale-aware via next-intl `pages.priceMap.*` (sk/cs/de/en/hu/pl), live-data insights, and the i18n regression guard; noted `/api/v1/price-map` is not yet in the endpoint registry (endpoints stays empty).
 - 2026-05-09 — agent: bootstrapped from bundle (pages/price-map.html + mobile-new-pages.html MPriceMap frame); UC-31

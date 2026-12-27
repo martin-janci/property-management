@@ -188,6 +188,74 @@ describe('WidgetBridge.configureWidget rollback', () => {
   });
 });
 
+describe('WidgetBridge.removeWidget teardown order', () => {
+  // `WidgetBridge` captures `NativeModules.PPTWidget` at module-load time, so
+  // the native mock must be installed *before* the module is (re-)required.
+  // `jest.isolateModules` gives each case a fresh module registry that picks
+  // up the `PPTWidget` we set here. The AsyncStorage jest mock is backed by an
+  // in-memory store so `getAllWidgetConfigs` / `removeWidgetConfig` behave like
+  // real device storage.
+  const mockedGetItem = AsyncStorage.getItem as jest.Mock;
+  const mockedSetItem = AsyncStorage.setItem as jest.Mock;
+  let store: Record<string, string>;
+
+  const CONFIG: WidgetConfig = {
+    id: 'widget-remove-order',
+    type: 'notifications_count',
+    size: 'small',
+    refreshInterval: 15,
+  };
+
+  function loadBridgeWithNative(nativeMock: Record<string, jest.Mock>): WidgetBridge {
+    // biome-ignore lint/suspicious/noExplicitAny: test-only native module injection
+    const rn = require('react-native') as any;
+    rn.NativeModules.PPTWidget = nativeMock;
+    let bridge!: WidgetBridge;
+    jest.isolateModules(() => {
+      const { WidgetBridge: IsolatedBridge } = require('./WidgetBridge');
+      bridge = new IsolatedBridge('https://api.test.invalid');
+    });
+    return bridge;
+  }
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    store = { [WIDGET_CONFIG_KEY]: JSON.stringify([CONFIG]) };
+    mockedGetItem.mockImplementation(async (key: string) => store[key] ?? null);
+    mockedSetItem.mockImplementation(async (key: string, value: string) => {
+      store[key] = value;
+    });
+  });
+
+  afterEach(() => {
+    // biome-ignore lint/suspicious/noExplicitAny: test-only native module cleanup
+    const rn = require('react-native') as any;
+    rn.NativeModules.PPTWidget = undefined;
+  });
+
+  it('keeps the persisted config when native unregister fails (no orphan)', async () => {
+    const unregister = jest.fn().mockRejectedValue(new Error('native bridge down'));
+    const bridge = loadBridgeWithNative({ unregisterFromUpdates: unregister });
+
+    await expect(bridge.removeWidget(CONFIG.id)).rejects.toThrow('native bridge down');
+
+    // The config must survive: native is still registered, so deleting the JS
+    // config would orphan the widget. A later retry can complete the removal.
+    expect(await bridge.getAllConfigs()).toEqual([CONFIG]);
+  });
+
+  it('removes the config after native unregister succeeds', async () => {
+    const unregister = jest.fn().mockResolvedValue(undefined);
+    const bridge = loadBridgeWithNative({ unregisterFromUpdates: unregister });
+
+    await bridge.removeWidget(CONFIG.id);
+
+    // Native teardown happened before the config was deleted.
+    expect(unregister).toHaveBeenCalledWith(CONFIG.id);
+    expect(await bridge.getAllConfigs()).toEqual([]);
+  });
+});
+
 describe('WidgetBridge.isWidgetSupported', () => {
   const originalOS = Platform.OS;
   // `Platform.Version` is an accessor on the jest-expo mock, so it is restored

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-23T00:43:15Z",
+  "archived_at": "2026-12-27T00:39:28Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -2259,6 +2259,27 @@
       }
     },
     {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs-retry1",
+      "action": "reality-server routes/sso/sessions.rs: 280 LOC first-run churn (initial extraction via PR #4124 pending SSO session store carve) [retry 1/2 of failed churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-25T16:26:13Z (retry_of=churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T00:41:57Z) | gc1-reconcile 2026-12-26T18:53:45Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-25T16:26:13Z",
+      "retry_of": "churn-hotspot-backend/servers/reality-server/src/routes/sso/sessions.rs",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T18:53:45Z"
+      }
+    },
+    {
       "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
       "action": "reality-server routes/sso/tests.rs: churn-hotspot (cumulative re-emit, runs_seen=3→4)",
       "owner_role": "pm-tech-lead",
@@ -3742,6 +3763,30 @@
         "commit": "5ef575c7c45a4f9ccbc88db4689a35642a731ce2",
         "subject": "churn-hotspot-voice-webhooks-rs-retry1: centralize voice OAuth token encryption (#2838)",
         "at": "2026-08-23T12:23:41Z"
+      }
+    },
+    {
+      "id": "churn-mobile-widgets-widgetbridge",
+      "action": "mobile WidgetBridge.ts new hot spot (2 commits/14d) — correlates with open code-review-mobile-rn-widgets-* items",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-25T16:26:13Z (score=1 conf=high vector=refactor) | gc1-reconcile 2026-12-27T00:24:09Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-25T16:26:13Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4280,
+        "merged_at": "2026-12-26T22:36:09Z",
+        "at": "2026-12-27T00:24:09Z"
       }
     },
     {
@@ -6218,6 +6263,25 @@
       "last_updated": "2026-12-14T10:38:40Z"
     },
     {
+      "id": "code-review-api-core-stmt-upload-no-tx-retry2",
+      "action": "api core stmt upload no tx [retry 2/2 of failed code-review-api-core-stmt-upload-no-tx]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=code-review-api-core-stmt-upload-no-tx reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T10:38:40Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "code-review-api-core-stmt-upload-no-tx",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T06:33:25Z",
+      "dev_verified_done": {
+        "when": "2026-12-26T06:33:25Z",
+        "note": "implementer verified work already on origin/dev; no new PR (ghost retry)"
+      }
+    },
+    {
       "id": "code-review-api-core-syndication-jobs-never-drained",
       "action": "api core syndication jobs never drained",
       "owner_role": "pm-tech-lead",
@@ -7296,6 +7360,21 @@
         "generated": "2026-09-27"
       },
       "last_updated": "2026-12-17T18:42:04Z"
+    },
+    {
+      "id": "code-review-api-handlers-budgets-raw-db-leak-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev via code-review-api-handlers-budgets-raw-db-error-leak (merged PR#3509)] [dup-already-on-dev] api handlers budgets raw db leak [retry 1/2 of failed code-review-api-handlers-budgets-raw-db-leak]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=code-review-api-handlers-budgets-raw-db-leak reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T18:42:04Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "code-review-api-handlers-budgets-raw-db-leak",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
     },
     {
       "id": "code-review-api-handlers-capabilities-list-cross-org",
@@ -8835,6 +8914,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-18T08:23:46Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-tenant-config-rls-context-bleed-retry1",
+      "action": "api handlers tenant config rls context bleed [retry 1/2 of failed code-review-api-handlers-tenant-config-rls-context-bleed]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-25T16:26:13Z (retry_of=code-review-api-handlers-tenant-config-rls-context-bleed reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T06:42:58Z) | gc1-reconcile 2026-12-27T00:24:09Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-25T16:26:13Z",
+      "retry_of": "code-review-api-handlers-tenant-config-rls-context-bleed",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4282,
+        "merged_at": "2026-12-26T22:36:12Z",
+        "at": "2026-12-27T00:24:09Z"
       }
     },
     {
@@ -12271,6 +12371,21 @@
       "last_updated": "2026-12-17T18:42:04Z"
     },
     {
+      "id": "code-review-mobile-rn-scanhistory-unguarded-parse-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev; getScanHistory() guards JSON.parse + regression test QRCodeScanner.history.test.ts] [dup-already-on-dev] mobile rn scanhistory unguarded parse [retry 1/2 of failed code-review-mobile-rn-scanhistory-unguarded-parse]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=code-review-mobile-rn-scanhistory-unguarded-parse reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T18:42:04Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "code-review-mobile-rn-scanhistory-unguarded-parse",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-mobile-rn-screen-header-titles-i18n",
       "action": "mobile rn screen header titles i18n",
       "owner_role": "pm-tech-lead",
@@ -13178,6 +13293,25 @@
       "retry_of": "code-review-mobile-rn-widgetsettings-i18n",
       "retry_round": 1,
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
+    },
+    {
+      "id": "code-review-mobile-rn-widgetsettings-i18n-retry2",
+      "action": "mobile rn widgetsettings i18n [retry 2/2 of failed code-review-mobile-rn-widgetsettings-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=code-review-mobile-rn-widgetsettings-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "code-review-mobile-rn-widgetsettings-i18n",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T06:33:25Z",
+      "dev_verified_done": {
+        "when": "2026-12-26T06:33:25Z",
+        "note": "implementer verified work already on origin/dev; no new PR (ghost retry)"
+      }
     },
     {
       "id": "code-review-ppt-web-aml-review-decision-untrusted-cast",
@@ -14491,6 +14625,24 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-errorhandler-raw-message-retry1",
+      "action": "errorHandler surfaces raw JS Error / backend `message` strings directly to users, bypassing the i18n error catalogue used elsewhere in the same module. [retry 1/2 of failed code-review-ppt-web-core-errorhandler-raw-message]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-25T16:26:13Z (retry_of=code-review-ppt-web-core-errorhandler-raw-message reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T22:39:09Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-25T16:26:13Z",
+      "retry_of": "code-review-ppt-web-core-errorhandler-raw-message",
+      "retry_round": 1,
+      "implementer_verified_done": {
+        "at": "2026-12-26T10:37:30Z",
+        "evidence": "already-on-dev PR #3095/#3485/#3823/#3892; implementer-verified"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-fault-detail-mutations-swallow-errors",
       "action": "ppt web core fault detail mutations swallow errors",
       "owner_role": "pm-backend",
@@ -14594,6 +14746,21 @@
       "retry_of": "code-review-ppt-web-core-financial-query-no-error",
       "retry_round": 1,
       "last_updated": "2026-12-14T02:31:58Z"
+    },
+    {
+      "id": "code-review-ppt-web-core-financial-query-no-error-retry2",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev via code-review-ppt-web-core-financial-query-silent-error (merged PR#3535)] [DUPLICATE-ALREADY-ON-DEV] ppt web core financial query no error [retry 2/2 of failed code-review-ppt-web-core-financial-query-no-error]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-core-financial-query-no-error reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-ppt-web-core-financial-query-no-error",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T18:21:00Z"
     },
     {
       "id": "code-review-ppt-web-core-financial-query-silent-error",
@@ -15390,6 +15557,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-ocr-fetch-no-auth",
+      "action": "ppt web core ocr fetch no auth",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d ppt-web-core score=3 vector=bug) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 3,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-ocr-hook-raw-fetch-no-auth",
       "action": "ppt web core ocr hook raw fetch no auth",
       "owner_role": "pm-backend",
@@ -15990,6 +16182,27 @@
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
     },
     {
+      "id": "code-review-ppt-web-core-route-groups-no-auth-guard-retry2",
+      "action": "ppt web core route groups no auth guard [retry 2/2 of failed code-review-ppt-web-core-route-groups-no-auth-guard]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=code-review-ppt-web-core-route-groups-no-auth-guard reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "code-review-ppt-web-core-route-groups-no-auth-guard",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-route-groups-no-protectedroute",
       "action": "ppt web core route groups no protectedroute",
       "owner_role": "pm-security",
@@ -16148,6 +16361,24 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-18T00:30:48Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-routes-missing-auth-guard-retry1",
+      "action": "Six ppt-web route groups (faults, announcements, disputes, messaging, neighbors, community) mount authenticated pages without <ProtectedRoute>, so unauthenticated deep-links neither redirect to /login nor store a return URL — inconsistent with sibling groups that do. [retry 1/2 of failed code-review-ppt-web-core-routes-missing-auth-guard]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-25T16:26:13Z (retry_of=code-review-ppt-web-core-routes-missing-auth-guard reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T22:39:09Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-25T16:26:13Z",
+      "retry_of": "code-review-ppt-web-core-routes-missing-auth-guard",
+      "retry_round": 1,
+      "implementer_verified_done": {
+        "at": "2026-12-26T10:37:30Z",
+        "evidence": "already-on-dev PR #3486/#3606; implementer-verified"
       }
     },
     {
@@ -18943,6 +19174,21 @@
       "last_updated": "2026-12-14T02:31:58Z"
     },
     {
+      "id": "code-review-ppt-web-ui-faultlist-no-i18n-retry2",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — stale — faultlist already i18n on dev (commit a3a123f73 'localize faults, news, settings and error pages')] [STALE: already i18n on dev commit a3a123f73] ppt web ui faultlist no i18n [retry 2/2 of failed code-review-ppt-web-ui-faultlist-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-ppt-web-ui-faultlist-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T22:33:27Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-ppt-web-ui-faultlist-no-i18n",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-faulttimeline-no-i18n",
       "action": "ppt web ui faulttimeline no i18n",
       "owner_role": "pm-tech-lead",
@@ -18981,6 +19227,27 @@
       "retry_of": "code-review-ppt-web-ui-faulttimeline-no-i18n",
       "retry_round": 1,
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
+    },
+    {
+      "id": "code-review-ppt-web-ui-faulttimeline-no-i18n-retry2",
+      "action": "ppt web ui faulttimeline no i18n [retry 2/2 of failed code-review-ppt-web-ui-faulttimeline-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-ui-faulttimeline-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-ppt-web-ui-faulttimeline-no-i18n",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
+      }
     },
     {
       "id": "code-review-ppt-web-ui-faulttimeline-rating-repeat-crash",
@@ -20443,6 +20710,27 @@
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
     },
     {
+      "id": "code-review-ppt-web-ui-paymentmatch-no-i18n-retry2",
+      "action": "ppt web ui paymentmatch no i18n [retry 2/2 of failed code-review-ppt-web-ui-paymentmatch-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-ppt-web-ui-paymentmatch-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-ppt-web-ui-paymentmatch-no-i18n",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-paymentmatch-silent-err",
       "action": "ppt web ui paymentmatch silent err",
       "owner_role": "pm-backend",
@@ -21885,6 +22173,21 @@
       "last_updated": "2026-12-14T02:31:58Z"
     },
     {
+      "id": "code-review-ppt-web-ui-suggested-q-hardcoded-en-retry2",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev; SuggestedQuestions.tsx is i18n'd (t('aiChat.suggested.*'))] [DUPLICATE-ALREADY-ON-DEV] ppt web ui suggested q hardcoded en [retry 2/2 of failed code-review-ppt-web-ui-suggested-q-hardcoded-en]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=code-review-ppt-web-ui-suggested-q-hardcoded-en reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "code-review-ppt-web-ui-suggested-q-hardcoded-en",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-toast-copy-timer-no-cleanup",
       "action": "ppt web ui toast copy timer no cleanup",
       "owner_role": "pm-backend",
@@ -22224,6 +22527,21 @@
       "last_updated": "2026-12-14T02:31:58Z"
     },
     {
+      "id": "code-review-price-map-mode-unvalidated-retry2",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate already on dev via code-review-reality-server-price-map-mode-unvalidated (merged PR#3377)] [DUPLICATE-ALREADY-ON-DEV] price map mode unvalidated [retry 2/2 of failed code-review-price-map-mode-unvalidated]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=code-review-price-map-mode-unvalidated reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "code-review-price-map-mode-unvalidated",
+      "retry_round": 2,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-price-map-unthrottled-agg-dos",
       "action": "price map unthrottled agg dos",
       "owner_role": "pm-backend",
@@ -22434,6 +22752,27 @@
       }
     },
     {
+      "id": "code-review-reality-server-alert-workers-unsupervised-retry1",
+      "action": "reality server alert workers unsupervised [retry 1/2 of failed code-review-reality-server-alert-workers-unsupervised]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-reality-server-alert-workers-unsupervised reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T00:37:31Z) | gc1-reconcile 2026-12-26T18:53:45Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-reality-server-alert-workers-unsupervised",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T18:53:45Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-articles-like-wildcard",
       "action": "reality server articles like wildcard",
       "owner_role": "pm-backend",
@@ -22569,6 +22908,27 @@
       "retry_of": "code-review-reality-server-branding-color-no-validation",
       "retry_round": 1,
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
+    },
+    {
+      "id": "code-review-reality-server-branding-color-no-validation-retry2",
+      "action": "reality server branding color no validation [retry 2/2 of failed code-review-reality-server-branding-color-no-validation]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-reality-server-branding-color-no-validation reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-reality-server-branding-color-no-validation",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
+      }
     },
     {
       "id": "code-review-reality-server-branding-color-unvalidated",
@@ -24906,6 +25266,24 @@
       "dropped_evidence": "dispatcher 2026-12-14T14:47:30Z: implementer verified work already on dev (no-op); not re-mintable"
     },
     {
+      "id": "code-review-reality-server-sso-mobile-outage-401-retry1",
+      "action": "reality-server routes/sso/mod.rs: create_mobile_sso_token / validate / exchange / sync return 401 invalid_token on PM transport failure instead of 503 identity_provider_unavailable (callback was fixed in PR #4103, mobile not) [retry 1/2 of failed code-review-reality-server-sso-mobile-outage-401]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-24T16:28:44Z (retry_of=code-review-reality-server-sso-mobile-outage-401 reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T14:47:30Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:44Z",
+      "retry_of": "code-review-reality-server-sso-mobile-outage-401",
+      "retry_round": 1,
+      "implementer_verified_done": {
+        "at": "2026-12-26T10:37:30Z",
+        "evidence": "already-on-dev PR #4125; implementer-verified"
+      }
+    },
+    {
       "id": "code-review-reality-server-sso-pending-state-in-memory",
       "action": "reality server sso pending state in memory",
       "owner_role": "pm-backend",
@@ -25021,6 +25399,21 @@
         "generated": "2026-08-28"
       },
       "last_updated": "2026-12-18T10:47:05Z"
+    },
+    {
+      "id": "code-review-reality-server-sso-reqwest-no-timeout-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — already-resolved on dev — state.rs PM_OAUTH_REQUEST_TIMEOUT=15s / PM_OAUTH_CONNECT_TIMEOUT=5s] [ALREADY-RESOLVED on dev: pm_oauth_client has 15s/5s timeouts] reality server sso reqwest no timeout [retry 1/2 of failed code-review-reality-server-sso-reqwest-no-timeout]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=code-review-reality-server-sso-reqwest-no-timeout reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T10:47:05Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "code-review-reality-server-sso-reqwest-no-timeout",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
     },
     {
       "id": "code-review-reality-server-sso-rs-reqwest-no-timeout",
@@ -25156,6 +25549,21 @@
         "merged_at": "2026-11-22T20:45:28Z",
         "at": "2026-11-22T22:25:06Z"
       }
+    },
+    {
+      "id": "code-review-reality-server-sso-sessions-unbounded-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — already-addressed on dev — bounded by existing caps + tests (PR#4187); action-list flag [ALREADY-ADDRESSED]] [ALREADY-ADDRESSED: bounded by existing caps + #4187 tests] reality server sso sessions unbounded [retry 1/2 of failed code-review-reality-server-sso-sessions-unbounded]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=code-review-reality-server-sso-sessions-unbounded reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T10:46:13Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "code-review-reality-server-sso-sessions-unbounded",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
     },
     {
       "id": "code-review-reality-server-sso-token-cache-no-invalidate",
@@ -26325,6 +26733,27 @@
       }
     },
     {
+      "id": "code-review-reality-web-comparison-fetch-unvalidated-cast-retry1",
+      "action": "reality web comparison fetch unvalidated cast [retry 1/2 of failed code-review-reality-web-comparison-fetch-unvalidated-cast]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-comparison-fetch-unvalidated-cast reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-comparison-fetch-unvalidated-cast",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-comparison-i18n-gap",
       "action": "reality web comparison i18n gap",
       "owner_role": "pm-backend",
@@ -26372,6 +26801,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-18T20:25:55Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-comparison-localstorage-unvalidated-retry1",
+      "action": "reality web comparison localstorage unvalidated [retry 1/2 of failed code-review-reality-web-comparison-localstorage-unvalidated]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-comparison-localstorage-unvalidated reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-comparison-localstorage-unvalidated",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
       }
     },
     {
@@ -27133,6 +27583,27 @@
       }
     },
     {
+      "id": "code-review-reality-web-inquiry-cancel-silent-fail-retry1",
+      "action": "reality web inquiry cancel silent fail [retry 1/2 of failed code-review-reality-web-inquiry-cancel-silent-fail]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=code-review-reality-web-inquiry-cancel-silent-fail reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T06:42:58Z) | gc1-reconcile 2026-12-26T18:53:45Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "code-review-reality-web-inquiry-cancel-silent-fail",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T18:53:45Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-inquiry-type-raw-enum",
       "action": "[stale-resolved @ 2026-11-10T09:10:40Z: finding already fixed on dev (inquiry-type.ts helper + all locales present, landed c5d7ca5); implementer confirmed no diff needed, no PR] reality web inquiry type raw enum",
       "owner_role": "pm-backend",
@@ -27656,6 +28127,21 @@
       "last_updated": "2026-12-18T10:47:05Z"
     },
     {
+      "id": "code-review-reality-web-listinggrid-empty-i18n-retry1",
+      "action": "[dispatcher-reconcile 2026-12-26T18:21:00Z: dropped — duplicate of #2888 — listinggrid empty state already i18n on dev] [DUPLICATE of #2888: already i18n] reality web listinggrid empty i18n [retry 1/2 of failed code-review-reality-web-listinggrid-empty-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=code-review-reality-web-listinggrid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T10:47:05Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "code-review-reality-web-listinggrid-empty-i18n",
+      "retry_round": 1,
+      "last_updated": "2026-12-26T18:21:00Z"
+    },
+    {
       "id": "code-review-reality-web-listings-no-error-state",
       "action": "reality web listings no error state",
       "owner_role": "pm-backend",
@@ -28143,6 +28629,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-18T20:25:55Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-profile-mock-data-shipped-retry1",
+      "action": "reality web profile mock data shipped [retry 1/2 of failed code-review-reality-web-profile-mock-data-shipped]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-profile-mock-data-shipped reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-profile-mock-data-shipped",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
       }
     },
     {
@@ -29185,6 +29692,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-18T20:25:55Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-savedsearches-no-i18n-retry1",
+      "action": "reality web savedsearches no i18n [retry 1/2 of failed code-review-reality-web-savedsearches-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=code-review-reality-web-savedsearches-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T19:06:43Z) | gc1-reconcile 2026-12-26T22:24:05Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "code-review-reality-web-savedsearches-no-i18n",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T22:24:05Z"
       }
     },
     {
@@ -41848,6 +42376,27 @@
       "last_updated": "2026-12-14T10:38:40Z"
     },
     {
+      "id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec-retry2",
+      "action": "Audit every caller of the integrations WorkflowExecutor::execute for the new ActionNotImplemented error from send_email and send_notification (crates/integrations/src/workflow_executor.rs:333-387). Confirm production workflows go through api-server's ActionRegistry/EmailService, and that a failing action does not retry forever, leave a run stuck, or silently drop the workflow. [retry 2/2 of failed pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec]",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T10:38:40Z) | gc1-reconcile 2026-12-25T08:27:08Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4270,
+        "merged_at": "2026-12-25T04:27:23Z",
+        "at": "2026-12-25T08:27:08Z"
+      }
+    },
+    {
       "id": "pm-backend-characterize-postsplit-modules-under-watch-2026-11-21",
       "action": "Characterize the post-split push/ and voice_webhooks/ child modules in sprint-status and coverage; the new file footprint should move to a 'done, under watch' bucket for the next 2 runs so regressions surface",
       "owner_role": "pm-backend",
@@ -42021,6 +42570,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-14T10:26:24Z"
+      }
+    },
+    {
+      "id": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id-retry2",
+      "action": "[MOOT: target PR #3288 closed-unmerged on GitHub; retry2/2 exhausted — needs re-plan as a fresh implementation, not a rebase of the closed PR] Resolve the stalled PR #3288 (vote ballot ownership, 26 days idle). Rebase it and review the authz check. Land it together with the vote.rs decomposition (watch-backend-repositories-vote), the largest repository file at about 103K, so the two do not conflict. [retry 2/2 of failed pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id]",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T08:38:11Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "pm-backend-resolve-the-stalled-pr-3288-vote-ballot-ownership-26-days-id",
+      "retry_round": 2,
+      "reality_check": {
+        "by": "dispatcher-pre-spawn",
+        "at": "2026-12-24T14:42:23Z",
+        "outcome": "dropped"
       }
     },
     {
@@ -42566,6 +43134,25 @@
       }
     },
     {
+      "id": "pm-devops-open-a-fresh-cloud-runner-kmp-egress-tracking-issue-per-the-track3-mob-2026-12-14",
+      "action": "Open a fresh cloud-runner KMP egress tracking issue per the track3-mobile-native-rescope-out.md re-entry trigger (old #2652 is closed — do not reopen) and attach pm-devops + a 2027-Q1 date",
+      "owner_role": "pm-devops",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-14",
+      "first_open_at": "2026-12-18T06:41:53Z",
+      "last_updated": "2026-12-24T00:36:46Z",
+      "dispatcher_closed": {
+        "issue": 4263,
+        "url": "https://github.com/martin-janci/property-management/issues/4263",
+        "at": "2026-12-24T00:36:46Z",
+        "note": "opened fresh cloud-runner KMP/AGP egress tracking issue per track3 rescope hand-off; issue-deliverable task — resolved directly by dispatcher (no PR flow)"
+      }
+    },
+    {
       "id": "pm-devops-pre-push-fmt-gate-scope",
       "action": "Decide pre-push fmt/clippy gate (#1431 merged) scope — local hook only, mirror as CI status check, or both. Local-only didn't catch the #1426 → #1437 compile regression.",
       "owner_role": "pm-devops",
@@ -42957,6 +43544,25 @@
       }
     },
     {
+      "id": "pm-frontend-land-4245-then-4249-sequential",
+      "action": "Land #4245 and #4249 one after the other, rebasing and re-running CI on the second, since both edit useOfflineSupport.ts and its test file",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22 | gc1-reconcile 2026-12-23T22:30:33Z",
+      "first_open_at": "2026-12-22T16:30:06Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-23T22:30:33Z"
+      }
+    },
+    {
       "id": "pm-frontend-mobile-rn-lint-gates-adopt-2026-10-28",
       "action": "Adopt eslint-plugin-react-hooks + i18next/no-literal-string in frontend/apps/mobile (blocking, warn-only for one sprint) — closes the chronic class-of-defect behind the carried mobile-rn lint-gap risk (ranked-ballot + i18n fallback bugs still open 83 days later)",
       "owner_role": "pm-frontend",
@@ -43091,6 +43697,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-10-29T00:24:30Z"
+      }
+    },
+    {
+      "id": "pm-frontend-rebase-4245-offline-cascade",
+      "action": "Rebase #4245 onto dev and resolve useOfflineSupport.ts conflicts, keeping the serialized enqueue from #4246",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-22 | gc1-reconcile 2026-12-24T00:25:09Z",
+      "first_open_at": "2026-12-22T16:30:06Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4260,
+        "merged_at": "2026-12-23T22:37:46Z",
+        "at": "2026-12-24T00:25:09Z"
       }
     },
     {
@@ -43243,6 +43868,27 @@
         "at": "2026-12-18T18:25:41Z"
       },
       "archived_at": "2026-12-18T18:34:17Z"
+    },
+    {
+      "id": "pm-integration-audit-lease-abstraction-external-deps-2026-12-18-retry1",
+      "action": "Review lease_abstraction.rs churn (3) for unstable external dependency; check timeout/retry/idempotency [retry 1/2 of failed pm-integration-audit-lease-abstraction-external-deps-2026-12-18]",
+      "owner_role": "pm-integration",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=pm-integration-audit-lease-abstraction-external-deps-2026-12-18 reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T16:23:07Z) | gc1-reconcile 2026-12-27T00:24:09Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "pm-integration-audit-lease-abstraction-external-deps-2026-12-18",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4283,
+        "merged_at": "2026-12-26T22:35:55Z",
+        "at": "2026-12-27T00:24:09Z"
+      }
     },
     {
       "id": "pm-integration-compliance-400-spec",
@@ -43695,6 +44341,25 @@
       }
     },
     {
+      "id": "pm-qa-ci-migration-uniqueness-lint-2026-12-04-retry2",
+      "action": "[DEV-TRUTH DROP: already landed on dev — backend/scripts/check-migration-versions.sh wired in backend.yml (PR #1755/#4006); dev-reconcile subject-prefix heuristic missed it] [ALREADY-IMPLEMENTED on dev: backend/scripts/check-migration-versions.sh in required check job (PR #1755); the real 00252 fix is PR #4006] Add a CI lint that greps backend/migrations/ for duplicate four-digit version prefixes and fails backend.yml — prevents #3996 dup 00252 class from reaching main again [retry 2/2 of failed pm-qa-ci-migration-uniqueness-lint-2026-12-04]",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=pm-qa-ci-migration-uniqueness-lint-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "pm-qa-ci-migration-uniqueness-lint-2026-12-04",
+      "retry_round": 2,
+      "dev_reconciled": {
+        "landed": "backend/scripts/check-migration-versions.sh",
+        "via": "PR #1755 / #4006",
+        "reconciled_at": "2026-12-24T20:41:51Z"
+      }
+    },
+    {
       "id": "pm-qa-close-issue-1332-if-ci-green",
       "action": "[DISPATCHER-RECONCILE 2026-06-18T02:14:47Z: work already on dev; assignment terminal in archive] Close issue #1332 if dev CI now green after PR #1379 unblock",
       "owner_role": "pm-scrum-master",
@@ -44082,6 +44747,23 @@
       "depends_on": []
     },
     {
+      "id": "pm-qa-undraft-4261-rls-smoke-de-quarantine-2026-12-24",
+      "action": "[REDUNDANT: rls_smoke de-quarantine is already in-flight in open PR #4261 (review, human-gated); meta/merge task, not a fresh implementation] Review and un-draft #4261 to land the rls_smoke_tests de-quarantine (first pm-backend row delete in ~15 days)",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "status": "dropped",
+      "source": "pm-analysis 2026-12-24",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-12-24T04:13:12Z",
+      "reality_check": {
+        "by": "dispatcher-pre-spawn",
+        "at": "2026-12-24T14:42:23Z",
+        "outcome": "dropped"
+      }
+    },
+    {
       "id": "pm-qa-verification-badge-expiry-i18n-visual-diff",
       "action": "Add visual-diff / snapshot test for VerificationBadge expiry copy across sk/cs/de/en (#2825) — guard against future English regressions after the de-dupe",
       "owner_role": "pm-qa",
@@ -44261,6 +44943,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-17T22:24:56Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4-retry1",
+      "action": "Carry over from 2026-12-15: dispatch the stalled dependabot bumps and #4116/#4110 through the auto-approve gate, and pick one canonical PR from the migration-collision cluster (#4006/#4018/#4019/#4024/#4025), closing the other four [retry 1/2 of failed pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-25T16:26:13Z (retry_of=pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4 reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T20:39:25Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-25T16:26:13Z",
+      "retry_of": "pm-scrum-master-carry-over-from-2026-12-15-dispatch-the-stalled-dependabot-bumps-and-4",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
       }
     },
     {
@@ -44499,6 +45202,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-14T08:26:45Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry1",
+      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner [retry 1/2 of failed pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-22T22:35:26Z (retry_of=pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T06:40:30Z) | gc1-reconcile 2026-12-23T20:24:39Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:26Z",
+      "retry_of": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-23T20:24:39Z"
       }
     },
     {
@@ -44916,6 +45640,28 @@
       }
     },
     {
+      "id": "pm-scrum-master-merge-4024-dup-migration-2026-12-07-retry2",
+      "action": "Merge PR #4024 (mergeable_state=clean) which renames 00252_automation_engine → 00254 and bumps pin-project-lite 0.2.17→0.2.19 — the only viable unblocker for backend CI on every open PR [retry 2/2 of failed pm-scrum-master-merge-4024-dup-migration-2026-12-07]",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-27T00:25:52Z (retry_of=pm-scrum-master-merge-4024-dup-migration-2026-12-07 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T00:25:52Z",
+      "retry_of": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "retry_round": 2,
+      "last_updated": "2026-12-27T00:39:09Z",
+      "gc1_closed": {
+        "reason": "ghost-duplicate-obsolete",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T00:39:09Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28",
       "action": "Review and merge dispatcher drafts #3891, #3892 and #3893 (listings.rs db-error leak first)",
       "owner_role": "pm-security",
@@ -45229,6 +45975,28 @@
         "reason": "target PR #4029 already merged; rebase moot"
       },
       "archived_at": "2026-12-18T18:34:17Z"
+    },
+    {
+      "id": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09-retry2",
+      "action": "Rebase #4029 (rounds 18-37 unfinished features) onto the fixed dev and check that it doesn't add another migration number that collides with 00252 [retry 2/2 of failed pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-27T00:25:52Z (retry_of=pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T00:25:52Z",
+      "retry_of": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09",
+      "retry_round": 2,
+      "last_updated": "2026-12-27T00:39:09Z",
+      "gc1_closed": {
+        "reason": "ghost-duplicate-obsolete",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T00:39:09Z"
+      }
     },
     {
       "id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07",
@@ -46189,6 +46957,28 @@
       "archived_at": "2026-12-18T18:34:17Z"
     },
     {
+      "id": "pm-scrum-master-stalled-dependabot-batch-2026-12-04-retry2",
+      "action": "Batch-triage stalled dependabot PRs #3945 npm-minor (5d), #3832 cargo-minor (8d), #3830 gradle-minor (8d), #3831 sqlx (8d), #3634 kotlinx-serialization (15d), #4007 ktor (1d): decide merge/defer/close per workspace [retry 2/2 of failed pm-scrum-master-stalled-dependabot-batch-2026-12-04]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-27T00:25:52Z (retry_of=pm-scrum-master-stalled-dependabot-batch-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T00:25:52Z",
+      "retry_of": "pm-scrum-master-stalled-dependabot-batch-2026-12-04",
+      "retry_round": 2,
+      "last_updated": "2026-12-27T00:39:09Z",
+      "gc1_closed": {
+        "reason": "ghost-duplicate-obsolete",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T00:39:09Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-stalled-invoice-lifecycle-2555",
       "action": "Stalled 64d: PR #2555 (invoice lifecycle accounting slice) needs reviewer slot — companion to #2559; both are the aging accounting MVP trio tracked since 2026-07-30",
       "owner_role": "pm-tech-lead",
@@ -46446,6 +47236,25 @@
       "retry_of": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote",
       "retry_round": 1,
       "last_updated": "2026-12-14T10:38:40Z"
+    },
+    {
+      "id": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote-retry2",
+      "action": "[RESOLVED: triage outcome already achieved — PRs #3288, #3276, #3444 are all CLOSED on GitHub] Triage and merge or close the stalled security PRs: #3288 (vote ballot ownership), #3276 (manager actions visible to residents) and #3444 (jsonwebtoken bump) [retry 2/2 of failed pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-23T22:31:30Z (retry_of=pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote reason=failed-no-pr cooldown_ok newest_failure=2026-12-14T10:38:40Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-23T22:31:30Z",
+      "retry_of": "pm-scrum-master-triage-and-merge-or-close-the-stalled-security-prs-3288-vote",
+      "retry_round": 2,
+      "reality_check": {
+        "by": "dispatcher-pre-spawn",
+        "at": "2026-12-24T14:42:23Z",
+        "outcome": "done"
+      }
     },
     {
       "id": "pm-scrum-master-triage-churn-hotspots-oauth-integration-tests-rs-voice-webho-2026-11-20",
@@ -46801,6 +47610,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-17T16:26:24Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15-retry1",
+      "action": "Watch migration-collision retry cluster (#4006/#4018/#4019/#4024/#4025, 7–12d, carbon-copies) — pick one canonical PR, close the other four pointing at it; schedule the CI duplicate-migration-prefix guard (pm-backend-add-ci-guard-* action-list row) ahead of them [retry 1/2 of failed pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-24T20:26:27Z (retry_of=pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15 reason=failed-no-pr cooldown_ok newest_failure=2026-12-17T14:37:25Z) | gc1-reconcile 2026-12-26T16:25:16Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T20:26:27Z",
+      "retry_of": "pm-scrum-master-watch-migration-collision-retry-cluster-4006-4018-4019-4024-4025-712d-ca-2026-12-15",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-26T16:25:16Z"
       }
     },
     {
@@ -48384,6 +49214,29 @@
         "merged_pr": 4099,
         "merged_at": "2026-12-13T08:40:22Z",
         "at": "2026-12-13T10:26:08Z"
+      }
+    },
+    {
+      "id": "refactor-i18n-locale-rollout-churn-ppt-web",
+      "action": "i18n locale rollout: 6 ppt-web messages/*.json files co-change on every UI fix",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=3 conf=high vector=refactor) | dev-reconcile 2026-12-24T14:30:42Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 3,
+        "vector": "refactor"
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "3d526f4cca47e8df5dc4f40bb483511c1c63ff6b",
+        "subject": "refactor-i18n-locale-rollout-churn-ppt-web: i18n sync-key helper to collapse six-locale message edits (#4262)",
+        "at": "2026-12-24T14:30:42Z"
       }
     },
     {
@@ -50353,6 +51206,102 @@
       }
     },
     {
+      "id": "screen-map-drift-pr-4231-reality",
+      "action": "Screen-map drift: PR #4231 for-agents Server Component",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-12-24T22:25:19Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4271,
+        "merged_at": "2026-12-24T20:40:30Z",
+        "at": "2026-12-24T22:25:19Z"
+      }
+    },
+    {
+      "id": "screen-map-drift-pr-4232-reality",
+      "action": "Screen-map drift: PR #4232 realtor listing-edit i18n",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-12-24T22:25:19Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4272,
+        "merged_at": "2026-12-24T20:40:45Z",
+        "at": "2026-12-24T22:25:19Z"
+      }
+    },
+    {
+      "id": "screen-map-drift-pr-4233-reality",
+      "action": "Screen-map drift: PR #4233 price-map locale-aware",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-12-24T22:25:19Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4273,
+        "merged_at": "2026-12-24T20:40:52Z",
+        "at": "2026-12-24T22:25:19Z"
+      }
+    },
+    {
+      "id": "screen-map-drift-pr-4248-reality",
+      "action": "Screen-map drift: PR #4248 saved-search localize price",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=2 conf=medium vector=test-gap) | gc1-reconcile 2026-12-25T00:32:01Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "test-gap"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4274,
+        "merged_at": "2026-12-24T22:34:37Z",
+        "at": "2026-12-25T00:32:01Z"
+      }
+    },
+    {
       "id": "sec-ammonia-supply-chain-audit-2026-07-23",
       "action": "Post-#2446 (RUSTSEC-2026-0213 ammonia bump) — run a cargo-audit sweep against the workspace to catch any other pinned crates with open advisories",
       "owner_role": "pm-security",
@@ -50890,6 +51839,27 @@
       }
     },
     {
+      "id": "stalled-review-pr-3443-retry1",
+      "action": "stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle) [retry 1/2 of failed stalled-review-pr-3443]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T04:26:52Z (retry_of=stalled-review-pr-3443 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T02:53:00Z) | gc1-reconcile 2026-12-23T20:24:39Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T04:26:52Z",
+      "retry_of": "stalled-review-pr-3443",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-23T20:24:39Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-3444",
       "action": "stalled review: PR #3444 chore(deps) bump jsonwebtoken 10.4.0->11.1.0 (18d idle)",
       "owner_role": "pm-tech-lead",
@@ -51045,6 +52015,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-12T16:26:54Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3634-retry1",
+      "action": "stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle) [retry 1/2 of failed stalled-review-pr-3634]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-21T06:31:00Z (retry_of=stalled-review-pr-3634 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T14:36:00Z) | gc1-reconcile 2026-12-23T20:24:39Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-21T06:31:00Z",
+      "retry_of": "stalled-review-pr-3634",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-23T20:24:39Z"
       }
     },
     {
@@ -51222,6 +52213,27 @@
       "archived_at": "2026-12-18T18:34:17Z"
     },
     {
+      "id": "stalled-review-pr-4016-retry1",
+      "action": "stalled review: PR #4016 pm-qa worker-supervision contract test template (9d idle, template possibly obsoleted by #4129 syndication drain supervision) [retry 1/2 of failed stalled-review-pr-4016]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T12:28:45Z (retry_of=stalled-review-pr-4016 reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T16:23:07Z) | gc1-reconcile 2026-12-27T00:24:09Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T12:28:45Z",
+      "retry_of": "stalled-review-pr-4016",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T00:24:09Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-4028",
       "action": "stalled review: PR #4028 fix(backend): unblock dev CI — migration 00252 collision + pin-project-lite yank (8d idle, part of 5-PR collision retry cluster)",
       "owner_role": "pm-devops",
@@ -51245,6 +52257,28 @@
         "at": "2026-12-18T18:25:41Z"
       },
       "archived_at": "2026-12-18T18:34:17Z"
+    },
+    {
+      "id": "stalled-review-pr-4028-retry1",
+      "action": "stalled review: PR #4028 fix(backend): unblock dev CI — migration 00252 collision + pin-project-lite yank (8d idle, part of 5-PR collision retry cluster) [retry 1/2 of failed stalled-review-pr-4028]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=stalled-review-pr-4028 reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T16:23:07Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "stalled-review-pr-4028",
+      "retry_round": 1,
+      "last_updated": "2026-12-27T00:39:09Z",
+      "gc1_closed": {
+        "reason": "ghost-duplicate-obsolete",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T00:39:09Z"
+      }
     },
     {
       "id": "stalled-review-pr-4031",

@@ -776,7 +776,16 @@
     "refreshAll": "🔄 Összes widget frissítése",
     "instructionsTitle": "Hogyan adhat hozzá widgeteket",
     "instructionsIos": "1. Tartsa lenyomva a kezdőképernyőt\n2. Koppintson a bal felső sarokban lévő + gombra\n3. Keressen rá a „PPT” kifejezésre\n4. Válasszon widgetméretet, és koppintson a „Widget hozzáadása” lehetőségre",
-    "instructionsAndroid": "1. Tartsa lenyomva a kezdőképernyőt\n2. Koppintson a „Widgetek” elemre\n3. Keresse meg a „PPT Property Management” alkalmazást\n4. Húzzon egy widgetet a kezdőképernyőre"
+    "instructionsAndroid": "1. Tartsa lenyomva a kezdőképernyőt\n2. Koppintson a „Widgetek” elemre\n3. Keresse meg a „PPT Property Management” alkalmazást\n4. Húzzon egy widgetet a kezdőképernyőre",
+    "data": {
+      "noAnnouncements": "Nincsenek hirdetmények"
+    },
+    "quickActions": {
+      "reportFault": "Hiba jelentése",
+      "announcements": "Hirdetmények",
+      "vote": "Szavazás",
+      "documents": "Dokumentumok"
+    }
   },
   "permissions": {
     "denied": "Engedly megtagadva",

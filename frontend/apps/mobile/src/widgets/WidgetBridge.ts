@@ -93,6 +93,10 @@ export class WidgetBridge {
     // Save configuration
     await this.dataProvider.saveWidgetConfig(config);
 
+    // Track whether we completed the native background-update registration, so
+    // the rollback below knows whether it also has to tear that down.
+    let nativeRegistered = false;
+
     try {
       // Fetch and cache initial data
       const data = await this.dataProvider.fetchWidgetData(config);
@@ -101,9 +105,28 @@ export class WidgetBridge {
       // Register for background updates
       if (NativeWidget) {
         await NativeWidget.registerForUpdates(config.id, config.refreshInterval);
+        nativeRegistered = true;
         await NativeWidget.refreshWidget(config.id, JSON.stringify(data));
       }
     } catch (error) {
+      // Roll back the native background-update registration *before* the
+      // persisted config, but only when this is a brand-new widget. If
+      // `registerForUpdates` succeeded and a later step (`refreshWidget`) threw,
+      // the native side is now tracking a widget whose JS config we are about to
+      // remove — leaving it registered is the inverse of the #4257 orphan:
+      // a native registration with no JS config to render from that no code
+      // path can ever clean up (see `removeWidget`). When `priorConfig` exists
+      // we restore it instead of removing, so a JS config still backs the
+      // registration and tearing it down would be wrong. Guard the unregister
+      // so its own failure can't mask the original error.
+      if (nativeRegistered && !priorConfig && NativeWidget) {
+        try {
+          await NativeWidget.unregisterFromUpdates(config.id);
+        } catch {
+          // Best-effort teardown; surface the original failure below.
+        }
+      }
+
       // Roll back the persisted config so no orphan is left behind. Guard the
       // rollback itself so a storage failure here can't mask the original
       // error that the caller needs to see.
@@ -122,13 +145,23 @@ export class WidgetBridge {
 
   /**
    * Remove a widget configuration.
+   *
+   * Teardown order mirrors `configureWidget`'s setup: the native
+   * registration is torn down *before* the persisted config is deleted. If
+   * native unregister throws (and it is the step most likely to — it crosses
+   * the RN bridge into WidgetKit / AppWidgetManager) the config is left
+   * untouched, so `updateAllWidgets` can keep refreshing the widget and a
+   * later retry can complete the removal. Deleting the config first would
+   * leave the inverse of the #4257 orphan bug: a widget still registered for
+   * background updates natively with no JS config to render from, which no
+   * code path can ever clean up.
    */
   async removeWidget(widgetId: string): Promise<void> {
-    await this.dataProvider.removeWidgetConfig(widgetId);
-
     if (NativeWidget) {
       await NativeWidget.unregisterFromUpdates(widgetId);
     }
+
+    await this.dataProvider.removeWidgetConfig(widgetId);
   }
 
   /**
@@ -164,8 +197,19 @@ export class WidgetBridge {
     const results = await this.dataProvider.updateAllWidgets();
 
     if (NativeWidget) {
+      // Refresh each widget independently: a single widget's native refresh
+      // failure (one bad payload, a transient native-side error) must NOT abort
+      // the remaining refreshes. Previously the loop `await`ed each
+      // `refreshWidget` with no guard, so the first rejection threw out of the
+      // loop and left every later widget stale. Isolate each call and surface
+      // the per-widget error instead (mirrors the per-widget fallback in
+      // `WidgetDataProvider.updateAllWidgets`).
       for (const [widgetId, data] of results) {
-        await NativeWidget.refreshWidget(widgetId, JSON.stringify(data));
+        try {
+          await NativeWidget.refreshWidget(widgetId, JSON.stringify(data));
+        } catch (error) {
+          console.warn(`Failed to refresh widget ${widgetId}:`, error);
+        }
       }
     }
   }

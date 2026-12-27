@@ -9,7 +9,9 @@
 //!    that has been resolved to an organization by the Phase 1 host
 //!    middleware. There is no JWT, so `RlsConnection` cannot apply.
 //!    Acquires a connection, sets a system context for ONE constrained
-//!    `SELECT`, clears it. Mirrors `AgencyDomainRepository::resolve_host_system`.
+//!    `SELECT`, then releases it through `tenant_context::clear_or_discard`
+//!    so a connection whose context clear fails is discarded, not recycled
+//!    with the super-admin context still set (issue #3583).
 //!
 //! 2. **RLS-aware** (`upsert_rls`) — used by the platform-admin update
 //!    endpoint which already holds a super-admin RLS context.
@@ -63,12 +65,15 @@ impl AgencyBrandingRepository {
         .fetch_optional(&mut *conn)
         .await;
 
-        if let Err(e) = crate::tenant_context::clear_request_context(&mut *conn).await {
-            tracing::warn!(
-                error = %e,
-                "Failed to clear system RLS context after fetch_by_organization_system"
-            );
-        }
+        // This connection was placed into the super-admin SYSTEM context above
+        // (set_request_context(.., true), which bypasses RLS). Clear it before
+        // the connection returns to the pool; if the clear FAILS the connection
+        // is discarded (detached + closed) rather than recycled, so the elevated
+        // context can never bleed into the next request on it (issue #3583). This
+        // is the same hardened release primitive the `/tenant-config` handler's
+        // own `fetch_organization_name` uses — every SYSTEM-context read site in
+        // that flow now goes through it, not the weaker log-and-recycle path.
+        crate::tenant_context::clear_or_discard(conn, "fetch_by_organization_system").await;
 
         result
     }
