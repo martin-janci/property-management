@@ -1938,26 +1938,6 @@
       }
     },
     {
-      "id": "code-review-api-core-rls-context-pool-leak",
-      "action": "api core rls context pool leak",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "status": "done",
-      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=3 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-26T20:26:07Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 3,
-        "vector": "bug",
-        "generated": ""
-      },
-      "resolved_by": "PR #4285",
-      "resolved_at": "2026-12-27"
-    },
-    {
       "id": "code-review-api-core-accounting-confirm-no-tx",
       "action": "api core accounting confirm no tx",
       "owner_role": "pm-backend",
@@ -2234,9 +2214,10 @@
       "priority": "medium",
       "dependency": "none",
       "depends_on": [],
-      "status": "open",
+      "status": "in-progress",
       "deadline": null,
-      "source": "pm-analysis 2026-12-27"
+      "source": "pm-analysis 2026-12-27",
+      "last_updated": "2026-12-27T04:34:07Z"
     },
     {
       "id": "pm-scrum-master-un-stall-4215-keyset-saved-search-2026-12-27",

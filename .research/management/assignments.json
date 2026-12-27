@@ -53,15 +53,15 @@
       "branch": "auto-impl/pm-scrum-master-quarantine-batch-burn-pg-e2384114",
       "status": "review",
       "claimed_at": "2026-12-23T18:27:51Z",
-      "last_updated": "2026-12-27T02:33:14Z",
+      "last_updated": "2026-12-27T04:37:01Z",
       "status_changed_at": "2026-12-23T19:48:15Z",
       "pr_number": 4261,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4261",
       "merged_at": null,
       "specialist": "rust-backend",
       "implementer_summary": "pr=4261 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=de-quarantined 3 rls_smoke tests into non-superuser rls-smoke lane; db crate verified green vs real PG16; gate's 2 other FAILs env-only in untouched crates; draft PR #4261 [rebase clean but force-push blocked by branch-guard.sh master-substring bug; worktree 57ccf3ee ready]",
-      "reviewer_summary": "verdict=approve head_oid=6dead838486bb74a6725bb2aea0e17343cd8e7ae note=clean W8 rls-smoke dequarantine; scope-drift justified; cargo-deny CI FAIL is pre-existing repo-wide advisory (unrelated; hotfix PRs #4031/#4028 in flight) — not respawning 5.7; posted as COMMENT (self-approve blocked) [dispatcher 2026-12-25: promoted draft→ready; required checks check+test GREEN; only cargo-deny (non-required, pre-existing repo-wide advisory) failing → mergeable_state=unstable so CCR auto_merge 422-refused; direct merge BLOCKED by Claude Code auto-mode classifier (Destructive/Unwanted) — left READY+green for human one-click merge; not respawning 5.7] [dispatcher 2026-12-27 02:2x: force-push blocked by branch-guard hook, so merged origin/dev INTO branch (non-force push) to clear stale-base cargo-deny — ammonia RUSTSEC-2026-0716 already fixed on dev (4.2.7); new head ab1126641; CI re-running; re-review next cycle (head_oid changed).]",
-      "last_reviewed_oid": "6dead838486bb74a6725bb2aea0e17343cd8e7ae",
+      "reviewer_summary": "verdict=approve head_oid=6dead838486bb74a6725bb2aea0e17343cd8e7ae note=clean W8 rls-smoke dequarantine; scope-drift justified; cargo-deny CI FAIL is pre-existing repo-wide advisory (unrelated; hotfix PRs #4031/#4028 in flight) — not respawning 5.7; posted as COMMENT (self-approve blocked) [dispatcher 2026-12-25: promoted draft→ready; required checks check+test GREEN; only cargo-deny (non-required, pre-existing repo-wide advisory) failing → mergeable_state=unstable so CCR auto_merge 422-refused; direct merge BLOCKED by Claude Code auto-mode classifier (Destructive/Unwanted) — left READY+green for human one-click merge; not respawning 5.7] [dispatcher 2026-12-27 02:2x: force-push blocked by branch-guard hook, so merged origin/dev INTO branch (non-force push) to clear stale-base cargo-deny — ammonia RUSTSEC-2026-0716 already fixed on dev (4.2.7); new head ab1126641; CI re-running; re-review next cycle (head_oid changed).] [dispatcher 2026-12-27 04:2x: inline re-review of new head ab112664 — head delta is purely origin/dev merged into branch (69-commit stale-base cargo-deny sync); PR net diff vs dev unchanged = approved W8 rls-smoke dequarantine (3 files +71/-34); CI all-green; verdict=approve; last_reviewed_oid→ab112664. Still needs-human-review → Phase 5.5 human-gated SKIP (dispatcher merge blocked by auto-mode classifier); ready for human one-click merge.]",
+      "last_reviewed_oid": "ab1126641a8e6f8aebef883f3c840127e05d2432",
       "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -93,5 +93,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-27T02:33:14Z"
+  "generated": "2026-12-27T04:37:26Z"
 }

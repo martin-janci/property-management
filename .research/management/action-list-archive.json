@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-27T00:39:28Z",
+  "archived_at": "2026-12-27T04:33:33Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -5812,6 +5812,26 @@
         "merged_at": "2026-11-12T04:27:10Z",
         "at": "2026-11-12T06:25:56Z"
       }
+    },
+    {
+      "id": "code-review-api-core-rls-context-pool-leak",
+      "action": "api core rls context pool leak",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=3 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 3,
+        "vector": "bug",
+        "generated": ""
+      },
+      "resolved_by": "PR #4285",
+      "resolved_at": "2026-12-27"
     },
     {
       "id": "code-review-api-core-rls-context-pool-not-conn",
