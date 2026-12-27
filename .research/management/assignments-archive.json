@@ -4099,6 +4099,28 @@
       "merge_attempted_at": "2026-11-27T16:35:06Z"
     },
     {
+      "task_id": "code-review-api-core-accounting-confirm-no-tx",
+      "branch": "auto-impl/code-review-api-core-accounting-confirm-9e8b21a0",
+      "status": "failed",
+      "claimed_at": "2026-12-27T14:34:31Z",
+      "last_updated": "2026-12-27T14:40:48Z",
+      "status_changed_at": "2026-12-27T14:40:48Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=false-positive: accounting confirm_match already fully transactional (begin/commit + FOR UPDATE locks), lives in api-server not api-core; no fix needed, closed already-safe; no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-accounting-currency-blind-match",
       "branch": "auto-impl/code-review-api-core-accounting-currency-9543b7a3",
       "status": "merged",
@@ -52347,5 +52369,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-27T10:34:47Z"
+  "archived_at": "2026-12-27T14:41:51Z"
 }
