@@ -75,15 +75,15 @@
       "branch": "auto-impl/code-review-api-core-rls-context-pool-le-39ce4e80",
       "status": "review",
       "claimed_at": "2026-12-26T20:33:35Z",
-      "last_updated": "2026-12-27T00:31:04Z",
+      "last_updated": "2026-12-27T00:40:15Z",
       "status_changed_at": "2026-12-27T00:31:04Z",
       "pr_number": 4285,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4285",
       "merged_at": null,
       "specialist": null,
       "implementer_summary": null,
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
+      "reviewer_summary": "verdict=approve head_oid=0527fb97aa1742e0f0f2e70b8e4ed5a5f2683fc4 note=rls-release-discard-correct; all 3 extractor release() paths route through clear_or_discard (matches RlsGuard::release); IG3 test release_discards_connection_on_failed_clear genuine; no scope-drift, reuses existing primitive; posted COMMENT review (id 6518250213, self-approve 422-blocked) [dispatcher 2026-12-27 00:40: approved; PR draft + 4 test-shards in_progress -> CI-pending, not merging this cycle; bot COMMENT-only review means reviewDecision!=APPROVED so merge still human-gated (#3215)]",
+      "last_reviewed_oid": "0527fb97aa1742e0f0f2e70b8e4ed5a5f2683fc4",
       "scope_drift": null,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -93,5 +93,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-27T00:39:09Z"
+  "generated": "2026-12-27T00:40:15Z"
 }
