@@ -802,4 +802,259 @@ mod tests {
             .expect("fresh connection must be usable");
         assert_eq!(ok, 1);
     }
+
+    // -----------------------------------------------------------------------
+    // Drop-fallback (`spawn_clear_context`) coverage
+    // -----------------------------------------------------------------------
+    //
+    // PR #4285 hardened the explicit `release()` path (covered by
+    // `release_discards_connection_on_failed_clear` above) so a failed clear
+    // discards the connection instead of recycling an elevated one. The Drop
+    // impl is the *fallback* for the case where a handler never reaches
+    // `release().await` — a request that panics, is cancelled, or is aborted
+    // mid-flight. In that case `Drop` cannot await, so it hands the connection
+    // to `db::tenant_context::spawn_clear_context`, a detached Tokio task that
+    // runs the same `clear_or_discard` primitive off the (now-gone) request's
+    // future.
+    //
+    // These tests exercise that fallback end-to-end on the real `RlsConnection`
+    // extractor, which is why they live in the module's `#[cfg(test)]` block
+    // (the struct's fields are private, so an external integration test cannot
+    // construct one in an elevated context). They assert the security
+    // invariant the task calls for: on panic / cancel / abort, no RLS context
+    // (super-admin, org, or user) bleeds onto the pooled connection the next
+    // request checks out.
+
+    /// Read a session GUC; `None` when unset or empty (both mean "not set").
+    async fn read_guc(pool: &sqlx::PgPool, name: &str) -> Option<String> {
+        let raw: Option<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT current_setting('{name}', true)"
+        )))
+        .fetch_one(pool)
+        .await
+        .expect("read_guc query");
+        raw.filter(|s| !s.is_empty())
+    }
+
+    fn super_admin_falsy(v: Option<&str>) -> bool {
+        v.map(|s| s.is_empty() || s == "false" || s == "off" || s == "0")
+            .unwrap_or(true)
+    }
+
+    /// Open a `max_connections = 1` pool against the same isolated test DB so we
+    /// can observe whether one specific physical connection is recycled or
+    /// discarded.
+    async fn single_conn_pool(pool: &sqlx::PgPool) -> sqlx::PgPool {
+        use sqlx::postgres::PgPoolOptions;
+        let opts = (*pool.connect_options()).clone();
+        PgPoolOptions::new()
+            .max_connections(1)
+            .test_before_acquire(false)
+            .connect_with(opts)
+            .await
+            .expect("open single-connection pool")
+    }
+
+    /// Happy-path Drop fallback: an `RlsConnection` placed into super-admin
+    /// context that is dropped **without** `release()` (the panic/cancel path)
+    /// must still have its context scrubbed by the `spawn_clear_context`
+    /// cleanup task before the connection is reused.
+    ///
+    /// On a single-connection pool we drop the guard, yield so the detached
+    /// cleanup task runs, then assert the recycled connection carries no
+    /// super-admin / org / user context.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn drop_without_release_clears_context_via_spawn(pool: sqlx::PgPool) {
+        let single = single_conn_pool(&pool).await;
+
+        let tenant_id = Uuid::new_v4();
+        let user_id = Uuid::new_v4();
+
+        // Acquire the one connection and place it into super-admin context.
+        let mut conn = single.acquire().await.expect("acquire conn");
+        db::tenant_context::set_request_context(&mut *conn, Some(tenant_id), Some(user_id), true)
+            .await
+            .expect("set super-admin context");
+
+        // Wrap it and drop WITHOUT release() — the Drop impl must spawn the
+        // clear task. (`released: false` so Drop takes the fallback branch.)
+        let rls = RlsConnection {
+            conn: Some(conn),
+            tenant_id,
+            user_id,
+            role: TenantRole::SuperAdmin,
+            released: false,
+        };
+        drop(rls);
+
+        // Let the detached cleanup task run before we re-acquire.
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+
+        // The connection must be back in the pool, scrubbed clean.
+        assert_eq!(
+            single.size(),
+            1,
+            "a cleanly-scrubbed connection must be recycled by the Drop fallback"
+        );
+        assert!(
+            super_admin_falsy(read_guc(&single, "app.is_super_admin").await.as_deref()),
+            "super-admin context must be cleared after Drop fallback"
+        );
+        assert!(
+            read_guc(&single, "app.current_org_id").await.is_none(),
+            "org context must be cleared after Drop fallback"
+        );
+        assert!(
+            read_guc(&single, "app.current_user_id").await.is_none(),
+            "user context must be cleared after Drop fallback"
+        );
+
+        // And the recycled connection is usable.
+        let ok: i32 = sqlx::query_scalar("SELECT 1")
+            .fetch_one(&single)
+            .await
+            .expect("recycled connection must be usable");
+        assert_eq!(ok, 1);
+    }
+
+    /// Drop fallback on a poisoned connection — the panic/abort-mid-query race.
+    ///
+    /// If a request is aborted while its transaction is in a broken state, the
+    /// `spawn_clear_context` task's `clear_request_context` will itself fail
+    /// ("current transaction is aborted"). The connection may still carry the
+    /// RLS-bypassing super-admin context, so the Drop fallback must **discard**
+    /// it (via `clear_or_discard`), never recycle it.
+    ///
+    /// This mirrors `release_discards_connection_on_failed_clear` but routes
+    /// through `Drop` → `spawn_clear_context` instead of the explicit
+    /// `release()` call.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn drop_fallback_discards_connection_on_failed_clear(pool: sqlx::PgPool) {
+        use sqlx::Executor;
+
+        let single = single_conn_pool(&pool).await;
+
+        let tenant_id = Uuid::new_v4();
+        let user_id = Uuid::new_v4();
+
+        // Acquire, enter super-admin context, then poison the session with an
+        // aborted transaction so the clear the cleanup task runs will fail.
+        let mut conn = single.acquire().await.expect("acquire conn");
+        db::tenant_context::set_request_context(&mut *conn, Some(tenant_id), Some(user_id), true)
+            .await
+            .expect("set super-admin context");
+        (&mut *conn).execute("BEGIN").await.expect("begin txn");
+        assert!(
+            (&mut *conn).execute("SELECT 1 / 0").await.is_err(),
+            "division by zero must error and abort the transaction"
+        );
+
+        // Drop WITHOUT release() — simulates a cancelled/panicked request whose
+        // connection is left in a broken state. The spawned clear fails, so the
+        // tainted connection must be detached + closed, NOT recycled.
+        let rls = RlsConnection {
+            conn: Some(conn),
+            tenant_id,
+            user_id,
+            role: TenantRole::SuperAdmin,
+            released: false,
+        };
+        drop(rls);
+
+        // Let the detached cleanup task run.
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+
+        assert_eq!(
+            single.size(),
+            0,
+            "connection whose RLS-context clear failed must be discarded by the \
+             Drop fallback, not returned to the pool"
+        );
+
+        // Next acquire opens a FRESH connection: no super-admin context, usable.
+        assert!(
+            super_admin_falsy(read_guc(&single, "app.is_super_admin").await.as_deref()),
+            "fresh connection after discard must not carry super-admin context"
+        );
+        let ok: i32 = sqlx::query_scalar("SELECT 1")
+            .fetch_one(&single)
+            .await
+            .expect("fresh connection must be usable");
+        assert_eq!(ok, 1);
+    }
+
+    /// The literal "race between request cancel and `tenant_context::clear`":
+    /// an in-flight request holds an `RlsConnection` in super-admin context and
+    /// is **cancelled** (its task aborted) before it can call `release()`.
+    ///
+    /// Aborting the task drops its future — and with it the `RlsConnection` —
+    /// which fires the Drop fallback. The cleanup task that `spawn_clear_context`
+    /// detaches must survive the cancellation of the request task and scrub the
+    /// connection before it is reused, so no context bleeds to the pool.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn request_cancel_race_drop_clears_context(pool: sqlx::PgPool) {
+        let single = single_conn_pool(&pool).await;
+
+        let tenant_id = Uuid::new_v4();
+        let user_id = Uuid::new_v4();
+
+        let pool_in_task = single.clone();
+        // Signals the guard is live and the task is parked, so the abort below
+        // genuinely races a mid-flight request rather than setup code.
+        let (ready_tx, ready_rx) = tokio::sync::oneshot::channel::<()>();
+
+        let handle = tokio::spawn(async move {
+            let mut conn = pool_in_task.acquire().await.expect("acquire conn");
+            db::tenant_context::set_request_context(
+                &mut *conn,
+                Some(tenant_id),
+                Some(user_id),
+                true,
+            )
+            .await
+            .expect("set super-admin context");
+
+            let _rls = RlsConnection {
+                conn: Some(conn),
+                tenant_id,
+                user_id,
+                role: TenantRole::SuperAdmin,
+                released: false,
+            };
+
+            // Request is now "in flight" holding the guard. Park forever; the
+            // test aborts us, dropping `_rls` and firing the Drop fallback.
+            let _ = ready_tx.send(());
+            std::future::pending::<()>().await;
+        });
+
+        ready_rx.await.expect("task should signal readiness");
+
+        // Cancel the in-flight request.
+        handle.abort();
+        assert!(handle.await.is_err(), "aborted task must not complete");
+
+        // Let the detached spawn_clear_context cleanup task run.
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+
+        // No context may have leaked onto the pooled connection.
+        assert!(
+            super_admin_falsy(read_guc(&single, "app.is_super_admin").await.as_deref()),
+            "super-admin context must not leak after a cancelled request"
+        );
+        assert!(
+            read_guc(&single, "app.current_org_id").await.is_none(),
+            "org context must not leak after a cancelled request"
+        );
+        assert!(
+            read_guc(&single, "app.current_user_id").await.is_none(),
+            "user context must not leak after a cancelled request"
+        );
+
+        let ok: i32 = sqlx::query_scalar("SELECT 1")
+            .fetch_one(&single)
+            .await
+            .expect("pool must still serve a usable connection after cancel");
+        assert_eq!(ok, 1);
+    }
 }
