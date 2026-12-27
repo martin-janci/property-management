@@ -3,6 +3,17 @@
 //! These tests run on every PR to catch basic RLS regressions quickly.
 //! For comprehensive testing, see `rls_penetration_tests.rs` (runs weekly).
 //!
+//! De-quarantine (quarantine burn-down, slice-plan W8): the three core smoke
+//! tests (`smoke_test_cross_tenant_isolation`, `smoke_test_null_context_blocks_access`,
+//! `smoke_test_context_clearing`) are no longer `#[ignore]`d. They self-gate via
+//! `TestDb::connect_gated()` — a no-op when `TEST_DATABASE_URL` is unset (the
+//! default sharded `test` job) and real RLS-enforced work in the dedicated
+//! `rls-smoke-test` lane, which points `TEST_DATABASE_URL` at the non-superuser
+//! `rls_test_runner` role. Their `.github/quarantine/registry.toml` rows were
+//! deleted. `smoke_test_phase0_rls_cross_tenant_isolation` stays `#[ignore]`d
+//! (and `--skip`ped in the lane): it surfaces pre-existing legacy-policy schema
+//! gaps (rfqs, etc.) tracked as Phase-0-followup, so its registry row is kept.
+//!
 //! Schema mapping (kept here so the test stays in sync with migration drift):
 //! - `buildings`     → columns are `street`, `city`, `postal_code`, `country`
 //!   (NOT `address_line1`; that name was used by an earlier migration that
@@ -42,6 +53,30 @@ impl TestDb {
         // step for the exact role/grants.
 
         Ok(Self { pool })
+    }
+
+    /// Self-gating connect for the gated RLS integration-test lane.
+    ///
+    /// Returns `None` when `TEST_DATABASE_URL` is unset, so the de-quarantined
+    /// smoke tests no-op (pass trivially) in the sharded `test` job — which
+    /// runs every non-`#[ignore]`d test via nextest and does NOT set
+    /// `TEST_DATABASE_URL`. The dedicated `rls-smoke-test` lane in
+    /// `.github/workflows/backend.yml` sets it to the non-superuser
+    /// `rls_test_runner` role against a freshly-migrated Postgres, where they
+    /// do real RLS-enforced work. Mirrors `repository_tests::TestDb::connect_gated`
+    /// (the pg-integration-lane self-gate) and the REDIS_URL self-gate used by
+    /// the Redis lane (issue #681).
+    async fn connect_gated() -> Option<Self> {
+        let database_url = std::env::var("TEST_DATABASE_URL").ok()?;
+
+        let pool = PgPoolOptions::new()
+            .max_connections(1)
+            .acquire_timeout(Duration::from_secs(5))
+            .connect(&database_url)
+            .await
+            .expect("connect to TEST_DATABASE_URL");
+
+        Some(Self { pool })
     }
 
     async fn set_request_context(
@@ -171,11 +206,11 @@ impl TestDb {
 
 /// Core smoke test: Verify tenant A cannot see tenant B's buildings
 #[tokio::test]
-#[ignore = "requires database with migrations; run with --ignored"]
 async fn smoke_test_cross_tenant_isolation() {
-    let db = TestDb::new()
-        .await
-        .expect("Failed to connect to test database");
+    let Some(db) = TestDb::connect_gated().await else {
+        eprintln!("TEST_DATABASE_URL unset — skipping (runs in the rls-smoke-test lane)");
+        return;
+    };
     db.cleanup().await;
 
     // ALL setup runs as super-admin so RLS-enforced trigger inserts succeed.
@@ -305,11 +340,11 @@ async fn smoke_test_cross_tenant_isolation() {
 
 /// Smoke test: Verify no context means no data access
 #[tokio::test]
-#[ignore = "requires database with migrations; run with --ignored"]
 async fn smoke_test_null_context_blocks_access() {
-    let db = TestDb::new()
-        .await
-        .expect("Failed to connect to test database");
+    let Some(db) = TestDb::connect_gated().await else {
+        eprintln!("TEST_DATABASE_URL unset — skipping (runs in the rls-smoke-test lane)");
+        return;
+    };
     db.cleanup().await;
 
     // Setup runs as super-admin so the `create_default_roles` trigger that
@@ -360,11 +395,11 @@ async fn smoke_test_null_context_blocks_access() {
 
 /// Smoke test: Verify context clearing works
 #[tokio::test]
-#[ignore = "requires database with migrations; run with --ignored"]
 async fn smoke_test_context_clearing() {
-    let db = TestDb::new()
-        .await
-        .expect("Failed to connect to test database");
+    let Some(db) = TestDb::connect_gated().await else {
+        eprintln!("TEST_DATABASE_URL unset — skipping (runs in the rls-smoke-test lane)");
+        return;
+    };
     db.cleanup().await;
 
     // Setup runs as super-admin so the `create_default_roles` trigger that

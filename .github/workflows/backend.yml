@@ -749,10 +749,21 @@ jobs:
         # and use a `Smoke%` wildcard for cleanup. Running them in parallel
         # causes one test's cleanup to wipe rows the next test just inserted,
         # producing mismatched counts and false-positive isolation failures.
-        # Skip `smoke_test_phase0_rls_cross_tenant_isolation` — it surfaces
-        # pre-existing schema issues across legacy policies (rfqs, etc.) that
-        # predate Phase 0 and are tracked as Phase-0-followup cleanup work.
-        run: cargo test --test rls_smoke_tests -- --ignored --skip smoke_test_phase0_rls_cross_tenant_isolation --nocapture --test-threads=1
+        #
+        # No `--ignored`: the three core smoke tests were de-quarantined
+        # (quarantine burn-down, slice-plan W8) — their `#[ignore]` was removed
+        # and their registry rows deleted. They now self-gate via
+        # `TestDb::connect_gated()` (no-op when `TEST_DATABASE_URL` is unset, as
+        # in the default sharded `test` job; real work here where it points at
+        # the non-superuser `rls_test_runner` role). Dropping `--ignored` is what
+        # makes this lane run them now that they are ordinary tests.
+        #
+        # Skip `smoke_test_phase0_rls_cross_tenant_isolation` — it stays
+        # `#[ignore]`d (so it would not run without `--ignored` anyway; the skip
+        # is kept belt-and-braces). It surfaces pre-existing schema issues across
+        # legacy policies (rfqs, etc.) that predate Phase 0 and are tracked as
+        # Phase-0-followup cleanup work.
+        run: cargo test --test rls_smoke_tests -- --skip smoke_test_phase0_rls_cross_tenant_isolation --nocapture --test-threads=1
 
   # Gated Postgres integration-test lane — resumes the release-248 quarantine
   # burn-down for the pm-backend `needs-postgres` wave

@@ -77,24 +77,15 @@ owner = "pm-backend"
 due = "2027-02-19"
 reason = "requires Postgres RLS test database; run serially with --ignored --test-threads=1"
 
-[[quarantine]]
-test = "backend/crates/db/tests/rls_smoke_tests.rs::smoke_test_context_clearing"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires database with migrations; run with --ignored"
-
-[[quarantine]]
-test = "backend/crates/db/tests/rls_smoke_tests.rs::smoke_test_cross_tenant_isolation"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires database with migrations; run with --ignored"
-
-[[quarantine]]
-test = "backend/crates/db/tests/rls_smoke_tests.rs::smoke_test_null_context_blocks_access"
-owner = "pm-backend"
-due = "2027-02-19"
-reason = "requires database with migrations; run with --ignored"
-
+# rls_smoke_tests.rs: the 3 core smoke tests (smoke_test_cross_tenant_isolation,
+# smoke_test_null_context_blocks_access, smoke_test_context_clearing) were
+# de-quarantined into the backend.yml `rls-smoke-test` lane (slice-plan W8).
+# They assert RLS *filtering* under a non-superuser role, so they run in the
+# non-superuser `rls_test_runner` lane (NOT the superuser pg-integration-lane,
+# which bypasses RLS). Their `#[ignore]` was removed, they self-gate on
+# `TEST_DATABASE_URL` (no-op in the default lane), and these rows were deleted.
+# smoke_test_phase0_rls_cross_tenant_isolation stays quarantined below: it
+# surfaces legacy-policy schema gaps (rfqs, etc.) and is `--skip`ped in the lane.
 [[quarantine]]
 test = "backend/crates/db/tests/rls_smoke_tests.rs::smoke_test_phase0_rls_cross_tenant_isolation"
 owner = "pm-backend"
