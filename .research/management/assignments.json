@@ -11,8 +11,8 @@
       "pr_url": "https://github.com/martin-janci/property-management/pull/4215",
       "merged_at": null,
       "specialist": "rust-backend",
-      "implementer_summary": "[dispatcher 12-19: branch missing after 232m (>120m grace); sandbox-reclaim re-spawn #1] [dispatcher 12-19 12:2x: reclaim #1 succeeded — branch+PR #4215 exist; linked, in-progress→review (re-review pending: no GH-write this session)]",
-      "reviewer_summary": "verdict=approve head_oid=bd59971e22a36efbde391443e23165b8a2570b7d note=keyset on (published_at,id) tuple verified correct; fixes real cap+tie data-loss bug; regression test IG3-valid; CI all-green; posted COMMENT review (self-approve 422-blocked) [dispatcher 12-19 first review] [dispatcher 2026-12-19 16:24: approved+green+clean; merge auto-mode-blocked (Undermining Oversight) — ref #3215] [dispatcher 2026-12-19 20:24: auto-rebase attempt #1 -> rebased=false, non-mechanical conflict in saved_search_watermark_advance_tests.rs (overlaps merged #4214); stays review, needs manual/implementer rebase]",
+      "implementer_summary": "[dispatcher 12-19: branch missing after 232m (>120m grace); sandbox-reclaim re-spawn #1] [dispatcher 12-19 12:2x: reclaim #1 succeeded \u2014 branch+PR #4215 exist; linked, in-progress\u2192review (re-review pending: no GH-write this session)]",
+      "reviewer_summary": "verdict=approve head_oid=bd59971e22a36efbde391443e23165b8a2570b7d note=keyset on (published_at,id) tuple verified correct; fixes real cap+tie data-loss bug; regression test IG3-valid; CI all-green; posted COMMENT review (self-approve 422-blocked) [dispatcher 12-19 first review] [dispatcher 2026-12-19 16:24: approved+green+clean; merge auto-mode-blocked (Undermining Oversight) \u2014 ref #3215] [dispatcher 2026-12-19 20:24: auto-rebase attempt #1 -> rebased=false, non-mechanical conflict in saved_search_watermark_advance_tests.rs (overlaps merged #4214); stays review, needs manual/implementer rebase]",
       "last_reviewed_oid": "bd59971e22a36efbde391443e23165b8a2570b7d",
       "scope_drift": false,
       "code_reuse_warn": null,
@@ -35,7 +35,7 @@
       "pr_url": "https://github.com/martin-janci/property-management/pull/4245",
       "merged_at": null,
       "specialist": "react-native",
-      "implementer_summary": "pr=4245 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=cascade-drop offline edits when parent CREATE 4xx-rejected; IG3 two-commit TDD proof; VERIFY OK 1476 tests; scope_drift owner-mapping only [dispatcher 2026-12-21: Phase 5.7 respawn round 1 — CI red (frontend 2s-fail + Test Workspace Packages); branch 5 behind dev, likely stale-base; rebase+re-verify]",
+      "implementer_summary": "pr=4245 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=cascade-drop offline edits when parent CREATE 4xx-rejected; IG3 two-commit TDD proof; VERIFY OK 1476 tests; scope_drift owner-mapping only [dispatcher 2026-12-21: Phase 5.7 respawn round 1 \u2014 CI red (frontend 2s-fail + Test Workspace Packages); branch 5 behind dev, likely stale-base; rebase+re-verify]",
       "reviewer_summary": "verdict=approve cascade-drop logic correct; scope-drift justified; CI green (re-review at 2b37d7a); posted as COMMENT (self-approve blocked) [dispatcher 2026-12-21 12:2x: auto-rebase attempt #1 -> rebased=false; NON-mechanical conflict in frontend/apps/mobile/src/hooks/useOfflineSupport.test.ts (test file, not in mechanical set); stays review, needs implementer/human rebase] [dispatcher 2026-12-21 20:40: auto-rebase attempt #2 -> rebased=false; non-mechanical add/add conflict in useOfflineSupport.test.ts (two distinct it() cases, test logic outside mechanical set); needs implementer/human rebase; note #4249 also touches this test file] [dispatcher 2026-12-22: auto-rebase attempt #3 -> rebased=false; non-mechanical add/add conflict in useOfflineSupport.test.ts (test file, not in mechanical set); rebase_attempts=3 exhausted -> next run escalates to quarantine + needs-human-review + from-stalled-pr issue] [dispatcher 2026-12-22: 3rd mechanical rebase confirmed non-mechanical test conflict; quarantined + needs-human-review label + from-stalled-pr issue #4254]",
       "last_reviewed_oid": "2b37d7a773ecc80f173ab4c7dba2a5d14e2d98ce",
       "scope_drift": true,
@@ -46,7 +46,7 @@
       "fix_rounds": 1,
       "merge_attempted_at": null,
       "quarantined_at": "2026-12-22T08:37:03Z",
-      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in frontend/apps/mobile/src/hooks/useOfflineSupport.test.ts — needs manual rebase (issue #4254)"
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in frontend/apps/mobile/src/hooks/useOfflineSupport.test.ts \u2014 needs manual rebase (issue #4254)"
     },
     {
       "task_id": "pm-scrum-master-quarantine-batch-burn-pg-integration-lane",
@@ -60,7 +60,7 @@
       "merged_at": null,
       "specialist": "rust-backend",
       "implementer_summary": "pr=4261 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=de-quarantined 3 rls_smoke tests into non-superuser rls-smoke lane; db crate verified green vs real PG16; gate's 2 other FAILs env-only in untouched crates; draft PR #4261 [rebase clean but force-push blocked by branch-guard.sh master-substring bug; worktree 57ccf3ee ready]",
-      "reviewer_summary": "verdict=approve head_oid=6dead838486bb74a6725bb2aea0e17343cd8e7ae note=clean W8 rls-smoke dequarantine; scope-drift justified; cargo-deny CI FAIL is pre-existing repo-wide advisory (unrelated; hotfix PRs #4031/#4028 in flight) — not respawning 5.7; posted as COMMENT (self-approve blocked) [dispatcher 2026-12-25: promoted draft→ready; required checks check+test GREEN; only cargo-deny (non-required, pre-existing repo-wide advisory) failing → mergeable_state=unstable so CCR auto_merge 422-refused; direct merge BLOCKED by Claude Code auto-mode classifier (Destructive/Unwanted) — left READY+green for human one-click merge; not respawning 5.7] [dispatcher 2026-12-27 02:2x: force-push blocked by branch-guard hook, so merged origin/dev INTO branch (non-force push) to clear stale-base cargo-deny — ammonia RUSTSEC-2026-0716 already fixed on dev (4.2.7); new head ab1126641; CI re-running; re-review next cycle (head_oid changed).] [dispatcher 2026-12-27 04:2x: inline re-review of new head ab112664 — head delta is purely origin/dev merged into branch (69-commit stale-base cargo-deny sync); PR net diff vs dev unchanged = approved W8 rls-smoke dequarantine (3 files +71/-34); CI all-green; verdict=approve; last_reviewed_oid→ab112664. Still needs-human-review → Phase 5.5 human-gated SKIP (dispatcher merge blocked by auto-mode classifier); ready for human one-click merge.]",
+      "reviewer_summary": "verdict=approve head_oid=6dead838486bb74a6725bb2aea0e17343cd8e7ae note=clean W8 rls-smoke dequarantine; scope-drift justified; cargo-deny CI FAIL is pre-existing repo-wide advisory (unrelated; hotfix PRs #4031/#4028 in flight) \u2014 not respawning 5.7; posted as COMMENT (self-approve blocked) [dispatcher 2026-12-25: promoted draft\u2192ready; required checks check+test GREEN; only cargo-deny (non-required, pre-existing repo-wide advisory) failing \u2192 mergeable_state=unstable so CCR auto_merge 422-refused; direct merge BLOCKED by Claude Code auto-mode classifier (Destructive/Unwanted) \u2014 left READY+green for human one-click merge; not respawning 5.7] [dispatcher 2026-12-27 02:2x: force-push blocked by branch-guard hook, so merged origin/dev INTO branch (non-force push) to clear stale-base cargo-deny \u2014 ammonia RUSTSEC-2026-0716 already fixed on dev (4.2.7); new head ab1126641; CI re-running; re-review next cycle (head_oid changed).] [dispatcher 2026-12-27 04:2x: inline re-review of new head ab112664 \u2014 head delta is purely origin/dev merged into branch (69-commit stale-base cargo-deny sync); PR net diff vs dev unchanged = approved W8 rls-smoke dequarantine (3 files +71/-34); CI all-green; verdict=approve; last_reviewed_oid\u2192ab112664. Still needs-human-review \u2192 Phase 5.5 human-gated SKIP (dispatcher merge blocked by auto-mode classifier); ready for human one-click merge.]",
       "last_reviewed_oid": "ab1126641a8e6f8aebef883f3c840127e05d2432",
       "scope_drift": true,
       "code_reuse_warn": null,
@@ -75,15 +75,15 @@
       "branch": "auto-impl/pm-security-audit-rls-drop-path-clear-co-01c9751f",
       "status": "review",
       "claimed_at": "2026-12-27T04:34:07Z",
-      "last_updated": "2026-12-27T04:46:50Z",
+      "last_updated": "2026-12-27T06:32:44Z",
       "status_changed_at": "2026-12-27T04:46:50Z",
       "pr_number": 4286,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4286",
       "merged_at": null,
       "specialist": "rust-backend",
       "implementer_summary": "pr=4286 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=added 3 Drop-fallback (spawn_clear_context) tests on RlsConnection covering request-cancel/panic/abort RLS-leak; test-only (fix predates in #4285); fmt+clippy api-core --all-targets green; DB-backed sqlx::test run deferred to CI backend.yml (cloud mode, no PG/ppt-bridge) hence draft",
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
+      "reviewer_summary": "verdict=approve head_oid=5e590c02e0cd7ad98fb51060d9a9e0eadcbd338e note=test-only RLS Drop-fallback (spawn_clear_context) coverage; 3 #[sqlx::test] cases incl request-cancel race; CI green (test/pg-integration/rls-smoke/security/fmt-clippy/check); no scope-drift; code_reuse=none; posted as COMMENT (self-approve 422-blocked); review id 6519677310 [dispatcher 2026-12-27 06:2x: approved but UNMERGEABLE BY DISPATCHER \u2014 draft + COMMENT-review (no APPROVED reviewDecision) + auto-mode oversight classifier blocks self-merge; needs human approve+merge; merge-wedge tracked in #3215]",
+      "last_reviewed_oid": "5e590c02e0cd7ad98fb51060d9a9e0eadcbd338e",
       "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -93,5 +93,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-27T04:47:36Z"
+  "generated": "2026-12-27T06:32:44Z"
 }
