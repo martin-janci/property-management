@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-27T16:48:15Z",
+  "archived_at": "2026-12-27T18:33:56Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4555,6 +4555,31 @@
         "generated": "2026-10-01"
       },
       "last_updated": "2026-12-17T18:42:04Z"
+    },
+    {
+      "id": "code-review-api-core-authz-fail-open-guest",
+      "action": "api core authz fail open guest",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-12-27T18:26:36Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4291,
+        "merged_at": "2026-12-27T16:47:02Z",
+        "at": "2026-12-27T18:26:36Z"
+      }
     },
     {
       "id": "code-review-api-core-bg-workers-unsupervised",
