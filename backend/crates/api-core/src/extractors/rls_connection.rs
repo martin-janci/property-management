@@ -1057,4 +1057,196 @@ mod tests {
             .expect("pool must still serve a usable connection after cancel");
         assert_eq!(ok, 1);
     }
+
+    // -----------------------------------------------------------------------
+    // Happy-path explicit `release()` (clear SUCCEEDS -> recycle, not discard)
+    // -----------------------------------------------------------------------
+    //
+    // PR #4285 routed every extractor's `release()` through the shared
+    // `clear_or_discard` primitive. `release_discards_connection_on_failed_clear`
+    // above pins the FAILING branch (discard). The tests below pin the
+    // complementary — and far more common — SUCCESS branch for all three
+    // extractors: a healthy connection whose RLS-context clear succeeds must be
+    // scrubbed of context (super-admin / org / user / global-read) and RETURNED
+    // to the pool for reuse, never discarded. `SimpleRlsConnection` and
+    // `HostRlsConnection` had no `release()` coverage at all before this.
+
+    /// Happy-path `release()` on [`RlsConnection`]: the explicit-release mirror
+    /// of `release_discards_connection_on_failed_clear`. On a healthy connection
+    /// the clear SUCCEEDS, so `clear_or_discard` must reset the RLS context and
+    /// return the connection to the pool (`size() == 1`) rather than discard it.
+    /// Also pins `release()` idempotency — a second call is a harmless no-op.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn release_success_clears_context_and_recycles(pool: sqlx::PgPool) {
+        let single = single_conn_pool(&pool).await;
+
+        let tenant_id = Uuid::new_v4();
+        let user_id = Uuid::new_v4();
+
+        // Acquire the one connection and place it into super-admin context.
+        let mut conn = single.acquire().await.expect("acquire conn");
+        db::tenant_context::set_request_context(&mut *conn, Some(tenant_id), Some(user_id), true)
+            .await
+            .expect("set super-admin context");
+
+        // Wrap and release(): the clear succeeds, so the connection must be
+        // scrubbed and recycled. A second release() must be a no-op.
+        let mut rls = RlsConnection {
+            conn: Some(conn),
+            tenant_id,
+            user_id,
+            role: TenantRole::SuperAdmin,
+            released: false,
+        };
+        rls.release().await;
+        rls.release().await; // idempotent: must not panic or re-touch the pool
+
+        // The healthy connection was recycled, not discarded.
+        assert_eq!(
+            single.size(),
+            1,
+            "a connection whose RLS-context clear succeeded on release() must be \
+             recycled, not discarded"
+        );
+
+        // ...and it carries no residual RLS context.
+        assert!(
+            super_admin_falsy(read_guc(&single, "app.is_super_admin").await.as_deref()),
+            "super-admin context must be cleared after successful release()"
+        );
+        assert!(
+            read_guc(&single, "app.current_org_id").await.is_none(),
+            "org context must be cleared after successful release()"
+        );
+        assert!(
+            read_guc(&single, "app.current_user_id").await.is_none(),
+            "user context must be cleared after successful release()"
+        );
+
+        // The recycled connection is usable.
+        let ok: i32 = sqlx::query_scalar("SELECT 1")
+            .fetch_one(&single)
+            .await
+            .expect("recycled connection must be usable");
+        assert_eq!(ok, 1);
+    }
+
+    /// [`SimpleRlsConnection::release()`] carries the SAME clear-or-discard
+    /// discipline as [`RlsConnection::release()`] (PR #4285) but had no test.
+    /// Pin the happy path: a successful clear resets the RLS context and recycles
+    /// the connection.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn simple_rls_release_success_clears_context_and_recycles(pool: sqlx::PgPool) {
+        let single = single_conn_pool(&pool).await;
+
+        let tenant_id = Uuid::new_v4();
+        let user_id = Uuid::new_v4();
+
+        let mut conn = single.acquire().await.expect("acquire conn");
+        db::tenant_context::set_request_context(&mut *conn, Some(tenant_id), Some(user_id), true)
+            .await
+            .expect("set super-admin context");
+
+        let mut rls = SimpleRlsConnection {
+            conn: Some(conn),
+            tenant_id,
+            user_id,
+            role: TenantRole::SuperAdmin,
+            released: false,
+        };
+        rls.release().await;
+
+        assert_eq!(
+            single.size(),
+            1,
+            "SimpleRlsConnection must recycle a successfully-cleared connection"
+        );
+        assert!(
+            super_admin_falsy(read_guc(&single, "app.is_super_admin").await.as_deref()),
+            "super-admin context must be cleared after SimpleRlsConnection::release()"
+        );
+        assert!(
+            read_guc(&single, "app.current_org_id").await.is_none(),
+            "org context must be cleared after SimpleRlsConnection::release()"
+        );
+        assert!(
+            read_guc(&single, "app.current_user_id").await.is_none(),
+            "user context must be cleared after SimpleRlsConnection::release()"
+        );
+    }
+
+    /// [`HostRlsConnection::release()`] on a PlatformHost (Phase 4) connection.
+    /// `clear_request_context` (migration 00136) also resets `app.global_read`,
+    /// so the single `release()` call must scrub BOTH the tenant trio and the
+    /// global-read flag, then recycle the connection. This pins the global-read
+    /// branch that #4285's `clear_or_discard` relies on; `HostRlsConnection` had
+    /// no `release()` coverage.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn host_rls_platform_host_release_clears_global_read(pool: sqlx::PgPool) {
+        let single = single_conn_pool(&pool).await;
+
+        // Place the one connection into the PlatformHost global-read context:
+        // no org / user / super-admin, app.global_read = on.
+        let mut conn = single.acquire().await.expect("acquire conn");
+        db::tenant_context::set_request_context(&mut *conn, None, None, false)
+            .await
+            .expect("set empty context");
+        db::tenant_context::set_global_read_context(&mut *conn, true)
+            .await
+            .expect("enable global-read");
+
+        // Precondition (read on the held connection to avoid deadlocking the
+        // single-connection pool): the connection really is in global-read.
+        let gr_before: Option<String> =
+            sqlx::query_scalar("SELECT current_setting('app.global_read', true)")
+                .fetch_one(&mut *conn)
+                .await
+                .expect("read global_read before release");
+        assert!(
+            matches!(
+                gr_before.as_deref(),
+                Some("true") | Some("on") | Some("t") | Some("1")
+            ),
+            "precondition: connection must be in global-read context, got: {gr_before:?}"
+        );
+
+        let mut host = HostRlsConnection {
+            conn: Some(conn),
+            organization_id: Uuid::nil(),
+            is_platform_host: true,
+            released: false,
+        };
+        host.release().await;
+
+        assert_eq!(
+            single.size(),
+            1,
+            "HostRlsConnection must recycle a successfully-cleared connection"
+        );
+
+        // global-read reset to off, and the tenant trio clean.
+        let gr_after = read_guc(&single, "app.global_read").await;
+        assert!(
+            gr_after
+                .as_deref()
+                .map(|v| v.is_empty() || v == "false" || v == "off" || v == "f" || v == "0")
+                .unwrap_or(true),
+            "global-read must be reset after HostRlsConnection::release(), got: {gr_after:?}"
+        );
+        assert!(
+            read_guc(&single, "app.current_org_id").await.is_none(),
+            "org context must be cleared after HostRlsConnection::release()"
+        );
+        assert!(
+            super_admin_falsy(read_guc(&single, "app.is_super_admin").await.as_deref()),
+            "super-admin context must be cleared after HostRlsConnection::release()"
+        );
+
+        // The recycled connection is usable.
+        let ok: i32 = sqlx::query_scalar("SELECT 1")
+            .fetch_one(&single)
+            .await
+            .expect("recycled connection must be usable");
+        assert_eq!(ok, 1);
+    }
 }
