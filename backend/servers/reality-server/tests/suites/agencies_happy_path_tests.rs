@@ -39,10 +39,13 @@ async fn seed_user(pool: &PgPool, tag: &str) -> Uuid {
 }
 
 async fn seed_agency(pool: &PgPool, slug: &str) -> Uuid {
+    // `status = 'verified'` so the public detail reads (`get_agency`,
+    // `get_agency_by_slug`) serve the row — those endpoints gate on the same
+    // public-visibility rule as the directory (`list_public_agencies`).
     sqlx::query_scalar::<_, Uuid>(
         r#"
-        INSERT INTO reality_agencies (name, slug, email)
-        VALUES ($1, $2, $3)
+        INSERT INTO reality_agencies (name, slug, email, status)
+        VALUES ($1, $2, $3, 'verified')
         RETURNING id
         "#,
     )

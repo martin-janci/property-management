@@ -86,12 +86,22 @@ impl RealityPortalRepository {
         Ok(agency)
     }
 
-    /// Get agency by ID.
+    /// Get a publicly-visible agency by ID.
+    ///
+    /// Gates on `status = 'verified'` — the same public-visibility rule as
+    /// [`list_public_agencies`]. A `pending` (not yet vetted) or `suspended`
+    /// (de-listed) agency is invisible in the public directory, so serving it
+    /// via its id would leak a non-public entity; those resolve to `None` here
+    /// so the public `GET /api/v1/agencies/{id}` handler answers `404`. The
+    /// owner's authenticated view of their own agency goes through
+    /// [`get_agency_for_user`] (`GET /me`), which is not status-gated.
     pub async fn get_agency(&self, id: Uuid) -> Result<Option<RealityAgency>, SqlxError> {
-        sqlx::query_as::<_, RealityAgency>("SELECT * FROM reality_agencies WHERE id = $1")
-            .bind(id)
-            .fetch_optional(&self.pool)
-            .await
+        sqlx::query_as::<_, RealityAgency>(
+            "SELECT * FROM reality_agencies WHERE id = $1 AND status = 'verified'",
+        )
+        .bind(id)
+        .fetch_optional(&self.pool)
+        .await
     }
 
     /// Get the agency the given portal user belongs to.
@@ -152,12 +162,19 @@ impl RealityPortalRepository {
         Ok((agencies, total))
     }
 
-    /// Get agency by slug.
+    /// Get a publicly-visible agency by slug.
+    ///
+    /// Gates on `status = 'verified'` — the same public-visibility rule as
+    /// [`get_agency`] / [`list_public_agencies`], so the public
+    /// `GET /api/v1/agencies/by-slug/{slug}` handler answers `404` for a
+    /// `pending` or `suspended` agency instead of leaking a non-public entity.
     pub async fn get_agency_by_slug(&self, slug: &str) -> Result<Option<RealityAgency>, SqlxError> {
-        sqlx::query_as::<_, RealityAgency>("SELECT * FROM reality_agencies WHERE slug = $1")
-            .bind(slug)
-            .fetch_optional(&self.pool)
-            .await
+        sqlx::query_as::<_, RealityAgency>(
+            "SELECT * FROM reality_agencies WHERE slug = $1 AND status = 'verified'",
+        )
+        .bind(slug)
+        .fetch_optional(&self.pool)
+        .await
     }
 
     /// Update agency details.
