@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-27T00:32:46Z",
+  "archived_at": "2026-12-27T00:39:28Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -45640,6 +45640,28 @@
       }
     },
     {
+      "id": "pm-scrum-master-merge-4024-dup-migration-2026-12-07-retry2",
+      "action": "Merge PR #4024 (mergeable_state=clean) which renames 00252_automation_engine → 00254 and bumps pin-project-lite 0.2.17→0.2.19 — the only viable unblocker for backend CI on every open PR [retry 2/2 of failed pm-scrum-master-merge-4024-dup-migration-2026-12-07]",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-27T00:25:52Z (retry_of=pm-scrum-master-merge-4024-dup-migration-2026-12-07 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T00:25:52Z",
+      "retry_of": "pm-scrum-master-merge-4024-dup-migration-2026-12-07",
+      "retry_round": 2,
+      "last_updated": "2026-12-27T00:39:09Z",
+      "gc1_closed": {
+        "reason": "ghost-duplicate-obsolete",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T00:39:09Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28",
       "action": "Review and merge dispatcher drafts #3891, #3892 and #3893 (listings.rs db-error leak first)",
       "owner_role": "pm-security",
@@ -45953,6 +45975,28 @@
         "reason": "target PR #4029 already merged; rebase moot"
       },
       "archived_at": "2026-12-18T18:34:17Z"
+    },
+    {
+      "id": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09-retry2",
+      "action": "Rebase #4029 (rounds 18-37 unfinished features) onto the fixed dev and check that it doesn't add another migration number that collides with 00252 [retry 2/2 of failed pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-27T00:25:52Z (retry_of=pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T00:25:52Z",
+      "retry_of": "pm-scrum-master-rebase-4029-rounds-18-37-unfinished-features-onto-the-fixed-dev-and-chec-2026-12-09",
+      "retry_round": 2,
+      "last_updated": "2026-12-27T00:39:09Z",
+      "gc1_closed": {
+        "reason": "ghost-duplicate-obsolete",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T00:39:09Z"
+      }
     },
     {
       "id": "pm-scrum-master-rebase-quarantined-3987-2026-12-07",
@@ -46911,6 +46955,28 @@
         "reason": "all 6 dependabot PRs (#3945,#3832,#3830,#3831,#3634,#4007) already closed/merged; batch moot"
       },
       "archived_at": "2026-12-18T18:34:17Z"
+    },
+    {
+      "id": "pm-scrum-master-stalled-dependabot-batch-2026-12-04-retry2",
+      "action": "Batch-triage stalled dependabot PRs #3945 npm-minor (5d), #3832 cargo-minor (8d), #3830 gradle-minor (8d), #3831 sqlx (8d), #3634 kotlinx-serialization (15d), #4007 ktor (1d): decide merge/defer/close per workspace [retry 2/2 of failed pm-scrum-master-stalled-dependabot-batch-2026-12-04]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-27T00:25:52Z (retry_of=pm-scrum-master-stalled-dependabot-batch-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T00:36:45Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T00:25:52Z",
+      "retry_of": "pm-scrum-master-stalled-dependabot-batch-2026-12-04",
+      "retry_round": 2,
+      "last_updated": "2026-12-27T00:39:09Z",
+      "gc1_closed": {
+        "reason": "ghost-duplicate-obsolete",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T00:39:09Z"
+      }
     },
     {
       "id": "pm-scrum-master-stalled-invoice-lifecycle-2555",
@@ -52191,6 +52257,28 @@
         "at": "2026-12-18T18:25:41Z"
       },
       "archived_at": "2026-12-18T18:34:17Z"
+    },
+    {
+      "id": "stalled-review-pr-4028-retry1",
+      "action": "stalled review: PR #4028 fix(backend): unblock dev CI — migration 00252 collision + pin-project-lite yank (8d idle, part of 5-PR collision retry cluster) [retry 1/2 of failed stalled-review-pr-4028]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-26T16:26:43Z (retry_of=stalled-review-pr-4028 reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T16:23:07Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T16:26:43Z",
+      "retry_of": "stalled-review-pr-4028",
+      "retry_round": 1,
+      "last_updated": "2026-12-27T00:39:09Z",
+      "gc1_closed": {
+        "reason": "ghost-duplicate-obsolete",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-27T00:39:09Z"
+      }
     },
     {
       "id": "stalled-review-pr-4031",
