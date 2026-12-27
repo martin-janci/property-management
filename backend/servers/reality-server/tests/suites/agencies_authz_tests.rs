@@ -72,6 +72,26 @@ async fn seed_agency(pool: &PgPool, slug: &str) -> Uuid {
     .unwrap_or_else(|e| panic!("seed_agency({slug}): {e}"))
 }
 
+/// Seed an agency with an explicit `status` (`pending` | `verified` | `suspended`).
+/// Used by the public-visibility tests, which must distinguish a publicly
+/// listed (`verified`) agency from a non-public one.
+async fn seed_agency_with_status(pool: &PgPool, slug: &str, status: &str) -> Uuid {
+    sqlx::query_scalar::<_, Uuid>(
+        r#"
+        INSERT INTO reality_agencies (name, slug, email, status)
+        VALUES ($1, $2, $3, $4)
+        RETURNING id
+        "#,
+    )
+    .bind(format!("Agency {slug}"))
+    .bind(format!("agency-{slug}"))
+    .bind(format!("{slug}@agencies-authz.test"))
+    .bind(status)
+    .fetch_one(pool)
+    .await
+    .unwrap_or_else(|e| panic!("seed_agency_with_status({slug}, {status}): {e}"))
+}
+
 async fn seed_membership(pool: &PgPool, agency_id: Uuid, user_id: Uuid) {
     sqlx::query(
         "INSERT INTO reality_agency_members (agency_id, user_id, role) VALUES ($1, $2, 'owner')",
@@ -158,6 +178,93 @@ async fn get_agency_by_slug_unauthenticated_returns_non_401(pool: PgPool) {
     assert_ne!(
         status, 401,
         "get_agency_by_slug must not require auth (may return 404)"
+    );
+}
+
+// SECURITY regression (reality-server-view-no-visibility-gate): the public
+// agency detail endpoints `get_agency` / `get_agency_by_slug` returned ANY
+// agency regardless of its `status`, so an unverified (`pending`) or
+// de-listed (`suspended`) agency — invisible in the public directory
+// (`list_public_agencies` filters `status = 'verified'`) — was still fully
+// readable by its id or slug. Both detail reads must now gate on the same
+// public-visibility rule and answer 404 for a non-verified agency.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn get_agency_pending_returns_404(pool: PgPool) {
+    let agency_id = seed_agency_with_status(&pool, "pending-detail", "pending").await;
+    let app = agencies_router(pool);
+    let status = send(
+        &app,
+        Method::GET,
+        &format!("/api/v1/agencies/{agency_id}"),
+        None,
+    )
+    .await;
+    assert_eq!(
+        status, 404,
+        "a pending (non-public) agency must not be served by id, got {status}"
+    );
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn get_agency_suspended_returns_404(pool: PgPool) {
+    let agency_id = seed_agency_with_status(&pool, "suspended-detail", "suspended").await;
+    let app = agencies_router(pool);
+    let status = send(
+        &app,
+        Method::GET,
+        &format!("/api/v1/agencies/{agency_id}"),
+        None,
+    )
+    .await;
+    assert_eq!(
+        status, 404,
+        "a suspended agency must not be served by id, got {status}"
+    );
+}
+
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn get_agency_by_slug_pending_returns_404(pool: PgPool) {
+    seed_agency_with_status(&pool, "pending-slug", "pending").await;
+    let app = agencies_router(pool);
+    let status = send(
+        &app,
+        Method::GET,
+        "/api/v1/agencies/by-slug/agency-pending-slug",
+        None,
+    )
+    .await;
+    assert_eq!(
+        status, 404,
+        "a pending (non-public) agency must not be served by slug, got {status}"
+    );
+}
+
+// Companion: the gate must not over-reject — a verified (publicly listed)
+// agency is still served by both id and slug.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn get_agency_verified_returns_200(pool: PgPool) {
+    let agency_id = seed_agency_with_status(&pool, "verified-detail", "verified").await;
+    let app = agencies_router(pool.clone());
+    let by_id = send(
+        &app,
+        Method::GET,
+        &format!("/api/v1/agencies/{agency_id}"),
+        None,
+    )
+    .await;
+    assert_eq!(by_id, 200, "a verified agency must be served by id, got {by_id}");
+
+    let app = agencies_router(pool);
+    let by_slug = send(
+        &app,
+        Method::GET,
+        "/api/v1/agencies/by-slug/agency-verified-detail",
+        None,
+    )
+    .await;
+    assert_eq!(
+        by_slug, 200,
+        "a verified agency must be served by slug, got {by_slug}"
     );
 }
 
