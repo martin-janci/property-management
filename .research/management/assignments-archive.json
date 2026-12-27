@@ -4541,6 +4541,28 @@
       "reviewer_summary": "verdict=approve head_oid=c75b757b489cdb3df5191c20093a6fc647219f61 note=argon2 fallback OWASP floor not weaker; new() sig unchanged; try_new additive; CI green; merged"
     },
     {
+      "task_id": "code-review-api-core-authz-fail-open-guest",
+      "branch": "auto-impl/code-review-api-core-authz-fail-open-gue-dcd9923a",
+      "status": "merged",
+      "claimed_at": "2026-12-27T14:34:31Z",
+      "last_updated": "2026-12-27T16:48:01Z",
+      "status_changed_at": "2026-12-27T16:48:01Z",
+      "pr_number": 4291,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4291",
+      "merged_at": "2026-12-27T16:47:02Z",
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=a51a0296 note=fail-closed-fix-correct-tested-ci-green",
+      "last_reviewed_oid": "a51a0296295be4bb9de68c25e1a3b0c7d5c4e009",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-authz-require-perm-fail-open",
       "branch": "auto-impl/code-review-api-core-authz-require-perm-66df9e7d",
       "status": "merged",
@@ -14606,6 +14628,28 @@
       "merge_attempted_at": "2026-11-28T04:34:32Z"
     },
     {
+      "task_id": "code-review-ppt-web-core-errorhandler-i18n-retry1",
+      "branch": "auto-impl/code-review-ppt-web-core-errorhandler-i1-8929927e",
+      "status": "failed",
+      "claimed_at": "2026-12-27T12:37:20Z",
+      "last_updated": "2026-12-27T16:48:01Z",
+      "status_changed_at": "2026-12-27T16:48:01Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked; already implemented on dev (parseApiError fully i18n via errors.catalogue.*); stale dup of merged PRs #2779/#3095/#3485/#3490/#3557/#3823/#3892; empty diff",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 1,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-core-errorhandler-network-misclassify",
       "branch": "auto-impl/code-review-ppt-web-core-errorhandler-ne-e9986910",
       "status": "merged",
@@ -15856,6 +15900,28 @@
       "empty_branch": null,
       "rebase_attempts": 0,
       "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-ppt-web-core-perf-metrics-listener-leak-retry1",
+      "branch": "auto-impl/code-review-ppt-web-core-perf-metrics-li-2059d2c7",
+      "status": "failed",
+      "claimed_at": "2026-12-27T12:37:20Z",
+      "last_updated": "2026-12-27T16:48:01Z",
+      "status_changed_at": "2026-12-27T16:48:01Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=done; already fixed on dev by #2742 (cleanup removes both listeners + test present); no diff to ship",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 1,
       "fix_rounds": 0,
       "merge_attempted_at": null
     },
@@ -40636,6 +40702,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "hotfix-no-test-pr-4194-retry1",
+      "branch": "auto-impl/hotfix-no-test-pr-4194-retry1-0076d4de",
+      "status": "failed",
+      "claimed_at": "2026-12-27T16:38:34Z",
+      "last_updated": "2026-12-27T16:48:01Z",
+      "status_changed_at": "2026-12-27T16:48:01Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done; regression test already on dev via PR #4208 (support_user_detail_db_error_propagation_tests.rs); empty diff",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "hotfix-no-test-pr-4195",
       "branch": "auto-impl/hotfix-no-test-pr-4195-74ddc20f",
       "status": "merged",
@@ -52457,5 +52547,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-27T16:38:42Z"
+  "archived_at": "2026-12-27T16:48:15Z"
 }

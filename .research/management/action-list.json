@@ -2113,36 +2113,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-ppt-web-core-perf-metrics-listener-leak-retry1",
-      "action": "ppt-web-core: usePerformanceMetrics adds window 'load' and 'visibilitychange' listeners that its cleanup never removes — listeners leak and duplicate on every effect re-run [retry 1/2 of failed code-review-ppt-web-core-perf-metrics-listener-leak]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=code-review-ppt-web-core-perf-metrics-listener-leak reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T14:34:45Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-27T02:35:21Z",
-      "retry_of": "code-review-ppt-web-core-perf-metrics-listener-leak",
-      "retry_round": 1,
-      "last_updated": "2026-12-27T12:46:23Z"
-    },
-    {
-      "id": "code-review-ppt-web-core-errorhandler-i18n-retry1",
-      "action": "ppt-web-core: errorHandler.ts hardcodes every user-facing error title/message in English — parseApiError has no i18n, so all error toasts/form banners are English-only for sk/cs/de [retry 1/2 of failed code-review-ppt-web-core-errorhandler-i18n]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=code-review-ppt-web-core-errorhandler-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T14:35:06Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-27T02:35:21Z",
-      "retry_of": "code-review-ppt-web-core-errorhandler-i18n",
-      "retry_round": 1,
-      "last_updated": "2026-12-27T12:46:23Z"
-    },
-    {
       "id": "pm-security-audit-rls-drop-path-clear-coverage-2026-12-27",
       "action": "Audit RLS Drop-path clear coverage: #4285 hardened extractor release(), but spawn_clear_context (Drop fallback) should get an integration test that simulates a race between request cancel and tenant_context::clear — ensure no RLS context leaks to the pool on panic/abort.",
       "owner_role": "pm-security",
@@ -2232,20 +2202,6 @@
         "score": 1,
         "vector": "dx"
       }
-    },
-    {
-      "id": "hotfix-no-test-pr-4194-retry1",
-      "action": "Add regression test for platform-admin support-user-detail DB-error propagation (#4194) [retry 1/2 of failed hotfix-no-test-pr-4194]",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-27T14:29:07Z (retry_of=hotfix-no-test-pr-4194 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T20:24:20Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-27T14:29:07Z",
-      "retry_of": "hotfix-no-test-pr-4194",
-      "retry_round": 1
     },
     {
       "id": "code-review-ppt-web-ui-error-strings-i18n-retry1",

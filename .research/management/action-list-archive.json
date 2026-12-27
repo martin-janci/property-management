@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-27T16:38:42Z",
+  "archived_at": "2026-12-27T16:48:15Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -14546,6 +14546,25 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-errorhandler-i18n-retry1",
+      "action": "ppt-web-core: errorHandler.ts hardcodes every user-facing error title/message in English — parseApiError has no i18n, so all error toasts/form banners are English-only for sk/cs/de [retry 1/2 of failed code-review-ppt-web-core-errorhandler-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=code-review-ppt-web-core-errorhandler-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T14:35:06Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T02:35:21Z",
+      "retry_of": "code-review-ppt-web-core-errorhandler-i18n",
+      "retry_round": 1,
+      "last_updated": "2026-12-27T12:46:23Z",
+      "dispatcher_closed": {
+        "reason": "already-on-dev (parseApiError i18n complete; dup of #2779 etc)",
+        "at": "2026-12-27T16:48:01Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-errorhandler-network-misclassify",
       "action": "ppt web core errorhandler network misclassify",
       "owner_role": "pm-backend",
@@ -15819,6 +15838,25 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-19T14:53:46Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-perf-metrics-listener-leak-retry1",
+      "action": "ppt-web-core: usePerformanceMetrics adds window 'load' and 'visibilitychange' listeners that its cleanup never removes — listeners leak and duplicate on every effect re-run [retry 1/2 of failed code-review-ppt-web-core-perf-metrics-listener-leak]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=code-review-ppt-web-core-perf-metrics-listener-leak reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T14:34:45Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T02:35:21Z",
+      "retry_of": "code-review-ppt-web-core-perf-metrics-listener-leak",
+      "retry_round": 1,
+      "last_updated": "2026-12-27T12:46:23Z",
+      "dispatcher_closed": {
+        "reason": "already-on-dev #2742 (implementer verified empty diff)",
+        "at": "2026-12-27T16:48:01Z"
       }
     },
     {
@@ -42339,6 +42377,24 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-19T22:27:03Z"
+      }
+    },
+    {
+      "id": "hotfix-no-test-pr-4194-retry1",
+      "action": "Add regression test for platform-admin support-user-detail DB-error propagation (#4194) [retry 1/2 of failed hotfix-no-test-pr-4194]",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-27T14:29:07Z (retry_of=hotfix-no-test-pr-4194 reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T20:24:20Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-27T14:29:07Z",
+      "retry_of": "hotfix-no-test-pr-4194",
+      "retry_round": 1,
+      "dispatcher_closed": {
+        "reason": "already-on-dev PR #4208 regression suite",
+        "at": "2026-12-27T16:48:01Z"
       }
     },
     {
