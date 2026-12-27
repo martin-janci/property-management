@@ -873,6 +873,33 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn cache_set_with_overflowing_ttl_does_not_panic() {
+        // A misconfigured, absurdly large TTL must not crash the request path.
+        // The per-entry deadline is computed as `now + ttl`; `Instant + Duration`
+        // panics when the result is not representable, so a near-`u64::MAX`
+        // TTL would take down the resolver middleware. The deadline is instead
+        // saturated to the furthest representable instant (effectively "never
+        // expires"), so `set` stores the entry and a subsequent `get` is a hit.
+        let cache = TenantResolutionCache::new(u64::MAX, u64::MAX, 16);
+        let tenant = ResolvedTenant {
+            organization_id: Uuid::new_v4(),
+            source: TenantSource::Subdomain,
+        };
+        cache.set("overflow.example.com", Some(tenant)).await;
+        assert!(
+            cache.get("overflow.example.com").await.is_some(),
+            "entry with saturated deadline should still be a live cache hit"
+        );
+
+        // Negative entries take the `negative_ttl` branch — exercise it too.
+        cache.set("overflow-neg.example.com", None).await;
+        assert!(matches!(
+            cache.get("overflow-neg.example.com").await,
+            Some(None)
+        ));
+    }
+
+    #[tokio::test]
     async fn cache_invalidate_and_clear() {
         let cache = TenantResolutionCache::new(300, 30, 100);
         let tenant = ResolvedTenant {
