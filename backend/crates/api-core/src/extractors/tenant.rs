@@ -114,8 +114,17 @@ where
         // resolved every real manager to Guest and 403'd manager-only
         // handlers (issue #2107). When the claim is absent, read the caller's
         // active role in *this* tenant from `organization_members`; a
-        // non-member (or a lookup failure) stays Guest, the most restrictive
-        // role, so this can only ever grant what the membership row grants.
+        // non-member (`Ok(None)`) stays Guest, the most restrictive role, so
+        // this can only ever grant what the membership row grants.
+        //
+        // A lookup *error* (`Err`), by contrast, must FAIL CLOSED. The role is
+        // unknown, not "none": swallowing a transient DB failure into Guest
+        // admits the request (Guest, level 10, satisfies `require_authenticated`
+        // at min_level 1 and every guard at or below its level), so an
+        // infrastructure outage would silently clear the auth gate — a
+        // fail-open auth bypass. Deny with 500 instead, matching the sibling
+        // `ValidatedTenantExtractor`, which already 500s on the identical
+        // `get_user_role_type` error.
         let role = match auth_user.role {
             Some(role) => role,
             None => {
@@ -136,9 +145,12 @@ where
                             user_id = %user_id,
                             tenant_id = %tenant_id,
                             error = %e,
-                            "Failed to resolve tenant role from membership; defaulting to Guest"
+                            "Failed to resolve tenant role from membership; denying (fail-closed)"
                         );
-                        TenantRole::Guest
+                        return Err((
+                            StatusCode::INTERNAL_SERVER_ERROR,
+                            "Failed to resolve tenant role",
+                        ));
                     }
                 }
             }
