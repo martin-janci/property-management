@@ -2070,7 +2070,7 @@
       "action": "api core delay duration overflow",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -2081,7 +2081,8 @@
         "score": 2,
         "vector": "bug",
         "generated": ""
-      }
+      },
+      "last_updated": "2026-12-27T12:46:23Z"
     },
     {
       "id": "code-review-reality-server-sso-reqwest-no-timeout-retry1",
@@ -2158,28 +2159,30 @@
       "action": "ppt-web-core: usePerformanceMetrics adds window 'load' and 'visibilitychange' listeners that its cleanup never removes \u2014 listeners leak and duplicate on every effect re-run [retry 1/2 of failed code-review-ppt-web-core-perf-metrics-listener-leak]",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=code-review-ppt-web-core-perf-metrics-listener-leak reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T14:34:45Z)",
       "deadline": null,
       "dependency": null,
       "depends_on": [],
       "first_open_at": "2026-12-27T02:35:21Z",
       "retry_of": "code-review-ppt-web-core-perf-metrics-listener-leak",
-      "retry_round": 1
+      "retry_round": 1,
+      "last_updated": "2026-12-27T12:46:23Z"
     },
     {
       "id": "code-review-ppt-web-core-errorhandler-i18n-retry1",
       "action": "ppt-web-core: errorHandler.ts hardcodes every user-facing error title/message in English \u2014 parseApiError has no i18n, so all error toasts/form banners are English-only for sk/cs/de [retry 1/2 of failed code-review-ppt-web-core-errorhandler-i18n]",
       "owner_role": "pm-tech-lead",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-retry-remint 2026-12-27T02:35:21Z (retry_of=code-review-ppt-web-core-errorhandler-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T14:35:06Z)",
       "deadline": null,
       "dependency": null,
       "depends_on": [],
       "first_open_at": "2026-12-27T02:35:21Z",
       "retry_of": "code-review-ppt-web-core-errorhandler-i18n",
-      "retry_round": 1
+      "retry_round": 1,
+      "last_updated": "2026-12-27T12:46:23Z"
     },
     {
       "id": "pm-security-audit-rls-drop-path-clear-coverage-2026-12-27",
