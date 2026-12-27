@@ -1039,4 +1039,327 @@ mod tests {
         assert_eq!(webhook_config.method, Some("POST".to_string()));
         assert_eq!(webhook_config.timeout_seconds, Some(10));
     }
+
+    // =========================================================================
+    // Characterization tests (churn hotspot guard).
+    //
+    // These pin the *current* observable behavior of the executor so future
+    // refactors are guarded: the retry loop's terminal-vs-retryable handling,
+    // the dispatch table, the interpolate-before-dispatch ordering, and the
+    // webhook SSRF error-propagation path. They are behavior-preserving — no
+    // production logic is changed.
+    // =========================================================================
+
+    /// Build an injectable webhook DNS resolver that always returns a fixed
+    /// address set, so the fail-closed SSRF resolve-and-validate path can be
+    /// driven without live DNS.
+    fn fixed_resolver(ips: Vec<IpAddr>) -> WebhookIpResolver {
+        Arc::new(move |_host: String| {
+            let ips = ips.clone();
+            Box::pin(async move { Ok(ips) })
+        })
+    }
+
+    // ---- Retry loop: execute_action -----------------------------------------
+
+    #[tokio::test]
+    async fn execute_action_success_reports_retry_attempt_zero() {
+        let executor = WorkflowExecutor::new(None);
+        let config =
+            serde_json::json!({ "user_id": Uuid::new_v4(), "task_type": "x", "title": "T" });
+        let context = serde_json::json!({});
+
+        let result = executor
+            .execute_action(action_type::CREATE_TASK, &config, &context, 3, 0)
+            .await
+            .expect("create_task should succeed");
+
+        assert!(result.success);
+        assert_eq!(result.retry_attempt, 0);
+        assert!(result.error_message.is_none());
+        assert_eq!(result.output["created"], true);
+    }
+
+    #[tokio::test]
+    async fn execute_action_terminal_error_short_circuits_unwrapped() {
+        // ActionNotImplemented (send_email) is non-retryable → returned as the
+        // original variant, NOT wrapped in ExecutionFailed("Failed after ..").
+        let executor = WorkflowExecutor::new(None);
+        let config = serde_json::json!({ "to": ["a@b.com"], "subject": "s", "body": "b" });
+        let context = serde_json::json!({});
+
+        let err = executor
+            .execute_action(action_type::SEND_EMAIL, &config, &context, 3, 0)
+            .await
+            .expect_err("send_email has no backend here");
+
+        assert!(
+            matches!(err, WorkflowExecutionError::ActionNotImplemented(ref a) if a == "send_email"),
+            "expected unwrapped ActionNotImplemented, got: {err:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn execute_action_unsupported_type_short_circuits_unwrapped() {
+        let executor = WorkflowExecutor::new(None);
+        let err = executor
+            .execute_action(
+                "does_not_exist",
+                &serde_json::json!({}),
+                &serde_json::json!({}),
+                2,
+                0,
+            )
+            .await
+            .expect_err("unknown action type");
+
+        assert!(
+            matches!(err, WorkflowExecutionError::UnsupportedActionType(ref a) if a == "does_not_exist"),
+            "expected unwrapped UnsupportedActionType, got: {err:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn execute_action_invalid_config_short_circuits_unwrapped() {
+        // Malformed config → InvalidConfig, which is terminal: returned
+        // directly without the retry wrapper.
+        let executor = WorkflowExecutor::new(None);
+        let err = executor
+            .execute_action(
+                action_type::CREATE_FAULT,
+                &serde_json::json!({}),
+                &serde_json::json!({}),
+                2,
+                0,
+            )
+            .await
+            .expect_err("missing required fault fields");
+
+        assert!(
+            matches!(err, WorkflowExecutionError::InvalidConfig(_)),
+            "expected unwrapped InvalidConfig, got: {err:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn execute_action_retryable_error_exhausts_and_wraps() {
+        // llm_response with no client → ExecutionFailed, which IS retryable.
+        // After retries are exhausted the final error is wrapped as
+        // ExecutionFailed("Failed after <retry_count> retries: <inner>").
+        // retry_delay_seconds=0 keeps the exponential backoff sleeps at zero.
+        let executor = WorkflowExecutor::new(None);
+        let config = serde_json::json!({ "system_prompt": "s", "user_prompt": "u" });
+
+        let err = executor
+            .execute_action(
+                action_type::LLM_RESPONSE,
+                &config,
+                &serde_json::json!({}),
+                2,
+                0,
+            )
+            .await
+            .expect_err("no llm client configured");
+
+        match err {
+            WorkflowExecutionError::ExecutionFailed(msg) => {
+                assert!(msg.contains("Failed after 2 retries"), "msg: {msg}");
+                assert!(msg.contains("LLM client not configured"), "msg: {msg}");
+            }
+            other => panic!("expected wrapped ExecutionFailed, got: {other:?}"),
+        }
+    }
+
+    #[tokio::test]
+    async fn execute_action_retry_count_zero_still_wraps_retryable() {
+        let executor = WorkflowExecutor::new(None);
+        let config = serde_json::json!({ "system_prompt": "s", "user_prompt": "u" });
+
+        let err = executor
+            .execute_action(
+                action_type::LLM_RESPONSE,
+                &config,
+                &serde_json::json!({}),
+                0,
+                0,
+            )
+            .await
+            .expect_err("no llm client configured");
+
+        match err {
+            WorkflowExecutionError::ExecutionFailed(msg) => {
+                assert!(msg.contains("Failed after 0 retries"), "msg: {msg}");
+            }
+            other => panic!("expected wrapped ExecutionFailed, got: {other:?}"),
+        }
+    }
+
+    // ---- Dispatch table: execute_action_internal ----------------------------
+
+    #[tokio::test]
+    async fn dispatch_send_notification_is_not_implemented() {
+        let executor = WorkflowExecutor::new(None);
+        let config = serde_json::json!({ "user_ids": [Uuid::new_v4()], "title": "T", "body": "B" });
+        let err = executor
+            .execute_action_internal(
+                action_type::SEND_NOTIFICATION,
+                &config,
+                &serde_json::json!({}),
+            )
+            .await
+            .expect_err("no notification backend");
+        assert!(
+            matches!(err, WorkflowExecutionError::ActionNotImplemented(ref a) if a == "send_notification")
+        );
+    }
+
+    #[tokio::test]
+    async fn dispatch_send_sms_is_not_implemented() {
+        let executor = WorkflowExecutor::new(None);
+        let config = serde_json::json!({ "phone_numbers": ["+421900000000"], "message": "hi" });
+        let err = executor
+            .execute_action_internal(action_type::SEND_SMS, &config, &serde_json::json!({}))
+            .await
+            .expect_err("no sms backend");
+        assert!(
+            matches!(err, WorkflowExecutionError::ActionNotImplemented(ref a) if a == "send_sms")
+        );
+    }
+
+    #[tokio::test]
+    async fn dispatch_create_fault_returns_mock_success() {
+        let executor = WorkflowExecutor::new(None);
+        let building = Uuid::new_v4();
+        let config = serde_json::json!({
+            "building_id": building,
+            "title": "Leak",
+            "description": "d",
+            "category": "plumbing"
+        });
+        let out = executor
+            .execute_action_internal(action_type::CREATE_FAULT, &config, &serde_json::json!({}))
+            .await
+            .expect("create_fault mock");
+        assert_eq!(out["created"], true);
+        assert_eq!(out["title"], "Leak");
+        assert_eq!(out["building_id"], serde_json::json!(building));
+        assert!(out["fault_id"].as_str().is_some());
+    }
+
+    #[tokio::test]
+    async fn dispatch_assign_to_user_returns_mock_success() {
+        let executor = WorkflowExecutor::new(None);
+        let user = Uuid::new_v4();
+        let config =
+            serde_json::json!({ "user_id": user, "task_type": "review", "title": "Do it" });
+        let out = executor
+            .execute_action_internal(action_type::ASSIGN_TO_USER, &config, &serde_json::json!({}))
+            .await
+            .expect("assign_task mock");
+        assert_eq!(out["assigned"], true);
+        assert_eq!(out["user_id"], serde_json::json!(user));
+        assert_eq!(out["title"], "Do it");
+        assert!(out["task_id"].as_str().is_some());
+    }
+
+    #[tokio::test]
+    async fn dispatch_delay_zero_seconds_succeeds() {
+        let executor = WorkflowExecutor::new(None);
+        let out = executor
+            .execute_action_internal(
+                action_type::DELAY,
+                &serde_json::json!({ "seconds": 0 }),
+                &serde_json::json!({}),
+            )
+            .await
+            .expect("delay 0");
+        assert_eq!(out["delayed"], true);
+        assert_eq!(out["seconds"], 0);
+    }
+
+    #[tokio::test]
+    async fn dispatch_llm_response_without_client_is_execution_failed() {
+        let executor = WorkflowExecutor::new(None);
+        let config = serde_json::json!({ "system_prompt": "s", "user_prompt": "u" });
+        let err = executor
+            .execute_action_internal(action_type::LLM_RESPONSE, &config, &serde_json::json!({}))
+            .await
+            .expect_err("no llm client");
+        assert!(
+            matches!(err, WorkflowExecutionError::ExecutionFailed(ref m) if m == "LLM client not configured"),
+            "got: {err:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn dispatch_interpolates_config_before_execution() {
+        // Pins the ordering: execute_action_internal interpolates context
+        // variables into the config *before* dispatching to the action impl.
+        let executor = WorkflowExecutor::new(None);
+        let config = serde_json::json!({
+            "building_id": Uuid::new_v4(),
+            "title": "Fault: {{event.summary}}",
+            "description": "d",
+            "category": "general"
+        });
+        let context = serde_json::json!({ "event": { "summary": "Broken elevator" } });
+        let out = executor
+            .execute_action_internal(action_type::CREATE_FAULT, &config, &context)
+            .await
+            .expect("create_fault mock");
+        assert_eq!(out["title"], "Fault: Broken elevator");
+    }
+
+    // ---- Webhook SSRF error propagation -------------------------------------
+
+    #[tokio::test]
+    async fn webhook_literal_loopback_is_rejected() {
+        let executor = WorkflowExecutor::new(None);
+        let config = serde_json::json!({ "url": "https://127.0.0.1/hook", "method": "POST" });
+        let err = executor
+            .execute_webhook(&config)
+            .await
+            .expect_err("loopback literal must be rejected");
+        assert!(
+            matches!(err, WorkflowExecutionError::InvalidConfig(ref m) if m.contains("Webhook URL rejected")),
+            "got: {err:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn webhook_hostname_resolving_to_loopback_fails_closed() {
+        // Public hostname passes the literal check, but the injected resolver
+        // points it at loopback — the fail-closed resolve-and-validate path
+        // must reject before any request is issued.
+        let resolver = fixed_resolver(vec!["127.0.0.1".parse::<IpAddr>().unwrap()]);
+        let executor = WorkflowExecutor::with_webhook_ip_resolver(None, resolver);
+        let config =
+            serde_json::json!({ "url": "https://metadata.example.com/hook", "method": "POST" });
+        let err = executor
+            .execute_webhook(&config)
+            .await
+            .expect_err("hostname resolving to loopback must be rejected");
+        assert!(
+            matches!(err, WorkflowExecutionError::InvalidConfig(ref m) if m.contains("Webhook URL rejected")),
+            "got: {err:?}"
+        );
+    }
+
+    #[tokio::test]
+    async fn webhook_unsupported_method_is_rejected_after_ssrf_checks() {
+        // Resolver returns a routable public IP so the SSRF guard passes; the
+        // unsupported HTTP method is then rejected before any request is sent.
+        let resolver = fixed_resolver(vec!["8.8.8.8".parse::<IpAddr>().unwrap()]);
+        let executor = WorkflowExecutor::with_webhook_ip_resolver(None, resolver);
+        let config =
+            serde_json::json!({ "url": "https://api.example.com/hook", "method": "TRACE" });
+        let err = executor
+            .execute_webhook(&config)
+            .await
+            .expect_err("TRACE is not a supported method");
+        assert!(
+            matches!(err, WorkflowExecutionError::InvalidConfig(ref m) if m.contains("Unsupported HTTP method")),
+            "got: {err:?}"
+        );
+    }
 }
