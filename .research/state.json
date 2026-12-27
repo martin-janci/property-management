@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-25T04:10:02Z",
-  "last_run_ms": 60000,
-  "last_pr_seen": 4275,
-  "last_issue_seen": 4269,
-  "last_commit_sha": "9c39c39020ffd3c3b15b9697519a69c943320146",
+  "last_run_iso": "2026-12-27T04:17:52Z",
+  "last_run_ms": 300000,
+  "last_pr_seen": 4285,
+  "last_issue_seen": 4284,
+  "last_commit_sha": "d7cacf6d8edc475a8541d8ab9213a8617c824235",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -838,9 +838,9 @@
       "recent_churn": 625
     },
     "backend/crates/integrations/src/workflow_executor.rs": {
-      "runs_seen": 1,
-      "last_seen": "2026-12-01",
-      "recent_churn": 104
+      "runs_seen": 2,
+      "last_seen": "2026-12-27",
+      "recent_churn": 54
     },
     "frontend/apps/mobile/src/components/NavButton.tsx": {
       "runs_seen": 2,
@@ -926,6 +926,16 @@
       "runs_seen": 1,
       "last_seen": "2026-12-25",
       "recent_churn": 2
+    },
+    "backend/crates/api-core/src/extractors/rls_connection.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-27",
+      "recent_churn": 163
+    },
+    "backend/crates/integrations/src/llm.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-27",
+      "recent_churn": 144
     }
   },
   "seen_signals": [
@@ -968,11 +978,13 @@
     "churn-hotspot-backend-servers-api-server-tests-suites-oauth-integration-tests-rs",
     "churn-hotspot-backend-servers-reality-server-src-routes-listings-rs",
     "churn-hotspot-backend/Cargo.toml",
+    "churn-hotspot-backend/crates/api-core/src/extractors/rls_connection.rs",
     "churn-hotspot-backend/crates/db/src/repositories/granular_notification.rs",
     "churn-hotspot-backend/crates/db/src/repositories/registry.rs",
     "churn-hotspot-backend/crates/db/src/repositories/rental.rs",
     "churn-hotspot-backend/crates/db/tests/suite_4.rs",
     "churn-hotspot-backend/crates/integrations/src/booking/mod.rs",
+    "churn-hotspot-backend/crates/integrations/src/llm.rs",
     "churn-hotspot-backend/crates/integrations/src/workflow_executor.rs",
     "churn-hotspot-backend/deny.toml",
     "churn-hotspot-backend/servers/api-server/src/main.rs",
@@ -1079,6 +1091,7 @@
     "churn-hotspot-frontend/apps/mobile/src/screens/outages/OutagesScreen.transforms.test.ts",
     "churn-hotspot-frontend/apps/mobile/src/screens/person-months/PersonMonthsScreen.tsx",
     "churn-hotspot-frontend/apps/mobile/src/screens/voting/VoteDetailScreen.test.tsx",
+    "churn-hotspot-frontend/apps/mobile/src/widgets/WidgetBridge.ts",
     "churn-hotspot-frontend/apps/ppt-web/e2e/auth-refresh.spec.ts",
     "churn-hotspot-frontend/apps/ppt-web/messages/cs.json",
     "churn-hotspot-frontend/apps/ppt-web/messages/de.json",
@@ -1271,6 +1284,7 @@
     "code-review-mobile-rn-meter-reading-no-numeric-validation",
     "code-review-mobile-rn-navbutton-zero-badge-renders-bare-number",
     "code-review-mobile-rn-news-personmonths-badge-untranslated",
+    "code-review-mobile-rn-no-top-level-errorboundary",
     "code-review-mobile-rn-offline-permanent-4xx-silent-drop",
     "code-review-mobile-rn-offline-sync-false-complete",
     "code-review-mobile-rn-offline-terminal-drop-dataloss",
@@ -1287,6 +1301,10 @@
     "code-review-mobile-rn-thread-send-silent-fail",
     "code-review-mobile-rn-vote-list-cast",
     "code-review-mobile-rn-vote-xform-untested",
+    "code-review-mobile-rn-widget-configure-no-rollback",
+    "code-review-mobile-rn-widget-remove-no-rollback",
+    "code-review-mobile-rn-widgets-i18n-labels",
+    "code-review-mobile-rn-widgets-native-halt",
     "code-review-ppt-web-core-aml-checks-hardcoded-false",
     "code-review-ppt-web-core-aml-risk-factors-unguarded-map",
     "code-review-ppt-web-core-api-default-export-orphan",
@@ -1328,6 +1346,7 @@
     "code-review-ppt-web-ui-aria-label-i18n",
     "code-review-ppt-web-ui-automation-feature-no-i18n",
     "code-review-ppt-web-ui-automation-rules-mutations-swallow-errors",
+    "code-review-ppt-web-ui-bell-no-error-branch",
     "code-review-ppt-web-ui-community-feature-no-i18n",
     "code-review-ppt-web-ui-confirm-dialog-i18n-defaults",
     "code-review-ppt-web-ui-confirm-dialog-static-ids",
@@ -1341,6 +1360,7 @@
     "code-review-ppt-web-ui-dsa-reports-no-i18n",
     "code-review-ppt-web-ui-duplicated-spinner-markup",
     "code-review-ppt-web-ui-emergency-dir-raw-err-message",
+    "code-review-ppt-web-ui-errbdry-raw-console",
     "code-review-ppt-web-ui-evidence-uploader-no-i18n",
     "code-review-ppt-web-ui-facilities-fetch-no-error-ui",
     "code-review-ppt-web-ui-file-dispute-page-partial-i18n",
@@ -1349,6 +1369,7 @@
     "code-review-ppt-web-ui-invoice-qty-price-nan",
     "code-review-ppt-web-ui-invoice-vat-rate-payload-drift",
     "code-review-ppt-web-ui-lang-switcher-aria",
+    "code-review-ppt-web-ui-langsw-raw-console",
     "code-review-ppt-web-ui-leases-dispute-unreachable",
     "code-review-ppt-web-ui-marketplace-no-i18n",
     "code-review-ppt-web-ui-mediation-page-no-error-state",
@@ -1611,6 +1632,7 @@
     "lag-warning-2026-11-27",
     "lag-warning-2026-12-04",
     "lag-warning-2026-12-18",
+    "lag-warning-2026-12-22",
     "lag-warning-supplement-2026-08-31",
     "merged-review-followup-issue-2366",
     "merged-review-followup-issue-2575",
@@ -1626,6 +1648,7 @@
     "repeated-churn-backend-servers-api-server-tests-suites-oauth-integration-tests-rs",
     "repeated-churn-backend-servers-reality-server-src-routes-listings-rs",
     "repeated-churn-backend/crates/db/src/repositories/granular_notification.rs",
+    "repeated-churn-backend/crates/integrations/src/workflow_executor.rs",
     "repeated-churn-backend/servers/api-server/src/routes/announcements.rs",
     "repeated-churn-backend/servers/api-server/src/routes/auth.rs",
     "repeated-churn-backend/servers/api-server/src/routes/documents.rs",
@@ -1718,6 +1741,12 @@
     "screen-map-drift-pr-4184-reality",
     "screen-map-drift-pr-4186-reality",
     "screen-map-drift-pr-4190-reality",
+    "screen-map-drift-pr-4222-reality",
+    "screen-map-drift-pr-4230-reality",
+    "screen-map-drift-pr-4231-reality",
+    "screen-map-drift-pr-4232-reality",
+    "screen-map-drift-pr-4233-reality",
+    "screen-map-drift-pr-4248-reality",
     "screen-map-drift-pr-460-reality",
     "screen-map-drift-pr-464-ppt",
     "screen-map-drift-pr-547-ppt",
@@ -1764,6 +1793,7 @@
     "stalled-review-pr-4028",
     "stalled-review-pr-4031",
     "stalled-review-pr-4036",
+    "stalled-review-pr-4215",
     "stalled-review-pr-988",
     "standing-scan-admin-web-noop-save-paths",
     "standing-scan-aml-review-decision-cast",
@@ -1831,33 +1861,12 @@
     "untriaged-issue-920",
     "untriaged-issue-950",
     "untriaged-issue-951",
-    "untriaged-issue-952",
-    "screen-map-drift-pr-4222-reality",
-    "code-review-ppt-web-ui-errbdry-raw-console",
-    "code-review-ppt-web-ui-bell-no-error-branch",
-    "code-review-ppt-web-ui-langsw-raw-console",
-    "lag-warning-2026-12-22",
-    "screen-map-drift-pr-4230-reality",
-    "screen-map-drift-pr-4231-reality",
-    "screen-map-drift-pr-4232-reality",
-    "screen-map-drift-pr-4233-reality",
-    "screen-map-drift-pr-4248-reality",
-    "churn-hotspot-frontend/apps/ppt-web/messages/en.json",
-    "churn-hotspot-frontend/apps/ppt-web/messages/sk.json",
-    "churn-hotspot-frontend/apps/ppt-web/messages/cs.json",
-    "repeated-churn-frontend/apps/ppt-web/messages/en.json",
-    "repeated-churn-frontend/apps/ppt-web/messages/sk.json",
-    "code-review-mobile-rn-widget-configure-no-rollback",
-    "code-review-mobile-rn-no-top-level-errorboundary",
-    "code-review-mobile-rn-widgets-native-halt",
-    "code-review-mobile-rn-widgets-i18n-labels",
-    "code-review-mobile-rn-widget-remove-no-rollback",
-    "churn-hotspot-frontend/apps/mobile/src/widgets/WidgetBridge.ts"
+    "untriaged-issue-952"
   ],
   "auto_fix_history": {},
   "review_cursor": {
     "api-handlers": "2026-12-12",
-    "api-core": "2026-12-16",
+    "api-core": "2026-12-27",
     "reality-server": "2026-12-15",
     "ppt-web-ui": "2026-12-20",
     "ppt-web-core": "2026-12-25",
@@ -1866,8 +1875,8 @@
     "mobile-native-kmp": "2026-12-18"
   },
   "stats": {
-    "runs": 154,
-    "vectors_created": 712,
+    "runs": 155,
+    "vectors_created": 716,
     "plans_created": 42,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1883,20 +1892,20 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 5,
+    "next_index": 6,
     "role_last_run": {
       "pm-tech-lead": "2026-12-19",
       "pm-backend": "2026-12-20",
       "pm-frontend": "2026-12-22",
       "pm-qa": "2026-12-24",
       "pm-devops": "2026-12-25",
-      "pm-security": "2026-12-15",
+      "pm-security": "2026-12-27",
       "pm-data": "2026-12-16",
       "pm-integration": "2026-12-18",
-      "pm-scrum-master": "2026-12-25"
+      "pm-scrum-master": "2026-12-27"
     }
   },
   "coverage_cursor": {
-    "next_index": 9
+    "next_index": 10
   }
 }

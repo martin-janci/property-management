@@ -1942,7 +1942,7 @@
       "action": "api core rls context pool leak",
       "owner_role": "pm-backend",
       "priority": "medium",
-      "status": "open",
+      "status": "done",
       "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=3 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -1953,7 +1953,9 @@
         "score": 3,
         "vector": "bug",
         "generated": ""
-      }
+      },
+      "resolved_by": "PR #4285",
+      "resolved_at": "2026-12-27"
     },
     {
       "id": "code-review-api-core-accounting-confirm-no-tx",
@@ -2224,7 +2226,29 @@
       "first_open_at": "2026-12-27T02:35:21Z",
       "retry_of": "code-review-ppt-web-core-errorhandler-i18n",
       "retry_round": 1
+    },
+    {
+      "id": "pm-security-audit-rls-drop-path-clear-coverage-2026-12-27",
+      "action": "Audit RLS Drop-path clear coverage: #4285 hardened extractor release(), but spawn_clear_context (Drop fallback) should get an integration test that simulates a race between request cancel and tenant_context::clear — ensure no RLS context leaks to the pool on panic/abort.",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-27"
+    },
+    {
+      "id": "pm-scrum-master-un-stall-4215-keyset-saved-search-2026-12-27",
+      "action": "Un-stall PR #4215 (saved-search keyset pagination, pm-tech-lead-verify): open 8 days, only COMMENTED reviews from author + copilot-bot, no reviewDecision. Request a human review or merge if copilot approved.",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-27"
     }
   ],
-  "generated": "2026-12-24T04:13:12Z"
+  "generated": "2026-12-27T04:10:41Z"
 }

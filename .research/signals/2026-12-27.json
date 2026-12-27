@@ -1,0 +1,184 @@
+{
+  "run": "2026-12-27",
+  "generated": "2026-12-27T04:17:52Z",
+  "signals": [
+    {
+      "id": "churn-hotspot-backend/crates/api-core/src/extractors/rls_connection.rs",
+      "type": "churn-hotspot",
+      "source": "churn-window 2026-12-25→2026-12-27",
+      "score_delta": 1,
+      "evidence": [
+        "163 lines churned across 1 commit (PR #4285, api-core RLS pool leak fix — clear_or_discard primitive)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-backend/crates/integrations/src/llm.rs",
+      "type": "churn-hotspot",
+      "source": "churn-window 2026-12-25→2026-12-27",
+      "score_delta": 1,
+      "evidence": [
+        "144 lines churned across 1 commit (PR #4283, honor max_retries in LLM client)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "churn-hotspot-backend/crates/integrations/src/workflow_executor.rs",
+      "type": "churn-hotspot",
+      "source": "churn-window 2026-12-25→2026-12-27",
+      "score_delta": 0,
+      "evidence": [
+        "54 lines churned (cumulative re-emit; signal id already in seen_signals from 2026-12-01 — rule carve-out: score_delta=0 on re-emit of cumulative types)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "repeated-churn-backend/crates/integrations/src/workflow_executor.rs",
+      "type": "repeated-churn",
+      "source": "hotspot_history runs_seen 1→2",
+      "score_delta": 1,
+      "evidence": [
+        "workflow_executor.rs hit again this run (runs_seen 1→2, last_seen 2026-12-01 → 2026-12-27, 54 lines)"
+      ],
+      "confidence": "high",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "stalled-review-pr-4215",
+      "type": "stalled-review",
+      "source": "PR #4215",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4215 pm-tech-lead-verify-saved-search-keyset-pagination open 8d (created 2026-12-19), reviewDecision null — only COMMENTED reviews from author + copilot-pull-request-reviewer bot"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "dx"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate — only allowlist-eligible signal (stalled-review-pr-4215) is confidence=medium + score=1, below the high + score>=3 bar",
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f .research/briefs/$(date -u +%F).md && head -1 ...",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq compare staged vs HEAD state.json",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq items unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "jq seen-signals vs new",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "jq score cap <=8 + no decay needed (oldest open 2026-12-18 within 14d)",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "no new plans → vacuously pass",
+      "observed": "0 plans",
+      "expected": "0 plans"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "git diff staged plans/ new → 0",
+      "observed": "0",
+      "expected": "<=2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only | grep -v ^.research/ | wc -l",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "secret scan (excluding baseline docs)",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "diff -q backlog.md regen",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "no phase failures reported",
+      "observed": "none",
+      "expected": "none"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior plans still in plans/ or _archive/",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count new >= old",
+      "observed": "24 >= 24",
+      "expected": "ge"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "diff -q IDEAS_TRIAGE.md regen",
+      "observed": "identical",
+      "expected": "identical"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix caps + idempotency + kill-switch",
+      "observed": "0 actions, no history re-use",
+      "expected": "<=1 pr, <=1 issue, <=1 comment"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid + GC7 coverage_cursor liveness",
+      "observed": "CC 9→10, PM 5→6, EPICS=13",
+      "expected": "advanced"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "telegram secret value scan",
+      "observed": "0",
+      "expected": "0"
+    }
+  ]
+}

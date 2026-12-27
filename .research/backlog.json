@@ -20457,6 +20457,86 @@
         "assignment_status": "merged",
         "pr_number": 4280
       }
+    },
+    {
+      "id": "churn-api-core-rls-connection",
+      "title": "backend/crates/api-core: rls_connection.rs churn hot — 1 commit / 163 lines (PR #4285 pool-leak hardening)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn-window 2026-12-25→2026-12-27"
+      ],
+      "evidence": [
+        "163 lines churned across 1 commit (PR #4285, RLS pool leak fix)"
+      ],
+      "files": [
+        "backend/crates/api-core/src/extractors/rls_connection.rs"
+      ],
+      "created_at": "2026-12-27",
+      "updated_at": "2026-12-27",
+      "plan": null
+    },
+    {
+      "id": "churn-integrations-llm",
+      "title": "backend/crates/integrations: llm.rs churn hot — 1 commit / 144 lines (PR #4283 max_retries honor)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn-window 2026-12-25→2026-12-27"
+      ],
+      "evidence": [
+        "144 lines churned across 1 commit (PR #4283, honor max_retries in LLM client)"
+      ],
+      "files": [
+        "backend/crates/integrations/src/llm.rs"
+      ],
+      "created_at": "2026-12-27",
+      "updated_at": "2026-12-27",
+      "plan": null
+    },
+    {
+      "id": "churn-integrations-workflow-executor-2026-12-27",
+      "title": "backend/crates/integrations: workflow_executor.rs repeated-churn — runs_seen 1→2 (2026-12-01 → 2026-12-27)",
+      "vector": "refactor",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "churn-window 2026-12-25→2026-12-27",
+        "hotspot_history runs_seen 1→2"
+      ],
+      "evidence": [
+        "churn-hotspot cumulative re-emit: 54 lines (score_delta=0 — already in seen_signals from 2026-12-01)",
+        "repeated-churn: workflow_executor.rs runs_seen 1→2, last_seen 2026-12-01 → 2026-12-27 (prior done row: refactor-crates-integrations-workflow-executor-churn-2026-12-01)"
+      ],
+      "files": [
+        "backend/crates/integrations/src/workflow_executor.rs"
+      ],
+      "created_at": "2026-12-27",
+      "updated_at": "2026-12-27",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-4215",
+      "title": "stalled review: PR #4215 pm-tech-lead-verify-saved-search-keyset-pagination (8d open, reviewDecision null)",
+      "vector": "dx",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4215"
+      ],
+      "evidence": [
+        "PR #4215 open 8d (created 2026-12-19), only COMMENTED reviews from author + copilot — no APPROVED/CHANGES_REQUESTED decision"
+      ],
+      "files": [],
+      "created_at": "2026-12-27",
+      "updated_at": "2026-12-27",
+      "plan": null
     }
   ]
 }

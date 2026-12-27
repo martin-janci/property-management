@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-25 04:10 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-27 04:17 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -56,7 +56,7 @@
 | 2 | test-gap | Screen-map drift: PR #4232 realtor listing-edit i18n | `frontend/apps/reality-web/src/app/[locale]/` (+1) | PR #4232 (+1) | 2026-12-25 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4233 price-map locale-aware | `frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx` (+1) | PR #4233 (+1) | 2026-12-25 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4248 saved-search localize price | `frontend/apps/reality-web/src/app/[locale]/saved-searches/page.tsx` (+1) | PR #4248 (+1) | 2026-12-25 | done | — |
-| 2 | bug | WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | open | — |
+| 2 | bug | WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4230 touched for-agents without updating docs/screens/reality | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4230 | 2026-12-22 | done | — |
 | 2 | test-gap | reality-web locale-aware Link swap (#4222) touched 13 route pages without updating docs/screens/reality | `frontend/apps/reality-web/src/app/[locale]/account/page.tsx` (+2) | PR #4222 | 2026-12-20 | done | — |
 | 2 | security | ppt-web ErrorBoundary.tsx componentDidCatch leaks full Error to production devtools (raw console.error) | `frontend/apps/ppt-web/src/components/ErrorBoundary.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | done | — |
@@ -344,9 +344,13 @@
 | 2 | test-gap | Screen-map drift: PR #460 touched reality-web listing page without a docs/screens/reality update | `frontend/apps/reality-web/src/app/[locale]/listings/[slug]/page.tsx` | PR #460 | 2026-05-25 | closed | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
-| 1 | refactor | mobile WidgetBridge.ts new hot spot (2 commits/14d) — correlates with open code-review-mobile-rn-widgets-* items | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | churn-analysis 2026-12-25 | 2026-12-25 | open | — |
-| 1 | refactor | mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit | `frontend/apps/mobile/src/widgets/WidgetDataProvider.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | open | — |
-| 1 | refactor | WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | open | — |
+| 1 | refactor | backend/crates/api-core: rls_connection.rs churn hot — 1 commit / 163 lines (PR #4285 pool-leak hardening) | `backend/crates/api-core/src/extractors/rls_connection.rs` | churn-window 2026-12-25→2026-12-27 | 2026-12-27 | open | — |
+| 1 | refactor | backend/crates/integrations: llm.rs churn hot — 1 commit / 144 lines (PR #4283 max_retries honor) | `backend/crates/integrations/src/llm.rs` | churn-window 2026-12-25→2026-12-27 | 2026-12-27 | open | — |
+| 1 | refactor | backend/crates/integrations: workflow_executor.rs repeated-churn — runs_seen 1→2 (2026-12-01 → 2026-12-27) | `backend/crates/integrations/src/workflow_executor.rs` | churn-window 2026-12-25→2026-12-27 (+1) | 2026-12-27 | open | — |
+| 1 | dx | stalled review: PR #4215 pm-tech-lead-verify-saved-search-keyset-pagination (8d open, reviewDecision null) | — | PR #4215 | 2026-12-27 | open | — |
+| 1 | refactor | mobile WidgetBridge.ts new hot spot (2 commits/14d) — correlates with open code-review-mobile-rn-widgets-* items | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | churn-analysis 2026-12-25 | 2026-12-25 | done | — |
+| 1 | refactor | mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit | `frontend/apps/mobile/src/widgets/WidgetDataProvider.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | done | — |
+| 1 | refactor | WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-24 (segment: mobile-rn) | 2026-12-24 | done | — |
 | 1 | bug | WidgetBridge.configureWidget leaves persisted orphan config on fetch failure | `frontend/apps/mobile/src/widgets/WidgetBridge.ts` | rotating-expert-review 2026-12-22 | 2026-12-22 | done | — |
 | 1 | test-gap | Mobile App.tsx has no top-level ErrorBoundary — render crashes go to white screen | `frontend/apps/mobile/src/App.tsx` | rotating-expert-review 2026-12-22 | 2026-12-22 | done | — |
 | 1 | refactor | ppt-web LanguageSwitcher.tsx uses raw console.error after PR #4218 DEV-gated logger sweep | `frontend/apps/ppt-web/src/components/LanguageSwitcher.tsx` | rotating-expert-review ppt-web-ui 2026-12-20 | 2026-12-20 | done | — |
@@ -638,7 +642,6 @@
 | 1 | refactor | Churn hotspot: platform_admin_authz_batch2_tests.rs — 417 lines this run (BIT-557 test backfill) | `backend/servers/api-server/tests/platform_admin_authz_batch2_tests.rs` | git-log-since-2026-07-21T03:13:00Z | 2026-07-23 | done | — |
 | 1 | refactor | Churn hotspot: org_property_authz_backfill_tests.rs — 412 lines this run (BIT-268/BIT-559 authz salvage) | `backend/servers/api-server/tests/org_property_authz_backfill_tests.rs` | git-log-since-2026-07-21T03:13:00Z | 2026-07-23 | done | — |
 | 1 | refactor | Churn hotspot: infra_ops_authz_backfill_tests.rs — 364 lines this run (BIT-268 test backfill) | `backend/servers/api-server/tests/infra_ops_authz_backfill_tests.rs` | git-log-since-2026-07-21T03:13:00Z | 2026-07-23 | dropped | — |
-| 1 | triage | PR #2489 closed unmerged: dependabot npm-minor-patch (5→4 update group) superseded by #2491 | — | PR #2489 | 2026-07-23 | dropped | — |
 | 1 | refactor | Churn hotspot: docs/repo-map.md — 4 touches this window (per-PR route-map refresh) | `docs/repo-map.md` | git-log-since-2026-07-16 (+1) | 2026-07-21 | done | — |
 | 1 | refactor | Churn hotspot: docs/screens/ppt/dashboard.md — 3 touches this run (Layout & Content Manager pilot integration) | `docs/screens/ppt/dashboard.md` | git-log-since-2026-07-20T03:12:00Z | 2026-07-21 | done | — |
 | 1 | refactor | Churn hotspot: frontend/apps/admin-web/src/features/layout-editor/LayoutEditorPage.tsx — 2 touches, 900 lines this run | `frontend/apps/admin-web/src/features/layout-editor/LayoutEditorPage.tsx` | git-log-since-2026-07-20T03:12:00Z | 2026-07-21 | done | — |
@@ -673,11 +676,6 @@
 | 1 | refactor | Churn hotspot: backend/crates/db/src/repositories/rental.rs (11 commits in 19-day catch-up) | `backend/crates/db/src/repositories/rental.rs` | churn since 4829015b: 11 commits | 2026-07-05 | done | — |
 | 1 | refactor | PR #1378 closed without merge — DROP-OWNED-BY teardown theory for #1332 was wrong root cause, superseded by #1379 | `backend/crates/db/src/repositories/form.rs` (+2) | PR #1378 (+1) | 2026-06-15 | done | — |
 | 1 | test-gap | PKCE unit test became a tautology after services/oauth.rs DRY refactor (#1132) | `backend/servers/api-server/src/services/oauth.rs` | #1137 (+2) | 2026-06-07 | done | — |
-| 1 | triage | Triage: dispatcher incident — assignments-archive.json corrupted to 1/196 rows on dev branch (#1061) | `.research/management/assignments-archive.json` | Issue #1061 (+1) | 2026-06-07 | done | — |
-| 1 | triage | Issue #950 (no labels, OPEN): CI: trigger-deploy 403 marks all dev image builds red and blocks staging auto-deploy | — | #950 (+2) | 2026-06-07 | done | — |
-| 1 | triage | Issue #952 (no labels, OPEN): [staging] Reality SSO login dead-ends: redirect_uri callback 404s on reality apex | — | #952 (+2) | 2026-06-07 | done | — |
-| 1 | triage | Issue #769 (no labels, OPEN): Current dev review: Deploy server | — | #769 (+2) | 2026-06-07 | done | — |
-| 1 | triage | Issue #789 (no labels, OPEN): Dev review rounds 6-10: scheduler, notifications, admin, orgs, buildings | — | #789 (+2) | 2026-06-07 | done | — |
 | 1 | dx | docker/nginx admin-web + ppt-web templates churned twice this run (security headers + redirects) | `docker/nginx/admin-web.nginx.conf.template` (+1) | PR #963 (+2) | 2026-06-06 | done | — |
 | 1 | refactor | ai.rs churn-hot — 3,142 lines this run; 3,142-line route monolith, candidate for module split | `backend/servers/api-server/src/routes/ai.rs` | git log origin/dev since 2026-05-24 (+1) | 2026-06-06 | done | — |
 | 1 | refactor | ppt-web e2e auth-refresh.spec.ts added (+252 lines, story 79-2 token-refresh coverage) | `frontend/apps/ppt-web/e2e/auth-refresh.spec.ts` | PR #1047 (+1) | 2026-06-06 | done | — |
@@ -692,50 +690,9 @@
 | 1 | refactor | Watch routes/oauth.rs churn after audit-log + hardening PRs | `backend/servers/api-server/src/routes/oauth.rs` | PR #930 (+2) | 2026-06-06 | done | — |
 | 1 | refactor | Watch services/oauth.rs churn after introspect/revoke hardening (#933) | `backend/servers/api-server/src/services/oauth.rs` | PR #933 (+1) | 2026-06-06 | done | — |
 | 1 | test-gap | Mobile VotingScreen pure transforms toUiStatus/toUiVote have no tests | `frontend/apps/mobile/src/screens/voting/VotingScreen.tsx` | code-review mobile-rn 2026-05-27 (+2) | 2026-06-06 | done | — |
-| 1 | triage | Issue #749 (no labels, OPEN): Code review findings: Story 6.1 announcement creation and targeting | — | #749 (+1) | 2026-06-06 | done | — |
-| 1 | triage | Issue #755 (no labels, OPEN): Current dev review: Epic 8A Notification Preferences | — | #755 (+1) | 2026-06-06 | done | — |
-| 1 | triage | Issue #764 (no labels, OPEN): Current dev review: Admin MFA & Auth Hardening | — | #764 (+1) | 2026-06-06 | done | — |
-| 1 | triage | Issue #765 (no labels, OPEN): Current dev review: Integrations & Airbnb OAuth | — | #765 (+1) | 2026-06-06 | done | — |
 | 1 | bug | Mobile VotingScreen hardcodes en-US in toLocaleDateString — vote dates never localize | `frontend/apps/mobile/src/screens/voting/VotingScreen.tsx` | PR #1083 (+2) | 2026-06-05 | done | — |
 | 1 | bug | Reality-web listing generateMetadata can throw during SSR on malformed 200 body | `frontend/apps/reality-web/src/app/[locale]/listings/[slug]/page.tsx` | PR #1085 (+2) | 2026-06-05 | done | — |
 | 1 | security | PR #908 (fix(security): require PKCE on OAuth authorization-code flow, closes #823) was closed unmerged — verify whether PKCE enforcement still pending | `backend/servers/api-server/src/routes/oauth_provider.rs` | PR #908 (+1) | 2026-06-03 | done | — |
-| 1 | triage | Issue #751 (no labels, OPEN): Current dev review: frontend/web/API-client findings | — | #751 (+1) | 2026-06-02 | done | — |
-| 1 | triage | Issue #752 (no labels, OPEN): Current dev review: mobile CI tooling findings | — | #752 (+1) | 2026-06-02 | done | — |
-| 1 | triage | Issue #756 (no labels, OPEN): Current dev review: Epic 10A OAuth Provider | — | #756 (+1) | 2026-06-02 | done | — |
-| 1 | triage | Issue #761 (no labels, OPEN): Current dev review: Epic 84 E-Signature & Leases | — | #761 (+1) | 2026-06-02 | done | — |
-| 1 | triage | Issue #763 (no labels, OPEN): Current dev review: Reality Server & Inquiries | — | #763 (+1) | 2026-06-02 | done | — |
-| 1 | triage | Issue #767 (no labels, OPEN): Current dev review: Mobile RN Property Management app | — | #767 (+1) | 2026-06-02 | done | — |
-| 1 | triage | Issue #768 (no labels, OPEN): Current dev review: Admin-web features (10B) | — | #768 (+1) | 2026-06-02 | done | — |
-| 1 | triage | Issue #920 (no labels, OPEN): Announcement targeting not enforced on read (intra-org disclosure) | — | #920 (+1) | 2026-06-02 | done | — |
-| 1 | triage | Issue #750 (no labels, OPEN): Current dev review: backend/API/database findings | — | #750 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #753 (no labels, OPEN): Current dev review: Epic 6 Announcements & Communication | — | #753 | 2026-06-01 | done | — |
-| 1 | triage | Issue #754 (no labels, OPEN): Current dev review: Epic 7A Basic Document Management | — | #754 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #757 (no labels, OPEN): Current dev review: Epic 10B Platform Administration | — | #757 | 2026-06-01 | done | — |
-| 1 | triage | Issue #760 (no labels, OPEN): Current dev review: Epic 79 Disputes & Mediation | — | #760 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #762 (no labels, OPEN): Current dev review: Reports & Schedules | — | #762 | 2026-06-01 | done | — |
-| 1 | triage | Issue #766 (no labels, OPEN): Current dev review: AI & LLM routes | — | #766 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #770 (no labels, OPEN): Current dev review: Faults & triage | — | #770 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #771 (no labels, OPEN): Current dev review: Research dispatcher & CI automation | — | #771 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #772 (no labels, OPEN): Current dev review: Auth core (delta confirmation) | — | #772 | 2026-06-01 | done | — |
-| 1 | triage | Issue #773 (no labels, OPEN): Current dev review: Leases & rental | — | #773 | 2026-06-01 | done | — |
-| 1 | triage | Issue #774 (no labels, OPEN): Current dev review: Reality server (broad) | — | #774 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #775 (no labels, OPEN): Current dev review: WebSocket realtime | — | #775 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #776 (no labels, OPEN): Current dev review: Equipment & audit log | — | #776 | 2026-06-01 | done | — |
-| 1 | triage | Issue #777 (no labels, OPEN): Current dev review: Compliance & GDPR | — | #777 | 2026-06-01 | done | — |
-| 1 | triage | Issue #778 (no labels, OPEN): Current dev review: Marketplace, voting, investor portal, impersonation | — | #778 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #788 (no labels, OPEN): Dev review rounds 1-5: mobile-native + ppt-web surfaces | — | #788 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #790 (no labels, OPEN): Dev review rounds 11-15: vendor, predictive, reality-web, middleware | — | #790 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #791 (no labels, OPEN): Dev review rounds 16-20: push, e-sign, portal, webhooks, reserves | — | #791 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #846 (no labels, OPEN): Code review: Epics 12+65 — Meters & Energy/ESG (origin/dev) | — | #846 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #847 (no labels, OPEN): Code review: Reality-server — Inquiries IDOR (Epics 16–19) (origin/dev) | — | #847 | 2026-06-01 | done | — |
-| 1 | triage | Issue #848 (no labels, OPEN): Code review: Epics 78+134 — Vendor portal stubs & Predictive maintenance gaps (origin/dev) | — | #848 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #850 (no labels, OPEN): Code review: Epics 61+146+42 — Multi-currency, Data residency, Violations (origin/dev) | — | #850 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #851 (no labels, OPEN): Code review: Epics 15+105+69 — Listings/syndication & Developer API stubs (origin/dev) | — | #851 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #859 (no labels, OPEN): sqlx 0.9 breaks runtime decode of Postgres enum columns into Rust String (SELECT * reads 500) | — | #859 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #867 (no labels, OPEN): Tech debt: api-server main.rs duplicates lib.rs::create_router — routers diverge silently | — | #867 (+1) | 2026-06-01 | done | — |
-| 1 | triage | Issue #836 (no labels, OPEN): Code review: Epic 2B-C — Mobile push & device registration (origin/dev) | — | #836 (+1) | 2026-05-31 | done | — |
-| 1 | triage | Issue #845 (no labels, OPEN): Code review: Epic 14 — IoT alerts, correlations, thresholds (origin/dev) | — | #845 (+1) | 2026-05-31 | done | — |
-| 1 | triage | Issue #849 (no labels, OPEN): Code review: Epic 10B+143 — Admin impersonation, Help, Board meetings auth (origin/dev) | — | #849 (+1) | 2026-05-31 | done | — |
 | 0 | refactor | reality-server routes/sso/tests.rs: churn-hotspot (cumulative re-emit, runs_seen=3→4) | `backend/servers/reality-server/src/routes/sso/tests.rs` | churn-hotspot 2026-12-16 | 2026-12-18 | done | — |
 | 0 | refactor | reality-server routes/sso/mod.rs: churn-hotspot (cumulative re-emit, runs_seen=2→3; 3rd seam carved via #4139) | `backend/servers/reality-server/src/routes/sso/mod.rs` | churn-hotspot 2026-12-16 | 2026-12-18 | done | — |
 | 0 | bug | KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response | `mobile-native/shared/src/commonMain/kotlin/three/two/bit/ppt/reality/` | rotating-expert-review 2026-11-03 mobile-native-kmp (dispatcher Tier-1d) | 2026-12-04 | dropped | — |
@@ -754,13 +711,10 @@
 | 0 | refactor | Churn hotspot: 2940 lines changed in backend/crates/db/src/repositories/document.rs (window 2026-06-10 03:05Z→18:30Z) | `backend/crates/db/src/repositories/document.rs` | local git numstat since 2026-06-10T03:05:00Z | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: 2856 lines changed in backend/crates/db/src/repositories/subscription.rs (window 2026-06-10 03:05Z→18:30Z) | `backend/crates/db/src/repositories/subscription.rs` | local git numstat since 2026-06-10T03:05:00Z (+1) | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: 2691 lines changed in backend/servers/api-server/src/routes/aml_dsa.rs (window 2026-06-10 03:05Z→18:30Z) | `backend/servers/api-server/src/routes/aml_dsa.rs` | local git numstat since 2026-06-10T03:05:00Z (+2) | 2026-07-05 | dropped | — |
-| 0 | triage | Issue #1151 (no labels, OPEN): Research dispatcher: claimable buffer is stale — true claimable work = 0 despite metric=53 | `.research/gc1-reconcile.sh` (+1) | #1151 | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: SearchScreen.kt — +1293 LOC this run (gap-82-3 reality mobile search/filters) | `mobile-native/androidApp/src/main/java/three/two/bit/ppt/reality/ui/search/SearchScreen.kt` | PR #1125 | 2026-07-05 | dropped | — |
 | 0 | refactor | MainActivity reimplements deep-link dispatch instead of calling shared DeepLinkRouter — drift trap | `mobile-native/androidApp/src/main/java/three/two/bit/ppt/reality/MainActivity.kt` (+1) | mobile-native-kmp segment review 2026-06-06 | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: AnnouncementsScreen.tsx — 4 PRs this run, instability proxy | `frontend/apps/mobile/src/screens/announcements/AnnouncementsScreen.tsx` | PR #1101 (+3) | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: AnnouncementsScreen.test.ts — 4 PRs this run, instability proxy | `frontend/apps/mobile/src/screens/announcements/AnnouncementsScreen.test.ts` | PR #1101 (+3) | 2026-07-05 | dropped | — |
-| 0 | triage | Dispatcher action-list.json corruption when MCP push falls back from blocked git push | `.research/management/action-list.json` (+1) | #1014 | 2026-07-05 | dropped | — |
-| 0 | triage | Issue #951 (no labels, OPEN): Deploy blocker: api-server requires ESIGN_TOKEN_SECRET + ESIGN_WEBHOOK_SECRET not injected by deploy-server (staging/prod) | — | #951 | 2026-07-05 | dropped | — |
 | 0 | dx | PR #1274 (cargo-minor-patch group, /backend, 9 updates) closed unmerged — superseded by #1313 after auto-rebase fix landed | — | PR #1274 | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: backend/crates/integrations/src/booking.rs (+404/−29 in PR #1294 Booking.com OTA retry) | `backend/crates/integrations/src/booking.rs` | PR #1294 commit 7ccce8a | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: backend/servers/api-server/src/routes/api_ecosystem.rs (+106/−27 in PR #1293 PAP-171; second touch in 24h) | `backend/servers/api-server/src/routes/api_ecosystem.rs` | PR #1293 commit 1e50156 | 2026-07-05 | dropped | — |
@@ -768,12 +722,10 @@
 | 0 | refactor | Churn hotspot: backend/servers/api-server/src/routes/iot.rs (+278/-403 in PR #1321/#1322 PAP-151 re-land + fmt) | `backend/servers/api-server/src/routes/iot.rs` | PR #1321 commit (+1) | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: backend/servers/api-server/src/routes/reserve_funds.rs (+228/-255 in PR #1321 PAP-151 re-land) | `backend/servers/api-server/src/routes/reserve_funds.rs` | PR #1321 commit | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: backend/crates/db/src/repositories/sensor.rs (+248/-86 in PR #1321/#1322 PAP-151 re-land + fmt) | `backend/crates/db/src/repositories/sensor.rs` | PR #1321 commit (+1) | 2026-07-05 | dropped | — |
-| 0 | triage | Issue #1331 (no labels, OPEN): Backend `test` job red/hanging on dev base — blocks the entire backend merge pipeline | — | #1331 | 2026-07-05 | dropped | — |
 | 0 | dx | Stalled review: PR #988 (Epic: reusable Playwright E2E framework + sitemap FlowRunner) open 10d, no reviewDecision | `frontend/packages/e2e/` | PR #988 | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: backend/servers/api-server/src/routes/forms.rs touched 2x since 2026-06-12 (window 2026-06-12→2026-06-13) | `backend/servers/api-server/src/routes/forms.rs` | local git numstat since 2026-06-12 (+1) | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: backend/servers/api-server/tests/reserve_funds_cross_org_idor_tests.rs touched 2x since 2026-06-12 (window 2026-06-12→2026-06-13) | `backend/servers/api-server/tests/reserve_funds_cross_org_idor_tests.rs` | local git numstat since 2026-06-12 | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: backend/crates/db/tests/form_rls_repo_tests.rs touched 2x since 2026-06-12 (window 2026-06-12→2026-06-13) | `backend/crates/db/tests/form_rls_repo_tests.rs` | local git numstat since 2026-06-12 | 2026-07-05 | dropped | — |
-| 0 | triage | Issue #1380 (no labels, OPEN): Dispatcher stale gap-scan buffer + Tier-2 escalation endpoint misconfigured | `.research/management/action-list.json` (+1) | issue #1380 | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: 124 lines in frontend/apps/mobile/app.config.icon.test.ts (PR #1383 gap-85-2) | `frontend/apps/mobile/app.config.icon.test.ts` | PR #1383 | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: 94 lines in frontend/apps/mobile/app.config.ts (PR #1383 gap-85-2) | `frontend/apps/mobile/app.config.ts` | PR #1383 | 2026-07-05 | dropped | — |
 | 0 | refactor | Churn hotspot: 53 lines in backend/crates/db/src/repositories/form.rs (PR #1379 #1332 unblock) | `backend/crates/db/src/repositories/form.rs` | PR #1379 (+1) | 2026-07-05 | dropped | — |
@@ -783,6 +735,5 @@
 | 0 | dx | PR #1425 (GH #1377 document presigned-URL tests) closed unmerged — superseded by merged #1394 | — | PR #1425 | 2026-07-05 | dropped | — |
 | 0 | dx | PR #1179 (docs(epics) catalog backfill for 37 mounted-but-undocumented backend modules) — stalled at 7d, no reviewDecision | — | PR #1179 | 2026-07-05 | dropped | — |
 | 0 | refactor | Stabilize oauth_integration_tests churn — heavy edits across 3 OAuth fix PRs | `backend/servers/api-server/tests/oauth_integration_tests.rs` | PR #930 (+1) | 2026-06-16 | dropped | — |
-| 0 | triage | Issue #779 (no labels, OPEN): Current dev review: consolidated priority rollup (origin/dev snapshot) | — | #779 | 2026-06-13 | dropped | — |
 | 0 | bug | Announcer: untracked clear-then-set timeouts can resurrect a stale screen-reader message | `frontend/apps/ppt-web/src/components/Announcer.tsx` | code-review ppt-web-ui 2026-05-24 (+1) | 2026-06-07 | dropped | — |
 | 0 | dx | Portfolio dashboard: alert mark-read/resolve mutations + property-card click navigation are no-op stubs | `frontend/apps/ppt-web/src/features/portfolio-performance/pages/PortfolioDashboardPage.tsx` | PR #328 (+1) | 2026-06-04 | dropped | — |

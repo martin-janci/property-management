@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-24T04:13:12Z",
+  "generated": "2026-12-27T04:10:50Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -2015,6 +2015,16 @@
       "impact": "medium",
       "mitigation": "Land them one at a time: #4245, then #4249",
       "owner_role": "pm-frontend",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-security-rls-pool-exhaust-on-cascading-clear-failure-2026-12-27",
+      "risk": "Cascading tenant_context::clear failures could exhaust the DB pool via clear_or_discard hard-closes: a transient Postgres hiccup during request release would discard every in-flight RlsConnection instead of returning it, converting a brownout into an outage. #4285 widens the surface by adding the api-core extractors to this code path.",
+      "probability": "low",
+      "impact": "high",
+      "mitigation": "Add a dashboard counter + alert on RlsConnection discards/sec (threshold: 5× baseline for 5 min); if observed, consider circuit-breaker that briefly pauses new acquisitions while draining. Integration test: inject clear failure + assert pool-size floor.",
+      "owner_role": "pm-security",
       "trigger": null,
       "status": "open"
     }
