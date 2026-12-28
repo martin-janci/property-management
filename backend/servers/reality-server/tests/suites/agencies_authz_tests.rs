@@ -239,6 +239,23 @@ async fn get_agency_by_slug_pending_returns_404(pool: PgPool) {
     );
 }
 
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn get_agency_by_slug_suspended_returns_404(pool: PgPool) {
+    seed_agency_with_status(&pool, "suspended-slug", "suspended").await;
+    let app = agencies_router(pool);
+    let status = send(
+        &app,
+        Method::GET,
+        "/api/v1/agencies/by-slug/agency-suspended-slug",
+        None,
+    )
+    .await;
+    assert_eq!(
+        status, 404,
+        "a suspended agency must not be served by slug, got {status}"
+    );
+}
+
 // Companion: the gate must not over-reject — a verified (publicly listed)
 // agency is still served by both id and slug.
 #[sqlx::test(migrator = "db::MIGRATOR")]
