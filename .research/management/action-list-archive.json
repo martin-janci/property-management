@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-28T18:30:48Z",
+  "archived_at": "2026-12-28T22:30:01Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -7283,6 +7283,31 @@
       }
     },
     {
+      "id": "code-review-api-core-vote-reminders-no-cross-tick-dedup",
+      "action": "api core vote reminders no cross tick dedup",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-core score=2 vector=bug) | gc1-reconcile 2026-12-28T22:26:11Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T16:37:30Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-28T22:26:11Z"
+      }
+    },
+    {
       "id": "code-review-api-core-worker-silent-requeue-drop",
       "action": "push/worker.rs: Retry disposition silently drops job when Redis requeue fails (NOAUTH/LOADING/reset)",
       "owner_role": "pm-backend",
@@ -7576,6 +7601,31 @@
         "merged_pr": 3768,
         "merged_at": "2026-11-24T00:35:32Z",
         "at": "2026-11-24T00:39:24Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-ai-pagination-no-cap",
+      "action": "api handlers ai pagination no cap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug) | gc1-reconcile 2026-12-28T22:26:11Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T16:37:30Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-28T22:26:11Z"
       }
     },
     {
@@ -8269,6 +8319,31 @@
         "merged_pr": 3881,
         "merged_at": "2026-11-27T22:34:29Z",
         "at": "2026-11-28T00:22:53Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-doc-summary-not-persisted",
+      "action": "api handlers doc summary not persisted",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug) | gc1-reconcile 2026-12-28T22:26:11Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T16:37:30Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-28T22:26:11Z"
       }
     },
     {
@@ -45856,6 +45931,24 @@
       "resolved_at": "2026-11-17"
     },
     {
+      "id": "pm-scrum-master-decide-the-api-core-dead-authz-middleware-disposition-delete-vs-wire-1-real-rout",
+      "action": "Decide the api-core dead authz middleware disposition (delete vs wire ≥1 real route behind require_admin / require_authenticated) — Phase 1.5 flagged ~900 LoC with zero callers",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28 | gc1-reconcile 2026-12-28T22:26:11Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4299,
+        "merged_at": "2026-12-28T20:42:13Z",
+        "at": "2026-12-28T22:26:11Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-decompose-churn-hotspots-2026-12-19",
       "action": "Schedule a decomposition task for the churn hotspots, keeping just verify green with no behaviour change: PortfolioListPage.tsx, reality-server saved_search_alerts.rs, reality-web for-agents/page.tsx",
       "owner_role": "pm-scrum-master",
@@ -46917,6 +47010,26 @@
         "merged_at": "2026-12-01T12:41:08Z",
         "at": "2026-12-01T14:30:15Z"
       }
+    },
+    {
+      "id": "pm-scrum-master-reconcile-stalled-dependabot-cluster-3443-utoipa-swagger-ui-15d-3449-3448-3446-e",
+      "action": "Reconcile stalled dependabot cluster (#3443 utoipa-swagger-ui 15d, #3449/#3448/#3446 expo-* 15d, #4165 github-script 10d) and dead backend-CI-unblock PRs (#4006/#4018/#4019/#4024/#4025/#4028/#4031)",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28 | gc1-reconcile 2026-12-28T20:26:52Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-28T20:26:52Z"
+      },
+      "archived_at": "2026-12-28T20:35:49Z",
+      "archive_reason": "dispatcher-manual-dedup: dropped row moved to archive (self-test unwedge)"
     },
     {
       "id": "pm-scrum-master-reconcile-track2-counters-2026-12-20",
@@ -54463,26 +54576,6 @@
         "by": "dispatcher-verify-noop",
         "evidence": "reclaim respawn confirmed already shipped on dev; pr=none status=done"
       }
-    },
-    {
-      "id": "pm-scrum-master-reconcile-stalled-dependabot-cluster-3443-utoipa-swagger-ui-15d-3449-3448-3446-e",
-      "action": "Reconcile stalled dependabot cluster (#3443 utoipa-swagger-ui 15d, #3449/#3448/#3446 expo-* 15d, #4165 github-script 10d) and dead backend-CI-unblock PRs (#4006/#4018/#4019/#4024/#4025/#4028/#4031)",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "dropped",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-28 | gc1-reconcile 2026-12-28T20:26:52Z",
-      "gc1_closed": {
-        "reason": "archive-terminal",
-        "archive_status": "failed",
-        "merged_pr": null,
-        "merged_at": null,
-        "at": "2026-12-28T20:26:52Z"
-      },
-      "archived_at": "2026-12-28T20:35:49Z",
-      "archive_reason": "dispatcher-manual-dedup: dropped row moved to archive (self-test unwedge)"
     }
   ]
 }

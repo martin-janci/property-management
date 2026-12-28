@@ -1885,17 +1885,6 @@
       "last_updated": "2026-12-27T04:34:07Z"
     },
     {
-      "id": "pm-scrum-master-decide-the-api-core-dead-authz-middleware-disposition-delete-vs-wire-1-real-rout",
-      "action": "Decide the api-core dead authz middleware disposition (delete vs wire ≥1 real route behind require_admin / require_authenticated) — Phase 1.5 flagged ~900 LoC with zero callers",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-28"
-    },
-    {
       "id": "pm-data-open-a-data-quality-follow-up-for-4292-s-llm-max-retries-cap-when-retries-exhaus",
       "action": "Open a data-quality follow-up for #4292's LLM max_retries cap — when retries exhaust, record the final-attempt failure + its retry_count in a structured log so later aggregation can surface tenant-level retry hotspots",
       "owner_role": "pm-data",
@@ -1905,60 +1894,6 @@
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-28"
-    },
-    {
-      "id": "code-review-api-core-vote-reminders-no-cross-tick-dedup",
-      "action": "api core vote reminders no cross tick dedup",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-handlers-ai-pagination-no-cap",
-      "action": "api handlers ai pagination no cap",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-handlers-doc-summary-not-persisted",
-      "action": "api handlers doc summary not persisted",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
     },
     {
       "id": "code-review-api-handlers-financial-error-swallow",
@@ -2153,6 +2088,340 @@
         "plan": null,
         "score": 1,
         "vector": "dx"
+      }
+    },
+    {
+      "id": "code-review-mobile-native-kmp-create-listing-not-wired",
+      "action": "KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-28T22:26:55Z (score=6 conf=high vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:55Z",
+      "backlog_ref": {
+        "plan": "plans/code-review-mobile-native-kmp-create-listing-not-wired.md",
+        "score": 6,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-mobile-native-kmp-inquiries-response-contract",
+      "action": "mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` — MissingFieldException on every real /inquiries + /realtors/inquiries call",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-28T22:26:55Z (score=3 conf=high vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:55Z",
+      "backlog_ref": {
+        "plan": "plans/code-review-mobile-native-kmp-inquiries-response-contract.md",
+        "score": 3,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-createdispute-fake-submit-retry1",
+      "action": "[RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] ppt web ui createdispute fake submit [retry 1/2 of failed code-review-ppt-web-ui-createdispute-fake-submit]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=code-review-ppt-web-ui-createdispute-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:55Z",
+      "retry_of": "code-review-ppt-web-ui-createdispute-fake-submit",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-disputedetail-i18n-gap-retry1",
+      "action": "[RECONCILED-DROP: already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)] ppt web ui disputedetail i18n gap [retry 1/2 of failed code-review-ppt-web-ui-disputedetail-i18n-gap]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=code-review-ppt-web-ui-disputedetail-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:55Z",
+      "retry_of": "code-review-ppt-web-ui-disputedetail-i18n-gap",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-mobile-alert-i18n-gap-retry1",
+      "action": "mobile alert i18n gap [retry 1/2 of failed code-review-mobile-alert-i18n-gap]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=code-review-mobile-alert-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T22:46:31Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:55Z",
+      "retry_of": "code-review-mobile-alert-i18n-gap",
+      "retry_round": 1
+    },
+    {
+      "id": "pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19-retry1",
+      "action": "Triage the PortfolioListPage.tsx (253 churn) and for-agents/page.tsx (232 churn) hotspots. Decide whether to extract components or leave them. [retry 1/2 of failed pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19 reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T22:46:31Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:55Z",
+      "retry_of": "pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19",
+      "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-4036-retry1",
+      "action": "Stalled dependabot PR #4036 (compose-bom bump) 8d with no reviewDecision [retry 1/2 of failed stalled-review-pr-4036]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=stalled-review-pr-4036 reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T22:46:31Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:55Z",
+      "retry_of": "stalled-review-pr-4036",
+      "retry_round": 1
+    },
+    {
+      "id": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry2",
+      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch) — verify required CI contexts are green, then let auto-approve-pr.yml merge them [retry 2/2 of failed pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-21T08:35:05Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:55Z",
+      "retry_of": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-api-core-delay-duration-overflow-before-cap",
+      "action": "api core delay duration overflow before cap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-stmt-import-no-tx",
+      "action": "api core stmt import no tx",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-syndication-stub-never-called",
+      "action": "api core syndication stub never called",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-facility-contact-fabricated-success",
+      "action": "api core voice facility contact fabricated success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-meter-fake-success",
+      "action": "api core voice meter fake success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-handlers-workflow-import-partial-silent",
+      "action": "api handlers workflow import partial silent",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-dashboard-layout-first-visit-default",
+      "action": "mobile rn dashboard layout first visit default",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d mobile-rn score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-no-live-session-token-refresh",
+      "action": "mobile rn no live session token refresh",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d mobile-rn score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-reportfault-perm-4xx-false-saved",
+      "action": "mobile rn reportfault perm 4xx false saved",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d mobile-rn score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-wallet-passtype-namespace",
+      "action": "mobile rn wallet passtype namespace",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d mobile-rn score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-api-401-onunauthorized-unwired",
+      "action": "ppt web core api 401 onunauthorized unwired",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-authctx-init-no-exp-check",
+      "action": "ppt web core authctx init no exp check",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
       }
     }
   ]
