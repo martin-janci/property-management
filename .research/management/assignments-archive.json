@@ -5508,6 +5508,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-api-core-legacy-notif-push-noop",
+      "branch": "auto-impl/code-review-api-core-legacy-notif-push-n-1b309d75",
+      "status": "failed",
+      "claimed_at": "2026-12-28T18:30:00Z",
+      "last_updated": "2026-12-28T18:37:00Z",
+      "status_changed_at": "2026-12-28T18:37:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done specialist=rust-backend note=already resolved on dev: send_to_user push arm dispatches via deliver_push_channel->push_transport(CombinedPushAdapter); regression test present (notification.rs). No change needed.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-llm-unscoped-idor-footguns",
       "branch": "auto-impl/code-review-api-core-llm-unscoped-idor-f-963e3beb",
       "status": "merged",
@@ -6125,6 +6147,28 @@
       "implementer_summary": "pr=3434 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=floored 3 scheduler retention prunes at MIN_RETENTION_DAYS=1 in services/scheduler/retention.rs (0/neg window now skips delete, not cutoff=now/future); IG3 two-commit red->green; fmt+clippy+retention test module PASS; 20 sqlx DB tests env-red only (no Postgres) deferred to CI; diff retention.rs only 112 ins",
       "reviewer_summary": "verdict=approve head_oid=e64b7db91f3d9a2229771e40af8d0c2a51390a78 note=floor-at-1-day-correct-boundary-skip-stamp-sound-tested; APPROVE-event blocked (self-authored PR), posted as COMMENT review",
       "last_reviewed_oid": "e64b7db91f3d9a2229771e40af8d0c2a51390a78",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-api-core-rls-context-deprecated-exported",
+      "branch": "auto-impl/code-review-api-core-rls-context-depreca-cbd5e094",
+      "status": "failed",
+      "claimed_at": "2026-12-28T18:30:00Z",
+      "last_updated": "2026-12-28T18:37:00Z",
+      "status_changed_at": "2026-12-28T18:37:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done specialist=rust-backend note=already resolved on dev: api-core/src/middleware/rls_context.rs gone; rls_context_middleware & require_rls_context absent crate-wide; host_tenant.rs+RlsConnection supersede. No diff needed.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
       "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
@@ -28787,6 +28831,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-web-listinggrid-empty-i18n-retry1",
+      "branch": "auto-impl/code-review-reality-web-listinggrid-empt-96d964f8",
+      "status": "failed",
+      "claimed_at": "2026-12-28T18:30:00Z",
+      "last_updated": "2026-12-28T18:35:30Z",
+      "status_changed_at": "2026-12-28T18:35:30Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=blocked specialist=nextjs-web scope_drift=false code_reuse_warn=none note=already-i18n-on-dev: ListingGrid.tsx empty-state uses next-intl; keys present in all 6 locale catalogs — duplicate of PR #2888, no change fabricated",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-listings-no-error-branch",
       "branch": "auto-impl/code-review-reality-web-listings-no-erro-a8400ef2",
       "status": "failed",
@@ -45432,6 +45498,28 @@
       "merge_attempted_at": "2026-12-16T10:28:10Z"
     },
     {
+      "task_id": "pm-scrum-master-reconcile-stalled-dependabot-cluster-3443-utoipa-swagger-ui-15d-3449-3448-3446-e",
+      "branch": "auto-impl/pm-scrum-master-reconcile-stalled-depend-914db052",
+      "status": "failed",
+      "claimed_at": "2026-12-28T18:30:00Z",
+      "last_updated": "2026-12-28T18:40:00Z",
+      "status_changed_at": "2026-12-28T18:40:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=none status=done specialist=generic note=reconciled via read-only investigation; posted findings to issue #3996 comment; dev already fixed (00252 migration clean, Cargo.lock past RUSTSEC advisories, backend.yml green); 7 backend-CI-unblock PRs (#4006/#4018/#4019/#4024/#4025/#4028/#4031) OBSOLETE->recommend close; #3996 resolved->recommend close; #4165 green+clean ready-to-merge; #3443 major bump needs rebase; expo trio #3449/#3448/#3446 need group-rebase",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "pm-scrum-master-reconcile-track2-counters-2026-12-20",
       "branch": "auto-impl/pm-scrum-master-reconcile-track2-counter-43f88cc8",
       "status": "merged",
@@ -53091,5 +53179,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-28T16:38:28Z"
+  "archived_at": "2026-12-28T18:43:10Z"
 }
