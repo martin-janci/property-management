@@ -2206,3 +2206,128 @@ async fn get_manager_dashboard(
 
     Ok(Json(dashboard))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::routes::pagination::MAX_PAGE_LIMIT;
+
+    const HOSTILE_LIMIT: i32 = 1_000_000;
+    const CAP: i32 = MAX_PAGE_LIMIT as i32;
+
+    // IG3 (#code-review-api-handlers-marketplace-limit-no-cap): the four
+    // marketplace list/search query conversions used to forward the
+    // client-supplied `?limit=N` straight into the repository query, which
+    // binds it as a SQL `LIMIT` (`query.limit.unwrap_or(20)`). A hostile
+    // `?limit=1000000` therefore produced an unbounded full-table scan. Each
+    // conversion must now clamp to `[1, MAX_PAGE_LIMIT]` at the handler
+    // boundary, matching the `clamp_limit(..) as i32` pattern already used by
+    // the sibling marketplace handlers.
+
+    #[test]
+    fn search_providers_query_clamps_hostile_limit() {
+        let q = SearchProvidersQuery {
+            category: None,
+            query: None,
+            location: None,
+            region: None,
+            min_rating: None,
+            max_hourly_rate: None,
+            min_hourly_rate: None,
+            verified_only: None,
+            emergency_only: None,
+            sort_by: None,
+            sort_order: None,
+            limit: Some(HOSTILE_LIMIT),
+            offset: None,
+        };
+        let repo_query = MarketplaceSearchQuery::from(&q);
+        assert_eq!(repo_query.limit, Some(CAP));
+    }
+
+    #[test]
+    fn list_rfqs_query_clamps_hostile_limit() {
+        let q = ListRfqsQuery {
+            organization_id: Uuid::nil(),
+            status: None,
+            service_category: None,
+            building_id: None,
+            is_urgent: None,
+            limit: Some(HOSTILE_LIMIT),
+            offset: None,
+        };
+        let repo_query = RfqQuery::from(&q);
+        assert_eq!(repo_query.limit, Some(CAP));
+    }
+
+    #[test]
+    fn list_verifications_query_clamps_hostile_limit() {
+        let q = ListVerificationsQuery {
+            provider_id: None,
+            verification_type: None,
+            status: None,
+            expiring_days: None,
+            limit: Some(HOSTILE_LIMIT),
+            offset: None,
+        };
+        let repo_query = VerificationQuery::from(&q);
+        assert_eq!(repo_query.limit, Some(CAP));
+    }
+
+    #[test]
+    fn list_reviews_query_clamps_hostile_limit() {
+        let q = ListReviewsQuery {
+            provider_id: None,
+            organization_id: None,
+            min_rating: None,
+            status: None,
+            has_response: None,
+            sort_by: None,
+            sort_order: None,
+            limit: Some(HOSTILE_LIMIT),
+            offset: None,
+        };
+        let repo_query = ReviewQuery::from(&q);
+        assert_eq!(repo_query.limit, Some(CAP));
+    }
+
+    #[test]
+    fn conversions_floor_non_positive_limit() {
+        let q = SearchProvidersQuery {
+            category: None,
+            query: None,
+            location: None,
+            region: None,
+            min_rating: None,
+            max_hourly_rate: None,
+            min_hourly_rate: None,
+            verified_only: None,
+            emergency_only: None,
+            sort_by: None,
+            sort_order: None,
+            limit: Some(0),
+            offset: None,
+        };
+        assert_eq!(MarketplaceSearchQuery::from(&q).limit, Some(1));
+    }
+
+    #[test]
+    fn conversions_default_when_limit_absent() {
+        let q = SearchProvidersQuery {
+            category: None,
+            query: None,
+            location: None,
+            region: None,
+            min_rating: None,
+            max_hourly_rate: None,
+            min_hourly_rate: None,
+            verified_only: None,
+            emergency_only: None,
+            sort_by: None,
+            sort_order: None,
+            limit: None,
+            offset: None,
+        };
+        assert_eq!(MarketplaceSearchQuery::from(&q).limit, Some(20));
+    }
+}
