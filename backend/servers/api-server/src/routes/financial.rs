@@ -2696,6 +2696,24 @@ mod tests {
     }
 
     #[test]
+    fn money_cell_preserves_exact_decimal_at_two_dp() {
+        use rust_decimal::Decimal;
+        // Monetary figures are stored as exact `Decimal` and must reach the
+        // xlsx export as a fixed 2-dp string, WITHOUT the lossy
+        // `.to_string().parse::<f64>().unwrap_or(0.0)` round-trip that the
+        // report renderers used to do (f64 drift + silent-zero on parse
+        // failure). Regression guard for code-review finding
+        // "api-handlers-financial-f64-money".
+        assert_eq!(money_cell(Decimal::new(123450, 2)), "1234.50"); // trailing zero kept
+        assert_eq!(money_cell(Decimal::new(50000, 2)), "500.00");
+        assert_eq!(money_cell(Decimal::new(1, 1)), "0.10"); // 0.1 has no exact f64
+        assert_eq!(money_cell(Decimal::ZERO), "0.00");
+        assert_eq!(money_cell(Decimal::new(-9999, 2)), "-99.99");
+        // A value that rounds at the 2nd decimal place (banker's rounding).
+        assert_eq!(money_cell(Decimal::new(123455, 3)), "123.46");
+    }
+
+    #[test]
     fn render_invoice_pdf_produces_a_valid_pdf() {
         let resp = sample_invoice_response();
         let bytes = render_invoice_pdf(&resp).expect("render invoice PDF");
