@@ -95,3 +95,43 @@ pub(super) async fn estimate_report_row_count(
         _ => 0,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Regression: a failed count/aggregate query in the export row-count
+    /// estimate must be **propagated**, not swallowed to `0`.
+    ///
+    /// The pre-fix code ended every match arm in `.unwrap_or(0)`, so a DB error
+    /// produced a zero-row estimate. Zero is always below
+    /// `SYNC_REPORT_ROW_THRESHOLD`, so a genuinely large export was silently
+    /// misrouted onto the synchronous inline path and the DB fault was masked as
+    /// a "small" report. With the pool closed every underlying query errors, so
+    /// the estimate must return `Err` for every report type.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn estimate_row_count_propagates_db_error(pool: sqlx::PgPool) {
+        pool.close().await;
+
+        for report_type in ["faults", "voting", "occupancy", "consumption"] {
+            let result =
+                estimate_report_row_count(&pool, report_type, Uuid::new_v4(), None, None, None)
+                    .await;
+            assert!(
+                result.is_err(),
+                "{report_type}: a failed count query must propagate as Err, got {result:?}"
+            );
+        }
+    }
+
+    /// Happy path: against a healthy DB, an org with no data estimates to 0 rows
+    /// and returns `Ok` — the success branch still yields a count.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn estimate_row_count_ok_for_empty_org(pool: sqlx::PgPool) {
+        let rows =
+            estimate_report_row_count(&pool, "faults", Uuid::new_v4(), None, None, None)
+                .await
+                .expect("count query against a healthy DB must succeed");
+        assert_eq!(rows, 0, "an org with no faults estimates to 0 rows");
+    }
+}
