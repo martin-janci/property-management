@@ -948,6 +948,46 @@ mod tests {
     }
 
     #[test]
+    fn fcm_v1_malformed_token_field_violation_marks_token_stale() {
+        // A permanently malformed / garbage registration token yields HTTP 400
+        // INVALID_ARGUMENT with a `google.rpc.BadRequest` detail whose
+        // fieldViolation targets `message.token`. That unambiguously means the
+        // *token* is bad (not the payload), so it must be evicted — otherwise the
+        // dead token is re-attempted on every subsequent fanout forever, emitting
+        // a perpetual failed-send + warn with no self-healing.
+        let body = serde_json::json!({
+            "error": {
+                "code": 400,
+                "message": "The registration token is not a valid FCM registration token",
+                "status": "INVALID_ARGUMENT",
+                "details": [
+                    {
+                        "@type": "type.googleapis.com/google.rpc.BadRequest",
+                        "fieldViolations": [
+                            {
+                                "field": "message.token",
+                                "description": "Invalid registration token"
+                            }
+                        ]
+                    },
+                    {
+                        "@type": "type.googleapis.com/google.firebase.fcm.v1.FcmError",
+                        "errorCode": "INVALID_ARGUMENT"
+                    }
+                ]
+            }
+        })
+        .to_string();
+        let resp: FcmSendResponse = serde_json::from_str(&body).expect("parse FCM v1 error body");
+        let err = resp.error.expect("error block present");
+        assert!(
+            err.indicates_stale_token(),
+            "a malformed registration token (INVALID_ARGUMENT + message.token field \
+             violation) must be evicted, not retried forever"
+        );
+    }
+
+    #[test]
     fn fcm_v1_invalid_argument_does_not_evict_token() {
         // A malformed payload yields INVALID_ARGUMENT. Evicting on it would wipe
         // every device token the moment a payload bug ships, so it must NOT be
