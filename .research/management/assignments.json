@@ -71,18 +71,18 @@
     {
       "task_id": "code-review-api-core-fcm-malformed-token-never-evicted",
       "branch": "auto-impl/code-review-api-core-fcm-malformed-token-a71e5c17",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-28T18:30:00Z",
-      "last_updated": "2026-12-28T18:30:00Z",
-      "status_changed_at": "2026-12-28T18:30:00Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-28T19:19:06Z",
+      "status_changed_at": "2026-12-28T19:19:06Z",
+      "pr_number": 4300,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4300",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4300 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=FCM malformed-token eviction via message.token field-violation; IG3 two-commit TDD; fmt+clippy green; 1011/1012 api-server tests pass (sole failure pre-existing unrelated DNS-rebinding SSRF test blocked by agent proxy); draft PR opened",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -91,5 +91,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-28T18:43:26Z"
+  "generated": "2026-12-28T19:19:06Z"
 }
