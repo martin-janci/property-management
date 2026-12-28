@@ -2275,6 +2275,104 @@ mod tests {
         );
     }
 
+    /// Seed an ACTIVE membership grant on the canonical authz spine
+    /// (`user_memberships`, migration 00128). Deliberately does NOT insert a
+    /// legacy `organization_members` row — the `"roles"` leg must resolve
+    /// recipients from this table alone (the regression the test below pins).
+    async fn seed_membership(pool: &sqlx::PgPool, org_id: Uuid, user_id: Uuid, role: &str) {
+        sqlx::query(
+            r#"
+            INSERT INTO user_memberships (user_id, organization_id, role)
+            VALUES ($1, $2, $3)
+            "#,
+        )
+        .bind(user_id)
+        .bind(org_id)
+        .bind(role)
+        .execute(pool)
+        .await
+        .expect("seed membership");
+    }
+
+    /// `"roles"` leg: role keys live in `target_ids` as JSON strings and
+    /// resolve against `user_memberships.role` — the canonical authz spine
+    /// (migration 00128), NOT the legacy `organization_members` table the
+    /// `"all"`/`"building"`/`"units"` legs were already migrated off.
+    ///
+    /// Anchors three properties the fix must keep (and that the pre-fix SQL,
+    /// which read `organization_members`, would have broken):
+    ///   1. A resident whose active grant exists ONLY in `user_memberships`
+    ///      IS targeted — the pre-fix legacy-table query would have MISSED
+    ///      them (silent under-delivery). None of these users get an
+    ///      `organization_members` row.
+    ///   2. A same-org member with a DIFFERENT role is excluded.
+    ///   3. A cross-tenant member with the targeted role is excluded, and a
+    ///      revoked grant is excluded (the freshness predicate).
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn test_announcement_roles_fanout_resolves_from_user_memberships(pool: sqlx::PgPool) {
+        let org_a = seed_org(&pool, "roles-a").await;
+        let org_b = seed_org(&pool, "roles-b").await;
+
+        // (1) owner in org A — grant lives ONLY in user_memberships.
+        let owner_a = seed_user(&pool, "roles-owner-a@fanout.test").await;
+        seed_membership(&pool, org_a, owner_a, "owner").await;
+
+        // (2) wrong role in org A — must be excluded.
+        let tenant_a = seed_user(&pool, "roles-tenant-a@fanout.test").await;
+        seed_membership(&pool, org_a, tenant_a, "tenant").await;
+
+        // (3a) owner in org B — cross-tenant, must be excluded.
+        let owner_b = seed_user(&pool, "roles-owner-b@fanout.test").await;
+        seed_membership(&pool, org_b, owner_b, "owner").await;
+
+        // (3b) revoked owner grant in org A — stale, must be excluded.
+        let revoked_a = seed_user(&pool, "roles-revoked-a@fanout.test").await;
+        sqlx::query(
+            r#"
+            INSERT INTO user_memberships (user_id, organization_id, role, revoked_at)
+            VALUES ($1, $2, 'owner', NOW())
+            "#,
+        )
+        .bind(revoked_a)
+        .bind(org_a)
+        .execute(&pool)
+        .await
+        .expect("seed revoked membership");
+
+        // org A announcement targeting the "owner" role.
+        let mut announcement = make_announcement(org_a, "roles", Vec::new());
+        announcement.target_ids = serde_json::json!(["owner"]);
+
+        let scheduler = test_scheduler(pool.clone());
+        let targets = scheduler
+            .get_announcement_target_users(&announcement)
+            .await
+            .expect("query announcement target users");
+
+        assert!(
+            targets.contains(&owner_a),
+            "org A owner whose grant lives only in user_memberships must be \
+             targeted — pre-fix legacy-table SQL would have missed them"
+        );
+        assert!(
+            !targets.contains(&tenant_a),
+            "a different-role member must not be targeted by a role fan-out"
+        );
+        assert!(
+            !targets.contains(&owner_b),
+            "cross-tenant owner must be excluded — role fan-out leaked across orgs"
+        );
+        assert!(
+            !targets.contains(&revoked_a),
+            "revoked grant must be excluded — freshness predicate dropped"
+        );
+        assert_eq!(
+            targets,
+            vec![owner_a],
+            "only org A's active owner is targeted"
+        );
+    }
+
     // ------------------------------------------------------------------
     // IG3 regression (issue #2612): a transient target-resolution error on the
     // announcement notification dispatch must NOT drop the notification
