@@ -6,6 +6,10 @@
 
 use api_core::extractors::RlsConnection;
 use chrono::NaiveDate;
+use db::{
+    repositories::{FaultRepository, MeterRepository, UnitRepository, VoteRepository},
+    DbPool,
+};
 use uuid::Uuid;
 
 use crate::state::AppState;
@@ -43,57 +47,60 @@ pub(super) async fn get_building_name(
 ///
 /// Returns an estimated row count to decide between sync and async processing.
 /// For sync generation, we want reports with less than SYNC_REPORT_ROW_THRESHOLD rows.
+///
+/// A failed count/aggregate query is **propagated**, not swallowed. Previously
+/// each arm ended in `.unwrap_or(0)`, so a transient DB error produced a
+/// zero-row estimate — which is always below `SYNC_REPORT_ROW_THRESHOLD` and
+/// therefore silently misrouted a genuinely large export onto the synchronous
+/// inline path (and masked the DB fault as a "small" report). The caller now
+/// maps the error to a 500.
+///
+/// Takes the raw pool rather than `&AppState` so the count path is unit-testable
+/// (the pool-wrapper repositories are cheap to construct).
 pub(super) async fn estimate_report_row_count(
-    state: &AppState,
+    db: &DbPool,
     report_type: &str,
     organization_id: Uuid,
     building_id: Option<Uuid>,
     from_date: Option<NaiveDate>,
     to_date: Option<NaiveDate>,
-) -> i64 {
+) -> Result<i64, sqlx::Error> {
     // Default date range for estimation
     let to = to_date.unwrap_or_else(|| chrono::Utc::now().date_naive());
     let from =
         from_date.unwrap_or_else(|| to - chrono::Duration::days(super::DEFAULT_FAULT_REPORT_DAYS));
 
-    match report_type {
+    let rows = match report_type {
         "faults" => {
             // Estimate based on fault count for the organization/building
-            state
-                .fault_repo
+            FaultRepository::new(db.clone())
                 .count_by_organization(organization_id)
-                .await
-                .unwrap_or(0)
+                .await?
         }
         "voting" => {
             // Get count of votes in the date range
-            state
-                .vote_repo
+            VoteRepository::new(db.clone())
                 .get_participation_report(organization_id, building_id, from, to)
-                .await
-                .map(|v| v.len() as i64)
-                .unwrap_or(0)
+                .await?
+                .len() as i64
         }
         "occupancy" => {
             // Estimate based on unit count (one row per unit in the report)
-            state
-                .unit_repo
+            UnitRepository::new(db.clone())
                 .count_by_organization(organization_id)
-                .await
-                .unwrap_or(0)
+                .await?
         }
         "consumption" => {
             // Estimate based on meter count (consumption data per meter)
             // This is a rough estimate; actual rows depend on date range granularity
-            state
-                .meter_repo
+            MeterRepository::new(db.clone())
                 .list_meters_for_building(building_id.unwrap_or(Uuid::nil()), 1, 0)
-                .await
-                .map(|r| r.total)
-                .unwrap_or(0)
+                .await?
+                .total
         }
         _ => 0,
-    }
+    };
+    Ok(rows)
 }
 
 #[cfg(test)]
@@ -128,10 +135,9 @@ mod tests {
     /// and returns `Ok` — the success branch still yields a count.
     #[sqlx::test(migrator = "db::MIGRATOR")]
     async fn estimate_row_count_ok_for_empty_org(pool: sqlx::PgPool) {
-        let rows =
-            estimate_report_row_count(&pool, "faults", Uuid::new_v4(), None, None, None)
-                .await
-                .expect("count query against a healthy DB must succeed");
+        let rows = estimate_report_row_count(&pool, "faults", Uuid::new_v4(), None, None, None)
+            .await
+            .expect("count query against a healthy DB must succeed");
         assert_eq!(rows, 0, "an org with no faults estimates to 0 rows");
     }
 }

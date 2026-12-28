@@ -939,16 +939,28 @@ pub async fn export_report(
     }
     rls.release().await;
 
-    // Story 88.5: Estimate row count to decide sync vs async processing
+    // Story 88.5: Estimate row count to decide sync vs async processing.
+    // A DB error here must surface as a 500 — not be silently treated as a
+    // zero-row (and therefore "small"/inline) report.
     let estimated_rows = estimate_report_row_count(
-        &state,
+        &state.db,
         &report_type,
         req.organization_id,
         req.building_id,
         req.from_date,
         req.to_date,
     )
-    .await;
+    .await
+    .map_err(|e| {
+        tracing::error!(error = %e, report_type = %report_type, "Failed to estimate report row count");
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorResponse::new(
+                "DB_ERROR",
+                "Failed to estimate report size",
+            )),
+        )
+    })?;
 
     tracing::debug!(
         report_type = %report_type,
