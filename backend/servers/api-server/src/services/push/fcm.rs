@@ -58,12 +58,27 @@ struct FcmError {
 
 /// One entry of the FCM HTTP v1 `error.details[]` array.
 ///
-/// We only care about `errorCode`; the `@type` discriminator and any other
-/// fields are ignored by serde (no `deny_unknown_fields`).
+/// FCM packs two kinds of detail into this array, discriminated by `@type`:
+/// a `google.firebase.fcm.v1.FcmError` carrying the actionable `errorCode`, and
+/// a `google.rpc.BadRequest` carrying `fieldViolations` that name the offending
+/// request field. We capture both (the `@type` discriminator and any other
+/// fields are ignored by serde — no `deny_unknown_fields`) so a malformed
+/// *token* (field violation on `message.token`) can be told apart from a
+/// malformed *payload* (violation on `message.data` etc.).
 #[derive(Debug, Deserialize)]
 struct FcmErrorDetail {
     #[serde(rename = "errorCode")]
     error_code: Option<String>,
+    #[serde(rename = "fieldViolations", default)]
+    field_violations: Vec<FcmFieldViolation>,
+}
+
+/// A single `google.rpc.BadRequest` field violation. Only `field` matters to us
+/// — it names the request field FCM rejected (e.g. `message.token`).
+#[derive(Debug, Deserialize)]
+struct FcmFieldViolation {
+    #[serde(default)]
+    field: Option<String>,
 }
 
 impl FcmError {
@@ -78,11 +93,35 @@ impl FcmError {
         self.details.iter().find_map(|d| d.error_code.as_deref())
     }
 
+    /// Whether any `google.rpc.BadRequest` field violation targets the
+    /// registration-token field (`message.token`).
+    ///
+    /// FCM reports this for a permanently malformed / garbage token under an
+    /// `INVALID_ARGUMENT` status. It is the signal that lets us evict a bad
+    /// *token* without evicting on a bad *payload* (whose violations name
+    /// `message.data`, `message.android`, … instead). Matches `message.token`,
+    /// a bare `token`, or any `*.token` leaf to tolerate FCM path variants.
+    fn has_token_field_violation(&self) -> bool {
+        self.details.iter().any(|d| {
+            d.field_violations.iter().any(|v| {
+                v.field
+                    .as_deref()
+                    .is_some_and(|f| f == "message.token" || f == "token" || f.ends_with(".token"))
+            })
+        })
+    }
+
     /// Whether this error means the registration token is permanently invalid
     /// and should be evicted from the DB.
     ///
-    /// Only `UNREGISTERED` (FCM v1) / legacy `NOT_REGISTERED` /
-    /// `INVALID_REGISTRATION` are treated as stale. `INVALID_ARGUMENT` is
+    /// Treated as stale:
+    /// - `UNREGISTERED` (FCM v1) / legacy `NOT_REGISTERED` /
+    ///   `INVALID_REGISTRATION` — app uninstalled / token retired.
+    /// - any response whose `error.details[]` carries a `google.rpc.BadRequest`
+    ///   field violation on the token field (a malformed/garbage token, which
+    ///   FCM rejects with a bare `INVALID_ARGUMENT` status).
+    ///
+    /// A bare `INVALID_ARGUMENT` *without* a token-scoped field violation is
     /// deliberately NOT treated as stale: in FCM v1 it can signal a malformed
     /// *message payload*, and evicting on it would wipe every token the moment
     /// a payload bug ships. The FCM-specific `errorCode` in `error.details[]`
@@ -95,7 +134,9 @@ impl FcmError {
                 "UNREGISTERED" | "NOT_REGISTERED" | "INVALID_REGISTRATION"
             )
         };
-        self.fcm_error_code().is_some_and(stale) || self.status.as_deref().is_some_and(stale)
+        self.fcm_error_code().is_some_and(stale)
+            || self.status.as_deref().is_some_and(stale)
+            || self.has_token_field_violation()
     }
 }
 
@@ -948,6 +989,46 @@ mod tests {
     }
 
     #[test]
+    fn fcm_v1_malformed_token_field_violation_marks_token_stale() {
+        // A permanently malformed / garbage registration token yields HTTP 400
+        // INVALID_ARGUMENT with a `google.rpc.BadRequest` detail whose
+        // fieldViolation targets `message.token`. That unambiguously means the
+        // *token* is bad (not the payload), so it must be evicted — otherwise the
+        // dead token is re-attempted on every subsequent fanout forever, emitting
+        // a perpetual failed-send + warn with no self-healing.
+        let body = serde_json::json!({
+            "error": {
+                "code": 400,
+                "message": "The registration token is not a valid FCM registration token",
+                "status": "INVALID_ARGUMENT",
+                "details": [
+                    {
+                        "@type": "type.googleapis.com/google.rpc.BadRequest",
+                        "fieldViolations": [
+                            {
+                                "field": "message.token",
+                                "description": "Invalid registration token"
+                            }
+                        ]
+                    },
+                    {
+                        "@type": "type.googleapis.com/google.firebase.fcm.v1.FcmError",
+                        "errorCode": "INVALID_ARGUMENT"
+                    }
+                ]
+            }
+        })
+        .to_string();
+        let resp: FcmSendResponse = serde_json::from_str(&body).expect("parse FCM v1 error body");
+        let err = resp.error.expect("error block present");
+        assert!(
+            err.indicates_stale_token(),
+            "a malformed registration token (INVALID_ARGUMENT + message.token field \
+             violation) must be evicted, not retried forever"
+        );
+    }
+
+    #[test]
     fn fcm_v1_invalid_argument_does_not_evict_token() {
         // A malformed payload yields INVALID_ARGUMENT. Evicting on it would wipe
         // every device token the moment a payload bug ships, so it must NOT be
@@ -969,6 +1050,37 @@ mod tests {
         assert!(
             !err.indicates_stale_token(),
             "INVALID_ARGUMENT must not evict the token (could be a payload bug)"
+        );
+    }
+
+    #[test]
+    fn fcm_v1_payload_field_violation_does_not_evict_token() {
+        // A payload bug yields INVALID_ARGUMENT with a BadRequest field violation
+        // on a NON-token field (`message.data`). The token-field-violation
+        // eviction path must be narrow enough NOT to fire here — otherwise a
+        // single payload bug would wipe every device token at once.
+        let body = serde_json::json!({
+            "error": {
+                "code": 400,
+                "message": "Invalid value at 'message.data'.",
+                "status": "INVALID_ARGUMENT",
+                "details": [{
+                    "@type": "type.googleapis.com/google.rpc.BadRequest",
+                    "fieldViolations": [
+                        {
+                            "field": "message.data",
+                            "description": "Invalid value"
+                        }
+                    ]
+                }]
+            }
+        })
+        .to_string();
+        let resp: FcmSendResponse = serde_json::from_str(&body).expect("parse FCM v1 error body");
+        let err = resp.error.expect("error block present");
+        assert!(
+            !err.indicates_stale_token(),
+            "a payload field violation (message.data) must NOT evict the token"
         );
     }
 
@@ -1046,6 +1158,7 @@ mod tests {
                 message: None,
                 details: vec![FcmErrorDetail {
                     error_code: Some("UNREGISTERED".into()),
+                    field_violations: vec![],
                 }],
             }),
         };
