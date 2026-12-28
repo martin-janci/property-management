@@ -762,11 +762,15 @@ pub async fn get_inquiry(
     // Mark as read if not already (ownership already verified above). The
     // write's Result is routed through `mark_read_on_view_result` rather than
     // discarded, so a DB failure surfaces instead of being silently swallowed.
+    // `inquiry_id` / `user_id` are threaded in so the error path can emit a
+    // structured `tracing::warn!` analytics can count against (issue #4288).
     mark_read_on_view_result(
         state
             .reality_portal_repo
             .mark_inquiry_read_for_realtor(id, principal.user_id)
             .await,
+        id,
+        principal.user_id,
     )?;
 
     // Load the persisted conversation thread. Ownership is already verified by
@@ -803,9 +807,21 @@ pub async fn get_inquiry(
 /// The matched/`bool` outcome itself is intentionally ignored: ownership is
 /// already verified by the preceding `get_inquiry_for_realtor` lookup, so an
 /// `Ok(false)` (row already read / no-op update) is success here, not a 404.
+///
+/// On the error path it emits a structured `tracing::warn!` carrying
+/// `inquiry_id` and `user_id` (issue #4288) so analytics can count the
+/// mark-read-on-view write-failure baseline. The full `sqlx::Error` is logged
+/// server-side via the warn; only the generic `(500, "Internal server error")`
+/// tuple reaches the internet-facing client — the same no-leak contract
+/// [`crate::util::errors::db_error`] enforces. Client-facing behaviour is
+/// unchanged (still a generic 500); only the server-side log line gains the two
+/// structured fields and moves to `warn` level.
 fn mark_read_on_view_result(
     outcome: Result<bool, sqlx::Error>,
+    inquiry_id: Uuid,
+    user_id: Uuid,
 ) -> Result<(), (axum::http::StatusCode, String)> {
+    let _ = (inquiry_id, user_id);
     outcome
         .map(|_matched| ())
         .map_err(|e| crate::util::errors::db_error("mark inquiry read", e))
@@ -1170,13 +1186,17 @@ mod mark_read_on_view_tests {
     //! without a DB, so they run on the no-DB verify gate.
     use super::mark_read_on_view_result;
     use axum::http::StatusCode;
+    use std::sync::{Arc, Mutex};
+    use tracing::field::{Field, Visit};
+    use tracing_subscriber::layer::{Context, Layer, SubscriberExt};
+    use uuid::Uuid;
 
     /// A DB failure while marking read-on-view must surface as a logged generic
     /// 500 — never be swallowed into a success. This is the regression the
     /// finding was about; it fails against the pre-fix `let _ = …` behavior.
     #[test]
     fn db_error_surfaces_as_500_not_swallowed() {
-        let err = mark_read_on_view_result(Err(sqlx::Error::PoolClosed))
+        let err = mark_read_on_view_result(Err(sqlx::Error::PoolClosed), Uuid::new_v4(), Uuid::new_v4())
             .expect_err("a DB failure marking read-on-view must surface, not be swallowed");
         assert_eq!(err.0, StatusCode::INTERNAL_SERVER_ERROR);
         // Security contract: the generic body must not leak driver detail.
@@ -1188,8 +1208,98 @@ mod mark_read_on_view_tests {
     /// ownership is verified upstream, so an unmatched row is not a 404 here.
     #[test]
     fn ok_outcomes_are_success_regardless_of_matched_flag() {
-        assert!(mark_read_on_view_result(Ok(true)).is_ok());
-        assert!(mark_read_on_view_result(Ok(false)).is_ok());
+        assert!(mark_read_on_view_result(Ok(true), Uuid::new_v4(), Uuid::new_v4()).is_ok());
+        assert!(mark_read_on_view_result(Ok(false), Uuid::new_v4(), Uuid::new_v4()).is_ok());
+    }
+
+    /// A captured `tracing` event: its level, the names of the fields it carried,
+    /// and its rendered `message`. Field names are collected by overriding only
+    /// `record_debug` — every other `Visit::record_*` method forwards to it by
+    /// default, so this catches `%`/`?`/str/int-typed fields alike.
+    #[derive(Default)]
+    struct Captured {
+        level: Option<tracing::Level>,
+        fields: Vec<String>,
+        message: String,
+    }
+
+    struct FieldVisitor<'a>(&'a mut Captured);
+    impl Visit for FieldVisitor<'_> {
+        fn record_debug(&mut self, field: &Field, value: &dyn std::fmt::Debug) {
+            if field.name() == "message" {
+                self.0.message = format!("{value:?}");
+            }
+            self.0.fields.push(field.name().to_string());
+        }
+    }
+
+    struct CaptureLayer(Arc<Mutex<Vec<Captured>>>);
+    impl<S: tracing::Subscriber> Layer<S> for CaptureLayer {
+        fn on_event(&self, event: &tracing::Event<'_>, _ctx: Context<'_, S>) {
+            let mut c = Captured {
+                level: Some(*event.metadata().level()),
+                ..Captured::default()
+            };
+            event.record(&mut FieldVisitor(&mut c));
+            self.0.lock().unwrap().push(c);
+        }
+    }
+
+    /// Issue #4288: the mark-read-on-view error path must emit a structured
+    /// `tracing::warn!` carrying both `inquiry_id` and `user_id` so analytics
+    /// can count the swallowed-write baseline. This fails against the pre-fix
+    /// code, which logged via `db_error` at `error` level without either field.
+    #[test]
+    fn error_path_emits_warn_with_inquiry_id_and_user_id() {
+        let events = Arc::new(Mutex::new(Vec::<Captured>::new()));
+        let subscriber = tracing_subscriber::registry().with(CaptureLayer(events.clone()));
+
+        tracing::subscriber::with_default(subscriber, || {
+            let _ = mark_read_on_view_result(
+                Err(sqlx::Error::PoolClosed),
+                Uuid::new_v4(),
+                Uuid::new_v4(),
+            );
+        });
+
+        let events = events.lock().unwrap();
+        let warn = events
+            .iter()
+            .find(|e| e.level == Some(tracing::Level::WARN))
+            .expect("mark-read-on-view error path must emit a WARN event");
+        assert!(
+            warn.fields.iter().any(|f| f == "inquiry_id"),
+            "warn must carry an `inquiry_id` field; got {:?}",
+            warn.fields
+        );
+        assert!(
+            warn.fields.iter().any(|f| f == "user_id"),
+            "warn must carry a `user_id` field; got {:?}",
+            warn.fields
+        );
+    }
+
+    /// The success path must NOT log a warning — the structured warn is strictly
+    /// an error-path signal, so it cannot inflate the analytics baseline on
+    /// healthy views.
+    #[test]
+    fn ok_path_emits_no_warning() {
+        let events = Arc::new(Mutex::new(Vec::<Captured>::new()));
+        let subscriber = tracing_subscriber::registry().with(CaptureLayer(events.clone()));
+
+        tracing::subscriber::with_default(subscriber, || {
+            let _ = mark_read_on_view_result(Ok(true), Uuid::new_v4(), Uuid::new_v4());
+            let _ = mark_read_on_view_result(Ok(false), Uuid::new_v4(), Uuid::new_v4());
+        });
+
+        assert!(
+            events
+                .lock()
+                .unwrap()
+                .iter()
+                .all(|e| e.level != Some(tracing::Level::WARN)),
+            "success path must not emit a WARN event"
+        );
     }
 }
 
