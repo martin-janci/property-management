@@ -705,10 +705,17 @@ fn unit_ledger_response<E: std::fmt::Debug>(
 ) -> Result<Json<db::models::FinancialAccountResponse>, (StatusCode, Json<ErrorResponse>)> {
     match transactions {
         Ok(Some(response)) => Ok(Json(response)),
-        _ => Ok(Json(db::models::FinancialAccountResponse {
+        Ok(None) => Ok(Json(db::models::FinancialAccountResponse {
             account,
             recent_transactions: vec![],
         })),
+        Err(e) => {
+            tracing::error!("Failed to load unit ledger transactions: {:?}", e);
+            Err((
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(ErrorResponse::new("DB_ERROR", "Failed to get unit ledger")),
+            ))
+        }
     }
 }
 
