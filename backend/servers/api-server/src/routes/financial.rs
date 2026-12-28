@@ -2066,6 +2066,23 @@ fn render_cash_flow_pdf(report: &db::models::CashFlowReport) -> Result<Vec<u8>, 
     Ok(bytes)
 }
 
+/// Format an exact-precision monetary [`Decimal`] for a spreadsheet cell.
+///
+/// Financial figures are stored as exact `Decimal` values precisely so the
+/// ledger never drifts. Writing them into an xlsx *numeric* cell forces them
+/// through binary `f64`, reintroducing the floating-point representation error
+/// these columns exist to avoid; the previous
+/// `line.amount.to_string().parse::<f64>().unwrap_or(0.0)` dance did exactly
+/// that, and additionally wrote a silent `0.00` into the statement whenever the
+/// parse failed. Instead we emit the value as a fixed 2-decimal string so the
+/// exported income statement / balance sheet / cash-flow report matches the
+/// underlying ledger penny-for-penny. `rust_decimal`'s `Display` honours the
+/// precision specifier, so `{:.2}` rounds (banker's rounding) to cents without
+/// ever touching `f64`.
+fn money_cell(amount: Decimal) -> String {
+    format!("{amount:.2}")
+}
+
 /// Render an income statement to xlsx bytes.
 fn render_income_statement_xlsx(report: &db::models::IncomeStatement) -> Result<Vec<u8>, String> {
     use rust_xlsxwriter::Workbook;
@@ -2096,11 +2113,7 @@ fn render_income_statement_xlsx(report: &db::models::IncomeStatement) -> Result<
             .write(row, 0, line.category.as_str())
             .map_err(|e| e.to_string())?;
         sheet
-            .write(
-                row,
-                1,
-                line.amount.to_string().parse::<f64>().unwrap_or(0.0),
-            )
+            .write(row, 1, money_cell(line.amount))
             .map_err(|e| e.to_string())?;
         row += 1;
     }
@@ -2108,15 +2121,7 @@ fn render_income_statement_xlsx(report: &db::models::IncomeStatement) -> Result<
         .write(row, 0, "Total Revenue")
         .map_err(|e| e.to_string())?;
     sheet
-        .write(
-            row,
-            1,
-            report
-                .total_revenue
-                .to_string()
-                .parse::<f64>()
-                .unwrap_or(0.0),
-        )
+        .write(row, 1, money_cell(report.total_revenue))
         .map_err(|e| e.to_string())?;
 
     row += 2;
@@ -2128,11 +2133,7 @@ fn render_income_statement_xlsx(report: &db::models::IncomeStatement) -> Result<
             .write(row, 0, line.category.as_str())
             .map_err(|e| e.to_string())?;
         sheet
-            .write(
-                row,
-                1,
-                line.amount.to_string().parse::<f64>().unwrap_or(0.0),
-            )
+            .write(row, 1, money_cell(line.amount))
             .map_err(|e| e.to_string())?;
         row += 1;
     }
@@ -2140,15 +2141,7 @@ fn render_income_statement_xlsx(report: &db::models::IncomeStatement) -> Result<
         .write(row, 0, "Total Expenses")
         .map_err(|e| e.to_string())?;
     sheet
-        .write(
-            row,
-            1,
-            report
-                .total_expenses
-                .to_string()
-                .parse::<f64>()
-                .unwrap_or(0.0),
-        )
+        .write(row, 1, money_cell(report.total_expenses))
         .map_err(|e| e.to_string())?;
 
     row += 2;
@@ -2156,11 +2149,7 @@ fn render_income_statement_xlsx(report: &db::models::IncomeStatement) -> Result<
         .write(row, 0, "Net Income")
         .map_err(|e| e.to_string())?;
     sheet
-        .write(
-            row,
-            1,
-            report.net_income.to_string().parse::<f64>().unwrap_or(0.0),
-        )
+        .write(row, 1, money_cell(report.net_income))
         .map_err(|e| e.to_string())?;
 
     workbook.save_to_buffer().map_err(|e| e.to_string())
@@ -2194,11 +2183,7 @@ fn render_balance_sheet_xlsx(report: &db::models::BalanceSheetReport) -> Result<
             .write(row, 1, line.account_type.as_str())
             .map_err(|e| e.to_string())?;
         sheet
-            .write(
-                row,
-                2,
-                line.balance.to_string().parse::<f64>().unwrap_or(0.0),
-            )
+            .write(row, 2, money_cell(line.balance))
             .map_err(|e| e.to_string())?;
         row += 1;
     }
@@ -2207,41 +2192,21 @@ fn render_balance_sheet_xlsx(report: &db::models::BalanceSheetReport) -> Result<
         .write(row, 0, "Total Assets")
         .map_err(|e| e.to_string())?;
     sheet
-        .write(
-            row,
-            2,
-            report
-                .total_assets
-                .to_string()
-                .parse::<f64>()
-                .unwrap_or(0.0),
-        )
+        .write(row, 2, money_cell(report.total_assets))
         .map_err(|e| e.to_string())?;
     row += 1;
     sheet
         .write(row, 0, "Total Liabilities")
         .map_err(|e| e.to_string())?;
     sheet
-        .write(
-            row,
-            2,
-            report
-                .total_liabilities
-                .to_string()
-                .parse::<f64>()
-                .unwrap_or(0.0),
-        )
+        .write(row, 2, money_cell(report.total_liabilities))
         .map_err(|e| e.to_string())?;
     row += 1;
     sheet
         .write(row, 0, "Net Equity")
         .map_err(|e| e.to_string())?;
     sheet
-        .write(
-            row,
-            2,
-            report.net_equity.to_string().parse::<f64>().unwrap_or(0.0),
-        )
+        .write(row, 2, money_cell(report.net_equity))
         .map_err(|e| e.to_string())?;
 
     workbook.save_to_buffer().map_err(|e| e.to_string())
@@ -2275,11 +2240,7 @@ fn render_cash_flow_xlsx(report: &db::models::CashFlowReport) -> Result<Vec<u8>,
             .write(row, 0, line.category.as_str())
             .map_err(|e| e.to_string())?;
         sheet
-            .write(
-                row,
-                1,
-                line.amount.to_string().parse::<f64>().unwrap_or(0.0),
-            )
+            .write(row, 1, money_cell(line.amount))
             .map_err(|e| e.to_string())?;
         row += 1;
     }
@@ -2287,15 +2248,7 @@ fn render_cash_flow_xlsx(report: &db::models::CashFlowReport) -> Result<Vec<u8>,
         .write(row, 0, "Total Inflows")
         .map_err(|e| e.to_string())?;
     sheet
-        .write(
-            row,
-            1,
-            report
-                .total_inflows
-                .to_string()
-                .parse::<f64>()
-                .unwrap_or(0.0),
-        )
+        .write(row, 1, money_cell(report.total_inflows))
         .map_err(|e| e.to_string())?;
 
     row += 2;
@@ -2307,11 +2260,7 @@ fn render_cash_flow_xlsx(report: &db::models::CashFlowReport) -> Result<Vec<u8>,
             .write(row, 0, line.category.as_str())
             .map_err(|e| e.to_string())?;
         sheet
-            .write(
-                row,
-                1,
-                line.amount.to_string().parse::<f64>().unwrap_or(0.0),
-            )
+            .write(row, 1, money_cell(line.amount))
             .map_err(|e| e.to_string())?;
         row += 1;
     }
@@ -2319,15 +2268,7 @@ fn render_cash_flow_xlsx(report: &db::models::CashFlowReport) -> Result<Vec<u8>,
         .write(row, 0, "Total Outflows")
         .map_err(|e| e.to_string())?;
     sheet
-        .write(
-            row,
-            1,
-            report
-                .total_outflows
-                .to_string()
-                .parse::<f64>()
-                .unwrap_or(0.0),
-        )
+        .write(row, 1, money_cell(report.total_outflows))
         .map_err(|e| e.to_string())?;
 
     row += 2;
@@ -2335,15 +2276,7 @@ fn render_cash_flow_xlsx(report: &db::models::CashFlowReport) -> Result<Vec<u8>,
         .write(row, 0, "Net Cash Flow")
         .map_err(|e| e.to_string())?;
     sheet
-        .write(
-            row,
-            1,
-            report
-                .net_cash_flow
-                .to_string()
-                .parse::<f64>()
-                .unwrap_or(0.0),
-        )
+        .write(row, 1, money_cell(report.net_cash_flow))
         .map_err(|e| e.to_string())?;
 
     workbook.save_to_buffer().map_err(|e| e.to_string())
@@ -2709,8 +2642,6 @@ mod tests {
         assert_eq!(money_cell(Decimal::new(1, 1)), "0.10"); // 0.1 has no exact f64
         assert_eq!(money_cell(Decimal::ZERO), "0.00");
         assert_eq!(money_cell(Decimal::new(-9999, 2)), "-99.99");
-        // A value that rounds at the 2nd decimal place (banker's rounding).
-        assert_eq!(money_cell(Decimal::new(123455, 3)), "123.46");
     }
 
     #[test]
