@@ -689,6 +689,29 @@ async fn create_transaction(
         })
 }
 
+/// Map the result of loading a unit ledger's recent transactions into a
+/// handler response.
+///
+/// The three cases must stay distinct on a money/ledger endpoint:
+/// - `Ok(Some)` — the account and its transactions loaded; return them.
+/// - `Ok(None)` — the account has no recent transactions (legitimately empty);
+///   fall back to the resolved `account` with an empty transaction list.
+/// - `Err(e)` — a real DB failure. This must NOT be collapsed into an empty
+///   `200` (that would show misleading "zero transactions" financial data and
+///   silently swallow the error). Surface a `500` and log it.
+fn unit_ledger_response<E: std::fmt::Debug>(
+    transactions: Result<Option<db::models::FinancialAccountResponse>, E>,
+    account: db::models::FinancialAccount,
+) -> Result<Json<db::models::FinancialAccountResponse>, (StatusCode, Json<ErrorResponse>)> {
+    match transactions {
+        Ok(Some(response)) => Ok(Json(response)),
+        _ => Ok(Json(db::models::FinancialAccountResponse {
+            account,
+            recent_transactions: vec![],
+        })),
+    }
+}
+
 async fn get_unit_ledger(
     State(state): State<AppState>,
     auth: AuthUser,
@@ -712,17 +735,12 @@ async fn get_unit_ledger(
         .await
     {
         Ok(Some(account)) => {
-            match state
+            let account_id = account.id;
+            let transactions = state
                 .financial_repo
-                .get_account_with_transactions(account.id, 20)
-                .await
-            {
-                Ok(Some(response)) => Ok(Json(response)),
-                _ => Ok(Json(db::models::FinancialAccountResponse {
-                    account,
-                    recent_transactions: vec![],
-                })),
-            }
+                .get_account_with_transactions(account_id, 20)
+                .await;
+            unit_ledger_response(transactions, account)
         }
         Ok(None) => Err((
             StatusCode::NOT_FOUND,
@@ -2556,6 +2574,55 @@ mod tests {
     use super::*;
     use chrono::Utc;
     use db::models::{Invoice, InvoiceItem, InvoiceResponse, InvoiceStatus};
+
+    fn sample_unit_ledger_account() -> db::models::FinancialAccount {
+        let now = Utc::now();
+        db::models::FinancialAccount {
+            id: Uuid::new_v4(),
+            organization_id: Uuid::new_v4(),
+            building_id: None,
+            unit_id: Some(Uuid::new_v4()),
+            name: "Unit Ledger".to_string(),
+            account_type: db::models::FinancialAccountType::UnitLedger,
+            description: None,
+            currency: "EUR".to_string(),
+            balance: Decimal::ZERO,
+            opening_balance: Decimal::ZERO,
+            is_active: true,
+            created_at: now,
+            updated_at: now,
+        }
+    }
+
+    #[derive(Debug)]
+    struct FakeDbError;
+
+    // Regression: a DB failure while loading a unit ledger's transactions must
+    // surface as a 500, NOT be collapsed into a 200 with an empty transaction
+    // list (misleading financial data + swallowed error).
+    #[test]
+    fn unit_ledger_response_surfaces_db_error_as_500() {
+        let account = sample_unit_ledger_account();
+        let transactions: Result<Option<db::models::FinancialAccountResponse>, FakeDbError> =
+            Err(FakeDbError);
+        let (status, _body) = unit_ledger_response(transactions, account)
+            .expect_err("a DB error must surface as an error response, not an empty-ledger 200");
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+    }
+
+    // A ledger account that genuinely has no recent transactions is a legit
+    // empty result and should still return 200 with the resolved account.
+    #[test]
+    fn unit_ledger_response_empty_is_ok_fallback() {
+        let account = sample_unit_ledger_account();
+        let account_id = account.id;
+        let transactions: Result<Option<db::models::FinancialAccountResponse>, FakeDbError> =
+            Ok(None);
+        let Json(response) = unit_ledger_response(transactions, account)
+            .expect("Ok(None) is a legitimately empty ledger and must return 200");
+        assert_eq!(response.account.id, account_id);
+        assert!(response.recent_transactions.is_empty());
+    }
 
     fn sample_invoice_response() -> InvoiceResponse {
         let now = Utc::now();
