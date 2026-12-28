@@ -1917,6 +1917,323 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-27",
       "last_updated": "2026-12-27T04:34:07Z"
+    },
+    {
+      "id": "stalled-review-pr-4215",
+      "action": "stalled review: PR #4215 pm-tech-lead-verify-saved-search-keyset-pagination (8d open, reviewDecision null)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-28T00:30:00Z (score=1 conf=medium vector=dx)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:00Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
+      }
+    },
+    {
+      "id": "code-review-reality-web-listinggrid-empty-i18n-retry1",
+      "action": "[DUPLICATE of #2888: already i18n] reality web listinggrid empty i18n [retry 1/2 of failed code-review-reality-web-listinggrid-empty-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T00:30:00Z (retry_of=code-review-reality-web-listinggrid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T10:47:05Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:00Z",
+      "retry_of": "code-review-reality-web-listinggrid-empty-i18n",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-faultlist-no-i18n-retry2",
+      "action": "[STALE: already i18n on dev commit a3a123f73] ppt web ui faultlist no i18n [retry 2/2 of failed code-review-ppt-web-ui-faultlist-no-i18n]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T00:30:00Z (retry_of=code-review-ppt-web-ui-faultlist-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T22:33:27Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:00Z",
+      "retry_of": "code-review-ppt-web-ui-faultlist-no-i18n",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-ppt-web-ui-createdispute-fake-submit-retry1",
+      "action": "[RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] ppt web ui createdispute fake submit [retry 1/2 of failed code-review-ppt-web-ui-createdispute-fake-submit]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T00:30:00Z (retry_of=code-review-ppt-web-ui-createdispute-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:00Z",
+      "retry_of": "code-review-ppt-web-ui-createdispute-fake-submit",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-disputedetail-i18n-gap-retry1",
+      "action": "[RECONCILED-DROP: already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)] ppt web ui disputedetail i18n gap [retry 1/2 of failed code-review-ppt-web-ui-disputedetail-i18n-gap]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T00:30:00Z (retry_of=code-review-ppt-web-ui-disputedetail-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:00Z",
+      "retry_of": "code-review-ppt-web-ui-disputedetail-i18n-gap",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-error-strings-i18n-retry1",
+      "action": "[STALE: already fixed on dev] ppt web ui error strings i18n [retry 1/2 of failed code-review-ppt-web-ui-error-strings-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T00:30:00Z (retry_of=code-review-ppt-web-ui-error-strings-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T02:42:58Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:00Z",
+      "retry_of": "code-review-ppt-web-ui-error-strings-i18n",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-reality-web-comparison-export-pdf-stub-retry1",
+      "action": "reality web comparison export pdf stub [retry 1/2 of failed code-review-reality-web-comparison-export-pdf-stub]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-28T00:30:00Z (retry_of=code-review-reality-web-comparison-export-pdf-stub reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T20:39:08Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:00Z",
+      "retry_of": "code-review-reality-web-comparison-export-pdf-stub",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-api-core-announcement-roles-legacy-membership",
+      "action": "api core announcement roles legacy membership",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-delay-duration-overflow-before-cap",
+      "action": "api core delay duration overflow before cap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-fault-report-csv-injection",
+      "action": "api core fault report csv injection",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-fcm-malformed-token-never-evicted",
+      "action": "api core fcm malformed token never evicted",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-legacy-notif-push-noop",
+      "action": "api core legacy notif push noop",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-oauth-refresh-race-drops-revoke-guard",
+      "action": "api core oauth refresh race drops revoke guard",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-rls-context-deprecated-exported",
+      "action": "api core rls context deprecated exported",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "security",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-stmt-import-no-tx",
+      "action": "api core stmt import no tx",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-syndication-stub-never-called",
+      "action": "api core syndication stub never called",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-tenant-filter-header-trust",
+      "action": "api core tenant filter header trust",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-facility-contact-fabricated-success",
+      "action": "api core voice facility contact fabricated success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-meter-fake-success",
+      "action": "api core voice meter fake success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T00:30:01Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
     }
   ],
   "generated": "2026-12-27T04:10:41Z"
