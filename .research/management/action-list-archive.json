@@ -54463,6 +54463,26 @@
         "by": "dispatcher-verify-noop",
         "evidence": "reclaim respawn confirmed already shipped on dev; pr=none status=done"
       }
+    },
+    {
+      "id": "pm-scrum-master-reconcile-stalled-dependabot-cluster-3443-utoipa-swagger-ui-15d-3449-3448-3446-e",
+      "action": "Reconcile stalled dependabot cluster (#3443 utoipa-swagger-ui 15d, #3449/#3448/#3446 expo-* 15d, #4165 github-script 10d) and dead backend-CI-unblock PRs (#4006/#4018/#4019/#4024/#4025/#4028/#4031)",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28 | gc1-reconcile 2026-12-28T20:26:52Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-28T20:26:52Z"
+      },
+      "archived_at": "2026-12-28T20:35:49Z",
+      "archive_reason": "dispatcher-manual-dedup: dropped row moved to archive (self-test unwedge)"
     }
   ]
 }

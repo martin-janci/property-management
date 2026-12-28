@@ -22,40 +22,6 @@
       }
     },
     {
-      "id": "code-review-mobile-native-kmp-create-listing-not-wired",
-      "action": "KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-10-21T22:25:48Z (score=3 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": "none",
-      "depends_on": [],
-      "first_open_at": "2026-10-21T22:25:48Z",
-      "backlog_ref": {
-        "plan": "plans/code-review-mobile-native-kmp-create-listing-not-wired.md",
-        "score": 3,
-        "vector": "bug"
-      }
-    },
-    {
-      "id": "code-review-mobile-native-kmp-inquiries-response-contract",
-      "action": "mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` — MissingFieldException on every real /inquiries + /realtors/inquiries call",
-      "owner_role": "pm-backend",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-10-21T22:25:48Z (score=3 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": "none",
-      "depends_on": [],
-      "first_open_at": "2026-10-21T22:25:48Z",
-      "backlog_ref": {
-        "plan": "plans/code-review-mobile-native-kmp-inquiries-response-contract.md",
-        "score": 3,
-        "vector": "bug"
-      }
-    },
-    {
       "id": "code-review-mobile-native-kmp-http-client-no-timeout",
       "action": "Shared Ktor HttpClient has no HttpTimeout - mobile API calls can hang indefinitely",
       "owner_role": "pm-backend",
@@ -1919,177 +1885,8 @@
       "last_updated": "2026-12-27T04:34:07Z"
     },
     {
-      "id": "code-review-reality-web-listinggrid-empty-i18n-retry1",
-      "action": "[DUPLICATE of #2888: already i18n] reality web listinggrid empty i18n [retry 1/2 of failed code-review-reality-web-listinggrid-empty-i18n]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-28T00:30:00Z (retry_of=code-review-reality-web-listinggrid-empty-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-18T10:47:05Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T00:30:00Z",
-      "retry_of": "code-review-reality-web-listinggrid-empty-i18n",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-api-core-announcement-roles-legacy-membership",
-      "action": "api core announcement roles legacy membership",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T00:30:01Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-fcm-malformed-token-never-evicted",
-      "action": "api core fcm malformed token never evicted",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T00:30:01Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-legacy-notif-push-noop",
-      "action": "api core legacy notif push noop",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T00:30:01Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-rls-context-deprecated-exported",
-      "action": "api core rls context deprecated exported",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T00:30:01Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "security",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-stmt-import-no-tx",
-      "action": "api core stmt import no tx",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T00:30:01Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-syndication-stub-never-called",
-      "action": "api core syndication stub never called",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T00:30:01Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-voice-facility-contact-fabricated-success",
-      "action": "api core voice facility contact fabricated success",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T00:30:01Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-voice-meter-fake-success",
-      "action": "api core voice meter fake success",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T00:30:01Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "pm-scrum-master-decide-the-api-core-dead-authz-middleware-disposition-delete-vs-wire-1-real-rout",
       "action": "Decide the api-core dead authz middleware disposition (delete vs wire ≥1 real route behind require_admin / require_authenticated) — Phase 1.5 flagged ~900 LoC with zero callers",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-28"
-    },
-    {
-      "id": "pm-scrum-master-reconcile-stalled-dependabot-cluster-3443-utoipa-swagger-ui-15d-3449-3448-3446-e",
-      "action": "Reconcile stalled dependabot cluster (#3443 utoipa-swagger-ui 15d, #3449/#3448/#3446 expo-* 15d, #4165 github-script 10d) and dead backend-CI-unblock PRs (#4006/#4018/#4019/#4024/#4025/#4028/#4031)",
       "owner_role": "pm-scrum-master",
       "priority": "medium",
       "dependency": "none",
@@ -2108,24 +1905,6 @@
       "status": "open",
       "deadline": null,
       "source": "pm-analysis 2026-12-28"
-    },
-    {
-      "id": "code-review-api-core-delay-duration-overflow-before-cap",
-      "action": "api core delay duration overflow before cap",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
     },
     {
       "id": "code-review-api-core-vote-reminders-no-cross-tick-dedup",
@@ -2323,6 +2102,57 @@
         "score": 2,
         "vector": "bug",
         "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-dead-authz-middleware",
+      "action": "api-core dead authz middleware (feature_guard.rs + authorization.rs — ~900 LoC, zero route callers)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-28T20:27:43Z (score=2 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T20:27:43Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "refactor"
+      }
+    },
+    {
+      "id": "closed-not-merged-pr-4215",
+      "action": "closed-not-merged PR PR #4215 — follow-up (see issue #4287)",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-28T20:27:43Z (score=1 conf=high vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T20:27:43Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "stalled-review-pr-4165",
+      "action": "stalled review: PR #4165 (PR #4165 'chore(deps): bump actions/github-script from 7 to 9' by dependabot[bot)",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-backlog-refill 2026-12-28T20:27:43Z (score=1 conf=high vector=dx)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T20:27:43Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dx"
       }
     }
   ]
