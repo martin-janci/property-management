@@ -1,14 +1,14 @@
 //! Web SSO flow handlers (`/api/v1/sso/{login,callback,logout}`) and their
-//! query types, plus the PKCE verifier/challenge helpers used by `sso_login`.
+//! query types.
 //!
 //! Split out of `sso/mod.rs` for navigability; the handlers, query types and
 //! their utoipa `__path_*` items are re-exported from the parent module so the
 //! router here, the OpenAPI registration in `main.rs`, and the tests still
 //! reach them as `routes::sso::{sso_login, sso_callback, sso_logout,
-//! SsoLoginQuery, SsoCallbackQuery}`; the PKCE helpers are re-exported (test
-//! only) so the tests keep reaching them as
-//! `routes::sso::{generate_code_verifier, generate_code_challenge}`. Behaviour
-//! is unchanged — items moved verbatim.
+//! SsoLoginQuery, SsoCallbackQuery}`. The PKCE verifier/challenge helpers used
+//! by `sso_login` now live with the rest of the PM OAuth seam in
+//! `super::pm_client` (`generate_code_verifier`, `generate_code_challenge`).
+//! Behaviour is unchanged.
 
 use axum::{
     extract::{Query, State},
@@ -26,7 +26,9 @@ use super::cookies::{
 use super::errors::{
     invalid_redirect_uri_response, sso_callback_internal_error, sso_callback_pm_call_error,
 };
-use super::pm_client::{exchange_code_for_tokens, get_user_info};
+use super::pm_client::{
+    exchange_code_for_tokens, generate_code_challenge, generate_code_verifier, get_user_info,
+};
 use super::redirect::ensure_redirect_uri_allowed;
 use super::sessions::{
     enforce_pending_sso_session_capacity, enforce_pending_sso_session_per_ip_cap,
@@ -422,33 +424,4 @@ pub async fn sso_logout(
         [(axum::http::header::SET_COOKIE, clear_cookie)],
         StatusCode::OK,
     ))
-}
-
-// ==================== Helper Functions ====================
-
-/// Generate PKCE code verifier (43-128 chars).
-///
-/// Uses OS CSPRNG directly — the verifier is the proof-of-possession secret
-/// that makes PKCE effective against authorization-code interception attacks,
-/// so it must be unpredictable even under adversarial timing.
-///
-/// Returns `Err` if the OS entropy source is unavailable rather than panicking
-/// the worker — the caller surfaces this as a `503 Service Unavailable`.
-pub(super) fn generate_code_verifier() -> Result<String, String> {
-    use rand::TryRng;
-    let mut bytes = [0u8; 32];
-    rand::rngs::SysRng
-        .try_fill_bytes(&mut bytes)
-        .map_err(|e| format!("OS RNG unavailable: {e}"))?;
-    Ok(base64::Engine::encode(
-        &base64::engine::general_purpose::URL_SAFE_NO_PAD,
-        bytes,
-    ))
-}
-
-/// Generate PKCE code challenge from verifier.
-pub(super) fn generate_code_challenge(verifier: &str) -> String {
-    use sha2::{Digest, Sha256};
-    let hash = Sha256::digest(verifier.as_bytes());
-    base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, hash)
 }

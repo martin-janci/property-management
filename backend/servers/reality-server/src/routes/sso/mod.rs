@@ -61,16 +61,22 @@ use errors::{
 /// `routes::sso::redirect::check_redirect_uri_allowed`.
 mod redirect;
 
-/// PM OAuth provider client — the outbound token-exchange / userinfo /
-/// token-introspection calls plus the `OAuthTokens` / `TokenIntrospectionResponse`
+/// PM OAuth provider client — the full PM-facing seam of the SSO flow: the PKCE
+/// verifier/challenge helpers plus the outbound token-exchange / userinfo /
+/// token-introspection calls and the `OAuthTokens` / `TokenIntrospectionResponse`
 /// response shapes. Split out of this file for navigability; `OAuthTokens` is
 /// re-exported so `state.rs` keeps `crate::routes::sso::OAuthTokens`, the
-/// handler-facing call helpers are reached by `web`/`exchange` via
-/// `super::pm_client`, and the DB-free `introspect_pm_token_inner` core (and the
-/// `TokenIntrospectionResponse` it returns) are reached by their tests via
-/// `routes::sso::pm_client::…`.
+/// handler-facing call helpers and the PKCE helpers are reached by `web`/`exchange`
+/// via `super::pm_client`, the PKCE helpers are also re-exported (test only) as
+/// `routes::sso::{generate_code_verifier, generate_code_challenge}`, and the
+/// DB-free `introspect_pm_token_inner` core (and the `TokenIntrospectionResponse`
+/// it returns) are reached by their tests via `routes::sso::pm_client::…`.
 mod pm_client;
 pub use pm_client::OAuthTokens;
+// Test-only surface: the PKCE helpers are reached by the SSO tests as
+// `routes::sso::{generate_code_verifier, generate_code_challenge}`.
+#[cfg(test)]
+use pm_client::{generate_code_challenge, generate_code_verifier};
 
 /// Mobile deep-link SSO handlers (`/api/v1/sso/mobile/*`) and their request /
 /// response types. Split out of this file for navigability; the handlers and
@@ -86,23 +92,22 @@ pub use mobile::{
     SessionResponse, ValidateMobileSsoTokenRequest,
 };
 
-/// Web SSO flow (`/api/v1/sso/{login,callback,logout}`) handlers, their query
-/// types, and the PKCE verifier/challenge helpers. Split out of this file for
-/// navigability; the handlers and their utoipa `__path_*` items are re-exported
-/// so the router here, `main.rs`, and the tests still reach them as
-/// `routes::sso::{sso_login, sso_callback, sso_logout}`; the PKCE helpers and the
-/// callback query type are re-exported (test only) as
-/// `routes::sso::{generate_code_verifier, generate_code_challenge, SsoCallbackQuery}`.
+/// Web SSO flow (`/api/v1/sso/{login,callback,logout}`) handlers and their query
+/// types. Split out of this file for navigability; the handlers and their utoipa
+/// `__path_*` items are re-exported so the router here, `main.rs`, and the tests
+/// still reach them as `routes::sso::{sso_login, sso_callback, sso_logout}`; the
+/// callback query type is re-exported (test only) as
+/// `routes::sso::SsoCallbackQuery`. (The PKCE verifier/challenge helpers used by
+/// `sso_login` live with the rest of the PM OAuth seam in `pm_client`.)
 mod web;
 pub use web::{
     __path_sso_callback, __path_sso_login, __path_sso_logout, sso_callback, sso_login, sso_logout,
 };
-// Test-only surface: the PKCE helpers and the callback query type are reached by
-// the SSO tests as `routes::sso::{generate_code_verifier, generate_code_challenge,
-// SsoCallbackQuery}`. `SsoLoginQuery` stays `pub` in `web` (its only consumer is
-// `sso_login`'s own extractor signature), so it is not re-exported here.
+// Test-only surface: the callback query type is reached by the SSO tests as
+// `routes::sso::SsoCallbackQuery`. `SsoLoginQuery` stays `pub` in `web` (its only
+// consumer is `sso_login`'s own extractor signature), so it is not re-exported here.
 #[cfg(test)]
-use web::{generate_code_challenge, generate_code_verifier, SsoCallbackQuery};
+use web::SsoCallbackQuery;
 
 /// Portal-session read endpoints (`/api/v1/sso/{session,refresh}`) and the
 /// `SessionLookupError` → HTTP-status policy. Split out of this file for

@@ -1,20 +1,23 @@
-//! PM OAuth provider client (token exchange, userinfo, token introspection).
+//! PM OAuth provider client (PKCE, token exchange, userinfo, token introspection).
 //!
 //! The reality-server SSO flow is an OIDC *consumer* of the Property Management
-//! OAuth provider: every outbound call to PM — authorization-code → token
-//! exchange, the userinfo fetch, and RFC 7662 token introspection (with the
-//! Story 104.2 validation cache) — lives here, together with the `OAuthTokens`
-//! / `TokenIntrospectionResponse` response shapes it deserializes into.
-//! Collecting the PM-call layer in one module keeps the log-then-generic error
-//! contract (the returned `anyhow::Error` wraps the VERBATIM PM response body,
-//! which callers must never surface to the client — see `super::errors`) and
-//! the negative-cache-poisoning / cache-invalidation invariants in one place,
-//! away from the HTTP handlers that consume them.
+//! OAuth provider, and this module is the whole PM-facing seam of that flow: the
+//! PKCE verifier/challenge pair minted before the authorize redirect, the
+//! authorization-code → token exchange, the userinfo fetch, and RFC 7662 token
+//! introspection (with the Story 104.2 validation cache) — together with the
+//! `OAuthTokens` / `TokenIntrospectionResponse` response shapes it deserializes
+//! into. Collecting the PM-call layer in one module keeps the log-then-generic
+//! error contract (the returned `anyhow::Error` wraps the VERBATIM PM response
+//! body, which callers must never surface to the client — see `super::errors`)
+//! and the negative-cache-poisoning / cache-invalidation invariants in one
+//! place, away from the HTTP handlers that consume them.
 //!
-//! Split out of `sso/mod.rs` for navigability; the items used by the handlers
-//! in the parent module are re-exported so call sites still reach them as
-//! `routes::sso::{OAuthTokens, TokenIntrospectionResponse, ...}`, and the
-//! DB-free `introspect_pm_token_inner` core is reached by its tests as
+//! Split out of `sso/mod.rs` (and, for the PKCE helpers, out of `sso/web.rs`)
+//! for navigability; the items used by the handlers in the sibling modules are
+//! re-exported so call sites still reach them as
+//! `routes::sso::{OAuthTokens, TokenIntrospectionResponse, ...}`, `web` reaches
+//! the call helpers and the PKCE helpers via `super::pm_client`, and the DB-free
+//! `introspect_pm_token_inner` core is reached by its tests as
 //! `routes::sso::pm_client::introspect_pm_token_inner`. Behaviour is unchanged
 //! — items moved verbatim.
 
@@ -236,4 +239,33 @@ pub(super) async fn introspect_pm_token_inner(
     tracing::debug!(active = result.active, "SSO token validated and cached");
 
     Ok(result)
+}
+
+// ==================== PKCE Helpers ====================
+
+/// Generate PKCE code verifier (43-128 chars).
+///
+/// Uses OS CSPRNG directly — the verifier is the proof-of-possession secret
+/// that makes PKCE effective against authorization-code interception attacks,
+/// so it must be unpredictable even under adversarial timing.
+///
+/// Returns `Err` if the OS entropy source is unavailable rather than panicking
+/// the worker — the caller surfaces this as a `503 Service Unavailable`.
+pub(super) fn generate_code_verifier() -> Result<String, String> {
+    use rand::TryRng;
+    let mut bytes = [0u8; 32];
+    rand::rngs::SysRng
+        .try_fill_bytes(&mut bytes)
+        .map_err(|e| format!("OS RNG unavailable: {e}"))?;
+    Ok(base64::Engine::encode(
+        &base64::engine::general_purpose::URL_SAFE_NO_PAD,
+        bytes,
+    ))
+}
+
+/// Generate PKCE code challenge from verifier.
+pub(super) fn generate_code_challenge(verifier: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let hash = Sha256::digest(verifier.as_bytes());
+    base64::Engine::encode(&base64::engine::general_purpose::URL_SAFE_NO_PAD, hash)
 }
