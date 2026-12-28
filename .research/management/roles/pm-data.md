@@ -1,46 +1,20 @@
-# pm-data — 2026-12-16
-
-> Rotating run. Last run 2026-12-07 (9 days ago).
+# pm-data — 2026-12-28
 
 ## Summary
 
-The active sprint (Hardening & Refactor, two tracks after the Track 3
-rescope) still has no analytics, KPI or event-tracking stories. Most items
-from the 2026-12-07 run are now closed on dev: the duplicate 00252 is
-renumbered to 00254, `migration-prefix-gate.yml` exists, 00255 adds the
-portfolio metric catalog, and 00256 deletes the fabricated-zero legacy
-rows. The remaining data risks are the **00256 delete's irreversibility**,
-the **catalog's NOT VALID FK**, the **unverified 100-row cap**, and
-**workflow log retention / PII**. This run did not inspect PRs #4134–#4139,
-the SSO routes, or the code behind the 100-row cap or workflow logs.
+Data-plane shipped 2 integrity wins this cycle (PR #4288 — no more silently-swallowed mark-read DB writes on reality-server inquiry-detail; PR #4289 — public agency reads now gated on `status='verified'` so pending/suspended agency rows no longer leak via the public API by-id/by-slug). No KPI / event-tracking stories active in the current hardening-refactor sprint; the main data-adjacent debt is the untouched quarantine burn-down (139 pm-backend rows) and absent coverage of the newly-reconciled authz-fail-closed path (#4291).
 
 ## Next actions
 
-- **[high]** Confirm the 00256 DELETE (legacy `portfolio_trends` rows with `end_value IS NULL`) is acceptable for prod. Record the affected row count and a backup or export note, since the delete cannot be undone — dep: pm-backend — DoD: Row count and backup note recorded in the migration PR or a runbook; pm-backend sign-off.
-- **[medium]** Plan validation of the NOT VALID FK on `portfolio_trends.metric_name → portfolio_metric_catalog`. Query for existing free-form `metric_name` values, map or add them to the catalog, then run `VALIDATE CONSTRAINT` — dep: pm-backend — DoD: Query shows 0 orphan `metric_name` values in dev, staging and prod, and a follow-up migration or ticket exists for VALIDATE.
-- **[medium]** Re-check whether the 100-row cap on portfolio analytics and Reality MyListings is still open, and whether `total_count` is returned in the response. Open or advance a story if not — dep: pm-backend — DoD: Paginated endpoints return `total_count`, or the open gap is logged against a story.
-- **[medium]** Add sqlx::test contract smoke tests for each analytics repository method (`get_trends`, `record_trend`, and the comparisons). Cover the `prev==0` `change_pct` branch and the catalog FK on new writes — dep: pm-backend — DoD: Tests are green in CI and are not added to the quarantine registry.
-- **[low]** Audit retention and PII for `workflow_automation_logs.trigger_data` and report-execution history. Check whether the false-success fixes in #3972 / #3973 changed what gets logged — dep: pm-security — DoD: Retention policy written in `docs/data/`, or a retention job ticket opened.
-- **[low]** Propose an optional product-usage KPI story (announcement read + acknowledge rates, onboarding completion, notification opt-outs) with an event spec of name/trigger/properties/owner, for the next sprint. Do not slot it into the current hardening sprint — dep: pm-scrum-master — DoD: Event spec drafted, or an explicit decision to defer.
+- [medium] Add a one-line integration test that proves `GET /api/v1/agencies/{id}` and `GET /api/v1/agencies/by-slug/{slug}` answer 404 for both `pending` and `suspended` agencies (PR #4289 added 3 negative tests via seed_agency_with_status — verify they exercise both status branches and both routes)  _(dep: none, DoD: cargo test -p reality-server agencies_authz_tests confirms 4 passes (verified→200 happy, pending→404, suspended→404, pending-by-slug→404) and those rows exit the quarantine registry if any were listed)_
+- [low] Confirm reality-server mark-read-on-view error (#4288) emits a tracing::warn with `inquiry_id` + `user_id` so analytics can count the swallowed-write baseline — observability is the only way to size the latent bug impact before the fix  _(dep: none, DoD: grep confirms tracing::warn in util::errors::db_error carries both ids, or a follow-up adds them)_
+- [low] Open a data-quality follow-up for #4292's LLM max_retries cap — when retries exhaust, record the final-attempt failure + its retry_count in a structured log so later aggregation can surface tenant-level retry hotspots  _(dep: pm-backend, DoD: a one-line tracing::warn / metrics::counter emits on exhaustion; dashboards link in docs/api/README.md)_
 
 ## Risks
 
-- **[medium/medium]** Migration 00256 permanently deletes legacy `portfolio_trends` rows. There is no rollback and no verified prod row count. If any of those rows were relied on elsewhere (reports, alerts), history is lost — mitigation: Take a snapshot or export before applying to prod, and record the row count in the PR.
-- **[medium/low]** The catalog FK is NOT VALID, so old free-form `metric_name` rows remain unenforced. Dashboards could mix canonical and non-canonical metrics — mitigation: Orphan audit, then `VALIDATE CONSTRAINT`.
-- **[medium/medium]** Silent 100-row truncation may still affect portfolio KPI totals and Reality MyListings. Status was not re-verified this run — mitigation: Return `total_count` and paginate; add a test that crosses the cap.
-- **[medium/medium]** Workflow and report logs (`trigger_data`) may hold PII with no defined retention. The 2026-12-11 hardening PRs (#3971-#3981) changed workflow-executor behaviour but no retention policy was reviewed — mitigation: Retention and PII audit, then a retention job or TTL.
-- **[low/medium]** SSO refactor churn on reality-server routes/sso (PRs #4134-#4139, #4053, #4103, #4104) has no analytics. Auth-funnel metrics (login success, error rate) are not instrumented, so regressions would only show up as support tickets — mitigation: Consider structured auth-outcome logging counters as part of the optional KPI story.
+- **medium/high**: The 139 remaining #[ignore]d pm-backend quarantine tests are disproportionately data-layer tests (reports / analytics / compliance / portfolio). At the current zero-rows-per-week cadence (no rows moved since 2026-12-20) the data-plane will enter the 2027-02-19 deadline with every analytics regression suite still gated on registry rows — mitigation: pm-backend allocates one dispatcher slot per cycle to a data-suite batch (analytics_portfolio_success_tests, compliance_wave1b_tests, report_* families) — fix+delete, not deadline-bump
+- **low/medium**: PR #4289's visibility-gate fix retroactively 404s any live link to a `pending` or `suspended` agency — if any SEO sitemap or external integration cached these URLs, they'll silently 404 without an audit trail — mitigation: add an `agency_detail_404_reason` counter (status_filter | not_found) so the 404-gate rate is observable; verify no sitemap generator leaked pending agencies
 
 ## Open questions
 
-- Has 00254/00255/00256 been applied to staging and prod, and how many legacy `portfolio_trends` rows did 00256 remove?
-- Does `migration-prefix-gate.yml` cover duplicate numeric prefixes, and is it a required PR check?
-- Is the 100-row cap on portfolio analytics and Reality MyListings still present on dev?
-- Is there a defined retention policy for `workflow_automation_logs.trigger_data` and report-execution history?
-- What do PRs #4134-#4139 and open PR #4133 change in SSO logging or data handling? They were not inspected this run.
-
-## Decisions needed
-
-- Approve the irreversible 00256 delete for prod, with backup and row-count evidence — owner: pm-backend
-- Make the migration-prefix gate a required branch-protection check, if it is not already — owner: pm-devops
-- Decide whether the next sprint includes a product-usage analytics instrumentation story — owner: pm-scrum-master
+- Is there a metrics dashboard today that would catch a regression in the 404→200 ratio on `/api/v1/agencies/*` after #4289? If not, is this a data-infra follow-up worth filing?

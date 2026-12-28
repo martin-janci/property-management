@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-27T04:17:52Z",
-  "last_run_ms": 300000,
-  "last_pr_seen": 4285,
-  "last_issue_seen": 4284,
-  "last_commit_sha": "d7cacf6d8edc475a8541d8ab9213a8617c824235",
+  "last_run_iso": "2026-12-28T04:06:22Z",
+  "last_run_ms": 60000,
+  "last_pr_seen": 4294,
+  "last_issue_seen": 4287,
+  "last_commit_sha": "3d8c684bf7e1953af856cbb668bf58fc394b0f39",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -928,9 +928,9 @@
       "recent_churn": 2
     },
     "backend/crates/api-core/src/extractors/rls_connection.rs": {
-      "runs_seen": 1,
-      "last_seen": "2026-12-27",
-      "recent_churn": 163
+      "runs_seen": 2,
+      "last_seen": "2026-12-28",
+      "recent_churn": 2
     },
     "backend/crates/integrations/src/llm.rs": {
       "runs_seen": 1,
@@ -1153,6 +1153,7 @@
     "closed-not-merged-pr-4023",
     "closed-not-merged-pr-4042",
     "closed-not-merged-pr-4059",
+    "closed-not-merged-pr-4215",
     "closed-not-merged-pr-507",
     "closed-not-merged-pr-512",
     "closed-not-merged-pr-599",
@@ -1167,6 +1168,7 @@
     "code-review-api-core-apns-410-body-parse-stale-missed",
     "code-review-api-core-apns-jwt-per-send-mint",
     "code-review-api-core-client-ip-cf-spoof",
+    "code-review-api-core-dead-authz-middleware",
     "code-review-api-core-digest-abandoned-no-terminal-state",
     "code-review-api-core-digest-candidates-inner-join-refresh-tokens",
     "code-review-api-core-digest-sweep-lock-release-leak",
@@ -1559,6 +1561,7 @@
     "dep-update-noise-pr-4072",
     "dep-update-noise-pr-4110",
     "dep-update-noise-pr-4116",
+    "dep-update-noise-pr-4165",
     "dep-update-noise-pr-665",
     "dep-update-noise-pr-666",
     "dep-update-noise-pr-672",
@@ -1793,6 +1796,7 @@
     "stalled-review-pr-4028",
     "stalled-review-pr-4031",
     "stalled-review-pr-4036",
+    "stalled-review-pr-4165",
     "stalled-review-pr-4215",
     "stalled-review-pr-988",
     "standing-scan-admin-web-noop-save-paths",
@@ -1866,7 +1870,7 @@
   "auto_fix_history": {},
   "review_cursor": {
     "api-handlers": "2026-12-12",
-    "api-core": "2026-12-27",
+    "api-core": "2026-12-28",
     "reality-server": "2026-12-15",
     "ppt-web-ui": "2026-12-20",
     "ppt-web-core": "2026-12-25",
@@ -1875,8 +1879,8 @@
     "mobile-native-kmp": "2026-12-18"
   },
   "stats": {
-    "runs": 155,
-    "vectors_created": 716,
+    "runs": 156,
+    "vectors_created": 719,
     "plans_created": 42,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1892,7 +1896,7 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 6,
+    "next_index": 7,
     "role_last_run": {
       "pm-tech-lead": "2026-12-19",
       "pm-backend": "2026-12-20",
@@ -1900,12 +1904,12 @@
       "pm-qa": "2026-12-24",
       "pm-devops": "2026-12-25",
       "pm-security": "2026-12-27",
-      "pm-data": "2026-12-16",
+      "pm-data": "2026-12-28",
       "pm-integration": "2026-12-18",
-      "pm-scrum-master": "2026-12-27"
+      "pm-scrum-master": "2026-12-28"
     }
   },
   "coverage_cursor": {
-    "next_index": 10
+    "next_index": 11
   }
 }

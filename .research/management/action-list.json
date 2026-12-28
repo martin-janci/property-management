@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "generated": "2026-12-28T04:06:22Z",
   "items": [
     {
       "id": "pm-devops-unblock-mobile-native-cloud-builds",
@@ -2042,7 +2042,7 @@
       "action": "api core delay duration overflow before cap",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "done",
       "source": "dispatcher-signals-promote 2026-12-28T00:30:01Z (tier1d api-core score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -2053,7 +2053,9 @@
         "score": 2,
         "vector": "bug",
         "generated": ""
-      }
+      },
+      "resolved_at": "2026-12-28T04:06:22Z",
+      "resolved_by": "PR #4290"
     },
     {
       "id": "code-review-api-core-fault-report-csv-injection",
@@ -2234,7 +2236,94 @@
         "vector": "bug",
         "generated": ""
       }
+    },
+    {
+      "id": "pm-scrum-master-decide-the-api-core-dead-authz-middleware-disposition-delete-vs-wire-1-real-rout",
+      "action": "Decide the api-core dead authz middleware disposition (delete vs wire ≥1 real route behind require_admin / require_authenticated) — Phase 1.5 flagged ~900 LoC with zero callers",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-scrum-master-land-the-named-sso-sso-pm-client-rs-seam-extraction-pkce-exchange-code-for-token",
+      "action": "Land the named SSO sso/pm_client.rs seam extraction (PKCE + exchange_code_for_tokens + get_user_info + introspect_pm_token helpers) — next decomposition owed on watch-reality-server-routes-sso",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-scrum-master-resume-track-2-quarantine-burn-down-cadence-track-has-not-moved-since-2026-12-20",
+      "action": "Resume Track 2 quarantine burn-down cadence — track has not moved since 2026-12-20 (62/201, 139 pm-backend rows remain, deadline 2027-02-19 is 53 days away)",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-scrum-master-reconcile-stalled-dependabot-cluster-3443-utoipa-swagger-ui-15d-3449-3448-3446-e",
+      "action": "Reconcile stalled dependabot cluster (#3443 utoipa-swagger-ui 15d, #3449/#3448/#3446 expo-* 15d, #4165 github-script 10d) and dead backend-CI-unblock PRs (#4006/#4018/#4019/#4024/#4025/#4028/#4031)",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-scrum-master-act-on-issue-4287-stalled-pr-follow-up-for-the-closed-pr-4215-saved-search-keyse",
+      "action": "Act on issue #4287 (stalled-pr follow-up for the closed PR #4215 saved-search keyset pagination) — the body documents a real tie-break defect but the fix landed via a different branch? Verify + close or reopen",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-data-add-a-one-line-integration-test-that-proves-get-api-v1-agencies-id-and-get-api-v",
+      "action": "Add a one-line integration test that proves `GET /api/v1/agencies/{id}` and `GET /api/v1/agencies/by-slug/{slug}` answer 404 for both `pending` and `suspended` agencies (PR #4289 added 3 negative tests via seed_agency_with_status — verify they exercise both status branches and both routes)",
+      "owner_role": "pm-data",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-data-confirm-reality-server-mark-read-on-view-error-4288-emits-a-tracing-warn-with-in",
+      "action": "Confirm reality-server mark-read-on-view error (#4288) emits a tracing::warn with `inquiry_id` + `user_id` so analytics can count the swallowed-write baseline — observability is the only way to size the latent bug impact before the fix",
+      "owner_role": "pm-data",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-data-open-a-data-quality-follow-up-for-4292-s-llm-max-retries-cap-when-retries-exhaus",
+      "action": "Open a data-quality follow-up for #4292's LLM max_retries cap — when retries exhaust, record the final-attempt failure + its retry_count in a structured log so later aggregation can surface tenant-level retry hotspots",
+      "owner_role": "pm-data",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28"
     }
-  ],
-  "generated": "2026-12-27T04:10:41Z"
+  ]
 }

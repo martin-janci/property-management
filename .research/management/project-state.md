@@ -1,47 +1,44 @@
-# Project State — 2026-12-27
+# Project state — 2026-12-28
 
-<sub>Last regenerated: 2026-12-27T04:11:00Z by routine · role focus today: pm-security, pm-scrum-master</sub>
+## Executive summary
 
-## Exec summary
-
-Delivery scope (13 epics / 49 coverage stories) remains fully closed. The Hardening & Refactor sprint continues at a steady cadence: **7 PRs merged** since the 2026-12-25 brief (no run landed on 2026-12-26 — routine lag 47h; under the 48h floor but notable). Theme of the batch is **RLS pool-safety** (#4285 + #4282) and **mobile-widget hardening** (#4277–#4280, native rollback + per-widget isolation + i18n-complete labels). Modules-under-watch counter unchanged at **3/6** (SSO/vote/reports done; financial / lease_abstraction / llm_document remain — #4283's `llm.rs` max-retries hardening is a fix inside `llm_document` watch area, but is not a decomposition). Quarantine burn-down counter unchanged at **62/201** (139 open; PR #4261 still open as the burn-down lever). PR surface: 2 open PRs (#4261 RLS-lane de-quarantine, #4215 saved-search keyset) + the usual dependabot queue.
+PPT delivery stays in the hardening/refactor sprint (Track 1 modules-under-watch at 2/6; Track 2 release-248 quarantine burn-down at 62/201; Track 3 mobile-native backlog rescoped-out). The day shipped 8 PRs — all code-review / churn hardening fixes landed by the dispatcher on 2026-12-27 (RLS Drop-fallback coverage, reality-server mark-read-on-view error surfacing, public agency visibility gate, host-resolution deadline overflow saturation, TenantExtractor fail-closed, LLM max_retries cap, workflow_executor + RlsConnection characterization tests). Phase 1.5 surfaced one new finding: api-core dead authz middleware (~900 LoC with zero route callers).
 
 ## Sprint progress
 
-- **Sprint:** Hardening & Refactor — Modules Under Watch, release-248 Quarantine Burn-down.
-- **Epics:** 13/13 done (coverage scope).
-- **Modules-under-watch:** **3/6** (sso + vote + reports done; financial / lease_abstraction / llm_document remain). #4283 hardened `llm.rs` max_retries honoring but left file size at ~770 LoC — doesn't move the Track-1 counter.
-- **Quarantine burn-down:** 62/201 (139 open; counter unchanged; pace ≈1.7/day vs required ≈2.5/day → trajectory risk against 2027-02-19 deadline).
-- **Mobile-native (KMP):** parked (0/4; follow-up issue #4263 still open, owner `pm-devops`, target `2027-Q1`).
-- **Security signal today (role rotation):** pool-safety discipline from #3583/#3734 extended to api-core request extractors (#4285) + tenant-config SYSTEM-context handler (#4282) — closes an under-covered RLS-context-bleed surface. See *Security focus* below.
+- Sprint: Hardening & Refactor — Modules Under Watch + release-248 Quarantine Burn-down
+- Track 1 (modules under watch): 2/6 (unchanged — reports/mod.rs + vote.rs decomposed; sso/financial/lease/llm_document outstanding)
+- Track 2 (quarantine burn-down): 62/201 (unchanged since 2026-12-20; 139 pm-backend rows remain; deadline 2027-02-19)
+- Track 3 (mobile-native): rescoped-out 2026-12-12
 
-## Shipped since last run (2026-12-25 → 2026-12-27)
+## Shipped since last run
 
-- 7 PRs merged on `dev` (#4277, #4278, #4279, #4280, #4282, #4283, #4285):
-  - **Security — RLS pool-safety batch:** #4285 `code-review-api-core-rls-context-pool-leak` — api-core `RlsConnection`/`SimpleRlsConnection`/`HostRlsConnection` extractors now route through `tenant_context::clear_or_discard` on release, matching the pool primitives hardened in #3583/#3734. Closes the open backlog item of the same slug. #4282 `code-review-api-handlers-tenant-config-rls-context-bleed-retry1` — hardens the super-admin SYSTEM reads of `agency_branding` + `tenant_feature_flags` against context bleed on the unauthenticated `GET /tenant-config` host-resolved path. Both ship with regression tests (`rls_context_bleed_tests.rs`, `clear_or_discard` wiring).
-  - **Mobile widgets hardening:** #4277 unregisters native widget state before deleting JS config (prevents orphan native updates on remove); #4278 isolates per-widget native refresh in `updateAllWidgets` (one failure no longer halts the whole batch); #4279 localizes widget quick-action + announcement labels across all 6 locales; #4280 unregisters native updates on `configureWidget` rollback. Collectively de-risk the WidgetBridge churn pattern that flagged on 2026-12-25.
-  - **Integration retry hardening:** #4283 `pm-integration-audit-lease-abstraction-external-deps-2026-12-18-retry1` — `backend/crates/integrations/src/llm.rs` now honors `max_retries` on terminal errors (previously retried past the cap). Regression test in `llm_retry.rs`.
+- #4286 RlsConnection Drop fallback coverage (test-only)
+- #4288 reality-server mark-read-on-view DB error surfaced
+- #4289 public agency reads gated on verified status
+- #4290 host-resolution cache deadline overflow saturation
+- #4291 TenantExtractor fails closed on role-lookup DB error
+- #4292 LLM max_retries honoring boundaries
+- #4293 RlsConnection release() pool-leak characterization
+- #4294 workflow_executor retry + dispatch characterization
 
-## What's next — top 5
+## What's next (top 5 actions)
 
-1. **Burn down quarantine in batches** — #4261 (draft→ready 2026-12-23; 4 days in review, `updated_at` ticking 2026-12-27) is the first in-flight burn-down lever (`rls_smoke_tests` into the gated RLS lane). 2027-02-19 deadline remains the only hard CI-failing date. — owner: pm-backend
-2. **Un-stall #4215** (saved-search keyset pagination) — open since 2026-12-19 (8 days), only COMMENTED reviews (author + copilot-bot), no `reviewDecision`. Stalled-review signal fires this run. Request a human review or merge if copilot approved. — owner: pm-scrum-master
-3. **Start next Track-1 decomposition** — bring one of `financial.rs` / `lease_abstraction.rs` / `llm_document.rs` under 250 LoC (mirror the SSO carve). #4283 was a surface fix, not a decomposition. Track-1 counter 3/6 → target 4/6. — owner: pm-backend
-4. **Audit RLS Drop-path clear coverage** — #4285 hardened the explicit `release()` path, but the `spawn_clear_context` Drop fallback (fires on panic / request abort) is still only covered by unit tests. Add an integration test that forces cancellation mid-release and asserts no RLS context leaks to the next pool checkout. — owner: pm-security
-5. **Branch-guard infra bug (#4284)** — `branch-guard.sh` substring-matches `master` and blocks force-push of `pm-scrum-master-*` feature branches. Low-blast-radius fix (one anchor regex), but currently forcing operators to bypass the guard. — owner: pm-devops
+1. **[high]** Land the named SSO `sso/pm_client.rs` seam extraction (PKCE + token helpers) — owner: pm-backend. Unblocks Track 1 → 3/6.
+2. **[high]** Resume Track 2 quarantine burn-down cadence — 0 rows moved in 8 days — owner: pm-backend. ≥17 rows/week keeps 2027-02-19 realistic.
+3. **[medium]** Decide api-core dead authz middleware disposition (delete or wire ≥1 real route) — owner: pm-tech-lead. ~900 LoC of security-sensitive framework with zero callers.
+4. **[medium]** Reconcile stalled dependabot + backend-CI-unblock cluster (≥14d old PRs) — owner: pm-devops.
+5. **[medium]** Resolve #4287 follow-up for the closed-unmerged PR #4215 (saved-search keyset) — owner: pm-tech-lead.
 
 ## Blockers
 
-- **Mobile-native (KMP) track** — parked (rescoped-out 2026-12-12; follow-up issue #4263 opened 2026-12-24 as Track-3 re-entry gate). Operator-only infra unblock needed. owner: pm-devops, target: 2027-Q1
-- **#4144** — merge conflict with `dev`; approved 12-16; now surfaced as issue #4269 after quarantine SLA. owner: pm-data
+- Track 3 mobile-native backlog: rescoped-out pending operator cloud-runner KMP egress unblock. Items parked, not dropped. Owner: pm-devops (open fresh infra issue).
 
 ## Role focus today
 
-- **pm-security** (role rotation idx 5): the RLS pool-leak class is now covered end-to-end at the explicit release boundary — PR #4285 extends the clear-or-discard discipline from `db` crate primitives into the three api-core extractors, closing the gap identified in the `code-review-api-core-rls-context-pool-leak` finding. PR #4282 completes the same discipline on the unauthenticated `GET /tenant-config` super-admin SYSTEM-context path. **Residual risk:** the Drop-path fallback (`spawn_clear_context`) is still only exercised by unit tests — a racy request-cancel between `release()` and Drop could theoretically leak elevated context on the pool. Added as action-list item (priority medium). Also opened risk R-pm-security-rls-pool-exhaust-2026-12-27 — the clear-or-discard discipline hard-closes any connection whose clear fails, so a cascading transient Postgres hiccup under load could amplify into pool exhaustion; worth a discard-rate counter + alert.
-- **pm-scrum-master** (always-on): 7 PRs merged on the rolling window — the mobile-widgets code-review slice (2026-12-24) converged in <72h via #4277/#4278/#4279/#4280; the api-core / api-handlers RLS slice converged in <48h via #4285/#4282. Stalled: PR #4215 at 8 days (author + bot reviews only). PR #4261 on day 4 of review — still within SLA. One potential false-rebuild signal to watch: the WidgetBridge.ts hotspot counter now sits at `runs_seen=1` (2026-12-25) → this run's churn (50 lines) did not land in the top-3, so it stays at 1 rather than becoming `repeated-churn`. Mobile-widgets code is stabilizing.
+- pm-scrum-master (always-on) + pm-data (daily rotation)
 
-## Coverage upkeep
+## Per-role notes
 
-- `coverage.json` regenerated `generated=2026-12-27T04:10:16Z` (upkeep mode — no story structural changes).
-- Rotating epic index: **9 → 10** (of 13 distinct epics). Epic re-checked this run: **epic-84** (S3 presigned URLs, E-signature email, price tracking, notification triggers, pgvector RAG) — all stories remain `status=done`; `last_checked` bumped to 2026-12-27. No merged PR this run matched an epic-84 keyword.
-- scan_kind stays `upkeep`; authoritative rebuild requires `/ppt-project-management scan` on demand (not from the cloud routine).
+- **pm-scrum-master**: 8 PRs merged, 0 counters moved on Track 1 / Track 2. Dead api-core authz framework surfaced as this cycle's named decision.
+- **pm-data**: Two integrity wins (#4288 swallowed mark-read, #4289 pending/suspended agency visibility). Data-plane quarantine burn-down stalled; most remaining 139 pm-backend rows are data-layer tests (analytics / reports / compliance).

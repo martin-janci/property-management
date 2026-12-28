@@ -1,0 +1,187 @@
+{
+  "generated": "2026-12-28T04:06:22Z",
+  "signals": [
+    {
+      "id": "churn-hotspot-backend/crates/api-core/src/extractors/rls_connection.rs",
+      "type": "churn-hotspot",
+      "source": "commits 75e6e49..54ffd94 (2 touches)",
+      "score_delta": 0,
+      "evidence": [
+        "backend/crates/api-core/src/extractors/rls_connection.rs touched by #4286 + #4293 (RLS Drop-path coverage + release() pool-leak characterization); cumulative re-emit \u2014 score_delta suppressed per G4 (prev runs_seen=1 \u2192 this run runs_seen=2, below repeated-churn threshold)"
+      ],
+      "confidence": "medium",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "stalled-review-pr-4165",
+      "type": "stalled-review",
+      "source": "PR #4165",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4165 'chore(deps): bump actions/github-script from 7 to 9' by dependabot[bot], open 10d (last update 2026-12-17T10:15), reviewDecision null"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dx"
+    },
+    {
+      "id": "dep-update-noise-pr-4165",
+      "type": "dep-update-noise",
+      "source": "PR #4165",
+      "score_delta": 0,
+      "evidence": [
+        "Dependabot bump actions/github-script v7\u2192v9; GHA script binding"
+      ],
+      "confidence": "high",
+      "candidate_vector": "dep-update"
+    },
+    {
+      "id": "closed-not-merged-pr-4215",
+      "type": "closed-not-merged-pr",
+      "source": "PR #4215",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4215 'pm-tech-lead-verify-saved-search-keyset-pagination': closed unmerged 2026-12-27T10:26; body documents a real defect (saved-search cursor tie-break bug) + a passing fix \u2014 but the PR itself was closed, likely re-opened via a different branch; follow-up issue #4287 tracks."
+      ],
+      "confidence": "high",
+      "candidate_vector": "bug"
+    },
+    {
+      "id": "code-review-api-core-dead-authz-middleware",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-core",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "backend/crates/api-core/src/middleware/authorization.rs:170 (require_permission), :221\u2013258 (require_manager/owner/admin/platform_admin/authenticated), and :105\u2013140 (`permissions::` constants) have ZERO route-registration callers in the entire backend \u2014 grep for `from_fn(require_(manager|owner|admin|platform_admin|authenticated|permission))` across `backend/` returns only this file's own tests.",
+        "backend/crates/api-core/src/middleware/feature_guard.rs:243 (require_feature) + :320 (feature_guard) + :352 (feature_guard_with_upgrade) + :281\u2013302 (feature_guards::* constants) are likewise un-wired \u2014 grep for `api_core::middleware::feature_guard` / `feature_guard_with_upgrade` returns only self-references inside doc-example blocks.",
+        "Both files are re-exported via `middleware::mod.rs`'s `pub use` (lines 10\u201311) so they ARE part of the public API surface, yet carry security-sensitive fail-closed semantics (unauth \u2192 401; missing feature \u2192 403; `allowed_roles` override vs `min_role_level`) never exercised by live traffic. A future route landing one of these as `.layer(from_fn(require_admin))` will be the first to hit edge cases in extractor ordering (role injection vs `TenantExtractor` vs `host_tenant_middleware`) without integration coverage.",
+        "The actual authz used in handlers goes through `ValidatedTenantExtractor` / `TenantAuthUser` / inline `role.level() >= N` checks, NOT these middleware layers. So this is dead framework + false sense of a standard \u2014 roughly 900 lines (authorization.rs=453 + feature_guard.rs=451) of unexercised abstraction. Either delete, or gate at least one real route behind `require_admin` + wire `permissions::MANAGER`/`permissions::ORG_ADMIN` into the production routing table."
+      ],
+      "expert": "rust"
+    }
+  ],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f brief + head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq compare staged vs HEAD state.json",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "jq unique ids",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "jq non-cumulative signal re-emit with score_delta != 0 count",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "jq score > 8 count",
+      "observed": "true (0 items)",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "no new plans this run \u2014 vacuously true",
+      "observed": "0 new plans",
+      "expected": "0 or all annotated"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "git diff --cached -- plans/ new .md count",
+      "observed": "0",
+      "expected": "<=2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only | grep -v '^.research/' | wc -l",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "grep secret/hostname patterns",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "diff backlog.md vs regen",
+      "observed": "identical",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "parse 'Phases that failed' \u2014 none",
+      "observed": "no failed phases",
+      "expected": "no failed phases"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior-run plans still present",
+      "observed": "all 23 active + .gitkeep stable; no silent deletions",
+      "expected": "no silent deletions"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive count new vs HEAD",
+      "observed": "24 >= 24",
+      "expected": ">="
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "diff IDEAS_TRIAGE.md vs regen",
+      "observed": "identical",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto_fix_actions cap + idempotency",
+      "observed": "0 actions (no candidate)",
+      "expected": "<=3 and <=1 per type"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts + cursors",
+      "observed": "action/risks json, project-state.md non-empty, pm_cursor in 0..7 (7), coverage_cursor advanced 10->11",
+      "expected": "all ok"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "grep telegram token value pattern",
+      "observed": "0",
+      "expected": "0"
+    }
+  ],
+  "auto_fix_actions": []
+}

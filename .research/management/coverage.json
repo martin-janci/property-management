@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T04:10:16Z",
+  "generated": "2026-12-28T04:06:22Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -621,7 +621,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-85",
-      "last_checked": "2026-11-24",
+      "last_checked": "2026-12-28",
       "screen_refs": []
     },
     {
@@ -645,7 +645,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-85",
-      "last_checked": "2026-11-24",
+      "last_checked": "2026-12-28",
       "screen_refs": []
     },
     {

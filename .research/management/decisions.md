@@ -310,3 +310,8 @@ All five sequenced Epic 2B stories have effectively landed — **PR #463 (notifi
 - [ ] Commit an owner and date for the KMP egress unblock, or leave the 4 items parked — owner: pm-devops
 - [ ] Set a fixed quarantine allocation per dispatcher cycle for January (≥17 rows/week) — owner: pm-scrum-master with pm-backend
 - [ ] Triage needs-human-judgement stalled-PR backlog entries (6: #2555, #2559, #4018, #4019, #4024, #4025) — several look superseded from titles — owner: pm-tech-lead
+
+## 2026-12-28 — Phase 1.6 (pm-scrum-master + pm-data)
+
+- [ ] Delete or wire the api-core authz + feature-gate middleware (feature_guard.rs + authorization.rs, ~900 LoC with zero route-registration callers) — owner: pm-tech-lead
+- [ ] Confirm whether #4215's intended saved-search keyset fix landed via another branch (close #4287) or needs re-promotion — owner: pm-tech-lead

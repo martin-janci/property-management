@@ -1,6 +1,5 @@
 {
-  "version": 1,
-  "generated": "2026-12-27T04:10:50Z",
+  "generated": "2026-12-28T04:06:22Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -2027,6 +2026,50 @@
       "owner_role": "pm-security",
       "trigger": null,
       "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-api-core-authz-feature-gate-framework-900-loc-security-sensitive-is-declared-pub",
+      "risk": "api-core authz + feature-gate framework (~900 LoC, security-sensitive) is declared public API via `middleware::mod.rs` re-exports but exercised only by its own tests — a future route wiring it will be the first to hit edge cases in extractor ordering and may introduce silent auth bypasses",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "either decommission (delete the modules + their re-exports) or wire at least one route through it with integration coverage before any new consumer adopts it",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-scrum-master-track-2-quarantine-burn-down-has-moved-0-rows-in-8-days-62-201-since-2026-12-20-",
+      "risk": "Track 2 (quarantine burn-down) has moved 0 rows in 8 days (62/201 since 2026-12-20); at the required 17/week cadence the 2027-02-19 deadline is already slipping",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "pm-backend allocates ≥1 dispatcher slot per cycle to quarantine fix+delete; pm-scrum-master escalates if no counter movement by 2026-12-31",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-data-the-139-remaining-ignore-d-pm-backend-quarantine-tests-are-disproportionately-da",
+      "risk": "The 139 remaining #[ignore]d pm-backend quarantine tests are disproportionately data-layer tests (reports / analytics / compliance / portfolio). At the current zero-rows-per-week cadence (no rows moved since 2026-12-20) the data-plane will enter the 2027-02-19 deadline with every analytics regression suite still gated on registry rows",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "pm-backend allocates one dispatcher slot per cycle to a data-suite batch (analytics_portfolio_success_tests, compliance_wave1b_tests, report_* families) — fix+delete, not deadline-bump",
+      "owner_role": "pm-data",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-data-pr-4289-s-visibility-gate-fix-retroactively-404s-any-live-link-to-a-pending-or-s",
+      "risk": "PR #4289's visibility-gate fix retroactively 404s any live link to a `pending` or `suspended` agency — if any SEO sitemap or external integration cached these URLs, they'll silently 404 without an audit trail",
+      "probability": "low",
+      "impact": "medium",
+      "mitigation": "add an `agency_detail_404_reason` counter (status_filter | not_found) so the 404-gate rate is observable; verify no sitemap generator leaked pending agencies",
+      "owner_role": "pm-data",
+      "trigger": null,
+      "status": "open",
+      "source": "pm-analysis 2026-12-28"
     }
   ]
 }
