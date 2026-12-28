@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-23T04:35:03Z",
+  "generated_at": "2026-12-28T06:37:47Z",
   "generated_by": "dispatcher-run-2026-12-23T04:20 (Phase 8 orchestrator-direct write; Opus self-review subagent skipped — phase past its 2026-06-30 removal date)",
   "findings": [
     {
@@ -1537,17 +1537,35 @@
       "severity": "medium",
       "status": "open",
       "first_seen": "2026-12-23T04:35:03Z",
-      "last_seen": "2026-12-23T04:35:03Z",
-      "recurrence": 1,
+      "last_seen": "2026-12-28T06:37:47Z",
+      "recurrence": 2,
       "related_issue": null,
       "evidence": [
         "Run 2026-12-23T04:20: finish-first target epic pm-devops had 0 landable candidates (both open items mobile-native-gated). Fallback unfiltered pool top-6 by priority were ALL non-implementable: 2 pm-scrum-master coordination tasks (merge/close 10+ i18n PRs; dispatch dependabot pair #4116/#4110 through auto-approve gate) that are retry_of tasks which already FAILED with reason=failed-no-pr; 2 pm-frontend tasks to rebase/land the quarantined human-owned PR #4245 (needs-human-review); 1 multi-week program (burn down quarantine >=17 rows/week); 1 vague i18n churn-vector refactor.",
         "Genuinely-implementable tasks exist deeper in the same 27-candidate pool (screen-map-drift-pr-4231/4232/4233/4248-reality — sibling 4230 landed via PR #4256; code-review-mobile-rn-* RN tasks verifiable via jest) but are medium/low priority and get crowded out of free_slots by the high-priority meta tasks.",
-        "Observed behavior: recent runs (22:36, 02:28) claimed 0 in this same drained state despite claimable~=47; this run also claimed 0 to avoid spawning ~6 near-certain failed-no-pr agents + duplicate PRs on quarantined #4245."
+        "Observed behavior: recent runs (22:36, 02:28) claimed 0 in this same drained state despite claimable~=47; this run also claimed 0 to avoid spawning ~6 near-certain failed-no-pr agents + duplicate PRs on quarantined #4245.",
+        "Run 2026-12-28T06:36: of 26 claimable candidates the top set was SSO-seam-already-landed (helpers already in reality-server/.../sso/pm_client.rs), 3 retry rows self-marked [DUPLICATE]/[STALE]/[RECONCILED-DROP], and coordination-only pm-scrum rows (resume-cadence, reconcile-dependabot, act-on-issue). Only 1 genuine code task found (pm-data agencies by-slug+suspended 404 test)."
       ],
       "proposed_fix": "Add a deterministic claim-time coordination-task gate (sibling of .research/mobile-native-gate.sh) that excludes pure-coordination action-list items — verbs like merge/close/dispatch/triage/land/burn-down over existing PRs/issues, and any retry row whose retry_of terminated with reason=failed-no-pr — from the candidates pool so they stop crowding implementable lower-priority work; OR down-rank them below implementable vectors in the Phase 3 sort. Upstream: the planner/coverage rubric should not mint coordination/merge-management tasks as ppt-implement work (ppt-implement opens ONE code PR; it cannot merge/close/dispatch PRs).",
       "affected_artifact": ".research/dispatcher-prompt.md (Phase 3 claim predicate / candidate gates) + planner/coverage rubric (task-vector minting)",
       "operator_notes": "Surfaced by the 2026-12-23T04:20 run. No code/spec change made this run (dispatcher is a cron; spec edits ship via PR). Related but distinct from anti-starvation-tier1d-fires-on-downstream-merge-block-not-supply-gap (that is downstream merge-throughput; this is the upstream claim-pool composition). Also: 3 PRs (#4144, #4215, #4245) are quarantined needing manual human rebase; #4144 crosses the 7-day quarantine-exit SLA ~2026-12-24."
+    },
+    {
+      "finding_id": "write-capability-misdiagnosed-as-403-degraded",
+      "title": "Dispatcher mis-generalized a /git/refs,/git/tags proxy-403 into \"all gh-api writes blocked -> pipeline unlandable\" and skipped all claim/spawn for 5 consecutive runs",
+      "severity": "high",
+      "status": "open",
+      "first_seen": "2026-12-28T06:37:47Z",
+      "last_seen": "2026-12-28T06:37:47Z",
+      "recurrence": 1,
+      "related_issue": null,
+      "evidence": [
+        "Commit 8ed362409 (2026-12-28 04:28) note: \"no GitHub MCP + gh-api-write/gh-pr 403d -> PR create/review/merge blocked; claim/spawn skipped\". Runs 00:32/02:37/04:28 all claimed 0.",
+        "Re-verified 2026-12-28 06:30: gh api POST /repos/.../labels (create+delete throwaway) = 201/204 OK; POST /pulls and POST /issues reach GitHub with 422 validation (NOT 403); git push origin dev works.",
+        "ONLY /git/refs and /git/tags are proxy-403d (message: To change files or add a branch, commit and git push instead). The Phase 0.5 ref-CAS lock legitimately falls back to lock=skipped-gh-unavailable; that single 403 does NOT imply content-write endpoints are blocked.",
+        "Yesterday 18:41 run merged 3 PRs via the same gh-api path, confirming the pipeline was never write-blocked."
+      ],
+      "proposed_fix": "Dispatcher write-capability probe must test a CONTENT-write endpoint (e.g. a throwaway label create+delete, or a dry 422 POST /pulls) BEFORE declaring writes blocked, and must NOT generalize a /git/refs|/git/tags 403 (expected in this proxy) into a pipeline-unlandable skip. Branch pushes go via git push; only the Phase 0.5 lock degrades. File: .research/dispatcher-prompt.md Phase 0.5 + GitHub I/O contract."
     }
   ]
 }
