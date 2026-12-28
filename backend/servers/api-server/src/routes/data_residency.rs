@@ -766,7 +766,11 @@ async fn list_audit_logs(
 /// evaluated), this MUST fail closed and report the chain as *not* valid
 /// rather than silently vouching for an unverifiable chain.
 fn audit_chain_valid(verification: &serde_json::Value) -> bool {
-    verification["chain_valid"].as_bool().unwrap_or(true)
+    // Fail closed: only report the chain as valid when the verification result
+    // explicitly says so. A missing or non-boolean `chain_valid` means the
+    // integrity rule could not be evaluated, which must NOT be reported as a
+    // valid (untampered) chain.
+    verification["chain_valid"].as_bool().unwrap_or(false)
 }
 
 async fn list_audit_logs_impl(
