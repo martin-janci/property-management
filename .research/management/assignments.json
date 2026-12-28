@@ -25,5 +25,5 @@
       "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in frontend/apps/mobile/src/hooks/useOfflineSupport.test.ts — needs manual rebase (issue #4254)"
     }
   ],
-  "generated": "2026-12-28T00:31:41Z"
+  "generated": "2026-12-28T02:37:04Z"
 }
