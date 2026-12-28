@@ -1037,4 +1037,54 @@ mod tests {
             body.0.message
         );
     }
+
+    /// Regression (code-review api-handlers-list-limit-unclamped): the list
+    /// query -> repository `*Query` conversions must clamp a client-supplied
+    /// `?limit` at the handler boundary before it reaches the repository's
+    /// `LIMIT $n`. A hostile `?limit=1000000` must collapse to `MAX_PAGE_LIMIT`
+    /// (unbounded full-table scan DoS), and a non-positive `?limit` must floor
+    /// to 1 (Postgres rejects a negative LIMIT with a 500).
+    #[test]
+    fn list_query_conversions_clamp_hostile_limit() {
+        use crate::routes::pagination::MAX_PAGE_LIMIT;
+        let cap = MAX_PAGE_LIMIT as i32;
+
+        let documents = ListDocumentsQuery {
+            organization_id: None,
+            building_id: None,
+            document_type: None,
+            is_confidential: None,
+            expiring_days: None,
+            tag: None,
+            search: None,
+            limit: Some(1_000_000),
+            offset: None,
+        };
+        assert_eq!(LegalDocumentQuery::from(&documents).limit, Some(cap));
+
+        let requirements = ListRequirementsQuery {
+            organization_id: None,
+            building_id: None,
+            category: None,
+            status: None,
+            is_mandatory: None,
+            due_before: None,
+            overdue_only: None,
+            limit: Some(-1),
+            offset: None,
+        };
+        assert_eq!(ComplianceQuery::from(&requirements).limit, Some(1));
+
+        let notices = ListNoticesQuery {
+            organization_id: None,
+            building_id: None,
+            notice_type: None,
+            priority: None,
+            sent: None,
+            requires_acknowledgment: None,
+            limit: Some(i32::MAX),
+            offset: None,
+        };
+        assert_eq!(LegalNoticeQuery::from(&notices).limit, Some(cap));
+    }
 }
