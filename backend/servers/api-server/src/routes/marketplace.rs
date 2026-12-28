@@ -391,7 +391,7 @@ impl From<&SearchProvidersQuery> for MarketplaceSearchQuery {
             emergency_only: q.emergency_only,
             sort_by: q.sort_by.clone(),
             sort_order: q.sort_order.clone(),
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit.map(i64::from), 20) as i32),
             offset: q.offset,
         }
     }
@@ -424,7 +424,7 @@ impl From<&ListRfqsQuery> for RfqQuery {
             service_category: q.service_category.clone(),
             building_id: q.building_id,
             is_urgent: q.is_urgent,
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit.map(i64::from), 20) as i32),
             offset: q.offset,
         }
     }
@@ -461,7 +461,7 @@ impl From<&ListVerificationsQuery> for VerificationQuery {
             verification_type: q.verification_type.clone(),
             status: q.status.clone(),
             expiring_days: q.expiring_days,
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit.map(i64::from), 20) as i32),
             offset: q.offset,
         }
     }
@@ -515,7 +515,7 @@ impl From<&ListReviewsQuery> for ReviewQuery {
             has_response: q.has_response,
             sort_by: q.sort_by.clone(),
             sort_order: q.sort_order.clone(),
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit.map(i64::from), 20) as i32),
             offset: q.offset,
         }
     }
