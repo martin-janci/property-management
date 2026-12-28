@@ -27,18 +27,18 @@
     {
       "task_id": "pm-data-add-a-one-line-integration-test-that-proves-get-api-v1-agencies-id-and-get-api-v",
       "branch": "auto-impl/pm-data-add-a-one-line-integration-test-bd49590b",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-28T06:32:21Z",
-      "last_updated": "2026-12-28T06:32:21Z",
-      "status_changed_at": "2026-12-28T06:32:21Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-28T06:43:27Z",
+      "status_changed_at": "2026-12-28T06:43:27Z",
+      "pr_number": 4295,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4295",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4295 status=review(ci-pending) specialist=rust-backend scope_drift=true code_reuse_warn=none note=added get_agency_by_slug_suspended_returns_404 (missing 4th combo slug+suspended); crate compiles (cargo test --no-run OK) but sqlx::test needs DB — CI backend.yml is verifier; draft PR opened by dispatcher post-spawn (branch cab6a31a3, commits_ahead=1)",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -47,5 +47,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-28T06:36:05Z"
+  "generated": "2026-12-28T06:43:27Z"
 }
