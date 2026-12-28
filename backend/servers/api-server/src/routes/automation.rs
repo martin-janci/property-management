@@ -37,6 +37,7 @@ use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
+use crate::routes::pagination::clamp_limit;
 use crate::services::automation_engine::{validate_rule, AutomationEngine, RunSummary};
 use crate::state::AppState;
 
@@ -525,9 +526,12 @@ pub async fn get_rule_logs(
     let org_id = require_tenant_id(&principal)?;
     require_manager(&state, &principal, org_id).await?;
 
+    // Clamp at the handler boundary: an unbounded `?limit` is a
+    // full-table-scan DoS and a negative one is a 500 from Postgres.
+    let limit = clamp_limit(Some(i64::from(query.limit)), 50) as i32;
     let logs = state
         .automation_repo
-        .get_rule_logs_for_org(path.id, org_id, query.limit)
+        .get_rule_logs_for_org(path.id, org_id, limit)
         .await
         .map_err(db_error("Failed to get rule logs"))?;
 

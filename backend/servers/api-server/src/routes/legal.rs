@@ -177,7 +177,9 @@ impl From<&ListDocumentsQuery> for LegalDocumentQuery {
             expiring_days: q.expiring_days,
             tag: q.tag.clone(),
             search: q.search.clone(),
-            limit: q.limit,
+            // Clamp at the handler boundary: an unbounded `?limit` is a
+            // full-table-scan DoS and a negative one is a 500 from Postgres.
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }
@@ -214,7 +216,7 @@ impl From<&ListRequirementsQuery> for ComplianceQuery {
             is_mandatory: q.is_mandatory,
             due_before: q.due_before,
             overdue_only: q.overdue_only,
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }
@@ -249,7 +251,7 @@ impl From<&ListNoticesQuery> for LegalNoticeQuery {
             priority: q.priority.clone(),
             sent: q.sent,
             requires_acknowledgment: q.requires_acknowledgment,
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }

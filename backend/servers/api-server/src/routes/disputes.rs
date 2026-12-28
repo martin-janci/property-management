@@ -448,7 +448,9 @@ impl From<&ListDisputesQuery> for DisputeQuery {
             search: q.search.clone(),
             from_date: q.from_date,
             to_date: q.to_date,
-            limit: q.limit,
+            // Clamp at the handler boundary: an unbounded `?limit` is a
+            // full-table-scan DoS and a negative one is a 500 from Postgres.
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }

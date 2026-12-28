@@ -42,6 +42,7 @@ use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
+use crate::routes::pagination::clamp_limit;
 use crate::state::AppState;
 
 /// Run an authorization/ownership check; on `Err(response)` release the RLS
@@ -93,7 +94,9 @@ impl From<&BudgetListQuery> for BudgetQuery {
             building_id: q.building_id,
             fiscal_year: q.fiscal_year,
             status: q.status.clone(),
-            limit: q.limit,
+            // Clamp at the handler boundary: an unbounded `?limit` is a
+            // full-table-scan DoS and a negative one is a 500 from Postgres.
+            limit: Some(clamp_limit(q.limit, 50)),
             offset: q.offset,
         }
     }
@@ -118,7 +121,7 @@ impl From<&CapitalPlanListQuery> for CapitalPlanQuery {
             target_year: q.target_year,
             status: q.status.clone(),
             priority: q.priority.clone(),
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit, 50)),
             offset: q.offset,
         }
     }
@@ -139,7 +142,7 @@ impl From<&ForecastListQuery> for ForecastQuery {
         ForecastQuery {
             building_id: q.building_id,
             forecast_type: q.forecast_type.clone(),
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit, 50)),
             offset: q.offset,
         }
     }
