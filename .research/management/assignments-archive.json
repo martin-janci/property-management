@@ -5257,6 +5257,28 @@
       "merge_attempted_at": "2026-09-02T00:29:23Z"
     },
     {
+      "task_id": "code-review-api-core-fcm-malformed-token-never-evicted",
+      "branch": "auto-impl/code-review-api-core-fcm-malformed-token-a71e5c17",
+      "status": "merged",
+      "claimed_at": "2026-12-28T18:30:00Z",
+      "last_updated": "2026-12-28T20:46:10Z",
+      "status_changed_at": "2026-12-28T20:46:10Z",
+      "pr_number": 4300,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4300",
+      "merged_at": "2026-12-28T20:45:26Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4300 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=FCM malformed-token eviction via message.token field-violation; IG3 two-commit TDD; fmt+clippy green; 1011/1012 api-server tests pass (sole failure pre-existing unrelated DNS-rebinding SSRF test blocked by agent proxy); draft PR opened",
+      "reviewer_summary": "verdict=approve fcm-token-field-violation-eviction-correct; ci-green; approve-posted-as-comment (bot cannot self-approve)",
+      "last_reviewed_oid": "94ff9221bb448627871326d8d5c5f30a4c3bba11",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-28T20:45:22Z"
+    },
+    {
       "task_id": "code-review-api-core-fcm-mutex-across-await",
       "branch": "auto-impl/code-review-api-core-fcm-mutex-across-aw-40778e80",
       "status": "merged",
@@ -7088,6 +7110,28 @@
       "merge_attempted_at": "2026-11-19T14:40:45Z"
     },
     {
+      "task_id": "code-review-api-core-vote-reminders-no-cross-tick-dedup",
+      "branch": "auto-impl/code-review-api-core-vote-reminders-no-c-4a005d91",
+      "status": "failed",
+      "claimed_at": "2026-12-28T20:32:16Z",
+      "last_updated": "2026-12-28T20:46:10Z",
+      "status_changed_at": "2026-12-28T20:46:10Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done already-fixed-on-dev #3639 (stale finding); no code change, no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-worker-silent-requeue-drop",
       "branch": "auto-impl/code-review-api-core-worker-silent-reque-cbda483e",
       "status": "merged",
@@ -7378,6 +7422,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-24T00:33:46Z"
+    },
+    {
+      "task_id": "code-review-api-handlers-ai-pagination-no-cap",
+      "branch": "auto-impl/code-review-api-handlers-ai-pagination-n-b6680580",
+      "status": "failed",
+      "claimed_at": "2026-12-28T20:36:32Z",
+      "last_updated": "2026-12-28T20:46:10Z",
+      "status_changed_at": "2026-12-28T20:46:10Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done already-fixed-on-dev #2878/#2911 clamp_limit (stale finding); no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-api-handlers-ai-tenant-config-env",
@@ -8064,6 +8130,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-27T22:32:08Z"
+    },
+    {
+      "task_id": "code-review-api-handlers-doc-summary-not-persisted",
+      "branch": "auto-impl/code-review-api-handlers-doc-summary-not-122eaa4d",
+      "status": "failed",
+      "claimed_at": "2026-12-28T20:36:32Z",
+      "last_updated": "2026-12-28T20:46:10Z",
+      "status_changed_at": "2026-12-28T20:46:10Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "ppt-rust-backend",
+      "implementer_summary": "pr=none status=done already-fixed-on-dev #3708 (stale finding); no code change, no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-api-handlers-docs-list-swallows-db-err",
@@ -44302,6 +44390,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "pm-scrum-master-decide-the-api-core-dead-authz-middleware-disposition-delete-vs-wire-1-real-rout",
+      "branch": "auto-impl/pm-scrum-master-decide-the-api-core-dead-f7e5a01c",
+      "status": "merged",
+      "claimed_at": "2026-12-28T16:22:00Z",
+      "last_updated": "2026-12-28T20:42:24Z",
+      "status_changed_at": "2026-12-28T20:42:24Z",
+      "pr_number": 4299,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4299",
+      "merged_at": "2026-12-28T20:42:13Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4299 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=deleted dead api-core authz middleware (authorization.rs, zero callers; servers use RLS authz); IG3 guard proven fail->pass; fmt+clippy(5 crates) green, only test fails are DATABASE_URL sqlx::test (no PG in runner), draft CI is authoritative",
+      "reviewer_summary": "verdict=approve zero-callers-confirmed-across-backend-workspace; dead-authz-middleware-deletion-safe; regression-test is valid IG3 guard; scope-drift benign (in-scope test); backend-CI still running + PR draft (non-blocking); posted as COMMENT (self-approve disabled) review-id=6533689499",
+      "last_reviewed_oid": "8b78735d8703df158c31740fac76eb461faa310a",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-28T20:42:11Z"
+    },
+    {
       "task_id": "pm-scrum-master-decide-whether-4139-closes-the-sso-mod-rs-decomposition-re-measure-mod",
       "branch": "auto-impl/pm-scrum-master-decide-whether-4139-clos-9f187745",
       "status": "merged",
@@ -53179,5 +53289,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-28T18:43:10Z"
+  "archived_at": "2026-12-28T20:46:43Z"
 }
