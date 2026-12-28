@@ -25,6 +25,7 @@ use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
+use crate::routes::pagination::clamp_limit;
 use crate::state::AppState;
 
 // ============================================================================
@@ -728,9 +729,12 @@ pub async fn list_posts(
     // returning any of its posts.
     verify_group_access(&state, &principal, path.group_id).await?;
     verify_group_visible(&state, &principal, path.group_id).await?;
+    // Clamp at the handler boundary: an unbounded `?limit` is a
+    // full-table-scan DoS and a negative one is a 500 from Postgres.
+    let limit = clamp_limit(Some(i64::from(query.limit)), 20) as i32;
     let posts = state
         .community_repo
-        .get_group_posts(path.group_id, query.limit, query.offset)
+        .get_group_posts(path.group_id, limit, query.offset)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, "Failed to list posts");
@@ -907,9 +911,12 @@ pub async fn list_events(
     Query(query): Query<PaginationQuery>,
 ) -> Result<Json<Vec<CommunityEvent>>, (StatusCode, Json<ErrorResponse>)> {
     verify_building_access(&state, &principal, path.building_id).await?;
+    // Clamp at the handler boundary: an unbounded `?limit` is a
+    // full-table-scan DoS and a negative one is a 500 from Postgres.
+    let limit = clamp_limit(Some(i64::from(query.limit)), 20) as i32;
     let events = state
         .community_repo
-        .get_upcoming_events(path.building_id, query.limit, query.offset)
+        .get_upcoming_events(path.building_id, limit, query.offset)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, "Failed to list events");
@@ -1058,9 +1065,12 @@ pub async fn list_items(
         query.category.as_deref(),
         MARKETPLACE_CATEGORIES,
     )?;
+    // Clamp at the handler boundary: an unbounded `?limit` is a
+    // full-table-scan DoS and a negative one is a 500 from Postgres.
+    let limit = clamp_limit(Some(i64::from(query.limit)), 20) as i32;
     let items = state
         .community_repo
-        .list_items(path.building_id, query.category, query.limit, query.offset)
+        .list_items(path.building_id, query.category, limit, query.offset)
         .await
         .map_err(|e| {
             tracing::error!(error = %e, "Failed to list items");

@@ -42,6 +42,7 @@ use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
+use crate::routes::pagination::clamp_limit;
 use crate::state::AppState;
 
 /// Run an authorization/ownership check; on `Err(response)` release the RLS
@@ -93,7 +94,9 @@ impl From<&BudgetListQuery> for BudgetQuery {
             building_id: q.building_id,
             fiscal_year: q.fiscal_year,
             status: q.status.clone(),
-            limit: q.limit,
+            // Clamp at the handler boundary: an unbounded `?limit` is a
+            // full-table-scan DoS and a negative one is a 500 from Postgres.
+            limit: Some(clamp_limit(q.limit, 50)),
             offset: q.offset,
         }
     }
@@ -118,7 +121,7 @@ impl From<&CapitalPlanListQuery> for CapitalPlanQuery {
             target_year: q.target_year,
             status: q.status.clone(),
             priority: q.priority.clone(),
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit, 50)),
             offset: q.offset,
         }
     }
@@ -139,7 +142,7 @@ impl From<&ForecastListQuery> for ForecastQuery {
         ForecastQuery {
             building_id: q.building_id,
             forecast_type: q.forecast_type.clone(),
-            limit: q.limit,
+            limit: Some(clamp_limit(q.limit, 50)),
             offset: q.offset,
         }
     }
@@ -1646,5 +1649,46 @@ mod tests {
             body.contains("Database error"),
             "expected the generic message: {body}"
         );
+    }
+
+    /// Regression (code-review api-handlers-list-limit-unclamped): the list
+    /// query -> repository `*Query` conversions must clamp a client-supplied
+    /// `?limit` at the handler boundary before it reaches the repository's
+    /// `LIMIT $n`. A hostile `?limit=1000000` must collapse to
+    /// `MAX_PAGE_LIMIT` (unbounded full-table scan DoS), and a non-positive
+    /// `?limit` must floor to 1 (Postgres rejects a negative LIMIT with a 500).
+    #[test]
+    fn list_query_conversions_clamp_hostile_limit() {
+        use crate::routes::pagination::MAX_PAGE_LIMIT;
+
+        let budgets = BudgetListQuery {
+            organization_id: Uuid::nil(),
+            building_id: None,
+            fiscal_year: None,
+            status: None,
+            limit: Some(1_000_000),
+            offset: None,
+        };
+        assert_eq!(BudgetQuery::from(&budgets).limit, Some(MAX_PAGE_LIMIT));
+
+        let capital = CapitalPlanListQuery {
+            organization_id: Uuid::nil(),
+            building_id: None,
+            target_year: None,
+            status: None,
+            priority: None,
+            limit: Some(-1),
+            offset: None,
+        };
+        assert_eq!(CapitalPlanQuery::from(&capital).limit, Some(1));
+
+        let forecast = ForecastListQuery {
+            organization_id: Uuid::nil(),
+            building_id: None,
+            forecast_type: None,
+            limit: Some(i64::MAX),
+            offset: None,
+        };
+        assert_eq!(ForecastQuery::from(&forecast).limit, Some(MAX_PAGE_LIMIT));
     }
 }

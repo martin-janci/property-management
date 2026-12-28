@@ -448,7 +448,9 @@ impl From<&ListDisputesQuery> for DisputeQuery {
             search: q.search.clone(),
             from_date: q.from_date,
             to_date: q.to_date,
-            limit: q.limit,
+            // Clamp at the handler boundary: an unbounded `?limit` is a
+            // full-table-scan DoS and a negative one is a 500 from Postgres.
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }
@@ -2169,4 +2171,41 @@ async fn list_overdue_actions(
                 )),
             )
         })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Regression (code-review api-handlers-list-limit-unclamped): the
+    /// `ListDisputesQuery -> DisputeQuery` conversion feeding `list_disputes`
+    /// must clamp a client-supplied `?limit` at the handler boundary before it
+    /// reaches the repository's `LIMIT $n`. A hostile `?limit=1000000` must
+    /// collapse to `MAX_PAGE_LIMIT` (unbounded full-table scan DoS), and a
+    /// non-positive `?limit` must floor to 1 (Postgres rejects a negative LIMIT
+    /// with a 500).
+    #[test]
+    fn list_disputes_query_clamps_hostile_limit() {
+        use crate::routes::pagination::MAX_PAGE_LIMIT;
+        let cap = MAX_PAGE_LIMIT as i32;
+
+        let make = |limit: Option<i32>| ListDisputesQuery {
+            organization_id: None,
+            building_id: None,
+            category: None,
+            status: None,
+            priority: None,
+            filed_by: None,
+            assigned_to: None,
+            search: None,
+            from_date: None,
+            to_date: None,
+            limit,
+            offset: None,
+        };
+
+        assert_eq!(DisputeQuery::from(&make(Some(1_000_000))).limit, Some(cap));
+        assert_eq!(DisputeQuery::from(&make(Some(i32::MAX))).limit, Some(cap));
+        assert_eq!(DisputeQuery::from(&make(Some(-1))).limit, Some(1));
+    }
 }
