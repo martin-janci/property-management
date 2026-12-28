@@ -23,51 +23,7 @@
       "merge_attempted_at": null,
       "quarantined_at": "2026-12-22T08:37:03Z",
       "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in frontend/apps/mobile/src/hooks/useOfflineSupport.test.ts — needs manual rebase (issue #4254)"
-    },
-    {
-      "task_id": "pm-scrum-master-land-the-named-sso-sso-pm-client-rs-seam-extraction-pkce-exchange-code-for-token",
-      "branch": "auto-impl/pm-scrum-master-land-the-named-sso-sso-p-c15e9c81",
-      "status": "review",
-      "claimed_at": "2026-12-28T10:31:22Z",
-      "last_updated": "2026-12-28T11:03:41Z",
-      "status_changed_at": "2026-12-28T11:03:41Z",
-      "pr_number": 4297,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4297",
-      "merged_at": null,
-      "specialist": "rust-backend",
-      "implementer_summary": "pr=4297 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=PKCE helpers moved into sso/pm_client.rs; fmt+clippy+78 SSO unit tests green; residual DB-backed layout_namespace_tests fail on missing DATABASE_URL (no PG in sandbox), CI confirms",
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": false,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
-    },
-    {
-      "task_id": "pm-data-confirm-reality-server-mark-read-on-view-error-4288-emits-a-tracing-warn-with-in",
-      "branch": "auto-impl/pm-data-confirm-reality-server-mark-read-f9985ebb",
-      "status": "review",
-      "claimed_at": "2026-12-28T10:31:22Z",
-      "last_updated": "2026-12-28T11:03:41Z",
-      "status_changed_at": "2026-12-28T11:03:41Z",
-      "pr_number": 4298,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4298",
-      "merged_at": null,
-      "specialist": "rust-backend",
-      "implementer_summary": "pr=4298 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=added tracing::warn(inquiry_id,user_id,error) on reality-server mark-read-on-view error path; TDD red->green; verify green via local pg",
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": true,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-28T11:03:41Z"
+  "generated": "2026-12-28T12:38:56Z"
 }

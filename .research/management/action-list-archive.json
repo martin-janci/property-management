@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-27T22:44:46Z",
+  "archived_at": "2026-12-28T12:40:41Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -43474,6 +43474,25 @@
       }
     },
     {
+      "id": "pm-data-add-a-one-line-integration-test-that-proves-get-api-v1-agencies-id-and-get-api-v",
+      "action": "Add a one-line integration test that proves `GET /api/v1/agencies/{id}` and `GET /api/v1/agencies/by-slug/{slug}` answer 404 for both `pending` and `suspended` agencies (PR #4289 added 3 negative tests via seed_agency_with_status — verify they exercise both status branches and both routes)",
+      "owner_role": "pm-data",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28 | gc1-reconcile 2026-12-28T12:26:58Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4295,
+        "merged_at": "2026-12-28T08:38:57Z",
+        "at": "2026-12-28T12:26:58Z"
+      },
+      "archived_at": "2026-12-28T12:40:20Z"
+    },
+    {
       "id": "pm-data-add-trackevent-mobile-moderation-2026-11-17",
       "action": "Add trackEvent calls for fault_report_submitted/failed (mobile ReportFault) and moderation route decisions (SPA), with a name, trigger and property schema; mobile needs an equivalent sink",
       "owner_role": "pm-data",
@@ -43544,6 +43563,24 @@
         "merged_pr": 3638,
         "merged_at": "2026-11-19T12:40:14Z",
         "at": "2026-11-19T14:26:46Z"
+      }
+    },
+    {
+      "id": "pm-data-confirm-reality-server-mark-read-on-view-error-4288-emits-a-tracing-warn-with-in",
+      "action": "Confirm reality-server mark-read-on-view error (#4288) emits a tracing::warn with `inquiry_id` + `user_id` so analytics can count the swallowed-write baseline — observability is the only way to size the latent bug impact before the fix",
+      "owner_role": "pm-data",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28 | gc1-reconcile 2026-12-28T12:40:40Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4298,
+        "merged_at": "2026-12-28T12:38:17Z",
+        "at": "2026-12-28T12:40:40Z"
       }
     },
     {
@@ -46208,6 +46245,24 @@
         "at": "2026-12-21T14:32:50Z",
         "reason": "stale-retry-already-resolved-on-dev",
         "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-land-the-named-sso-sso-pm-client-rs-seam-extraction-pkce-exchange-code-for-token",
+      "action": "Land the named SSO sso/pm_client.rs seam extraction (PKCE + exchange_code_for_tokens + get_user_info + introspect_pm_token helpers) — next decomposition owed on watch-reality-server-routes-sso",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28 | gc1-reconcile 2026-12-28T12:40:40Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4297,
+        "merged_at": "2026-12-28T12:38:24Z",
+        "at": "2026-12-28T12:40:40Z"
       }
     },
     {

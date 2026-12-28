@@ -41740,6 +41740,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "pm-data-confirm-reality-server-mark-read-on-view-error-4288-emits-a-tracing-warn-with-in",
+      "branch": "auto-impl/pm-data-confirm-reality-server-mark-read-f9985ebb",
+      "status": "merged",
+      "claimed_at": "2026-12-28T10:31:22Z",
+      "last_updated": "2026-12-28T12:38:39Z",
+      "status_changed_at": "2026-12-28T12:38:39Z",
+      "pr_number": 4298,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4298",
+      "merged_at": "2026-12-28T12:38:17Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4298 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=added tracing::warn(inquiry_id,user_id,error) on reality-server mark-read-on-view error path; TDD red->green; verify green via local pg",
+      "reviewer_summary": "verdict=approve head_oid=1fa022abc006b0a759443be548cdc419816e973c note=implements #4288 structured warn, no-leak 500 preserved, well-tested, posted-as-comment",
+      "last_reviewed_oid": "1fa022abc006b0a759443be548cdc419816e973c",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-28T12:38:39Z"
+    },
+    {
       "task_id": "pm-data-confirm-the-00256-delete-legacy-portfolio-trends-rows-with-end-value-i",
       "branch": "auto-impl/pm-data-confirm-the-00256-delete-legacy-9aca1072",
       "status": "merged",
@@ -44570,6 +44592,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "pm-scrum-master-land-the-named-sso-sso-pm-client-rs-seam-extraction-pkce-exchange-code-for-token",
+      "branch": "auto-impl/pm-scrum-master-land-the-named-sso-sso-p-c15e9c81",
+      "status": "merged",
+      "claimed_at": "2026-12-28T10:31:22Z",
+      "last_updated": "2026-12-28T12:38:39Z",
+      "status_changed_at": "2026-12-28T12:38:39Z",
+      "pr_number": 4297,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4297",
+      "merged_at": "2026-12-28T12:38:24Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4297 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=PKCE helpers moved into sso/pm_client.rs; fmt+clippy+78 SSO unit tests green; residual DB-backed layout_namespace_tests fail on missing DATABASE_URL (no PG in sandbox), CI confirms",
+      "reviewer_summary": "verdict=approve head_oid=0a337ba0bfb27fe6a06527e7d319147cf3eb07f9 note=pure PKCE-helper extraction web.rs->pm_client.rs, behavior-identical, posted-as-comment (self-approve blocked)",
+      "last_reviewed_oid": "0a337ba0bfb27fe6a06527e7d319147cf3eb07f9",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-28T12:38:39Z"
     },
     {
       "task_id": "pm-scrum-master-listings-rs-merge-sequence-2026-11-19",
@@ -52937,5 +52981,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-28T08:42:37Z"
+  "archived_at": "2026-12-28T12:38:56Z"
 }
