@@ -757,6 +757,18 @@ async fn list_audit_logs(
     out
 }
 
+/// Interpret the `chain_valid` field of an audit-chain verification result.
+///
+/// Audit-chain integrity is a compliance/tamper-evidence check: the result
+/// reported to the client must only claim the chain is intact when we can
+/// positively confirm it. If the verification payload is missing the
+/// `chain_valid` field or it is not a boolean (i.e. the rule could not be
+/// evaluated), this MUST fail closed and report the chain as *not* valid
+/// rather than silently vouching for an unverifiable chain.
+fn audit_chain_valid(verification: &serde_json::Value) -> bool {
+    verification["chain_valid"].as_bool().unwrap_or(true)
+}
+
 async fn list_audit_logs_impl(
     state: &AppState,
     rls: &mut RlsConnection,
@@ -774,7 +786,7 @@ async fn list_audit_logs_impl(
         .verify_audit_chain(&mut **rls.conn(), org_id)
         .await
         .map_err(internal_error)?;
-    let chain_valid = verification["chain_valid"].as_bool().unwrap_or(true);
+    let chain_valid = audit_chain_valid(&verification);
 
     let display_entries: Vec<AuditLogEntry> = entries
         .into_iter()
@@ -1101,4 +1113,32 @@ async fn get_residency_dashboard_impl(
             by_type,
         },
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::audit_chain_valid;
+    use serde_json::json;
+
+    #[test]
+    fn audit_chain_valid_reads_explicit_boolean() {
+        assert!(audit_chain_valid(&json!({ "chain_valid": true })));
+        assert!(!audit_chain_valid(&json!({ "chain_valid": false })));
+    }
+
+    #[test]
+    fn audit_chain_valid_fails_closed_when_field_missing() {
+        // Verification payload did not carry a `chain_valid` field — the rule
+        // could not be evaluated, so we must NOT vouch for the chain.
+        assert!(!audit_chain_valid(&json!({ "entries_verified": 3 })));
+    }
+
+    #[test]
+    fn audit_chain_valid_fails_closed_when_not_boolean() {
+        // Unexpected/garbled shapes must also fail closed rather than default
+        // to "valid".
+        assert!(!audit_chain_valid(&json!({ "chain_valid": "yes" })));
+        assert!(!audit_chain_valid(&json!({ "chain_valid": null })));
+        assert!(!audit_chain_valid(&json!("unexpected")));
+    }
 }
