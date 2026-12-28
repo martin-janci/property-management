@@ -551,3 +551,46 @@ mod verify_email_consumption_tests {
         assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
     }
 }
+
+#[cfg(test)]
+mod signup_gate_tests {
+    use super::signup_gate;
+    use axum::http::StatusCode;
+
+    /// Regression: the platform-wide `platform.signup_enabled` toggle was
+    /// stored and surfaced to operators via the platform-admin settings API
+    /// (`GET`/`PATCH /api/v1/platform-admin/settings`) but never *enforced* —
+    /// the `register` handler created accounts regardless, so an operator who
+    /// disabled public sign-up still had open registration (an unenforced
+    /// feature toggle). When the toggle resolves to `false`, registration MUST
+    /// be refused with a 403.
+    #[test]
+    fn disabled_signup_is_rejected() {
+        let outcome = signup_gate(Ok(false));
+        assert!(
+            outcome.is_err(),
+            "registration must be refused when platform.signup_enabled is false"
+        );
+        let (status, _) = outcome.unwrap_err();
+        assert_eq!(status, StatusCode::FORBIDDEN);
+    }
+
+    /// With public sign-up enabled the handler proceeds as before.
+    #[test]
+    fn enabled_signup_proceeds() {
+        assert!(signup_gate(Ok(true)).is_ok());
+    }
+
+    /// A DB failure while reading the toggle must fail closed (surface a 500),
+    /// not silently treat sign-up as enabled.
+    #[test]
+    fn signup_setting_db_error_is_surfaced_not_swallowed() {
+        let outcome = signup_gate(Err(sqlx::Error::PoolClosed));
+        assert!(
+            outcome.is_err(),
+            "a DB failure reading the signup toggle must be surfaced, not treated as enabled"
+        );
+        let (status, _) = outcome.unwrap_err();
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+    }
+}
