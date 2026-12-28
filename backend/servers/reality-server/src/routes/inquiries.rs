@@ -821,10 +821,21 @@ fn mark_read_on_view_result(
     inquiry_id: Uuid,
     user_id: Uuid,
 ) -> Result<(), (axum::http::StatusCode, String)> {
-    let _ = (inquiry_id, user_id);
-    outcome
-        .map(|_matched| ())
-        .map_err(|e| crate::util::errors::db_error("mark inquiry read", e))
+    match outcome {
+        Ok(_matched) => Ok(()),
+        Err(e) => {
+            tracing::warn!(
+                inquiry_id = %inquiry_id,
+                user_id = %user_id,
+                error = ?e,
+                "mark-read-on-view write failed; read-state unchanged"
+            );
+            Err((
+                axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+                "Internal server error".to_string(),
+            ))
+        }
+    }
 }
 
 /// Mark inquiry as read.
@@ -1196,8 +1207,9 @@ mod mark_read_on_view_tests {
     /// finding was about; it fails against the pre-fix `let _ = …` behavior.
     #[test]
     fn db_error_surfaces_as_500_not_swallowed() {
-        let err = mark_read_on_view_result(Err(sqlx::Error::PoolClosed), Uuid::new_v4(), Uuid::new_v4())
-            .expect_err("a DB failure marking read-on-view must surface, not be swallowed");
+        let err =
+            mark_read_on_view_result(Err(sqlx::Error::PoolClosed), Uuid::new_v4(), Uuid::new_v4())
+                .expect_err("a DB failure marking read-on-view must surface, not be swallowed");
         assert_eq!(err.0, StatusCode::INTERNAL_SERVER_ERROR);
         // Security contract: the generic body must not leak driver detail.
         assert_eq!(err.1, "Internal server error");
