@@ -1984,24 +1984,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-core-authctx-init-no-exp-check",
-      "action": "ppt web core authctx init no exp check",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:56Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-createdispute-fake-submit-retry1",
       "action": "[RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] ppt web ui createdispute fake submit [retry 1/2 of failed code-review-ppt-web-ui-createdispute-fake-submit]",
       "owner_role": "pm-backend",
@@ -2048,42 +2030,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-core-locale-bundles-incomplete",
-      "action": "ppt web core locale bundles incomplete",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:24Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-needing-maint-key",
-      "action": "ppt web core needing maint key",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:24Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-core-rentals-noop-action-handlers",
       "action": "ppt web core rentals noop action handlers",
       "owner_role": "pm-backend",
@@ -2114,24 +2060,6 @@
       "first_open_at": "2026-12-29T02:28:24Z",
       "signal_ref": {
         "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-automation-rules-mutation-no-error",
-      "action": "ppt web ui automation rules mutation no error",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:24Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
         "score": 2,
         "vector": "bug",
         "generated": ""

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-29T12:35:35Z",
+  "archived_at": "2026-12-29T14:31:11Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -14954,6 +14954,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-authctx-init-no-exp-check",
+      "action": "ppt web core authctx init no exp check",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-29T14:25:00Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T14:25:00Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-authctx-init-stale-role",
       "action": "AuthContext init bypasses refreshTokenInternal → stale role on cold-boot refresh (#574 fix gap)",
       "owner_role": "pm-backend",
@@ -16171,6 +16196,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-locale-bundles-incomplete",
+      "action": "ppt web core locale bundles incomplete",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-29T14:25:00Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T14:25:00Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-logout-cache-purge-gap",
       "action": "ppt-web logout leaves 3 tenant-scoped TanStack Query roots un-purged (predictive-maintenance, sentiment, notification-analytics) — cross-user data leak on shared workstations",
       "owner_role": "pm-backend",
@@ -16486,6 +16536,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-22T00:27:02Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-needing-maint-key",
+      "action": "ppt web core needing maint key",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-29T14:25:00Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T14:25:00Z"
       }
     },
     {
@@ -18446,6 +18521,31 @@
         "merged_pr": 2991,
         "merged_at": "2026-09-27T04:33:34Z",
         "at": "2026-09-27T08:35:58Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-automation-rules-mutation-no-error",
+      "action": "ppt web ui automation rules mutation no error",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-12-29T14:25:00Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T14:25:00Z"
       }
     },
     {
