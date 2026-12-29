@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PolicyFormData, PolicyType } from '../types';
+import { coerceNumericInput } from '../utils/coerceNumericInput';
 
 interface PolicyFormProps {
   initialData?: Partial<PolicyFormData>;
@@ -105,7 +106,7 @@ export function PolicyForm({
     const { name, value, type } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [name]: type === 'number' ? Number(value) : value || undefined,
+      [name]: type === 'number' ? coerceNumericInput(value) : value || undefined,
     }));
     if (errors[name as keyof PolicyFormData]) {
       setErrors((prev) => ({ ...prev, [name]: undefined }));
