@@ -49,18 +49,18 @@
     {
       "task_id": "code-review-api-handlers-workflow-import-partial-silent",
       "branch": "auto-impl/code-review-api-handlers-workflow-import-342e917b",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-29T06:32:32Z",
-      "last_updated": "2026-12-29T06:32:32Z",
-      "status_changed_at": "2026-12-29T06:32:32Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-29T08:18:03Z",
+      "status_changed_at": "2026-12-29T08:18:03Z",
+      "pr_number": 4312,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4312",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4312 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=rollback+5xx on add_action failure in import_workflow_template; fmt/clippy green, lib 1034/0 incl IG3; CI backend.yml authoritative for DB suites",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -69,5 +69,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-29T06:58:07Z"
+  "generated": "2026-12-29T08:18:03Z"
 }
