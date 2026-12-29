@@ -2666,11 +2666,13 @@
         "reportsDesc": "Výkaz zisku a ztráty, rozvaha a peněžní toky"
       },
       "loadFailed": "Nepodařilo se načíst finanční přehled",
-      "retry": "Zkusit znovu"
+      "retry": "Zkusit znovu",
+      "loading": "Načítá se finanční přehled…"
     },
     "invoiceChart": {
       "title": "Stav faktur",
-      "empty": "Zatím žádné faktury"
+      "empty": "Zatím žádné faktury",
+      "loading": "Načítá se stav faktur…"
     },
     "recentPayments": {
       "empty": "Žádné nedávné platby",

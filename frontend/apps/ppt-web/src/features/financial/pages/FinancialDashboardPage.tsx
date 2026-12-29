@@ -191,6 +191,8 @@ export function FinancialDashboardPage({
                 title={t('financial.dashboard.totalBalance')}
                 value={formatCurrency(metrics.totalBalance, metrics.currency)}
                 subtitle={t('financial.dashboard.totalBalanceSubtitle')}
+                isLoading={isLoading}
+                loadingLabel={t('financial.dashboard.loading')}
                 icon={
                   <svg
                     className="w-8 h-8"
@@ -212,6 +214,8 @@ export function FinancialDashboardPage({
                 title={t('financial.dashboard.outstanding')}
                 value={formatCurrency(metrics.totalOutstanding, metrics.currency)}
                 subtitle={t('financial.dashboard.outstandingSubtitle')}
+                isLoading={isLoading}
+                loadingLabel={t('financial.dashboard.loading')}
                 icon={
                   <svg
                     className="w-8 h-8"
@@ -235,7 +239,11 @@ export function FinancialDashboardPage({
                 subtitle={t('financial.dashboard.overdueSubtitle', {
                   count: overdueInvoices.length,
                 })}
-                className={metrics.totalOverdue > 0 ? 'border-l-4 border-red-500' : ''}
+                isLoading={isLoading}
+                loadingLabel={t('financial.dashboard.loading')}
+                className={
+                  !isLoading && metrics.totalOverdue > 0 ? 'border-l-4 border-red-500' : ''
+                }
                 icon={
                   <svg
                     className="w-8 h-8 text-red-400"
@@ -257,7 +265,7 @@ export function FinancialDashboardPage({
 
             {/* Charts Row */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-              <InvoiceStatusChart data={invoiceCounts} />
+              <InvoiceStatusChart data={invoiceCounts} isLoading={isLoading} />
               <RecentPaymentsList
                 payments={recentPayments}
                 isLoading={isLoading}

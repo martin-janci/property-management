@@ -2593,11 +2593,13 @@
         "reportsDesc": "Gewinn- und Verlustrechnung, Bilanz und Cashflow"
       },
       "loadFailed": "Finanz-Dashboard konnte nicht geladen werden",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "loading": "Finanz-Dashboard wird geladen…"
     },
     "invoiceChart": {
       "title": "Rechnungsstatus",
-      "empty": "Noch keine Rechnungen"
+      "empty": "Noch keine Rechnungen",
+      "loading": "Rechnungsstatus wird geladen…"
     },
     "recentPayments": {
       "empty": "Keine aktuellen Zahlungen",
