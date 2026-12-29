@@ -1984,34 +1984,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-createdispute-fake-submit-retry1",
-      "action": "[RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] ppt web ui createdispute fake submit [retry 1/2 of failed code-review-ppt-web-ui-createdispute-fake-submit]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-29T02:28:23Z (retry_of=code-review-ppt-web-ui-createdispute-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:23Z",
-      "retry_of": "code-review-ppt-web-ui-createdispute-fake-submit",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-ppt-web-ui-disputedetail-i18n-gap-retry1",
-      "action": "[RECONCILED-DROP: already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)] ppt web ui disputedetail i18n gap [retry 1/2 of failed code-review-ppt-web-ui-disputedetail-i18n-gap]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-29T02:28:23Z (retry_of=code-review-ppt-web-ui-disputedetail-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:23Z",
-      "retry_of": "code-review-ppt-web-ui-disputedetail-i18n-gap",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-ppt-web-core-financial-dash-false-zeros",
       "action": "ppt web core financial dash false zeros",
       "owner_role": "pm-backend",
@@ -2066,62 +2038,8 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-budgetform-index-key",
-      "action": "ppt web ui budgetform index key",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:24Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-content-mod-unvalidated-prompt-cast",
       "action": "ppt web ui content mod unvalidated prompt cast",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:24Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-docsearch-raw-error-leak",
-      "action": "ppt web ui docsearch raw error leak",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:24Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-document-hooks-hardcoded-slovak-toasts",
-      "action": "ppt web ui document hooks hardcoded slovak toasts",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-29T14:31:11Z",
+  "archived_at": "2026-12-29T14:41:28Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -18756,6 +18756,24 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-budgetform-index-key",
+      "action": "[DISPATCHER-DROP: stale finding already resolved on dev; implementer confirmed no change needed 2026-12-29T14:38:50Z] ppt web ui budgetform index key",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-budgetform-index-key-editable-list",
       "action": "ppt web ui budgetform index key editable list",
       "owner_role": "pm-backend",
@@ -19728,6 +19746,24 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-docsearch-raw-error-leak",
+      "action": "[DISPATCHER-DROP: stale finding already resolved on dev; implementer confirmed no change needed 2026-12-29T14:38:50Z] ppt web ui docsearch raw error leak",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-docsearchresult-no-i18n",
       "action": "ppt web ui docsearchresult no i18n",
       "owner_role": "pm-backend",
@@ -19810,6 +19846,24 @@
       "retry_of": "code-review-ppt-web-ui-document-hooks-hardcoded-sk",
       "retry_round": 2,
       "last_updated": "2026-12-14T02:40:07Z"
+    },
+    {
+      "id": "code-review-ppt-web-ui-document-hooks-hardcoded-slovak-toasts",
+      "action": "[DISPATCHER-DROP: stale finding already resolved on dev; implementer confirmed no change needed 2026-12-29T14:38:50Z] ppt web ui document hooks hardcoded slovak toasts",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
     },
     {
       "id": "code-review-ppt-web-ui-documents-hardcoded-sk",
