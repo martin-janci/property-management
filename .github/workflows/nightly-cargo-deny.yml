@@ -101,7 +101,7 @@ jobs:
 
       - name: Open or update tracking issue on hit
         if: steps.deny.outputs.exit_code != '0'
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         env:
           DENY_EXIT: ${{ steps.deny.outputs.exit_code }}
         with:
