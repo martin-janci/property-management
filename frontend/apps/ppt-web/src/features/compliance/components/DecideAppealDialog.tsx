@@ -19,6 +19,17 @@ type AppealDecision = DecideAppealRequest['decision'];
 
 const APPEAL_DECISIONS: readonly AppealDecision[] = ['uphold', 'overturn'];
 
+/**
+ * Runtime narrowing guard for the `decision` union. The `<select>` only renders
+ * the two valid options, but `HTMLSelectElement.value` is typed as a plain
+ * `string`; validate against the allow-list instead of asserting the union with
+ * an unchecked `as` cast so a future markup/DOM change can't push an
+ * out-of-union value into the regulated appeal-decision payload.
+ */
+export function isAppealDecision(value: string): value is AppealDecision {
+  return (APPEAL_DECISIONS as readonly string[]).includes(value);
+}
+
 interface DecideAppealDialogProps {
   isOpen: boolean;
   isSubmitting?: boolean;
@@ -91,7 +102,10 @@ export function DecideAppealDialog({
               <select
                 id="decide-appeal-decision"
                 value={decision}
-                onChange={(e) => setDecision(e.target.value as AppealDecision)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (isAppealDecision(next)) setDecision(next);
+                }}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {APPEAL_DECISIONS.map((value) => (
