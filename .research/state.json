@@ -5,11 +5,11 @@
     "routine_state_at": ".research/state.json (this file, on dev/main)",
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
-  "last_run_iso": "2026-12-28T04:06:22Z",
-  "last_run_ms": 60000,
-  "last_pr_seen": 4294,
-  "last_issue_seen": 4287,
-  "last_commit_sha": "3d8c684bf7e1953af856cbb668bf58fc394b0f39",
+  "last_run_iso": "2026-12-29T04:13:10Z",
+  "last_run_ms": 4500,
+  "last_pr_seen": 4310,
+  "last_issue_seen": 4296,
+  "last_commit_sha": "34bbe0376935d82b320181619072b684cad30083",
   "paused": false,
   "hotspot_history": {
     "backend/servers/api-server/src/routes/integrations.rs": {
@@ -936,6 +936,16 @@
       "runs_seen": 1,
       "last_seen": "2026-12-27",
       "recent_churn": 144
+    },
+    "backend/servers/api-server/src/routes/financial.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-29",
+      "recent_churn": 2
+    },
+    "backend/crates/api-core/src/middleware/mod.rs": {
+      "runs_seen": 1,
+      "last_seen": "2026-12-29",
+      "recent_churn": 2
     }
   },
   "seen_signals": [
@@ -998,6 +1008,7 @@
     "churn-hotspot-backend/servers/api-server/src/routes/compliance.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/documents.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/documents/core.rs",
+    "churn-hotspot-backend/servers/api-server/src/routes/financial.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/integrations.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/integrations/install.rs",
     "churn-hotspot-backend/servers/api-server/src/routes/integrations/webhook.rs",
@@ -1215,6 +1226,7 @@
     "code-review-api-handlers-decide-appeal-unvalidated",
     "code-review-api-handlers-docs-list-swallows-db-err",
     "code-review-api-handlers-enhanced-chat-stub",
+    "code-review-api-handlers-financial-automation-emit-f64-money",
     "code-review-api-handlers-forgot-password-no-rate-limit",
     "code-review-api-handlers-impersonation-active-raw-xff-audit",
     "code-review-api-handlers-listing-detail-photos-silent-drop",
@@ -1798,6 +1810,7 @@
     "stalled-review-pr-4036",
     "stalled-review-pr-4165",
     "stalled-review-pr-4215",
+    "stalled-review-pr-4245",
     "stalled-review-pr-988",
     "standing-scan-admin-web-noop-save-paths",
     "standing-scan-aml-review-decision-cast",
@@ -1869,7 +1882,7 @@
   ],
   "auto_fix_history": {},
   "review_cursor": {
-    "api-handlers": "2026-12-12",
+    "api-handlers": "2026-12-29",
     "api-core": "2026-12-28",
     "reality-server": "2026-12-15",
     "ppt-web-ui": "2026-12-20",
@@ -1879,8 +1892,8 @@
     "mobile-native-kmp": "2026-12-18"
   },
   "stats": {
-    "runs": 156,
-    "vectors_created": 719,
+    "runs": 157,
+    "vectors_created": 721,
     "plans_created": 42,
     "quiet_days": 8,
     "auto_fix_count": 0
@@ -1896,7 +1909,7 @@
       "pm-data",
       "pm-integration"
     ],
-    "next_index": 7,
+    "next_index": 0,
     "role_last_run": {
       "pm-tech-lead": "2026-12-19",
       "pm-backend": "2026-12-20",
@@ -1905,11 +1918,11 @@
       "pm-devops": "2026-12-25",
       "pm-security": "2026-12-27",
       "pm-data": "2026-12-28",
-      "pm-integration": "2026-12-18",
-      "pm-scrum-master": "2026-12-28"
+      "pm-integration": "2026-12-29",
+      "pm-scrum-master": "2026-12-29"
     }
   },
   "coverage_cursor": {
-    "next_index": 11
+    "next_index": 12
   }
 }

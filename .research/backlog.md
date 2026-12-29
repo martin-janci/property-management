@@ -1,6 +1,6 @@
 # Backlog of vectors
 
-<sub>Last regenerated: 2026-12-28 04:06 UTC by routine</sub>
+<sub>Last regenerated: 2026-12-29 04:13 UTC by routine</sub>
 
 | Score | Vector | Title | Files | Source | Updated | Status | Plan |
 |-------|--------|-------|-------|--------|---------|--------|------|
@@ -52,7 +52,8 @@
 | 3 | security | IDOR: equipment delete/update + maintenance update mutate any tenant's equipment by ID with no org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-25 (+2) | 2026-05-25 | done | plans/_archive/security-equipment-idor.md |
 | 3 | security | SSRF: signed-document fetch + webhook-test POST issue outbound requests to unvalidated user-controlled URLs | `backend/servers/api-server/src/routes/signatures.rs` (+2) | issue #439 (+3) | 2026-05-25 | done | plans/_archive/security-ssrf-outbound-url-validation.md |
 | 3 | security | IDOR: unlink_voice_device deactivates any device by ID with no owner/org scoping | `backend/servers/api-server/src/routes/ai.rs` (+1) | code-review api-core 2026-05-23 (+2) | 2026-05-25 | done | plans/_archive/security-voice-device-idor.md |
-| 2 | refactor | api-core dead authz middleware (feature_guard.rs + authorization.rs — ~900 LoC, zero route callers) | `backend/crates/api-core/src/middleware/authorization.rs` (+2) | rotating-expert-review | 2026-12-28 | open | — |
+| 2 | refactor | api-core dead authz middleware (feature_guard.rs + authorization.rs — ~900 LoC, zero route callers) | `backend/crates/api-core/src/middleware/authorization.rs` (+2) | PR #4299 (+2) | 2026-12-29 | done | — |
+| 2 | bug | AutomationEngine payment-event payloads still round-trip money through f64 after #4302 narrowed the fix to xlsx report exports | `backend/servers/api-server/src/routes/financial.rs` (+2) | rotating-expert-review (+1) | 2026-12-29 | open | — |
 | 2 | test-gap | Screen-map drift: PR #4231 for-agents Server Component | `frontend/apps/reality-web/src/app/[locale]/for-agents/page.tsx` (+1) | PR #4231 (+1) | 2026-12-25 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4232 realtor listing-edit i18n | `frontend/apps/reality-web/src/app/[locale]/` (+1) | PR #4232 (+1) | 2026-12-25 | done | — |
 | 2 | test-gap | Screen-map drift: PR #4233 price-map locale-aware | `frontend/apps/reality-web/src/app/[locale]/price-map/page.tsx` (+1) | PR #4233 (+1) | 2026-12-25 | done | — |
@@ -345,9 +346,10 @@
 | 2 | test-gap | Screen-map drift: PR #460 touched reality-web listing page without a docs/screens/reality update | `frontend/apps/reality-web/src/app/[locale]/listings/[slug]/page.tsx` | PR #460 | 2026-05-25 | closed | — |
 | 2 | refactor | Dead/duplicate handler modules: AuthHandler & BuildingHandler unused, routes reimplement inline | `backend/servers/api-server/src/handlers/auth/mod.rs` (+2) | code-review api-handlers 2026-05-23 (+1) | 2026-05-24 | done | — |
 | 2 | security | Complete RLS migration in 31 remaining handlers (voting, market_pricing, faults, notif_prefs, reports) | `backend/servers/api-server/src/handlers/voting/mod.rs` (+4) | issue #160 (+2) | 2026-05-23 | done | — |
+| 1 | dx | stalled review: PR #4165 (PR #4165 'chore(deps): bump actions/github-script from 7 to 9' by dependabot[bot) | — | PR #4165 (+1) | 2026-12-29 | done | — |
+| 1 | dx | stalled review: PR #4245 code-review-mobile-offline-4xx-drop cascade-drop offline edits (7d idle, author martin-janci, no reviewDecision) | — | PR #4245 | 2026-12-29 | open | — |
 | 1 | dx | stalled review: PR #4215 pm-tech-lead-verify-saved-search-keyset-pagination (8d open, reviewDecision null) | — | PR #4215 | 2026-12-28 | done | — |
-| 1 | dx | stalled review: PR #4165 (PR #4165 'chore(deps): bump actions/github-script from 7 to 9' by dependabot[bot) | — | PR #4165 | 2026-12-28 | open | — |
-| 1 | bug | closed-not-merged PR PR #4215 — follow-up (see issue #4287) | — | PR #4215 | 2026-12-28 | open | — |
+| 1 | bug | closed-not-merged PR PR #4215 — follow-up (see issue #4287) | — | PR #4215 | 2026-12-28 | dropped | — |
 | 1 | refactor | backend/crates/api-core: rls_connection.rs churn hot — 1 commit / 163 lines (PR #4285 pool-leak hardening) | `backend/crates/api-core/src/extractors/rls_connection.rs` | churn-window 2026-12-25→2026-12-27 | 2026-12-27 | done | — |
 | 1 | refactor | backend/crates/integrations: llm.rs churn hot — 1 commit / 144 lines (PR #4283 max_retries honor) | `backend/crates/integrations/src/llm.rs` | churn-window 2026-12-25→2026-12-27 | 2026-12-27 | done | — |
 | 1 | refactor | backend/crates/integrations: workflow_executor.rs repeated-churn — runs_seen 1→2 (2026-12-01 → 2026-12-27) | `backend/crates/integrations/src/workflow_executor.rs` | churn-window 2026-12-25→2026-12-27 (+1) | 2026-12-27 | done | — |

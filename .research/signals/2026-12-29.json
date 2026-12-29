@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-29",
+  "generated": "2026-12-29T04:13:10Z",
+  "signals": [
+    {
+      "id": "churn-hotspot-backend/servers/api-server/src/routes/financial.rs",
+      "type": "churn-hotspot",
+      "source": "commits a5f998c + 71065e3 (2 touches via PR #4304 + PR #4302)",
+      "score_delta": 0,
+      "evidence": [
+        "backend/servers/api-server/src/routes/financial.rs touched by #4302 (financial-f64-money xlsx fix) + #4304 (unit-ledger error surface) — 2 touches this run, top-of-table for code-only churn after exclusions. First emission; no prior hotspot_history entry. score_delta suppressed: churn-hotspot is observational on first emission and did not stack with a bug/revert PR here (both merges were planned code-review landings)."
+      ],
+      "confidence": "medium",
+      "candidate_vector": "refactor"
+    },
+    {
+      "id": "stalled-review-pr-4245",
+      "type": "stalled-review",
+      "source": "PR #4245",
+      "score_delta": 1,
+      "evidence": [
+        "PR #4245 'code-review-mobile-offline-4xx-drop: cascade-drop offline edits when parent CREATE is 4xx-rejected' updated 2026-12-22T08:32:41Z — 7 days idle at run time, no reviewDecision, author martin-janci (not dependabot). Not yet in state.seen_signals."
+      ],
+      "confidence": "high",
+      "candidate_vector": "dx"
+    },
+    {
+      "id": "code-review-api-handlers-financial-automation-emit-f64-money",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review (Phase 1.5 — api-handlers segment, churn-aligned on financial.rs)",
+      "score_delta": 2,
+      "evidence": [
+        "Phase 1.5 rotating review of api-handlers segment (churn-aligned on financial.rs — 2 touches this run via PR #4302 + PR #4304). Experts: rust (money precision + automation event emit).",
+        "financial.rs:1385 — AutomationEngine::emit payload for PAYMENT_RECEIVED serializes `payment.amount.to_string().parse::<f64>().unwrap_or(0.0)`. Same pattern at services/scheduler/mod.rs:1277 (PAYMENT_OVERDUE on invoice.total) and services/automation_engine.rs:1519 (internal total).",
+        "financial.rs:2095–2110 + 2705–2720 — the doc comments and the `money_cell_preserves_exact_decimal_at_two_dp` regression test (added by PR #4302) describe this exact failure mode as the thing just fixed in xlsx exports. The fix shape `money_cell(amount: Decimal) -> String` is established; the automation-event emit sites were not covered.",
+        "Severity Medium: not a security issue (automation-rule logic, not money movement) but a correctness regression on a path explicitly hardened elsewhere this window. Parse-failure path lands as `\"amount\": 0.0`, which can silently miss rules keyed on `payment.amount > N`.",
+        "Reachability: these are all live call sites in handlers / schedulers / automation engine with the pattern recently audited. Not dead code (reachability gate N/A here — no handlers subdirectory `mod <name>` check needed; the sites are directly reachable from active routes and timers)."
+      ],
+      "confidence": "medium",
+      "candidate_vector": "bug"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "no candidate — only eligible allowlist signal (stalled-review-pr-4245) sits at backlog score=1 < 3 required certainty bar",
+  "goal_checks": [
+    { "goal": "G1", "passed": true,  "command": "test -f .research/briefs/2026-12-29.md && head -1 matches '# 2026-12-29'", "observed": "exit 0", "expected": "exit 0" },
+    { "goal": "G2", "passed": true,  "command": "jq --slurpfile prev HEAD:state.json advanced-cursor compare", "observed": "true",   "expected": "true" },
+    { "goal": "G3", "passed": true,  "command": "jq '[.items[].id] | length == unique | length' backlog.json", "observed": "true",  "expected": "true" },
+    { "goal": "G4", "passed": true,  "command": "no non-cumulative signal id re-emitted with score_delta != 0",     "observed": "true",  "expected": "true" },
+    { "goal": "G5", "passed": true,  "command": "jq cap/decay check",              "observed": "true",  "expected": "true", "remediation": "no open item older than 14d this run; no cap violation" },
+    { "goal": "G6", "passed": true,  "command": "no new plans → no adversarial pass annotation required", "observed": "n/a (0 new plans)",  "expected": "n/a" },
+    { "goal": "G7", "passed": true,  "command": "≤2 new plans; 0 new this run", "observed": "0 new plans",  "expected": "≤2" },
+    { "goal": "G8", "passed": true,  "command": "git diff --cached --name-only | grep -v '^\\.research/' | wc -l", "observed": "0",   "expected": "0" },
+    { "goal": "G9", "passed": true,  "command": "secret/private-hostname grep over staged .research/ minus baselines", "observed": "0",   "expected": "0" },
+    { "goal": "G10", "passed": true, "command": "diff -q backlog.md /tmp/backlog.regen.md",       "observed": "identical",   "expected": "exit 0" },
+    { "goal": "G11", "passed": true, "command": "brief lists phases failed + cursors held — n/a (no phase failed)", "observed": "no failed phases",  "expected": "n/a" },
+    { "goal": "G12", "passed": true, "command": "every HEAD plan slug present in plans/ or plans/_archive/", "observed": "true", "expected": "true" },
+    { "goal": "G13", "passed": true, "command": "[ archive count now >= archive count at HEAD ]",         "observed": "true",     "expected": "exit 0" },
+    { "goal": "G14", "passed": true, "command": "diff -q IDEAS_TRIAGE.md /tmp/ideas-triage.regen.md",     "observed": "identical", "expected": "exit 0" },
+    { "goal": "G15", "passed": true, "command": "auto_fix_actions ≤3 total, ≤1 pr/issue/comment each",    "observed": "0 actions", "expected": "≤1 each" },
+    { "goal": "G16", "passed": true, "command": "management artifacts valid + pm_cursor + coverage_cursor advanced", "observed": "true", "expected": "exit 0" },
+    { "goal": "G17", "passed": true, "command": "Telegram token pattern grep on added lines (minus baselines)", "observed": "0",   "expected": "0" }
+  ]
+}

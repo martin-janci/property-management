@@ -20560,16 +20560,18 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
-        "PR #4165"
+        "PR #4165",
+        "PR #4308"
       ],
       "evidence": [
-        "PR #4165 'chore(deps): bump actions/github-script from 7 to 9' by dependabot[bot], open 10d (last update 2026-12-17T10:15), reviewDecision null"
+        "PR #4165 'chore(deps): bump actions/github-script from 7 to 9' by dependabot[bot], open 10d (last update 2026-12-17T10:15), reviewDecision null",
+        "resolved: PR #4308 merged 2026-12-29 — bump actions/github-script from 7 to 9 (title contains signal id verbatim)"
       ],
       "files": [],
       "created_at": "2026-12-28",
-      "updated_at": "2026-12-28",
+      "updated_at": "2026-12-29",
       "plan": null
     },
     {
@@ -20601,15 +20603,18 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
+        "PR #4299",
+        "PR #4309",
         "rotating-expert-review"
       ],
       "evidence": [
         "backend/crates/api-core/src/middleware/authorization.rs:170 (require_permission), :221–258 (require_manager/owner/admin/platform_admin/authenticated), and :105–140 (`permissions::` constants) have ZERO route-registration callers in the entire backend — grep for `from_fn(require_(manager|owner|admin|platform_admin|authenticated|permission))` across `backend/` returns only this file's own tests.",
         "backend/crates/api-core/src/middleware/feature_guard.rs:243 (require_feature) + :320 (feature_guard) + :352 (feature_guard_with_upgrade) + :281–302 (feature_guards::* constants) are likewise un-wired — grep for `api_core::middleware::feature_guard` / `feature_guard_with_upgrade` returns only self-references inside doc-example blocks.",
         "Both files are re-exported via `middleware::mod.rs`'s `pub use` (lines 10–11) so they ARE part of the public API surface, yet carry security-sensitive fail-closed semantics (unauth → 401; missing feature → 403; `allowed_roles` override vs `min_role_level`) never exercised by live traffic. A future route landing one of these as `.layer(from_fn(require_admin))` will be the first to hit edge cases in extractor ordering (role injection vs `TenantExtractor` vs `host_tenant_middleware`) without integration coverage.",
-        "The actual authz used in handlers goes through `ValidatedTenantExtractor` / `TenantAuthUser` / inline `role.level() >= N` checks, NOT these middleware layers. So this is dead framework + false sense of a standard — roughly 900 lines (authorization.rs=453 + feature_guard.rs=451) of unexercised abstraction. Either delete, or gate at least one real route behind `require_admin` + wire `permissions::MANAGER`/`permissions::ORG_ADMIN` into the production routing table."
+        "The actual authz used in handlers goes through `ValidatedTenantExtractor` / `TenantAuthUser` / inline `role.level() >= N` checks, NOT these middleware layers. So this is dead framework + false sense of a standard — roughly 900 lines (authorization.rs=453 + feature_guard.rs=451) of unexercised abstraction. Either delete, or gate at least one real route behind `require_admin` + wire `permissions::MANAGER`/`permissions::ORG_ADMIN` into the production routing table.",
+        "resolved: PR #4309 merged 2026-12-29 — delete dead feature_guard middleware (title contains signal id verbatim); evidence-gone confirmed: backend/crates/api-core/src/middleware/{feature_guard.rs,authorization.rs} both deleted, mod.rs no longer re-exports them"
       ],
       "files": [
         "backend/crates/api-core/src/middleware/authorization.rs",
@@ -20617,7 +20622,52 @@
         "backend/crates/api-core/src/middleware/mod.rs"
       ],
       "created_at": "2026-12-28",
-      "updated_at": "2026-12-28",
+      "updated_at": "2026-12-29",
+      "plan": null
+    },
+    {
+      "id": "stalled-review-pr-4245",
+      "title": "stalled review: PR #4245 code-review-mobile-offline-4xx-drop cascade-drop offline edits (7d idle, author martin-janci, no reviewDecision)",
+      "vector": "dx",
+      "confidence": "high",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "PR #4245"
+      ],
+      "evidence": [
+        "PR #4245 updated 2026-12-22T08:32:41Z, 7 days idle at run time; title: code-review-mobile-offline-4xx-drop: cascade-drop offline edits when parent CREATE is 4xx-rejected; no reviewDecision; author martin-janci (not dependabot)"
+      ],
+      "files": [],
+      "created_at": "2026-12-29",
+      "updated_at": "2026-12-29",
+      "plan": null
+    },
+    {
+      "id": "code-review-api-handlers-financial-automation-emit-f64-money",
+      "title": "AutomationEngine payment-event payloads still round-trip money through f64 after #4302 narrowed the fix to xlsx report exports",
+      "vector": "bug",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "rotating-expert-review",
+        "PR #4302"
+      ],
+      "evidence": [
+        "Phase 1.5 rotating review of api-handlers segment (churn-aligned on financial.rs — 2 touches this run via #4302 + #4304)",
+        "financial.rs:1385 — `AutomationEngine::emit(... PAYMENT_RECEIVED ...)` payload serializes `payment.amount.to_string().parse::<f64>().unwrap_or(0.0)`; silent 0.0 fallback on parse failure",
+        "services/scheduler/mod.rs:1277 — same `.to_string().parse::<f64>().unwrap_or(0.0)` pattern on `invoice.total` inside the PAYMENT_OVERDUE event emit",
+        "services/automation_engine.rs:1519 — same pattern on `total` inside the internal rule-evaluation path",
+        "financial.rs:2100 and :2710 — the two comment blocks + the `money_cell_preserves_exact_decimal_at_two_dp` regression test (added by PR #4302) describe this exact failure mode as the thing that was JUST fixed in xlsx exports but is still live on the event-emit paths; `money_cell(amount: Decimal) -> String` is the established fix shape"
+      ],
+      "files": [
+        "backend/servers/api-server/src/routes/financial.rs",
+        "backend/servers/api-server/src/services/scheduler/mod.rs",
+        "backend/servers/api-server/src/services/automation_engine.rs"
+      ],
+      "created_at": "2026-12-29",
+      "updated_at": "2026-12-29",
       "plan": null
     }
   ]

@@ -1,0 +1,73 @@
+{
+  "role": "pm-integration",
+  "generated": "2026-12-29T04:13:10Z",
+  "summary": "Second pm-integration visit after 2026-12-18. Integration boundary saw four landings (#4297 SSO PKCE seam, #4300 FCM malformed-token evict, #4307 data-residency fail-closed, #4302 report xlsx exact-Decimal). Residual risk: #4302 narrowed the money-precision fix to xlsx report rendering; three live AutomationEngine event-emit sites (financial.rs:1385, scheduler/mod.rs:1277, automation_engine.rs:1519) still round-trip money through f64 with a silent 0.00 fallback on parse failure — the same failure mode #4302's regression guard was written against.",
+  "next_actions": [
+    {
+      "action": "Fold the AutomationEngine PAYMENT_RECEIVED / PAYMENT_OVERDUE event payloads onto exact-Decimal money (reuse money_cell or a dedicated event_amount_string helper)",
+      "priority": "high",
+      "dependency": "pm-backend",
+      "definition_of_done": "grep for '.to_string().parse::<f64>().unwrap_or(0.0)' across financial.rs, automation_engine.rs, scheduler/mod.rs returns 0 hits and a regression test covers at least one automation rule reading event.payment.amount"
+    },
+    {
+      "action": "Document the AutomationEngine event-payload contract (field names, types, precision guarantees, consumer rules) in docs/api/automation-events.md",
+      "priority": "medium",
+      "dependency": "none",
+      "definition_of_done": "file lists each event with field schema; replaces the current implicit contract"
+    },
+    {
+      "action": "Audit-grep across backend/servers/api-server/src/ confirming the three known sites are the only outbound JSON paths with .parse::<f64>() on a Decimal",
+      "priority": "medium",
+      "dependency": "pm-backend",
+      "definition_of_done": "grep result pinned in the finding evidence; webhook payloads, portal callbacks and integration outbox verified clean"
+    },
+    {
+      "action": "Add an integration test exercising the #4307 data-residency audit-chain fail-closed path so a regression fires before merge",
+      "priority": "low",
+      "dependency": "pm-qa",
+      "definition_of_done": "cargo test -p api-server data_residency::audit_chain_fail_closed asserts the closed-status response"
+    }
+  ],
+  "risks": [
+    {
+      "risk": "AutomationEngine f64 money drift on live events — three .parse::<f64>().unwrap_or(0.0) sites remain in emit paths after #4302 narrowed the money fix to xlsx exports; automation rules keyed on amount can mis-fire, with parse failures landing as 0.0",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Next-action[high] converts the three sites to exact-Decimal strings and adds a regression test"
+    },
+    {
+      "risk": "SSO seam extraction backlog unresolved after #4297 — PKCE helpers moved into pm_client.rs but mod.rs churn target (≤250 LoC or named seam plan) still open",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "pm-backend sequences next seam move before new SSO work"
+    },
+    {
+      "risk": "coverage.json shows 49/49 integration-boundary stories as done but this run's finding shows the automation-event-money contract is leaky — all-done dashboard hides drift",
+      "probability": "low",
+      "impact": "medium",
+      "mitigation": "Reopen or annotate affected coverage story(ies) once the amount-precision fix lands"
+    }
+  ],
+  "open_questions": [
+    "Is the AutomationEngine event schema versioned anywhere, and would changing payment.amount from f64 to decimal-string break existing rules?",
+    "Should automation-event numeric fields be strings (Decimal) or arbitrary-precision JSON numbers? Comparator semantics drive the choice.",
+    "Does the portal-webhook outbound payload also carry money via the same f64 round-trip pattern?"
+  ],
+  "decisions_needed": [
+    "Confirm AutomationEngine event-payload amount representation (string vs number) — owner: pm-backend + pm-integration",
+    "Whether to reopen coverage story(ies) depending on exact-money in event payloads — owner: pm-scrum-master"
+  ],
+  "shipped_since_last_run": [
+    "#4297 SSO PKCE helpers moved into sso/pm_client.rs seam",
+    "#4300 FCM malformed tokens evicted instead of silently churning on every push",
+    "#4301 api-core announcement roles legacy-membership handling",
+    "#4302 financial report xlsx exports emit exact 2-dp Decimal strings",
+    "#4303 clamp unbounded list ?limit before SQL LIMIT",
+    "#4304 surface unit-ledger DB errors instead of silent empty",
+    "#4305 enforce platform.signup_enabled toggle in register",
+    "#4306 propagate DB errors from report-export row-count estimate",
+    "#4307 data-residency audit-chain fail-closed",
+    "#4309 delete dead api-core authz + feature_guard middleware",
+    "#4310 clamp marketplace list limit at MAX_LIST_LIMIT"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T04:06:22Z",
+  "generated": "2026-12-29T04:13:10Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -2070,6 +2070,17 @@
       "trigger": null,
       "status": "open",
       "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "risk-automation-event-f64-money-drift-2026-12-29",
+      "risk": "AutomationEngine PAYMENT_* event payloads still round-trip money through f64 after #4302 fixed only report xlsx exports. Three live sites (financial.rs:1385, scheduler/mod.rs:1277, automation_engine.rs:1519) can silently emit 0.0 on parse failure; rules thresholding on amount will mis-fire.",
+      "probability": "medium",
+      "impact": "high",
+      "mitigation": "Convert the three sites to exact-Decimal strings (reuse money_cell) and add a regression test covering an automation rule that reads event.payment.amount.",
+      "owner_role": "pm-backend",
+      "source": "pm-integration 2026-12-29 (Phase 1.5 finding code-review-api-handlers-financial-automation-emit-f64-money)",
+      "status": "open",
+      "trigger": "An automation rule fires or fails to fire on a payment whose amount contains non-dyadic fractional cents (e.g. late fees computed to 3+ decimals before rounding)."
     }
   ]
 }

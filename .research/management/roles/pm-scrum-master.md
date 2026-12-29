@@ -1,42 +1,49 @@
-# pm-scrum-master — 2026-12-28
+# pm-scrum-master — 2026-12-29
 
 ## Summary
 
-Hardening-refactor sprint stayed in a steady state through 2026-12-27: 8 PRs merged — all code-review / churn hardening fixes landed by the dispatcher — but no counter moved on Track 1 (modules-under-watch, 2/6) or Track 2 (quarantine burn-down, 62/201). Phase 1.5 surfaces one new refactor finding (api-core dead authz middleware, ~900 LoC with zero route callers) that is a genuine candidate for a decomposition / delete decision.
+Hardening-refactor sprint moved: 15 PRs merged (#4295 pm-data agency 404 contract, #4297–#4310 a dense dispatcher batch covering SSO seam, FCM eviction, residency fail-closed, 5 code-review landings, dead-authz deletion, marketplace + list-limit clamps, and the f64 money removal from report xlsx). Track 1 modules-under-watch ticks from 2/6 → 3/6 (api-core authz middleware deleted via #4299 + #4309, closing last cycle's "wire-or-delete" decision). Track 2 quarantine burn-down still unchanged at 62/201 (now 9 days without movement, deadline 2027-02-19 is 52 days away — slipping). Phase 1.5 surfaces a bug finding: the `money_cell` fix in #4302 narrowed to xlsx exports, leaving three AutomationEngine event-emit sites still round-tripping money through f64. One stalled-review signal fires on PR #4245 (7d idle, not dependabot — mobile-native cascade-drop fix).
 
 ## Shipped since last run
 
-- #4286 cover RlsConnection Drop fallback (spawn_clear_context) — RLS Drop-path integration test coverage closing the #4285 gap
-- #4288 surface swallowed mark-read-on-view DB error in reality-server — data-integrity fix on the read-side-effect path
-- #4289 gate public agency detail reads on verified status — closed a visibility gap serving unverified/suspended agencies to the public API
-- #4290 saturate host-resolution cache deadline — crash-path hardening on operator-configurable TTL
-- #4291 TenantExtractor fails closed on role-lookup DB error — removed a Guest fail-open auth bypass
-- #4292 pin LLM max_retries honoring boundaries — integration safety cap
-- #4293 characterize RlsConnection release() pool-leak hardening (tests only)
-- #4294 characterize workflow_executor retry + dispatch (tests only)
+- #4295 pm-data assert by-slug suspended agency returns 404 (agencies 404 matrix)
+- #4297 move PKCE helpers into sso/pm_client.rs seam (reality-server SSO decomposition)
+- #4298 pm-data confirm reality-server mark-read-on-view: warn with inquiry_id + user_id (#4288 observability follow-up)
+- #4299 delete dead api-core authz middleware (scrum-master decision from 2026-12-28)
+- #4300 evict malformed FCM tokens
+- #4301 api-core announcement roles legacy membership
+- #4302 export financial reports with exact decimal money, not f64 (report xlsx scope)
+- #4303 clamp unbounded list ?limit before SQL LIMIT
+- #4304 surface unit-ledger DB errors
+- #4305 enforce platform.signup_enabled in register handler
+- #4306 propagate DB errors from report-export row-count estimate
+- #4307 fail closed on data-residency audit chain check
+- #4308 bump actions/github-script 7 → 9 (stalled-review-pr-4165 auto-fix landing)
+- #4309 delete dead feature_guard middleware (code-review landing)
+- #4310 clamp marketplace list limit at MAX_LIST_LIMIT
 
 ## Sprint progress
 
 - Sprint: Hardening & Refactor — Modules Under Watch + release-248 Quarantine Burn-down
-- Epics done: 2 / 6
+- Epics done: 3 / 6 (Track 1 ticks on api-core authz deletion)
 
 ## Next actions
 
-- [medium] Decide the api-core dead authz middleware disposition (delete vs wire ≥1 real route behind require_admin / require_authenticated) — Phase 1.5 flagged ~900 LoC with zero callers  _(dep: pm-tech-lead, DoD: either authorization.rs + feature_guard.rs removed with their re-exports, or at least one production route registered via from_fn(require_*) + an integration test proving the extractor-order composes with host_tenant_middleware + TenantExtractor)_
-- [high] Land the named SSO sso/pm_client.rs seam extraction (PKCE + exchange_code_for_tokens + get_user_info + introspect_pm_token helpers) — next decomposition owed on watch-reality-server-routes-sso  _(dep: pm-backend, DoD: mod.rs ≤250 LoC or another named seam plan; items_completed 2/6 → 3/6)_
-- [high] Resume Track 2 quarantine burn-down cadence — track has not moved since 2026-12-20 (62/201, 139 pm-backend rows remain, deadline 2027-02-19 is 53 days away)  _(dep: pm-backend, DoD: ≥17 rows fix+deleted per week so the 2027-02-19 deadline is realistic; at least one batch delivered this week)_
-- [medium] Reconcile stalled dependabot cluster (#3443 utoipa-swagger-ui 15d, #3449/#3448/#3446 expo-* 15d, #4165 github-script 10d) and dead backend-CI-unblock PRs (#4006/#4018/#4019/#4024/#4025/#4028/#4031)  _(dep: pm-devops, DoD: every PR >14 days old either merged, rebased + reviewed, or explicitly closed with a one-line reason)_
-- [medium] Act on issue #4287 (stalled-pr follow-up for the closed PR #4215 saved-search keyset pagination) — the body documents a real tie-break defect but the fix landed via a different branch? Verify + close or reopen  _(dep: pm-tech-lead, DoD: either a landed PR carries the (published_at, id) tuple cursor + regression test and #4287 is closed, or the fix is re-promoted onto a new branch)_
+- [high] Fold the AutomationEngine PAYMENT_RECEIVED / PAYMENT_OVERDUE event payloads onto exact-Decimal money — Phase 1.5 surfaced three live `.parse::<f64>().unwrap_or(0.0)` sites that #4302 did not reach _(dep: pm-backend, DoD: grep for the lossy round-trip returns 0 hits across financial.rs / automation_engine.rs / scheduler/mod.rs and a regression test covers at least one automation rule reading event.payment.amount)_
+- [high] Resume Track 2 quarantine burn-down cadence — track has not moved since 2026-12-20 (62/201, 139 pm-backend rows remain, deadline 2027-02-19 is 52 days away) _(dep: pm-backend, DoD: ≥17 rows fix+deleted per week; at least one batch delivered this week)_
+- [medium] Land the next sso/mod.rs decomposition seam — #4297 moved PKCE but the "mod.rs ≤250 LoC or named seam plan" target is still open on watch-reality-server-routes-sso _(dep: pm-backend, DoD: mod.rs ≤250 LoC or an explicit next-seam plan filed under docs/)_
+- [medium] Ping PR #4245 (code-review-mobile-offline-4xx-drop) — 7d idle, author martin-janci, no reviewDecision; stalled-review signal fired this run _(dep: pm-tech-lead, DoD: reviewer feedback left or merged)_
+- [medium] Reconcile stalled dependabot cluster (#3443 utoipa-swagger-ui, #3449/#3448/#3446 expo-*, #4162 tokio, #4164 gradle-wrapper, #4265 ktor, #4267 kotlin, #4268 npm-minor, #4276 cargo-minor) and the 7 dead backend-CI-unblock PRs (#4006/#4018/#4019/#4024/#4025/#4028/#4031) _(dep: pm-devops, DoD: every PR >14 days old either merged, rebased, or explicitly closed with a one-line reason)_
 
 ## Risks
 
-- **medium/high**: api-core authz + feature-gate framework (~900 LoC, security-sensitive) is declared public API via `middleware::mod.rs` re-exports but exercised only by its own tests — a future route wiring it will be the first to hit edge cases in extractor ordering and may introduce silent auth bypasses — mitigation: either decommission (delete the modules + their re-exports) or wire at least one route through it with integration coverage before any new consumer adopts it
-- **medium/medium**: Track 2 (quarantine burn-down) has moved 0 rows in 8 days (62/201 since 2026-12-20); at the required 17/week cadence the 2027-02-19 deadline is already slipping — mitigation: pm-backend allocates ≥1 dispatcher slot per cycle to quarantine fix+delete; pm-scrum-master escalates if no counter movement by 2026-12-31
+- **high/medium**: AutomationEngine f64 money drift on live events — three `.parse::<f64>().unwrap_or(0.0)` call sites remain in payment-event emits after #4302; automation rules thresholding on amount will mis-fire and parse failures land as `0.0` — mitigation: next-action[high] above
+- **medium/medium**: Track 2 (quarantine burn-down) has moved 0 rows in 9 days (62/201); at 17/week cadence the 2027-02-19 deadline is slipping — mitigation: pm-backend allocates ≥1 dispatcher slot per cycle; pm-scrum-master escalates if no counter movement by 2026-12-31
 
 ## Open questions
 
-- Should the api-core authz / feature-gate modules be deleted outright or kept and wired — decision needs pm-tech-lead + pm-security sign-off
-- Does #4215's closed-unmerged state mean the saved-search keyset fix landed via a different branch, or is #4287 asking us to re-promote the plan?
+- Is the AutomationEngine event schema versioned anywhere, and would switching `payment.amount` from an f64 to a decimal string break existing rules?
+- Does the portal-webhook outbound payload also carry money through the same f64 round-trip pattern?
 
 ## Blockers
 
@@ -44,5 +51,5 @@ Hardening-refactor sprint stayed in a steady state through 2026-12-27: 8 PRs mer
 
 ## Decisions needed
 
-- Delete or wire the api-core authz + feature-gate middleware (feature_guard.rs + authorization.rs, ~900 LoC) — owner: pm-tech-lead
-- Confirm whether #4215's intended fix landed via another branch (close #4287) or needs re-promotion (owner: pm-tech-lead)
+- Confirm AutomationEngine event-payload amount representation (string vs number) — owner: pm-backend + pm-integration
+- Whether to escalate Track 2 quarantine burn-down slippage now or wait one more week — owner: pm-scrum-master

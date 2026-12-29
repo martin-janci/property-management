@@ -1,44 +1,42 @@
-# Project state — 2026-12-28
+# Project state — 2026-12-29
 
 ## Executive summary
 
-PPT delivery stays in the hardening/refactor sprint (Track 1 modules-under-watch at 2/6; Track 2 release-248 quarantine burn-down at 62/201; Track 3 mobile-native backlog rescoped-out). The day shipped 8 PRs — all code-review / churn hardening fixes landed by the dispatcher on 2026-12-27 (RLS Drop-fallback coverage, reality-server mark-read-on-view error surfacing, public agency visibility gate, host-resolution deadline overflow saturation, TenantExtractor fail-closed, LLM max_retries cap, workflow_executor + RlsConnection characterization tests). Phase 1.5 surfaced one new finding: api-core dead authz middleware (~900 LoC with zero route callers).
+Hardening-refactor sprint moved. 15 PRs merged since last run (14 by martin-janci, 1 landing dependabot stalled-review auto-fix). Track 1 modules-under-watch ticks **2/6 → 3/6**: PR #4299 + #4309 deleted the dead api-core authz + feature_guard middleware (~900 LoC), closing the 2026-12-28 "wire-or-delete" decision. Track 2 quarantine burn-down **unchanged at 62/201** — 9 days without movement, deadline 2027-02-19 slipping; next week needs ≥17 rows cleared to hit the cadence. Track 3 (mobile-native) still rescoped-out on cloud-runner KMP egress. Phase 1.5 surfaces a bug finding this run: PR #4302 narrowed the `money_cell` f64-removal to xlsx report exports, leaving three AutomationEngine event-emit sites (`financial.rs:1385` PAYMENT_RECEIVED, `scheduler/mod.rs:1277` PAYMENT_OVERDUE, `automation_engine.rs:1519` internal total) still round-tripping money through `.to_string().parse::<f64>().unwrap_or(0.0)` — same failure mode, parallel code path.
 
 ## Sprint progress
 
 - Sprint: Hardening & Refactor — Modules Under Watch + release-248 Quarantine Burn-down
-- Track 1 (modules under watch): 2/6 (unchanged — reports/mod.rs + vote.rs decomposed; sso/financial/lease/llm_document outstanding)
-- Track 2 (quarantine burn-down): 62/201 (unchanged since 2026-12-20; 139 pm-backend rows remain; deadline 2027-02-19)
+- Track 1 (modules under watch): **3/6** (+1 — api-core authz middleware deleted)
+- Track 2 (quarantine burn-down): 62/201 (unchanged since 2026-12-20; 139 pm-backend rows remain; deadline 2027-02-19 is 52 days away)
 - Track 3 (mobile-native): rescoped-out 2026-12-12
 
 ## Shipped since last run
 
-- #4286 RlsConnection Drop fallback coverage (test-only)
-- #4288 reality-server mark-read-on-view DB error surfaced
-- #4289 public agency reads gated on verified status
-- #4290 host-resolution cache deadline overflow saturation
-- #4291 TenantExtractor fails closed on role-lookup DB error
-- #4292 LLM max_retries honoring boundaries
-- #4293 RlsConnection release() pool-leak characterization
-- #4294 workflow_executor retry + dispatch characterization
+- #4295 pm-data assert by-slug suspended agency returns 404 (agencies 404 matrix)
+- #4297 move PKCE helpers into sso/pm_client.rs seam (reality-server SSO decomposition)
+- #4298 reality-server mark-read-on-view warn with inquiry_id + user_id (#4288 follow-up)
+- #4299 delete dead api-core authz middleware (scrum-master decision from 2026-12-28)
+- #4300 evict malformed FCM tokens
+- #4301 api-core announcement roles legacy membership
+- #4302 export financial reports with exact decimal money, not f64 (xlsx scope)
+- #4303 clamp unbounded list ?limit before SQL LIMIT
+- #4304 surface unit-ledger DB errors
+- #4305 enforce platform.signup_enabled in register handler
+- #4306 propagate DB errors from report-export row-count estimate
+- #4307 fail closed on data-residency audit chain check
+- #4308 bump actions/github-script 7 → 9 (stalled-review-pr-4165 auto-fix landing)
+- #4309 delete dead feature_guard middleware (code-review landing)
+- #4310 clamp marketplace list limit at MAX_LIST_LIMIT
 
-## What's next (top 5 actions)
+## Open fronts
 
-1. **[high]** Land the named SSO `sso/pm_client.rs` seam extraction (PKCE + token helpers) — owner: pm-backend. Unblocks Track 1 → 3/6.
-2. **[high]** Resume Track 2 quarantine burn-down cadence — 0 rows moved in 8 days — owner: pm-backend. ≥17 rows/week keeps 2027-02-19 realistic.
-3. **[medium]** Decide api-core dead authz middleware disposition (delete or wire ≥1 real route) — owner: pm-tech-lead. ~900 LoC of security-sensitive framework with zero callers.
-4. **[medium]** Reconcile stalled dependabot + backend-CI-unblock cluster (≥14d old PRs) — owner: pm-devops.
-5. **[medium]** Resolve #4287 follow-up for the closed-unmerged PR #4215 (saved-search keyset) — owner: pm-tech-lead.
+- AutomationEngine event-payload money precision (3 live sites still f64) — new high-priority action, pm-backend
+- SSO seam decomposition — #4297 moved PKCE; next seam move still owed on sso/mod.rs
+- Quarantine burn-down cadence — resume or escalate by 2026-12-31
+- PR #4245 stalled 7d — pm-tech-lead nudge owed
 
-## Blockers
+## Role rotation
 
-- Track 3 mobile-native backlog: rescoped-out pending operator cloud-runner KMP egress unblock. Items parked, not dropped. Owner: pm-devops (open fresh infra issue).
-
-## Role focus today
-
-- pm-scrum-master (always-on) + pm-data (daily rotation)
-
-## Per-role notes
-
-- **pm-scrum-master**: 8 PRs merged, 0 counters moved on Track 1 / Track 2. Dead api-core authz framework surfaced as this cycle's named decision.
-- **pm-data**: Two integrity wins (#4288 swallowed mark-read, #4289 pending/suspended agency visibility). Data-plane quarantine burn-down stalled; most remaining 139 pm-backend rows are data-layer tests (analytics / reports / compliance).
+- pm-integration ran today (next_index 7 → 0 — rotation wraps)
+- Coverage upkeep epic rotation: idx 11 (epic-8a critical notifications) — last_checked bumped to 2026-12-29; epic-8a-2 evidence augmented with #4300 FCM eviction landing. Next idx 12 (final epic in distinct set).

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T04:06:22Z",
+  "generated": "2026-12-29T04:13:10Z",
   "scan_kind": "upkeep",
   "screen_gaps": {
     "orphan_epics": [],
@@ -669,7 +669,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-8a",
-      "last_checked": "2026-12-11",
+      "last_checked": "2026-12-29",
       "screen_refs": []
     },
     {
@@ -686,14 +686,15 @@
         "sprint-status: done",
         "POST/GET /api/v1/organizations/{org_id}/critical-notifications",
         "urgency bypass mechanism for preference override",
-        "manager-tier authorization; Urgent priority pipeline integration"
+        "manager-tier authorization; Urgent priority pipeline integration",
+        "PR #4300 (2026-12-28) — FCM malformed tokens evicted; prior token-churn hole on critical-notification push path closed"
       ],
       "gaps": [
         "mobile UI for critical notifications not implemented (design out-of-scope for MVP)",
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-8a",
-      "last_checked": "2026-12-11",
+      "last_checked": "2026-12-29",
       "screen_refs": []
     },
     {
@@ -718,7 +719,7 @@
         "no screen-map match (epic-id frontmatter drift — see screen_gaps)"
       ],
       "epic": "epic-8a",
-      "last_checked": "2026-12-11",
+      "last_checked": "2026-12-29",
       "screen_refs": []
     },
     {

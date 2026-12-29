@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T04:06:22Z",
+  "generated": "2026-12-29T04:13:10Z",
   "items": [
     {
       "id": "pm-devops-unblock-mobile-native-cloud-builds",
@@ -2458,6 +2458,38 @@
         "vector": "bug",
         "generated": ""
       }
+    },
+    {
+      "id": "pm-scrum-master-automation-event-money-f64-2026-12-29",
+      "action": "Fold AutomationEngine PAYMENT_RECEIVED / PAYMENT_OVERDUE event payloads onto exact-Decimal money — three .parse::<f64>().unwrap_or(0.0) sites remain in financial.rs:1385, scheduler/mod.rs:1277, automation_engine.rs:1519 after #4302 narrowed the money-precision fix to xlsx exports",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-scrum-master 2026-12-29 (from Phase 1.5 finding code-review-api-handlers-financial-automation-emit-f64-money)",
+      "first_open_at": "2026-12-29T04:13:10Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      }
+    },
+    {
+      "id": "pm-integration-automation-events-contract-doc-2026-12-29",
+      "action": "Document the AutomationEngine event-payload contract (field names, types, precision guarantees) in docs/api/automation-events.md — implicit contract currently lives only in rule authors heads",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [
+        "pm-scrum-master-automation-event-money-f64-2026-12-29"
+      ],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-integration 2026-12-29",
+      "first_open_at": "2026-12-29T04:13:10Z",
+      "backlog_ref": null
     }
   ]
 }
