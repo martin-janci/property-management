@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-29T11:12:02Z",
+  "archived_at": "2026-12-29T12:35:35Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -11298,6 +11298,31 @@
         "plan": null,
         "score": 1,
         "vector": "test-gap"
+      }
+    },
+    {
+      "id": "code-review-mobile-offline-4xx-drop",
+      "action": "mobile offline 4xx drop",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d mobile-rn score=2 vector=bug) | gc1-reconcile 2026-12-29T12:28:14Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-22"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": 4245,
+        "merged_at": null,
+        "at": "2026-12-29T12:28:14Z"
       }
     },
     {
