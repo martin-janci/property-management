@@ -714,7 +714,14 @@ async fn import_workflow_template(
         }
     };
 
-    // Add actions
+    // Add actions. A template import is all-or-nothing: if any action fails to
+    // persist, the resulting workflow is internally inconsistent with the
+    // template the caller asked to import (one or more steps silently missing).
+    // Previously a failed `add_action` was logged at `warn` and the loop
+    // continued, so the import returned `201 Created` for a partial, broken
+    // automation. Instead, roll back the partially-created workflow (its actions
+    // cascade-delete with it) and surface a 5xx so the caller can retry — mirror
+    // the create/enable error handling in this handler.
     for action in actions {
         let create_action = CreateWorkflowAction {
             workflow_id: workflow.id,
@@ -728,12 +735,42 @@ async fn import_workflow_template(
 
         // The workflow we just created belongs to `tenant_id` by
         // construction, so this is the correct org scope.
-        if let Err(e) = state
+        let failure = match state
             .workflow_repo
             .add_action(rls.conn(), tenant_id, create_action)
             .await
         {
-            tracing::warn!("Failed to add action to imported workflow: {}", e);
+            Ok(Some(_)) => None,
+            // Tenant mismatch is impossible here (we just created this workflow
+            // under `tenant_id`), but treat it as a hard failure rather than
+            // silently dropping the action.
+            Ok(None) => {
+                tracing::error!(
+                    workflow_id = %workflow.id,
+                    "Failed to add action to imported workflow: tenant scope mismatch"
+                );
+                Some(internal_error("Failed to import template"))
+            }
+            Err(e) => Some(db_error("Failed to add action to imported workflow", e)),
+        };
+
+        if let Some(err) = failure {
+            // Roll back the partially-created workflow so a transient failure
+            // doesn't leave a broken, incomplete automation behind. The actions
+            // added so far cascade-delete with the parent row.
+            if let Err(del_err) = state
+                .workflow_repo
+                .delete(&mut **rls.conn(), workflow.id, tenant_id)
+                .await
+            {
+                tracing::error!(
+                    workflow_id = %workflow.id,
+                    error = %del_err,
+                    "Failed to roll back partially-imported workflow after an action insert failed"
+                );
+            }
+            rls.release().await;
+            return Err(err);
         }
     }
 
@@ -948,19 +985,17 @@ mod tests {
         // surface a 5xx. Source-level guard so warn-and-continue can't be
         // reintroduced: no add-action failure may be logged at `warn` level.
         let src = include_str!("workflows.rs");
-        for (idx, line) in src.lines().enumerate() {
-            // Strip line comments so the doc paragraph above doesn't self-match.
-            let code = line.split("//").next().unwrap_or("");
-            let lowered = code.to_ascii_lowercase();
-            if lowered.contains("tracing::warn!") && lowered.contains("add action") {
-                panic!(
-                    "line {}: an add-action failure is logged at warn level — a \
-                     failed insert during template import must be surfaced (roll \
-                     back + 5xx), not warned-and-continued: {}",
-                    idx + 1,
-                    line.trim()
-                );
-            }
-        }
+        // Build the forbidden swallow pattern from fragments so this test's own
+        // source never contains it verbatim (which would self-match). The real
+        // regression was a warn-level log of a failed action insert followed by
+        // a loop `continue`; the fix routes the failure through `db_error(...)` /
+        // `tracing::error!` + a rollback delete instead.
+        let forbidden = concat!("tracing::warn!(\"Failed to add ", "action");
+        assert!(
+            !src.contains(forbidden),
+            "a failed action insert during template import is logged at warn \
+             level and swallowed — surface it (roll back the partial workflow + \
+             5xx) instead of warn-and-continue"
+        );
     }
 }
