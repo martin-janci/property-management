@@ -18,7 +18,8 @@ import {
 } from 'react-native';
 import { PendingSyncIndicator } from '../../components/sync';
 import { useOfflineSupport } from '../../hooks';
-import { apiRequest, useApiQuery, useTenantId } from '../../hooks/useApi';
+import { ApiError, apiRequest, useApiQuery, useTenantId } from '../../hooks/useApi';
+import { isPermanentClientError } from '../../hooks/useOfflineSupport';
 import { bytesToMb, compressImagesIfNeeded, generateIdempotencyKey } from '../../utils';
 import { colors } from '../shared/screenStyles';
 import type { FaultCategory, FaultPriority } from './FaultsListScreen';
@@ -389,12 +390,21 @@ export function ReportFaultScreen({ onSuccess, onCancel }: ReportFaultScreenProp
           body: payload,
         });
       } catch (requestError) {
-        // The request failed mid-flight. We can't tell a dropped connection
-        // from a server error here, so queue for replay: a transient/5xx error
-        // retries on reconnect, and a genuine 4xx is dropped by the queue (it
-        // marks 4xx permanent) instead of looping. The idempotency key
-        // guarantees that if the fault was in fact created, the replay won't
-        // duplicate it. A failure to enqueue is handled by the outer catch.
+        // A PERMANENT client error (a 4xx that can never succeed on replay —
+        // 403 permission denied, 400 bad payload, 404 gone, …) must be surfaced
+        // as a FAILURE, not queued. Queuing it would show the "saved / will
+        // sync" confirmation (via finishWithAlert → onSuccess) for a report the
+        // server has permanently rejected, which the offline queue then drops
+        // silently on replay — the user believes the fault was filed when it
+        // never was (code-review-mobile-rn-reportfault-perm-4xx-false-saved).
+        // The recoverable 4xx (401/408/429) and every 5xx / dropped-connection
+        // error fall through to the queue: those can succeed on retry, and the
+        // idempotency key guarantees a replay never duplicates a fault that was
+        // in fact created. A failure to enqueue is handled by the outer catch.
+        if (requestError instanceof ApiError && isPermanentClientError(requestError.status)) {
+          Alert.alert(t('common.error'), t('faults.submitRejected'));
+          return;
+        }
         await queueForLater(payload, t('faults.queuedOnErrorMessage'));
         void requestError;
         return;

@@ -39,6 +39,29 @@ async function getAccessToken(): Promise<string | null> {
 }
 
 /**
+ * A non-2xx HTTP response from the api-server, raised with the response
+ * `status` attached so callers can branch on it.
+ *
+ * `apiRequest` used to throw a bare `Error` carrying only a message, which left
+ * screens unable to tell a permanent client error (a 4xx — permission denied,
+ * bad payload, gone) from a transient one (a dropped connection or a 5xx). That
+ * ambiguity caused the report-fault flow to queue a permanently-rejected create
+ * and show a false "saved" confirmation
+ * (code-review-mobile-rn-reportfault-perm-4xx-false-saved). The status lets a
+ * caller surface a genuine 4xx as a failure instead. `message` is still the
+ * server body's `message` (or `HTTP <status>`) so existing `.message`-based
+ * handling and tests keep working.
+ */
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+  }
+}
+
+/**
  * Raised (in place of the plain HTTP error) when a 401 could not be recovered
  * because the server rejected the refresh token — the session is dead. The
  * message is the original 401's message so screens render it unchanged.
@@ -284,7 +307,9 @@ async function requestWithRefresh<T>(
     } catch {
       // body wasn't JSON — fall back to the status code message
     }
-    throw sessionExpired ? new SessionExpiredError(message) : new Error(message);
+    throw sessionExpired
+      ? new SessionExpiredError(message)
+      : new ApiError(response.status, message);
   }
 
   // No body to parse: 204, or a bare-status success. Several api-server

@@ -248,6 +248,7 @@
     "offlineSubmitHint": "You're offline — this report will be saved and synced when you reconnect.",
     "submitButtonOffline": "Save & sync later",
     "submitFailed": "Failed to submit report",
+    "submitRejected": "Your report couldn't be submitted — the server rejected it, so it was not saved. Please check the details and try again.",
     "loadError": "Couldn't load faults",
     "emptyTitle": "No faults found",
     "emptyText": "All issues have been addressed",

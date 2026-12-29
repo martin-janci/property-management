@@ -248,6 +248,7 @@
     "offlineSubmitHint": "Jste offline — hlášení se uloží a synchronizuje po obnovení připojení.",
     "submitButtonOffline": "Uložit a synchronizovat později",
     "submitFailed": "Nepodařilo se odeslat hlášení",
+    "submitRejected": "Hlášení se nepodařilo odeslat — server jej odmítl, takže nebylo uloženo. Zkontrolujte údaje a zkuste to znovu.",
     "loadError": "Nepodařilo se načíst závady",
     "emptyTitle": "Nebyly nalezeny žádné závady",
     "emptyText": "Všechny problémy byly vyřešeny",
