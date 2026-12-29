@@ -1158,6 +1158,15 @@ mod tests {
     }
 
     #[test]
+    fn oversized_page_is_capped() {
+        // A public, unauthenticated caller can pass `?page=2000000000`; the
+        // clamp is the single guard for this segment, so it must bound `page`
+        // the same way it bounds `limit` (deep-pagination resource exhaustion).
+        let (page, _) = clamp_pagination(Some(2_000_000_000), None);
+        assert_eq!(page, 10_000, "unbounded page must be capped at the max");
+    }
+
+    #[test]
     fn valid_values_pass_through() {
         assert_eq!(clamp_pagination(Some(3), Some(50)), (3, 50));
     }
@@ -1354,6 +1363,18 @@ mod tests {
             "negative page must be clamped in the query handed to SQL"
         );
         assert_eq!(echoed_page, 1, "response must echo the clamped page");
+    }
+
+    #[test]
+    fn query_for_oversized_page_is_capped_in_sql_query() {
+        let (query, echoed_page, _) =
+            build_listing_query(req_with_pagination(Some(2_000_000_000), None));
+        assert_eq!(
+            query.page,
+            Some(10_000),
+            "unbounded page must be capped in the query handed to SQL"
+        );
+        assert_eq!(echoed_page, 10_000, "response must echo the clamped page");
     }
 
     #[test]
