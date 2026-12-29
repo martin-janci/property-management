@@ -33,6 +33,21 @@ const ACCESS_TOKEN_KEY = 'ppt_access_token';
  */
 const RETRYABLE_HTTP_STATUSES: ReadonlySet<number> = new Set([401, 408, 429]);
 
+/**
+ * Is this HTTP status a PERMANENT client error — a 4xx that can never succeed
+ * on replay (400/403/404/409/422/…), as opposed to the recoverable 4xx in
+ * `RETRYABLE_HTTP_STATUSES` (401/408/429) or a transient 5xx/network failure?
+ *
+ * Single source of truth for the drop-vs-retry decision, shared by the queue's
+ * `executeQueuedAction` (drop a permanently-rejected replay) and by
+ * `ReportFaultScreen` (surface a permanent 4xx as a failure at submit time
+ * instead of queuing it and showing a false "saved" confirmation —
+ * code-review-mobile-rn-reportfault-perm-4xx-false-saved).
+ */
+export function isPermanentClientError(status: number): boolean {
+  return status >= 400 && status < 500 && !RETRYABLE_HTTP_STATUSES.has(status);
+}
+
 export interface CacheOptions {
   expiresIn?: number; // milliseconds
   key: string;
@@ -372,11 +387,7 @@ export function useOfflineSupport(): UseOfflineSupportReturn {
         // queue and re-attempted (401 replays with a refreshed token) until
         // they succeed or turn permanent.
         const error = new Error(`HTTP ${response.status} on ${action.method} ${action.endpoint}`);
-        const isPermanentClientError =
-          response.status >= 400 &&
-          response.status < 500 &&
-          !RETRYABLE_HTTP_STATUSES.has(response.status);
-        if (isPermanentClientError) {
+        if (isPermanentClientError(response.status)) {
           // Mark the error so processQueue drops it instead of retrying.
           (error as Error & { permanent?: boolean }).permanent = true;
         }

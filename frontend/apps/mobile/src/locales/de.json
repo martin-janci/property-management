@@ -248,6 +248,7 @@
     "offlineSubmitHint": "Sie sind offline — diese Meldung wird gespeichert und synchronisiert, sobald Sie wieder online sind.",
     "submitButtonOffline": "Speichern und später synchronisieren",
     "submitFailed": "Meldung konnte nicht gesendet werden",
+    "submitRejected": "Ihre Meldung konnte nicht übermittelt werden — der Server hat sie abgelehnt, sie wurde daher nicht gespeichert. Bitte überprüfen Sie die Angaben und versuchen Sie es erneut.",
     "loadError": "Störungsmeldungen konnten nicht geladen werden",
     "emptyTitle": "Keine Störungsmeldungen gefunden",
     "emptyText": "Alle Probleme wurden behoben",
