@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-29T17:32:55Z",
+  "archived_at": "2026-12-29T20:29:34Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -22912,6 +22912,31 @@
       "resolved_at": "2026-11-09",
       "resolution_evidence": "Merged as PR #3351 on 2026-11-07",
       "archived_at": "2026-11-09"
+    },
+    {
+      "id": "code-review-ppt-web-ui-registry-page-full-reload-nav",
+      "action": "ppt web ui registry page full reload nav",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T12:29:32Z (tier1d ppt-web-ui score=2 vector=bug) | gc1-reconcile 2026-12-29T20:24:12Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T12:29:32Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T20:24:12Z"
+      }
     },
     {
       "id": "code-review-ppt-web-ui-registry-page-hard-navigation",
