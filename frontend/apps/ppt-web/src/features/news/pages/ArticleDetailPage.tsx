@@ -85,7 +85,8 @@ export function ArticleDetailPage({ articleId }: ArticleDetailPageProps) {
 
       if (articleRes.status === 'rejected') {
         const status = (articleRes.reason as { status?: number } | undefined)?.status;
-        throw new Error(status === 404 ? t('errors.articleNotFound') : t('news.errors.loadFailed'));
+        setError(status === 404 ? t('errors.articleNotFound') : t('news.errors.loadFailed'));
+        return;
       }
 
       // GET /news/{id} returns `{ article, media, user_reaction, reaction_counts }`
@@ -144,8 +145,13 @@ export function ArticleDetailPage({ articleId }: ArticleDetailPageProps) {
       client.post(`/news/${articleId}/view`, { organization_id: organizationId }).catch(() => {
         // Silently ignore view tracking errors
       });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('news.errors.loadFailed'));
+    } catch {
+      // Any unexpected failure here (a transport error, or a TypeError raised
+      // while mapping a malformed/partial 200 response) must surface a
+      // translated message — never a raw `err.message`, which ships internal
+      // English (e.g. a JS "Cannot read properties of …" string) to every
+      // locale. The article-rejection branch above handles 404 vs. generic.
+      setError(t('news.errors.loadFailed'));
     } finally {
       setLoading(false);
     }
