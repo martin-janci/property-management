@@ -8861,6 +8861,22 @@
     }
   },
   "portfolio": {
+    "list": {
+      "title": "Befektetési portfóliók",
+      "subtitle": "Kezelje és elemezze ingatlanbefektetési portfólióit",
+      "createPortfolio": "Portfólió létrehozása",
+      "loading": "Portfóliók betöltése…",
+      "loadError": "A portfóliók betöltése nem sikerült",
+      "retry": "Újra",
+      "totalHoldings": "Teljes állomány (aktív portfóliók)",
+      "activePortfolios": "Aktív portfóliók",
+      "totalValue": "Teljes érték",
+      "totalEquity": "Teljes saját tőke",
+      "totalProperties": "Ingatlanok összesen",
+      "showInactive": "Inaktív portfóliók megjelenítése",
+      "emptyTitle": "Nincsenek portfóliók",
+      "emptyDetail": "Kezdje az első befektetési portfóliója létrehozásával."
+    },
     "dashboard": {
       "title": "Portfólió irányítópult",
       "meta": "Portfólió-azonosító: {{portfolioId}} | Dátum: {{asOfDate}}",

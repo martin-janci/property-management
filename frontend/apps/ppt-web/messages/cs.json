@@ -9595,6 +9595,22 @@
     }
   },
   "portfolio": {
+    "list": {
+      "title": "Investiční portfolia",
+      "subtitle": "Spravujte a analyzujte svá investiční portfolia nemovitostí",
+      "createPortfolio": "Vytvořit portfolio",
+      "loading": "Načítají se portfolia…",
+      "loadError": "Nepodařilo se načíst portfolia",
+      "retry": "Zkusit znovu",
+      "totalHoldings": "Celková aktiva (aktivní portfolia)",
+      "activePortfolios": "Aktivní portfolia",
+      "totalValue": "Celková hodnota",
+      "totalEquity": "Celkový vlastní kapitál",
+      "totalProperties": "Celkový počet nemovitostí",
+      "showInactive": "Zobrazit neaktivní portfolia",
+      "emptyTitle": "Žádná portfolia",
+      "emptyDetail": "Začněte vytvořením svého prvního investičního portfolia."
+    },
     "dashboard": {
       "title": "Přehled portfolia",
       "meta": "ID portfolia: {{portfolioId}} | K datu: {{asOfDate}}",

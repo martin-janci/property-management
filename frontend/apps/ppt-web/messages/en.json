@@ -9407,6 +9407,22 @@
     }
   },
   "portfolio": {
+    "list": {
+      "title": "Investment Portfolios",
+      "subtitle": "Manage and analyze your property investment portfolios",
+      "createPortfolio": "Create Portfolio",
+      "loading": "Loading portfolios…",
+      "loadError": "Failed to load portfolios",
+      "retry": "Retry",
+      "totalHoldings": "Total Holdings (Active Portfolios)",
+      "activePortfolios": "Active Portfolios",
+      "totalValue": "Total Value",
+      "totalEquity": "Total Equity",
+      "totalProperties": "Total Properties",
+      "showInactive": "Show inactive portfolios",
+      "emptyTitle": "No portfolios",
+      "emptyDetail": "Get started by creating your first investment portfolio."
+    },
     "dashboard": {
       "title": "Portfolio Dashboard",
       "meta": "Portfolio ID: {{portfolioId}} | As of: {{asOfDate}}",
