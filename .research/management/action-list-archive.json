@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-29T04:32:30Z",
+  "archived_at": "2026-12-29T06:33:11Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -14491,6 +14491,31 @@
         "commit": "32382586b207b306fb966058f39543d4333edc6b",
         "subject": "code-review-ppt-web-core-api-401-no-request-replay: single-flight refresh + replay on 401 (#2942)",
         "at": "2026-09-06T12:25:53Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-api-401-onunauthorized-unwired",
+      "action": "ppt web core api 401 onunauthorized unwired",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-29T06:26:18Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T06:26:18Z"
       }
     },
     {
@@ -54932,6 +54957,58 @@
         "by": "dispatcher-verify-noop",
         "evidence": "reclaim respawn confirmed already shipped on dev; pr=none status=done"
       }
+    },
+    {
+      "id": "code-review-ppt-web-core-dashboard-route-no-guard",
+      "action": "ppt web core dashboard route no guard",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-29T06:39:37Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T06:39:37Z"
+      },
+      "archived_at": "2026-12-29T06:40:50Z"
+    },
+    {
+      "id": "code-review-ppt-web-core-rentals-mutation-swallow-err",
+      "action": "ppt web core rentals mutation swallow err",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug) | gc1-reconcile 2026-12-29T06:39:37Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T06:39:37Z"
+      },
+      "archived_at": "2026-12-29T06:40:50Z"
     }
   ]
 }

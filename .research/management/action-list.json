@@ -1948,24 +1948,6 @@
       }
     },
     {
-      "id": "code-review-api-core-stmt-import-no-tx",
-      "action": "api core stmt import no tx",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:56Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-api-core-syndication-stub-never-called",
       "action": "api core syndication stub never called",
       "owner_role": "pm-backend",
@@ -1986,24 +1968,6 @@
     {
       "id": "code-review-api-core-voice-facility-contact-fabricated-success",
       "action": "api core voice facility contact fabricated success",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:56Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-voice-meter-fake-success",
-      "action": "api core voice meter fake success",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",
@@ -2110,24 +2074,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-core-api-401-onunauthorized-unwired",
-      "action": "ppt web core api 401 onunauthorized unwired",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:56Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-core-authctx-init-no-exp-check",
       "action": "ppt web core authctx init no exp check",
       "owner_role": "pm-backend",
@@ -2174,24 +2120,6 @@
       "retry_round": 1
     },
     {
-      "id": "code-review-ppt-web-core-dashboard-route-no-guard",
-      "action": "ppt web core dashboard route no guard",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:24Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-core-financial-dash-false-zeros",
       "action": "ppt web core financial dash false zeros",
       "owner_role": "pm-backend",
@@ -2230,24 +2158,6 @@
     {
       "id": "code-review-ppt-web-core-needing-maint-key",
       "action": "ppt web core needing maint key",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T02:28:24Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-rentals-mutation-swallow-err",
-      "action": "ppt web core rentals mutation swallow err",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",

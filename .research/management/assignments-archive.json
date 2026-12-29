@@ -6688,6 +6688,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-api-core-stmt-import-no-tx",
+      "branch": "auto-impl/code-review-api-core-stmt-import-no-tx-3ae98d3a",
+      "status": "failed",
+      "claimed_at": "2026-12-29T06:32:32Z",
+      "last_updated": "2026-12-29T06:39:01Z",
+      "status_changed_at": "2026-12-29T06:39:01Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done specialist=rust-backend note=already-fixed on dev by PR #3526 (process_statement_upload wrapped in one tx; regression test partial_upload_failure_rolls_back_all_writes exists); nothing to land [stale signal]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-stmt-upload-no-tx",
       "branch": "auto-impl/code-review-api-core-stmt-upload-no-tx-c52494e1",
       "status": "failed",
@@ -7058,6 +7080,28 @@
       "reviewer_summary": "verdict=approve head_oid=851a4080380884abffe5de7d6f0164f036bf57b5 note=clean-scoped-warn-log-fix-approved-as-comment-self-review",
       "last_reviewed_oid": "851a4080380884abffe5de7d6f0164f036bf57b5",
       "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-api-core-voice-meter-fake-success",
+      "branch": "auto-impl/code-review-api-core-voice-meter-fake-su-8004d7b5",
+      "status": "failed",
+      "claimed_at": "2026-12-29T06:32:32Z",
+      "last_updated": "2026-12-29T06:38:24Z",
+      "status_changed_at": "2026-12-29T06:38:24Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=blocked specialist=rust-backend scope_drift=false code_reuse_warn=none note=stale finding — action_check_meter already de-stubbed on dev (PR #2788/#2728); regression test exists; nothing to land",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -15035,6 +15079,28 @@
       "merge_attempted_at": "2026-11-21T18:36:27Z"
     },
     {
+      "task_id": "code-review-ppt-web-core-dashboard-route-no-guard",
+      "branch": "auto-impl/code-review-ppt-web-core-dashboard-route-9e78a808",
+      "status": "failed",
+      "claimed_at": "2026-12-29T06:32:32Z",
+      "last_updated": "2026-12-29T06:39:01Z",
+      "status_changed_at": "2026-12-29T06:39:01Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=already-fixed in dev (dup of #2994/#2998/#3002; /dashboard/* fully guarded + regression tests); nothing to land [stale signal]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-core-dashboard-routes-unguarded",
       "branch": "auto-impl/code-review-ppt-web-core-dashboard-route-a97c3aff",
       "status": "merged",
@@ -16798,6 +16864,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-10-09T06:37:17Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-core-rentals-mutation-swallow-err",
+      "branch": "auto-impl/code-review-ppt-web-core-rentals-mutatio-deef606e",
+      "status": "failed",
+      "claimed_at": "2026-12-29T06:32:32Z",
+      "last_updated": "2026-12-29T06:39:01Z",
+      "status_changed_at": "2026-12-29T06:39:01Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "pm-frontend",
+      "implementer_summary": "pr=none status=blocked specialist=pm-frontend note=already-fixed-duplicate-of-PR-3050 (handleRentalsMutationError wired on all 4 mutations; test coverage exists); nothing to land [stale signal]",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-ppt-web-core-rentals-query-no-error-state",
@@ -53663,5 +53751,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-29T04:35:22Z"
+  "archived_at": "2026-12-29T06:39:01Z"
 }
