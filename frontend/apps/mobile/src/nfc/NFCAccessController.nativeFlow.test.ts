@@ -446,6 +446,22 @@ describe('NFCAccessController Apple Wallet integration (iOS)', () => {
     expect(passData.description).toBe('Building 1 Access');
   });
 
+  it('uses a pass type identifier under the correct three.two.bit.ppt namespace', async () => {
+    // Regression guard: the pass type identifier must carry the canonical
+    // reverse-DNS namespace `three.two.bit.ppt` (see CLAUDE.md). A scrambled
+    // order such as `pass.bit.two.three.ppt.access` will not match the
+    // provisioning profile registered in the Apple Developer Portal.
+    const cred = makeCredential();
+    const { controller } = await makeReadyController([cred]);
+    wallet.isAvailable.mockResolvedValue(true);
+    wallet.addPass.mockResolvedValue(true);
+
+    await controller.addToWallet('cred-1');
+
+    const passData = JSON.parse(wallet.addPass.mock.calls[0][0] as string);
+    expect(passData.passTypeIdentifier).toBe('pass.three.two.bit.ppt.access');
+  });
+
   it('refuses to add a credential that is not in the cache', async () => {
     const { controller } = await makeReadyController([]);
     wallet.isAvailable.mockResolvedValue(true);
