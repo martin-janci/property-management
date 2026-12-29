@@ -103,12 +103,26 @@ pub struct UserInfo {
 
 impl From<PortalUser> for UserInfo {
     fn from(user: PortalUser) -> Self {
+        // A portal account "linked to PM" is one provisioned through PM SSO
+        // (`UserService::upsert_sso_user` → `sso_upsert("pm_sso", …)`). Phase 6
+        // retired the persistent `pm_user_id` back-pointer, so the
+        // `PortalRepository` projection nulls `pm_user_id` on every read and
+        // `pm_user_id.is_some()` is dead — it always answered `false`, turning
+        // the SSO link into a silent no-op on `GET /users/me`.
+        //
+        // The signal that survives Phase 6 is the SSO-only marker: such accounts
+        // carry no local password (the `!sso-only-no-password` sentinel, surfaced
+        // here as `password_hash == None`). PM SSO is the portal's only SSO
+        // provider, so SSO-only ⟺ linked to PM. `pm_user_id` is kept as a
+        // forward-compatible fallback should a back-pointer ever be persisted
+        // again.
+        let is_linked_to_pm = user.pm_user_id.is_some() || user.password_hash.is_none();
         Self {
             id: user.id.to_string(),
             email: user.email,
             name: user.name,
             profile_image_url: user.profile_image_url,
-            is_linked_to_pm: user.pm_user_id.is_some(),
+            is_linked_to_pm,
         }
     }
 }
@@ -908,7 +922,7 @@ mod linked_to_pm_tests {
     //! portal's only SSO provider, so SSO-only ⟺ linked to PM. These tests pin
     //! that `UserInfo::from` reports the link; the first FAILS against the
     //! pre-fix `pm_user_id.is_some()` derivation (always `false`).
-    use super::{UserInfo, PortalUser};
+    use super::{PortalUser, UserInfo};
     use chrono::Utc;
     use uuid::Uuid;
 
