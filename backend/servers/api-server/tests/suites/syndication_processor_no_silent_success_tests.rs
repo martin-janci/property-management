@@ -124,3 +124,64 @@ async fn publish_job_does_not_fabricate_synced_status(pool: PgPool) {
         "an explicit failure reason must be recorded in last_error"
     );
 }
+
+/// A PUBLISH job must build the outbound portal payload before failing.
+///
+/// `build_listing_payload` is the only code path that assembles the request
+/// body a real portal integration needs, yet it was never called from the live
+/// flow — dead scaffolding. `process_syndication_job` now builds it for the
+/// operations that push the full listing (PUBLISH/UPDATE) and surfaces a summary
+/// of the would-be request in `last_error`. This pins that wiring: without it
+/// the payload builder is never exercised and the failure reason carries no
+/// evidence a request body was prepared.
+#[sqlx::test(migrator = "db::MIGRATOR")]
+async fn publish_job_prepares_outbound_payload_before_failing(pool: PgPool) {
+    let listing_repo = ListingRepository::new(pool.clone());
+    let service = SyndicationService::new(
+        BackgroundJobRepository::new(pool.clone()),
+        listing_repo.clone(),
+    );
+
+    let portal = "sreality";
+    let listing_id = seed_listing_with_syndication(&pool, portal).await;
+
+    let payload = SyndicationJobPayload {
+        listing_id,
+        portal: portal.to_string(),
+        operation: syndication_job_type::PUBLISH.to_string(),
+        previous_status: None,
+        new_status: Some("active".to_string()),
+        organization_id: None,
+    };
+
+    // Still an honest failure — no outbound client exists.
+    let result = service.process_syndication_job(&payload).await;
+    assert!(
+        result.is_err(),
+        "a PUBLISH with no outbound integration must still fail, got Ok({result:?})"
+    );
+
+    let syndications = listing_repo
+        .get_syndications(listing_id)
+        .await
+        .expect("load syndications");
+    let row = syndications
+        .into_iter()
+        .find(|s| s.portal == portal)
+        .expect("syndication row exists");
+
+    assert_eq!(
+        row.status,
+        syndication_status::FAILED,
+        "an unfulfilled PUBLISH must be marked FAILED"
+    );
+
+    let last_error = row
+        .last_error
+        .expect("an explicit failure reason must be recorded in last_error");
+    assert!(
+        last_error.contains("prepared outbound listing payload"),
+        "the PUBLISH failure reason must show the outbound listing payload was \
+         built via build_listing_payload, got last_error={last_error:?}"
+    );
+}
