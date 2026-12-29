@@ -20137,6 +20137,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-dsa-download-no-onsuccess",
+      "branch": "auto-impl/code-review-ppt-web-ui-dsa-download-no-o-2fb19c9e",
+      "status": "merged",
+      "claimed_at": "2026-12-29T16:33:57Z",
+      "last_updated": "2026-12-29T18:54:32Z",
+      "status_changed_at": "2026-12-29T18:54:32Z",
+      "pr_number": 4320,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4320",
+      "merged_at": "2026-12-29T18:38:26Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4320 status=done specialist=react-web scope_drift=true note=onSuccess Toast+dsa.download i18n 6 locales; IG3 split; verify green",
+      "reviewer_summary": "verdict=approve note=clean-dsa-download-onsuccess-toast;red-CI-is-UNRELATED-reality-web-i18n-test-not-this-diff;ppt-web-checks-pass",
+      "last_reviewed_oid": "9065d10a594cf09f5290bd7f864bcdf43729aeb8",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-29T18:54:32Z"
+    },
+    {
       "task_id": "code-review-ppt-web-ui-dsa-reports-i18n",
       "branch": "auto-impl/code-review-ppt-web-ui-dsa-reports-i18n-906e3f76",
       "status": "merged",
@@ -23053,6 +23075,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-06T22:30:09Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-registry-page-full-reload-nav",
+      "branch": "auto-impl/code-review-ppt-web-ui-registry-page-ful-1aa86189",
+      "status": "failed",
+      "claimed_at": "2026-12-29T18:33:57Z",
+      "last_updated": "2026-12-29T18:54:32Z",
+      "status_changed_at": "2026-12-29T18:54:32Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked specialist=react-web note=duplicate finding; RegistryPage full-reload nav already fixed on dev by #3755 (useNavigate + 6 tests); zero-line diff; no branch/PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-ppt-web-ui-registry-page-hard-navigation",
@@ -54347,5 +54391,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-29T17:32:15Z"
+  "archived_at": "2026-12-29T18:54:44Z"
 }
