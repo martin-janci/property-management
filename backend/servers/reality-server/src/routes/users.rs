@@ -888,3 +888,66 @@ mod login_rate_limit_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod linked_to_pm_tests {
+    //! Regression for code-review finding
+    //! `reality-server-link-pm-account-noop`: the PM-account link was a no-op.
+    //!
+    //! A portal account provisioned through PM SSO (`UserService::upsert_sso_user`
+    //! → `UnifiedPortalUserRepo::sso_upsert("pm_sso", …)`) IS linked to a PM
+    //! account, but `UserInfo::is_linked_to_pm` always reported `false`:
+    //! it was derived from `PortalUser::pm_user_id`, and the `PortalRepository`
+    //! projection hardcodes `NULL::uuid AS pm_user_id` on every read (Phase 6
+    //! retired the persistent back-pointer). So the link the SSO upsert performs
+    //! was never reflected on `GET /users/me` — a silent no-op.
+    //!
+    //! The live signal that survives Phase 6 is the SSO-only marker: such
+    //! accounts carry no local password (the `!sso-only-no-password` sentinel,
+    //! surfaced by the projection as `password_hash == None`). PM SSO is the
+    //! portal's only SSO provider, so SSO-only ⟺ linked to PM. These tests pin
+    //! that `UserInfo::from` reports the link; the first FAILS against the
+    //! pre-fix `pm_user_id.is_some()` derivation (always `false`).
+    use super::{UserInfo, PortalUser};
+    use chrono::Utc;
+    use uuid::Uuid;
+
+    fn portal_user(password_hash: Option<String>, pm_user_id: Option<Uuid>) -> PortalUser {
+        let now = Utc::now();
+        PortalUser {
+            id: Uuid::new_v4(),
+            email: "resident@example.sk".to_string(),
+            name: "Resident".to_string(),
+            password_hash,
+            pm_user_id,
+            provider: "local".to_string(),
+            email_verified: true,
+            profile_image_url: None,
+            locale: "sk".to_string(),
+            created_at: now,
+            updated_at: now,
+        }
+    }
+
+    /// An SSO-only account (no local password) is PM-linked. This FAILS against
+    /// the pre-fix derivation, which ignored the SSO marker and always returned
+    /// `false` because the projection nulls `pm_user_id`.
+    #[test]
+    fn sso_only_account_is_reported_as_linked_to_pm() {
+        let info: UserInfo = portal_user(None, None).into();
+        assert!(
+            info.is_linked_to_pm,
+            "an SSO-provisioned (no-local-password) portal account must report is_linked_to_pm=true"
+        );
+    }
+
+    /// A plain email/password account is NOT linked to PM.
+    #[test]
+    fn local_password_account_is_not_linked_to_pm() {
+        let info: UserInfo = portal_user(Some("$argon2id$…".to_string()), None).into();
+        assert!(
+            !info.is_linked_to_pm,
+            "a local email/password account must report is_linked_to_pm=false"
+        );
+    }
+}
