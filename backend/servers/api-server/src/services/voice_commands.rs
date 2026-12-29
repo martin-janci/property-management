@@ -589,6 +589,33 @@ impl VoiceCommandProcessor {
             })?;
         let contact_email = organization.contact_email;
 
+        // `contact_email` is `NOT NULL` but has no non-empty CHECK (migration
+        // 00004), so an organization can legitimately hold a blank address.
+        // Answering `success: true` with an empty email would hand the resident
+        // a dead "contact the manager at " line and record the no-op as a
+        // successful action in the command history (code review: fabricated
+        // success when the underlying operation did not actually succeed). #3511
+        // replaced the old hardcoded placeholder with the real `contact_email`
+        // but left this blank-email hole open. Fail honestly instead: no usable
+        // contact could be resolved, so report `success: false` with no
+        // fabricated `data` payload.
+        if contact_email.trim().is_empty() {
+            let response = match parsed.language.as_str() {
+                "sk" => "Kontakt na spravcu momentalne nie je k dispozicii. Prosim, pouzite mobilnu aplikaciu alebo webovy portal.",
+                "cs" => "Kontakt na spravce momentalne neni k dispozici. Prosim, pouzijte mobilni aplikaci nebo webovy portal.",
+                _ => "A manager contact is not available right now. Please use the mobile app or web portal.",
+            };
+            return Ok(VoiceActionResult {
+                success: false,
+                action_type: voice_intent::CONTACT_MANAGER.to_string(),
+                response_text: response.to_string(),
+                ssml: Some(format!("<speak>{}</speak>", response)),
+                card: None,
+                should_end_session: true,
+                data: None,
+            });
+        }
+
         let response = match parsed.language.as_str() {
             "sk" => format!(
                 "Spravcu mozete kontaktovat prostrednictvom aplikacie alebo emailom na adrese {contact_email}. Chcete nahlasit poruchu namiesto toho?"
@@ -1257,6 +1284,59 @@ mod tests {
             result.card.as_ref().map(|c| c.content.as_str()),
             Some(expected_email),
             "contact card must show the org's real contact email"
+        );
+    }
+
+    /// Regression (code review: voice facility-contact fabricated success when
+    /// the underlying operation did not succeed): `organizations.contact_email`
+    /// is `NOT NULL` but carries no non-empty CHECK constraint (migration
+    /// 00004), so an organization can legitimately hold a blank address. After
+    /// #3511 replaced the hardcoded placeholder with the org's real
+    /// `contact_email`, a *blank* email still slipped through as
+    /// `success: true` — the resident was handed a dead "contact the manager
+    /// at " line and the no-op was recorded as a successful action in the
+    /// command history. The handler must now fail honestly: `success: false`,
+    /// no fabricated `manager_email` data, and a response that does not claim a
+    /// usable contact. Skipped by the offline verify gate (no DATABASE_URL);
+    /// runs under backend.yml CI.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn test_contact_manager_fails_honestly_when_org_has_no_contact_email(pool: sqlx::PgPool) {
+        // Seed an org whose contact_email is blank — allowed by the schema
+        // (NOT NULL, but no non-empty CHECK).
+        let org = sqlx::query_scalar::<_, Uuid>(
+            r#"
+            INSERT INTO organizations (name, slug, contact_email, status)
+            VALUES ('Blank Contact Org', 'voice-blank-contact', '', 'active')
+            RETURNING id
+            "#,
+        )
+        .fetch_one(&pool)
+        .await
+        .expect("seed org with blank contact_email");
+        let user = seed_user(&pool, "blank@voice.test").await;
+
+        let processor = processor_with_pool(pool.clone());
+        let device = make_device(org, user, Some(Uuid::new_v4()));
+        let parsed = processor.parse_command("How do I contact the manager?", "en-US");
+        assert_eq!(parsed.intent, voice_intent::CONTACT_MANAGER);
+
+        let mut conn = pool.acquire().await.expect("acquire connection");
+        let result = processor
+            .execute_action(&mut conn, &device, &parsed)
+            .await
+            .expect("contact-manager must fail honestly in-band, not error");
+
+        assert!(
+            !result.success,
+            "contact-manager must not report success when no usable contact email exists"
+        );
+        assert!(
+            result.data.is_none(),
+            "no manager_email data must be fabricated when the org has no contact email"
+        );
+        assert!(
+            !result.response_text.contains("at ."),
+            "response must not dangle an empty email address"
         );
     }
 
