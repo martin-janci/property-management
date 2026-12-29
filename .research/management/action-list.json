@@ -1896,44 +1896,8 @@
       "source": "pm-analysis 2026-12-28"
     },
     {
-      "id": "code-review-api-handlers-financial-error-swallow",
-      "action": "api handlers financial error swallow",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-api-handlers-marketplace-limit-no-cap",
       "action": "api handlers marketplace limit no cap",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-handlers-reports-unwrap-or-default-silent-zero",
-      "action": "api handlers reports unwrap or default silent zero",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",
@@ -1968,24 +1932,6 @@
       }
     },
     {
-      "id": "code-review-api-handlers-unenforced-toggle-flags",
-      "action": "api handlers unenforced toggle flags",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-api-core-dead-authz-middleware",
       "action": "api-core dead authz middleware (feature_guard.rs + authorization.rs — ~900 LoC, zero route callers)",
       "owner_role": "pm-tech-lead",
@@ -2000,23 +1946,6 @@
         "plan": null,
         "score": 2,
         "vector": "refactor"
-      }
-    },
-    {
-      "id": "closed-not-merged-pr-4215",
-      "action": "closed-not-merged PR PR #4215 — follow-up (see issue #4287)",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-backlog-refill 2026-12-28T20:27:43Z (score=1 conf=high vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T20:27:43Z",
-      "backlog_ref": {
-        "plan": null,
-        "score": 1,
-        "vector": "bug"
       }
     },
     {
@@ -2069,48 +1998,6 @@
         "score": 3,
         "vector": "bug"
       }
-    },
-    {
-      "id": "code-review-mobile-alert-i18n-gap-retry1",
-      "action": "mobile alert i18n gap [retry 1/2 of failed code-review-mobile-alert-i18n-gap]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=code-review-mobile-alert-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T22:46:31Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:55Z",
-      "retry_of": "code-review-mobile-alert-i18n-gap",
-      "retry_round": 1
-    },
-    {
-      "id": "pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19-retry1",
-      "action": "Triage the PortfolioListPage.tsx (253 churn) and for-agents/page.tsx (232 churn) hotspots. Decide whether to extract components or leave them. [retry 1/2 of failed pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19]",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19 reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T22:46:31Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:55Z",
-      "retry_of": "pm-tech-lead-triage-churn-hotspots-portfoliolist-foragents-2026-12-19",
-      "retry_round": 1
-    },
-    {
-      "id": "stalled-review-pr-4036-retry1",
-      "action": "Stalled dependabot PR #4036 (compose-bom bump) 8d with no reviewDecision [retry 1/2 of failed stalled-review-pr-4036]",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=stalled-review-pr-4036 reason=failed-no-pr cooldown_ok newest_failure=2026-12-20T22:46:31Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:55Z",
-      "retry_of": "stalled-review-pr-4036",
-      "retry_round": 1
     },
     {
       "id": "code-review-api-core-delay-duration-overflow-before-cap",
@@ -2323,6 +2210,250 @@
       "first_open_at": "2026-12-28T22:26:56Z",
       "signal_ref": {
         "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-createdispute-fake-submit-retry1",
+      "action": "[RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] ppt web ui createdispute fake submit [retry 1/2 of failed code-review-ppt-web-ui-createdispute-fake-submit]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-29T02:28:23Z (retry_of=code-review-ppt-web-ui-createdispute-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:23Z",
+      "retry_of": "code-review-ppt-web-ui-createdispute-fake-submit",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-ui-disputedetail-i18n-gap-retry1",
+      "action": "[RECONCILED-DROP: already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)] ppt web ui disputedetail i18n gap [retry 1/2 of failed code-review-ppt-web-ui-disputedetail-i18n-gap]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-29T02:28:23Z (retry_of=code-review-ppt-web-ui-disputedetail-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:23Z",
+      "retry_of": "code-review-ppt-web-ui-disputedetail-i18n-gap",
+      "retry_round": 1
+    },
+    {
+      "id": "code-review-ppt-web-core-dashboard-route-no-guard",
+      "action": "ppt web core dashboard route no guard",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-financial-dash-false-zeros",
+      "action": "ppt web core financial dash false zeros",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-locale-bundles-incomplete",
+      "action": "ppt web core locale bundles incomplete",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-needing-maint-key",
+      "action": "ppt web core needing maint key",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-rentals-mutation-swallow-err",
+      "action": "ppt web core rentals mutation swallow err",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-rentals-noop-action-handlers",
+      "action": "ppt web core rentals noop action handlers",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-rentals-noop-actions",
+      "action": "ppt web core rentals noop actions",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-automation-rules-mutation-no-error",
+      "action": "ppt web ui automation rules mutation no error",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-budgetform-index-key",
+      "action": "ppt web ui budgetform index key",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-content-mod-unvalidated-prompt-cast",
+      "action": "ppt web ui content mod unvalidated prompt cast",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-docsearch-raw-error-leak",
+      "action": "ppt web ui docsearch raw error leak",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-document-hooks-hardcoded-slovak-toasts",
+      "action": "ppt web ui document hooks hardcoded slovak toasts",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
         "score": 2,
         "vector": "bug",
         "generated": ""
