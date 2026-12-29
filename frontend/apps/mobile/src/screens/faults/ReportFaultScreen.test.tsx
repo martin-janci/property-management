@@ -31,6 +31,16 @@ jest.mock('../../hooks/useApi', () => ({
   useApiQuery: jest.fn(),
   useTenantId: jest.fn(),
   apiRequest: jest.fn(),
+  // Mirror the real `ApiError` (useApi.ts) so tests can simulate a status-
+  // carrying HTTP failure and the screen's `instanceof ApiError` branch fires.
+  ApiError: class ApiError extends Error {
+    status: number;
+    constructor(status: number, message: string) {
+      super(message);
+      this.name = 'ApiError';
+      this.status = status;
+    }
+  },
 }));
 
 jest.mock('../../hooks', () => ({
@@ -76,6 +86,7 @@ const mockUseTenantId = useApiMock.useTenantId as jest.Mock;
 const mockApiRequest = useApiMock.apiRequest as jest.Mock;
 const mockUseOfflineSupport = jest.requireMock('../../hooks').useOfflineSupport as jest.Mock;
 const mockUploadFaultPhotos = jest.requireMock('./faultAttachments').uploadFaultPhotos as jest.Mock;
+const ApiError = useApiMock.ApiError as new (status: number, message: string) => Error;
 
 // --- Helpers ---
 
@@ -385,6 +396,51 @@ describe('ReportFaultScreen', () => {
       'faults.queuedOnErrorMessage',
       expect.any(Array)
     );
+  });
+
+  it('surfaces a failure (no false "saved") and does NOT queue on a permanent 4xx', async () => {
+    // A permission/validation error — a 4xx that can never succeed on replay
+    // (403 forbidden here) — must be reported as a failure. The bug: it was
+    // queued like a transient error, which showed the "saved / will sync"
+    // confirmation (and fired onSuccess) for a report the server permanently
+    // rejected; the offline queue then dropped it silently on replay, so the
+    // reporter believed the fault was filed when it never was
+    // (code-review-mobile-rn-reportfault-perm-4xx-false-saved).
+    mockApiRequest.mockRejectedValueOnce(new ApiError(403, 'Forbidden'));
+    const onSuccess = jest.fn();
+    await renderScreen({ onSuccess });
+    await fillValidForm();
+    await fireEvent.press(screen.getByText('faults.submitButton'));
+
+    await waitFor(() =>
+      expect(alertSpy).toHaveBeenCalledWith('common.error', 'faults.submitRejected')
+    );
+    // Not queued, no "saved/queued" confirmation, and onSuccess never ran.
+    expect(addToQueue).not.toHaveBeenCalled();
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(alertSpy).not.toHaveBeenCalledWith(
+      'faults.queuedTitle',
+      expect.anything(),
+      expect.anything()
+    );
+  });
+
+  it('still queues a RETRYABLE 4xx (429) for replay rather than failing', async () => {
+    // 401/408/429 are recoverable (token refresh / timeout / backoff), so they
+    // stay on the offline-first queue path — only a PERMANENT 4xx is surfaced
+    // as a failure.
+    mockApiRequest.mockRejectedValueOnce(new ApiError(429, 'Too Many Requests'));
+    await renderScreen();
+    await fillValidForm();
+    await fireEvent.press(screen.getByText('faults.submitButton'));
+
+    await waitFor(() => expect(addToQueue).toHaveBeenCalledTimes(1));
+    expect(alertSpy).toHaveBeenCalledWith(
+      'faults.queuedTitle',
+      'faults.queuedOnErrorMessage',
+      expect.any(Array)
+    );
+    expect(alertSpy).not.toHaveBeenCalledWith('common.error', 'faults.submitRejected');
   });
 
   it('surfaces an error alert when the offline enqueue fails (no silent loss)', async () => {
