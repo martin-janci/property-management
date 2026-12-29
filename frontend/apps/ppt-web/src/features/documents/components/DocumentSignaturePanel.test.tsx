@@ -61,6 +61,7 @@ vi.mock('react-i18next', () => ({
       }
       return _key;
     },
+    i18n: { language: 'en-US' },
   }),
 }));
 

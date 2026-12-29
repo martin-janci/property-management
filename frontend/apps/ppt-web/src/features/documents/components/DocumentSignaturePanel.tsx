@@ -52,11 +52,11 @@ const SIGNER_STATUS_CLASSES: Record<SignerStatus, string> = {
   declined: 'bg-red-100 text-red-800',
 };
 
-function formatDateTime(value: string | undefined): string {
+function formatDateTime(value: string | undefined, locale?: string): string {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString('en-US', {
+  return date.toLocaleString(locale, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -148,7 +148,7 @@ interface SignatureRequestCardProps {
 }
 
 function SignatureRequestCard({ documentId, request, onChanged }: SignatureRequestCardProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { confirm, confirmDialog } = useConfirmDialog();
   const remind = useSendSignatureReminder(documentId);
   const cancel = useCancelSignatureRequest(documentId);
@@ -203,7 +203,7 @@ function SignatureRequestCard({ documentId, request, onChanged }: SignatureReque
         <span className="signature-card__date">
           {t('documents.esign.requestedAt', {
             defaultValue: 'Requested {{date}}',
-            date: formatDateTime(request.created_at),
+            date: formatDateTime(request.created_at, i18n.language),
           })}
         </span>
       </div>
@@ -221,7 +221,7 @@ function SignatureRequestCard({ documentId, request, onChanged }: SignatureReque
                 signer.signed_at
                   ? t('documents.esign.signedAt', {
                       defaultValue: 'signed {{date}}',
-                      date: formatDateTime(signer.signed_at),
+                      date: formatDateTime(signer.signed_at, i18n.language),
                     })
                   : undefined
               }
