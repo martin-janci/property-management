@@ -403,12 +403,20 @@ impl SyndicationService {
     /// invents no external ID, logs a warning, and returns an error so the
     /// unfulfilled job is surfaced (the drain finalizes it as failed and the DB
     /// re-queues it until `max_attempts` is exhausted).
+    ///
+    /// For the operations that push the full listing body to a portal
+    /// (`PUBLISH` / `UPDATE`) it also builds the outbound request body via
+    /// [`Self::build_listing_payload`] and surfaces it (logged at debug, and
+    /// summarised in `last_error`). That keeps the only payload-construction
+    /// code path exercised and the would-be request observable, so when a real
+    /// portal client is finally wired in the body it needs is already assembled
+    /// here rather than sitting as untested dead scaffolding.
     pub async fn process_syndication_job(
         &self,
         payload: &SyndicationJobPayload,
     ) -> Result<String, String> {
         // Verify the listing exists before touching syndication state.
-        let _listing = self
+        let listing = self
             .listing_repo
             .find_by_id(payload.listing_id)
             .await
@@ -425,10 +433,37 @@ impl SyndicationService {
             other => return Err(format!("Unknown operation: {}", other)),
         }
 
-        let reason = format!(
+        let mut reason = format!(
             "{} (portal={}, operation={})",
             PORTAL_INTEGRATION_UNIMPLEMENTED, payload.portal, payload.operation
         );
+
+        // PUBLISH / UPDATE are the operations that send the full listing body to
+        // the portal. Build the request body a real portal client would POST so
+        // the would-be request is observable alongside the "not implemented"
+        // failure. Nothing is transmitted (there is no outbound client), so no
+        // external ID is minted and the job still fails honestly.
+        if matches!(
+            payload.operation.as_str(),
+            syndication_job_type::PUBLISH | syndication_job_type::UPDATE
+        ) {
+            let listing_payload = self.build_listing_payload(&listing);
+            let field_count = listing_payload
+                .as_object()
+                .map(|fields| fields.len())
+                .unwrap_or(0);
+            tracing::debug!(
+                listing_id = %payload.listing_id,
+                portal = %payload.portal,
+                operation = %payload.operation,
+                payload = %listing_payload,
+                "Prepared outbound portal listing payload (not sent: no portal client configured)"
+            );
+            reason.push_str(&format!(
+                "; prepared outbound listing payload ({} fields) but no portal client is configured to send it",
+                field_count
+            ));
+        }
 
         tracing::warn!(
             listing_id = %payload.listing_id,
