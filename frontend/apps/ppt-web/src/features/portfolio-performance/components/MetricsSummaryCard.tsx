@@ -30,7 +30,7 @@ export const MetricsSummaryCard: React.FC<MetricsSummaryCardProps> = ({
 
     switch (format) {
       case 'currency':
-        return new Intl.NumberFormat('en-US', {
+        return new Intl.NumberFormat(getActiveLocale(), {
           style: 'currency',
           currency: currency,
           minimumFractionDigits: 0,

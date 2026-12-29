@@ -56,7 +56,7 @@ export function ClaimCard({ claim, onView }: ClaimCardProps) {
   };
 
   const formatCurrency = (amount: number, currency: string) => {
-    return new Intl.NumberFormat('en-US', {
+    return new Intl.NumberFormat(getActiveLocale(), {
       style: 'currency',
       currency: currency,
     }).format(amount);
