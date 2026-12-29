@@ -23,29 +23,7 @@
       "merge_attempted_at": null,
       "quarantined_at": "2026-12-22T08:37:03Z",
       "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in frontend/apps/mobile/src/hooks/useOfflineSupport.test.ts — needs manual rebase (issue #4254)"
-    },
-    {
-      "task_id": "code-review-api-handlers-marketplace-limit-no-cap",
-      "branch": "auto-impl/code-review-api-handlers-marketplace-lim-762dac69",
-      "status": "review",
-      "claimed_at": "2026-12-28T22:29:30Z",
-      "last_updated": "2026-12-29T02:40:56Z",
-      "status_changed_at": "2026-12-29T02:40:56Z",
-      "pr_number": 4310,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4310",
-      "merged_at": null,
-      "specialist": "rust-backend",
-      "implementer_summary": "pr=4310 opened by implementer; Phase 2 reconciled in-progress->review on 2026-12-29",
-      "reviewer_summary": "verdict=approve head_oid=a3d58a449547e2ff77ba0983c4912b51c9139f2b note=clamp client limit to [1,MAX_PAGE_LIMIT] across 4 marketplace query conversions via existing clamp_limit helper; thorough IG3 tests; scope confined to marketplace.rs (dispatcher inline review 2026-12-29); auto-merge(squash) enabled, pending test CI",
-      "last_reviewed_oid": "a3d58a449547e2ff77ba0983c4912b51c9139f2b",
-      "scope_drift": null,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-29T02:41:06Z"
+  "generated": "2026-12-29T04:24:20Z"
 }

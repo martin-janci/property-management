@@ -8771,6 +8771,28 @@
       "merge_attempted_at": "2026-08-13T10:39:13Z"
     },
     {
+      "task_id": "code-review-api-handlers-marketplace-limit-no-cap",
+      "branch": "auto-impl/code-review-api-handlers-marketplace-lim-762dac69",
+      "status": "merged",
+      "claimed_at": "2026-12-28T22:29:30Z",
+      "last_updated": "2026-12-29T04:23:39Z",
+      "status_changed_at": "2026-12-29T04:23:39Z",
+      "pr_number": 4310,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4310",
+      "merged_at": "2026-12-29T03:07:56Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4310 opened by implementer; Phase 2 reconciled in-progress->review on 2026-12-29",
+      "reviewer_summary": "verdict=approve head_oid=a3d58a449547e2ff77ba0983c4912b51c9139f2b note=clamp client limit to [1,MAX_PAGE_LIMIT] across 4 marketplace query conversions via existing clamp_limit helper; thorough IG3 tests; scope confined to marketplace.rs (dispatcher inline review 2026-12-29); auto-merge(squash) enabled, pending test CI",
+      "last_reviewed_oid": "a3d58a449547e2ff77ba0983c4912b51c9139f2b",
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-handlers-memberships-rng-expect",
       "branch": "auto-impl/code-review-api-handlers-memberships-rng-42b620db",
       "status": "merged",
@@ -53619,5 +53641,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-29T02:41:06Z"
+  "archived_at": "2026-12-29T04:24:20Z"
 }
