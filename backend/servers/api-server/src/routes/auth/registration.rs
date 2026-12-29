@@ -42,6 +42,39 @@ pub struct RegisterResponse {
 /// already-exists paths byte-for-byte identical (#956).
 const REGISTER_GENERIC_MESSAGE: &str = "Check your email to verify your account";
 
+/// Decide whether registration may proceed given the platform-wide
+/// `platform.signup_enabled` toggle (platform-admin settings, migration 00229).
+///
+/// The toggle is an operator-controlled kill switch for public sign-up: it is
+/// persisted and surfaced to operators via `GET`/`PATCH
+/// /api/v1/platform-admin/settings`, but the `register` handler historically
+/// never consulted it, so disabling sign-up had no effect — an unenforced
+/// feature toggle. This gate makes the toggle authoritative:
+///
+/// * `Ok(true)`  — sign-up enabled, proceed.
+/// * `Ok(false)` — sign-up disabled, refuse with `403 SIGNUP_DISABLED`.
+/// * `Err(_)`    — the toggle could not be read. **Fail closed** (surface a
+///   500) rather than defaulting to "enabled": a transient DB error must not
+///   silently re-open registration an operator intended to keep shut.
+fn signup_gate(result: Result<bool, sqlx::Error>) -> Result<(), AuthError> {
+    match result {
+        Ok(true) => Ok(()),
+        Ok(false) => Err(err_response(
+            StatusCode::FORBIDDEN,
+            "SIGNUP_DISABLED",
+            "Public sign-up is currently disabled",
+        )),
+        Err(e) => {
+            tracing::error!(error = %e, "Failed to read platform signup setting");
+            Err(err_response(
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "DATABASE_ERROR",
+                "Failed to process registration",
+            ))
+        }
+    }
+}
+
 /// Register endpoint.
 #[utoipa::path(
     post,
@@ -59,6 +92,19 @@ pub async fn register(
     State(state): State<AppState>,
     Json(req): Json<RegisterRequest>,
 ) -> Result<impl IntoResponse, AuthError> {
+    // Enforce the platform-wide public sign-up toggle before doing any work.
+    // Operators can disable public registration from the platform-admin
+    // settings (`platform.signup_enabled`); until now the flag was stored and
+    // shown to operators but never checked here, so registration proceeded
+    // regardless. Fail closed if the setting can't be read (see `signup_gate`).
+    signup_gate(
+        state
+            .platform_admin_repo
+            .get_platform_settings()
+            .await
+            .map(|s| s.signup_enabled),
+    )?;
+
     // Validate email format
     if !AuthService::validate_email(&req.email) {
         return Err(err_response(
@@ -546,6 +592,49 @@ mod verify_email_consumption_tests {
         assert!(
             outcome.is_err(),
             "a DB failure while consuming the token must be surfaced, not swallowed"
+        );
+        let (status, _) = outcome.unwrap_err();
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+    }
+}
+
+#[cfg(test)]
+mod signup_gate_tests {
+    use super::signup_gate;
+    use axum::http::StatusCode;
+
+    /// Regression: the platform-wide `platform.signup_enabled` toggle was
+    /// stored and surfaced to operators via the platform-admin settings API
+    /// (`GET`/`PATCH /api/v1/platform-admin/settings`) but never *enforced* —
+    /// the `register` handler created accounts regardless, so an operator who
+    /// disabled public sign-up still had open registration (an unenforced
+    /// feature toggle). When the toggle resolves to `false`, registration MUST
+    /// be refused with a 403.
+    #[test]
+    fn disabled_signup_is_rejected() {
+        let outcome = signup_gate(Ok(false));
+        assert!(
+            outcome.is_err(),
+            "registration must be refused when platform.signup_enabled is false"
+        );
+        let (status, _) = outcome.unwrap_err();
+        assert_eq!(status, StatusCode::FORBIDDEN);
+    }
+
+    /// With public sign-up enabled the handler proceeds as before.
+    #[test]
+    fn enabled_signup_proceeds() {
+        assert!(signup_gate(Ok(true)).is_ok());
+    }
+
+    /// A DB failure while reading the toggle must fail closed (surface a 500),
+    /// not silently treat sign-up as enabled.
+    #[test]
+    fn signup_setting_db_error_is_surfaced_not_swallowed() {
+        let outcome = signup_gate(Err(sqlx::Error::PoolClosed));
+        assert!(
+            outcome.is_err(),
+            "a DB failure reading the signup toggle must be surfaced, not treated as enabled"
         );
         let (status, _) = outcome.unwrap_err();
         assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
