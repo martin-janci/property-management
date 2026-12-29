@@ -196,6 +196,8 @@
       "errorMessage": "Bericht konnte nicht veröffentlicht werden. Bitte versuchen Sie es erneut."
     },
     "download": {
+      "successTitle": "Download gestartet",
+      "successMessage": "Ihr Bericht wird in einem neuen Tab geöffnet.",
       "errorTitle": "Download fehlgeschlagen",
       "errorMessage": "Bericht konnte nicht heruntergeladen werden. Bitte versuchen Sie es erneut."
     },

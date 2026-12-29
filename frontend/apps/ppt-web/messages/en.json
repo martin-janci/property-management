@@ -196,6 +196,8 @@
       "errorMessage": "Failed to publish report. Please try again."
     },
     "download": {
+      "successTitle": "Report download started",
+      "successMessage": "Your report is opening in a new tab.",
       "errorTitle": "Failed to download report",
       "errorMessage": "Failed to download report. Please try again."
     },

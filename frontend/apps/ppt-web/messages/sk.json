@@ -196,6 +196,8 @@
       "errorMessage": "Nepodarilo sa zverejniť správu. Skúste to znova."
     },
     "download": {
+      "successTitle": "Sťahovanie spustené",
+      "successMessage": "Správa sa otvára na novej karte.",
       "errorTitle": "Nepodarilo sa stiahnuť správu",
       "errorMessage": "Nepodarilo sa stiahnuť správu. Skúste to znova."
     },

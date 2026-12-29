@@ -196,6 +196,8 @@
       "errorMessage": "Nepodařilo se zveřejnit zprávu. Zkuste to znovu."
     },
     "download": {
+      "successTitle": "Stahování zahájeno",
+      "successMessage": "Zpráva se otevírá na nové kartě.",
       "errorTitle": "Nepodařilo se stáhnout zprávu",
       "errorMessage": "Nepodařilo se stáhnout zprávu. Zkuste to znovu."
     },
