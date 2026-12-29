@@ -4945,6 +4945,29 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-api-core-delay-duration-overflow-before-cap",
+      "branch": "auto-impl/code-review-api-core-delay-duration-over-bfca2ae2",
+      "status": "done",
+      "claimed_at": "2026-12-29T10:31:35Z",
+      "last_updated": "2026-12-29T10:37:21Z",
+      "status_changed_at": "2026-12-29T10:37:21Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=none status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=liveness-duplicate: already fixed on origin/dev (delay.rs saturating_mul + MAX_DELAY_SECONDS guard + 2 tests; commit b19fbb162/PR #3399, resolved by #4290); zero diff vs dev",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "first_open_at": "2026-12-29T10:31:35Z"
+    },
+    {
       "task_id": "code-review-api-core-digest-abandoned-no-terminal-state",
       "branch": "auto-impl/code-review-api-core-digest-abandoned-no-9930eb3a",
       "status": "failed",
@@ -6818,6 +6841,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-21T00:35:09Z"
+    },
+    {
+      "task_id": "code-review-api-core-syndication-stub-never-called",
+      "branch": "auto-impl/code-review-api-core-syndication-stub-ne-4e150cd8",
+      "status": "merged",
+      "claimed_at": "2026-12-29T06:32:32Z",
+      "last_updated": "2026-12-29T10:36:44Z",
+      "status_changed_at": "2026-12-29T10:36:44Z",
+      "pr_number": 4311,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4311",
+      "merged_at": "2026-12-29T10:36:25Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4311 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=wired build_listing_payload into process_syndication_job (rest stale, fixed by #3423/#3684/#4129); IG3 two-commit; fmt+clippy -D green",
+      "reviewer_summary": "verdict=approve head_oid=ffc090a26a056fba3d95eebd714532a24bc7204c note=review-post-blocked-422-own-pr; wires build_listing_payload (genuinely still unwired on dev), valid IG3 test, no hot-path/migration, scope_drift=false code_reuse_warn=none",
+      "last_reviewed_oid": "ffc090a26a056fba3d95eebd714532a24bc7204c",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-29T10:35:11Z"
     },
     {
       "task_id": "code-review-api-core-syndication-worker-missing",
@@ -10644,6 +10689,28 @@
       "merge_attempted_at": "2026-11-21T14:32:22Z"
     },
     {
+      "task_id": "code-review-api-handlers-workflow-import-partial-silent",
+      "branch": "auto-impl/code-review-api-handlers-workflow-import-342e917b",
+      "status": "merged",
+      "claimed_at": "2026-12-29T06:32:32Z",
+      "last_updated": "2026-12-29T10:36:36Z",
+      "status_changed_at": "2026-12-29T10:36:36Z",
+      "pr_number": 4312,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4312",
+      "merged_at": "2026-12-29T10:36:12Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4312 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=rollback+5xx on add_action failure in import_workflow_template; fmt/clippy green, lib 1034/0 incl IG3; CI backend.yml authoritative for DB suites",
+      "reviewer_summary": "verdict=approve head_oid=2a767bd4aa555fbc87c0c49ee5d5e975676b06e2 note=review-post-blocked-422-own-pr; fix-correct-cascade-rollback-ci-green; all-or-nothing workflow import rollback, scope_drift=false code_reuse_warn=none",
+      "last_reviewed_oid": "2a767bd4aa555fbc87c0c49ee5d5e975676b06e2",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-29T10:35:11Z"
+    },
+    {
       "task_id": "code-review-frontend-packages-auth-exp-bypass",
       "branch": "auto-impl/code-review-frontend-packages-auth-exp-b-a928edfd",
       "status": "merged",
@@ -11290,6 +11357,29 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-mobile-rn-dashboard-layout-first-visit-default",
+      "branch": "auto-impl/code-review-mobile-rn-dashboard-layout-f-bbdd2eba",
+      "status": "done",
+      "claimed_at": "2026-12-29T10:31:35Z",
+      "last_updated": "2026-12-29T10:40:01Z",
+      "status_changed_at": "2026-12-29T10:40:01Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=none status=done specialist=react-native scope_drift=false code_reuse_warn=none note=duplicate-already-resolved-by-merged-#3539 (same useDashboardLayout.ts first-visit defect fixed+tested on dev; signal promoted 2026-12-28 without noticing #3539 merged 2026-11-15); no change to land",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "first_open_at": "2026-12-29T10:31:35Z"
     },
     {
       "task_id": "code-review-mobile-rn-date-locale-en-us",
@@ -53775,5 +53865,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-29T10:32:14Z"
+  "archived_at": "2026-12-29T11:11:09Z"
 }

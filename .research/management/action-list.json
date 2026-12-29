@@ -1930,42 +1930,6 @@
       }
     },
     {
-      "id": "code-review-api-core-delay-duration-overflow-before-cap",
-      "action": "api core delay duration overflow before cap",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:56Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-syndication-stub-never-called",
-      "action": "api core syndication stub never called",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:56Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-api-core-voice-facility-contact-fabricated-success",
       "action": "api core voice facility contact fabricated success",
       "owner_role": "pm-backend",
@@ -1978,42 +1942,6 @@
       "first_open_at": "2026-12-28T22:26:56Z",
       "signal_ref": {
         "segment": "api-core",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-handlers-workflow-import-partial-silent",
-      "action": "api handlers workflow import partial silent",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:56Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-mobile-rn-dashboard-layout-first-visit-default",
-      "action": "mobile rn dashboard layout first visit default",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "in-progress",
-      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d mobile-rn score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:56Z",
-      "signal_ref": {
-        "segment": "mobile-rn",
         "score": 2,
         "vector": "bug",
         "generated": ""
