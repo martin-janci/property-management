@@ -11114,6 +11114,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-mobile-offline-4xx-drop",
+      "branch": "auto-impl/code-review-mobile-offline-4xx-drop-6f00b054",
+      "status": "failed",
+      "claimed_at": "2026-12-20T22:32:04Z",
+      "last_updated": "2026-12-29T10:25:53Z",
+      "status_changed_at": "2026-12-29T10:25:53Z",
+      "pr_number": 4245,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4245",
+      "merged_at": null,
+      "specialist": "react-native",
+      "implementer_summary": "pr=4245 status=done specialist=react-native scope_drift=true code_reuse_warn=none note=cascade-drop offline edits when parent CREATE 4xx-rejected; IG3 two-commit TDD proof; VERIFY OK 1476 tests; scope_drift owner-mapping only [dispatcher 2026-12-21: Phase 5.7 respawn round 1 — CI red (frontend 2s-fail + Test Workspace Packages); branch 5 behind dev, likely stale-base; rebase+re-verify] [quarantine SLA: no operator action in 7d; PR #4245 closed (branch preserved), tracking issue #4254]",
+      "reviewer_summary": "verdict=approve cascade-drop logic correct; scope-drift justified; CI green (re-review at 2b37d7a); posted as COMMENT (self-approve blocked) [dispatcher 2026-12-21 12:2x: auto-rebase attempt #1 -> rebased=false; NON-mechanical conflict in frontend/apps/mobile/src/hooks/useOfflineSupport.test.ts (test file, not in mechanical set); stays review, needs implementer/human rebase] [dispatcher 2026-12-21 20:40: auto-rebase attempt #2 -> rebased=false; non-mechanical add/add conflict in useOfflineSupport.test.ts (two distinct it() cases, test logic outside mechanical set); needs implementer/human rebase; note #4249 also touches this test file] [dispatcher 2026-12-22: auto-rebase attempt #3 -> rebased=false; non-mechanical add/add conflict in useOfflineSupport.test.ts (test file, not in mechanical set); rebase_attempts=3 exhausted -> next run escalates to quarantine + needs-human-review + from-stalled-pr issue] [dispatcher 2026-12-22: 3rd mechanical rebase confirmed non-mechanical test conflict; quarantined + needs-human-review label + from-stalled-pr issue #4254]",
+      "last_reviewed_oid": "2b37d7a773ecc80f173ab4c7dba2a5d14e2d98ce",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 3,
+      "reclaim_attempts": 0,
+      "fix_rounds": 1,
+      "merge_attempted_at": null,
+      "quarantined_at": "2026-12-22T08:37:03Z",
+      "quarantine_reason": "rebase_attempts=3 exhausted; non-mechanical conflict in frontend/apps/mobile/src/hooks/useOfflineSupport.test.ts — needs manual rebase (issue #4254)"
+    },
+    {
       "task_id": "code-review-mobile-rn-alert-hardcoded-en",
       "branch": "auto-impl/code-review-mobile-rn-alert-hardcoded-en-5fd874e9",
       "status": "merged",
@@ -53751,5 +53775,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-29T06:39:01Z"
+  "archived_at": "2026-12-29T10:32:14Z"
 }
