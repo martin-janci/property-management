@@ -2593,11 +2593,13 @@
         "reportsDesc": "Eredménykimutatás, mérleg és pénzforgalom"
       },
       "loadFailed": "A pénzügyi irányítópult betöltése sikertelen",
-      "retry": "Újrapróbálás"
+      "retry": "Újrapróbálás",
+      "loading": "Pénzügyi irányítópult betöltése…"
     },
     "invoiceChart": {
       "title": "Számlák állapota",
-      "empty": "Még nincsenek számlák"
+      "empty": "Még nincsenek számlák",
+      "loading": "Számlaállapot betöltése…"
     },
     "recentPayments": {
       "empty": "Nincsenek friss befizetések",

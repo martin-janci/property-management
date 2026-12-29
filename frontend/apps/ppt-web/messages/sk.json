@@ -2666,11 +2666,13 @@
         "reportsDesc": "Výkaz ziskov a strát, súvaha a peňažné toky"
       },
       "loadFailed": "Nepodarilo sa načítať finančný prehľad",
-      "retry": "Skúsiť znova"
+      "retry": "Skúsiť znova",
+      "loading": "Načítava sa finančný prehľad…"
     },
     "invoiceChart": {
       "title": "Stav faktúr",
-      "empty": "Zatiaľ žiadne faktúry"
+      "empty": "Zatiaľ žiadne faktúry",
+      "loading": "Načítava sa stav faktúr…"
     },
     "recentPayments": {
       "empty": "Žiadne nedávne platby",

@@ -12,6 +12,12 @@ interface InvoiceStatusChartProps {
     overdue: number;
     paid: number;
   };
+  /**
+   * While true the counts are still being fetched. Render a skeleton instead of
+   * the zero-total "empty" state, so a loading chart is not mistaken for an
+   * organization that genuinely has no invoices.
+   */
+  isLoading?: boolean;
 }
 
 const STATUS_COLORS: Record<string, string> = {
@@ -21,9 +27,32 @@ const STATUS_COLORS: Record<string, string> = {
   paid: 'bg-green-500',
 };
 
-export function InvoiceStatusChart({ data }: InvoiceStatusChartProps) {
+export function InvoiceStatusChart({ data, isLoading = false }: InvoiceStatusChartProps) {
   const { t, i18n } = useTranslation();
   const total = data.draft + data.sent + data.overdue + data.paid;
+
+  if (isLoading) {
+    return (
+      <div className="bg-white rounded-lg shadow p-6">
+        <h3 className="text-lg font-medium text-gray-900 mb-4">
+          {t('financial.invoiceChart.title')}
+        </h3>
+        <div
+          className="animate-pulse space-y-4"
+          role="status"
+          aria-live="polite"
+          aria-label={t('financial.invoiceChart.loading')}
+        >
+          <div className="h-8 bg-gray-200 rounded-lg" />
+          <div className="grid grid-cols-2 gap-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-4 bg-gray-200 rounded" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (total === 0) {
     return (

@@ -2641,11 +2641,13 @@
         "reportsDesc": "Rachunek zysków i strat, bilans i przepływy pieniężne"
       },
       "loadFailed": "Nie udało się wczytać pulpitu finansowego",
-      "retry": "Spróbuj ponownie"
+      "retry": "Spróbuj ponownie",
+      "loading": "Wczytywanie pulpitu finansowego…"
     },
     "invoiceChart": {
       "title": "Status faktur",
-      "empty": "Brak faktur"
+      "empty": "Brak faktur",
+      "loading": "Wczytywanie statusu faktur…"
     },
     "recentPayments": {
       "empty": "Brak ostatnich płatności",

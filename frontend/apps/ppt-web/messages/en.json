@@ -2593,11 +2593,13 @@
         "reportsDesc": "Income statement, balance sheet and cash flow"
       },
       "loadFailed": "Failed to load the financial dashboard",
-      "retry": "Retry"
+      "retry": "Retry",
+      "loading": "Loading financial dashboard…"
     },
     "invoiceChart": {
       "title": "Invoice Status",
-      "empty": "No invoices yet"
+      "empty": "No invoices yet",
+      "loading": "Loading invoice status…"
     },
     "recentPayments": {
       "empty": "No recent payments",
