@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-28T22:30:01Z",
+  "archived_at": "2026-12-29T00:33:47Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -8445,6 +8445,31 @@
       }
     },
     {
+      "id": "code-review-api-handlers-financial-f64-money",
+      "action": "api handlers financial f64 money",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug) | gc1-reconcile 2026-12-29T00:25:22Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T16:37:30Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4302,
+        "merged_at": "2026-12-28T22:39:41Z",
+        "at": "2026-12-29T00:25:22Z"
+      }
+    },
+    {
       "id": "code-review-api-handlers-gdpr-raw-db-error-leak",
       "action": "api handlers gdpr raw db error leak",
       "owner_role": "pm-security",
@@ -8694,6 +8719,31 @@
       }
     },
     {
+      "id": "code-review-api-handlers-list-limit-unclamped",
+      "action": "api handlers list limit unclamped",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug) | gc1-reconcile 2026-12-29T00:25:22Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T16:37:30Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4303,
+        "merged_at": "2026-12-28T22:39:48Z",
+        "at": "2026-12-29T00:25:22Z"
+      }
+    },
+    {
       "id": "code-review-api-handlers-listing-detail-photos-silent-drop",
       "action": "api-server listing-detail silently drops photos on serialization edge case",
       "owner_role": "pm-backend",
@@ -8714,6 +8764,31 @@
         "commit": "a8eb7f48e4c6dbfc7fca8dd32c9f9ecf1c97644c",
         "subject": "code-review-api-handlers-listing-detail-photos-silent-drop: surface photo-fetch failures in get_listing (#3279)",
         "at": "2026-11-04T14:28:07Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-listings-detail-photos-swallow",
+      "action": "api handlers listings detail photos swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug) | gc1-reconcile 2026-12-29T00:25:22Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T16:37:30Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T00:25:22Z"
       }
     },
     {
@@ -43893,6 +43968,27 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-21T10:24:26Z"
+      }
+    },
+    {
+      "id": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry2",
+      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch) — verify required CI contexts are green, then let auto-approve-pr.yml merge them [retry 2/2 of failed pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-21T08:35:05Z) | gc1-reconcile 2026-12-29T00:25:22Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:55Z",
+      "retry_of": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-29T00:25:22Z"
       }
     },
     {

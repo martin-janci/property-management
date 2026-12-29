@@ -1914,60 +1914,6 @@
       }
     },
     {
-      "id": "code-review-api-handlers-financial-f64-money",
-      "action": "api handlers financial f64 money",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-handlers-list-limit-unclamped",
-      "action": "api handlers list limit unclamped",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-handlers-listings-detail-photos-swallow",
-      "action": "api handlers listings detail photos swallow",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-28T16:37:30Z (tier1d api-handlers score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T16:37:30Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-api-handlers-marketplace-limit-no-cap",
       "action": "api handlers marketplace limit no cap",
       "owner_role": "pm-backend",
@@ -2125,34 +2071,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-createdispute-fake-submit-retry1",
-      "action": "[RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] ppt web ui createdispute fake submit [retry 1/2 of failed code-review-ppt-web-ui-createdispute-fake-submit]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=code-review-ppt-web-ui-createdispute-fake-submit reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:55Z",
-      "retry_of": "code-review-ppt-web-ui-createdispute-fake-submit",
-      "retry_round": 1
-    },
-    {
-      "id": "code-review-ppt-web-ui-disputedetail-i18n-gap-retry1",
-      "action": "[RECONCILED-DROP: already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)] ppt web ui disputedetail i18n gap [retry 1/2 of failed code-review-ppt-web-ui-disputedetail-i18n-gap]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=code-review-ppt-web-ui-disputedetail-i18n-gap reason=failed-no-pr cooldown_ok newest_failure=2026-12-19T02:46:00Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:55Z",
-      "retry_of": "code-review-ppt-web-ui-disputedetail-i18n-gap",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-mobile-alert-i18n-gap-retry1",
       "action": "mobile alert i18n gap [retry 1/2 of failed code-review-mobile-alert-i18n-gap]",
       "owner_role": "pm-backend",
@@ -2193,20 +2111,6 @@
       "first_open_at": "2026-12-28T22:26:55Z",
       "retry_of": "stalled-review-pr-4036",
       "retry_round": 1
-    },
-    {
-      "id": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry2",
-      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch) — verify required CI contexts are green, then let auto-approve-pr.yml merge them [retry 2/2 of failed pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
-      "owner_role": "pm-devops",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-28T22:26:55Z (retry_of=pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-21T08:35:05Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-28T22:26:55Z",
-      "retry_of": "pm-devops-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
-      "retry_round": 2
     },
     {
       "id": "code-review-api-core-delay-duration-overflow-before-cap",
