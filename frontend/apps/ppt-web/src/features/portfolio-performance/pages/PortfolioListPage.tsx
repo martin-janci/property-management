@@ -2,6 +2,7 @@
 import { type PerformancePortfolio, usePortfolios } from '@ppt/api-client';
 import type React from 'react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getErrorMessage } from '../../../lib/api';
 import { PortfolioCard } from '../components';
 
@@ -37,6 +38,7 @@ export const PortfolioListPage: React.FC<PortfolioListPageProps> = ({
   onSelectPortfolio,
   onCreatePortfolio,
 }) => {
+  const { t } = useTranslation();
   const [showInactive, setShowInactive] = useState(false);
   // Always fetch the full set; the "show inactive" toggle filters client-side
   // so switching it never triggers a refetch.
@@ -71,34 +73,32 @@ export const PortfolioListPage: React.FC<PortfolioListPageProps> = ({
       {/* Header */}
       <div className="flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Investment Portfolios</h1>
-          <p className="text-sm text-gray-500">
-            Manage and analyze your property investment portfolios
-          </p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('portfolio.list.title')}</h1>
+          <p className="text-sm text-gray-500">{t('portfolio.list.subtitle')}</p>
         </div>
         <button
           type="button"
           onClick={onCreatePortfolio}
           className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
         >
-          Create Portfolio
+          {t('portfolio.list.createPortfolio')}
         </button>
       </div>
 
       {portfoliosQuery.isLoading ? (
         <div className="flex items-center justify-center py-24 text-sm text-gray-500">
-          Loading portfolios…
+          {t('portfolio.list.loading')}
         </div>
       ) : portfoliosQuery.isError ? (
         <div className="rounded-lg border border-red-200 bg-red-50 p-6">
-          <h2 className="text-sm font-semibold text-red-800">Failed to load portfolios</h2>
+          <h2 className="text-sm font-semibold text-red-800">{t('portfolio.list.loadError')}</h2>
           <p className="mt-1 text-sm text-red-700">{getErrorMessage(portfoliosQuery.error)}</p>
           <button
             type="button"
             onClick={() => portfoliosQuery.refetch()}
             className="mt-4 px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-md hover:bg-red-700"
           >
-            Retry
+            {t('portfolio.list.retry')}
           </button>
         </div>
       ) : (
@@ -106,30 +106,30 @@ export const PortfolioListPage: React.FC<PortfolioListPageProps> = ({
           {/* Summary Stats */}
           <div className="bg-white rounded-lg shadow-md p-6">
             <h2 className="text-sm font-medium text-gray-500 mb-4">
-              Total Holdings (Active Portfolios)
+              {t('portfolio.list.totalHoldings')}
             </h2>
             <div className="grid grid-cols-4 gap-6">
               <div>
                 <p className="text-2xl font-bold text-gray-900">
                   {filteredPortfolios.filter((p) => p.isActive).length}
                 </p>
-                <p className="text-sm text-gray-500">Active Portfolios</p>
+                <p className="text-sm text-gray-500">{t('portfolio.list.activePortfolios')}</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">
                   {formatCurrency(totalStats.totalValue)}
                 </p>
-                <p className="text-sm text-gray-500">Total Value</p>
+                <p className="text-sm text-gray-500">{t('portfolio.list.totalValue')}</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-green-600">
                   {formatCurrency(totalStats.totalEquity)}
                 </p>
-                <p className="text-sm text-gray-500">Total Equity</p>
+                <p className="text-sm text-gray-500">{t('portfolio.list.totalEquity')}</p>
               </div>
               <div>
                 <p className="text-2xl font-bold text-gray-900">{totalStats.propertyCount}</p>
-                <p className="text-sm text-gray-500">Total Properties</p>
+                <p className="text-sm text-gray-500">{t('portfolio.list.totalProperties')}</p>
               </div>
             </div>
           </div>
@@ -143,7 +143,7 @@ export const PortfolioListPage: React.FC<PortfolioListPageProps> = ({
                 onChange={(e) => setShowInactive(e.target.checked)}
                 className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
               />
-              <span className="ml-2 text-sm text-gray-600">Show inactive portfolios</span>
+              <span className="ml-2 text-sm text-gray-600">{t('portfolio.list.showInactive')}</span>
             </label>
           </div>
 
@@ -173,17 +173,17 @@ export const PortfolioListPage: React.FC<PortfolioListPageProps> = ({
                   d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                 />
               </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No portfolios</h3>
-              <p className="mt-1 text-sm text-gray-500">
-                Get started by creating your first investment portfolio.
-              </p>
+              <h3 className="mt-2 text-sm font-medium text-gray-900">
+                {t('portfolio.list.emptyTitle')}
+              </h3>
+              <p className="mt-1 text-sm text-gray-500">{t('portfolio.list.emptyDetail')}</p>
               <div className="mt-6">
                 <button
                   type="button"
                   onClick={onCreatePortfolio}
                   className="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700"
                 >
-                  Create Portfolio
+                  {t('portfolio.list.createPortfolio')}
                 </button>
               </div>
             </div>

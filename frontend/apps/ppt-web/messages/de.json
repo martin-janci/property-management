@@ -8861,6 +8861,22 @@
     }
   },
   "portfolio": {
+    "list": {
+      "title": "Investmentportfolios",
+      "subtitle": "Verwalten und analysieren Sie Ihre Immobilien-Investmentportfolios",
+      "createPortfolio": "Portfolio erstellen",
+      "loading": "Portfolios werden geladen…",
+      "loadError": "Portfolios konnten nicht geladen werden",
+      "retry": "Erneut versuchen",
+      "totalHoldings": "Gesamtbestand (aktive Portfolios)",
+      "activePortfolios": "Aktive Portfolios",
+      "totalValue": "Gesamtwert",
+      "totalEquity": "Gesamtes Eigenkapital",
+      "totalProperties": "Immobilien gesamt",
+      "showInactive": "Inaktive Portfolios anzeigen",
+      "emptyTitle": "Keine Portfolios",
+      "emptyDetail": "Erstellen Sie zunächst Ihr erstes Investmentportfolio."
+    },
     "dashboard": {
       "title": "Portfolio-Dashboard",
       "meta": "Portfolio-ID: {{portfolioId}} | Stand: {{asOfDate}}",

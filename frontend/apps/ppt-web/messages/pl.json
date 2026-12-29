@@ -9033,6 +9033,22 @@
     }
   },
   "portfolio": {
+    "list": {
+      "title": "Portfele inwestycyjne",
+      "subtitle": "Zarządzaj i analizuj swoje portfele inwestycji w nieruchomości",
+      "createPortfolio": "Utwórz portfel",
+      "loading": "Ładowanie portfeli…",
+      "loadError": "Nie udało się załadować portfeli",
+      "retry": "Spróbuj ponownie",
+      "totalHoldings": "Łączne aktywa (aktywne portfele)",
+      "activePortfolios": "Aktywne portfele",
+      "totalValue": "Wartość całkowita",
+      "totalEquity": "Kapitał własny ogółem",
+      "totalProperties": "Łączna liczba nieruchomości",
+      "showInactive": "Pokaż nieaktywne portfele",
+      "emptyTitle": "Brak portfeli",
+      "emptyDetail": "Zacznij od utworzenia pierwszego portfela inwestycyjnego."
+    },
     "dashboard": {
       "title": "Panel portfela",
       "meta": "ID portfela: {{portfolioId}} | Na dzień: {{asOfDate}}",
