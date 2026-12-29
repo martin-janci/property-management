@@ -91,6 +91,41 @@ pub(super) fn invalid_redirect_uri_response(
     )
 }
 
+/// Map an OAuth error the PM identity provider returns on the callback redirect
+/// (`/api/v1/sso/callback?error=...&error_description=...`) into a sanitized
+/// `400` client response under the stable `sso_authorization_failed` code.
+///
+/// SECURITY: both `error` and `error_description` arrive as query parameters on
+/// the callback URL the browser follows, so they are entirely upstream-/
+/// attacker-controlled free text. Reflecting them verbatim into the client body
+/// (the previous behaviour) leaked provider-internal detail — the PM
+/// `error_description` can carry issuer/endpoint/client-config hints — and
+/// turned the unauthenticated callback into a reflected-content vector (an
+/// attacker can craft a callback link with any `error_description`). We log the
+/// raw upstream pair server-side so operators can still diagnose the provider
+/// rejection, and return only a fixed, generic message to the caller — the same
+/// log-then-generic policy the rest of the callback uses via
+/// [`sso_callback_sanitized_error`]. An upstream rejection is a client/upstream
+/// fault, not a server fault, so it logs at `warn!` (not `error!`).
+pub(super) fn sso_callback_upstream_oauth_error(
+    error: &str,
+    error_description: Option<&str>,
+) -> (StatusCode, Json<SsoError>) {
+    tracing::warn!(
+        upstream_error = %error,
+        upstream_error_description = error_description.unwrap_or(""),
+        code = "sso_authorization_failed",
+        "SSO callback: PM identity provider returned an OAuth error"
+    );
+    (
+        StatusCode::BAD_REQUEST,
+        Json(SsoError::new(
+            "sso_authorization_failed",
+            "Sign-in with the identity provider failed. Please try again.",
+        )),
+    )
+}
+
 /// Classify whether a PM OAuth/SSO call failure means the PM identity provider
 /// was *unreachable* — the TCP connect was refused, DNS/TLS failed, or the
 /// connect-/request-timeout fired — as opposed to PM actively *rejecting* the

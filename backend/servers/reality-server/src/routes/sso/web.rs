@@ -25,6 +25,7 @@ use super::cookies::{
 };
 use super::errors::{
     invalid_redirect_uri_response, sso_callback_internal_error, sso_callback_pm_call_error,
+    sso_callback_upstream_oauth_error,
 };
 use super::pm_client::{
     exchange_code_for_tokens, generate_code_challenge, generate_code_verifier, get_user_info,
@@ -209,14 +210,16 @@ pub async fn sso_callback(
     headers: axum::http::HeaderMap,
     Query(params): Query<SsoCallbackQuery>,
 ) -> Result<impl IntoResponse, (StatusCode, Json<SsoError>)> {
-    // Check for OAuth errors
+    // Check for OAuth errors returned by PM on the callback redirect.
+    //
+    // SECURITY: `error` / `error_description` are upstream-/attacker-controlled
+    // query params on the callback URL — never reflect them into the client body.
+    // Log the raw pair server-side and return only a fixed, generic message
+    // (log-then-generic convention, see `sso_callback_upstream_oauth_error`).
     if let Some(error) = params.error {
-        return Err((
-            StatusCode::BAD_REQUEST,
-            Json(SsoError {
-                error,
-                error_description: params.error_description,
-            }),
+        return Err(sso_callback_upstream_oauth_error(
+            &error,
+            params.error_description.as_deref(),
         ));
     }
 
