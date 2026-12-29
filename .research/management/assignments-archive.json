@@ -17184,6 +17184,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-core-rentals-noop-action-handlers",
+      "branch": "auto-impl/code-review-ppt-web-core-rentals-noop-ac-28fa5422",
+      "status": "merged",
+      "claimed_at": "2026-12-29T16:33:57Z",
+      "last_updated": "2026-12-29T17:31:57Z",
+      "status_changed_at": "2026-12-29T17:31:57Z",
+      "pr_number": 4324,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4324",
+      "merged_at": "2026-12-29T17:31:20Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4324 status=done specialist=react-web scope_drift=true note=hid dead BookingCard actions (mirror #4317); verify green",
+      "reviewer_summary": "verdict=approve note=booking-actions-gated-on-handlers;no-behaviour-change-wired-callsites;tests-cover-both-paths;CI-green",
+      "last_reviewed_oid": "0d2290cb2e57a01f0ba23d9ca0980b19d088f4a6",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-core-rentals-noop-actions",
       "branch": "auto-impl/code-review-ppt-web-core-rentals-noop-ac-d08a7b2a",
       "status": "merged",
@@ -20071,6 +20093,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-documents-i18n-hardcoded",
+      "branch": "auto-impl/code-review-ppt-web-ui-documents-i18n-ha-364ebd5d",
+      "status": "merged",
+      "claimed_at": "2026-12-29T16:33:57Z",
+      "last_updated": "2026-12-29T17:31:57Z",
+      "status_changed_at": "2026-12-29T17:31:57Z",
+      "pr_number": 4321,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4321",
+      "merged_at": "2026-12-29T17:30:29Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4321 status=done specialist=react-web scope_drift=true note=DocumentSignaturePanel formatDateTime threads i18n.language; +de-DE test; verify green",
+      "reviewer_summary": "verdict=approve note=i18n-locale-threaded-correctly-matches-feature-pattern+de-DE-regression-test;CI-green",
+      "last_reviewed_oid": "2569212d7a9cd3adbc135d3cdb816182560220f2",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-documents-toast-hardcoded-mixed-locale",
       "branch": "auto-impl/code-review-ppt-web-ui-documents-toast-h-b3cc3091",
       "status": "merged",
@@ -21185,6 +21229,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-hardcoded-en-us-locale",
+      "branch": "auto-impl/code-review-ppt-web-ui-hardcoded-en-us-l-249ea0f0",
+      "status": "merged",
+      "claimed_at": "2026-12-29T16:33:57Z",
+      "last_updated": "2026-12-29T17:31:57Z",
+      "status_changed_at": "2026-12-29T17:31:57Z",
+      "pr_number": 4322,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4322",
+      "merged_at": "2026-12-29T17:30:33Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4322 status=done specialist=react-web scope_drift=true note=6 formatters routed through getActiveLocale(); TDD split; verify green",
+      "reviewer_summary": "verdict=approve note=clean-locale-fix-all-6-files-import-getActiveLocale-CI-green",
+      "last_reviewed_oid": "fdd7d0fc1d29768bf606e84582a113f866a597ad",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-invitations-date-locale-ignored",
       "branch": "auto-impl/code-review-ppt-web-ui-invitations-date-ae14a6a6",
       "status": "merged",
@@ -21893,6 +21959,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-24T00:33:46Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-moderation-prompt-cast-unvalidated",
+      "branch": "auto-impl/code-review-ppt-web-ui-moderation-prompt-c4299002",
+      "status": "merged",
+      "claimed_at": "2026-12-29T16:33:57Z",
+      "last_updated": "2026-12-29T17:31:57Z",
+      "status_changed_at": "2026-12-29T17:31:57Z",
+      "pr_number": 4323,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4323",
+      "merged_at": "2026-12-29T17:30:37Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4323 status=done specialist=react-web scope_drift=true note=isAmlReviewDecision guard before union cast (mirror #4319); verify green",
+      "reviewer_summary": "verdict=approve note=aml-decision-guard-correct-mirrors-#4319-ci-green",
+      "last_reviewed_oid": "e48668c4bd47c7d09d2ff11e53af754f7c2220e7",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-ppt-web-ui-moderation-prompt-unvalidated",
@@ -30141,6 +30229,28 @@
       "merge_attempted_at": null,
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "code-review-reality-web-pricealert-mut-noerr-retry1",
+      "branch": "auto-impl/code-review-reality-web-pricealert-mut-n-e2c877fd",
+      "status": "done",
+      "claimed_at": "2026-12-29T16:33:57Z",
+      "last_updated": "2026-12-29T17:25:53Z",
+      "status_changed_at": "2026-12-29T17:25:53Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "reality-web-frontend",
+      "implementer_summary": "pr=none status=done; already resolved in dev (dup of #3021/#2890/#3921); no actionable change",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-reality-web-pricealerts-raw-err-log",
@@ -54237,5 +54347,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-29T16:31:08Z"
+  "archived_at": "2026-12-29T17:32:15Z"
 }

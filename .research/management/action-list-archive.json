@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-29T16:34:04Z",
+  "archived_at": "2026-12-29T17:32:55Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -17193,6 +17193,26 @@
       "archived_at": "2026-12-29T06:40:50Z"
     },
     {
+      "id": "code-review-ppt-web-core-rentals-noop-action-handlers",
+      "action": "ppt web core rentals noop action handlers",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-29T17:32:55Z",
+      "merge_reconciled": "merged via PR #4324 on dev 2026-12-29T17:32:55Z"
+    },
+    {
       "id": "code-review-ppt-web-core-rentals-noop-actions",
       "action": "ppt web core rentals noop actions",
       "owner_role": "pm-backend",
@@ -19963,6 +19983,26 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-documents-i18n-hardcoded",
+      "action": "ppt web ui documents i18n hardcoded",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T12:29:32Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T12:29:32Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-29T17:32:55Z",
+      "merge_reconciled": "merged via PR #4321 on dev 2026-12-29T17:32:55Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-documents-toast-hardcoded-mixed-locale",
       "action": "ppt web ui documents toast hardcoded mixed locale",
       "owner_role": "pm-tech-lead",
@@ -21015,6 +21055,26 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-hardcoded-en-us-locale",
+      "action": "ppt web ui hardcoded en us locale",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T12:29:32Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T12:29:32Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-29T17:32:55Z",
+      "merge_reconciled": "merged via PR #4322 on dev 2026-12-29T17:32:55Z"
+    },
+    {
       "id": "code-review-ppt-web-ui-invoice-empty-items",
       "action": "ppt web ui invoice empty items",
       "owner_role": "pm-backend",
@@ -21735,6 +21795,26 @@
         "merged_at": "2026-11-24T00:35:26Z",
         "at": "2026-11-24T00:39:24Z"
       }
+    },
+    {
+      "id": "code-review-ppt-web-ui-moderation-prompt-cast-unvalidated",
+      "action": "ppt web ui moderation prompt cast unvalidated",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T12:29:32Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T12:29:32Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-29T17:32:55Z",
+      "merge_reconciled": "merged via PR #4323 on dev 2026-12-29T17:32:55Z"
     },
     {
       "id": "code-review-ppt-web-ui-moderation-prompt-unvalidated",
@@ -29876,6 +29956,21 @@
         "merged_at": null,
         "at": "2026-12-22T08:27:08Z"
       }
+    },
+    {
+      "id": "code-review-reality-web-pricealert-mut-noerr-retry1",
+      "action": "[DUP-OF #3021/#2890/#3921: already resolved in dev] reality web pricealert mut noerr [retry 1/2 of failed code-review-reality-web-pricealert-mut-noerr]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-29T12:29:32Z (retry_of=code-review-reality-web-pricealert-mut-noerr reason=failed-no-pr cooldown_ok newest_failure=2026-12-22T06:39:50Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T12:29:32Z",
+      "retry_of": "code-review-reality-web-pricealert-mut-noerr",
+      "retry_round": 1,
+      "last_updated": "2026-12-29T17:25:53Z"
     },
     {
       "id": "code-review-reality-web-pricealerts-raw-err-log",
