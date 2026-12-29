@@ -51,18 +51,18 @@
     {
       "task_id": "code-review-ppt-web-ui-content-mod-unvalidated-prompt-cast",
       "branch": "auto-impl/code-review-ppt-web-ui-content-mod-unval-b8d0e586",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-29T14:30:50Z",
-      "last_updated": "2026-12-29T14:30:50Z",
-      "status_changed_at": "2026-12-29T14:30:50Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-29T14:48:40Z",
+      "status_changed_at": "2026-12-29T14:48:40Z",
+      "pr_number": 4319,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4319",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=4319 status=done specialist=react-web scope_drift=true code_reuse_warn=none note=replaced unchecked e.target.value as AppealDecision cast in DecideAppealDialog with isAppealDecision runtime guard; IG3 red->green; VERIFY OK",
+      "reviewer_summary": "verdict=approve note=guard-mirrors-sibling-only-in-union-sets-state;test-genuine-red-green;scope-drift-benign-2-ppt-web-compliance-files",
+      "last_reviewed_oid": "8ed2d30a41483743bc520e5f4010f7ed4428e552",
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -73,5 +73,5 @@
       "quarantine_reason": null
     }
   ],
-  "generated": "2026-12-29T14:40:11Z"
+  "generated": "2026-12-29T14:48:40Z"
 }
