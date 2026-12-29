@@ -116,6 +116,22 @@ describe('DsaReportsPage feedback', () => {
     expect(screen.getByText('Failed to publish report. Please try again.')).toBeInTheDocument();
   });
 
+  it('shows a success toast (not window.alert) when a download succeeds', () => {
+    // Simulate the download mutation resolving successfully.
+    downloadMutate.mockImplementation((_id: string, opts?: { onSuccess?: () => void }) => {
+      opts?.onSuccess?.();
+    });
+
+    renderPage();
+    clickDownload();
+
+    expect(downloadMutate).toHaveBeenCalledWith('report-1', expect.any(Object));
+    expect(alertSpy).not.toHaveBeenCalled();
+    // Localized success toast copy (dsa.download.successTitle / successMessage).
+    expect(screen.getByText('Report download started')).toBeInTheDocument();
+    expect(screen.getByText('Your report is opening in a new tab.')).toBeInTheDocument();
+  });
+
   it('shows an error toast (not window.alert) when a download fails', () => {
     downloadMutate.mockImplementation((_id: string, opts?: { onError?: (err: Error) => void }) => {
       opts?.onError?.(new Error('boom'));
