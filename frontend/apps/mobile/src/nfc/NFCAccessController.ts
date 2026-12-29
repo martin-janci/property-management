@@ -421,7 +421,7 @@ export class NFCAccessController {
     const passData: WalletPass = {
       // passTypeIdentifier must be configured in Apple Developer Portal
       // and match the provisioning profile. See docs/ios-wallet-setup.md
-      passTypeIdentifier: 'pass.bit.two.three.ppt.access',
+      passTypeIdentifier: 'pass.three.two.bit.ppt.access',
       serialNumber: credential.id,
       description: t('wallet.passDescription', { building: credential.buildingName }),
       organizationName: 'Property Management',
