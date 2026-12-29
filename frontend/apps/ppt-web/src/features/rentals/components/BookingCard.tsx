@@ -78,6 +78,17 @@ export function BookingCard({
   const canCheckIn = booking.status === 'confirmed' && !isPast;
   const canCheckOut = booking.status === 'checked_in';
   const canCancel = ['pending', 'confirmed'].includes(booking.status);
+  const canEdit = !isPast && booking.status !== 'cancelled';
+  // Render the actions footer only when at least one action is actually
+  // handled by the host, so we never show a button wired to an undefined
+  // callback.
+  const hasActions = Boolean(
+    onView ||
+      (onCheckIn && canCheckIn) ||
+      (onCheckOut && canCheckOut) ||
+      (onEdit && canEdit) ||
+      (onCancel && canCancel)
+  );
 
   return (
     <div className="bg-white rounded-lg shadow overflow-hidden hover:shadow-md transition-shadow">
@@ -177,83 +188,93 @@ export function BookingCard({
         )}
       </div>
 
-      {/* Actions */}
-      <div className="px-4 py-3 bg-gray-50 border-t flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => onView?.(booking.id)}
-          className="text-sm text-blue-600 hover:text-blue-800 font-medium"
-        >
-          {t('common.view')}
-        </button>
-        <div className="flex items-center gap-2">
-          {canCheckIn && (
+      {/* Actions — only render an action the host page actually handles.
+          Every handler is optional, so a button bound to an undefined
+          callback (the View control, or a status-gated Check In / Check Out
+          whose handler the host did not supply) would otherwise be a dead
+          no-op; hide it instead, and drop the footer when nothing is
+          handled. */}
+      {hasActions && (
+        <div className="px-4 py-3 bg-gray-50 border-t flex items-center justify-between">
+          {onView ? (
             <button
               type="button"
-              onClick={() => onCheckIn?.(booking.id)}
-              className="px-3 py-1 text-sm bg-green-600 text-white rounded-md hover:bg-green-700"
+              onClick={() => onView(booking.id)}
+              className="text-sm text-blue-600 hover:text-blue-800 font-medium"
             >
-              {t('rentals.checkIn')}
+              {t('common.view')}
             </button>
+          ) : (
+            <span />
           )}
-          {canCheckOut && (
-            <button
-              type="button"
-              onClick={() => onCheckOut?.(booking.id)}
-              className="px-3 py-1 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700"
-            >
-              {t('rentals.checkOut')}
-            </button>
-          )}
-          {/* Only offer actions the host page actually handles. */}
-          {onEdit && !isPast && booking.status !== 'cancelled' && (
-            <button
-              type="button"
-              onClick={() => onEdit(booking.id)}
-              className="p-1 text-gray-400 hover:text-gray-600"
-              title={t('common.edit')}
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
+          <div className="flex items-center gap-2">
+            {onCheckIn && canCheckIn && (
+              <button
+                type="button"
+                onClick={() => onCheckIn(booking.id)}
+                className="px-3 py-1 text-sm bg-green-600 text-white rounded-md hover:bg-green-700"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
-                />
-              </svg>
-            </button>
-          )}
-          {onCancel && canCancel && (
-            <button
-              type="button"
-              onClick={() => onCancel(booking.id)}
-              className="p-1 text-gray-400 hover:text-red-600"
-              title={t('common.cancel')}
-            >
-              <svg
-                className="w-5 h-5"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                aria-hidden="true"
+                {t('rentals.checkIn')}
+              </button>
+            )}
+            {onCheckOut && canCheckOut && (
+              <button
+                type="button"
+                onClick={() => onCheckOut(booking.id)}
+                className="px-3 py-1 text-sm bg-blue-600 text-white rounded-md hover:bg-blue-700"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          )}
+                {t('rentals.checkOut')}
+              </button>
+            )}
+            {onEdit && canEdit && (
+              <button
+                type="button"
+                onClick={() => onEdit(booking.id)}
+                className="p-1 text-gray-400 hover:text-gray-600"
+                title={t('common.edit')}
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                  />
+                </svg>
+              </button>
+            )}
+            {onCancel && canCancel && (
+              <button
+                type="button"
+                onClick={() => onCancel(booking.id)}
+                className="p-1 text-gray-400 hover:text-red-600"
+                title={t('common.cancel')}
+              >
+                <svg
+                  className="w-5 h-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  aria-hidden="true"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }
