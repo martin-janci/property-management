@@ -935,4 +935,32 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn import_action_insert_failure_is_not_swallowed_at_warn() {
+        // Code-review finding (partial-import silent failure): the "Add actions"
+        // loop in `import_workflow_template` used
+        // `if let Err(e) = ...add_action(...) { tracing::warn!(...); }`, so a
+        // failed insert was logged at `warn` and the loop continued. The import
+        // then returned `201 Created` for a workflow missing one or more actions
+        // — a silently broken automation the caller believes fully imported. A
+        // failed action insert must now roll back the partial workflow and
+        // surface a 5xx. Source-level guard so warn-and-continue can't be
+        // reintroduced: no add-action failure may be logged at `warn` level.
+        let src = include_str!("workflows.rs");
+        for (idx, line) in src.lines().enumerate() {
+            // Strip line comments so the doc paragraph above doesn't self-match.
+            let code = line.split("//").next().unwrap_or("");
+            let lowered = code.to_ascii_lowercase();
+            if lowered.contains("tracing::warn!") && lowered.contains("add action") {
+                panic!(
+                    "line {}: an add-action failure is logged at warn level — a \
+                     failed insert during template import must be surfaced (roll \
+                     back + 5xx), not warned-and-continued: {}",
+                    idx + 1,
+                    line.trim()
+                );
+            }
+        }
+    }
 }
