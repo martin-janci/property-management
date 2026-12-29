@@ -14,6 +14,7 @@ import {
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppState } from 'react-native';
 import { apiRequest, onAccessTokenRefreshed, onSessionExpired } from '../hooks/useApi';
 import { feedbackManager } from '../onboarding/FeedbackManager';
 import { getRegisteredPushToken, rememberRegisteredPushToken } from '../services/pushTokenRegistry';
@@ -37,6 +38,24 @@ const BIOMETRIC_ENABLED_KEY = 'ppt_biometric_enabled';
 // so a restored session refreshes it proactively instead of handing the app a
 // bearer that dies on (or moments after) the first request.
 const TOKEN_REFRESH_SKEW_SECONDS = 30;
+
+// Live-session proactive refresh. During an active, authenticated session the
+// bearer used to be rotated only reactively (after a request already 401'd —
+// see apiRequest) or on a restore (cold start / biometric unlock); nothing
+// refreshed it while the app simply sat open or came back from the background,
+// so an expiring token cost a 401 round-trip and any in-memory holder that does
+// NOT go through apiRequest's 401 retry (the FeedbackManager singleton, the
+// widget bridge) shipped a stale bearer until then. The provider now refreshes
+// a near-expiry token proactively on these two triggers:
+//   - the app returning to the foreground (AppState -> 'active'), which also
+//     covers a JS timer that was throttled while the app was backgrounded;
+//   - a periodic tick while authenticated, for a session left open longer than
+//     the access-token TTL with no requests in flight.
+// The margin is wider than the poll interval so a tick always lands inside the
+// margin before the token actually expires. The reactive 401 path remains the
+// backstop.
+const LIVE_SESSION_REFRESH_INTERVAL_MS = 60_000;
+const LIVE_SESSION_REFRESH_MARGIN_SECONDS = 90;
 
 // Upper bound for the best-effort server-side revocation on logout, so signing
 // out never hangs on a slow or unreachable network.
@@ -660,6 +679,54 @@ export function AuthProvider({ children, apiBaseUrl }: AuthProviderProps) {
       }),
     [clearSession]
   );
+
+  // Proactively refresh a near-expiry access token while the session is live,
+  // so the bearer is rotated BEFORE a request 401s (and before the in-memory
+  // token holders fed from `state.accessToken` ship a stale one). Two triggers,
+  // both gated on the token being within the refresh margin of expiry:
+  // the app returning to the foreground, and a periodic tick. Concurrent
+  // triggers are collapsed onto a single in-flight refresh so AuthContext's
+  // (non-single-flighted) `refreshToken()` can't race itself into rotating the
+  // one-time refresh token twice. Offline failures keep the session (the
+  // `TokenRefreshNetworkError` is swallowed here); a server rejection tears it
+  // down via `refreshToken()`'s own `logout()`. Keyed on `isAuthenticated`
+  // (not `accessToken`) so a rotation doesn't re-subscribe AppState every time;
+  // the current token is read from SecureStore on each check to avoid a stale
+  // closure.
+  const proactiveRefreshRef = useRef<Promise<void> | null>(null);
+  useEffect(() => {
+    if (!state.isAuthenticated) return;
+    let cancelled = false;
+
+    const maybeRefresh = async () => {
+      try {
+        const accessToken = await SecureStore.getItemAsync(ACCESS_TOKEN_KEY);
+        if (cancelled || !accessToken) return;
+        if (!isJwtExpired(accessToken, LIVE_SESSION_REFRESH_MARGIN_SECONDS)) return;
+        if (!proactiveRefreshRef.current) {
+          proactiveRefreshRef.current = refreshToken().finally(() => {
+            proactiveRefreshRef.current = null;
+          });
+        }
+        await proactiveRefreshRef.current;
+      } catch {
+        // Offline (TokenRefreshNetworkError → keep the session) or a server
+        // rejection (refreshToken() already logged out). A proactive pass must
+        // never throw into the app.
+      }
+    };
+
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next === 'active') void maybeRefresh();
+    });
+    const interval = setInterval(() => void maybeRefresh(), LIVE_SESSION_REFRESH_INTERVAL_MS);
+
+    return () => {
+      cancelled = true;
+      subscription.remove();
+      clearInterval(interval);
+    };
+  }, [state.isAuthenticated, refreshToken]);
 
   const value = useMemo<AuthContextValue>(
     () => ({
