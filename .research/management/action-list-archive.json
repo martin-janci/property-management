@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-29T14:41:28Z",
+  "archived_at": "2026-12-29T16:34:04Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -15772,6 +15772,30 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-financial-dash-false-zeros",
+      "action": "ppt web core financial dash false zeros",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug) | dev-reconcile 2026-12-29T16:28:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "c31e2b41ebdda538e9b2af14de81af0eb31506ea",
+        "subject": "code-review-ppt-web-core-financial-dash-false-zeros: loading skeletons instead of false zeros on financial dashboard (#4318)",
+        "at": "2026-12-29T16:28:03Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-financial-dash-no-error-state",
       "action": "ppt web core financial dash no error state",
       "owner_role": "pm-backend",
@@ -17167,6 +17191,30 @@
         "at": "2026-12-29T06:39:37Z"
       },
       "archived_at": "2026-12-29T06:40:50Z"
+    },
+    {
+      "id": "code-review-ppt-web-core-rentals-noop-actions",
+      "action": "ppt web core rentals noop actions",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-core score=2 vector=bug) | dev-reconcile 2026-12-29T16:28:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "2a875e7c74f5c479cd2db442811ba14b0ae39328",
+        "subject": "code-review-ppt-web-core-rentals-noop-actions: hide dead TaxSummaryCard actions (#4317)",
+        "at": "2026-12-29T16:28:03Z"
+      }
     },
     {
       "id": "code-review-ppt-web-core-rentals-query-no-error-state",
@@ -19389,6 +19437,30 @@
         "merged_pr": 2841,
         "merged_at": "2026-08-25T06:38:31Z",
         "at": "2026-08-25T08:23:13Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-content-mod-unvalidated-prompt-cast",
+      "action": "ppt web ui content mod unvalidated prompt cast",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T02:28:24Z (tier1d ppt-web-ui score=2 vector=bug) | dev-reconcile 2026-12-29T16:28:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T02:28:24Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "ff35760f8fe731fe923da64add5813bd1564f813",
+        "subject": "code-review-ppt-web-ui-content-mod-unvalidated-prompt-cast: validate appeal decision before union cast (#4319)",
+        "at": "2026-12-29T16:28:03Z"
       }
     },
     {
