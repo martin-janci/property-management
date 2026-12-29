@@ -20560,7 +20560,7 @@
       "vector": "dx",
       "confidence": "high",
       "score": 1,
-      "status": "open",
+      "status": "done",
       "sources": [
         "PR #4165"
       ],
@@ -20570,7 +20570,12 @@
       "files": [],
       "created_at": "2026-12-28",
       "updated_at": "2026-12-28",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-29T04:25:54Z",
+        "assignment_status": "merged",
+        "pr_number": 4308
+      }
     },
     {
       "id": "closed-not-merged-pr-4215",
@@ -20601,7 +20606,7 @@
       "vector": "refactor",
       "confidence": "medium",
       "score": 2,
-      "status": "open",
+      "status": "done",
       "sources": [
         "rotating-expert-review"
       ],
@@ -20618,7 +20623,12 @@
       ],
       "created_at": "2026-12-28",
       "updated_at": "2026-12-28",
-      "plan": null
+      "plan": null,
+      "reconciled": {
+        "at": "2026-12-29T04:25:54Z",
+        "assignment_status": "merged",
+        "pr_number": 4309
+      }
     }
   ]
 }
