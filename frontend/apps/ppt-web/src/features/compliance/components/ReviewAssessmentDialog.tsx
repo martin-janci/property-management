@@ -18,6 +18,17 @@ type AmlReviewDecision = ReviewAmlAssessmentRequest['decision'];
 
 const AML_REVIEW_DECISIONS: readonly AmlReviewDecision[] = ['approve', 'reject', 'escalate'];
 
+/**
+ * Runtime narrowing guard for the `decision` union. The `<select>` only renders
+ * the three valid options, but `HTMLSelectElement.value` is typed as a plain
+ * `string`; validate against the allow-list instead of asserting the union with
+ * an unchecked `as` cast so a future markup/DOM change can't push an
+ * out-of-union value into the regulated AML review-decision payload.
+ */
+export function isAmlReviewDecision(value: string): value is AmlReviewDecision {
+  return (AML_REVIEW_DECISIONS as readonly string[]).includes(value);
+}
+
 interface ReviewAssessmentDialogProps {
   isOpen: boolean;
   isSubmitting?: boolean;
@@ -85,7 +96,10 @@ export function ReviewAssessmentDialog({
               <select
                 id="review-decision"
                 value={decision}
-                onChange={(e) => setDecision(e.target.value as AmlReviewDecision)}
+                onChange={(e) => {
+                  const next = e.target.value;
+                  if (isAmlReviewDecision(next)) setDecision(next);
+                }}
                 className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 {AML_REVIEW_DECISIONS.map((value) => (
