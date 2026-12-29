@@ -27,18 +27,18 @@
     {
       "task_id": "code-review-api-core-syndication-stub-never-called",
       "branch": "auto-impl/code-review-api-core-syndication-stub-ne-4e150cd8",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-29T06:32:32Z",
-      "last_updated": "2026-12-29T06:32:32Z",
-      "status_changed_at": "2026-12-29T06:32:32Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-29T06:58:07Z",
+      "status_changed_at": "2026-12-29T06:58:07Z",
+      "pr_number": 4311,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4311",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4311 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=wired build_listing_payload into process_syndication_job (rest stale, fixed by #3423/#3684/#4129); IG3 two-commit; fmt+clippy -D green",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -69,5 +69,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-29T06:36:52Z"
+  "generated": "2026-12-29T06:58:07Z"
 }
