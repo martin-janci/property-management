@@ -196,6 +196,8 @@
       "errorMessage": "Nem sikerült közzétenni a jelentést. Kérjük, próbálja újra."
     },
     "download": {
+      "successTitle": "A letöltés elindult",
+      "successMessage": "A jelentés új lapon nyílik meg.",
       "errorTitle": "A letöltés sikertelen",
       "errorMessage": "Nem sikerült letölteni a jelentést. Kérjük, próbálja újra."
     },

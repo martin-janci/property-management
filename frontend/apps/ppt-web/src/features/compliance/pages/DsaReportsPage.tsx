@@ -133,6 +133,13 @@ export const DsaReportsPage: React.FC = () => {
   const handleDownload = useCallback(
     (reportId: string) => {
       downloadPdf.mutate(reportId, {
+        onSuccess: () => {
+          showToast({
+            type: 'success',
+            title: t('dsa.download.successTitle'),
+            message: t('dsa.download.successMessage'),
+          });
+        },
         onError: (err) => {
           logError('Failed to download report:', err);
           showToast({

@@ -196,6 +196,8 @@
       "errorMessage": "Nie udało się opublikować raportu. Spróbuj ponownie."
     },
     "download": {
+      "successTitle": "Pobieranie rozpoczęte",
+      "successMessage": "Raport otwiera się w nowej karcie.",
       "errorTitle": "Nie udało się pobrać raportu",
       "errorMessage": "Nie udało się pobrać raportu. Spróbuj ponownie."
     },
