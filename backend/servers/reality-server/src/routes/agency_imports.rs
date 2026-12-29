@@ -492,3 +492,58 @@ pub(super) async fn check_agency_membership(
 
     Ok(())
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Regression (code-review: reality-server test-connection always success):
+    // the handler used to hardcode `success: true`. The connection-test result
+    // must reflect the real probe outcome. These unit tests exercise the pure
+    // mapping without a DB or live network.
+
+    #[test]
+    fn reachable_2xx_feed_is_success() {
+        let resp = test_connection_response(&ImportProvider::GenericXml, ProbeOutcome::Status(200));
+        assert!(resp.success, "a 2xx feed response must report success");
+    }
+
+    #[test]
+    fn non_2xx_feed_status_is_failure() {
+        for status in [301u16, 400, 401, 403, 404, 500, 503] {
+            let resp =
+                test_connection_response(&ImportProvider::Reas, ProbeOutcome::Status(status));
+            assert!(
+                !resp.success,
+                "HTTP {status} must report a failed connection, not success"
+            );
+            assert!(
+                resp.message.contains(&status.to_string()),
+                "failure message should mention the status code"
+            );
+        }
+    }
+
+    #[test]
+    fn unreachable_host_is_failure() {
+        let resp = test_connection_response(
+            &ImportProvider::Topreality,
+            ProbeOutcome::Unreachable("connection refused".to_string()),
+        );
+        assert!(
+            !resp.success,
+            "an unreachable host must report a failed connection"
+        );
+        assert!(resp.message.contains("connection refused"));
+    }
+
+    #[test]
+    fn missing_feed_url_is_failure() {
+        let resp =
+            test_connection_response(&ImportProvider::CustomCrm, ProbeOutcome::MissingFeedUrl);
+        assert!(
+            !resp.success,
+            "no feed URL means nothing to connect to — must be a failure"
+        );
+    }
+}
