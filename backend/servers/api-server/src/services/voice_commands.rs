@@ -589,6 +589,33 @@ impl VoiceCommandProcessor {
             })?;
         let contact_email = organization.contact_email;
 
+        // `contact_email` is `NOT NULL` but has no non-empty CHECK (migration
+        // 00004), so an organization can legitimately hold a blank address.
+        // Answering `success: true` with an empty email would hand the resident
+        // a dead "contact the manager at " line and record the no-op as a
+        // successful action in the command history (code review: fabricated
+        // success when the underlying operation did not actually succeed). #3511
+        // replaced the old hardcoded placeholder with the real `contact_email`
+        // but left this blank-email hole open. Fail honestly instead: no usable
+        // contact could be resolved, so report `success: false` with no
+        // fabricated `data` payload.
+        if contact_email.trim().is_empty() {
+            let response = match parsed.language.as_str() {
+                "sk" => "Kontakt na spravcu momentalne nie je k dispozicii. Prosim, pouzite mobilnu aplikaciu alebo webovy portal.",
+                "cs" => "Kontakt na spravce momentalne neni k dispozici. Prosim, pouzijte mobilni aplikaci nebo webovy portal.",
+                _ => "A manager contact is not available right now. Please use the mobile app or web portal.",
+            };
+            return Ok(VoiceActionResult {
+                success: false,
+                action_type: voice_intent::CONTACT_MANAGER.to_string(),
+                response_text: response.to_string(),
+                ssml: Some(format!("<speak>{}</speak>", response)),
+                card: None,
+                should_end_session: true,
+                data: None,
+            });
+        }
+
         let response = match parsed.language.as_str() {
             "sk" => format!(
                 "Spravcu mozete kontaktovat prostrednictvom aplikacie alebo emailom na adrese {contact_email}. Chcete nahlasit poruchu namiesto toho?"
