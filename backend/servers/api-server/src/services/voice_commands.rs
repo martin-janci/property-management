@@ -1260,6 +1260,59 @@ mod tests {
         );
     }
 
+    /// Regression (code review: voice facility-contact fabricated success when
+    /// the underlying operation did not succeed): `organizations.contact_email`
+    /// is `NOT NULL` but carries no non-empty CHECK constraint (migration
+    /// 00004), so an organization can legitimately hold a blank address. After
+    /// #3511 replaced the hardcoded placeholder with the org's real
+    /// `contact_email`, a *blank* email still slipped through as
+    /// `success: true` — the resident was handed a dead "contact the manager
+    /// at " line and the no-op was recorded as a successful action in the
+    /// command history. The handler must now fail honestly: `success: false`,
+    /// no fabricated `manager_email` data, and a response that does not claim a
+    /// usable contact. Skipped by the offline verify gate (no DATABASE_URL);
+    /// runs under backend.yml CI.
+    #[sqlx::test(migrator = "db::MIGRATOR")]
+    async fn test_contact_manager_fails_honestly_when_org_has_no_contact_email(pool: sqlx::PgPool) {
+        // Seed an org whose contact_email is blank — allowed by the schema
+        // (NOT NULL, but no non-empty CHECK).
+        let org = sqlx::query_scalar::<_, Uuid>(
+            r#"
+            INSERT INTO organizations (name, slug, contact_email, status)
+            VALUES ('Blank Contact Org', 'voice-blank-contact', '', 'active')
+            RETURNING id
+            "#,
+        )
+        .fetch_one(&pool)
+        .await
+        .expect("seed org with blank contact_email");
+        let user = seed_user(&pool, "blank@voice.test").await;
+
+        let processor = processor_with_pool(pool.clone());
+        let device = make_device(org, user, Some(Uuid::new_v4()));
+        let parsed = processor.parse_command("How do I contact the manager?", "en-US");
+        assert_eq!(parsed.intent, voice_intent::CONTACT_MANAGER);
+
+        let mut conn = pool.acquire().await.expect("acquire connection");
+        let result = processor
+            .execute_action(&mut conn, &device, &parsed)
+            .await
+            .expect("contact-manager must fail honestly in-band, not error");
+
+        assert!(
+            !result.success,
+            "contact-manager must not report success when no usable contact email exists"
+        );
+        assert!(
+            result.data.is_none(),
+            "no manager_email data must be fabricated when the org has no contact email"
+        );
+        assert!(
+            !result.response_text.contains("at ."),
+            "response must not dangle an empty email address"
+        );
+    }
+
     #[test]
     fn test_extract_language() {
         assert_eq!(
