@@ -304,6 +304,14 @@ impl UnifiedPortalUserRepo {
                     password_hash     = CASE WHEN email_verified_at IS NULL
                                              THEN $3 ELSE password_hash END,
                     email_verified_at = COALESCE(email_verified_at, NOW()),
+                    -- Persist the PM-SSO link (issue #4336). Stamp it regardless
+                    -- of verification state so a VERIFIED local-password account
+                    -- that keeps its password (the CASE above leaves it intact)
+                    -- is still recorded as PM-linked. Provider-gated so a future
+                    -- non-PM SSO provider is never marked as PM-linked.
+                    pm_sso_linked_at  = CASE WHEN $4 = 'pm_sso'
+                                             THEN COALESCE(pm_sso_linked_at, NOW())
+                                             ELSE pm_sso_linked_at END,
                     updated_at        = NOW()
                 WHERE id = $1
                 RETURNING *
@@ -312,6 +320,7 @@ impl UnifiedPortalUserRepo {
             .bind(u.id)
             .bind(name)
             .bind(SSO_ONLY_SENTINEL)
+            .bind(provider)
             .fetch_one(&mut *tx)
             .await?;
 
@@ -332,15 +341,18 @@ impl UnifiedPortalUserRepo {
             r#"
             INSERT INTO users (
                 email, password_hash, name, locale, status, email_verified_at,
-                principal_kind, created_at, updated_at
+                principal_kind, pm_sso_linked_at, created_at, updated_at
             )
-            VALUES ($1, $2, $3, 'en', 'active', NOW(), 'public', NOW(), NOW())
+            VALUES ($1, $2, $3, 'en', 'active', NOW(), 'public',
+                    CASE WHEN $4 = 'pm_sso' THEN NOW() ELSE NULL END,
+                    NOW(), NOW())
             RETURNING *
             "#,
         )
         .bind(email)
         .bind(SSO_ONLY_SENTINEL)
         .bind(name)
+        .bind(provider)
         .fetch_one(&mut *tx)
         .await?;
 
