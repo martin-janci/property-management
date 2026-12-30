@@ -1698,6 +1698,56 @@ mod sso_pending_state_tests {
         assert_eq!(status, StatusCode::BAD_REQUEST);
         assert_eq!(body.0.error, "invalid_state");
     }
+
+    /// SECURITY regression (code-review finding
+    /// `code-review-reality-server-sso-error-leak`): when PM returns an OAuth
+    /// error on the callback redirect (`?error=...&error_description=...`), the
+    /// handler must NOT reflect the upstream `error` / `error_description` into
+    /// the client body — both are upstream-/attacker-controlled free text on the
+    /// callback URL and can carry provider-internal detail (issuer/endpoint/
+    /// client-config hints). The client must see only the fixed, generic
+    /// `sso_authorization_failed` code and a canned message; the raw upstream
+    /// detail is logged server-side. This branch runs before any PM/DB call, so
+    /// the lazy-pool `fresh_state()` and an empty header map suffice.
+    #[tokio::test]
+    async fn callback_with_upstream_oauth_error_does_not_leak_provider_detail() {
+        let st = fresh_state();
+
+        // Upstream-controlled detail that must never reach the client body.
+        let leaky_description =
+            "client secret for client_id acme-prod is invalid at https://pm.internal/oauth/token";
+
+        let (status, body) = sso_callback(
+            State(st),
+            HeaderMap::new(),
+            Query(SsoCallbackQuery {
+                code: None,
+                state: None,
+                error: Some("invalid_client".to_string()),
+                error_description: Some(leaky_description.to_string()),
+            }),
+        )
+        .await
+        .err()
+        .expect("an upstream OAuth error must be an Err, not a success");
+
+        assert_eq!(
+            status,
+            StatusCode::BAD_REQUEST,
+            "an upstream OAuth rejection is a client-facing 400",
+        );
+        assert_eq!(
+            body.0.error, "sso_authorization_failed",
+            "the client sees only the generic code, never the upstream OAuth error code",
+        );
+        let description = body.0.error_description.unwrap_or_default();
+        assert!(
+            !description.contains("client secret")
+                && !description.contains("pm.internal")
+                && !description.contains("acme-prod"),
+            "upstream error_description leaked verbatim into the client body: {description:?}",
+        );
+    }
 }
 
 // ============ sync_session backend-outage fail-safe (no dup session) ========
