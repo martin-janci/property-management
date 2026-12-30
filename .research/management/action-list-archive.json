@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-30T00:32:05Z",
+  "archived_at": "2026-12-30T02:33:06Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -26641,6 +26641,31 @@
       }
     },
     {
+      "id": "code-review-reality-server-saved-search-match-limit-drop",
+      "action": "reality server saved search match limit drop",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug) | gc1-reconcile 2026-12-30T02:26:01Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T16:28:48Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T02:26:01Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-saved-search-watermark-discard",
       "action": "reality-server saved-search alert loop swallows the watermark-advance error (let _ =), re-enqueuing duplicate alerts on the next due run",
       "owner_role": "pm-backend",
@@ -26919,6 +26944,56 @@
         "merged_pr": 4152,
         "merged_at": "2026-12-16T14:32:51Z",
         "at": "2026-12-16T14:41:29Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-sso-error-leak",
+      "action": "reality server sso error leak",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=security) | gc1-reconcile 2026-12-30T02:26:01Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T16:28:48Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "security",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4331,
+        "merged_at": "2026-12-30T00:36:17Z",
+        "at": "2026-12-30T02:26:01Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-sso-http-client-no-timeout",
+      "action": "reality server sso http client no timeout",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug) | gc1-reconcile 2026-12-30T02:26:01Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T16:28:48Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T02:26:01Z"
       }
     },
     {
@@ -27457,6 +27532,31 @@
         "merged_pr": 4158,
         "merged_at": "2026-12-17T08:38:32Z",
         "at": "2026-12-17T10:40:27Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-test-connection-always-success",
+      "action": "reality server test connection always success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug) | gc1-reconcile 2026-12-30T02:26:01Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T16:28:48Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4332,
+        "merged_at": "2026-12-30T00:36:20Z",
+        "at": "2026-12-30T02:26:01Z"
       }
     },
     {

@@ -2003,60 +2003,6 @@
       "last_updated": "2026-12-29T16:33:57Z"
     },
     {
-      "id": "code-review-reality-server-saved-search-match-limit-drop",
-      "action": "reality server saved search match limit drop",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T16:28:48Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-server-sso-error-leak",
-      "action": "reality server sso error leak",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T16:28:48Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "security",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-server-sso-http-client-no-timeout",
-      "action": "reality server sso http client no timeout",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T16:28:48Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-server-sso-introspect-5xx-neg-cache",
       "action": "reality server sso introspect 5xx neg cache",
       "owner_role": "pm-backend",
@@ -2125,24 +2071,6 @@
         "segment": "reality-server",
         "score": 2,
         "vector": "security",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-server-test-connection-always-success",
-      "action": "reality server test connection always success",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T16:28:48Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "bug",
         "generated": ""
       }
     },
@@ -2340,6 +2268,222 @@
       "signal_ref": {
         "segment": "reality-web",
         "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-routes-unlocalized",
+      "action": "reality web realtor routes unlocalized",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-accounting-no-tests",
+      "action": "api core accounting no tests",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "test-gap",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-accounting-vs-only-amount-ignored",
+      "action": "api core accounting vs only amount ignored",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-delay-to-duration-mul-overflow",
+      "action": "api core delay to duration mul overflow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-docgen-empty-llm-ok",
+      "action": "api core docgen empty llm ok",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-listings-detail-swallows-db-err",
+      "action": "api core listings detail swallows db err",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-market-pricing-db-error-swallow",
+      "action": "api core market pricing db error swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-oauth-refresh-revoke-before-issue-lockout",
+      "action": "api core oauth refresh revoke before issue lockout",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-pkce-nonconstant-time-compare",
+      "action": "api core pkce nonconstant time compare",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "security",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-push-client-build-expect-panic",
+      "action": "api core push client build expect panic",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-quiet-hours-db-error-fail-open",
+      "action": "api core quiet hours db error fail open",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-syndication-fake-synced",
+      "action": "api core syndication fake synced",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
         "vector": "bug",
         "generated": ""
       }
