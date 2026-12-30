@@ -745,7 +745,22 @@ impl TokenValidationCache {
     }
 
     /// Store token validation result in cache.
-    pub async fn set(&self, token: &str, active: bool, sub: Option<String>, scope: Option<String>) {
+    ///
+    /// `token_exp` is the token's own expiry (RFC 7662 `exp`, seconds since the
+    /// Unix epoch) when the PM introspection response carried one. The entry's
+    /// lifetime is bounded by `min(ttl, token_exp - now)` so a cache hit can
+    /// never outlive the token — closing the stale-auth acceptance window where a
+    /// token revoked/expired upstream was still treated as `active` for the full
+    /// TTL (code-review finding: SSO token cache ignores `exp`). When `token_exp`
+    /// is absent the default TTL applies unchanged.
+    pub async fn set(
+        &self,
+        token: &str,
+        active: bool,
+        sub: Option<String>,
+        scope: Option<String>,
+        token_exp: Option<i64>,
+    ) {
         let token_hash = Self::hash_token(token);
         let mut cache = self.cache.write().await;
 
@@ -780,13 +795,25 @@ impl TokenValidationCache {
             }
         }
 
+        // Bound the entry TTL by the token's own expiry when the introspection
+        // response carried one, so a cache hit can never outlive the token. An
+        // already-expired `exp` clamps to a zero-length TTL, so the entry is
+        // effectively never served (code-review finding: SSO token cache ignores
+        // `exp`). Absent `exp` keeps the default TTL.
+        let mut ttl = Duration::from_secs(self.ttl_seconds);
+        if let Some(exp) = token_exp {
+            let now_unix = chrono::Utc::now().timestamp();
+            let secs_until_exp = exp.saturating_sub(now_unix).max(0) as u64;
+            ttl = ttl.min(Duration::from_secs(secs_until_exp));
+        }
+
         cache.insert(
             token_hash,
             CachedTokenValidation {
                 active,
                 sub,
                 scope,
-                expires_at: Instant::now() + Duration::from_secs(self.ttl_seconds),
+                expires_at: Instant::now() + ttl,
             },
         );
     }

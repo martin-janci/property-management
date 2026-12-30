@@ -599,7 +599,9 @@ mod token_cache_invalidation_tests {
         let cache = TokenValidationCache::new(60, 100);
         let token = "tok-to-evict";
 
-        cache.set(token, true, Some("u-9".to_string()), None).await;
+        cache
+            .set(token, true, Some("u-9".to_string()), None, None)
+            .await;
         assert!(
             cache.get(token).await.is_some(),
             "entry is present after set",

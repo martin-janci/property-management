@@ -42,6 +42,12 @@ pub struct TokenIntrospectionResponse {
     pub sub: Option<String>,
     pub client_id: Option<String>,
     pub scope: Option<String>,
+    /// Token expiry as an RFC 7662 NumericDate (seconds since the Unix epoch),
+    /// when the PM introspection endpoint reports one. Used to bound the
+    /// validation-cache entry's TTL so a cache hit can never outlive the token
+    /// (code-review finding: SSO token cache ignores `exp`). Absent → the
+    /// default cache TTL applies.
+    pub exp: Option<i64>,
 }
 
 /// Parse a PM OAuth JSON response, or turn a non-2xx status into an error that
@@ -195,6 +201,10 @@ pub(super) async fn introspect_pm_token_inner(
             sub: cached.sub,
             client_id: None,
             scope: cached.scope,
+            // The cache entry's own TTL is already bounded by the token `exp`
+            // (see `TokenValidationCache::set`); the `exp` is not re-surfaced on
+            // a hit because nothing downstream consumes it beyond that clamp.
+            exp: None,
         });
     }
 
@@ -233,6 +243,10 @@ pub(super) async fn introspect_pm_token_inner(
             result.active,
             result.sub.clone(),
             result.scope.clone(),
+            // Bound the cache entry by the token's own expiry so a revoked or
+            // expired token is never served past its `exp` (code-review finding:
+            // SSO token cache ignores `exp`).
+            result.exp,
         )
         .await;
 
