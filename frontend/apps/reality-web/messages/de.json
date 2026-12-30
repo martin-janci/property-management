@@ -1055,6 +1055,7 @@
       "cancelYes": "Ja, stornieren",
       "cancelNo": "Nein",
       "cancelInquiry": "Anfrage stornieren",
+      "cancelling": "Wird storniert…",
       "previous": "Zurück",
       "next": "Weiter",
       "pageInfo": "Seite {page} von {total}",

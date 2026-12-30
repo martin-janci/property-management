@@ -1059,6 +1059,7 @@
       "cancelYes": "Tak, anuluj",
       "cancelNo": "Nie",
       "cancelInquiry": "Anuluj zapytanie",
+      "cancelling": "Anulowanie…",
       "previous": "Poprzednia",
       "next": "Następna",
       "pageInfo": "Strona {page} z {total}",
