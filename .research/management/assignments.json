@@ -47,18 +47,18 @@
     {
       "task_id": "code-review-api-core-accounting-no-tests",
       "branch": "auto-impl/code-review-api-core-accounting-no-tests-b83dcfd5",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-30T16:35:08Z",
-      "last_updated": "2026-12-30T16:35:08Z",
-      "status_changed_at": "2026-12-30T16:35:08Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-30T17:18:55Z",
+      "status_changed_at": "2026-12-30T17:18:55Z",
+      "pr_number": 4344,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4344",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4344 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=finding mislabeled api-core; accounting calc lives in accounting-core crate. Added 7 money.rs edge-case tests (zero qty, neg unit_price/vat_rate, 100% discount, net_from_gross zero-divisor, bankers rounding); accounting-core 69/69 + clippy clean; no prod logic changed. Only red gate step = accounting-server sqlx DB suite (no DATABASE_URL in sandbox; CI authoritative).",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -67,5 +67,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-30T16:49:26Z"
+  "generated": "2026-12-30T17:18:55Z"
 }
