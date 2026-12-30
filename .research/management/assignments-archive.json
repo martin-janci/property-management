@@ -4415,6 +4415,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-api-core-accounting-vs-only-amount-ignored",
+      "branch": "auto-impl/code-review-api-core-accounting-vs-only-ad3672db",
+      "status": "done",
+      "claimed_at": "2026-12-30T16:35:08Z",
+      "last_updated": "2026-12-30T16:45:07Z",
+      "status_changed_at": "2026-12-30T16:45:07Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=blocked->done specialist=rust-backend scope_drift=false note=verified FALSE POSITIVE: VS-only auto-suggest is intentional+documented+test-pinned (genuinely_tied_candidates_are_all_surfaced) with human confirm_match as safety gate; no landable non-speculative fix. Marked done (not failed) to avoid false retry-remint of a non-issue.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-api-core-admin-rs-swallowed-serialize",
       "branch": "auto-impl/code-review-api-core-admin-rs-swallowed-43a1d63b",
       "status": "merged",
@@ -5797,6 +5819,28 @@
       "merge_attempted_at": null,
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "code-review-api-core-oauth-refresh-revoke-before-issue-lockout",
+      "branch": "auto-impl/code-review-api-core-oauth-refresh-revok-76b9bbb9",
+      "status": "merged",
+      "claimed_at": "2026-12-30T10:34:58Z",
+      "last_updated": "2026-12-30T16:48:00Z",
+      "status_changed_at": "2026-12-30T16:48:00Z",
+      "pr_number": 4341,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4341",
+      "merged_at": "2026-12-30T16:46:21Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4341 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=atomic rotate_refresh_token in one DB tx (CAS revoke->insert access->opt insert refresh->commit); IG3 two-commit proof; fmt+clippy --all-targets green on db+api-server; 3 sqlx regression tests deferred to CI (no local postgres)",
+      "reviewer_summary": "verdict=approve note=atomic-rotate-tx-correct-tests-valid-no-drift-ci-green (recorded as comment — bot cannot self-approve)",
+      "last_reviewed_oid": "be46dc1027b23723bb85f01c34c9dd5a97afab2f",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-30T16:46:05Z"
     },
     {
       "task_id": "code-review-api-core-osrng-expect",
@@ -27294,6 +27338,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-server-sso-outage-401-conflation",
+      "branch": "auto-impl/code-review-reality-server-sso-outage-40-5147569c",
+      "status": "merged",
+      "claimed_at": "2026-12-30T10:34:58Z",
+      "last_updated": "2026-12-30T16:48:00Z",
+      "status_changed_at": "2026-12-30T16:48:00Z",
+      "pr_number": 4342,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4342",
+      "merged_at": "2026-12-30T16:47:19Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4342 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=PM 5xx/502/504 introspection -> transient retryable 503 (typed PmHttpStatusError); 4xx stays 400; refresh_session already OK; 4 regression tests (two-commit fails-before-fix) + 4 fixtures; fmt/clippy clean; reality-server lib 301 passed/0 failed; only gate miss = pre-existing DB-backed test (no local pg, green in CI)",
+      "reviewer_summary": "verdict=approve note=sso-5xx-outage-correctly-split-from-4xx-well-tested (recorded as comment — bot cannot self-approve)",
+      "last_reviewed_oid": "cae95c821545aba9f2d69a16a3756e3a2c093480",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-30T16:46:05Z"
+    },
+    {
       "task_id": "code-review-reality-server-sso-pending-state-in-memory",
       "branch": "auto-impl/code-review-reality-server-sso-pending-s-ae689df1",
       "status": "merged",
@@ -31821,6 +31887,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-14T16:43:38Z"
+    },
+    {
+      "task_id": "code-review-reality-web-realtor-routes-unlocalized",
+      "branch": "auto-impl/code-review-reality-web-realtor-routes-u-906f3332",
+      "status": "merged",
+      "claimed_at": "2026-12-30T10:34:58Z",
+      "last_updated": "2026-12-30T16:48:00Z",
+      "status_changed_at": "2026-12-30T16:48:00Z",
+      "pr_number": 4340,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4340",
+      "merged_at": "2026-12-30T16:47:16Z",
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4340 status=done specialist=nextjs-web scope_drift=true code_reuse_warn=none note=finding already resolved on dev (all 6 realtor pages use useTranslations w/ full 6-locale parity); added i18n regression guards for profile + listings/new; verify OK biome+typecheck+830/830 tests",
+      "reviewer_summary": "verdict=approve note=test-only-i18n-regression-guards-in-target-area-scope-drift-justified (recorded as comment — bot cannot self-approve)",
+      "last_reviewed_oid": "60e1f663f9fb79f2c7dd6171eb627342434dced0",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-30T16:46:05Z"
     },
     {
       "task_id": "code-review-reality-web-realtor-section-no-i18n",
@@ -42850,6 +42938,28 @@
       "quarantine_reason": null,
       "implementer_summary": "[dispatcher-direct] cargo update -p ammonia 4.2.5->4.2.7 for RUSTSEC-2026-0716 (XSS); Cargo.lock-only; keystone unblock for backend cargo-deny; PR #4275",
       "reviewer_summary": "verdict=approve head_oid=b3ccf95b2dddc8034230082b2911ce1dae3dc7de note=clean ammonia 4.2.7 RUSTSEC-2026-0716 Cargo.lock bump; CI green; merged by dispatcher"
+    },
+    {
+      "task_id": "gh-issue-4269",
+      "branch": "auto-impl/gh-issue-4269-184e1891",
+      "status": "done",
+      "claimed_at": "2026-12-30T16:35:08Z",
+      "last_updated": "2026-12-30T16:44:00Z",
+      "status_changed_at": "2026-12-30T16:44:00Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=already-resolved on dev by merged PR #4193 (gh-issue-4157); no duplicate PR opened. Marked done (not failed) — work verifiably live; avoids false retry-remint.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "hotfix-no-test-pr-3497",
@@ -55051,5 +55161,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-30T11:03:26Z"
+  "archived_at": "2026-12-30T16:49:13Z"
 }

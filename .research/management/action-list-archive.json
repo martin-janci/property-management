@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-30T12:28:38Z",
+  "archived_at": "2026-12-30T16:28:09Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4188,6 +4188,32 @@
       }
     },
     {
+      "id": "code-review-ai-ocr-rls-bypass-pattern",
+      "action": "ai ocr rls bypass pattern",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-27T00:24:56Z (tier1d api-handlers score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-27T00:24:56Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-07-22T14:15:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3868,
+        "at": "2026-11-27T16:35:06Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-api-core-accounting-confirm-no-tx",
       "action": "api core accounting confirm no tx",
       "owner_role": "pm-backend",
@@ -4804,6 +4830,32 @@
       }
     },
     {
+      "id": "code-review-api-core-authz-require-perm-fail-open",
+      "action": "api core authz require perm fail open",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-27T00:24:56Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-27T00:24:56Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-18T04:16:30Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3869,
+        "at": "2026-11-27T12:43:57Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-api-core-bg-workers-unsupervised",
       "action": "api core bg workers unsupervised",
       "owner_role": "pm-backend",
@@ -4948,6 +5000,32 @@
         "merged_pr": 3399,
         "merged_at": "2026-11-10T20:29:49Z",
         "at": "2026-11-10T20:42:08Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-delay-duration-overflow",
+      "action": "api core delay duration overflow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4290,
+        "at": "2026-12-27T16:28:50Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -5106,6 +5184,54 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-18T22:25:50Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-digest-sweep-lock-release-leak-retry1",
+      "action": "release_digest_sweep returns a failed-unlock connection to the pool (advisory-lock leak) [retry 1/2 of failed code-review-api-core-digest-sweep-lock-release-leak]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-26T02:25:53Z (retry_of=code-review-api-core-digest-sweep-lock-release-leak reason=failed-no-pr cooldown_ok newest_failure=2026-11-18T20:45:56Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-26T02:25:53Z",
+      "retry_of": "code-review-api-core-digest-sweep-lock-release-leak",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3838,
+        "at": "2026-11-26T16:32:00Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-digest-worker-no-replica-claim",
+      "action": "api core digest worker no replica claim",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-15T16:26:57Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-11-15T16:26:57Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-09-04T00:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3576,
+        "at": "2026-11-17T00:30:23Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -5508,6 +5634,32 @@
         "merged_pr": 2681,
         "merged_at": "2026-08-06T12:17:51Z",
         "at": "2026-08-06T12:19:51Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-idempotency-tx-across-handler",
+      "action": "[NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgres — out of rust-backend scope] api core idempotency tx across handler",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-24T00:24:47Z (tier1d api-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-11-24T00:24:47Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-09T00:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -7380,6 +7532,32 @@
       }
     },
     {
+      "id": "code-review-api-core-workflow-cond-fail-open",
+      "action": "api core workflow cond fail open",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-17"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-api-core-workflow-cond-parse-failopen",
       "action": "backend/servers/api-server/src/services/workflow_executor.rs:459-489 — evaluate_conditions() FAILS OPEN on an unparseable condition. When a stored condition JSON deserializes as neither ConditionGroup nor Condition, the `else` branch (lines",
       "owner_role": "pm-backend",
@@ -8667,6 +8845,32 @@
       }
     },
     {
+      "id": "code-review-api-handlers-install-empty-cred-default",
+      "action": "api handlers install empty cred default",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-26T06:26:22Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-26T06:26:22Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-31T00:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3841,
+        "at": "2026-11-26T16:39:23Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-api-handlers-install-swallowed-db-error",
       "action": "api handlers install swallowed db error",
       "owner_role": "pm-backend",
@@ -8689,6 +8893,32 @@
         "merged_pr": 4195,
         "merged_at": "2026-12-18T20:43:15Z",
         "at": "2026-12-18T22:24:11Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-install-webhook-example-url",
+      "action": "api handlers install webhook example url",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T02:25:23Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-11-02"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3900,
+        "at": "2026-11-28T10:41:49Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -9724,6 +9954,32 @@
       }
     },
     {
+      "id": "code-review-api-handlers-summarize-discards-persist-err",
+      "action": "api handlers summarize discards persist err",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-20T22:27:28Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-11-20T22:27:28Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-23T05:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3708,
+        "at": "2026-11-22T00:40:13Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-api-handlers-suspend-cascade-silent-skip",
       "action": "api-server suspend-cascade handler silently skips downstream cleanup on partial error",
       "owner_role": "pm-backend",
@@ -9767,6 +10023,32 @@
         "commit": "8130cbd81f19d21f247fdceb9f94ceabbe9a0b79",
         "subject": "code-review-api-handlers-templates-list-swallows-db-error: propagate DB errors from templates list (#3278)",
         "at": "2026-11-04T14:28:07Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-tenant-config-rls-clear-swallowed",
+      "action": "api handlers tenant config rls clear swallowed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-15T16:26:57Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-11-15T16:26:57Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-09-04T00:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3577,
+        "at": "2026-11-17T00:30:11Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -9961,6 +10243,32 @@
         "merged_pr": 2915,
         "merged_at": "2026-09-01T18:25:13Z",
         "at": "2026-09-01T20:38:46Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-verify-email-token-nonatomic-consume",
+      "action": "api handlers verify email token nonatomic consume",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-03"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4148,
+        "at": "2026-12-16T12:42:34Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -11660,6 +11968,32 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-fault-category-i18n",
+      "action": "mobile rn fault category i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-27T00:24:56Z (tier1d mobile-rn score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-27T00:24:56Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-14T12:10:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3865,
+        "at": "2026-11-27T12:43:57Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-fault-photos-silently-dropped",
       "action": "Mobile RN fault-report photos silently dropped when upload fails — no user-visible error",
       "owner_role": "pm-backend",
@@ -12161,6 +12495,32 @@
         "merged_pr": 3545,
         "merged_at": "2026-11-15T12:33:36Z",
         "at": "2026-11-15T14:26:21Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-list-search-placeholders-i18n",
+      "action": "mobile rn list search placeholders i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-20T18:26:06Z (tier1d mobile-rn score=1 vector=bug)",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-11-20T18:26:06Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-24T21:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3705,
+        "at": "2026-11-21T22:36:23Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -12712,6 +13072,57 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-no-live-session-token-refresh",
+      "action": "mobile rn no live session token refresh",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d mobile-rn score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4315,
+        "at": "2026-12-29T12:44:00Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-no-top-level-errorboundary",
+      "action": "Mobile App.tsx has no top-level ErrorBoundary — render crashes go to white screen",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=1 conf=medium vector=test-gap)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "test-gap"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4258,
+        "at": "2026-12-23T10:37:27Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-notifications-still-mock",
       "action": "mobile rn notifications still mock",
       "owner_role": "pm-backend",
@@ -12782,6 +13193,32 @@
         "merged_pr": 2988,
         "merged_at": "2026-09-27T04:31:25Z",
         "at": "2026-09-27T08:35:58Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-offline-queue-silent-dataloss",
+      "action": "mobile rn offline queue silent dataloss",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d mobile-rn score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-18"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4246,
+        "at": "2026-12-21T06:27:37Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -13337,6 +13774,32 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-reportfault-perm-4xx-false-saved",
+      "action": "mobile rn reportfault perm 4xx false saved",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d mobile-rn score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4314,
+        "at": "2026-12-29T12:44:08Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-scanhistory-unguarded-parse",
       "action": "[dup-already-on-dev] mobile rn scanhistory unguarded parse",
       "owner_role": "pm-backend",
@@ -13607,6 +14070,32 @@
         "merged_pr": 2641,
         "merged_at": "2026-08-03T20:25:36Z",
         "at": "2026-08-03T20:27:32Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-untested-nfc-credentials",
+      "action": "mobile rn untested nfc credentials",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-26T06:26:22Z (tier1d mobile-rn score=1 vector=test)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-26T06:26:22Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "test",
+        "generated": "2026-08-01T00:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3836,
+        "at": "2026-11-26T16:33:17Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -14015,6 +14504,32 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-wallet-passtype-namespace",
+      "action": "mobile rn wallet passtype namespace",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d mobile-rn score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-28T22:26:56Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4313,
+        "at": "2026-12-29T12:44:04Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-widget-apirequest-swallow",
       "action": "mobile rn widget apirequest swallow",
       "owner_role": "pm-backend",
@@ -14115,6 +14630,31 @@
       }
     },
     {
+      "id": "code-review-mobile-rn-widget-configure-no-rollback",
+      "action": "WidgetBridge.configureWidget leaves persisted orphan config on fetch failure",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-22T22:35:25Z (score=1 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-22T22:35:25Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "bug"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4257,
+        "at": "2026-12-23T10:37:48Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-mobile-rn-widget-provider-json-parse",
       "action": "mobile rn widget provider json parse",
       "owner_role": "pm-backend",
@@ -14137,6 +14677,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-29T12:25:14Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-widget-remove-no-rollback",
+      "action": "WidgetBridge.removeWidget deletes JS config before native unregister — symmetric mirror of #4257 orphan-config bug",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=1 conf=medium vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:43Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4277,
+        "at": "2026-12-25T16:34:53Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -14237,6 +14802,56 @@
         "merged_pr": 3805,
         "merged_at": "2026-11-25T22:34:21Z",
         "at": "2026-11-26T00:24:16Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-i18n-labels",
+      "action": "mobile widgets: hardcoded English labels in WidgetDataProvider (announcements fallback + QuickActions labels) — violates no-hardcoded-strings.grit",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=1 conf=high vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:43Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4279,
+        "at": "2026-12-25T16:35:09Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-widgets-native-halt",
+      "action": "WidgetBridge.updateAllWidgets loops `await NativeWidget.refreshWidget` without per-iteration try/catch — one failure halts remaining",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-24T16:28:43Z (score=2 conf=medium vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-24T16:28:43Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "bug"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4278,
+        "at": "2026-12-25T16:35:06Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -14480,6 +15095,32 @@
         "merged_pr": 3117,
         "merged_at": "2026-10-18T04:39:59Z",
         "at": "2026-10-18T06:26:00Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-analytics-datalayer-collision",
+      "action": "ppt web core analytics datalayer collision",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-03"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4147,
+        "at": "2026-12-17T00:34:59Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -16127,6 +16768,32 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-iot-ws-token-in-url",
+      "action": "ppt web core iot ws token in url",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-14T18:27:14Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T18:27:14Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-10-05"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-iot-ws-unbounded-reconnect",
       "action": "ppt web core iot ws unbounded reconnect",
       "owner_role": "pm-backend",
@@ -16338,6 +17005,28 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-14T00:28:40Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-logout-purge-disputes-leases-iot-retry1",
+      "action": "ppt web core logout purge disputes leases iot [retry 1/2 of failed code-review-ppt-web-core-logout-purge-disputes-leases-iot]",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-21T18:26:24Z (retry_of=code-review-ppt-web-core-logout-purge-disputes-leases-iot reason=failed-no-pr cooldown_ok newest_failure=2026-11-13T22:36:12Z)",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-11-21T18:26:24Z",
+      "retry_of": "code-review-ppt-web-core-logout-purge-disputes-leases-iot",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3706,
+        "at": "2026-11-21T22:36:23Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -17337,6 +18026,32 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-route-auth-guard-gap",
+      "action": "ppt web core route auth guard gap",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-28T02:25:23Z (tier1d ppt-web-core score=2 vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T02:25:23Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "security",
+        "generated": "2026-11-02"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3899,
+        "at": "2026-11-28T10:39:30Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-route-error-boundary-gap",
       "action": "ppt-web has no route-outlet ErrorBoundary — a single stale-chunk lazy() rejection unmounts the entire application shell",
       "owner_role": "pm-backend",
@@ -17762,6 +18477,32 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-websocket-prod-console",
+      "action": "ppt web core websocket prod console",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-27T00:24:56Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-27T00:24:56Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-14T22:10:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3866,
+        "at": "2026-11-27T12:43:57Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-ws-category-map-gap",
       "action": "WebSocketContext.categoryToQueryKeys missing community + system categories → stale community feed on push",
       "owner_role": "pm-backend",
@@ -18000,6 +18741,32 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-ws-stale-token-on-refresh",
+      "action": "ppt web core ws stale token on refresh",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-27T00:24:56Z (tier1d ppt-web-core score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-27T00:24:56Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-24T00:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3867,
+        "at": "2026-11-27T12:43:57Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-ws-token-rotation-stale",
       "action": "WebSocket not re-authed on token rotation — connect() early-return leaves live socket on old token",
       "owner_role": "pm-backend",
@@ -18204,6 +18971,28 @@
       "retry_round": 1
     },
     {
+      "id": "code-review-ppt-web-ui-accounting-invoice-form-no-i18n-retry2",
+      "action": "ppt web ui accounting invoice form no i18n [retry 2/2 of failed code-review-ppt-web-ui-accounting-invoice-form-no-i18n]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-16T16:28:44Z (retry_of=code-review-ppt-web-ui-accounting-invoice-form-no-i18n reason=failed-no-pr cooldown_ok newest_failure=2026-12-03T12:40:47Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-16T16:28:44Z",
+      "retry_of": "code-review-ppt-web-ui-accounting-invoice-form-no-i18n",
+      "retry_round": 2,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-accounting-invoice-silent-fail",
       "action": "AccountingInvoiceManagementPage: create/delete mutations have no onError — silent invoice failures",
       "owner_role": "pm-backend",
@@ -18225,6 +19014,32 @@
         "merged_pr": 2631,
         "merged_at": "2026-08-03T07:10:05Z",
         "at": "2026-08-03T07:10:47Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-action-queue-mocked",
+      "action": "ppt web ui action queue mocked",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-18"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -18824,6 +19639,32 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-bookfacility-silent-availability",
+      "action": "ppt web ui bookfacility silent availability",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-20T18:26:06Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-11-20T18:26:06Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-24T06:30:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3707,
+        "at": "2026-11-21T22:36:23Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-budgetform-index-key",
       "action": "[DISPATCHER-DROP: stale finding already resolved on dev; implementer confirmed no change needed 2026-12-29T14:38:50Z] ppt web ui budgetform index key",
       "owner_role": "pm-backend",
@@ -19172,6 +20013,28 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-22T02:24:51Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-community-wired-nonfunctional-retry1",
+      "action": "ppt web ui community wired nonfunctional [retry 1/2 of failed code-review-ppt-web-ui-community-wired-nonfunctional]",
+      "owner_role": "pm-backend",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=code-review-ppt-web-ui-community-wired-nonfunctional reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T00:40:55Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "code-review-ppt-web-ui-community-wired-nonfunctional",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3951,
+        "at": "2026-11-29T18:25:58Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -19669,6 +20532,32 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-dialog-i18n-gap",
+      "action": "ppt web ui dialog i18n gap",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d ppt-web-ui score=1 vector=i18n)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "i18n",
+        "generated": "2026-08-02"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4242,
+        "at": "2026-12-20T22:28:58Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-disableall-dialog-no-i18n",
       "action": "ppt web ui disableall dialog no i18n",
       "owner_role": "pm-backend",
@@ -19691,6 +20580,32 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-11T16:35:09Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-dispute-evidence-retry",
+      "action": "ppt web ui dispute evidence retry",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-07-17"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4247,
+        "at": "2026-12-21T06:36:56Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -20028,6 +20943,32 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-dsa-download-no-onsuccess",
+      "action": "ppt web ui dsa download no onsuccess",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T12:29:32Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T12:29:32Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4320,
+        "at": "2026-12-29T18:38:26Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-dsa-reports-i18n",
       "action": "ppt web ui dsa reports i18n",
       "owner_role": "pm-tech-lead",
@@ -20188,6 +21129,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-errbdry-raw-console",
+      "action": "ppt-web ErrorBoundary.tsx componentDidCatch leaks full Error to production devtools (raw console.error)",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-backlog-refill 2026-12-20T10:27:08Z (score=2 conf=medium vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T10:27:08Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 2,
+        "vector": "security"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4240,
+        "at": "2026-12-20T22:26:09Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-error-strings-i18n",
       "action": "[STALE: already fixed on dev] ppt web ui error strings i18n",
       "owner_role": "pm-backend",
@@ -20299,6 +21265,32 @@
         "merged_pr": 3218,
         "merged_at": "2026-11-02T12:36:50Z",
         "at": "2026-11-02T14:48:05Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-execmonitor-retry-unhandled",
+      "action": "ppt web ui execmonitor retry unhandled",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T02:36:42Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T02:36:42Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-14"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4229,
+        "at": "2026-12-20T06:33:51Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -20873,6 +21865,32 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-financial-feature-no-i18n",
+      "action": "ppt web ui financial feature no i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-26T06:26:22Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-26T06:26:22Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-08-01T00:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3839,
+        "at": "2026-11-26T16:33:30Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-formrenderer-required-bypass",
       "action": "ppt web ui formrenderer required bypass",
       "owner_role": "pm-backend",
@@ -21263,6 +22281,32 @@
         "merged_pr": 3955,
         "merged_at": "2026-11-29T22:37:14Z",
         "at": "2026-11-30T00:27:58Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-invoicelist-noop-view",
+      "action": "ppt web ui invoicelist noop view",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-17"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -23760,6 +24804,32 @@
       "last_updated": "2026-12-26T18:21:00Z"
     },
     {
+      "id": "code-review-ppt-web-ui-templatelibrary-silent-mutation-fail",
+      "action": "ppt web ui templatelibrary silent mutation fail",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-26T06:26:22Z (tier1d ppt-web-ui score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-26T06:26:22Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-31T14:10:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3840,
+        "at": "2026-11-26T22:40:32Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-toast-copy-timer-no-cleanup",
       "action": "ppt web ui toast copy timer no cleanup",
       "owner_role": "pm-backend",
@@ -24936,6 +26006,32 @@
       }
     },
     {
+      "id": "code-review-reality-server-favorites-add-error-mapping-500",
+      "action": "reality server favorites add error mapping 500",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:27:26Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:27:26Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-01"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4174,
+        "at": "2026-12-18T00:33:14Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-favorites-limit-toctou",
       "action": "reality server favorites limit toctou",
       "owner_role": "pm-backend",
@@ -25218,6 +26314,32 @@
         "merged_pr": 3610,
         "merged_at": "2026-11-18T12:42:17Z",
         "at": "2026-11-18T14:23:52Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-import-jobs-total-pagelen",
+      "action": "reality server import jobs total pagelen",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-30T16:27:17Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-30T16:27:17Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-10-12"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4002,
+        "at": "2026-12-09T09:34:36Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -25835,6 +26957,58 @@
         "commit": "74523a0a12441f9c1f4186e66b1ec39bc9d46cd4",
         "subject": "code-review-reality-server-login-sso-account-enum: add IG3 regression guard for SSO-only login account-enumeration (#4252)",
         "at": "2026-12-22T12:30:10Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-mark-read-result-swallowed",
+      "action": "reality server mark read result swallowed",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-26T20:26:07Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2026-12-21"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4288,
+        "at": "2026-12-27T16:28:36Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-members-noauth",
+      "action": "reality server members noauth",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-11-27T00:24:56Z (tier1d reality-server score=1 vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-27T00:24:56Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "security",
+        "generated": "2026-07-18T12:12:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -29663,6 +30837,32 @@
       }
     },
     {
+      "id": "code-review-reality-web-inquiries-page-no-i18n",
+      "action": "reality web inquiries page no i18n",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-18T12:29:36Z (tier1d reality-web score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-18T12:29:36Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-08-18"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4191,
+        "at": "2026-12-18T14:35:31Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-inquiry-cancel-no-error",
       "action": "reality web inquiry cancel no error",
       "owner_role": "pm-backend",
@@ -29890,6 +31090,32 @@
         "merged_pr": 3372,
         "merged_at": "2026-11-10T06:39:30Z",
         "at": "2026-11-10T06:39:49Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-layoutsections-dup-key",
+      "action": "reality web layoutsections dup key",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-11-24T00:24:47Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2026-11-24T00:24:47Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-08-11T18:00:00Z"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3798,
+        "at": "2026-11-25T14:40:36Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -30316,6 +31542,32 @@
       "resolved_elsewhere": {
         "evidence": "already fixed on dev by #3140",
         "at": "2026-12-30T04:44:54Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-listings-no-error-branch",
+      "action": "reality web listings no error branch",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-20T14:40:12Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-20T14:40:12Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2026-07-17"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -30864,6 +32116,32 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-26T22:24:05Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-profile-pages-i18n-gap",
+      "action": "reality web profile pages i18n gap",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-19T20:36:22Z (tier1d reality-web score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-19T20:36:22Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-07-24"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4241,
+        "at": "2026-12-20T22:29:02Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -31587,6 +32865,32 @@
         "merged_pr": 3518,
         "merged_at": "2026-11-14T16:41:04Z",
         "at": "2026-11-14T16:44:42Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-section-no-i18n",
+      "action": "reality web realtor section no i18n",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-17T16:48:51Z (tier1d reality-web score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-17T16:48:51Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "refactor",
+        "generated": "2026-08-25"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4190,
+        "at": "2026-12-18T12:27:00Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -44055,6 +45359,34 @@
       }
     },
     {
+      "id": "gh-issue-3834",
+      "action": "Follow-up: guest-report submission dates hardcoded to en-GB despite full i18n (PR #3816) (Closes #3834)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-11-26T12:25:50Z (#3834)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-26T12:25:50Z",
+      "issue_ref": {
+        "number": 3834,
+        "url": null,
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3837,
+        "at": "2026-11-26T16:31:41Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "gh-issue-3842",
       "action": "dev CI red: EmergencyContactDirectoryPage.errorI18n.test.tsx failing (getElementError) — blocks frontend PR merges (Closes #3842)",
       "owner_role": "pm-frontend",
@@ -44133,6 +45465,35 @@
         "merged_pr": 3942,
         "merged_at": "2026-11-29T12:41:20Z",
         "at": "2026-11-29T14:23:59Z"
+      }
+    },
+    {
+      "id": "gh-issue-3941",
+      "action": "stalled-pr: code-review-mobile-rn-helpcenter-content-hardcoded-english (approved PR #3916 — non-mechanical conflict) (Closes #3941)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-11-29T12:25:46Z (#3941)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T12:25:46Z",
+      "issue_ref": {
+        "number": 3941,
+        "url": "https://github.com/martin-janci/property-management/issues/3941",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3944,
+        "at": "2026-11-29T14:38:08Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -44317,6 +45678,34 @@
         "merged_pr": 4043,
         "merged_at": "2026-12-11T08:30:28Z",
         "at": "2026-12-11T08:36:54Z"
+      }
+    },
+    {
+      "id": "gh-issue-4033",
+      "action": "Follow-up: QR scan contact & building_access payloads have no wired consumer — silent no-op (PR #3957) (Closes #4033)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-12-10T02:28:31Z (#4033)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-10T02:28:31Z",
+      "issue_ref": {
+        "number": 4033,
+        "url": "https://github.com/martin-janci/property-management/issues/4033",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4062,
+        "at": "2026-12-11T22:40:09Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -44619,6 +46008,46 @@
       },
       "last_updated": "2026-07-23T14:34:52.019013Z",
       "inprogress_reconciled": "assignment=merged @2026-08-01T04:08:40Z"
+    },
+    {
+      "id": "pm-backend-add-a-regression-test-for-3975-covering-the-scheduler-s-skip",
+      "action": "Add a regression test for #3975, covering the scheduler's Skip missed-tick behavior in build_ticker (backend/servers/api-server/src/services/scheduler/mod.rs, around lines 284-287). A tokio paused-time test would do it. Assert that an overrunning tick yields one catch-up tick, not a burst.",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-01",
+      "first_open_at": "2026-12-01T04:13:46Z",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3984,
+        "at": "2026-12-01T06:31:34Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "pm-backend-add-ci-guard-duplicate-migration-prefix-2026-12-10",
+      "action": "Add a backend.yml early-stage CI guard that fails the workflow when two files under backend/crates/db/migrations/ share the same NNNNN_ numeric prefix. Direct guard against #3996 recurring. Pair with a scheduled nightly cargo-deny on dev that opens an issue on hit.",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-10",
+      "first_open_at": "2026-12-10T04:30:00Z",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4035,
+        "at": "2026-12-11T04:42:42Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
     },
     {
       "id": "pm-backend-audit-every-caller-of-the-integrations-workflowexecutor-exec",
@@ -45070,6 +46499,25 @@
       "archived_at": "2026-12-28T12:40:20Z"
     },
     {
+      "id": "pm-data-add-sqlx-test-contract-smoke-tests-for-each-analytics-repository-metho",
+      "action": "Add sqlx::test contract smoke tests for each analytics repository method (get_trends, record_trend and the comparisons). Cover the prev==0 change_pct branch and the catalog FK on new writes",
+      "owner_role": "pm-data",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4149,
+        "at": "2026-12-16T14:31:56Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "pm-data-add-trackevent-mobile-moderation-2026-11-17",
       "action": "Add trackEvent calls for fault_report_submitted/failed (mobile ReportFault) and moderation route decisions (SPA), with a name, trigger and property schema; mobile needs an equivalent sink",
       "owner_role": "pm-data",
@@ -45161,6 +46609,25 @@
       }
     },
     {
+      "id": "pm-data-confirm-the-00256-delete-legacy-portfolio-trends-rows-with-end-value-i",
+      "action": "Confirm the 00256 DELETE (legacy portfolio_trends rows with end_value IS NULL) is acceptable for prod. Record the affected row count and a backup or export note, since the delete cannot be undone",
+      "owner_role": "pm-data",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4141,
+        "at": "2026-12-16T06:07:41Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "pm-data-define-digest-kpis-counters-2026-11-17",
       "action": "Define digest KPIs and emit counters (candidates_considered, sent, failed, abandoned, excluded_by_filter) plus a per-sweep summary log or metric",
       "owner_role": "pm-data",
@@ -45176,6 +46643,26 @@
         "merged_pr": 3594,
         "merged_at": "2026-11-17T12:35:35Z",
         "at": "2026-11-17T14:28:58Z"
+      }
+    },
+    {
+      "id": "pm-data-hardening-burndown-series-2026-11-28",
+      "action": "Add a machine-readable Hardening burn-down series (date, workstream, rows_total, rows_deleted, rows_converted_to_gated_lane, due_bumps) generated from .github/quarantine/registry.toml and appended daily",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-28",
+      "first_open_at": "2026-11-28T04:15:00Z",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3898,
+        "at": "2026-11-28T10:39:48Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -45195,6 +46682,45 @@
         "merged_pr": 4048,
         "merged_at": "2026-12-11T14:27:32Z",
         "at": "2026-12-11T14:37:54Z"
+      }
+    },
+    {
+      "id": "pm-data-notification-group-retention-2026-11-28",
+      "action": "Define grouped-notification retention/reset semantics for nil-id event-type groups (#3863 aftermath); record pre/post-#3863 cutoff for notification-group metrics",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-28",
+      "first_open_at": "2026-11-28T04:15:00Z",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3901,
+        "at": "2026-11-28T10:41:46Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "pm-data-plan-validation-of-the-not-valid-fk-on-portfolio-trends-metric-name-po",
+      "action": "Plan validation of the NOT VALID FK on portfolio_trends.metric_name -> portfolio_metric_catalog. Query for existing free-form metric_name values, map or add them to the catalog, then run VALIDATE CONSTRAINT",
+      "owner_role": "pm-data",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4143,
+        "at": "2026-12-16T10:26:46Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -45245,6 +46771,25 @@
       "deadline": null,
       "source": "pm-analysis 2026-12-16",
       "last_updated": "2026-12-17T18:42:04Z"
+    },
+    {
+      "id": "pm-data-re-check-whether-the-100-row-cap-on-portfolio-analytics-and-reality-my",
+      "action": "Re-check whether the 100-row cap on portfolio analytics and Reality MyListings is still open, and whether total_count is returned in the response. Open or advance a story if not",
+      "owner_role": "pm-data",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": 4144,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
+      }
     },
     {
       "id": "pm-devops-app-tsx-merge-queue-confirm",
@@ -45737,6 +47282,34 @@
       }
     },
     {
+      "id": "pm-devops-unblock-mobile-native-cloud-builds",
+      "action": "Unblock mobile-native/KMP builds in the cloud runner (issue #2652) — still 5+ open backlog items structurally unclaimable in cloud; now compounded by #2966 so claimable=9/72 (buffer-low)",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-08-31 (carried)",
+      "first_open_at": "2026-08-31T03:10:00Z",
+      "issue_ref": {
+        "number": 2652,
+        "url": "https://github.com/martin-janci/property-management/issues/2652",
+        "labels": [
+          "infra",
+          "mobile-native"
+        ]
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "pm-devops-unblock-mobile-rn-jest-expo-version-rot",
       "action": "Resolve mobile/React Native jest-expo version rot (#2951) — RN mobile unit tests failing on cloud runner; blocks mobile RN code-review items from landing",
       "owner_role": "pm-devops",
@@ -45970,6 +47543,28 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-22T06:31:20Z"
+      }
+    },
+    {
+      "id": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry1",
+      "action": "Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 1/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22]",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T04:40:56Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -46358,6 +47953,25 @@
       "resolved_by": "PR #4179"
     },
     {
+      "id": "pm-integration-notification-retention-contract-2026-11-29",
+      "action": "Verify #3911 nil-id notification-group retention + cohort metric — check for wire-contract changes or backfill needs",
+      "owner_role": "pm-integration",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-29",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3946,
+        "at": "2026-11-29T14:37:48Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "pm-integration-pm-api-client-timeout-2026-11-29",
       "action": "Confirm PM API client in reality-server has explicit timeouts and retries; #3907 graceful-fail returns 503 rather than panicking or going silent",
       "owner_role": "pm-integration",
@@ -46594,6 +48208,25 @@
       "retry_round": 2
     },
     {
+      "id": "pm-qa-backfill-p1-regression-tests-from-3985-map-2026-12-12",
+      "action": "Back-fill the 35 untested P1 regression tests catalogued in docs/validation/fix-to-test-map-pr-3985.md (insurance authz, member-grant revocation, meter submission authz, all 4 OAuth fixes, Reality SSO state-binding, MFA rate-limits, platform-admin token-kind gate, 4 payment-matching atomicity fixes, 2 accounting-draft fixes, RLS-connection schedule fix, 3 COUNT-placeholder fixes, /auth/refresh cookie re-issue). Convert each P1 cluster into its own regression-test PR.",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-12",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4067,
+        "at": "2026-12-12T06:37:15Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "pm-qa-booking-connect-non-manager-hijack-regression-test",
       "action": "Add authz regression test for direct-connect OTA credential writes (#2821) — assert non-manager role is rejected at the booking-connect endpoint (was hijackable)",
       "owner_role": "pm-qa",
@@ -46828,6 +48461,25 @@
         "at": "2026-06-18T00:19:59Z",
         "by": "dispatcher-exact-id-reconcile",
         "evidence": "PR #1542 merged 2026-06-17T17:17:04Z"
+      }
+    },
+    {
+      "id": "pm-qa-launch-w1-quarantine-burndown-batch-2026-12-12",
+      "action": "Launch W1 of the 2026-12-04 quarantine weekly slice plan (docs/process/triage/2026-12-04-quarantine-burndown-slice-plan.md). Target the front-loaded devops/security tracks first (6 pm-devops self-gated + 2 pm-security RLS rows) as whole-suite PRs; registry.toml snapshot is 189 live (not 190) — reconcile against the W10 buffer.",
+      "owner_role": "pm-qa",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": "2026-12-19",
+      "source": "pm-analysis 2026-12-12",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4068,
+        "at": "2026-12-12T08:34:08Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -47194,6 +48846,28 @@
       }
     },
     {
+      "id": "pm-scrum-master-3612-supersede-check-2026-11-19-retry1",
+      "action": "Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or close as superseded [retry 1/2 of failed pm-scrum-master-3612-supersede-check-2026-11-19]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-28T12:24:35Z (retry_of=pm-scrum-master-3612-supersede-check-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T02:38:13Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T12:24:35Z",
+      "retry_of": "pm-scrum-master-3612-supersede-check-2026-11-19",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-3630-widgetsettings-i18n-merge-2026-11-19",
       "action": "Land #3630 (mobile WidgetSettings i18n) after CI; remaining no-hardcoded-strings warnings must drain before 2026-12-01 lint flip",
       "owner_role": "pm-scrum-master",
@@ -47280,6 +48954,26 @@
         "merged_pr": 3778,
         "merged_at": "2026-11-24T12:58:36Z",
         "at": "2026-11-24T14:30:34Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-audit-the-fire-and-forget-workers-now-that-4129-supervised-syndication-d-2026-12-15",
+      "action": "Audit the fire-and-forget workers now that #4129 supervised syndication_drain: list every other spawn site, confirm each either uses the worker supervisor OR has an explicit rationale in sprint-status Track-1 notes",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4146,
+        "at": "2026-12-16T12:42:29Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -47409,6 +49103,28 @@
       }
     },
     {
+      "id": "pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req-retry1",
+      "action": "Continue the quarantine burn-down: convert the pm-backend 'requires Postgres' rows to a gated integration lane and delete their rows. Start the 2 pm-security rows, which are ready-for-dev. [retry 1/2 of failed pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-14T10:27:06Z (retry_of=pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req reason=failed-no-pr cooldown_ok newest_failure=2026-12-01T08:36:11Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-14T10:27:06Z",
+      "retry_of": "pm-scrum-master-continue-the-quarantine-burn-down-convert-the-pm-backend-req",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4130,
+        "at": "2026-12-15T00:25:23Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-coverage-scan-refresh-2026-11-16",
       "action": "Run a coverage scan to refresh coverage.json and project-state.md (both dated 2026-11-13), and confirm that epic rollups and coverage are still 100% done.",
       "owner_role": "pm-scrum-master",
@@ -47455,6 +49171,25 @@
         "merged_pr": 4299,
         "merged_at": "2026-12-28T20:42:13Z",
         "at": "2026-12-28T22:26:11Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-decide-whether-4139-closes-the-sso-mod-rs-decomposition-re-measure-mod",
+      "action": "Decide whether #4139 closes the sso/mod.rs decomposition. Re-measure mod.rs LoC (366 before this run; threshold below 250). If still >= 250, name the next seam; if below, move modules-under-watch from 2/6 to 3/6",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4140,
+        "at": "2026-12-16T10:26:40Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -47558,6 +49293,26 @@
       "source": "pm-analysis 2026-11-24",
       "first_open_at": "2026-11-24T10:28:53Z",
       "evidence": "merged by PR #3773 pm-devops-dependabot-3441-axum-test-land 2026-11-24"
+    },
+    {
+      "id": "pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15",
+      "action": "Dispatch the 4 stalled dependabot bumps (~32d) + still-open #4116/#4110 through the 2-min auto-approve gate, same cadence as the past week's #4113/#4114/#4109 re-lands",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "dropped",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-15",
+      "first_open_at": "2026-12-15T04:05:00Z",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
+      }
     },
     {
       "id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
@@ -47933,6 +49688,48 @@
       }
     },
     {
+      "id": "pm-scrum-master-listings-rs-merge-sequence-2026-11-19-retry1",
+      "action": "Sequence listings.rs PRs: rebase #3617 (record_view existence + per-IP throttle) and #3628 (suggestions region seed); merge #3617 first (security-flavored) [retry 1/2 of failed pm-scrum-master-listings-rs-merge-sequence-2026-11-19]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-28T12:24:35Z (retry_of=pm-scrum-master-listings-rs-merge-sequence-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T02:38:13Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T12:24:35Z",
+      "retry_of": "pm-scrum-master-listings-rs-merge-sequence-2026-11-19",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-map-hardening-prs-to-counters-2026-11-28",
+      "action": "Map merged hardening PRs to modules-under-watch and quarantine-burndown counters and update sprint-status.yaml",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-11-28",
+      "first_open_at": "2026-11-28T04:15:00Z",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3897,
+        "at": "2026-11-28T10:30:09Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-mark-merged-action-items-done-2026-11-16",
       "action": "Mark as done in action-list the items already merged this window: errorhandler-403-mislabel, currency-code-rangeerror, login-open-redirect-backslash. Check that the 17 merges are reflected in the backlog.",
       "owner_role": "pm-scrum-master",
@@ -48069,6 +49866,28 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-28T10:25:51Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28-retry1",
+      "action": "Review and merge dispatcher drafts #3891, #3892 and #3893 (listings.rs db-error leak first) [retry 1/2 of failed pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28]",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-13T14:26:16Z (retry_of=pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T08:33:34Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T14:26:16Z",
+      "retry_of": "pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -48270,6 +50089,28 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-22T14:29:02Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22-retry1",
+      "action": "Promote-or-close the 5 draft PRs (#3713 dispatcher dev-truth guard, #3714 ppt-web date/number locale, #3715 ppt-web native confirm dialogs, #3676/#3677 mobile-rn i18n) [retry 1/2 of failed pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T10:37:49Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -48518,6 +50359,25 @@
         "merged_pr": 3986,
         "merged_at": "2026-12-01T12:41:08Z",
         "at": "2026-12-01T14:30:15Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-reconcile-sprint-status-yaml-flip-quarantine-burndown-pm-security-from",
+      "action": "Reconcile sprint-status.yaml: flip quarantine-burndown-pm-security from ready-for-dev to done if registry.toml shows 0 pm-security rows after #4138, and re-count pm-backend rows (157 as of 2026-12-14) after #4130 and #4138",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-16",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4142,
+        "at": "2026-12-16T10:26:18Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -49556,6 +51416,28 @@
       }
     },
     {
+      "id": "pm-scrum-master-sweep-postsplit-modules-rls-before-verify-2026-11-21-retry1",
+      "action": "Sweep the new push/ and voice_webhooks/ child modules for the RLS-before-verify ordering bug that survived the split [retry 1/2 of failed pm-scrum-master-sweep-postsplit-modules-rls-before-verify-2026-11-21]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-11-28T12:24:35Z (retry_of=pm-scrum-master-sweep-postsplit-modules-rls-before-verify-2026-11-21 reason=failed-no-pr cooldown_ok newest_failure=2026-11-21T08:43:19Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-28T12:24:35Z",
+      "retry_of": "pm-scrum-master-sweep-postsplit-modules-rls-before-verify-2026-11-21",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 3910,
+        "at": "2026-11-28T14:38:12Z",
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-sweep-violations-mutation-handlers-moderation-rs-aml-dsa-rs-2026-11-20",
       "action": "Sweep violations mutation handlers (moderation.rs/aml_dsa.rs) for the 403-vs-404 cross-tenant contract (assign still returns 403 per #3187)",
       "owner_role": "pm-scrum-master",
@@ -49760,6 +51642,28 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-22T14:29:02Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22-retry1",
+      "action": "Triage new issue #3711 (dispatcher signals-promote dev-truth guard follow-up) into the dispatcher-reliability track [retry 1/2 of failed pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-11-29T16:24:41Z (retry_of=pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-22T10:37:49Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-11-29T16:24:41Z",
+      "retry_of": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22",
+      "retry_round": 1,
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -50226,6 +52130,25 @@
         "merged_pr": 3564,
         "merged_at": "2026-11-16T08:35:48Z",
         "at": "2026-11-16T08:38:19Z"
+      }
+    },
+    {
+      "id": "pm-security-audit-rls-drop-path-clear-coverage-2026-12-27",
+      "action": "Audit RLS Drop-path clear coverage: #4285 hardened extractor release(), but spawn_clear_context (Drop fallback) should get an integration test that simulates a race between request cancel and tenant_context::clear — ensure no RLS context leaks to the pool on panic/abort.",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-27",
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "merged",
+        "pr": 4286,
+        "at": "2026-12-27T08:27:03Z",
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
@@ -54607,6 +56530,31 @@
       }
     },
     {
+      "id": "stalled-review-pr-3830",
+      "action": "Stalled review: PR #3830 chore(deps) gradle-minor-patch bump (8d, no reviewDecision)",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-13T02:28:57Z (score=1 conf=high vector=dep-update)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "dep-update"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-3831",
       "action": "Stalled review: PR #3831 chore(deps) sqlx 0.9.0→0.9.1 (8d, no reviewDecision)",
       "owner_role": "pm-tech-lead",
@@ -54667,6 +56615,31 @@
       "resolution": {
         "date": "2026-12-14",
         "note": "merged via PR #4109 (npm-minor-patch partial re-land)"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3987",
+      "action": "PR #3987 (sprint-status counters update) stalled 8d, bot-comment only",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-backlog-refill 2026-12-13T02:28:57Z (score=1 conf=high vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-13T02:28:57Z",
+      "backlog_ref": {
+        "plan": null,
+        "score": 1,
+        "vector": "refactor"
+      },
+      "last_updated": "2026-12-30T16:28:05Z",
+      "inprog_reconciled": {
+        "reason": "archive-terminal-in-progress-leak (gc1 sweeps only open; dispatcher 2026-12-30)",
+        "archive_status": "failed",
+        "pr": null,
+        "at": null,
+        "ran": "2026-12-30T16:28:05Z"
       }
     },
     {
