@@ -11,7 +11,8 @@ use axum::{
 };
 use db::models::{
     listing_status, property_type as prop_type, CreateListing, CreateListingFromUnit, Listing,
-    ListingListQuery, ListingPhoto, ListingStatistics, ListingWithDetails, UpdateListing,
+    ListingListQuery, ListingPhoto, ListingStatistics, ListingSyndication, ListingWithDetails,
+    UpdateListing,
 };
 use uuid::Uuid;
 
@@ -250,6 +251,21 @@ fn photos_or_error<E: std::fmt::Display>(
     result.map_err(|e| db_error("fetch listing photos", e))
 }
 
+/// Surface a syndication-fetch failure instead of swallowing it.
+///
+/// `get_listing` previously called `.unwrap_or_default()` on the syndication
+/// fetch, which silently dropped every syndication whenever the fetch failed
+/// (a connection drop, a row that fails to deserialize into
+/// `ListingSyndication`, etc.). That made a transient/DB error look like a
+/// listing with no syndications. Routing the result through this helper — the
+/// twin of `photos_or_error` — propagates the error as a 500 so the edge case
+/// is surfaced instead of masked.
+fn syndications_or_error<E: std::fmt::Display>(
+    result: Result<Vec<ListingSyndication>, E>,
+) -> ApiResult<Vec<ListingSyndication>> {
+    result.map_err(|e| db_error("fetch listing syndications", e))
+}
+
 /// Get listing by ID.
 #[utoipa::path(
     get,
@@ -275,11 +291,7 @@ pub async fn get_listing(
         .ok_or_else(|| not_found("Listing not found"))?;
 
     let photos = photos_or_error(state.listing_repo.get_photos(id).await)?;
-    let syndications = state
-        .listing_repo
-        .get_syndications(id)
-        .await
-        .unwrap_or_default();
+    let syndications = syndications_or_error(state.listing_repo.get_syndications(id).await)?;
 
     Ok(Json(ListingWithDetails {
         listing,
