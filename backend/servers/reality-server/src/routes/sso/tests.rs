@@ -1528,16 +1528,13 @@ mod mobile_sso_error_leak_tests {
         state
     }
 
-    /// `create_mobile_sso_token`: a genuine PM introspection rejection (non-2xx
-    /// with a leaky body, no transport source) must become a sanitized `400`,
-    /// not a `401` echoing the PM body.
+    /// `create_mobile_sso_token`: a genuine PM introspection rejection (a `4xx`
+    /// with a leaky body, no transport source — NOT a 5xx outage, which is a
+    /// retryable `503`) must become a sanitized `400`, not a `401` echoing the
+    /// PM body.
     #[tokio::test]
     async fn create_mobile_token_introspect_rejection_is_sanitized_400() {
-        let pm = spawn_pm_stub(
-            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
-            (StatusCode::OK, "{}"),
-        )
-        .await;
+        let pm = spawn_pm_stub((StatusCode::UNAUTHORIZED, LEAK), (StatusCode::OK, "{}")).await;
         let state = state_with_pm(&pm);
 
         let (status, body) = create_mobile_sso_token(
@@ -1579,12 +1576,13 @@ mod mobile_sso_error_leak_tests {
     }
 
     /// `create_mobile_sso_token`: a PM *userinfo* rejection (introspection OK,
-    /// userinfo non-2xx with a leaky body) must become a sanitized `400`.
+    /// userinfo `4xx` with a leaky body — not a 5xx outage) must become a
+    /// sanitized `400`.
     #[tokio::test]
     async fn create_mobile_token_userinfo_rejection_is_sanitized_400() {
         let pm = spawn_pm_stub(
             (StatusCode::OK, r#"{"active":true,"sub":"u-1"}"#),
-            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
+            (StatusCode::UNAUTHORIZED, LEAK),
         )
         .await;
         let state = state_with_pm(&pm);
@@ -1608,11 +1606,7 @@ mod mobile_sso_error_leak_tests {
     /// sanitized `400`, not a `401` echoing the PM body.
     #[tokio::test]
     async fn exchange_introspect_rejection_is_sanitized_400() {
-        let pm = spawn_pm_stub(
-            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
-            (StatusCode::OK, "{}"),
-        )
-        .await;
+        let pm = spawn_pm_stub((StatusCode::UNAUTHORIZED, LEAK), (StatusCode::OK, "{}")).await;
         let state = state_with_pm(&pm);
 
         let (status, body) = exchange_pm_token(
@@ -1635,11 +1629,7 @@ mod mobile_sso_error_leak_tests {
     /// sanitized `400`, not a `401` echoing the PM body.
     #[tokio::test]
     async fn sync_session_introspect_rejection_is_sanitized_400() {
-        let pm = spawn_pm_stub(
-            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
-            (StatusCode::OK, "{}"),
-        )
-        .await;
+        let pm = spawn_pm_stub((StatusCode::UNAUTHORIZED, LEAK), (StatusCode::OK, "{}")).await;
         let state = state_with_pm(&pm);
 
         let (status, body) = sync_session(

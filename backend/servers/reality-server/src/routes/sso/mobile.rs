@@ -68,9 +68,13 @@ pub async fn create_mobile_sso_token(
     //
     // SECURITY: the introspection error wraps the verbatim PM response body
     // (see `introspect_pm_token_inner`), which must never reach this
-    // unauthenticated caller. A PM *outage* (connect refused / timeout) is a
-    // retryable 503; a genuine rejection is a 400 — the raw error is logged
-    // server-side only (log-then-generic, see `sso_callback_pm_call_error`).
+    // unauthenticated caller. A PM *outage* (connect refused / timeout, or a
+    // 5xx/502/504 introspection response) is a retryable 503; only a genuine
+    // rejection is a 400 — the raw error is logged server-side only
+    // (log-then-generic, see `sso_callback_pm_call_error`). A transient outage
+    // must NOT be conflated with an invalid token, or a client holding a VALID
+    // token could be forced into a spurious re-login
+    // (finding `code-review-reality-server-sso-outage-401-conflation`).
     let token_info = introspect_pm_token(&state, &request.pm_access_token)
         .await
         .map_err(|e| sso_callback_pm_call_error(e, "invalid_token", "Invalid or expired token"))?;
