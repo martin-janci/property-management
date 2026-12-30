@@ -126,28 +126,45 @@ pub(super) fn sso_callback_upstream_oauth_error(
     )
 }
 
-/// Classify whether a PM OAuth/SSO call failure means the PM identity provider
-/// was *unreachable* — the TCP connect was refused, DNS/TLS failed, or the
-/// connect-/request-timeout fired — as opposed to PM actively *rejecting* the
-/// request with a non-2xx OAuth error response.
+/// Classify whether a PM OAuth/SSO call failure is a *transient PM outage* —
+/// the TCP connect was refused, DNS/TLS failed, the connect-/request-timeout
+/// fired, OR PM answered with a 5xx (incl. 502/504) — as opposed to PM actively
+/// *rejecting* the request with a genuine `4xx` verdict (bad/expired token or
+/// auth code).
 ///
-/// A transport failure is a service-availability problem (PM is down or
-/// unreachable), so the SSO callback surfaces it as a retryable
-/// `503 Service Unavailable`. A genuine upstream rejection (bad/expired auth
-/// code) is the caller's problem and stays a `400`. Without this split a PM
-/// outage looked like a client error — telling the browser the sign-in request
-/// itself was malformed and not to retry — i.e. the graceful-fail silently
-/// mis-degraded (task pm-integration-pm-api-client-timeout).
+/// A transient outage is a service-availability problem (PM is down, unreachable
+/// or erroring), so the SSO handlers surface it as a retryable
+/// `503 Service Unavailable`. A genuine upstream `4xx` rejection is the caller's
+/// problem and stays a `400`. Without this split a PM outage looked like a
+/// client error — telling the caller the request itself was malformed and not to
+/// retry, and (for a mobile client introspecting a *valid* token) potentially
+/// forcing a spurious re-login — i.e. the graceful-fail silently mis-degraded
+/// (task pm-integration-pm-api-client-timeout; finding
+/// `code-review-reality-server-sso-outage-401-conflation`).
 ///
-/// The PM-call helpers return `anyhow::Error`: a transport failure carries a
-/// `reqwest::Error` source (connect/timeout), while a non-2xx rejection is
-/// wrapped as a plain `anyhow!` string with no transport source — so walking the
-/// error chain for a connect/timeout `reqwest::Error` cleanly separates the two.
+/// The PM-call helpers return `anyhow::Error` that carries the distinction as a
+/// typed source: a transport failure carries a `reqwest::Error` (connect/timeout),
+/// and a non-2xx *response* carries a [`PmHttpStatusError`] with the HTTP status.
+/// A PM 5xx response and a transport failure are both treated as a transient
+/// outage; only a genuine `4xx` response (whose `PmHttpStatusError` is not a
+/// server error) stays a client-side `400`.
+///
+/// [`PmHttpStatusError`]: super::pm_client::PmHttpStatusError
 pub(super) fn pm_call_failed_unreachable(err: &anyhow::Error) -> bool {
     err.chain().any(|cause| {
-        cause
+        // Transport failure: connect refused / DNS / TLS / connect-or-request timeout.
+        if cause
             .downcast_ref::<reqwest::Error>()
             .is_some_and(|e| e.is_timeout() || e.is_connect())
+        {
+            return true;
+        }
+        // PM answered, but with a 5xx (incl. 502/504): a transient PM-side
+        // outage, not a genuine token verdict — retryable, just like a
+        // transport failure. A 4xx response stays a client-side rejection.
+        cause
+            .downcast_ref::<super::pm_client::PmHttpStatusError>()
+            .is_some_and(|e| e.is_server_error())
     })
 }
 

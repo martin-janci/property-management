@@ -50,6 +50,37 @@ pub struct TokenIntrospectionResponse {
     pub exp: Option<i64>,
 }
 
+/// A non-2xx HTTP status returned by a PM identity-provider call, carried as a
+/// typed `anyhow` error source so the SSO error classifier
+/// ([`super::errors::pm_call_failed_unreachable`]) can distinguish a PM-side
+/// *server* error (5xx — incl. 502/504; a transient outage, retryable, and NOT
+/// a genuine token verdict) from a genuine client/upstream rejection (4xx — a
+/// bad/expired token or auth code) WITHOUT string-parsing the error message.
+///
+/// The verbatim PM response body is NOT stored here — the callers attach it via
+/// `.context(...)`, so it is still logged server-side only and never surfaced
+/// to the unauthenticated caller (log-then-generic convention, see
+/// `super::errors`). The `Display` here is deliberately status-only.
+#[derive(Debug)]
+pub(super) struct PmHttpStatusError(reqwest::StatusCode);
+
+impl PmHttpStatusError {
+    /// Whether the PM response was a 5xx (incl. 502/504) — a transient PM-side
+    /// outage rather than a genuine token verdict, so the SSO handlers surface
+    /// it as a retryable `503` instead of conflating it with an invalid token.
+    pub(super) fn is_server_error(&self) -> bool {
+        self.0.is_server_error()
+    }
+}
+
+impl std::fmt::Display for PmHttpStatusError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "PM responded with HTTP {}", self.0)
+    }
+}
+
+impl std::error::Error for PmHttpStatusError {}
+
 /// Parse a PM OAuth JSON response, or turn a non-2xx status into an error that
 /// carries the response body.
 ///
@@ -58,13 +89,19 @@ pub struct TokenIntrospectionResponse {
 /// shape lives in exactly one place. The returned error wraps the verbatim PM
 /// response body, so callers keep logging it server-side only and never surface
 /// it to the client (log-then-generic convention, see `super::errors`).
+///
+/// A non-2xx status is tagged with a [`PmHttpStatusError`] source so the SSO
+/// classifier can treat a PM 5xx (outage) as a retryable `503` rather than a
+/// genuine rejection — see [`super::errors::pm_call_failed_unreachable`].
 async fn parse_pm_json_response<T: serde::de::DeserializeOwned>(
     response: reqwest::Response,
     failure_context: &str,
 ) -> Result<T, anyhow::Error> {
-    if !response.status().is_success() {
+    let status = response.status();
+    if !status.is_success() {
         let error_text = response.text().await.unwrap_or_default();
-        return Err(anyhow::anyhow!("{failure_context}: {error_text}"));
+        return Err(anyhow::Error::new(PmHttpStatusError(status))
+            .context(format!("{failure_context} (HTTP {status}): {error_text}")));
     }
 
     Ok(response.json().await?)
@@ -228,9 +265,16 @@ pub(super) async fn introspect_pm_token_inner(
         // verdict. Caching it as inactive would poison the negative cache and
         // deny otherwise-valid sessions for the full TTL during a transient PM
         // introspection outage.
-        return Err(anyhow::anyhow!(
-            "Token introspection failed ({status}): {error_text}"
-        ));
+        //
+        // Tag the status as a typed `PmHttpStatusError` source so the SSO
+        // handlers can tell a PM 5xx *outage* (retryable `503`) from a genuine
+        // rejection, instead of collapsing the outage into an invalid-token
+        // `4xx` (finding `code-review-reality-server-sso-outage-401-conflation`).
+        return Err(
+            anyhow::Error::new(PmHttpStatusError(status)).context(format!(
+                "Token introspection failed (HTTP {status}): {error_text}"
+            )),
+        );
     }
 
     let result: TokenIntrospectionResponse = response.json().await?;

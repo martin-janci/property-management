@@ -724,6 +724,118 @@ mod sso_callback_pm_call_error_tests {
     }
 }
 
+// ===== PM introspection 5xx outage → retryable 503 (not invalid_token) =====
+//
+// Regression guard for finding
+// `code-review-reality-server-sso-outage-401-conflation`: a TRANSIENT PM-side
+// introspection outage — a 5xx / 502 / 504 introspection *response* — must be
+// surfaced to the mobile SSO (`create_mobile_sso_token`) and exchange handlers
+// as a retryable `503`, NOT collapsed into a genuine invalid-token verdict (a
+// `4xx`). `introspect_pm_token_inner` deliberately returns an `Err` WITHOUT
+// caching on any non-2xx response because such a response "tells us nothing
+// about the token's real state"; before the fix the handler discarded that
+// distinction (the non-2xx error carried no typed status), so during a
+// transient PM outage a client holding a *valid* token got a `4xx` and could be
+// forced into a spurious re-login. These tests drive the real seam —
+// `introspect_pm_token_inner` against a stubbed PM endpoint, then the shared
+// `sso_callback_pm_call_error` mapper the mobile/exchange handlers use — and use
+// only the pre-existing symbols, so the 5xx cases FAIL before the fix (they
+// mapped to the `4xx` fallback) and pass after it.
+#[cfg(test)]
+mod pm_introspection_outage_maps_to_retryable_tests {
+    use super::super::pm_client::introspect_pm_token_inner;
+    use super::super::sso_callback_pm_call_error;
+    use crate::state::TokenValidationCache;
+    use axum::{http::StatusCode, routing::post, Router};
+
+    /// Spin a throwaway PM introspection stub answering every POST with a fixed
+    /// status + body, and return its introspection URL.
+    async fn spawn_pm_stub(status: StatusCode, body: &'static str) -> String {
+        let app = Router::new().route("/introspect", post(move || async move { (status, body) }));
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .expect("bind stub");
+        let addr = listener.local_addr().expect("addr");
+        tokio::spawn(async move {
+            let _ = axum::serve(listener, app).await;
+        });
+        format!("http://{addr}/introspect")
+    }
+
+    /// Introspect against a stub returning `status` and return the resulting
+    /// error (every non-2xx introspection surfaces as an `Err`).
+    async fn introspect_err(status: StatusCode) -> anyhow::Error {
+        let url = spawn_pm_stub(status, "pm outage body").await;
+        let cache = TokenValidationCache::new(60, 100);
+        introspect_pm_token_inner(
+            &cache,
+            &reqwest::Client::new(),
+            &url,
+            "cid",
+            "secret",
+            "tok-under-outage",
+            false,
+        )
+        .await
+        .expect_err("a non-2xx introspection response must surface as an error")
+    }
+
+    /// Core regression: a PM `503` introspection outage must map to a retryable
+    /// `503 identity_provider_unavailable`, NOT the caller's `invalid_token`
+    /// fallback. Pre-fix the non-2xx error carried no typed status, so the
+    /// classifier treated it as a genuine rejection and returned the `4xx`
+    /// fallback — the exact conflation that forces a valid-token client to
+    /// re-login during a transient PM outage.
+    #[tokio::test]
+    async fn pm_503_introspection_outage_maps_to_503_not_invalid_token() {
+        let err = introspect_err(StatusCode::SERVICE_UNAVAILABLE).await;
+        let (status, body) =
+            sso_callback_pm_call_error(err, "invalid_token", "Invalid or expired token");
+        assert_eq!(
+            status,
+            StatusCode::SERVICE_UNAVAILABLE,
+            "a transient PM 5xx introspection outage must be a retryable 503, not invalid_token",
+        );
+        assert_eq!(body.0.error, "identity_provider_unavailable");
+    }
+
+    /// A PM `502` gateway error is likewise a transient outage → retryable `503`.
+    #[tokio::test]
+    async fn pm_502_gateway_error_maps_to_503() {
+        let err = introspect_err(StatusCode::BAD_GATEWAY).await;
+        let (status, body) =
+            sso_callback_pm_call_error(err, "invalid_token", "Invalid or expired token");
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+        assert_eq!(body.0.error, "identity_provider_unavailable");
+    }
+
+    /// A PM `504` gateway timeout is a transient outage → retryable `503`.
+    #[tokio::test]
+    async fn pm_504_gateway_timeout_maps_to_503() {
+        let err = introspect_err(StatusCode::GATEWAY_TIMEOUT).await;
+        let (status, _body) =
+            sso_callback_pm_call_error(err, "invalid_token", "Invalid or expired token");
+        assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    }
+
+    /// Contrast: a genuine PM `4xx` introspection response (e.g. a malformed
+    /// request / bad client credentials — NOT a 5xx outage) stays the caller's
+    /// `400` fallback, so the outage classifier never over-triggers and a real
+    /// client error is still reported as such.
+    #[tokio::test]
+    async fn pm_4xx_introspection_rejection_stays_400() {
+        let err = introspect_err(StatusCode::BAD_REQUEST).await;
+        let (status, body) =
+            sso_callback_pm_call_error(err, "invalid_token", "Invalid or expired token");
+        assert_eq!(
+            status,
+            StatusCode::BAD_REQUEST,
+            "a genuine PM 4xx rejection must stay a 400, not be treated as an outage",
+        );
+        assert_eq!(body.0.error, "invalid_token");
+    }
+}
+
 // ==================== Cookie security unit tests (P0-12) ====================
 
 #[cfg(test)]
@@ -1418,16 +1530,13 @@ mod mobile_sso_error_leak_tests {
         state
     }
 
-    /// `create_mobile_sso_token`: a genuine PM introspection rejection (non-2xx
-    /// with a leaky body, no transport source) must become a sanitized `400`,
-    /// not a `401` echoing the PM body.
+    /// `create_mobile_sso_token`: a genuine PM introspection rejection (a `4xx`
+    /// with a leaky body, no transport source — NOT a 5xx outage, which is a
+    /// retryable `503`) must become a sanitized `400`, not a `401` echoing the
+    /// PM body.
     #[tokio::test]
     async fn create_mobile_token_introspect_rejection_is_sanitized_400() {
-        let pm = spawn_pm_stub(
-            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
-            (StatusCode::OK, "{}"),
-        )
-        .await;
+        let pm = spawn_pm_stub((StatusCode::UNAUTHORIZED, LEAK), (StatusCode::OK, "{}")).await;
         let state = state_with_pm(&pm);
 
         let (status, body) = create_mobile_sso_token(
@@ -1469,12 +1578,13 @@ mod mobile_sso_error_leak_tests {
     }
 
     /// `create_mobile_sso_token`: a PM *userinfo* rejection (introspection OK,
-    /// userinfo non-2xx with a leaky body) must become a sanitized `400`.
+    /// userinfo `4xx` with a leaky body — not a 5xx outage) must become a
+    /// sanitized `400`.
     #[tokio::test]
     async fn create_mobile_token_userinfo_rejection_is_sanitized_400() {
         let pm = spawn_pm_stub(
             (StatusCode::OK, r#"{"active":true,"sub":"u-1"}"#),
-            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
+            (StatusCode::UNAUTHORIZED, LEAK),
         )
         .await;
         let state = state_with_pm(&pm);
@@ -1498,11 +1608,7 @@ mod mobile_sso_error_leak_tests {
     /// sanitized `400`, not a `401` echoing the PM body.
     #[tokio::test]
     async fn exchange_introspect_rejection_is_sanitized_400() {
-        let pm = spawn_pm_stub(
-            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
-            (StatusCode::OK, "{}"),
-        )
-        .await;
+        let pm = spawn_pm_stub((StatusCode::UNAUTHORIZED, LEAK), (StatusCode::OK, "{}")).await;
         let state = state_with_pm(&pm);
 
         let (status, body) = exchange_pm_token(
@@ -1525,11 +1631,7 @@ mod mobile_sso_error_leak_tests {
     /// sanitized `400`, not a `401` echoing the PM body.
     #[tokio::test]
     async fn sync_session_introspect_rejection_is_sanitized_400() {
-        let pm = spawn_pm_stub(
-            (StatusCode::SERVICE_UNAVAILABLE, LEAK),
-            (StatusCode::OK, "{}"),
-        )
-        .await;
+        let pm = spawn_pm_stub((StatusCode::UNAUTHORIZED, LEAK), (StatusCode::OK, "{}")).await;
         let state = state_with_pm(&pm);
 
         let (status, body) = sync_session(
