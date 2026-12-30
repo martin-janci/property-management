@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T08:45:10Z",
+  "generated_at": "2026-12-30T16:52:07Z",
   "generated_by": "dispatcher Phase 8 (lightweight; TEMP_PHASE_8 overdue for removal)",
   "findings": [
     {
@@ -224,8 +224,8 @@
     {
       "finding_id": "stale-in-progress-action-list-decoupled-from-assignments",
       "first_seen": "2026-07-31T14:24:38Z",
-      "last_seen": "2026-08-26T06:31:13Z",
-      "recurrence": 6,
+      "last_seen": "2026-12-30T16:52:07Z",
+      "recurrence": 7,
       "severity": "high",
       "category": "claim",
       "symptom": "action-list.json holds 31 status=in-progress rows but assignments.json has only 3 live rows; worse, the 3 truly-active assignments are marked status=open (not in-progress) in action-list \u2014 the twin status is inverted/decoupled.",
@@ -234,7 +234,8 @@
         "549a2a4 (2026-08-02 10:20 run): 14 action-list items stuck status=in-progress while their assignments are TERMINAL (merged/failed); gc1/dev/backlog reconcilers only touch open/backlog rows, none flips in-progress action-list rows -> honest_claimable suppressed (0/72), systemic leak feeding chronic GC3 FAIL.",
         "2b04105 (12:16 run): self-test T28 WARN \u2014 2 open action-list items terminal in archive (agency-members-idor failed, ssrf-validator-drift merged #2627) unreconciled; needs gc1-reconcile --apply.",
         "c801b17 (2026-08-03 02:14 run): 14 action-list items stuck status=in-progress while their exact task_id is TERMINAL in the archive (4 merged, 10 failed); gc1-reconcile.sh (L74/108), dev-reconcile.sh and action-list-reconcile all target status==open only, so terminal in-progress rows leak indefinitely -- dispatcher hand-reconciled (merged->done, failed->dropped) but gc1-reconcile still never sweeps in-progress; buffer falsely 0/72.",
-        "ef75fed (2026-08-25 20:30 run): reconciled 11 stale in-progress action-list rows whose assignments had merged (PRs #2784/#2781/#2785/#2787/#2786/#2796/#2798/#2813/#2812/#2817/#2852) -> flipped done+archived, action-list.json 17->6; gc1-reconcile still never auto-sweeps terminal in-progress twins, hand-reconciled again."
+        "ef75fed (2026-08-25 20:30 run): reconciled 11 stale in-progress action-list rows whose assignments had merged (PRs #2784/#2781/#2785/#2787/#2786/#2796/#2798/#2813/#2812/#2817/#2852) -> flipped done+archived, action-list.json 17->6; gc1-reconcile still never auto-sweeps terminal in-progress twins, hand-reconciled again.",
+        "ee136e5 (2026-12-30 run): 88 in-progress action-list ids terminal in archive (66 merged/done, 22 failed); list bloated to 153 > ceil 120, zeroing issue-ingest headroom (5 real issues blocked). Drained 82 (+action-list-reconcile sweep); 6 already-archived dupes left for separate dedup; issue-ingest then ingested the 5. Manual stopgap recurs every run until gc1-reconcile is extended to in-progress."
       ],
       "root_cause": "action-list item.status is not kept in lockstep with the assignments lifecycle: claim does not flip the action-list twin to in-progress, and archive/fail does not flip stale in-progress rows back. The 31 phantom in-progress rows are excluded from the claimable pool, artificially depressing the buffer below floor \u2014 this is the concrete driver of the chronic GC3 buffer-bounds FAIL that 'buffer-starved-below-floor-no-refill-path' has logged as 'refills found nothing available'.",
       "proposed_fix": "Add a Phase-2 reconcile step (extend gc1-reconcile.sh) that: (a) for every action-list in-progress id with NO live assignment, resets status->open (or archives if terminal in archive); (b) sets action-list twin->in-progress on claim. Add self-test T32 asserting bijection between assignments.json in-progress ids and action-list in-progress ids (mismatch>threshold => FAIL). This likely resolves the chronic GC3 FAIL at its source rather than via refills.",
@@ -588,8 +589,8 @@
       "finding_id": "temp-phase-8-past-documented-removal-deadline",
       "title": "The TEMP_PHASE_8 self-review phase (this phase) is 18 days past its own documented hard removal deadline (REMOVE BY 2026-06-30); it is still running and producing findings, so the deadline is stale rather than the phase obsolete",
       "first_seen": "2026-07-18T12:19:52Z",
-      "last_seen": "2026-12-18T07:01:11Z",
-      "recurrence": 34,
+      "last_seen": "2026-12-30T16:52:07Z",
+      "recurrence": 35,
       "severity": "medium",
       "category": "spec",
       "symptom": "dispatcher-prompt.md:2382 '<!-- TEMPORARY PHASE \u2014 REMOVE BY 2026-06-30 OR ONCE BASELINE IS UNDERSTOOD -->' and :2521 'This phase is temporary \u2014 remove by 2026-06-30'. Today is 2026-07-18 \u2192 18 days overdue. Phase 8 still runs every eligible cycle (DISPATCHER_SELF_REVIEW!=0) and still emits actionable findings, so the prompt now carries a self-contradicting 'temporary, remove by <past-date>' instruction.",
@@ -1568,6 +1569,25 @@
         "Yesterday 18:41 run merged 3 PRs via the same gh-api path, confirming the pipeline was never write-blocked."
       ],
       "proposed_fix": "Dispatcher write-capability probe must test a CONTENT-write endpoint (e.g. a throwaway label create+delete, or a dry 422 POST /pulls) BEFORE declaring writes blocked, and must NOT generalize a /git/refs|/git/tags 403 (expected in this proxy) into a pipeline-unlandable skip. Branch pushes go via git push; only the Phase 0.5 lock degrades. File: .research/dispatcher-prompt.md Phase 0.5 + GitHub I/O contract."
+    },
+    {
+      "finding_id": "issue-ingest-reingests-needs-human-review-stalled-pr",
+      "title": "issue-ingest EXCLUDE_LABELS lacks `needs-human-review`, so human-gated stalled-pr issues are re-ingested as claimable rows",
+      "category": "claim-policy",
+      "severity": "medium",
+      "recurrence": 1,
+      "status": "open",
+      "first_seen": "2026-12-30T16:52:07Z",
+      "last_seen": "2026-12-30T16:52:07Z",
+      "symptom": "2026-12-30: issues #4254 and #4287 (needs-human-review, from-stalled-pr; underlying PRs #4245/#4215 closed under human-gate) were ingested as top-ranked claimable action-list rows. Phase 5/5.5 honor needs-human-review on PRs but issue-ingest does not at ingest time.",
+      "root_cause": "ISSUE_INGEST EXCLUDE_LABELS omits needs-human-review. A human applies it to stop bot auto-handling; re-minting those as fresh claimable tasks contradicts the signal and risks re-hitting the same human-gated dead-end.",
+      "proposed_fix": "Add needs-human-review to issue-ingest.sh EXCLUDE_LABELS default + the Phase 2.6 prompt description. Dispatcher excluded #4254/#4287 at claim time this run as a stopgap.",
+      "evidence": [
+        "ee136e5 (2026-12-30 run): excluded #4254/#4287 at claim time; claimed deterministic top-5 of the remainder instead."
+      ],
+      "affected_artifact": ".research/issue-ingest.sh (EXCLUDE_LABELS); .research/dispatcher-prompt.md Phase 2.6",
+      "effort": "low",
+      "operator_notes": "Surfaced + stopgapped by the 2026-12-30 dispatcher run."
     }
   ]
 }
