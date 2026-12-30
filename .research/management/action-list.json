@@ -701,42 +701,6 @@
       }
     },
     {
-      "id": "code-review-api-core-accounting-no-tests",
-      "action": "api core accounting no tests",
-      "owner_role": "pm-qa",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=test-gap)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "test-gap",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-delay-to-duration-mul-overflow",
-      "action": "api core delay to duration mul overflow",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-api-core-docgen-empty-llm-ok",
       "action": "api core docgen empty llm ok",
       "owner_role": "pm-backend",
@@ -805,24 +769,6 @@
         "segment": "api-core",
         "score": 1,
         "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-pkce-nonconstant-time-compare",
-      "action": "api core pkce nonconstant time compare",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "security",
         "generated": ""
       }
     },
@@ -1118,26 +1064,6 @@
       }
     },
     {
-      "id": "gh-issue-4284",
-      "action": "bug: branch-guard.sh substring-matches master and blocks force-push of pm-scrum-master-* feature branches (Closes #4284)",
-      "owner_role": "pm-tech-lead",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4284)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T16:28:15Z",
-      "issue_ref": {
-        "number": 4284,
-        "url": "https://github.com/martin-janci/property-management/issues/4284",
-        "labels": [
-          "bug",
-          "infra"
-        ]
-      }
-    },
-    {
       "id": "gh-issue-4287",
       "action": "stalled-pr: pm-tech-lead-verify-saved-search-keyset-pagination-2026-12-19 (quarantine SLA — was PR #4215) (Closes #4287)",
       "owner_role": "pm-tech-lead",
@@ -1155,26 +1081,6 @@
           "follow-up",
           "needs-human-review",
           "from-stalled-pr"
-        ]
-      }
-    },
-    {
-      "id": "gh-issue-4336",
-      "action": "Follow-up: is_linked_to_pm proxy misses verified-local-then-PM-SSO accounts (PR #4328) (Closes #4336)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4336)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T16:28:15Z",
-      "issue_ref": {
-        "number": 4336,
-        "url": "https://github.com/martin-janci/property-management/issues/4336",
-        "labels": [
-          "follow-up",
-          "from-merged-review"
         ]
       }
     }

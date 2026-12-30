@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-30T18:35:05Z",
+  "archived_at": "2026-12-30T20:31:16Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4435,6 +4435,31 @@
       }
     },
     {
+      "id": "code-review-api-core-accounting-no-tests",
+      "action": "api core accounting no tests",
+      "owner_role": "pm-qa",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=test-gap) | gc1-reconcile 2026-12-30T20:24:29Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "test-gap",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4344,
+        "merged_at": "2026-12-30T18:38:08Z",
+        "at": "2026-12-30T20:24:29Z"
+      }
+    },
+    {
       "id": "code-review-api-core-accounting-nonatomic-statement-ingest",
       "action": "api core accounting nonatomic statement ingest",
       "owner_role": "pm-backend",
@@ -5077,6 +5102,31 @@
         "reason": "already fixed on dev",
         "evidence": "delay.rs:63-65 to_duration() uses saturating_mul(60/3600/86400) — exact proposed fix",
         "run": "trig_01RDNN 2026-12-27"
+      }
+    },
+    {
+      "id": "code-review-api-core-delay-to-duration-mul-overflow",
+      "action": "api core delay to duration mul overflow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug) | gc1-reconcile 2026-12-30T20:24:29Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T20:24:29Z"
       }
     },
     {
@@ -6081,6 +6131,31 @@
         "merged_pr": 3960,
         "merged_at": "2026-11-30T04:36:37Z",
         "at": "2026-11-30T06:23:27Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-pkce-nonconstant-time-compare",
+      "action": "api core pkce nonconstant time compare",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=security) | gc1-reconcile 2026-12-30T20:24:29Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "security",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T20:24:29Z"
       }
     },
     {
@@ -45923,6 +45998,60 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-30T18:26:51Z"
+      }
+    },
+    {
+      "id": "gh-issue-4284",
+      "action": "bug: branch-guard.sh substring-matches master and blocks force-push of pm-scrum-master-* feature branches (Closes #4284)",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4284) | gc1-reconcile 2026-12-30T20:24:29Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T16:28:15Z",
+      "issue_ref": {
+        "number": 4284,
+        "url": "https://github.com/martin-janci/property-management/issues/4284",
+        "labels": [
+          "bug",
+          "infra"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4343,
+        "merged_at": "2026-12-30T18:37:41Z",
+        "at": "2026-12-30T20:24:29Z"
+      }
+    },
+    {
+      "id": "gh-issue-4336",
+      "action": "Follow-up: is_linked_to_pm proxy misses verified-local-then-PM-SSO accounts (PR #4328) (Closes #4336)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4336) | gc1-reconcile 2026-12-30T20:24:29Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T16:28:15Z",
+      "issue_ref": {
+        "number": 4336,
+        "url": "https://github.com/martin-janci/property-management/issues/4336",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4345,
+        "merged_at": "2026-12-30T18:38:15Z",
+        "at": "2026-12-30T20:24:29Z"
       }
     },
     {
