@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-30T20:31:16Z",
+  "archived_at": "2026-12-30T22:35:57Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -5329,6 +5329,30 @@
       "resolution": "resolved by PR #3712 (2026-11-22)"
     },
     {
+      "id": "code-review-api-core-docgen-empty-llm-ok",
+      "action": "api core docgen empty llm ok",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug) | dev-reconcile 2026-12-30T22:32:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "4a2a855a99b6da8c93dd17e92b8c8f8a37a9bdf9",
+        "subject": "code-review-api-core-docgen-empty-llm-ok: treat empty LLM completion as error in docgen (#4346)",
+        "at": "2026-12-30T22:32:03Z"
+      }
+    },
+    {
       "id": "code-review-api-core-docgen-summarize-char-boundary-panic",
       "action": "document_generation summarize_document long-doc branch slices String by byte offset without char-boundary check — panics on multibyte content",
       "owner_role": "pm-backend",
@@ -5833,6 +5857,30 @@
       }
     },
     {
+      "id": "code-review-api-core-listings-detail-swallows-db-err",
+      "action": "api core listings detail swallows db err",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug) | dev-reconcile 2026-12-30T22:32:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "9cc7fdfe11dfe902ed6203a0e1c7c50a94625cf6",
+        "subject": "code-review-api-core-listings-detail-swallows-db-err: propagate DB error from listing-detail syndication fetch (#4348)",
+        "at": "2026-12-30T22:32:03Z"
+      }
+    },
+    {
       "id": "code-review-api-core-llm-unscoped-idor-footguns",
       "action": "backend/crates/db/src/repositories/llm_document.rs still exposes SIX public un-tenant-scoped methods that are the pre-remediation twins of the `_for_org` variants added for the cross-tenant IDOR fix (issue #766/#816): find_generation_reques",
       "owner_role": "pm-security",
@@ -5855,6 +5903,30 @@
         "merged_pr": 2680,
         "merged_at": "2026-08-06T12:17:51Z",
         "at": "2026-08-06T12:19:51Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-market-pricing-db-error-swallow",
+      "action": "api core market pricing db error swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug) | dev-reconcile 2026-12-30T22:32:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "09d25867ee449e9e59c39dcf98c1fdca11ff9983",
+        "subject": "code-review-api-core-market-pricing-db-error-swallow: propagate swallowed DB error in market-pricing portfolio summary (#4347)",
+        "at": "2026-12-30T22:32:03Z"
       }
     },
     {
@@ -6159,6 +6231,31 @@
       }
     },
     {
+      "id": "code-review-api-core-push-client-build-expect-panic",
+      "action": "api core push client build expect panic",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug) | gc1-reconcile 2026-12-30T22:32:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T22:32:03Z"
+      }
+    },
+    {
       "id": "code-review-api-core-push-db-err-leak",
       "action": "push/combined.rs + apns.rs leak raw sqlx::Error display into NotificationError::PushFailed",
       "owner_role": "pm-security",
@@ -6318,6 +6415,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-08-24T16:22:58Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-quiet-hours-db-error-fail-open",
+      "action": "api core quiet hours db error fail open",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug) | gc1-reconcile 2026-12-30T22:32:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T22:32:03Z"
       }
     },
     {
@@ -7058,6 +7180,31 @@
       }
     },
     {
+      "id": "code-review-api-core-syndication-fake-synced",
+      "action": "api core syndication fake synced",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug) | gc1-reconcile 2026-12-30T22:32:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T22:32:03Z"
+      }
+    },
+    {
       "id": "code-review-api-core-syndication-jobs-never-drained",
       "action": "api core syndication jobs never drained",
       "owner_role": "pm-tech-lead",
@@ -7227,6 +7374,31 @@
       }
     },
     {
+      "id": "code-review-api-core-tenant-filter-noop-isolation",
+      "action": "api core tenant filter noop isolation",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-core score=1 vector=security) | gc1-reconcile 2026-12-30T22:32:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "security",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T22:32:03Z"
+      }
+    },
+    {
       "id": "code-review-api-core-totp-rng-expect-panic",
       "action": "api-core: TotpService::encrypt_secret() panics on CSPRNG failure via .expect() instead of threading TotpError",
       "owner_role": "pm-backend",
@@ -7292,6 +7464,31 @@
         "merged_pr": 2788,
         "merged_at": "2026-08-17T14:46:41Z",
         "at": "2026-08-17T16:26:01Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-announce-fake-success",
+      "action": "api core voice announce fake success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-core score=1 vector=bug) | gc1-reconcile 2026-12-30T22:32:03Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T22:32:03Z"
       }
     },
     {

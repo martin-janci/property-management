@@ -701,60 +701,6 @@
       }
     },
     {
-      "id": "code-review-api-core-docgen-empty-llm-ok",
-      "action": "api core docgen empty llm ok",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-listings-detail-swallows-db-err",
-      "action": "api core listings detail swallows db err",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-market-pricing-db-error-swallow",
-      "action": "api core market pricing db error swallow",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-api-core-oauth-refresh-revoke-before-issue-lockout",
       "action": "api core oauth refresh revoke before issue lockout",
       "owner_role": "pm-backend",
@@ -765,96 +711,6 @@
       "dependency": null,
       "depends_on": [],
       "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-push-client-build-expect-panic",
-      "action": "api core push client build expect panic",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-quiet-hours-db-error-fail-open",
-      "action": "api core quiet hours db error fail open",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-syndication-fake-synced",
-      "action": "api core syndication fake synced",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-tenant-filter-noop-isolation",
-      "action": "api core tenant filter noop isolation",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-core score=1 vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T10:29:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "security",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-api-core-voice-announce-fake-success",
-      "action": "api core voice announce fake success",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T10:29:46Z",
       "signal_ref": {
         "segment": "api-core",
         "score": 1,
@@ -1083,6 +939,90 @@
           "from-stalled-pr"
         ]
       }
+    },
+    {
+      "id": "code-review-api-core-idempotency-tx-across-handler-retry1",
+      "action": "[NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgres — out of rust-backend scope] api core idempotency tx across handler [retry 1/2 of failed code-review-api-core-idempotency-tx-across-handler]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=code-review-api-core-idempotency-tx-across-handler reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T12:41:05Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T22:32:51Z",
+      "retry_of": "code-review-api-core-idempotency-tx-across-handler",
+      "retry_round": 1
+    },
+    {
+      "id": "pm-scrum-master-3612-supersede-check-2026-11-19-retry2",
+      "action": "Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or close as superseded [retry 2/2 of failed pm-scrum-master-3612-supersede-check-2026-11-19]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-3612-supersede-check-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T12:35:47Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T22:32:51Z",
+      "retry_of": "pm-scrum-master-3612-supersede-check-2026-11-19",
+      "retry_round": 2
+    },
+    {
+      "id": "pm-scrum-master-listings-rs-merge-sequence-2026-11-19-retry2",
+      "action": "Sequence listings.rs PRs: rebase #3617 (record_view existence + per-IP throttle) and #3628 (suggestions region seed); merge #3617 first (security-flavored) [retry 2/2 of failed pm-scrum-master-listings-rs-merge-sequence-2026-11-19]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-listings-rs-merge-sequence-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T12:35:47Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T22:32:51Z",
+      "retry_of": "pm-scrum-master-listings-rs-merge-sequence-2026-11-19",
+      "retry_round": 2
+    },
+    {
+      "id": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry2",
+      "action": "Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 2/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22]",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T16:30:57Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T22:32:51Z",
+      "retry_of": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22",
+      "retry_round": 2
+    },
+    {
+      "id": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22-retry2",
+      "action": "Triage new issue #3711 (dispatcher signals-promote dev-truth guard follow-up) into the dispatcher-reliability track [retry 2/2 of failed pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T16:31:20Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T22:32:51Z",
+      "retry_of": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22",
+      "retry_round": 2
+    },
+    {
+      "id": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22-retry2",
+      "action": "Promote-or-close the 5 draft PRs (#3713 dispatcher dev-truth guard, #3714 ppt-web date/number locale, #3715 ppt-web native confirm dialogs, #3676/#3677 mobile-rn i18n) [retry 2/2 of failed pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22]",
+      "owner_role": "pm-scrum-master",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T16:31:32Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T22:32:51Z",
+      "retry_of": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22",
+      "retry_round": 2
     }
   ]
 }

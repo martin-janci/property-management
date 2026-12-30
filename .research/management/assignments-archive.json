@@ -5236,6 +5236,30 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-api-core-docgen-empty-llm-ok",
+      "branch": "auto-impl/code-review-api-core-docgen-empty-llm-ok-d3037126",
+      "status": "merged",
+      "specialist": null,
+      "claimed_at": "2026-12-30T18:34:36Z",
+      "last_updated": "2026-12-30T22:31:24Z",
+      "status_changed_at": "2026-12-30T22:31:24Z",
+      "pr_number": 4346,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4346",
+      "merged_at": "2026-12-30T22:29:27Z",
+      "last_reviewed_oid": "c204a091101c5c86674fad227bc2d3759304914b",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "fix_rounds": 0,
+      "reclaim_attempts": 0,
+      "merge_attempted_at": "2026-12-30T20:42:02Z",
+      "quarantined_at": null,
+      "quarantine_reason": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=c204a091101c5c86674fad227bc2d3759304914b note=docgen-empty-LLM-guard-correct-scoped-IG3-passes-CI-green"
+    },
+    {
       "task_id": "code-review-api-core-docgen-summarize-char-boundary-panic",
       "branch": "auto-impl/code-review-api-core-docgen-summarize-ch-aa7486bf",
       "status": "merged",
@@ -5709,6 +5733,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-api-core-listings-detail-swallows-db-err",
+      "branch": "auto-impl/code-review-api-core-listings-detail-swa-7caa8212",
+      "status": "merged",
+      "specialist": null,
+      "claimed_at": "2026-12-30T18:34:36Z",
+      "last_updated": "2026-12-30T22:31:24Z",
+      "status_changed_at": "2026-12-30T22:31:24Z",
+      "pr_number": 4348,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4348",
+      "merged_at": "2026-12-30T22:30:25Z",
+      "last_reviewed_oid": "3d7980fce251aa9d6b3add31ac03fcc21440ef92",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "fix_rounds": 0,
+      "reclaim_attempts": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=3d7980fce251aa9d6b3add31ac03fcc21440ef92 note=syndication-fetch-error-now-propagated-via-syndications_or_error-CI-green"
+    },
+    {
       "task_id": "code-review-api-core-llm-unscoped-idor-footguns",
       "branch": "auto-impl/code-review-api-core-llm-unscoped-idor-f-963e3beb",
       "status": "merged",
@@ -5729,6 +5777,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-08-06T12:16:08Z"
+    },
+    {
+      "task_id": "code-review-api-core-market-pricing-db-error-swallow",
+      "branch": "auto-impl/code-review-api-core-market-pricing-db-e-7a0c0865",
+      "status": "merged",
+      "specialist": null,
+      "claimed_at": "2026-12-30T18:34:36Z",
+      "last_updated": "2026-12-30T22:31:24Z",
+      "status_changed_at": "2026-12-30T22:31:24Z",
+      "pr_number": 4347,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4347",
+      "merged_at": "2026-12-30T22:30:21Z",
+      "last_reviewed_oid": "e040e8ad74914d139be0846c67ae49afc49739ca",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "fix_rounds": 0,
+      "reclaim_attempts": 0,
+      "merge_attempted_at": "2026-12-30T20:42:02Z",
+      "quarantined_at": null,
+      "quarantine_reason": null,
+      "implementer_summary": null,
+      "reviewer_summary": "verdict=approve head_oid=e040e8ad74914d139be0846c67ae49afc49739ca note=correct-fix-current_rent-col-absent-lateral-matches-siblings-IG3-ok"
     },
     {
       "task_id": "code-review-api-core-notif-action-stub-noop",
@@ -55385,5 +55457,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-30T20:42:02Z"
+  "archived_at": "2026-12-30T22:35:44Z"
 }
