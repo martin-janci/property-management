@@ -421,6 +421,18 @@ Please generate a legally appropriate lease agreement with all standard clauses 
             .map(|c| c.message.content.clone())
             .unwrap_or_default();
 
+        // A provider can return HTTP 200 with zero choices (content-filter
+        // block, truncated/streamed-away response) or a choice whose content is
+        // blank. `unwrap_or_default()` above would otherwise launder that into
+        // an empty string and we'd return a *successful* but empty lease
+        // document. Surface it as an error so the caller can retry/escalate
+        // instead of persisting a blank agreement.
+        if content.trim().is_empty() {
+            return Err(LlmError::InvalidResponse(
+                "LLM returned an empty response for lease generation".to_string(),
+            ));
+        }
+
         // Parse the response
         let document_html = extract_between(&content, "<document_html>", "</document_html>")
             .unwrap_or_else(|| content.clone());
@@ -511,6 +523,14 @@ Generate:
             .first()
             .map(|c| c.message.content.clone())
             .unwrap_or_default();
+
+        // As in `generate_lease`: an empty `choices` array or blank content
+        // must not be laundered into a successful but empty description.
+        if content.trim().is_empty() {
+            return Err(LlmError::InvalidResponse(
+                "LLM returned an empty response for listing description generation".to_string(),
+            ));
+        }
 
         Ok(ListingDescriptionResult {
             description: content,
