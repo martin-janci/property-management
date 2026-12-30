@@ -1059,6 +1059,7 @@
       "cancelYes": "Ano, zrušit",
       "cancelNo": "Ne",
       "cancelInquiry": "Zrušit poptávku",
+      "cancelling": "Ruší se…",
       "previous": "Předchozí",
       "next": "Další",
       "pageInfo": "Strana {page} z {total}",

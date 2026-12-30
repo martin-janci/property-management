@@ -1059,6 +1059,7 @@
       "cancelYes": "Igen, törlés",
       "cancelNo": "Nem",
       "cancelInquiry": "Érdeklődés törlése",
+      "cancelling": "Törlés folyamatban…",
       "previous": "Előző",
       "next": "Következő",
       "pageInfo": "Oldal: {page} / {total}",

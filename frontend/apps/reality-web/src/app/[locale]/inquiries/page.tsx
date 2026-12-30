@@ -52,8 +52,13 @@ function InquiryCard({ inquiry }: { inquiry: Inquiry }) {
     (inquiry.status === 'pending' || inquiry.status === 'responded');
 
   const handleCancel = () => {
-    cancelInquiry.mutate(inquiry.id);
-    setShowCancelConfirm(false);
+    // Close the confirm dialog only once the server confirms the cancellation.
+    // On failure we keep the dialog open and surface the error below so the
+    // user can retry — a fire-and-forget close would leave them believing the
+    // inquiry was cancelled when it is still active.
+    cancelInquiry.mutate(inquiry.id, {
+      onSuccess: () => setShowCancelConfirm(false),
+    });
   };
 
   return (
@@ -123,13 +128,19 @@ function InquiryCard({ inquiry }: { inquiry: Inquiry }) {
           {showCancelConfirm ? (
             <div className="cancel-confirm">
               <span>{t('cancelConfirm')}</span>
-              <button type="button" className="confirm-yes" onClick={handleCancel}>
-                {t('cancelYes')}
+              <button
+                type="button"
+                className="confirm-yes"
+                onClick={handleCancel}
+                disabled={cancelInquiry.isPending}
+              >
+                {cancelInquiry.isPending ? t('cancelling') : t('cancelYes')}
               </button>
               <button
                 type="button"
                 className="confirm-no"
                 onClick={() => setShowCancelConfirm(false)}
+                disabled={cancelInquiry.isPending}
               >
                 {t('cancelNo')}
               </button>
@@ -298,6 +309,12 @@ function InquiryCard({ inquiry }: { inquiry: Inquiry }) {
           border-radius: 6px;
           font-size: 13px;
           cursor: pointer;
+        }
+
+        .confirm-yes:disabled,
+        .confirm-no:disabled {
+          opacity: 0.6;
+          cursor: not-allowed;
         }
 
         .confirm-yes {

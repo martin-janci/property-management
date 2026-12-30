@@ -1055,6 +1055,7 @@
       "cancelYes": "Yes, cancel",
       "cancelNo": "No",
       "cancelInquiry": "Cancel inquiry",
+      "cancelling": "Cancelling…",
       "previous": "Previous",
       "next": "Next",
       "pageInfo": "Page {page} of {total}",
