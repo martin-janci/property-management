@@ -10,6 +10,7 @@ import { useCategoryCounts } from '@ppt/reality-api-client';
 import { useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
 import { Link } from '../../i18n/routing';
+import { ErrorState } from '../states';
 
 const categoryIcons: Record<string, ReactElement> = {
   apartment: (
@@ -118,7 +119,7 @@ const defaultIcon = (
 
 export function CategoryCards() {
   const t = useTranslations('home');
-  const { data: categories, isLoading, error } = useCategoryCounts();
+  const { data: categories, isLoading, error, refetch } = useCategoryCounts();
 
   if (isLoading) {
     // Skeleton geometry mirrors the resolved grid below (padding, columns,
@@ -178,7 +179,31 @@ export function CategoryCards() {
     );
   }
 
-  if (error || !categories?.length) {
+  // A failed category fetch previously returned null, silently dropping this
+  // above-the-fold section. Render the shared ErrorState with a retry wired to
+  // the query's refetch instead. An empty (but successful) result still hides
+  // the section — there is simply nothing to browse by.
+  if (error) {
+    return (
+      <section className="categories-section">
+        <div className="container">
+          <ErrorState onRetry={() => refetch()} />
+        </div>
+        <style jsx>{`
+          .categories-section {
+            padding: 48px 32px 24px;
+            background: var(--ppt-bg-app);
+          }
+          .container {
+            max-width: var(--ppt-content-max, 1280px);
+            margin: 0 auto;
+          }
+        `}</style>
+      </section>
+    );
+  }
+
+  if (!categories?.length) {
     return null;
   }
 
