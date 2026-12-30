@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-29T22:33:50Z",
+  "archived_at": "2026-12-30T00:32:05Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -25789,6 +25789,31 @@
       }
     },
     {
+      "id": "code-review-reality-server-listings-page-no-upper-cap",
+      "action": "reality server listings page no upper cap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T12:29:32Z (tier1d reality-server score=2 vector=bug) | gc1-reconcile 2026-12-30T00:27:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T12:29:32Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4330,
+        "merged_at": "2026-12-30T00:24:47Z",
+        "at": "2026-12-30T00:27:54Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-login-sso-account-enum",
       "action": "reality server login sso account enum",
       "owner_role": "pm-backend",
@@ -26517,6 +26542,31 @@
       }
     },
     {
+      "id": "code-review-reality-server-review-body-no-cap",
+      "action": "reality server review body no cap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug) | gc1-reconcile 2026-12-30T00:27:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T16:28:48Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T00:27:54Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-saved-search-alert-cap-dataloss",
       "action": "reality server saved search alert cap dataloss",
       "owner_role": "pm-backend",
@@ -26539,6 +26589,31 @@
         "merged_pr": 4202,
         "merged_at": "2026-12-19T02:25:59Z",
         "at": "2026-12-19T02:35:51Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-saved-search-dup-alerts",
+      "action": "reality server saved search dup alerts",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug) | gc1-reconcile 2026-12-30T00:27:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T16:28:48Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T00:27:54Z"
       }
     },
     {
@@ -27643,6 +27718,31 @@
       "retry_of": "code-review-reality-web-account-routes-i18n",
       "retry_round": 2,
       "resolved_evidence": "pr=none status=done(blocked) stale-finding: account/realtor/inquiries routes already fully i18n'd on dev (all 6 locale catalogs); empty diff, no PR; retired done"
+    },
+    {
+      "id": "code-review-reality-web-account-routes-unlocalized",
+      "action": "reality web account routes unlocalized",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-12-30T00:27:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T16:28:48Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T00:27:54Z"
+      }
     },
     {
       "id": "code-review-reality-web-agency-branding-save-no-error",
@@ -29006,6 +29106,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-12T12:24:22Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-edit-price-zero",
+      "action": "reality web edit price zero",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-12-30T00:27:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T20:25:13Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T00:27:54Z"
       }
     },
     {
