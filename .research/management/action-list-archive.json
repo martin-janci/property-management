@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-30T04:56:51Z",
+  "archived_at": "2026-12-30T08:28:02Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -28502,6 +28502,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-22T02:24:51Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-cmp-ls-unchecked",
+      "action": "reality web cmp ls unchecked",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug) | gc1-reconcile 2026-12-30T08:27:20Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T20:25:13Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4338,
+        "merged_at": "2026-12-30T04:43:47Z",
+        "at": "2026-12-30T08:27:20Z"
       }
     },
     {

@@ -2039,24 +2039,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-cmp-ls-unchecked",
-      "action": "reality web cmp ls unchecked",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-web-realtor-routes-unlocalized",
       "action": "reality web realtor routes unlocalized",
       "owner_role": "pm-backend",
