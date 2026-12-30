@@ -2007,7 +2007,7 @@
       "action": "reality server sso outage 401 conflation",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -2043,7 +2043,7 @@
       "action": "reality web realtor routes unlocalized",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d reality-web score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -2169,7 +2169,7 @@
       "action": "api core oauth refresh revoke before issue lockout",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "open",
+      "status": "in-progress",
       "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -2249,6 +2249,222 @@
       "first_open_at": "2026-12-30T02:26:46Z",
       "signal_ref": {
         "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-tenant-filter-noop-isolation",
+      "action": "api core tenant filter noop isolation",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-core score=1 vector=security)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "security",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-voice-announce-fake-success",
+      "action": "api core voice announce fake success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-core-workflow-matches-regex-recompile",
+      "action": "api core workflow matches regex recompile",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-core score=1 vector=dx)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "dx",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-handlers-residency-chain-valid-failopen",
+      "action": "api handlers residency chain valid failopen",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-api-handlers-rng-expect-panic",
+      "action": "api handlers rng expect panic",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-mobile-rn-deeplink-pathparam-not-decoded",
+      "action": "mobile rn deeplink pathparam not decoded",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d mobile-rn score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "mobile-rn",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-api-default-export-stale-singleton",
+      "action": "ppt web core api default export stale singleton",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-home-role-hardcoded",
+      "action": "ppt web core home role hardcoded",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-iot-ws-no-backoff",
+      "action": "ppt web core iot ws no backoff",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-person-months-toast-i18n",
+      "action": "ppt web core person months toast i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-refresh-queue-never-invoked",
+      "action": "ppt web core refresh queue never invoked",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-route-group-toasts-i18n",
+      "action": "ppt web core route group toasts i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
         "score": 1,
         "vector": "bug",
         "generated": ""

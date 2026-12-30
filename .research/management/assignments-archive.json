@@ -27584,6 +27584,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-server-sso-token-cache-ignores-exp",
+      "branch": "auto-impl/code-review-reality-server-sso-token-cac-53217c4e",
+      "status": "merged",
+      "claimed_at": "2026-12-30T04:34:04Z",
+      "last_updated": "2026-12-30T10:40:56Z",
+      "status_changed_at": "2026-12-30T10:40:56Z",
+      "pr_number": 4339,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4339",
+      "merged_at": "2026-12-30T10:40:27Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4339 status=done specialist=rust-backend scope_drift=true code_reuse_warn=none note=clamped SSO token-cache TTL to min(ttl,exp-now); fmt+clippy+298 lib tests green incl new regression test; 3 DB-integration tests skipped (CI-gated)",
+      "reviewer_summary": "verdict=approve head_oid=ea888e24754dd48df6b1b040d230b750f39468c6 note=correct exp-clamp (min(ttl,exp-now)) threaded through introspection + solid fails-before-fix regression test w/ no-exp control; 3 cohesive files; CI green; scope_drift self-flag is natural cache blast-radius not real drift",
+      "last_reviewed_oid": "ea888e24754dd48df6b1b040d230b750f39468c6",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2026-12-30T10:40:05Z"
+    },
+    {
       "task_id": "code-review-reality-server-sso-token-cache-no-invalidate",
       "branch": "auto-impl/code-review-reality-server-sso-token-cac-e9fd4b6b",
       "status": "merged",
@@ -55029,5 +55051,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-30T04:56:51Z"
+  "archived_at": "2026-12-30T11:03:26Z"
 }
