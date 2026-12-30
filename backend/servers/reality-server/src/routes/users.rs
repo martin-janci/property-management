@@ -964,4 +964,24 @@ mod linked_to_pm_tests {
             "a local email/password account must report is_linked_to_pm=false"
         );
     }
+
+    /// Regression for #4336 (follow-up to #4328): a pre-existing VERIFIED
+    /// local-password account that later links via PM SSO. `sso_upsert` only
+    /// swaps a local password for the SSO-only sentinel when the matched
+    /// account is UNVERIFIED, so a verified account keeps its local password —
+    /// `password_hash.is_none()` is `false` — yet it IS linked to PM. The
+    /// projection surfaces that link via `provider == "pm_sso"` (backed by the
+    /// persisted `users.pm_sso_linked_at` marker). This FAILS against the
+    /// pre-#4336 derivation (`pm_user_id.is_some() || password_hash.is_none()`),
+    /// which dropped such accounts to `is_linked_to_pm=false`.
+    #[test]
+    fn verified_local_then_pm_sso_account_is_reported_as_linked_to_pm() {
+        let mut user = portal_user(Some("$argon2id$…".to_string()), None);
+        user.provider = "pm_sso".to_string();
+        let info: UserInfo = user.into();
+        assert!(
+            info.is_linked_to_pm,
+            "a verified local account that later linked via PM SSO (provider=pm_sso, local password retained) must report is_linked_to_pm=true"
+        );
+    }
 }
