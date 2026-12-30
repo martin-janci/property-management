@@ -43,6 +43,63 @@ function parseStoredListings(raw: string): ListingSummary[] {
   return parsed.filter(isStoredListing);
 }
 
+/**
+ * True only when localStorage is actually usable.
+ *
+ * `typeof window === 'undefined'` (the previous guard) is NOT an availability
+ * check: `window` is defined in every browser, but *accessing* `localStorage` —
+ * or calling its methods — can throw a `SecurityError` when storage is disabled,
+ * cookies are blocked, or the page runs in private mode. The property access
+ * itself is wrapped so even that throw degrades to "no storage".
+ *
+ * Exported for direct unit testing (the React effects that use it flush
+ * asynchronously, which makes a thrown-storage path hard to assert through the
+ * provider alone).
+ */
+export function hasStorage(): boolean {
+  try {
+    return typeof window !== 'undefined' && typeof window.localStorage !== 'undefined';
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Read + validate the persisted comparison. Never throws: storage being
+ * unavailable (disabled / private mode) or holding a malformed value both
+ * degrade to an empty array.
+ */
+export function readStoredListings(): ListingSummary[] {
+  if (!hasStorage()) return [];
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    return parseStoredListings(raw);
+  } catch {
+    // Storage access threw (disabled / private mode) or JSON was malformed —
+    // start from an empty comparison.
+    return [];
+  }
+}
+
+/**
+ * Persist the comparison, or clear the stored entry when empty. Never throws:
+ * a full quota (`QuotaExceededError`) or disabled storage is non-fatal — the
+ * comparison simply won't survive a reload.
+ */
+export function writeStoredListings(listings: ListingSummary[]): void {
+  if (!hasStorage()) return;
+  try {
+    if (listings.length > 0) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
+    } else {
+      window.localStorage.removeItem(STORAGE_KEY);
+    }
+  } catch {
+    // Quota exceeded / storage disabled — best-effort persistence only.
+  }
+}
+
 interface ComparisonContextValue {
   listings: ListingSummary[];
   isInComparison: (listingId: string) => boolean;
@@ -62,37 +119,23 @@ export function ComparisonProvider({ children }: { children: React.ReactNode }) 
   // Ref to track current listings for synchronous access in addToComparison
   const listingsRef = useRef<ListingSummary[]>([]);
 
-  // Load from localStorage on mount (SSR safety: check window exists)
+  // Load from localStorage on mount. `readStoredListings` is SSR-safe and never
+  // throws (handles storage being disabled/blocked and malformed values).
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = parseStoredListings(stored);
-        if (parsed.length > 0) {
-          setListings(parsed);
-        } else {
-          // Nothing usable in the stored value — drop it.
-          localStorage.removeItem(STORAGE_KEY);
-        }
-      } catch {
-        // Invalid JSON, clear it
-        localStorage.removeItem(STORAGE_KEY);
-      }
+    const parsed = readStoredListings();
+    if (parsed.length > 0) {
+      setListings(parsed);
     }
   }, []);
 
-  // Save to localStorage when listings change (SSR safety: check window exists)
+  // Save to localStorage when listings change. `writeStoredListings` is SSR-safe
+  // and swallows quota/availability errors so a failed persist never crashes the
+  // provider.
   useEffect(() => {
     // Keep ref in sync with state for synchronous access
     listingsRef.current = listings;
 
-    if (typeof window === 'undefined') return;
-    if (listings.length > 0) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(listings));
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-    }
+    writeStoredListings(listings);
     // Clear share URL when comparison changes
     setShareUrl(null);
   }, [listings]);
