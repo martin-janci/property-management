@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-30T16:28:09Z",
+  "archived_at": "2026-12-30T18:35:05Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -4457,6 +4457,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-11-28T00:22:53Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-accounting-vs-only-amount-ignored",
+      "action": "api core accounting vs only amount ignored",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug) | gc1-reconcile 2026-12-30T18:26:51Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T02:26:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T18:26:51Z"
       }
     },
     {
@@ -45871,6 +45896,33 @@
         "merged_pr": 4180,
         "merged_at": "2026-12-18T06:38:13Z",
         "at": "2026-12-18T08:23:46Z"
+      }
+    },
+    {
+      "id": "gh-issue-4269",
+      "action": "stalled-pr (quarantine SLA): pm-data-re-check-whether-the-100-row-cap-on-portfolio-analytics-and-reality-my (was PR #4144) (Closes #4269)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4269) | gc1-reconcile 2026-12-30T18:26:51Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T16:28:15Z",
+      "issue_ref": {
+        "number": 4269,
+        "url": "https://github.com/martin-janci/property-management/issues/4269",
+        "labels": [
+          "follow-up",
+          "from-stalled-pr"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "done",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-30T18:26:51Z"
       }
     },
     {

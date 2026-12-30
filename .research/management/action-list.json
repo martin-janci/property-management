@@ -719,24 +719,6 @@
       }
     },
     {
-      "id": "code-review-api-core-accounting-vs-only-amount-ignored",
-      "action": "api core accounting vs only amount ignored",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T02:26:46Z",
-      "signal_ref": {
-        "segment": "api-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-api-core-delay-to-duration-mul-overflow",
       "action": "api core delay to duration mul overflow",
       "owner_role": "pm-backend",
@@ -1131,26 +1113,6 @@
         "labels": [
           "follow-up",
           "needs-human-review",
-          "from-stalled-pr"
-        ]
-      }
-    },
-    {
-      "id": "gh-issue-4269",
-      "action": "stalled-pr (quarantine SLA): pm-data-re-check-whether-the-100-row-cap-on-portfolio-analytics-and-reality-my (was PR #4144) (Closes #4269)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4269)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T16:28:15Z",
-      "issue_ref": {
-        "number": 4269,
-        "url": "https://github.com/martin-janci/property-management/issues/4269",
-        "labels": [
-          "follow-up",
           "from-stalled-pr"
         ]
       }
