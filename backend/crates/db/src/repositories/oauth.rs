@@ -683,3 +683,192 @@ impl OAuthRepository {
         Ok(total)
     }
 }
+
+#[cfg(test)]
+mod rotate_refresh_token_tests {
+    use super::*;
+
+    /// Seed a user + confidential OAuth client and return `(user_id, client_id)`.
+    async fn seed_user_and_client(pool: &DbPool) -> (Uuid, String) {
+        let suffix = &Uuid::new_v4().to_string()[..8];
+        let user_id: Uuid = sqlx::query_scalar(
+            "INSERT INTO users (email, password_hash, name) VALUES ($1, 'x', 'Rotate Test') RETURNING id",
+        )
+        .bind(format!("rotate-{suffix}@example.com"))
+        .fetch_one(pool)
+        .await
+        .expect("seed user");
+
+        let client_id = format!("rotate-client-{suffix}");
+        sqlx::query(
+            r#"
+            INSERT INTO oauth_clients
+                (client_id, client_secret_hash, name, redirect_uris, scopes,
+                 is_confidential, rotate_refresh_tokens)
+            VALUES ($1, 'unused-hash', 'Rotate Test',
+                    '["https://app.example.com/cb"]'::jsonb,
+                    '["profile"]'::jsonb, true, true)
+            "#,
+        )
+        .bind(&client_id)
+        .execute(pool)
+        .await
+        .expect("seed oauth client");
+
+        (user_id, client_id)
+    }
+
+    fn access_insert(user_id: Uuid, client_id: &str, hash: &str) -> CreateAccessToken {
+        CreateAccessToken {
+            user_id,
+            client_id: client_id.to_string(),
+            token_hash: hash.to_string(),
+            scopes: vec!["profile".to_string()],
+            expires_at: chrono::Utc::now() + chrono::Duration::hours(1),
+        }
+    }
+
+    fn refresh_insert(user_id: Uuid, client_id: &str, hash: &str, family: Uuid) -> CreateRefreshToken {
+        CreateRefreshToken {
+            user_id,
+            client_id: client_id.to_string(),
+            token_hash: hash.to_string(),
+            scopes: vec!["profile".to_string()],
+            family_id: family,
+            expires_at: chrono::Utc::now() + chrono::Duration::days(30),
+        }
+    }
+
+    async fn is_revoked(pool: &DbPool, id: Uuid) -> bool {
+        let revoked_at: Option<chrono::DateTime<chrono::Utc>> =
+            sqlx::query_scalar("SELECT revoked_at FROM oauth_refresh_tokens WHERE id = $1")
+                .bind(id)
+                .fetch_one(pool)
+                .await
+                .expect("fetch revoked_at");
+        revoked_at.is_some()
+    }
+
+    async fn access_token_count(pool: &DbPool, hash: &str) -> i64 {
+        sqlx::query_scalar("SELECT COUNT(*) FROM oauth_access_tokens WHERE token_hash = $1")
+            .bind(hash)
+            .fetch_one(pool)
+            .await
+            .expect("count access tokens")
+    }
+
+    /// Regression (code-review durability finding): if any write AFTER the
+    /// revoke fails, the revoke must roll back so the presented refresh token
+    /// stays live. We force the final refresh insert to fail with a UNIQUE
+    /// collision on `token_hash` and assert the old token is NOT revoked and no
+    /// orphan access token was persisted — proving revoke + both inserts are
+    /// one atomic unit.
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn rotate_rolls_back_revoke_when_issue_fails(pool: DbPool) {
+        let repo = OAuthRepository::new(pool.clone());
+        let (user_id, client_id) = seed_user_and_client(&pool).await;
+        let family = Uuid::new_v4();
+
+        // The refresh token being rotated.
+        let old = repo
+            .create_refresh_token(refresh_insert(user_id, &client_id, "old-refresh-hash", family))
+            .await
+            .expect("create old refresh token");
+
+        // A decoy refresh row whose hash the rotation's new refresh token will
+        // collide with, forcing the second insert to fail.
+        repo.create_refresh_token(refresh_insert(user_id, &client_id, "dup-refresh-hash", family))
+            .await
+            .expect("create decoy refresh token");
+
+        let result = repo
+            .rotate_refresh_token(
+                old.id,
+                access_insert(user_id, &client_id, "fresh-access-hash"),
+                Some(refresh_insert(user_id, &client_id, "dup-refresh-hash", family)),
+            )
+            .await;
+
+        assert!(result.is_err(), "duplicate refresh hash must fail the insert");
+        assert!(
+            !is_revoked(&pool, old.id).await,
+            "old refresh token must NOT be revoked when the replacement fails to persist"
+        );
+        assert_eq!(
+            access_token_count(&pool, "fresh-access-hash").await,
+            0,
+            "no orphan access token may survive the rolled-back transaction"
+        );
+    }
+
+    /// Happy path: revoke + both inserts commit together.
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn rotate_commits_revoke_and_issue_atomically(pool: DbPool) {
+        let repo = OAuthRepository::new(pool.clone());
+        let (user_id, client_id) = seed_user_and_client(&pool).await;
+        let family = Uuid::new_v4();
+
+        let old = repo
+            .create_refresh_token(refresh_insert(user_id, &client_id, "old-refresh-hash", family))
+            .await
+            .expect("create old refresh token");
+
+        let ok = repo
+            .rotate_refresh_token(
+                old.id,
+                access_insert(user_id, &client_id, "new-access-hash"),
+                Some(refresh_insert(user_id, &client_id, "new-refresh-hash", family)),
+            )
+            .await
+            .expect("rotation must succeed");
+
+        assert!(ok, "rotation of a live token returns true");
+        assert!(is_revoked(&pool, old.id).await, "old token is revoked on success");
+        assert_eq!(access_token_count(&pool, "new-access-hash").await, 1);
+        assert!(
+            repo.find_refresh_token_by_hash("new-refresh-hash")
+                .await
+                .expect("lookup new refresh")
+                .is_some(),
+            "new refresh token is persisted on success"
+        );
+    }
+
+    /// A CAS revoke that hits no live row (already revoked/rotated) issues
+    /// nothing and returns false, so the caller can trigger family revocation.
+    #[sqlx::test(migrator = "crate::MIGRATOR")]
+    async fn rotate_issues_nothing_when_token_already_revoked(pool: DbPool) {
+        let repo = OAuthRepository::new(pool.clone());
+        let (user_id, client_id) = seed_user_and_client(&pool).await;
+        let family = Uuid::new_v4();
+
+        let old = repo
+            .create_refresh_token(refresh_insert(user_id, &client_id, "old-refresh-hash", family))
+            .await
+            .expect("create old refresh token");
+        assert!(repo.revoke_refresh_token(old.id).await.expect("revoke"));
+
+        let ok = repo
+            .rotate_refresh_token(
+                old.id,
+                access_insert(user_id, &client_id, "should-not-exist-access"),
+                Some(refresh_insert(user_id, &client_id, "should-not-exist-refresh", family)),
+            )
+            .await
+            .expect("rotation call itself must not error");
+
+        assert!(!ok, "rotating an already-revoked token returns false");
+        assert_eq!(
+            access_token_count(&pool, "should-not-exist-access").await,
+            0,
+            "no access token may be issued on the replay branch"
+        );
+        assert!(
+            repo.find_refresh_token_by_hash("should-not-exist-refresh")
+                .await
+                .expect("lookup")
+                .is_none(),
+            "no refresh token may be issued on the replay branch"
+        );
+    }
+}
