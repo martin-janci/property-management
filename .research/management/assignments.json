@@ -1,33 +1,11 @@
 {
   "assignments": [
     {
-      "task_id": "code-review-reality-server-listings-page-no-upper-cap",
-      "branch": "auto-impl/code-review-reality-server-listings-page-a6da727b",
-      "status": "review",
-      "claimed_at": "2026-12-29T20:29:16Z",
-      "last_updated": "2026-12-29T22:57:09Z",
-      "status_changed_at": "2026-12-29T20:58:30Z",
-      "pr_number": 4330,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4330",
-      "merged_at": null,
-      "specialist": "rust-backend",
-      "implementer_summary": "pr=4330 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=clamped page to MAX_LISTINGS_PAGE(10000) in clamp_pagination (reality-server listings.rs); IG3 two-commit proof; fmt+clippy+lib(292/0) green; only red = sandbox DB-absent sqlx::test integration tests (CI-green). overflow(b) already saturated downstream by i64 saturating_mul portal.rs:913; fix is defense-in-depth for (a).",
-      "reviewer_summary": "verdict=approve head_oid=754b5f61a5a6413ad77e1555106ddecaefef4ce7 note=clean-defense-in-depth-page-clamp-tests-and-ci-green",
-      "last_reviewed_oid": "754b5f61a5a6413ad77e1555106ddecaefef4ce7",
-      "scope_drift": false,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": "2026-12-29T22:57:09Z"
-    },
-    {
       "task_id": "code-review-reality-server-sso-error-leak",
       "branch": "auto-impl/code-review-reality-server-sso-error-lea-198b26c8",
       "status": "review",
       "claimed_at": "2026-12-29T22:33:18Z",
-      "last_updated": "2026-12-29T22:57:09Z",
+      "last_updated": "2026-12-30T00:25:45Z",
       "status_changed_at": "2026-12-29T22:57:09Z",
       "pr_number": 4331,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4331",
@@ -49,7 +27,7 @@
       "branch": "auto-impl/code-review-reality-server-test-connecti-931791fc",
       "status": "review",
       "claimed_at": "2026-12-29T22:33:18Z",
-      "last_updated": "2026-12-29T22:57:09Z",
+      "last_updated": "2026-12-30T00:25:45Z",
       "status_changed_at": "2026-12-29T22:57:09Z",
       "pr_number": 4332,
       "pr_url": "https://github.com/martin-janci/property-management/pull/4332",
@@ -67,5 +45,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-29T22:57:09Z"
+  "generated": "2026-12-30T00:25:45Z"
 }
