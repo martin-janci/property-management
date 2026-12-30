@@ -25,6 +25,45 @@ import {
 
 type PeriodType = '7d' | '30d' | '90d' | '12m';
 
+/**
+ * Map a header period toggle onto the `useAgencyPerformance` query args
+ * (start date, end date, bucket interval). The chart must track the same
+ * selector as the stat cards; short windows bucket by day, the quarter by
+ * week, and the year by month so the number of bars stays readable.
+ */
+function performanceRange(period: PeriodType): {
+  startDate: string;
+  endDate: string;
+  interval: 'day' | 'week' | 'month';
+} {
+  const end = new Date();
+  const start = new Date(end);
+  let interval: 'day' | 'week' | 'month';
+  switch (period) {
+    case '7d':
+      start.setDate(end.getDate() - 7);
+      interval = 'day';
+      break;
+    case '30d':
+      start.setDate(end.getDate() - 30);
+      interval = 'day';
+      break;
+    case '90d':
+      start.setDate(end.getDate() - 90);
+      interval = 'week';
+      break;
+    case '12m':
+      start.setMonth(end.getMonth() - 12);
+      interval = 'month';
+      break;
+  }
+  return {
+    startDate: start.toISOString(),
+    endDate: end.toISOString(),
+    interval,
+  };
+}
+
 export function AgencyDashboard() {
   const t = useTranslations('agency');
   const [period, setPeriod] = useState<PeriodType>('30d');
@@ -40,11 +79,12 @@ export function AgencyDashboard() {
     isLoading: statsLoading,
     isError: statsError,
   } = useAgencyStats(agency?.id || '', period);
+  const { startDate, endDate, interval } = performanceRange(period);
   const { data: performance, isError: performanceError } = useAgencyPerformance(
     agency?.id || '',
-    undefined,
-    undefined,
-    'week'
+    startDate,
+    endDate,
+    interval
   );
   const { data: realtors, isError: realtorsError } = useRealtors(agency?.id || '');
 
