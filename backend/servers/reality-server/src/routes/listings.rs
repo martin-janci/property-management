@@ -20,15 +20,22 @@ const DEFAULT_LISTINGS_LIMIT: i32 = 20;
 /// Maximum page size accepted for listing search. Larger requests are clamped
 /// to this cap to avoid resource exhaustion once the table grows.
 const MAX_LISTINGS_LIMIT: i32 = 100;
+/// Maximum page number accepted for listing search. Public, unauthenticated
+/// callers could otherwise pass an arbitrarily large `page` (e.g.
+/// `?page=2000000000`) which becomes a huge SQL `OFFSET = (page-1)*limit`
+/// downstream — a deep-pagination resource-exhaustion vector. At the
+/// `MAX_LISTINGS_LIMIT` page size this bounds the reachable offset to just
+/// under one million rows, far beyond any real listing catalog.
+const MAX_LISTINGS_PAGE: i32 = 10_000;
 
 /// Clamp raw `page`/`limit` query params to safe bounds before they reach SQL.
 ///
 /// A negative `limit` would otherwise surface a raw DB error
 /// ("LIMIT must not be negative") as a 500, and an unbounded `limit`/`page` is a
 /// latent resource-exhaustion vector. Returns `(page, limit)` with
-/// `page >= 1` and `1 <= limit <= MAX_LISTINGS_LIMIT`.
+/// `1 <= page <= MAX_LISTINGS_PAGE` and `1 <= limit <= MAX_LISTINGS_LIMIT`.
 fn clamp_pagination(page: Option<i32>, limit: Option<i32>) -> (i32, i32) {
-    let page = page.unwrap_or(1).max(1);
+    let page = page.unwrap_or(1).clamp(1, MAX_LISTINGS_PAGE);
     let limit = limit
         .unwrap_or(DEFAULT_LISTINGS_LIMIT)
         .clamp(1, MAX_LISTINGS_LIMIT);
@@ -1158,6 +1165,18 @@ mod tests {
     }
 
     #[test]
+    fn oversized_page_is_capped() {
+        // A public, unauthenticated caller can pass `?page=2000000000`; the
+        // clamp is the single guard for this segment, so it must bound `page`
+        // the same way it bounds `limit` (deep-pagination resource exhaustion).
+        let (page, _) = clamp_pagination(Some(2_000_000_000), None);
+        assert_eq!(
+            page, MAX_LISTINGS_PAGE,
+            "unbounded page must be capped at the max"
+        );
+    }
+
+    #[test]
     fn valid_values_pass_through() {
         assert_eq!(clamp_pagination(Some(3), Some(50)), (3, 50));
     }
@@ -1354,6 +1373,21 @@ mod tests {
             "negative page must be clamped in the query handed to SQL"
         );
         assert_eq!(echoed_page, 1, "response must echo the clamped page");
+    }
+
+    #[test]
+    fn query_for_oversized_page_is_capped_in_sql_query() {
+        let (query, echoed_page, _) =
+            build_listing_query(req_with_pagination(Some(2_000_000_000), None));
+        assert_eq!(
+            query.page,
+            Some(MAX_LISTINGS_PAGE),
+            "unbounded page must be capped in the query handed to SQL"
+        );
+        assert_eq!(
+            echoed_page, MAX_LISTINGS_PAGE,
+            "response must echo the clamped page"
+        );
     }
 
     #[test]
