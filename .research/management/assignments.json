@@ -25,18 +25,18 @@
     {
       "task_id": "gh-issue-4336",
       "branch": "auto-impl/gh-issue-4336-c0f65e7c",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-30T16:35:08Z",
-      "last_updated": "2026-12-30T16:35:08Z",
-      "status_changed_at": "2026-12-30T16:35:08Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-30T17:25:37Z",
+      "status_changed_at": "2026-12-30T17:25:37Z",
+      "pr_number": 4345,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4345",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4345 status=done specialist=rust-backend scope_drift=true note=Closes #4336. Persisted PM-SSO link: migration 00266 users.pm_sso_linked_at (additive/nullable + backfill), sso_upsert stamps it (provider=pm_sso), projections surface provider, route derivation fixed. reality-server --lib 299/0 + clippy clean. CAVEAT: migration/projection SQL only truth-checked vs Postgres \u2014 confirm DB-backed CI (backend.yml) green before merge; do NOT merge on sandbox result alone.",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": true,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -67,5 +67,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-30T17:18:55Z"
+  "generated": "2026-12-30T17:25:37Z"
 }
