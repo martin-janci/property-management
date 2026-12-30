@@ -745,7 +745,22 @@ impl TokenValidationCache {
     }
 
     /// Store token validation result in cache.
-    pub async fn set(&self, token: &str, active: bool, sub: Option<String>, scope: Option<String>) {
+    ///
+    /// `token_exp` is the token's own expiry (RFC 7662 `exp`, seconds since the
+    /// Unix epoch) when the PM introspection response carried one. The entry's
+    /// lifetime is bounded by `min(ttl, token_exp - now)` so a cache hit can
+    /// never outlive the token — closing the stale-auth acceptance window where a
+    /// token revoked/expired upstream was still treated as `active` for the full
+    /// TTL (code-review finding: SSO token cache ignores `exp`). When `token_exp`
+    /// is absent the default TTL applies unchanged.
+    pub async fn set(
+        &self,
+        token: &str,
+        active: bool,
+        sub: Option<String>,
+        scope: Option<String>,
+        token_exp: Option<i64>,
+    ) {
         let token_hash = Self::hash_token(token);
         let mut cache = self.cache.write().await;
 
@@ -780,13 +795,25 @@ impl TokenValidationCache {
             }
         }
 
+        // Bound the entry TTL by the token's own expiry when the introspection
+        // response carried one, so a cache hit can never outlive the token. An
+        // already-expired `exp` clamps to a zero-length TTL, so the entry is
+        // effectively never served (code-review finding: SSO token cache ignores
+        // `exp`). Absent `exp` keeps the default TTL.
+        let mut ttl = Duration::from_secs(self.ttl_seconds);
+        if let Some(exp) = token_exp {
+            let now_unix = chrono::Utc::now().timestamp();
+            let secs_until_exp = exp.saturating_sub(now_unix).max(0) as u64;
+            ttl = ttl.min(Duration::from_secs(secs_until_exp));
+        }
+
         cache.insert(
             token_hash,
             CachedTokenValidation {
                 active,
                 sub,
                 scope,
-                expires_at: Instant::now() + Duration::from_secs(self.ttl_seconds),
+                expires_at: Instant::now() + ttl,
             },
         );
     }
@@ -1593,6 +1620,79 @@ mod sso_token_service_tests {
             "all still-live tokens must survive the eviction sweep"
         );
         assert_eq!(redeemed_second.unwrap().user_id, "second");
+    }
+}
+
+// ============ Token-cache exp-clamp tests (pm-security) ============
+//
+// Regression guard for code-review finding
+// `code-review-reality-server-sso-token-cache-ignores-exp`: the SSO token
+// validation cache stored every introspection result with a fixed TTL derived
+// only from `ttl_seconds`, ignoring the PM token's own RFC 7662 `exp`. A token
+// revoked/expired upstream was therefore still served as `active` from the cache
+// for up to the full TTL — a stale-auth acceptance window. `set` now clamps each
+// entry's lifetime to `min(ttl, token_exp - now)` so a cache hit can never
+// outlive the token.
+#[cfg(test)]
+mod token_validation_cache_exp_tests {
+    use super::TokenValidationCache;
+    use std::time::Duration;
+
+    /// A cached entry must never be served past the token's own `exp`. The cache
+    /// TTL here is a long hour but the token expires in ~1 s, so only the `exp`
+    /// clamp can expire the entry. A sibling entry stored WITHOUT an `exp` is
+    /// still served after the same wait, proving the clamp — not merely the
+    /// sleep — is what expires the first entry.
+    ///
+    /// Fails before the fix: `set` ignored `exp` (fixed TTL), so the `exp`-bound
+    /// entry would still be served after the sleep and the `is_none()` assertion
+    /// below would fail.
+    #[tokio::test]
+    async fn entry_is_not_served_past_token_exp() {
+        // Long cache TTL so only the token `exp` can expire the clamped entry.
+        let cache = TokenValidationCache::new(3600, 100);
+
+        let exp_soon = "tok-exp-soon";
+        let no_exp = "tok-no-exp";
+
+        // Token expires ~1 second from now.
+        let token_exp = chrono::Utc::now().timestamp() + 1;
+        cache
+            .set(
+                exp_soon,
+                true,
+                Some("u-1".to_string()),
+                None,
+                Some(token_exp),
+            )
+            .await;
+        // No token `exp` — the default (long) TTL applies unchanged.
+        cache
+            .set(no_exp, true, Some("u-2".to_string()), None, None)
+            .await;
+
+        // Both are live immediately after being cached.
+        assert!(
+            cache.get(exp_soon).await.is_some(),
+            "a freshly cached entry must be served before the token expires",
+        );
+        assert!(cache.get(no_exp).await.is_some());
+
+        // Wait until we are safely past the token's `exp` (tokio sleep never
+        // returns early, so elapsed time is always >= the token lifetime).
+        tokio::time::sleep(Duration::from_millis(1500)).await;
+
+        assert!(
+            cache.get(exp_soon).await.is_none(),
+            "an entry whose token `exp` has passed must NOT be served from the \
+             cache, even though the cache TTL (3600s) has not elapsed",
+        );
+        // The clamp is the cause: the exp-less entry is still served on the long
+        // TTL, so the sleep alone did not expire everything.
+        assert!(
+            cache.get(no_exp).await.is_some(),
+            "an entry with no token `exp` must still be served on the default TTL",
+        );
     }
 }
 
