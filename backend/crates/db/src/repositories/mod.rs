@@ -345,6 +345,8 @@ pub use outage::OutageRepository;
 
 // Epic 132: Dynamic Rent Pricing & Market Analytics
 pub mod market_pricing;
+#[cfg(test)]
+mod market_pricing_test;
 
 pub use market_pricing::MarketPricingRepository;
 
