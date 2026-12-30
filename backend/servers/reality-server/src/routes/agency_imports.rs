@@ -273,30 +273,125 @@ pub async fn test_connection(
 
     check_agency_membership(&mut conn, agency_id, principal.user_id).await?;
 
-    // SECURITY (H3, round-9 audit): refuse SSRF-prone feed URLs *before*
-    // the stub (and the real implementation that will replace it) tries
-    // to fetch them. Hostnames pass this static check; the import worker
-    // must re-validate at fetch time — connect only to IPs passed by
-    // `common::url_validation::validate_resolved_addrs` and re-check every
-    // redirect hop with `common::url_validation::validate_redirect_hop` —
-    // to defend against DNS rebinding and redirect-based SSRF.
-    if let Some(url) = data.feed_url.as_deref() {
-        if let Err(err) = validate_external_url(url) {
-            return Err((axum::http::StatusCode::BAD_REQUEST, err.to_string()));
-        }
-    }
+    // Membership is verified; release the DB connection before the (possibly
+    // slow) outbound probe so we don't hold a pooled connection across it.
+    drop(conn);
 
-    // Stub: real implementation would call the external provider.
-    let response = TestConnectionResponse {
-        success: true,
-        message: format!(
-            "Connection to provider '{}' successful (stub response)",
-            data.provider
-        ),
-        sample_record_count: Some(42),
+    // SECURITY (H3, round-9 audit): refuse SSRF-prone feed URLs *before* we
+    // fetch them. This is a static check on the raw string; `probe_feed`
+    // re-validates the *resolved* addresses at connect time (DNS-rebinding
+    // defence) via `common::url_validation::resolve_and_validate_host`.
+    let feed_url = match data.feed_url.as_deref() {
+        Some(url) => match validate_external_url(url) {
+            Ok(parsed) => Some(parsed),
+            Err(err) => return Err((axum::http::StatusCode::BAD_REQUEST, err.to_string())),
+        },
+        None => None,
     };
 
-    Ok(Json(response))
+    // Actually exercise the connection instead of blindly reporting success:
+    // an unreachable host or a non-2xx feed response must surface as a failed
+    // test so the caller learns the connection does not work.
+    let outcome = match feed_url {
+        Some(url) => probe_feed(&url).await,
+        None => ProbeOutcome::MissingFeedUrl,
+    };
+
+    Ok(Json(test_connection_response(&data.provider, outcome)))
+}
+
+/// Outcome of probing a provider feed, decoupled from the HTTP client so the
+/// response-mapping in [`test_connection_response`] stays pure and
+/// unit-testable without live network access.
+#[derive(Debug)]
+enum ProbeOutcome {
+    /// An HTTP response was received with this status code.
+    Status(u16),
+    /// The request could not be completed (DNS, connect, TLS, timeout, SSRF
+    /// rejection, ...). Carries a human-readable reason.
+    Unreachable(String),
+    /// No feed URL was supplied, so there is nothing to connect to.
+    MissingFeedUrl,
+}
+
+/// Map a probe outcome to the user-facing response. A reachable feed that
+/// answers with a 2xx status is the only success case; a missing URL, an
+/// unreachable host, or any non-2xx status is reported as a failure.
+fn test_connection_response(
+    provider: &ImportProvider,
+    outcome: ProbeOutcome,
+) -> TestConnectionResponse {
+    match outcome {
+        ProbeOutcome::Status(status) if (200..300).contains(&status) => TestConnectionResponse {
+            success: true,
+            message: format!(
+                "Connection to provider '{}' successful (HTTP {})",
+                provider, status
+            ),
+            sample_record_count: None,
+        },
+        ProbeOutcome::Status(status) => TestConnectionResponse {
+            success: false,
+            message: format!(
+                "Connection to provider '{}' failed: feed returned HTTP {}",
+                provider, status
+            ),
+            sample_record_count: None,
+        },
+        ProbeOutcome::Unreachable(reason) => TestConnectionResponse {
+            success: false,
+            message: format!("Connection to provider '{}' failed: {}", provider, reason),
+            sample_record_count: None,
+        },
+        ProbeOutcome::MissingFeedUrl => TestConnectionResponse {
+            success: false,
+            message: format!(
+                "Connection to provider '{}' failed: a feed URL is required to test the connection",
+                provider
+            ),
+            sample_record_count: None,
+        },
+    }
+}
+
+/// Issue the actual outbound GET against a provider feed URL, applying the
+/// connect-time SSRF guard so `reqwest` connects only to addresses that passed
+/// validation (closing the DNS-rebinding TOCTOU window). Every failure mode is
+/// collapsed into a [`ProbeOutcome`] — this function never panics and never
+/// returns a bare success.
+async fn probe_feed(url: &url::Url) -> ProbeOutcome {
+    let host = match url.host_str() {
+        Some(h) => h.to_string(),
+        None => return ProbeOutcome::Unreachable("URL has no host".to_string()),
+    };
+    let port = url.port_or_known_default().unwrap_or(443);
+
+    // Resolve once and validate every resulting address; pin these into the
+    // client so there is no second, unvalidated lookup at connect time.
+    let validated_addrs = match common::url_validation::resolve_and_validate_host(&host, port).await
+    {
+        Ok(addrs) => addrs,
+        Err(e) => return ProbeOutcome::Unreachable(e.to_string()),
+    };
+
+    let client = match reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(10))
+        // No redirects: a 3xx could bounce onto a new host whose fresh
+        // (unvalidated) lookup would defeat the address pinning below.
+        .redirect(reqwest::redirect::Policy::none())
+        .resolve_to_addrs(&host, &validated_addrs)
+        .user_agent("PropertyManagement-ImportTest/1.0")
+        .pool_max_idle_per_host(0)
+        .build()
+    {
+        Ok(c) => c,
+        Err(e) => return ProbeOutcome::Unreachable(format!("HTTP client error: {}", e)),
+    };
+
+    match client.get(url.clone()).send().await {
+        Ok(resp) => ProbeOutcome::Status(resp.status().as_u16()),
+        Err(e) => ProbeOutcome::Unreachable(e.to_string()),
+    }
 }
 
 /// Kick off a new import job for the agency.
@@ -491,4 +586,59 @@ pub(super) async fn check_agency_membership(
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Regression (code-review: reality-server test-connection always success):
+    // the handler used to hardcode `success: true`. The connection-test result
+    // must reflect the real probe outcome. These unit tests exercise the pure
+    // mapping without a DB or live network.
+
+    #[test]
+    fn reachable_2xx_feed_is_success() {
+        let resp = test_connection_response(&ImportProvider::GenericXml, ProbeOutcome::Status(200));
+        assert!(resp.success, "a 2xx feed response must report success");
+    }
+
+    #[test]
+    fn non_2xx_feed_status_is_failure() {
+        for status in [301u16, 400, 401, 403, 404, 500, 503] {
+            let resp =
+                test_connection_response(&ImportProvider::Reas, ProbeOutcome::Status(status));
+            assert!(
+                !resp.success,
+                "HTTP {status} must report a failed connection, not success"
+            );
+            assert!(
+                resp.message.contains(&status.to_string()),
+                "failure message should mention the status code"
+            );
+        }
+    }
+
+    #[test]
+    fn unreachable_host_is_failure() {
+        let resp = test_connection_response(
+            &ImportProvider::Topreality,
+            ProbeOutcome::Unreachable("connection refused".to_string()),
+        );
+        assert!(
+            !resp.success,
+            "an unreachable host must report a failed connection"
+        );
+        assert!(resp.message.contains("connection refused"));
+    }
+
+    #[test]
+    fn missing_feed_url_is_failure() {
+        let resp =
+            test_connection_response(&ImportProvider::CustomCrm, ProbeOutcome::MissingFeedUrl);
+        assert!(
+            !resp.success,
+            "no feed URL means nothing to connect to — must be a failure"
+        );
+    }
 }
