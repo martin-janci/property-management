@@ -2021,24 +2021,6 @@
       }
     },
     {
-      "id": "code-review-reality-server-sso-token-cache-ignores-exp",
-      "action": "reality server sso token cache ignores exp",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=security)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T16:28:48Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "security",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-web-realtor-routes-unlocalized",
       "action": "reality web realtor routes unlocalized",
       "owner_role": "pm-backend",
