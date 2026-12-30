@@ -1208,18 +1208,29 @@ impl MarketPricingRepository {
         .map_err(|e| AppError::Database(e.to_string()))?
         .unwrap_or(avg_rent);
 
-        // Calculate units below/above market based on pricing recommendations
+        // Calculate units below/above market based on pricing recommendations.
+        // A unit is "below market" when its latest pending recommendation sits
+        // above its current rent, and "above market" when it sits below. Current
+        // rent comes from the open-ended `unit_pricing_history` row (same LATERAL
+        // pattern as the averages above) — the `units` table has no rent column.
         let (units_below_market, units_above_market): (i64, i64) = sqlx::query_as::<_, (i64, i64)>(
             r#"
                 SELECT
                     COALESCE(SUM(CASE
-                        WHEN pr.optimal_price > u.current_rent THEN 1 ELSE 0
+                        WHEN pr.optimal_price > cur.monthly_rent THEN 1 ELSE 0
                     END), 0)::bigint AS units_below_market,
                     COALESCE(SUM(CASE
-                        WHEN pr.optimal_price < u.current_rent THEN 1 ELSE 0
+                        WHEN pr.optimal_price < cur.monthly_rent THEN 1 ELSE 0
                     END), 0)::bigint AS units_above_market
                 FROM units u
                 JOIN buildings b ON b.id = u.building_id
+                INNER JOIN LATERAL (
+                    SELECT monthly_rent
+                    FROM unit_pricing_history
+                    WHERE unit_id = u.id AND end_date IS NULL
+                    ORDER BY effective_date DESC
+                    LIMIT 1
+                ) cur ON true
                 LEFT JOIN LATERAL (
                     SELECT optimal_price
                     FROM pricing_recommendations
@@ -1239,7 +1250,7 @@ impl MarketPricingRepository {
         .bind(building_id)
         .fetch_one(&self.pool)
         .await
-        .unwrap_or((0, 0));
+        .map_err(|e| AppError::Database(e.to_string()))?;
 
         let units_below_market = units_below_market as i32;
         let units_above_market = units_above_market as i32;
