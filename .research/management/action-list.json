@@ -2003,24 +2003,6 @@
       "last_updated": "2026-12-29T16:33:57Z"
     },
     {
-      "id": "code-review-reality-server-sso-introspect-5xx-neg-cache",
-      "action": "reality server sso introspect 5xx neg cache",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T16:28:48Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-server-sso-negcache-transient",
       "action": "reality server sso negcache transient",
       "owner_role": "pm-backend",
@@ -2075,42 +2057,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-additionalinfo-hardcoded-en-us-price",
-      "action": "reality web additionalinfo hardcoded en us price",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-agency-period-chart-unwired",
-      "action": "reality web agency period chart unwired",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-web-cmp-ls-unchecked",
       "action": "reality web cmp ls unchecked",
       "owner_role": "pm-backend",
@@ -2147,60 +2093,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-home-sections-null-on-error",
-      "action": "reality web home sections null on error",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-inquiry-cancel-no-error",
-      "action": "reality web inquiry cancel no error",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-journal-mock-content-shipped",
-      "action": "reality web journal mock content shipped",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=completeness)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "completeness",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-web-listingheader-en-us-price",
       "action": "reality web listingheader en us price",
       "owner_role": "pm-backend",
@@ -2221,24 +2113,6 @@
     {
       "id": "code-review-reality-web-price-map-i18n-hardcoded",
       "action": "reality web price map i18n hardcoded",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-realtor-page-no-i18n",
-      "action": "reality web realtor page no i18n",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",
