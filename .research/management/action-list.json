@@ -2003,24 +2003,6 @@
       "last_updated": "2026-12-29T16:33:57Z"
     },
     {
-      "id": "code-review-reality-server-sso-negcache-transient",
-      "action": "reality server sso negcache transient",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T16:28:48Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-server-sso-outage-401-conflation",
       "action": "reality server sso outage 401 conflation",
       "owner_role": "pm-backend",
@@ -2059,78 +2041,6 @@
     {
       "id": "code-review-reality-web-cmp-ls-unchecked",
       "action": "reality web cmp ls unchecked",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-comparison-unvalidated-listing-cast",
-      "action": "reality web comparison unvalidated listing cast",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-listingheader-en-us-price",
-      "action": "reality web listingheader en us price",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-price-map-i18n-hardcoded",
-      "action": "reality web price map i18n hardcoded",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-29T20:25:13Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 2,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-realtor-profile-mock-unwired",
-      "action": "reality web realtor profile mock unwired",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",

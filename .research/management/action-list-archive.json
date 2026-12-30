@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-30T04:34:25Z",
+  "archived_at": "2026-12-30T04:56:51Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -27131,6 +27131,28 @@
       }
     },
     {
+      "id": "code-review-reality-server-sso-negcache-transient",
+      "action": "[RESOLVED-ELSEWHERE: already fixed on dev (sso/pm_client.rs caches only on 2xx)] reality server sso negcache transient",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T16:28:48Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "resolved_elsewhere": {
+        "evidence": "already fixed on dev (sso/pm_client.rs caches only on 2xx)",
+        "at": "2026-12-30T04:44:54Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-sso-pending-state-in-memory",
       "action": "reality server sso pending state in memory",
       "owner_role": "pm-backend",
@@ -29003,6 +29025,28 @@
       }
     },
     {
+      "id": "code-review-reality-web-comparison-unvalidated-listing-cast",
+      "action": "[RESOLVED-ELSEWHERE: already fixed on dev by #3350] reality web comparison unvalidated listing cast",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T20:25:13Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "resolved_elsewhere": {
+        "evidence": "already fixed on dev by #3350",
+        "at": "2026-12-30T04:44:54Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-comparison-url-unvalidated-cast",
       "action": "reality web comparison url unvalidated cast",
       "owner_role": "pm-backend",
@@ -30203,6 +30247,28 @@
       "last_updated": "2026-12-26T18:21:00Z"
     },
     {
+      "id": "code-review-reality-web-listingheader-en-us-price",
+      "action": "[RESOLVED-ELSEWHERE: already fixed on dev by #3140] reality web listingheader en us price",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T20:25:13Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "resolved_elsewhere": {
+        "evidence": "already fixed on dev by #3140",
+        "at": "2026-12-30T04:44:54Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-listings-no-error-state",
       "action": "reality web listings no error state",
       "owner_role": "pm-backend",
@@ -30505,6 +30571,28 @@
         "commit": "086a898f7e423283509822f0a6597c48fce0e0cc",
         "subject": "code-review-reality-web-price-alert-markread-silent-fail: surface error when PriceAlerts mark-read fails (#3021)",
         "at": "2026-10-05T10:32:41Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-price-map-i18n-hardcoded",
+      "action": "[RESOLVED-ELSEWHERE: already fixed on dev by #4233] reality web price map i18n hardcoded",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T20:25:13Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "resolved_elsewhere": {
+        "evidence": "already fixed on dev by #4233",
+        "at": "2026-12-30T04:44:54Z"
       }
     },
     {
@@ -31403,6 +31491,28 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-13T08:25:53Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-profile-mock-unwired",
+      "action": "[RESOLVED-ELSEWHERE: already fixed on dev by #3225] reality web realtor profile mock unwired",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-29T20:25:13Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-29T20:25:13Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": ""
+      },
+      "resolved_elsewhere": {
+        "evidence": "already fixed on dev by #3225",
+        "at": "2026-12-30T04:44:54Z"
       }
     },
     {
