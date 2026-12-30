@@ -27,11 +27,95 @@ fi
 # Get current branch
 BRANCH=$(git branch --show-current 2>/dev/null || echo "")
 
+# Determine whether a command force-pushes to a protected branch (main/master).
+#
+# The destination is parsed from the actual `git push` invocation and its
+# refspec — NOT matched as a bare substring of the whole command. A feature
+# branch whose *name* merely contains "master" (e.g. `pm-scrum-master-*`) or a
+# shell command that merely mentions "master" in its text (e.g. writing an
+# issue body) must never trip the guard. Only a push whose resolved
+# destination ref is exactly `main`/`master` is blocked. See issue #4284.
+force_push_to_protected() {
+    local cmd="$1"
+    local branch="$2"
+    local -a tokens
+    read -ra tokens <<< "$cmd"
+    local n=${#tokens[@]}
+    local i j k
+
+    for ((i = 0; i < n; i++)); do
+        [[ "${tokens[i]}" == "git" ]] || continue
+
+        # Skip git's global options to find the subcommand.
+        j=$((i + 1))
+        while ((j < n)); do
+            case "${tokens[j]}" in
+                -C|-c) j=$((j + 2)); continue ;;
+                --git-dir=*|--work-tree=*|--namespace=*|--*) j=$((j + 1)); continue ;;
+                -*) j=$((j + 1)); continue ;;
+                *) break ;;
+            esac
+        done
+        [[ "${tokens[j]:-}" == "push" ]] || continue
+
+        # Parse push arguments: flags, remote, refspecs — stopping at any
+        # shell separator that would end this command.
+        local forced=0 remote="" t
+        local -a refspecs=()
+        for ((k = j + 1; k < n; k++)); do
+            t="${tokens[k]}"
+            case "$t" in
+                '&&'|'||'|'|'|';'|'&') break ;;
+                --force|--force-with-lease|--force-with-lease=*|--force-if-includes) forced=1 ;;
+                --*) : ;;
+                -*f*) forced=1 ;;
+                -*) : ;;
+                *)
+                    # Strip surrounding quotes and a trailing shell separator.
+                    t="${t%\"}"; t="${t#\"}"; t="${t%\'}"; t="${t#\'}"; t="${t%;}"
+                    if [[ -z "$remote" ]]; then
+                        remote="$t"
+                    else
+                        refspecs+=("$t")
+                    fi
+                    ;;
+            esac
+        done
+
+        # A leading '+' on any refspec is also a force marker.
+        local rs
+        for rs in "${refspecs[@]}"; do
+            [[ "$rs" == +* ]] && forced=1
+        done
+
+        [[ "$forced" -eq 1 ]] || continue
+
+        # No explicit refspec => the push targets the current branch.
+        if [[ ${#refspecs[@]} -eq 0 ]]; then
+            [[ "$branch" == "main" || "$branch" == "master" ]] && return 0
+            continue
+        fi
+
+        # Match whole-ref main/master on each destination only.
+        local dst
+        for rs in "${refspecs[@]}"; do
+            rs="${rs#+}"              # drop force marker
+            dst="${rs##*:}"          # destination = part after ':' (or whole)
+            dst="${dst#refs/heads/}" # tolerate fully-qualified refs
+            if [[ "$dst" == "main" || "$dst" == "master" ]]; then
+                return 0
+            fi
+        done
+    done
+
+    return 1
+}
+
 # Check for dangerous operations
 
 # 1. Block force push to main/master
-if [[ "$TOOL_INPUT" =~ git\ push.*--force ]] || [[ "$TOOL_INPUT" =~ git\ push.*-f ]]; then
-    if [[ "$TOOL_INPUT" =~ (main|master) ]] || [[ "$BRANCH" == "main" ]] || [[ "$BRANCH" == "master" ]]; then
+if [[ "$TOOL_INPUT" =~ git\ push ]]; then
+    if force_push_to_protected "$TOOL_INPUT" "$BRANCH"; then
         if [[ -x "$TTS_SCRIPT" ]]; then
             "$TTS_SCRIPT" "Blocked! Force push to main is not allowed."
         fi
