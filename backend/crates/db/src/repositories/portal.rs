@@ -61,11 +61,12 @@ impl PortalRepository {
     ///
     /// Column mapping:
     ///  - `pm_user_id`   → NULL (back-pointer is now `users.portal_origin_id`)
-    ///  - `provider`     → 'local' (the unified schema no longer tracks the
-    ///    auth provider; SSO accounts are identified by the
-    ///    `!sso-only-no-password` sentinel in `password_hash`, NOT by
-    ///    `principal_kind` which is the user-kind discriminator
-    ///    public/staff/platform)
+    ///  - `provider`     → 'pm_sso' when the account is linked via PM SSO
+    ///    (`users.pm_sso_linked_at IS NOT NULL`, or the legacy
+    ///    `!sso-only-no-password` sentinel for accounts provisioned before
+    ///    migration 00266), else 'local'. This is the authoritative signal
+    ///    behind `UserInfo::is_linked_to_pm` (issue #4336) — `principal_kind`
+    ///    is the user-kind discriminator public/staff/platform, not provider.
     ///  - `email_verified` → derived from `email_verified_at IS NOT NULL`
     ///  - `password_hash` → NULL when the sentinel value is stored (SSO-only)
     fn portal_user_projection() -> &'static str {
@@ -79,7 +80,9 @@ impl PortalRepository {
                  ELSE u.password_hash
             END AS password_hash,
             NULL::uuid               AS pm_user_id,
-            'local'                  AS provider,
+            CASE WHEN u.pm_sso_linked_at IS NOT NULL
+                   OR u.password_hash = '!sso-only-no-password'
+                 THEN 'pm_sso' ELSE 'local' END AS provider,
             (u.email_verified_at IS NOT NULL) AS email_verified,
             u.profile_image_url,
             u.locale,
@@ -109,7 +112,9 @@ impl PortalRepository {
                 name,
                 CASE WHEN password_hash = '!sso-only-no-password' THEN NULL ELSE password_hash END AS password_hash,
                 NULL::uuid AS pm_user_id,
-                'local' AS provider,
+                CASE WHEN pm_sso_linked_at IS NOT NULL
+                       OR password_hash = '!sso-only-no-password'
+                     THEN 'pm_sso' ELSE 'local' END AS provider,
                 (email_verified_at IS NOT NULL) AS email_verified,
                 profile_image_url,
                 locale,
@@ -203,7 +208,9 @@ impl PortalRepository {
                 name,
                 CASE WHEN password_hash = '!sso-only-no-password' THEN NULL ELSE password_hash END AS password_hash,
                 NULL::uuid AS pm_user_id,
-                'local' AS provider,
+                CASE WHEN pm_sso_linked_at IS NOT NULL
+                       OR password_hash = '!sso-only-no-password'
+                     THEN 'pm_sso' ELSE 'local' END AS provider,
                 (email_verified_at IS NOT NULL) AS email_verified,
                 profile_image_url,
                 locale,
@@ -243,7 +250,9 @@ impl PortalRepository {
                 name,
                 CASE WHEN password_hash = '!sso-only-no-password' THEN NULL ELSE password_hash END AS password_hash,
                 NULL::uuid AS pm_user_id,
-                'local' AS provider,
+                CASE WHEN pm_sso_linked_at IS NOT NULL
+                       OR password_hash = '!sso-only-no-password'
+                     THEN 'pm_sso' ELSE 'local' END AS provider,
                 (email_verified_at IS NOT NULL) AS email_verified,
                 profile_image_url,
                 locale,
@@ -771,7 +780,9 @@ impl PortalRepository {
                      ELSE u.password_hash
                 END AS password_hash,
                 NULL::uuid AS pm_user_id,
-                'local' AS provider,
+                CASE WHEN u.pm_sso_linked_at IS NOT NULL
+                       OR u.password_hash = '!sso-only-no-password'
+                     THEN 'pm_sso' ELSE 'local' END AS provider,
                 (u.email_verified_at IS NOT NULL) AS email_verified,
                 u.profile_image_url,
                 u.locale,
@@ -883,7 +894,11 @@ impl PortalRepository {
                 name,
                 NULL::text AS password_hash,
                 NULL::uuid AS pm_user_id,
-                'local' AS provider,
+                -- Always SSO-only (password set to the sentinel above), so this
+                -- legacy compat path is PM-linked by construction (issue #4336).
+                CASE WHEN pm_sso_linked_at IS NOT NULL
+                       OR password_hash = '!sso-only-no-password'
+                     THEN 'pm_sso' ELSE 'local' END AS provider,
                 -- Derive email_verified from the timestamp the same way the
                 -- rest of the repository does, so SSO upserts don't claim
                 -- "verified" for rows whose email_verified_at was cleared

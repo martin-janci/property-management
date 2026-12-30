@@ -110,13 +110,21 @@ impl From<PortalUser> for UserInfo {
         // `pm_user_id.is_some()` is dead — it always answered `false`, turning
         // the SSO link into a silent no-op on `GET /users/me`.
         //
-        // The signal that survives Phase 6 is the SSO-only marker: such accounts
-        // carry no local password (the `!sso-only-no-password` sentinel, surfaced
-        // here as `password_hash == None`). PM SSO is the portal's only SSO
-        // provider, so SSO-only ⟺ linked to PM. `pm_user_id` is kept as a
-        // forward-compatible fallback should a back-pointer ever be persisted
-        // again.
-        let is_linked_to_pm = user.pm_user_id.is_some() || user.password_hash.is_none();
+        // Authoritative signal (issue #4336): the projection surfaces the
+        // persisted PM-SSO link (`users.pm_sso_linked_at`, set by
+        // `UnifiedPortalUserRepo::sso_upsert` on the PM-SSO path) as
+        // `provider == "pm_sso"`. This is correct even for a pre-existing
+        // VERIFIED local-password account that later links via PM SSO — such an
+        // account keeps its local password (the SSO-only sentinel is only
+        // applied to UNVERIFIED accounts), so the older
+        // `password_hash.is_none()` proxy missed it.
+        //
+        // `password_hash.is_none()` (the `!sso-only-no-password` sentinel) is
+        // retained as a defensive fallback for SSO-only accounts, and
+        // `pm_user_id` as a forward-compatible fallback should a back-pointer
+        // ever be persisted again.
+        let is_linked_to_pm =
+            user.provider == "pm_sso" || user.pm_user_id.is_some() || user.password_hash.is_none();
         Self {
             id: user.id.to_string(),
             email: user.email,
