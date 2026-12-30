@@ -246,4 +246,76 @@ mod tests {
         assert_eq!(conv.vat, d("500.00"));
         assert_eq!(conv.total, d("3000.00"));
     }
+
+    // --- edge cases: zero / negatives / discount boundary / rounding mode -----
+    //
+    // These pin the validation and rounding branches the happy-path tests above
+    // don't exercise: a zero line, each of the three remaining `validate_line`
+    // rejections, the 100%-discount boundary, the `net_from_gross` zero-divisor
+    // guard, and Bankers rounding on a line (every other compute_line test uses
+    // Arithmetic).
+
+    #[test]
+    fn zero_quantity_yields_zero_line() {
+        // qty == 0 is valid (>= 0) and must produce an all-zero breakdown, not an
+        // error — e.g. a placeholder/zeroed line on a document.
+        let m = compute_line(&line("0", "100", "20", "0"), RoundingMode::Arithmetic).unwrap();
+        assert_eq!(m.base, Decimal::ZERO);
+        assert_eq!(m.vat, Decimal::ZERO);
+        assert_eq!(m.total, Decimal::ZERO);
+    }
+
+    #[test]
+    fn negative_unit_price_rejected() {
+        let err = compute_line(&line("1", "-5", "20", "0"), RoundingMode::Arithmetic);
+        assert!(matches!(err, Err(AccountingError::InvalidAmount(_))));
+    }
+
+    #[test]
+    fn negative_vat_rate_rejected() {
+        let err = compute_line(&line("1", "100", "-20", "0"), RoundingMode::Arithmetic);
+        assert!(matches!(err, Err(AccountingError::InvalidAmount(_))));
+    }
+
+    #[test]
+    fn full_discount_yields_zero_base() {
+        // discount_pct == 100 is the inclusive upper boundary (0..=100): the base
+        // collapses to zero and so does the VAT computed off it.
+        let m = compute_line(&line("2", "100", "20", "100"), RoundingMode::Arithmetic).unwrap();
+        assert_eq!(m.base, Decimal::ZERO);
+        assert_eq!(m.vat, Decimal::ZERO);
+        assert_eq!(m.total, Decimal::ZERO);
+    }
+
+    #[test]
+    fn net_from_gross_zero_divisor_returns_zero() {
+        // A -100% VAT rate makes the divisor (1 + rate/100) exactly zero; the
+        // guard must return zero rather than divide by zero.
+        let net = net_from_gross(d("121.00"), d("-100"), RoundingMode::Arithmetic);
+        assert_eq!(net, Decimal::ZERO);
+    }
+
+    #[test]
+    fn net_from_gross_zero_vat_is_identity() {
+        // No VAT → net equals gross (divisor is exactly 1).
+        let net = net_from_gross(d("100.00"), Decimal::ZERO, RoundingMode::Arithmetic);
+        assert_eq!(net, d("100.00"));
+    }
+
+    #[test]
+    fn compute_line_honours_bankers_rounding() {
+        // base = 2.50, VAT at 5% = 0.125 — a midpoint at 2 dp. Bankers rounds
+        // half-to-even (0.12); Arithmetic rounds half-away-from-zero (0.13). The
+        // same inputs under the two modes must therefore differ by a cent, proving
+        // the rounding mode is threaded through compute_line.
+        let bankers = compute_line(&line("1", "2.50", "5", "0"), RoundingMode::Bankers).unwrap();
+        assert_eq!(bankers.base, d("2.50"));
+        assert_eq!(bankers.vat, d("0.12"));
+        assert_eq!(bankers.total, d("2.62"));
+
+        let arithmetic =
+            compute_line(&line("1", "2.50", "5", "0"), RoundingMode::Arithmetic).unwrap();
+        assert_eq!(arithmetic.vat, d("0.13"));
+        assert_eq!(arithmetic.total, d("2.63"));
+    }
 }
