@@ -654,17 +654,6 @@ impl OAuthService {
         self.check_principal_kind_allowed(refresh_token.user_id, client_id, &client)
             .await?;
 
-        // Revoke old refresh token. The UPDATE is a compare-and-swap
-        // (`revoked_at IS NULL`); if it affected no row, a concurrent request
-        // already rotated this token, so this is a replay — treat it as reuse
-        // and kill the family instead of minting a second live token chain.
-        if !self.repo.revoke_refresh_token(refresh_token.id).await? {
-            self.repo
-                .revoke_token_family(refresh_token.family_id)
-                .await?;
-            return Err(OAuthServiceError::TokenReuseDetected);
-        }
-
         // Issue new tokens (with same family for rotation detection)
         let family_id = if client.rotate_refresh_tokens {
             Some(refresh_token.family_id)
@@ -672,18 +661,42 @@ impl OAuthService {
             None
         };
 
-        // A refresh-token flow only reaches this point for confidential
-        // clients (public clients never received one to refresh with), so
-        // request a refresh token on the new exchange as well.
-        let (access_token, new_refresh_token) = self
-            .issue_tokens(
+        // Build the replacement pair up front (no DB side effects yet). A
+        // refresh-token flow only reaches this point for confidential clients
+        // (public clients never received one to refresh with), so mint a new
+        // refresh token as well; public clients keep the no-refresh behaviour.
+        let (access_token, access_insert) =
+            self.build_access_token(refresh_token.user_id, client_id, &refresh_token.scopes.0)?;
+        let (new_refresh_token, refresh_insert) = if client.is_confidential {
+            let (token, insert) = self.build_refresh_token(
                 refresh_token.user_id,
                 client_id,
                 &refresh_token.scopes.0,
                 family_id,
-                client.is_confidential,
-            )
-            .await?;
+            )?;
+            (Some(token), Some(insert))
+        } else {
+            (None, None)
+        };
+
+        // Rotate atomically: the compare-and-swap revoke of the presented
+        // token and BOTH inserts commit together in one transaction. If any
+        // write fails the whole thing rolls back, so the presented refresh
+        // token stays live and the client's refresh chain is never left broken
+        // (durability fix). A CAS revoke that affects no row means a concurrent
+        // request already rotated this token — a replay — so nothing is issued
+        // and we treat it as reuse: kill the family instead of minting a second
+        // live token chain.
+        if !self
+            .repo
+            .rotate_refresh_token(refresh_token.id, access_insert, refresh_insert)
+            .await?
+        {
+            self.repo
+                .revoke_token_family(refresh_token.family_id)
+                .await?;
+            return Err(OAuthServiceError::TokenReuseDetected);
+        }
 
         // Best-effort token-usage analytics (Epic 10A, #2628): record the
         // refresh from the already-resolved grant off the hot path (#2643).
@@ -875,43 +888,71 @@ impl OAuthService {
         family_id: Option<Uuid>,
         with_refresh: bool,
     ) -> Result<(String, Option<String>), OAuthServiceError> {
-        let access_token = self.generate_secure_token()?;
-        let access_token_hash = self.hash_token(&access_token);
-        let access_expires = Utc::now() + Duration::seconds(self.config.access_token_expires_secs);
-
         // Create access token
-        self.repo
-            .create_access_token(CreateAccessToken {
-                user_id,
-                client_id: client_id.to_string(),
-                token_hash: access_token_hash,
-                scopes: scopes.to_vec(),
-                expires_at: access_expires,
-            })
-            .await?;
+        let (access_token, access_insert) = self.build_access_token(user_id, client_id, scopes)?;
+        self.repo.create_access_token(access_insert).await?;
 
         if !with_refresh {
             return Ok((access_token, None));
         }
 
-        let refresh_token = self.generate_secure_token()?;
-        let refresh_token_hash = self.hash_token(&refresh_token);
-        let refresh_expires =
-            Utc::now() + Duration::seconds(self.config.refresh_token_expires_secs);
-
         // Create refresh token
-        self.repo
-            .create_refresh_token(CreateRefreshToken {
-                user_id,
-                client_id: client_id.to_string(),
-                token_hash: refresh_token_hash,
-                scopes: scopes.to_vec(),
-                family_id: family_id.unwrap_or_else(Uuid::new_v4),
-                expires_at: refresh_expires,
-            })
-            .await?;
+        let (refresh_token, refresh_insert) =
+            self.build_refresh_token(user_id, client_id, scopes, family_id)?;
+        self.repo.create_refresh_token(refresh_insert).await?;
 
         Ok((access_token, Some(refresh_token)))
+    }
+
+    /// Generate a fresh access token and build its DB insert payload WITHOUT
+    /// persisting it. Returns `(plaintext_token, insert)`; the hash is what is
+    /// stored. Shared by [`Self::issue_tokens`] and the atomic refresh-token
+    /// rotation path so both generate the token identically.
+    fn build_access_token(
+        &self,
+        user_id: Uuid,
+        client_id: &str,
+        scopes: &[String],
+    ) -> Result<(String, CreateAccessToken), OAuthServiceError> {
+        let access_token = self.generate_secure_token()?;
+        let token_hash = self.hash_token(&access_token);
+        let expires_at = Utc::now() + Duration::seconds(self.config.access_token_expires_secs);
+        Ok((
+            access_token,
+            CreateAccessToken {
+                user_id,
+                client_id: client_id.to_string(),
+                token_hash,
+                scopes: scopes.to_vec(),
+                expires_at,
+            },
+        ))
+    }
+
+    /// Generate a fresh refresh token and build its DB insert payload WITHOUT
+    /// persisting it. A `None` `family_id` starts a new rotation family. Shared
+    /// by [`Self::issue_tokens`] and the atomic refresh-token rotation path.
+    fn build_refresh_token(
+        &self,
+        user_id: Uuid,
+        client_id: &str,
+        scopes: &[String],
+        family_id: Option<Uuid>,
+    ) -> Result<(String, CreateRefreshToken), OAuthServiceError> {
+        let refresh_token = self.generate_secure_token()?;
+        let token_hash = self.hash_token(&refresh_token);
+        let expires_at = Utc::now() + Duration::seconds(self.config.refresh_token_expires_secs);
+        Ok((
+            refresh_token,
+            CreateRefreshToken {
+                user_id,
+                client_id: client_id.to_string(),
+                token_hash,
+                scopes: scopes.to_vec(),
+                family_id: family_id.unwrap_or_else(Uuid::new_v4),
+                expires_at,
+            },
+        ))
     }
 
     /// Fetch an active client by `client_id`, returning `InvalidClient` if not found.
