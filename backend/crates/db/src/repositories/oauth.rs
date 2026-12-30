@@ -460,6 +460,87 @@ impl OAuthRepository {
         Ok(result.rows_affected() > 0)
     }
 
+    /// Atomically rotate a refresh token: revoke the presented token AND
+    /// persist the replacement access (and optional refresh) token in a
+    /// SINGLE database transaction.
+    ///
+    /// The revoke is a compare-and-swap (`revoked_at IS NULL`). Its outcome
+    /// drives the return value:
+    ///
+    /// * `Ok(false)` — the CAS affected no row, so the token was already
+    ///   revoked/rotated (a concurrent request or a replay). Nothing is
+    ///   issued and the transaction is rolled back; the caller treats this
+    ///   as reuse and burns the whole token family.
+    /// * `Ok(true)` — the revoke and both inserts committed together.
+    /// * `Err(_)` — any statement failed; the transaction is rolled back, so
+    ///   the presented refresh token stays live. This closes the durability
+    ///   hole where a failure between the standalone revoke and the separate
+    ///   inserts permanently broke the client's refresh chain with no
+    ///   compensating rollback.
+    pub async fn rotate_refresh_token(
+        &self,
+        old_refresh_token_id: Uuid,
+        access: CreateAccessToken,
+        refresh: Option<CreateRefreshToken>,
+    ) -> Result<bool, SqlxError> {
+        let mut tx = self.pool.begin().await?;
+
+        // Compare-and-swap revoke of the presented refresh token.
+        let revoked = sqlx::query(
+            r#"
+            UPDATE oauth_refresh_tokens SET revoked_at = NOW()
+            WHERE id = $1 AND revoked_at IS NULL
+            "#,
+        )
+        .bind(old_refresh_token_id)
+        .execute(&mut *tx)
+        .await?;
+
+        if revoked.rows_affected() == 0 {
+            // Already revoked/rotated concurrently — nothing issued. Roll back
+            // and let the caller handle family revocation (reuse detection).
+            tx.rollback().await?;
+            return Ok(false);
+        }
+
+        // Issue the new access token in the same transaction.
+        sqlx::query(
+            r#"
+            INSERT INTO oauth_access_tokens (user_id, client_id, token_hash, scopes, expires_at)
+            VALUES ($1, $2, $3, $4, $5)
+            "#,
+        )
+        .bind(access.user_id)
+        .bind(&access.client_id)
+        .bind(&access.token_hash)
+        .bind(sqlx::types::Json(&access.scopes))
+        .bind(access.expires_at)
+        .execute(&mut *tx)
+        .await?;
+
+        // Issue the new refresh token (confidential clients only — public
+        // clients pass `None` and keep the no-refresh-row behaviour).
+        if let Some(refresh) = refresh {
+            sqlx::query(
+                r#"
+                INSERT INTO oauth_refresh_tokens (user_id, client_id, token_hash, scopes, family_id, expires_at)
+                VALUES ($1, $2, $3, $4, $5, $6)
+                "#,
+            )
+            .bind(refresh.user_id)
+            .bind(&refresh.client_id)
+            .bind(&refresh.token_hash)
+            .bind(sqlx::types::Json(&refresh.scopes))
+            .bind(refresh.family_id)
+            .bind(refresh.expires_at)
+            .execute(&mut *tx)
+            .await?;
+        }
+
+        tx.commit().await?;
+        Ok(true)
+    }
+
     /// Revoke refresh token by hash.
     pub async fn revoke_refresh_token_by_hash(&self, token_hash: &str) -> Result<bool, SqlxError> {
         let result = sqlx::query(
@@ -728,7 +809,12 @@ mod rotate_refresh_token_tests {
         }
     }
 
-    fn refresh_insert(user_id: Uuid, client_id: &str, hash: &str, family: Uuid) -> CreateRefreshToken {
+    fn refresh_insert(
+        user_id: Uuid,
+        client_id: &str,
+        hash: &str,
+        family: Uuid,
+    ) -> CreateRefreshToken {
         CreateRefreshToken {
             user_id,
             client_id: client_id.to_string(),
@@ -771,25 +857,43 @@ mod rotate_refresh_token_tests {
 
         // The refresh token being rotated.
         let old = repo
-            .create_refresh_token(refresh_insert(user_id, &client_id, "old-refresh-hash", family))
+            .create_refresh_token(refresh_insert(
+                user_id,
+                &client_id,
+                "old-refresh-hash",
+                family,
+            ))
             .await
             .expect("create old refresh token");
 
         // A decoy refresh row whose hash the rotation's new refresh token will
         // collide with, forcing the second insert to fail.
-        repo.create_refresh_token(refresh_insert(user_id, &client_id, "dup-refresh-hash", family))
-            .await
-            .expect("create decoy refresh token");
+        repo.create_refresh_token(refresh_insert(
+            user_id,
+            &client_id,
+            "dup-refresh-hash",
+            family,
+        ))
+        .await
+        .expect("create decoy refresh token");
 
         let result = repo
             .rotate_refresh_token(
                 old.id,
                 access_insert(user_id, &client_id, "fresh-access-hash"),
-                Some(refresh_insert(user_id, &client_id, "dup-refresh-hash", family)),
+                Some(refresh_insert(
+                    user_id,
+                    &client_id,
+                    "dup-refresh-hash",
+                    family,
+                )),
             )
             .await;
 
-        assert!(result.is_err(), "duplicate refresh hash must fail the insert");
+        assert!(
+            result.is_err(),
+            "duplicate refresh hash must fail the insert"
+        );
         assert!(
             !is_revoked(&pool, old.id).await,
             "old refresh token must NOT be revoked when the replacement fails to persist"
@@ -809,7 +913,12 @@ mod rotate_refresh_token_tests {
         let family = Uuid::new_v4();
 
         let old = repo
-            .create_refresh_token(refresh_insert(user_id, &client_id, "old-refresh-hash", family))
+            .create_refresh_token(refresh_insert(
+                user_id,
+                &client_id,
+                "old-refresh-hash",
+                family,
+            ))
             .await
             .expect("create old refresh token");
 
@@ -817,13 +926,21 @@ mod rotate_refresh_token_tests {
             .rotate_refresh_token(
                 old.id,
                 access_insert(user_id, &client_id, "new-access-hash"),
-                Some(refresh_insert(user_id, &client_id, "new-refresh-hash", family)),
+                Some(refresh_insert(
+                    user_id,
+                    &client_id,
+                    "new-refresh-hash",
+                    family,
+                )),
             )
             .await
             .expect("rotation must succeed");
 
         assert!(ok, "rotation of a live token returns true");
-        assert!(is_revoked(&pool, old.id).await, "old token is revoked on success");
+        assert!(
+            is_revoked(&pool, old.id).await,
+            "old token is revoked on success"
+        );
         assert_eq!(access_token_count(&pool, "new-access-hash").await, 1);
         assert!(
             repo.find_refresh_token_by_hash("new-refresh-hash")
@@ -843,7 +960,12 @@ mod rotate_refresh_token_tests {
         let family = Uuid::new_v4();
 
         let old = repo
-            .create_refresh_token(refresh_insert(user_id, &client_id, "old-refresh-hash", family))
+            .create_refresh_token(refresh_insert(
+                user_id,
+                &client_id,
+                "old-refresh-hash",
+                family,
+            ))
             .await
             .expect("create old refresh token");
         assert!(repo.revoke_refresh_token(old.id).await.expect("revoke"));
@@ -852,7 +974,12 @@ mod rotate_refresh_token_tests {
             .rotate_refresh_token(
                 old.id,
                 access_insert(user_id, &client_id, "should-not-exist-access"),
-                Some(refresh_insert(user_id, &client_id, "should-not-exist-refresh", family)),
+                Some(refresh_insert(
+                    user_id,
+                    &client_id,
+                    "should-not-exist-refresh",
+                    family,
+                )),
             )
             .await
             .expect("rotation call itself must not error");
