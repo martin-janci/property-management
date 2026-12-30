@@ -1,14 +1,17 @@
 import type { Locale } from '@/i18n/config';
 
 /**
- * Placeholder empty-state copy for the Journal index.
+ * Empty-state ("coming soon") copy for the Journal index.
  *
- * Lives next to `_mock.ts` on purpose: both are throwaway scaffolding for the
- * pre-CMS journal. The mock articles only render in local development; every
- * deployed build shows this honest "coming soon" state instead (see page.tsx).
- * Keeping the copy here — rather than in the global `messages/*.json` bundles —
- * means the whole placeholder layer (`_mock.ts` + `_empty.ts`) gets deleted in
- * one move when the real feed lands and brings its own localized content.
+ * The index is fed by reality-server's public `GET /api/v1/articles` (see
+ * `_articles.ts`); no fabricated/mock articles are ever rendered in any
+ * environment. When the feed has no published articles — or the API is
+ * unreachable — `page.tsx` shows this honest "coming soon" state instead of an
+ * error wall or placeholder content.
+ *
+ * The copy is kept here rather than in the global `messages/*.json` bundles so
+ * this throwaway placeholder layer is easy to remove in one move once the real
+ * feed brings its own localized editorial content.
  */
 export interface JournalEmptyCopy {
   title: string;
