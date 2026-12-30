@@ -433,6 +433,39 @@ mod tests {
     }
 
     #[test]
+    fn syndications_or_error_surfaces_fetch_failure() {
+        // Regression (code-review finding): get_listing must NOT silently drop
+        // syndications when the syndication fetch fails. The handler previously
+        // called `.unwrap_or_default()` on `get_syndications`, which turned any
+        // real DB error (connection drop, row deserialization failure, etc.)
+        // into an empty syndication list — making a broken listing look like one
+        // that simply has no syndications. The failure must surface as a 500
+        // instead of being swallowed, mirroring the `photos_or_error` fix on the
+        // sibling photo fetch.
+        let failed: Result<Vec<ListingSyndication>, String> =
+            Err("syndication row failed to deserialize".to_string());
+        let mapped = syndications_or_error(failed);
+        assert!(
+            mapped.is_err(),
+            "a syndication-fetch failure must surface as an error, not be swallowed into an empty list"
+        );
+        assert_eq!(
+            mapped.unwrap_err().0,
+            axum::http::StatusCode::INTERNAL_SERVER_ERROR,
+            "a syndication-fetch failure must map to 500 INTERNAL_SERVER_ERROR"
+        );
+    }
+
+    #[test]
+    fn syndications_or_error_passes_syndications_through() {
+        let ok: Result<Vec<ListingSyndication>, String> = Ok(Vec::new());
+        assert!(
+            syndications_or_error(ok).is_ok(),
+            "a successful fetch must pass the syndications through unchanged"
+        );
+    }
+
+    #[test]
     fn clamp_listing_limit_caps_oversized_requests() {
         // Regression (code-review finding): the listings endpoint must NOT
         // honour an arbitrarily large `limit` — that is a DoS / resource
