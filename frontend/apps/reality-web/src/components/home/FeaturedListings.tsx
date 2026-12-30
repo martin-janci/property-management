@@ -11,11 +11,12 @@ import { useFeaturedListings, useToggleFavorite } from '@ppt/reality-api-client'
 import { useTranslations } from 'next-intl';
 import { Link } from '../../i18n/routing';
 import { ListingCard } from '../listings/ListingCard';
+import { ErrorState } from '../states';
 
 export function FeaturedListings() {
   const t = useTranslations('home');
   const tError = useTranslations('error');
-  const { data, isLoading, error } = useFeaturedListings();
+  const { data, isLoading, error, refetch } = useFeaturedListings();
   const toggleFavorite = useToggleFavorite();
 
   const handleToggleFavorite = (listingId: string, isFavorite: boolean) => {
@@ -95,7 +96,24 @@ export function FeaturedListings() {
     );
   }
 
-  if (error || !data) {
+  // A failed featured fetch previously returned null, collapsing this
+  // above-the-fold section to nothing (hero → footer gap, no feedback). Render
+  // the shared ErrorState with a retry wired to the query's refetch instead.
+  if (error) {
+    return (
+      <section className="featured-section">
+        <div className="container">
+          <ErrorState onRetry={() => refetch()} />
+        </div>
+        <style jsx>{`
+          .featured-section { padding: 64px 16px; background: var(--ppt-bg-app); }
+          .container { max-width: 720px; margin: 0 auto; }
+        `}</style>
+      </section>
+    );
+  }
+
+  if (!data) {
     return null;
   }
 

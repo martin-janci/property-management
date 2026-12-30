@@ -146,7 +146,9 @@ describe('FeaturedListings — query states', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders nothing (and no alert) when the featured query fails', async () => {
+  it('renders an error state with a retry action when the featured query fails', async () => {
+    // A failed featured fetch must surface a visible error + retry affordance
+    // instead of collapsing to null (which left a hero→footer gap on error).
     const fetchMock = vi.fn(() =>
       Promise.resolve({ ok: false, status: 500, json: async () => ({}) })
     );
@@ -154,10 +156,17 @@ describe('FeaturedListings — query states', () => {
 
     const { container } = renderFeatured();
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     await waitFor(() => expect(container.querySelector('.skeleton-card')).toBeNull());
-    expect(container.querySelector('section')).toBeNull();
-    expect(screen.queryByRole('alert')).toBeNull();
+
+    // The shared ErrorState primitive renders role="alert" + a retry button.
+    const alert = await screen.findByRole('alert');
+    expect(alert).toBeInTheDocument();
+    const retry = await screen.findByRole('button', { name: 'retry' });
+
+    // Retry re-issues the featured fetch.
+    const callsBefore = fetchMock.mock.calls.length;
+    fireEvent.click(retry);
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThan(callsBefore));
   });
 
   it('renders the empty-state CTA when every section is empty', async () => {
