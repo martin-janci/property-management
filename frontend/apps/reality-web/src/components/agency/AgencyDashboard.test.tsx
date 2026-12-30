@@ -20,10 +20,11 @@ vi.mock('@ppt/reality-api-client', () => ({
   useRealtors: vi.fn(() => ({ data: [], isError: false })),
 }));
 
-import { useMyAgency } from '@ppt/reality-api-client';
+import { useAgencyPerformance, useMyAgency } from '@ppt/reality-api-client';
 import { AgencyDashboard } from './AgencyDashboard';
 
 const mockUseMyAgency = vi.mocked(useMyAgency);
+const mockUseAgencyPerformance = vi.mocked(useAgencyPerformance);
 
 describe('AgencyDashboard — agency load error handling (Issue #2277)', () => {
   beforeEach(() => {
@@ -120,5 +121,51 @@ describe('AgencyDashboard — agency load error handling (Issue #2277)', () => {
 
     expect(screen.getByRole('heading', { name: 'Acme Realty' })).toBeInTheDocument();
     expect(screen.queryByText('noAgencyTitle')).not.toBeInTheDocument();
+  });
+});
+
+describe('AgencyDashboard — period selector drives the performance chart query', () => {
+  // The header's 4-button period selector (7d/30d/90d/12m) already re-keys the
+  // stats query (useAgencyStats(..., period)), but the chart query used to
+  // hardcode `(agencyId, undefined, undefined, 'week')` and ignore `period`
+  // entirely — so toggling the selector updated the stat cards while the
+  // PerformanceChart re-rendered with identical args and appeared stuck. The
+  // chart query must track the same selector as the cards.
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockUseMyAgency.mockReturnValue({
+      data: { id: 'agency-1', name: 'Acme Realty' },
+      isLoading: false,
+      isError: false,
+      refetch: vi.fn(),
+    } as unknown as ReturnType<typeof useMyAgency>);
+  });
+
+  it('threads the default period into useAgencyPerformance as a concrete range + granularity', () => {
+    render(<AgencyDashboard />);
+
+    const lastCall = mockUseAgencyPerformance.mock.calls.at(-1);
+    expect(lastCall).toBeDefined();
+    const [agencyId, startDate, endDate, interval] = lastCall ?? [];
+    expect(agencyId).toBe('agency-1');
+    // Default period is '30d' → a real start/end date and day granularity,
+    // not the old hardcoded (undefined, undefined, 'week').
+    expect(startDate).toBeTruthy();
+    expect(endDate).toBeTruthy();
+    expect(interval).toBe('day');
+  });
+
+  it('re-issues the chart query with a new range + granularity when the period changes', () => {
+    render(<AgencyDashboard />);
+
+    const [, initialStart, , initialInterval] = mockUseAgencyPerformance.mock.calls.at(-1) ?? [];
+
+    // Switch to the 12-month window.
+    fireEvent.click(screen.getByRole('button', { name: 'period1y' }));
+
+    const [, afterStart, , afterInterval] = mockUseAgencyPerformance.mock.calls.at(-1) ?? [];
+    expect(afterInterval).toBe('month');
+    expect(afterInterval).not.toBe(initialInterval);
+    expect(afterStart).not.toBe(initialStart);
   });
 });
