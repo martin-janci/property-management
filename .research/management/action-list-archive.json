@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-31T06:33:24Z",
+  "archived_at": "2026-12-31T08:37:06Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -7855,6 +7855,27 @@
       }
     },
     {
+      "id": "code-review-api-core-workflow-cond-fail-open-retry1",
+      "action": "api core workflow cond fail open [retry 1/2 of failed code-review-api-core-workflow-cond-fail-open]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=code-review-api-core-workflow-cond-fail-open reason=failed-no-pr cooldown_ok newest_failure=2026-12-21T04:37:31Z) | gc1-reconcile 2026-12-31T08:29:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T02:25:24Z",
+      "retry_of": "code-review-api-core-workflow-cond-fail-open",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T08:29:43Z"
+      }
+    },
+    {
       "id": "code-review-api-core-workflow-cond-parse-failopen",
       "action": "backend/servers/api-server/src/services/workflow_executor.rs:459-489 — evaluate_conditions() FAILS OPEN on an unparseable condition. When a stored condition JSON deserializes as neither ConditionGroup nor Condition, the `else` branch (lines",
       "owner_role": "pm-backend",
@@ -7975,6 +7996,30 @@
         "merged_pr": 3879,
         "merged_at": "2026-11-27T20:36:38Z",
         "at": "2026-11-27T22:23:46Z"
+      }
+    },
+    {
+      "id": "code-review-api-core-workflow-matches-regex-recompile",
+      "action": "api core workflow matches regex recompile",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-core score=1 vector=dx) | dev-reconcile 2026-12-31T08:29:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-core",
+        "score": 1,
+        "vector": "dx",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "4ee4cea351149ac9850c96c6507ea6f1234ee955",
+        "subject": "code-review-api-core-workflow-matches-regex-recompile: cache compiled workflow Matches regexes (#4353)",
+        "at": "2026-12-31T08:29:43Z"
       }
     },
     {
@@ -10087,6 +10132,31 @@
         "commit": "10aacad898df34ba088af0cb56d3ec9341ffc4ef",
         "subject": "code-review-api-handlers-reset-token-invalidate-ignored: propagate forgot-password token invalidation error (#3295)",
         "at": "2026-11-04T20:31:10Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-residency-chain-valid-failopen",
+      "action": "api handlers residency chain valid failopen",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-handlers score=1 vector=bug) | gc1-reconcile 2026-12-31T08:29:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T08:29:43Z"
       }
     },
     {
@@ -17020,6 +17090,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-home-role-hardcoded",
+      "action": "ppt web core home role hardcoded",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug) | gc1-reconcile 2026-12-31T08:29:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T08:29:43Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-init-no-exp-check",
       "action": "ppt web core init no exp check",
       "owner_role": "pm-backend",
@@ -17160,6 +17255,27 @@
         "pr": null,
         "at": null,
         "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-iot-ws-token-in-url-retry1",
+      "action": "ppt web core iot ws token in url [retry 1/2 of failed code-review-ppt-web-core-iot-ws-token-in-url]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=code-review-ppt-web-core-iot-ws-token-in-url reason=failed-no-pr cooldown_ok newest_failure=2026-12-16T10:56:34Z) | gc1-reconcile 2026-12-31T08:29:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T02:25:24Z",
+      "retry_of": "code-review-ppt-web-core-iot-ws-token-in-url",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T08:29:43Z"
       }
     },
     {
@@ -31940,6 +32056,26 @@
       }
     },
     {
+      "id": "code-review-reality-web-listings-no-error-branch-retry1",
+      "action": "reality web listings no error branch [retry 1/2 of failed code-review-reality-web-listings-no-error-branch]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=code-review-reality-web-listings-no-error-branch reason=failed-no-pr cooldown_ok newest_failure=2026-12-21T04:37:31Z) | dev-reconcile 2026-12-31T08:29:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T02:25:24Z",
+      "retry_of": "code-review-reality-web-listings-no-error-branch",
+      "retry_round": 1,
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "0774fb1a8f990ca46a71405b40a68eb74e5299d1",
+        "subject": "code-review-reality-web-listings-no-error-branch-retry1: add error branch to agency profile listings fetch (#4352)",
+        "at": "2026-12-31T08:29:43Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-listings-no-error-state",
       "action": "reality web listings no error state",
       "owner_role": "pm-backend",
@@ -46377,6 +46513,32 @@
         "merged_pr": 4345,
         "merged_at": "2026-12-30T18:38:15Z",
         "at": "2026-12-30T20:24:29Z"
+      }
+    },
+    {
+      "id": "gh-issue-4349",
+      "action": "Follow-up: branch-guard misses force-push nested in a quoted/wrapped sub-command (PR #4343) (Closes #4349)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "done",
+      "source": "dispatcher-issue-ingest 2026-12-31T04:25:37Z (#4349) | dev-reconcile 2026-12-31T08:29:43Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T04:25:37Z",
+      "issue_ref": {
+        "number": 4349,
+        "url": "https://github.com/martin-janci/property-management/issues/4349",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "248bfc5eb78bd0af0e12d08e616f455e3d71c0ab",
+        "subject": "gh-issue-4349: catch force-push wrapped in a quoted sub-command (Closes #4349) (#4350)",
+        "at": "2026-12-31T08:29:43Z"
       }
     },
     {
