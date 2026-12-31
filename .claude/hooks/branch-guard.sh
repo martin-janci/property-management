@@ -27,6 +27,26 @@ fi
 # Get current branch
 BRANCH=$(git branch --show-current 2>/dev/null || echo "")
 
+# Strip at most one layer of surrounding matching quote from a token.
+# `read -ra` splits on whitespace regardless of quoting, so a wrapped command
+# like `bash -c "git push --force origin main"` yields a leading-quote token
+# `"git` and a trailing-quote token `main"`. Dequoting the subcommand tokens
+# lets the parser recognise the nested `git push` (issue #4349). Only a quote
+# at the very start/end of the token is removed, so a token like `body='git`
+# (from an issue body) is left intact and never mistaken for a real `git`.
+_dequote_token() {
+    local s="$1"
+    case "$s" in
+        '"'*'"') s="${s#\"}"; s="${s%\"}" ;;
+        "'"*"'") s="${s#\'}"; s="${s%\'}" ;;
+        '"'*)    s="${s#\"}" ;;
+        "'"*)    s="${s#\'}" ;;
+        *'"')    s="${s%\"}" ;;
+        *"'")    s="${s%\'}" ;;
+    esac
+    printf '%s' "$s"
+}
+
 # Determine whether a command force-pushes to a protected branch (main/master).
 #
 # The destination is parsed from the actual `git push` invocation and its
@@ -35,6 +55,11 @@ BRANCH=$(git branch --show-current 2>/dev/null || echo "")
 # shell command that merely mentions "master" in its text (e.g. writing an
 # issue body) must never trip the guard. Only a push whose resolved
 # destination ref is exactly `main`/`master` is blocked. See issue #4284.
+#
+# Force-pushes nested in a quoted/wrapped sub-command (e.g.
+# `bash -c "git push --force origin main"`) are also caught: the `git`/`push`
+# subcommand tokens are dequoted before matching so the leading-quote token
+# `"git` produced by `read -ra` still resolves to the subcommand. See #4349.
 force_push_to_protected() {
     local cmd="$1"
     local branch="$2"
@@ -44,7 +69,7 @@ force_push_to_protected() {
     local i j k
 
     for ((i = 0; i < n; i++)); do
-        [[ "${tokens[i]}" == "git" ]] || continue
+        [[ "$(_dequote_token "${tokens[i]}")" == "git" ]] || continue
 
         # Skip git's global options to find the subcommand.
         j=$((i + 1))
@@ -56,7 +81,7 @@ force_push_to_protected() {
                 *) break ;;
             esac
         done
-        [[ "${tokens[j]:-}" == "push" ]] || continue
+        [[ "$(_dequote_token "${tokens[j]:-}")" == "push" ]] || continue
 
         # Parse push arguments: flags, remote, refspecs — stopping at any
         # shell separator that would end this command.

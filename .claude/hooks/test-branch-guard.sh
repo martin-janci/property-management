@@ -61,6 +61,11 @@ run_case "plus-refspec +main is force"        feature/pm-scrum-master-work block
 run_case "bare force push while on main"      main                         block "git push --force"
 run_case "bare -f push while on master"       master                       block "git push -f"
 
+# --- Must BLOCK: force push wrapped inside a quoted sub-command (issue #4349) ---
+run_case "wrapped bash -c force push to main" feature/pm-scrum-master-work block 'bash -c "git push --force origin main"'
+run_case "wrapped sh -c single-quoted master" feature/pm-scrum-master-work block "sh -c 'git push -f origin master'"
+run_case "wrapped bash -c with cd prefix"     feature/pm-scrum-master-work block 'bash -c "cd repo && git push --force origin main"'
+
 # --- Must ALLOW: issue #4284 regressions ---
 run_case "scrum-master feature branch (#4284)" feature/pm-scrum-master-work allow "git push --force-with-lease origin auto-impl/pm-scrum-master-quarantine-batch-burn-pg-x"
 run_case "branch name contains master substr"  feature/pm-scrum-master-work allow "git push --force origin feature/epic-1-mastermind"
@@ -68,6 +73,11 @@ run_case "scrum-master src:dst refspec"         feature/pm-scrum-master-work all
 run_case "issue body merely mentions master"    feature/pm-scrum-master-work allow "gh api repos/x/y/issues -f body='force-push to master and main was blocked'"
 run_case "force push feature while on main"     main                         allow "git push --force origin feature/pm-scrum-master-work"
 run_case "non-force push to main is allowed"    feature/pm-scrum-master-work allow "git push origin main"
+# Quoted git-push text embedded in an issue body must NOT dequote into a real
+# invocation (precision guard for the #4349 fix — token 'body='git' does not
+# start with a quote, so it stays non-matching).
+run_case "quoted git-push text in issue body"   feature/pm-scrum-master-work allow "gh api repos/x/y/issues -f body='git push --force origin main'"
+run_case "wrapped bash -c force push feature"   feature/pm-scrum-master-work allow 'bash -c "git push --force origin feature/epic-1-mastermind"'
 
 # --- Unchanged guards still fire ---
 run_case "hard reset on main blocks"            main                         block "git reset --hard HEAD~1"
