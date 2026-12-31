@@ -14,8 +14,8 @@
     "test:run": "vitest run"
   },
   "dependencies": {
-    "@tanstack/query-core": "^5.108.4",
-    "@tanstack/react-query": "^5.108.4"
+    "@tanstack/query-core": "^5.109.0",
+    "@tanstack/react-query": "^5.109.0"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "^0.99.0",
