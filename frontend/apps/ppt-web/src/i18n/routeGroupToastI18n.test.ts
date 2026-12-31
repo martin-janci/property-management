@@ -23,6 +23,17 @@
  * Both checks fail on the pre-fix tree (hardcoded literals present, keys
  * missing) and pass once every toast goes through a translation key that is
  * defined in all six locales.
+ *
+ * `disputes.tsx` is covered here too (code-review-ppt-web-core-route-group-
+ * toasts-i18n). The original route-group-toast sweep explicitly named disputes
+ * as a route group to sweep "in the same pass" alongside leases/outages, but —
+ * unlike those two — its action toasts were never locked by a regression guard:
+ * neither this test's source/parity checks nor `coreRouteToastI18n.test.ts`
+ * referenced it. The `DisputeDetailRoute` mutation runner (`run(action,
+ * successTitle)`) and the list/detail load-error effects raise their toasts
+ * through `t(...)` keys that are already defined at parity; adding disputes to
+ * the guards below locks that so a future edit cannot reintroduce a bare
+ * English literal or drop one of the keys from a non-en bundle.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -105,6 +116,22 @@ const REQUIRED_TOAST_KEYS: string[] = [
   'personMonths.deleteFailed',
   'personMonths.saved',
   'personMonths.saveFailed',
+  // disputes.tsx — list/detail load-error effects + the DisputeDetailRoute
+  // mutation runner's success titles and shared error title.
+  'disputes.failedToLoad',
+  'disputes.failedToLoadDetail',
+  'disputes.statusUpdated',
+  'disputes.detail.actionFailed',
+  'disputes.detail.evidenceDeleted',
+  'disputes.detail.resolutionProposed',
+  'disputes.detail.voteRecorded',
+  'disputes.detail.resolutionAccepted',
+  'disputes.detail.resolutionImplemented',
+  'disputes.detail.termCompleted',
+  'disputes.detail.actionCreated',
+  'disputes.detail.actionCompleted',
+  'disputes.detail.reminderSent',
+  'disputes.detail.actionEscalated',
 ];
 
 /**
@@ -134,6 +161,7 @@ const GUARDED_MODULES = [
   'leases.tsx',
   'meters.tsx',
   'person-months.tsx',
+  'disputes.tsx',
 ];
 
 describe('route-group action toast i18n', () => {
