@@ -3,18 +3,18 @@
     {
       "task_id": "gh-issue-4361",
       "branch": "auto-impl/gh-issue-4361-219fde78",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-31T14:35:56Z",
-      "last_updated": "2026-12-31T14:35:56Z",
-      "status_changed_at": "2026-12-31T14:35:56Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-31T14:47:07Z",
+      "status_changed_at": "2026-12-31T14:47:07Z",
+      "pr_number": 4362,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4362",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
+      "specialist": "generic",
+      "implementer_summary": "pr=4362 status=done specialist=generic scope_drift=false code_reuse_warn=none note=jq E2BIG fix via tempfile+--slurpfile in 4 dispatcher scripts; IG3 regression test fails-before/passes-after; verify OK",
       "reviewer_summary": null,
       "last_reviewed_oid": null,
-      "scope_drift": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -23,5 +23,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-31T14:35:56Z"
+  "generated": "2026-12-31T14:47:07Z"
 }
