@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-31T00:32:35Z",
+  "archived_at": "2026-12-31T04:32:05Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -46243,6 +46243,34 @@
       }
     },
     {
+      "id": "gh-issue-4254",
+      "action": "stalled-pr: code-review-mobile-offline-4xx-drop (approved PR #4245 — non-mechanical conflict) (Closes #4254)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4254) | gc1-reconcile 2026-12-31T04:24:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T16:28:15Z",
+      "issue_ref": {
+        "number": 4254,
+        "url": "https://github.com/martin-janci/property-management/issues/4254",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T04:24:58Z"
+      }
+    },
+    {
       "id": "gh-issue-4269",
       "action": "stalled-pr (quarantine SLA): pm-data-re-check-whether-the-100-row-cap-on-portfolio-analytics-and-reality-my (was PR #4144) (Closes #4269)",
       "owner_role": "pm-tech-lead",
@@ -46294,6 +46322,34 @@
         "merged_pr": 4343,
         "merged_at": "2026-12-30T18:37:41Z",
         "at": "2026-12-30T20:24:29Z"
+      }
+    },
+    {
+      "id": "gh-issue-4287",
+      "action": "stalled-pr: pm-tech-lead-verify-saved-search-keyset-pagination-2026-12-19 (quarantine SLA — was PR #4215) (Closes #4287)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "dropped",
+      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4287) | gc1-reconcile 2026-12-31T04:24:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T16:28:15Z",
+      "issue_ref": {
+        "number": 4287,
+        "url": "https://github.com/martin-janci/property-management/issues/4287",
+        "labels": [
+          "follow-up",
+          "needs-human-review",
+          "from-stalled-pr"
+        ]
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T04:24:58Z"
       }
     },
     {
@@ -48018,6 +48074,27 @@
       }
     },
     {
+      "id": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry2",
+      "action": "Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 2/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22]",
+      "owner_role": "pm-frontend",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T16:30:57Z) | gc1-reconcile 2026-12-31T04:24:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T22:32:51Z",
+      "retry_of": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T04:24:58Z"
+      }
+    },
+    {
       "id": "pm-frontend-protectedroute-failopen",
       "action": "Harden ProtectedRoute.tsx:117 to deny on missing role instead of skipping the role check, and populate user.role in AuthContext — before role-gating goes live (fold into 79-2 PR #444)",
       "owner_role": "pm-frontend",
@@ -49318,6 +49395,27 @@
       }
     },
     {
+      "id": "pm-scrum-master-3612-supersede-check-2026-11-19-retry2",
+      "action": "Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or close as superseded [retry 2/2 of failed pm-scrum-master-3612-supersede-check-2026-11-19]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-3612-supersede-check-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T12:35:47Z) | gc1-reconcile 2026-12-31T04:24:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T22:32:51Z",
+      "retry_of": "pm-scrum-master-3612-supersede-check-2026-11-19",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T04:24:58Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-3630-widgetsettings-i18n-merge-2026-11-19",
       "action": "Land #3630 (mobile WidgetSettings i18n) after CI; remaining no-hardcoded-strings warnings must drain before 2026-12-01 lint flip",
       "owner_role": "pm-scrum-master",
@@ -49765,6 +49863,27 @@
       }
     },
     {
+      "id": "pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15-retry1",
+      "action": "Dispatch the 4 stalled dependabot bumps (~32d) + still-open #4116/#4110 through the 2-min auto-approve gate, same cadence as the past week's #4113/#4114/#4109 re-lands [retry 1/2 of failed pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15 reason=failed-no-pr cooldown_ok newest_failure=2026-12-16T06:24:20Z) | gc1-reconcile 2026-12-31T04:24:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T02:25:24Z",
+      "retry_of": "pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15",
+      "retry_round": 1,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T04:24:58Z"
+      }
+    },
+    {
       "id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
       "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner",
       "owner_role": "pm-scrum-master",
@@ -50157,6 +50276,27 @@
         "pr": null,
         "at": null,
         "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-listings-rs-merge-sequence-2026-11-19-retry2",
+      "action": "Sequence listings.rs PRs: rebase #3617 (record_view existence + per-IP throttle) and #3628 (suggestions region seed); merge #3617 first (security-flavored) [retry 2/2 of failed pm-scrum-master-listings-rs-merge-sequence-2026-11-19]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-listings-rs-merge-sequence-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T12:35:47Z) | gc1-reconcile 2026-12-31T04:24:58Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T22:32:51Z",
+      "retry_of": "pm-scrum-master-listings-rs-merge-sequence-2026-11-19",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2026-12-31T04:24:58Z"
       }
     },
     {

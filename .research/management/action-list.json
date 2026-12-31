@@ -845,48 +845,6 @@
       }
     },
     {
-      "id": "gh-issue-4254",
-      "action": "stalled-pr: code-review-mobile-offline-4xx-drop (approved PR #4245 — non-mechanical conflict) (Closes #4254)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4254)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T16:28:15Z",
-      "issue_ref": {
-        "number": 4254,
-        "url": "https://github.com/martin-janci/property-management/issues/4254",
-        "labels": [
-          "follow-up",
-          "needs-human-review",
-          "from-stalled-pr"
-        ]
-      }
-    },
-    {
-      "id": "gh-issue-4287",
-      "action": "stalled-pr: pm-tech-lead-verify-saved-search-keyset-pagination-2026-12-19 (quarantine SLA — was PR #4215) (Closes #4287)",
-      "owner_role": "pm-tech-lead",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4287)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T16:28:15Z",
-      "issue_ref": {
-        "number": 4287,
-        "url": "https://github.com/martin-janci/property-management/issues/4287",
-        "labels": [
-          "follow-up",
-          "needs-human-review",
-          "from-stalled-pr"
-        ]
-      }
-    },
-    {
       "id": "code-review-api-core-idempotency-tx-across-handler-retry1",
       "action": "[NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgres — out of rust-backend scope] api core idempotency tx across handler [retry 1/2 of failed code-review-api-core-idempotency-tx-across-handler]",
       "owner_role": "pm-backend",
@@ -899,48 +857,6 @@
       "first_open_at": "2026-12-30T22:32:51Z",
       "retry_of": "code-review-api-core-idempotency-tx-across-handler",
       "retry_round": 1
-    },
-    {
-      "id": "pm-scrum-master-3612-supersede-check-2026-11-19-retry2",
-      "action": "Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or close as superseded [retry 2/2 of failed pm-scrum-master-3612-supersede-check-2026-11-19]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-3612-supersede-check-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T12:35:47Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T22:32:51Z",
-      "retry_of": "pm-scrum-master-3612-supersede-check-2026-11-19",
-      "retry_round": 2
-    },
-    {
-      "id": "pm-scrum-master-listings-rs-merge-sequence-2026-11-19-retry2",
-      "action": "Sequence listings.rs PRs: rebase #3617 (record_view existence + per-IP throttle) and #3628 (suggestions region seed); merge #3617 first (security-flavored) [retry 2/2 of failed pm-scrum-master-listings-rs-merge-sequence-2026-11-19]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-listings-rs-merge-sequence-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T12:35:47Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T22:32:51Z",
-      "retry_of": "pm-scrum-master-listings-rs-merge-sequence-2026-11-19",
-      "retry_round": 2
-    },
-    {
-      "id": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22-retry2",
-      "action": "Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-review within 48h — both are from the 2026-11-19/20 action-list and are the only non-i18n frontend drafts in flight [retry 2/2 of failed pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22]",
-      "owner_role": "pm-frontend",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T16:30:57Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T22:32:51Z",
-      "retry_of": "pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22",
-      "retry_round": 2
     },
     {
       "id": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22-retry2",
@@ -999,20 +915,6 @@
       "retry_round": 1
     },
     {
-      "id": "pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15-retry1",
-      "action": "Dispatch the 4 stalled dependabot bumps (~32d) + still-open #4116/#4110 through the 2-min auto-approve gate, same cadence as the past week's #4113/#4114/#4109 re-lands [retry 1/2 of failed pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15 reason=failed-no-pr cooldown_ok newest_failure=2026-12-16T06:24:20Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T02:25:24Z",
-      "retry_of": "pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15",
-      "retry_round": 1
-    },
-    {
       "id": "code-review-ppt-web-core-iot-ws-token-in-url-retry1",
       "action": "ppt web core iot ws token in url [retry 1/2 of failed code-review-ppt-web-core-iot-ws-token-in-url]",
       "owner_role": "pm-backend",
@@ -1053,6 +955,110 @@
       "first_open_at": "2026-12-31T02:25:24Z",
       "retry_of": "code-review-reality-web-listings-no-error-branch",
       "retry_round": 1
+    },
+    {
+      "id": "gh-issue-4349",
+      "action": "Follow-up: branch-guard misses force-push nested in a quoted/wrapped sub-command (PR #4343) (Closes #4349)",
+      "owner_role": "pm-tech-lead",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-issue-ingest 2026-12-31T04:25:37Z (#4349)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T04:25:37Z",
+      "issue_ref": {
+        "number": 4349,
+        "url": "https://github.com/martin-janci/property-management/issues/4349",
+        "labels": [
+          "follow-up",
+          "from-merged-review"
+        ]
+      }
+    },
+    {
+      "id": "pm-devops-unblock-mobile-native-cloud-builds-retry1",
+      "action": "Unblock mobile-native/KMP builds in the cloud runner (issue #2652) — still 5+ open backlog items structurally unclaimable in cloud; now compounded by #2966 so claimable=9/72 (buffer-low) [retry 1/2 of failed pm-devops-unblock-mobile-native-cloud-builds]",
+      "owner_role": "pm-devops",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=pm-devops-unblock-mobile-native-cloud-builds reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T06:36:03Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T04:26:08Z",
+      "retry_of": "pm-devops-unblock-mobile-native-cloud-builds",
+      "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-3634-retry2",
+      "action": "stalled review: PR #3634 chore(deps) bump kotlinx-serialization-json 1.12.0->1.13.0 (12d idle) [retry 2/2 of failed stalled-review-pr-3634]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=stalled-review-pr-3634 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T18:30:52Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T04:26:08Z",
+      "retry_of": "stalled-review-pr-3634",
+      "retry_round": 2
+    },
+    {
+      "id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry2",
+      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner [retry 2/2 of failed pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
+      "owner_role": "pm-scrum-master",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T18:31:49Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T04:26:08Z",
+      "retry_of": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
+      "retry_round": 2
+    },
+    {
+      "id": "stalled-review-pr-3443-retry2",
+      "action": "stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle) [retry 2/2 of failed stalled-review-pr-3443]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=stalled-review-pr-3443 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T18:32:13Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T04:26:08Z",
+      "retry_of": "stalled-review-pr-3443",
+      "retry_round": 2
+    },
+    {
+      "id": "pm-frontend-land-4245-then-4249-sequential-retry1",
+      "action": "Land #4245 and #4249 one after the other, rebasing and re-running CI on the second, since both edit useOfflineSupport.ts and its test file [retry 1/2 of failed pm-frontend-land-4245-then-4249-sequential]",
+      "owner_role": "pm-frontend",
+      "priority": "medium",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=pm-frontend-land-4245-then-4249-sequential reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T04:26:08Z",
+      "retry_of": "pm-frontend-land-4245-then-4249-sequential",
+      "retry_round": 1
+    },
+    {
+      "id": "stalled-review-pr-3272-retry2",
+      "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle) [retry 2/2 of failed stalled-review-pr-3272]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=stalled-review-pr-3272 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T04:26:08Z",
+      "retry_of": "stalled-review-pr-3272",
+      "retry_round": 2
     }
   ]
 }
