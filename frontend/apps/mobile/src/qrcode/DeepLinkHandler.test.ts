@@ -5,7 +5,7 @@
 // initialize() is idempotent (never stacks listeners) and that cleanup()
 // removes the listener.
 import { Linking } from 'react-native';
-import { DeepLinkManager } from './DeepLinkHandler';
+import { DeepLinkManager, parseDeepLink } from './DeepLinkHandler';
 
 // `expo-constants` (pulled in transitively via universalLinks.ts) has no
 // config in the test env; the placeholder host fallback is enough here.
@@ -121,6 +121,42 @@ describe('DeepLinkManager listener lifecycle', () => {
     // Idempotent: a second cleanup() is a no-op.
     expect(() => manager.cleanup()).not.toThrow();
     expect(active.size).toBe(0);
+  });
+});
+
+// Regression for the code-review finding "deep-link path param is not
+// URL-decoded": `new URL(...).pathname` preserves percent-encoding and the
+// route matcher captured the raw segment, so an encoded id/slug (e.g.
+// `doc%20123` or an encoded `%2F`) reached in-app screens still percent-encoded
+// instead of as its real value. Only the query string was being decoded (by
+// URLSearchParams). These tests pin that path params are decoded.
+describe('parseDeepLink path-param decoding', () => {
+  it('URL-decodes a percent-encoded path param (custom scheme)', () => {
+    const parsed = parseDeepLink('ppt://documents/doc%20123');
+    expect(parsed.success).toBe(true);
+    expect(parsed.screen).toBe('Documents');
+    expect(parsed.params?.id).toBe('doc 123');
+  });
+
+  it('URL-decodes an encoded slash and spaces in a path param (universal link)', () => {
+    const parsed = parseDeepLink('https://app.ppt.example.com/faults/report%202024%2Fq1');
+    expect(parsed.success).toBe(true);
+    expect(parsed.screen).toBe('Faults');
+    expect(parsed.params?.id).toBe('report 2024/q1');
+  });
+
+  it('leaves an unencoded path param unchanged', () => {
+    const parsed = parseDeepLink('ppt://announcements/123');
+    expect(parsed.success).toBe(true);
+    expect(parsed.params?.id).toBe('123');
+  });
+
+  it('falls back to the raw segment when it is not valid percent-encoding', () => {
+    // A lone `%` is not a valid escape sequence; decodeURIComponent throws, so
+    // the matcher must keep the raw segment rather than failing the whole parse.
+    const parsed = parseDeepLink('ppt://voting/50%off');
+    expect(parsed.success).toBe(true);
+    expect(parsed.params?.id).toBe('50%off');
   });
 });
 
