@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-31T08:37:06Z",
+  "archived_at": "2026-12-31T10:31:43Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -47370,6 +47370,24 @@
         "pr": 3901,
         "at": "2026-11-28T10:41:46Z",
         "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "pm-data-open-a-data-quality-follow-up-for-4292-s-llm-max-retries-cap-when-retries-exhaus",
+      "action": "Open a data-quality follow-up for #4292's LLM max_retries cap — when retries exhaust, record the final-attempt failure + its retry_count in a structured log so later aggregation can surface tenant-level retry hotspots",
+      "owner_role": "pm-data",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "done",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-28 | gc1-reconcile 2026-12-31T10:24:41Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4351,
+        "merged_at": "2026-12-31T08:26:45Z",
+        "at": "2026-12-31T10:24:41Z"
       }
     },
     {

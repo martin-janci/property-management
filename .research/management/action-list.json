@@ -602,17 +602,6 @@
       "last_updated": "2026-12-27T10:35:43Z"
     },
     {
-      "id": "pm-data-open-a-data-quality-follow-up-for-4292-s-llm-max-retries-cap-when-retries-exhaus",
-      "action": "Open a data-quality follow-up for #4292's LLM max_retries cap — when retries exhaust, record the final-attempt failure + its retry_count in a structured log so later aggregation can surface tenant-level retry hotspots",
-      "owner_role": "pm-data",
-      "priority": "low",
-      "dependency": "none",
-      "depends_on": [],
-      "status": "open",
-      "deadline": null,
-      "source": "pm-analysis 2026-12-28"
-    },
-    {
       "id": "code-review-mobile-native-kmp-create-listing-not-wired",
       "action": "KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded",
       "owner_role": "pm-backend",
