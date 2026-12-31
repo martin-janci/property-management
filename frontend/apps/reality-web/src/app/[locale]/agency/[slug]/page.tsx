@@ -14,6 +14,7 @@
 import { useAgencyBySlug, useAgencyListings, useRealtors } from '@ppt/reality-api-client';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import { ErrorState } from '@/components/states';
 import { Footer, Header } from '@/components/ui';
 import { Link } from '@/i18n/routing';
 import { formatPrice } from '@/lib/format';
@@ -35,7 +36,11 @@ export default function AgencyProfilePage() {
 
   const { data: agency, isLoading, isError } = useAgencyBySlug(slug);
   const { data: realtors } = useRealtors(agency?.id ?? '');
-  const { data: listingsData } = useAgencyListings(agency?.id ?? '', { status: 'active' });
+  const {
+    data: listingsData,
+    isError: listingsError,
+    refetch: refetchListings,
+  } = useAgencyListings(agency?.id ?? '', { status: 'active' });
 
   if (isLoading) {
     return (
@@ -242,7 +247,13 @@ export default function AgencyProfilePage() {
               <h2 style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: 16 }}>
                 {t('activeListings', { count: listings.length })}
               </h2>
-              {listings.length === 0 ? (
+              {listingsError ? (
+                // A failed listings fetch previously fell through to the empty
+                // state, mislabelling a transport/server error as "no active
+                // listings". Surface the shared ErrorState with a retry wired to
+                // the query's refetch instead.
+                <ErrorState onRetry={() => refetchListings()} />
+              ) : listings.length === 0 ? (
                 <p style={{ color: 'var(--ppt-fg-secondary)' }}>{t('noListings')}</p>
               ) : (
                 <div
