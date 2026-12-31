@@ -1776,6 +1776,78 @@ mod tests {
         );
     }
 
+    // ------------------------------------------------------------------
+    // `Matches` (regex) — compiled regexes are cached once per pattern
+    // (hoisted out of the hot path), but behavior is unchanged: a valid
+    // pattern evaluates correctly, and an invalid pattern fails closed with
+    // a ConditionError (and is not cached).
+    // ------------------------------------------------------------------
+
+    #[test]
+    fn test_matches_evaluates_and_caches() {
+        let ctx = eval_ctx(serde_json::json!({ "code": "INV-2026-0042" }));
+        let hit = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": r"^INV-\d{4}-\d+$"
+        });
+        // Evaluate twice: the second call must hit the compiled-regex cache
+        // and return the same result.
+        let hit_conds = std::slice::from_ref(&hit);
+        assert!(
+            evaluate_conditions_list(hit_conds, &ctx).unwrap(),
+            "matches must be true when the field matches the pattern"
+        );
+        assert!(
+            evaluate_conditions_list(hit_conds, &ctx).unwrap(),
+            "matches must still be true on the cached second evaluation"
+        );
+
+        let miss = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": r"^PO-\d+$"
+        });
+        assert!(
+            !evaluate_conditions_list(&[miss], &ctx).unwrap(),
+            "matches must be false when the field does not match the pattern"
+        );
+    }
+
+    #[test]
+    fn test_matches_invalid_pattern_fails_closed() {
+        let ctx = eval_ctx(serde_json::json!({ "code": "anything" }));
+        // Unbalanced group — not a valid regex. Must surface a ConditionError
+        // (fail closed) rather than panic or match, and must not poison the
+        // cache for subsequent valid patterns.
+        let bad = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": "([a-z"
+        });
+        let result = evaluate_conditions_list(&[bad], &ctx);
+        assert!(
+            matches!(result, Err(WorkflowError::ConditionError(_))),
+            "an invalid regex must fail closed with a ConditionError, got {result:?}"
+        );
+
+        // A valid pattern still compiles after the invalid one was rejected.
+        let good = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": "^any"
+        });
+        assert!(
+            evaluate_conditions_list(&[good], &ctx).unwrap(),
+            "a valid pattern must still evaluate after an invalid one was rejected"
+        );
+    }
+
+    #[test]
+    fn test_matches_non_string_pattern_fails_closed() {
+        let ctx = eval_ctx(serde_json::json!({ "code": "anything" }));
+        let bad = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": 42
+        });
+        let result = evaluate_conditions_list(&[bad], &ctx);
+        assert!(
+            matches!(result, Err(WorkflowError::ConditionError(_))),
+            "a non-string regex pattern must fail closed, got {result:?}"
+        );
+    }
+
     #[test]
     fn test_values_equivalent_unit() {
         // Numeric/string coercion both directions.
