@@ -14,8 +14,9 @@ use db::models::{
 use db::repositories::{WorkflowRepository, MAX_RETRY_COUNT, MAX_RETRY_DELAY_SECONDS};
 use db::{RlsGuard, RlsPool};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::future::Future;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock, RwLock};
 use std::time::{Duration, Instant};
 use thiserror::Error;
 use tokio::sync::Semaphore;
@@ -756,6 +757,44 @@ fn value_type_name(value: &serde_json::Value) -> &'static str {
     }
 }
 
+/// Process-wide cache of compiled regexes for the `Matches` condition
+/// operator, keyed by the raw pattern string.
+///
+/// Workflow condition evaluation is a hot path: `evaluate_conditions` runs for
+/// every workflow on every trigger event, and a `Matches` arm previously called
+/// `Regex::new` on *each* evaluation — re-parsing the pattern and rebuilding its
+/// DFA every time, even though the set of admin-authored patterns is small and
+/// stable. Compiling each distinct pattern once and reusing the `Arc`-backed
+/// `Regex` removes that repeated work from the seam.
+static REGEX_CACHE: LazyLock<RwLock<HashMap<String, regex::Regex>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+/// Return the compiled regex for `pattern`, compiling and caching it on first
+/// use. An invalid pattern surfaces a `ConditionError` (and is not cached), so
+/// the batch seam fails closed exactly as it did when compiling inline.
+///
+/// Lock poisoning is recovered from rather than propagated as a panic: a cache
+/// map holds no invariant that a panicking writer could have corrupted.
+fn compiled_regex(pattern: &str) -> Result<regex::Regex, WorkflowError> {
+    // Fast path: pattern already compiled. `Regex` is cheap to clone (Arc).
+    if let Some(regex) = REGEX_CACHE
+        .read()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(pattern)
+        .cloned()
+    {
+        return Ok(regex);
+    }
+
+    let regex = regex::Regex::new(pattern)
+        .map_err(|e| WorkflowError::ConditionError(format!("Invalid regex: {e}")))?;
+    REGEX_CACHE
+        .write()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .insert(pattern.to_string(), regex.clone());
+    Ok(regex)
+}
+
 /// Evaluate a single condition.
 fn evaluate_single_condition(
     condition: &Condition,
@@ -834,9 +873,7 @@ fn evaluate_single_condition(
                     let pattern = compare_value.as_str().ok_or_else(|| {
                         WorkflowError::ConditionError("Regex pattern must be a string".to_string())
                     })?;
-                    let regex = regex::Regex::new(pattern).map_err(|e| {
-                        WorkflowError::ConditionError(format!("Invalid regex: {}", e))
-                    })?;
+                    let regex = compiled_regex(pattern)?;
                     Ok(regex.is_match(field_str))
                 }
                 _ => Ok(false),
