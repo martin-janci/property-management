@@ -90,8 +90,15 @@ function WebSocketWrapper({ children }: { children: ReactNode }) {
   return (
     <WebSocketProvider
       auth={{
+        // `accessToken` is the reactivity signal that drives the provider's
+        // connect/disconnect effect on sign-in / rotation (a ref can't trigger
+        // a re-render). The socket handshake itself reads the live `getToken`
+        // below, so a reconnect that fires before a rotation re-render lands
+        // (backoff retry, connectivity resume) still uses the current token —
+        // mirroring how `lib/api.ts` / `setTokenProvider` consume the getter.
         accessToken: getAccessToken(),
         isAuthenticated,
+        getToken: getAccessToken,
       }}
       onEntityEvent={handleEntityEvent}
     >
