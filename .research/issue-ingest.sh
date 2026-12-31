@@ -89,6 +89,16 @@ else
   ASSIGN_IDS=$(jq -s '[ .[].assignments[]?.task_id ] | unique' "${ASSIGN_INPUTS[@]}")
 fi
 
+# The assignment-id set can exceed Linux's per-argument limit MAX_ARG_STRLEN
+# (131072 bytes = 128 KiB) — the archive alone now carries ~2500 ids (#4361).
+# Passing it to jq as a single `--argjson aids "$ASSIGN_IDS"` value then makes
+# `exec jq` fail with E2BIG ("Argument list too long"). ARG_MAX (2 MiB total) is
+# NOT the wall — the single-arg cap is. Route it through a tempfile + --slurpfile
+# instead (same idiom as retry-remint.sh / signals-promote.sh's second jq).
+AIDS_FILE=$(mktemp)
+trap 'rm -f "$AIDS_FILE"' EXIT
+printf '%s' "$ASSIGN_IDS" > "$AIDS_FILE"
+
 ACTIVE_BEFORE=$(jq '.items | length' "$ACTION_LIST")
 # CEIL headroom is measured against the active item count (append-bound).
 HEADROOM=$(( BUFFER_CEIL - ACTIVE_BEFORE ))
@@ -101,12 +111,13 @@ LIMIT=$(( HEADROOM < ISSUE_INGEST_CAP ? HEADROOM : ISSUE_INGEST_CAP ))
 CANDIDATES=$(jq -n \
   --slurpfile iss "$GH_ISSUES_FILE" \
   --slurpfile al "$ACTION_LIST" \
-  --argjson aids "$ASSIGN_IDS" \
+  --slurpfile aids_f "$AIDS_FILE" \
   --arg now "$NOW" \
   --arg excl "$EXCLUDE_LABELS" '
   def stem: sub("-(impl|fix|v2|retry|followup|wip)[0-9]*$";"");
   def lname: if type=="object" then .name else . end;       # label may be obj or string
-  ($excl | split(",") | map(gsub("^\\s+|\\s+$";"")) | map(select(length>0))) as $xl
+  ($aids_f[0]) as $aids                                      # --slurpfile wraps the file value in an array
+  | ($excl | split(",") | map(gsub("^\\s+|\\s+$";"")) | map(select(length>0))) as $xl
   | ([ $al[0].items[]?.id ] | unique) as $al_ids
   | ([ $al[0].items[]? | select(.status != "done" and .status != "dropped") | (.id | stem) ] | unique) as $al_active_stems
   | ($aids | unique) as $a_ids
@@ -173,7 +184,7 @@ if [ "$APPLY" = "0" ]; then
 fi
 
 TMP=$(mktemp)
-trap 'rm -f "$TMP"' EXIT
+trap 'rm -f "$TMP" "$AIDS_FILE"' EXIT
 jq --argjson ingest "$INGEST" '.items += $ingest' "$ACTION_LIST" > "$TMP"
 
 ACTIVE_AFTER=$(jq '.items | length' "$TMP")

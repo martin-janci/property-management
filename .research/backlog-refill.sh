@@ -109,6 +109,16 @@ else
   ASSIGN_IDS=$(jq -s '[ .[].assignments[]?.task_id ] | unique' "${ASSIGN_INPUTS[@]}")
 fi
 
+# The assignment-id set can exceed Linux's per-argument limit MAX_ARG_STRLEN
+# (131072 bytes = 128 KiB) — the archive alone now carries ~2500 ids (#4361).
+# Passing it to jq as a single `--argjson aids "$ASSIGN_IDS"` value then makes
+# `exec jq` fail with E2BIG ("Argument list too long"); ARG_MAX (2 MiB total) is
+# NOT the wall — the single-arg cap is. Route it through a tempfile + --slurpfile
+# (same idiom as retry-remint.sh), reused by both jq calls below.
+AIDS_FILE=$(mktemp)
+trap 'rm -f "$AIDS_FILE"' EXIT
+printf '%s' "$ASSIGN_IDS" > "$AIDS_FILE"
+
 # Honest effective-claimable count: open action-list items whose id AND stem
 # are absent from assignments (active+archive) and whose deps are empty
 # (promoted rows always carry depends_on:[]; pre-existing dep-blocked rows are
@@ -119,9 +129,10 @@ fi
 # the buffer the re-mint just refilled. The exact-id exclusion still applies.
 HONEST=$(jq -n \
   --slurpfile al "$ACTION_LIST" \
-  --argjson aids "$ASSIGN_IDS" '
+  --slurpfile aids_f "$AIDS_FILE" '
   def stem: sub("-(impl|fix|v2|retry|followup|wip)[0-9]*$";"");
-  ($aids | map(stem) | unique) as $astems
+  ($aids_f[0]) as $aids
+  | ($aids | map(stem) | unique) as $astems
   | [ $al[0].items[]
       | select(.status=="open")
       | select(((.depends_on // []) | length) == 0)
@@ -153,7 +164,7 @@ fi
 CANDIDATES=$(jq -n \
   --slurpfile bl "$BACKLOG_FILE" \
   --slurpfile al "$ACTION_LIST" \
-  --argjson aids "$ASSIGN_IDS" \
+  --slurpfile aids_f "$AIDS_FILE" \
   --arg now "$NOW" '
   def stem: sub("-(impl|fix|v2|retry|followup|wip)[0-9]*$";"");
   def prio(score; conf):
@@ -170,7 +181,8 @@ CANDIDATES=$(jq -n \
       elif test("^refactor") then "pm-tech-lead"
       else "pm-tech-lead" end;
 
-  ( [ $al[0].items[]?.id ]                 | unique) as $al_ids
+  ($aids_f[0]) as $aids                     # --slurpfile wraps the file value in an array
+  | ( [ $al[0].items[]?.id ]               | unique) as $al_ids
   # Stem block covers every NON-TERMINAL action-list row (open, in-progress,
   # deferred) — not just open. T24 treats `deferred` as equivalent to `open`
   # for stem-uniqueness, and an in-progress row must block a suffix-variant
@@ -225,7 +237,7 @@ fi
 
 ACTIVE_BEFORE=$(jq '.items | length' "$ACTION_LIST")
 TMP=$(mktemp)
-trap 'rm -f "$TMP"' EXIT
+trap 'rm -f "$TMP" "$AIDS_FILE"' EXIT
 
 jq --argjson promote "$PROMOTE" '.items += $promote' "$ACTION_LIST" > "$TMP"
 
