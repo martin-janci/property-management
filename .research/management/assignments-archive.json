@@ -18561,6 +18561,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-ppt-web-core-ws-token-snapshot",
+      "branch": "auto-impl/code-review-ppt-web-core-ws-token-snapsh-dedbbdc6",
+      "status": "merged",
+      "claimed_at": "2026-12-31T16:37:48Z",
+      "last_updated": "2026-12-31T20:28:16Z",
+      "status_changed_at": "2026-12-31T20:28:16Z",
+      "pr_number": 4363,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4363",
+      "merged_at": "2026-12-31T20:26:59Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4363 status=done specialist=react-web scope_drift=false code_reuse_warn=none note=threaded live getToken into WS layer (App.tsx auth.getToken + WebSocketService reads authRef.getToken()); IG3 two-commit split (fails tok-A -> passes tok-B); verify OK (384 files/17730 tests, biome+typecheck green)",
+      "reviewer_summary": "verdict=approve head_oid=2df86b4044cf8c76ff5c527968b74d0629b1a600 note=correct minimal backward-compat fix: optional getToken getter w/ accessToken-snapshot fallback; reads live token on every handshake; keeps accessToken as re-render signal; dedicated reconnect-before-rerender regression test. Merge when CI green.",
+      "last_reviewed_oid": "2df86b4044cf8c76ff5c527968b74d0629b1a600",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-core-ws-ungated-console",
       "branch": "auto-impl/code-review-ppt-web-core-ws-ungated-cons-17e32477",
       "status": "failed",
@@ -56015,5 +56037,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-31T16:45:27Z"
+  "archived_at": "2026-12-31T20:33:33Z"
 }
