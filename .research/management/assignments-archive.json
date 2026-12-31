@@ -43552,6 +43552,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "gh-issue-4361",
+      "branch": "auto-impl/gh-issue-4361-219fde78",
+      "status": "merged",
+      "claimed_at": "2026-12-31T14:35:56Z",
+      "last_updated": "2026-12-31T16:38:39Z",
+      "status_changed_at": "2026-12-31T16:38:39Z",
+      "pr_number": 4362,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4362",
+      "merged_at": "2026-12-31T16:32:56Z",
+      "specialist": "generic",
+      "implementer_summary": "pr=4362 status=done specialist=generic scope_drift=false code_reuse_warn=none note=jq E2BIG fix via tempfile+--slurpfile in 4 dispatcher scripts; IG3 regression test fails-before/passes-after; verify OK",
+      "reviewer_summary": "verdict=approve head_oid=65d772db1ca674a78166673cd432a1825792c11b note=E2BIG fix (tempfile+--slurpfile) across 4 refill/ingest scripts; CI green; verified vs live 2508-row archive + regression test passes",
+      "last_reviewed_oid": "65d772db1ca674a78166673cd432a1825792c11b",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "hotfix-no-test-pr-3497",
       "branch": "auto-impl/hotfix-no-test-pr-3497-ecc94f46",
       "status": "done",
@@ -55949,5 +55971,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-31T10:38:11Z"
+  "archived_at": "2026-12-31T16:38:45Z"
 }
