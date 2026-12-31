@@ -103,11 +103,22 @@ NOT_CLAIMABLE=$(jq -r '
   | select(.status=="in-progress" or .status=="review" or .status=="merged" or .status=="failed" or .status=="done")
   | .task_id' "$ASSIGN" "$ARCHIVE" | sort -u)
 
+# The not-claimable id set (every terminal/active task_id across assignments +
+# archive) can exceed Linux's per-argument limit MAX_ARG_STRLEN (131072 bytes =
+# 128 KiB) once the archive holds ~2500 ids. Passing it as a single `--argjson
+# not_claimable` value then makes `exec jq` fail with E2BIG ("Argument list too
+# long") — ARG_MAX (2 MiB total) is not the wall, the per-arg cap is (#4361).
+# Route it through a tempfile + --slurpfile (the retry-remint.sh idiom).
+NOT_CLAIMABLE_FILE=$(mktemp)
+trap 'rm -f "$NOT_CLAIMABLE_FILE"' EXIT
+printf '%s\n' "$NOT_CLAIMABLE" | jq -R . | jq -s . > "$NOT_CLAIMABLE_FILE"
+
 # Build per-epic stats over action-list open items.
 # Each row: epic_prefix \t total_open \t claimable_open \t max_priority_rank
 # priority_rank: critical=4 high=3 medium=2 low=1 (default 0)
-STATS=$(jq -r --argjson not_claimable "$(printf '%s\n' "$NOT_CLAIMABLE" | jq -R . | jq -s .)" '
-  '"$epic_prefix_jq"'
+STATS=$(jq -r --slurpfile not_claimable_f "$NOT_CLAIMABLE_FILE" '
+  ($not_claimable_f[0]) as $not_claimable
+  | '"$epic_prefix_jq"'
   def pri_rank:
     if . == "critical" then 4
     elif . == "high" then 3

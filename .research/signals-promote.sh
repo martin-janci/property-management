@@ -140,11 +140,19 @@ else
 fi
 
 # ---- honest effective-claimable count (mirror of backlog-refill.sh) ---------
+# ASSIGN_IDS can exceed MAX_ARG_STRLEN (131072 bytes = 128 KiB) once the archive
+# holds ~2500 ids, so passing it as a single `--argjson aids` value makes
+# `exec jq` fail with E2BIG ("Argument list too long") — ARG_MAX (2 MiB total)
+# is not the wall, the per-argument cap is (#4361). Route it through a tempfile +
+# --slurpfile, exactly as the CANDIDATES jq below already does.
+HONEST_AIDS_FILE=$(mktemp)
+printf '%s' "$ASSIGN_IDS" > "$HONEST_AIDS_FILE"
 HONEST=$(jq -n \
   --slurpfile al "$ACTION_LIST" \
-  --argjson aids "$ASSIGN_IDS" '
+  --slurpfile aids_f "$HONEST_AIDS_FILE" '
   def stem: sub("-(impl|fix|v2|retry|followup|wip)[0-9]*$";"");
-  ($aids | map(stem) | unique) as $astems
+  ($aids_f[0]) as $aids
+  | ($aids | map(stem) | unique) as $astems
   | [ $al[0].items[]
       | select(.status=="open")
       | select(((.depends_on // []) | length) == 0)
@@ -152,6 +160,7 @@ HONEST=$(jq -n \
       | select(((.retry_of? // null) != null) or ((.id | stem | IN($astems[])) | not))
     ] | length
 ')
+rm -f "$HONEST_AIDS_FILE"
 
 NEED=$(( BUFFER_TARGET - HONEST ))
 HEADROOM_TO_CEIL=$(( BUFFER_CEIL - HONEST ))
