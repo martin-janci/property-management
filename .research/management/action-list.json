@@ -755,24 +755,6 @@
       }
     },
     {
-      "id": "code-review-api-handlers-rng-expect-panic",
-      "action": "api handlers rng expect panic",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-handlers score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T10:29:46Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-mobile-rn-deeplink-pathparam-not-decoded",
       "action": "mobile rn deeplink pathparam not decoded",
       "owner_role": "pm-backend",
@@ -791,44 +773,8 @@
       }
     },
     {
-      "id": "code-review-ppt-web-core-api-default-export-stale-singleton",
-      "action": "ppt web core api default export stale singleton",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T10:29:46Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-core-home-role-hardcoded",
       "action": "ppt web core home role hardcoded",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T10:29:46Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-iot-ws-no-backoff",
-      "action": "ppt web core iot ws no backoff",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",

@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-30T22:35:57Z",
+  "archived_at": "2026-12-31T00:32:35Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -10115,6 +10115,30 @@
       }
     },
     {
+      "id": "code-review-api-handlers-rng-expect-panic",
+      "action": "[RECONCILED-DONE: verified already fixed: backend/servers/api-server/src/routes/admin/memberships.rs generate_token() is fallible (returns Result, no panic); the remaining .expect is inside the regression-guard test generate_token_is_fallible_and_well_formed] api handlers rng expect panic",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-handlers score=1 vector=bug) | manual-verify-reconcile 2026-12-31T00:32:26Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "verified_fixed": {
+        "reason": "already-fixed-out-of-band",
+        "at": "2026-12-31T00:32:26Z",
+        "file": "backend/servers/api-server/src/routes/admin/memberships.rs",
+        "test": "generate_token_is_fallible_and_well_formed"
+      }
+    },
+    {
       "id": "code-review-api-handlers-share-log-proxy-ip",
       "action": "share access log records proxy IP without CF-Connecting-IP / X-Forwarded-For unwind — misattributes source",
       "owner_role": "pm-backend",
@@ -15640,6 +15664,30 @@
       }
     },
     {
+      "id": "code-review-ppt-web-core-api-default-export-stale-singleton",
+      "action": "[RECONCILED-DONE: verified already fixed: eager default-export singleton removed; callers use getApiClient(); regression test frontend/apps/ppt-web/src/lib/api.test.tsx ('exposes no eager singleton; callers must use getApiClient()')] ppt web core api default export stale singleton",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug) | manual-verify-reconcile 2026-12-31T00:32:26Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "verified_fixed": {
+        "reason": "already-fixed-out-of-band",
+        "at": "2026-12-31T00:32:26Z",
+        "file": "frontend/apps/ppt-web/src/lib/api.tsx",
+        "test": "frontend/apps/ppt-web/src/lib/api.test.tsx"
+      }
+    },
+    {
       "id": "code-review-ppt-web-core-api-default-export-unconfigured",
       "action": "ppt web core api default export unconfigured",
       "owner_role": "pm-backend",
@@ -17039,6 +17087,30 @@
         "merged_pr": 3186,
         "merged_at": "2026-10-30T20:36:27Z",
         "at": "2026-10-30T20:46:08Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-core-iot-ws-no-backoff",
+      "action": "[RECONCILED-DONE: verified already fixed: frontend/apps/ppt-web/src/features/iot/hooks/useIotWebSocket.ts implements exponential backoff+jitter via computeReconnectDelay, bounded attempt budget (DEFAULT_MAX_RECONNECT_ATTEMPTS) and terminal give-up; regression test useIotWebSocket.reconnect.test.tsx] ppt web core iot ws no backoff",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug) | manual-verify-reconcile 2026-12-31T00:32:26Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-30T10:29:46Z",
+      "signal_ref": {
+        "segment": "ppt-web-core",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "verified_fixed": {
+        "reason": "already-fixed-out-of-band",
+        "at": "2026-12-31T00:32:26Z",
+        "file": "frontend/apps/ppt-web/src/features/iot/hooks/useIotWebSocket.ts",
+        "test": "frontend/apps/ppt-web/src/features/iot/hooks/useIotWebSocket.reconnect.test.tsx"
       }
     },
     {
