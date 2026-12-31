@@ -14,8 +14,9 @@ use db::models::{
 use db::repositories::{WorkflowRepository, MAX_RETRY_COUNT, MAX_RETRY_DELAY_SECONDS};
 use db::{RlsGuard, RlsPool};
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::future::Future;
-use std::sync::Arc;
+use std::sync::{Arc, LazyLock, RwLock};
 use std::time::{Duration, Instant};
 use thiserror::Error;
 use tokio::sync::Semaphore;
@@ -756,6 +757,44 @@ fn value_type_name(value: &serde_json::Value) -> &'static str {
     }
 }
 
+/// Process-wide cache of compiled regexes for the `Matches` condition
+/// operator, keyed by the raw pattern string.
+///
+/// Workflow condition evaluation is a hot path: `evaluate_conditions` runs for
+/// every workflow on every trigger event, and a `Matches` arm previously called
+/// `Regex::new` on *each* evaluation — re-parsing the pattern and rebuilding its
+/// DFA every time, even though the set of admin-authored patterns is small and
+/// stable. Compiling each distinct pattern once and reusing the `Arc`-backed
+/// `Regex` removes that repeated work from the seam.
+static REGEX_CACHE: LazyLock<RwLock<HashMap<String, regex::Regex>>> =
+    LazyLock::new(|| RwLock::new(HashMap::new()));
+
+/// Return the compiled regex for `pattern`, compiling and caching it on first
+/// use. An invalid pattern surfaces a `ConditionError` (and is not cached), so
+/// the batch seam fails closed exactly as it did when compiling inline.
+///
+/// Lock poisoning is recovered from rather than propagated as a panic: a cache
+/// map holds no invariant that a panicking writer could have corrupted.
+fn compiled_regex(pattern: &str) -> Result<regex::Regex, WorkflowError> {
+    // Fast path: pattern already compiled. `Regex` is cheap to clone (Arc).
+    if let Some(regex) = REGEX_CACHE
+        .read()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .get(pattern)
+        .cloned()
+    {
+        return Ok(regex);
+    }
+
+    let regex = regex::Regex::new(pattern)
+        .map_err(|e| WorkflowError::ConditionError(format!("Invalid regex: {e}")))?;
+    REGEX_CACHE
+        .write()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .insert(pattern.to_string(), regex.clone());
+    Ok(regex)
+}
+
 /// Evaluate a single condition.
 fn evaluate_single_condition(
     condition: &Condition,
@@ -834,9 +873,7 @@ fn evaluate_single_condition(
                     let pattern = compare_value.as_str().ok_or_else(|| {
                         WorkflowError::ConditionError("Regex pattern must be a string".to_string())
                     })?;
-                    let regex = regex::Regex::new(pattern).map_err(|e| {
-                        WorkflowError::ConditionError(format!("Invalid regex: {}", e))
-                    })?;
+                    let regex = compiled_regex(pattern)?;
                     Ok(regex.is_match(field_str))
                 }
                 _ => Ok(false),
@@ -1773,6 +1810,78 @@ mod tests {
         assert!(
             evaluate_conditions_list(&[absent], &ctx).unwrap(),
             "not_in must be true when the value is absent from the array"
+        );
+    }
+
+    // ------------------------------------------------------------------
+    // `Matches` (regex) — compiled regexes are cached once per pattern
+    // (hoisted out of the hot path), but behavior is unchanged: a valid
+    // pattern evaluates correctly, and an invalid pattern fails closed with
+    // a ConditionError (and is not cached).
+    // ------------------------------------------------------------------
+
+    #[test]
+    fn test_matches_evaluates_and_caches() {
+        let ctx = eval_ctx(serde_json::json!({ "code": "INV-2026-0042" }));
+        let hit = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": r"^INV-\d{4}-\d+$"
+        });
+        // Evaluate twice: the second call must hit the compiled-regex cache
+        // and return the same result.
+        let hit_conds = std::slice::from_ref(&hit);
+        assert!(
+            evaluate_conditions_list(hit_conds, &ctx).unwrap(),
+            "matches must be true when the field matches the pattern"
+        );
+        assert!(
+            evaluate_conditions_list(hit_conds, &ctx).unwrap(),
+            "matches must still be true on the cached second evaluation"
+        );
+
+        let miss = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": r"^PO-\d+$"
+        });
+        assert!(
+            !evaluate_conditions_list(&[miss], &ctx).unwrap(),
+            "matches must be false when the field does not match the pattern"
+        );
+    }
+
+    #[test]
+    fn test_matches_invalid_pattern_fails_closed() {
+        let ctx = eval_ctx(serde_json::json!({ "code": "anything" }));
+        // Unbalanced group — not a valid regex. Must surface a ConditionError
+        // (fail closed) rather than panic or match, and must not poison the
+        // cache for subsequent valid patterns.
+        let bad = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": "([a-z"
+        });
+        let result = evaluate_conditions_list(&[bad], &ctx);
+        assert!(
+            matches!(result, Err(WorkflowError::ConditionError(_))),
+            "an invalid regex must fail closed with a ConditionError, got {result:?}"
+        );
+
+        // A valid pattern still compiles after the invalid one was rejected.
+        let good = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": "^any"
+        });
+        assert!(
+            evaluate_conditions_list(&[good], &ctx).unwrap(),
+            "a valid pattern must still evaluate after an invalid one was rejected"
+        );
+    }
+
+    #[test]
+    fn test_matches_non_string_pattern_fails_closed() {
+        let ctx = eval_ctx(serde_json::json!({ "code": "anything" }));
+        let bad = serde_json::json!({
+            "field": "trigger.code", "operator": "matches", "value": 42
+        });
+        let result = evaluate_conditions_list(&[bad], &ctx);
+        assert!(
+            matches!(result, Err(WorkflowError::ConditionError(_))),
+            "a non-string regex pattern must fail closed, got {result:?}"
         );
     }
 
