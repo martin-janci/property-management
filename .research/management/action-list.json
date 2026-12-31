@@ -859,20 +859,6 @@
       "retry_round": 1
     },
     {
-      "id": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22-retry2",
-      "action": "Triage new issue #3711 (dispatcher signals-promote dev-truth guard follow-up) into the dispatcher-reliability track [retry 2/2 of failed pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22]",
-      "owner_role": "pm-scrum-master",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T16:31:20Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-30T22:32:51Z",
-      "retry_of": "pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22",
-      "retry_round": 2
-    },
-    {
       "id": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22-retry2",
       "action": "Promote-or-close the 5 draft PRs (#3713 dispatcher dev-truth guard, #3714 ppt-web date/number locale, #3715 ppt-web native confirm dialogs, #3676/#3677 mobile-rn i18n) [retry 2/2 of failed pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22]",
       "owner_role": "pm-scrum-master",
@@ -884,20 +870,6 @@
       "depends_on": [],
       "first_open_at": "2026-12-30T22:32:51Z",
       "retry_of": "pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22",
-      "retry_round": 2
-    },
-    {
-      "id": "pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28-retry2",
-      "action": "Review and merge dispatcher drafts #3891, #3892 and #3893 (listings.rs db-error leak first) [retry 2/2 of failed pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28]",
-      "owner_role": "pm-security",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T14:37:05Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T02:25:24Z",
-      "retry_of": "pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28",
       "retry_round": 2
     },
     {
@@ -1005,20 +977,6 @@
       "retry_round": 2
     },
     {
-      "id": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14-retry2",
-      "action": "Dispatch the dependabot pair #4116 (cargo-minor-patch) + #4110 (npm-minor-patch, remaining) through the 2-min auto-approve gate; keep one re-land plate per week on the burner [retry 2/2 of failed pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14]",
-      "owner_role": "pm-scrum-master",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T18:31:49Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T04:26:08Z",
-      "retry_of": "pm-scrum-master-dispatch-the-dependabot-pair-4116-cargo-minor-patch-4110-npm-minor-pat-2026-12-14",
-      "retry_round": 2
-    },
-    {
       "id": "stalled-review-pr-3443-retry2",
       "action": "stalled review: PR #3443 chore(deps) bump utoipa-swagger-ui 9.0.2->10.0.2 (18d idle) [retry 2/2 of failed stalled-review-pr-3443]",
       "owner_role": "pm-tech-lead",
@@ -1033,20 +991,6 @@
       "retry_round": 2
     },
     {
-      "id": "pm-frontend-land-4245-then-4249-sequential-retry1",
-      "action": "Land #4245 and #4249 one after the other, rebasing and re-running CI on the second, since both edit useOfflineSupport.ts and its test file [retry 1/2 of failed pm-frontend-land-4245-then-4249-sequential]",
-      "owner_role": "pm-frontend",
-      "priority": "medium",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=pm-frontend-land-4245-then-4249-sequential reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T04:26:08Z",
-      "retry_of": "pm-frontend-land-4245-then-4249-sequential",
-      "retry_round": 1
-    },
-    {
       "id": "stalled-review-pr-3272-retry2",
       "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle) [retry 2/2 of failed stalled-review-pr-3272]",
       "owner_role": "pm-devops",
@@ -1058,6 +1002,34 @@
       "depends_on": [],
       "first_open_at": "2026-12-31T04:26:08Z",
       "retry_of": "stalled-review-pr-3272",
+      "retry_round": 2
+    },
+    {
+      "id": "stalled-review-pr-3276-retry2",
+      "action": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle) [retry 2/2 of failed stalled-review-pr-3276]",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-31T06:27:25Z (retry_of=stalled-review-pr-3276 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T06:27:25Z",
+      "retry_of": "stalled-review-pr-3276",
+      "retry_round": 2
+    },
+    {
+      "id": "stalled-review-pr-3288-retry2",
+      "action": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle) [retry 2/2 of failed stalled-review-pr-3288]",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2026-12-31T06:27:25Z (retry_of=stalled-review-pr-3288 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T06:27:25Z",
+      "retry_of": "stalled-review-pr-3288",
       "retry_round": 2
     }
   ]
