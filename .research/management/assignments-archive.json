@@ -11833,6 +11833,30 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-mobile-rn-deeplink-pathparam-not-decoded",
+      "branch": "auto-impl/code-review-mobile-rn-deeplink-pathparam-6b31b3e5",
+      "status": "merged",
+      "specialist": "react-native",
+      "claimed_at": "2026-12-31T08:38:04Z",
+      "last_updated": "2026-12-31T10:37:55Z",
+      "status_changed_at": "2026-12-31T10:37:55Z",
+      "pr_number": 4355,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4355",
+      "merged_at": "2026-12-31T10:37:34Z",
+      "last_reviewed_oid": "3093e574dc46f20cd9ab751bfb9a2329019190b4",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "fix_rounds": 0,
+      "reclaim_attempts": 0,
+      "merge_attempted_at": "2026-12-31T10:36:54Z",
+      "quarantined_at": null,
+      "quarantine_reason": null,
+      "implementer_summary": "pr=4355 status=done specialist=react-native scope_drift=false note=decodePathParam decodeURIComponent+fallback, 4 jest cases, VERIFY OK 1593 tests",
+      "reviewer_summary": "verdict=approve head_oid=3093e574dc46f20cd9ab751bfb9a2329019190b4 note=clean decodePathParam fix; CI green; review-post blocked 422 self-approval"
+    },
+    {
       "task_id": "code-review-mobile-rn-deeplink-pending-cross-user",
       "branch": "auto-impl/code-review-mobile-rn-deeplink-pending-c-bbbe1891",
       "status": "done",
@@ -17390,6 +17414,30 @@
       "merge_attempted_at": "2026-08-12T16:41:50Z"
     },
     {
+      "task_id": "code-review-ppt-web-core-person-months-toast-i18n",
+      "branch": "auto-impl/code-review-ppt-web-core-person-months-t-4e365b18",
+      "status": "merged",
+      "specialist": "react-web",
+      "claimed_at": "2026-12-31T08:38:04Z",
+      "last_updated": "2026-12-31T10:37:55Z",
+      "status_changed_at": "2026-12-31T10:37:55Z",
+      "pr_number": 4358,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4358",
+      "merged_at": "2026-12-31T10:37:44Z",
+      "last_reviewed_oid": "3dd499de2d09d301fcf10e984618c2e191c61f6f",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "fix_rounds": 0,
+      "reclaim_attempts": 0,
+      "merge_attempted_at": "2026-12-31T10:36:54Z",
+      "quarantined_at": null,
+      "quarantine_reason": null,
+      "implementer_summary": "pr=4358 status=done specialist=react-web scope_drift=true(owner-hint mislabel; frontend-only) note=dropped inline English defaultValue fallbacks to pure t() catalog, keys in 6 locales, TDD split, 17643 tests",
+      "reviewer_summary": "verdict=approve head_oid=3dd499de2d09d301fcf10e984618c2e191c61f6f note=clean i18n toast cleanup; removes 12 defaultValue fallbacks + locale-coverage test; CI green; review-post 422 self-approval"
+    },
+    {
       "task_id": "code-review-ppt-web-core-person-months-units-swallow",
       "branch": "auto-impl/code-review-ppt-web-core-person-months-u-922fdfaf",
       "status": "merged",
@@ -17498,6 +17546,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-08-30T02:34:32Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-core-refresh-queue-never-invoked",
+      "branch": "auto-impl/code-review-ppt-web-core-refresh-queue-n-d855a4ed",
+      "status": "merged",
+      "specialist": "react-web",
+      "claimed_at": "2026-12-31T08:38:04Z",
+      "last_updated": "2026-12-31T10:37:55Z",
+      "status_changed_at": "2026-12-31T10:37:55Z",
+      "pr_number": 4356,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4356",
+      "merged_at": "2026-12-31T10:37:39Z",
+      "last_reviewed_oid": "89eda3fb05418e0b4f8f3401ce408ad90ee608ad",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "fix_rounds": 0,
+      "reclaim_attempts": 0,
+      "merge_attempted_at": "2026-12-31T10:36:54Z",
+      "quarantined_at": null,
+      "quarantine_reason": null,
+      "implementer_summary": "pr=4356 status=done specialist=react-web note=test-only; bug already fixed by #3646/#3759/#3977; added success-path replay regression test, 17558 tests pass",
+      "reviewer_summary": "verdict=approve head_oid=89eda3fb05418e0b4f8f3401ce408ad90ee608ad note=test-only regression guard matches prod wiring; CI green; review-post 422 self-approval not retried"
     },
     {
       "task_id": "code-review-ppt-web-core-refresh-token-localstorage",
@@ -17792,6 +17864,30 @@
       "merge_attempted_at": null,
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "code-review-ppt-web-core-route-group-toasts-i18n",
+      "branch": "auto-impl/code-review-ppt-web-core-route-group-toa-7ff58fb4",
+      "status": "merged",
+      "specialist": "react-web",
+      "claimed_at": "2026-12-31T08:38:04Z",
+      "last_updated": "2026-12-31T10:37:55Z",
+      "status_changed_at": "2026-12-31T10:37:55Z",
+      "pr_number": 4357,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4357",
+      "merged_at": "2026-12-31T10:37:10Z",
+      "last_reviewed_oid": "abb10b0e7cbfa71ddfb97469592b1b9b5220dd38",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "fix_rounds": 0,
+      "reclaim_attempts": 0,
+      "merge_attempted_at": "2026-12-31T10:36:54Z",
+      "quarantined_at": null,
+      "quarantine_reason": null,
+      "implementer_summary": "pr=4357 status=done specialist=react-web scope_drift=true(owner-hint mislabel; frontend-only) note=test-only; disputes.tsx toasts already de-hardcoded, added 14 disputes.* keys+source-guard to routeGroupToastI18n.test.ts, 17642 tests",
+      "reviewer_summary": "verdict=approve head_oid=abb10b0e7cbfa71ddfb97469592b1b9b5220dd38 note=test-only disputes toast-i18n guard verified (14 keys x6 locales parity); CI green; review-post 422 self-approval"
     },
     {
       "task_id": "code-review-ppt-web-core-route-groups-no-auth-guard",
@@ -55853,5 +55949,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-31T08:37:06Z"
+  "archived_at": "2026-12-31T10:38:11Z"
 }
