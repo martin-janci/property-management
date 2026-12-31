@@ -149,8 +149,13 @@ impl LlmClient {
     /// Delays follow the crate's shared [`ExponentialBackoff`] schedule with
     /// full jitter, so concurrent retriers spread their wake-ups instead of
     /// synchronizing on a recovering provider.
+    /// `provider` is a short, non-sensitive label for the upstream being called
+    /// (`"openai"`, `"anthropic"`, `"azure_openai"`, `"openai_embedding"`). It is
+    /// attached to the retry-exhaustion log so downstream aggregation can slice
+    /// retry hotspots by provider as well as by tenant.
     async fn send_with_retry(
         &self,
+        provider: &str,
         request: reqwest::RequestBuilder,
     ) -> Result<reqwest::Response, LlmError> {
         let backoff =
@@ -165,16 +170,51 @@ impl LlmClient {
             };
             match this_attempt.send().await {
                 Ok(resp) => {
-                    if attempt < backoff.max_retries && is_retryable_status(resp.status().as_u16())
-                    {
-                        attempt += 1;
+                    let status = resp.status().as_u16();
+                    if is_retryable_status(status) {
+                        if attempt < backoff.max_retries {
+                            attempt += 1;
+                        } else {
+                            // Retry budget (#4292 `max_retries` cap) is spent and
+                            // the final attempt still returned a retryable 5xx.
+                            // Emit a structured, machine-parseable record of the
+                            // final-attempt failure plus the retry count so a
+                            // later aggregation job can surface tenant-level retry
+                            // hotspots. `tenant_id` (when the caller set it on the
+                            // enclosing tracing span) rides along automatically.
+                            tracing::warn!(
+                                provider = provider,
+                                retry_count = attempt,
+                                max_retries = backoff.max_retries,
+                                final_status = status,
+                                outcome = "retries_exhausted",
+                                "LLM request exhausted its retry budget on a retryable HTTP status"
+                            );
+                            return Ok(resp);
+                        }
                     } else {
                         return Ok(resp);
                     }
                 }
                 Err(e) => {
-                    if attempt < backoff.max_retries && is_retryable_error(&e) {
-                        attempt += 1;
+                    if is_retryable_error(&e) {
+                        if attempt < backoff.max_retries {
+                            attempt += 1;
+                        } else {
+                            // Same exhaustion record as above, but the final
+                            // attempt failed at the transport layer (dropped
+                            // connection / read timeout) rather than returning a
+                            // status code.
+                            tracing::warn!(
+                                provider = provider,
+                                retry_count = attempt,
+                                max_retries = backoff.max_retries,
+                                final_error = %e,
+                                outcome = "retries_exhausted",
+                                "LLM request exhausted its retry budget on a retryable transport error"
+                            );
+                            return Err(LlmError::HttpError(e));
+                        }
                     } else {
                         return Err(LlmError::HttpError(e));
                     }
@@ -210,6 +250,7 @@ impl LlmClient {
 
         let response = self
             .send_with_retry(
+                "openai",
                 self.http_client
                     .post("https://api.openai.com/v1/chat/completions")
                     .header("Authorization", format!("Bearer {}", api_key))
@@ -255,6 +296,7 @@ impl LlmClient {
 
         let response = self
             .send_with_retry(
+                "anthropic",
                 self.http_client
                     .post("https://api.anthropic.com/v1/messages")
                     .header("x-api-key", api_key)
@@ -322,6 +364,7 @@ impl LlmClient {
 
         let response = self
             .send_with_retry(
+                "azure_openai",
                 self.http_client
                     .post(&url)
                     .header("api-key", api_key)
@@ -735,6 +778,7 @@ Generate:
 
         let response = self
             .send_with_retry(
+                "openai_embedding",
                 self.http_client
                     .post("https://api.openai.com/v1/embeddings")
                     .header("Authorization", format!("Bearer {}", api_key))
