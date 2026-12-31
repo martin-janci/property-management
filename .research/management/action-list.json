@@ -906,27 +906,6 @@
       "retry_round": 2
     },
     {
-      "id": "gh-issue-4361",
-      "action": "Fix #4361: dispatcher helper scripts (issue-ingest, backlog-refill, pick-target-epic, signals-promote) fail 'jq: Argument list too long' once the assignment-id set exceeds ~128KiB as a single --argjson CLI arg. Pass the large id set via tempfile + --slurpfile (port the existing idiom from retry-remint.sh). (Closes #4361)",
-      "owner_role": "pm-devops",
-      "priority": "high",
-      "status": "open",
-      "source": "dispatcher-manual-mint 2026-12-31T14:35:56Z (#4361 blocks refill pipeline)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T14:35:56Z",
-      "issue_ref": {
-        "number": 4361,
-        "url": "https://github.com/martin-janci/property-management/issues/4361",
-        "labels": [
-          "follow-up",
-          "infra",
-          "blocked"
-        ]
-      }
-    },
-    {
       "id": "pm-qa-undraft-4261-rls-smoke-de-quarantine-2026-12-24-retry1",
       "action": "[REDUNDANT: rls_smoke de-quarantine is already in-flight in open PR #4261 (review, human-gated); meta/merge task, not a fresh implementation] Review and un-draft #4261 to land the rls_smoke_tests de-quarantine (first pm-backend row delete in ~15 days) [retry 1/2 of failed pm-qa-undraft-4261-rls-smoke-de-quarantine-2026-12-24]",
       "owner_role": "pm-qa",
