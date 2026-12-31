@@ -3,18 +3,18 @@
     {
       "task_id": "code-review-ppt-web-core-ws-token-snapshot",
       "branch": "auto-impl/code-review-ppt-web-core-ws-token-snapsh-dedbbdc6",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2026-12-31T16:37:48Z",
-      "last_updated": "2026-12-31T16:37:48Z",
-      "status_changed_at": "2026-12-31T16:37:48Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2026-12-31T16:52:12Z",
+      "status_changed_at": "2026-12-31T16:52:12Z",
+      "pr_number": 4363,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4363",
       "merged_at": null,
-      "specialist": null,
-      "implementer_summary": null,
-      "reviewer_summary": null,
-      "last_reviewed_oid": null,
-      "scope_drift": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=4363 status=done specialist=react-web scope_drift=false code_reuse_warn=none note=threaded live getToken into WS layer (App.tsx auth.getToken + WebSocketService reads authRef.getToken()); IG3 two-commit split (fails tok-A -> passes tok-B); verify OK (384 files/17730 tests, biome+typecheck green)",
+      "reviewer_summary": "verdict=approve head_oid=2df86b4044cf8c76ff5c527968b74d0629b1a600 note=correct minimal backward-compat fix: optional getToken getter w/ accessToken-snapshot fallback; reads live token on every handshake; keeps accessToken as re-render signal; dedicated reconnect-before-rerender regression test. Merge when CI green.",
+      "last_reviewed_oid": "2df86b4044cf8c76ff5c527968b74d0629b1a600",
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -23,5 +23,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2026-12-31T16:45:49Z"
+  "generated": "2026-12-31T16:52:12Z"
 }
