@@ -1,48 +1,38 @@
-# pm-scrum-master — 2026-12-28
+# pm-scrum-master — 2026-12-31
 
 ## Summary
 
-Hardening-refactor sprint stayed in a steady state through 2026-12-27: 8 PRs merged — all code-review / churn hardening fixes landed by the dispatcher — but no counter moved on Track 1 (modules-under-watch, 2/6) or Track 2 (quarantine burn-down, 62/201). Phase 1.5 surfaces one new refactor finding (api-core dead authz middleware, ~900 LoC with zero route callers) that is a genuine candidate for a decomposition / delete decision.
-
-## Shipped since last run
-
-- #4286 cover RlsConnection Drop fallback (spawn_clear_context) — RLS Drop-path integration test coverage closing the #4285 gap
-- #4288 surface swallowed mark-read-on-view DB error in reality-server — data-integrity fix on the read-side-effect path
-- #4289 gate public agency detail reads on verified status — closed a visibility gap serving unverified/suspended agencies to the public API
-- #4290 saturate host-resolution cache deadline — crash-path hardening on operator-configurable TTL
-- #4291 TenantExtractor fails closed on role-lookup DB error — removed a Guest fail-open auth bypass
-- #4292 pin LLM max_retries honoring boundaries — integration safety cap
-- #4293 characterize RlsConnection release() pool-leak hardening (tests only)
-- #4294 characterize workflow_executor retry + dispatch (tests only)
-
-## Sprint progress
-
-- Sprint: Hardening & Refactor — Modules Under Watch + release-248 Quarantine Burn-down
-- Epics done: 2 / 6
+52 PRs merged in the 3-day window, but no sprint counter moved in `sprint-status.yaml` (Track 1 2/6, Track 2 62/201 recorded — live registry at 136, Track 3 rescoped-out). The SSO seam work landed (PKCE helpers, token-cache TTL, outage retryable, error sanitize, PM-account link) but the SSO watch module stays in-progress; the biggest delivery threat is the quarantine deadline.
 
 ## Next actions
 
-- [medium] Decide the api-core dead authz middleware disposition (delete vs wire ≥1 real route behind require_admin / require_authenticated) — Phase 1.5 flagged ~900 LoC with zero callers  _(dep: pm-tech-lead, DoD: either authorization.rs + feature_guard.rs removed with their re-exports, or at least one production route registered via from_fn(require_*) + an integration test proving the extractor-order composes with host_tenant_middleware + TenantExtractor)_
-- [high] Land the named SSO sso/pm_client.rs seam extraction (PKCE + exchange_code_for_tokens + get_user_info + introspect_pm_token helpers) — next decomposition owed on watch-reality-server-routes-sso  _(dep: pm-backend, DoD: mod.rs ≤250 LoC or another named seam plan; items_completed 2/6 → 3/6)_
-- [high] Resume Track 2 quarantine burn-down cadence — track has not moved since 2026-12-20 (62/201, 139 pm-backend rows remain, deadline 2027-02-19 is 53 days away)  _(dep: pm-backend, DoD: ≥17 rows fix+deleted per week so the 2027-02-19 deadline is realistic; at least one batch delivered this week)_
-- [medium] Reconcile stalled dependabot cluster (#3443 utoipa-swagger-ui 15d, #3449/#3448/#3446 expo-* 15d, #4165 github-script 10d) and dead backend-CI-unblock PRs (#4006/#4018/#4019/#4024/#4025/#4028/#4031)  _(dep: pm-devops, DoD: every PR >14 days old either merged, rebased + reviewed, or explicitly closed with a one-line reason)_
-- [medium] Act on issue #4287 (stalled-pr follow-up for the closed PR #4215 saved-search keyset pagination) — the body documents a real tie-break defect but the fix landed via a different branch? Verify + close or reopen  _(dep: pm-tech-lead, DoD: either a landed PR carries the (published_at, id) tuple cursor + regression test and #4287 is closed, or the fix is re-promoted onto a new branch)_
+1. **[high]** pm-backend: resume release-248 quarantine burn-down with a gated Postgres lane batch of 20 rows; reconcile counter to live registry (62 recorded vs 136 live).
+2. **[high]** pm-tech-lead: ratify the watch-module graduation rule (proposed: <800 LoC, characterization tests, 14 days without churn), then assess the SSO module against it.
+3. **[medium]** pm-security: verify and fix `code-review-api-handlers-residency-chain-valid-failopen` — check it is not already covered by #4307.
+4. **[low]** pm-devops: fix #4349 (wrapped force-push bypasses branch-guard); close or rebase the stalled CI-unblock PRs #4025/#4028/#4031.
 
 ## Risks
 
-- **medium/high**: api-core authz + feature-gate framework (~900 LoC, security-sensitive) is declared public API via `middleware::mod.rs` re-exports but exercised only by its own tests — a future route wiring it will be the first to hit edge cases in extractor ordering and may introduce silent auth bypasses — mitigation: either decommission (delete the modules + their re-exports) or wire at least one route through it with integration coverage before any new consumer adopts it
-- **medium/medium**: Track 2 (quarantine burn-down) has moved 0 rows in 8 days (62/201 since 2026-12-20); at the required 17/week cadence the 2027-02-19 deadline is already slipping — mitigation: pm-backend allocates ≥1 dispatcher slot per cycle to quarantine fix+delete; pm-scrum-master escalates if no counter movement by 2026-12-31
+- **High/High:** Quarantine burn-down misses 2027-02-19 (136 rows open, 50 days left, 19 rows/week needed).
+- **Medium/Medium:** Dispatcher 2026-12-31 02:37 reports 6 claimed, 6 failed — cause not checked.
+- **High/Medium:** Code-review findings crowd out sprint tracks — 52 PRs merged, 0 counter movement.
+- **Medium/Medium:** Dispatcher-promoted web + mobile-RN findings owned by pm-backend, which also owns all 136 quarantine rows.
 
 ## Open questions
 
-- Should the api-core authz / feature-gate modules be deleted outright or kept and wired — decision needs pm-tech-lead + pm-security sign-off
-- Does #4215's closed-unmerged state mean the saved-search keyset fix landed via a different branch, or is #4287 asking us to re-promote the plan?
-
-## Blockers
-
-- **Track 3 (mobile-native backlog)** — rescoped-out 2026-12-12 pending operator cloud-runner KMP egress unblock; items parked, not dropped; re-entry gated on dl.google.com whitelist or ppt-bridge MCP wiring for dispatcher sessions (owner: pm-devops)
+- Which PRs account for live registry at 136 vs 2026-12-28 state of 139? Shallow clone prevents attribution.
+- Does server-side branch protection on main block force-pushes? If not, raise #4349 to medium/high.
+- Are #4025/#4028/#4031 superseded? Only one 00252 migration exists now; advisory fixes not verified.
 
 ## Decisions needed
 
-- Delete or wire the api-core authz + feature-gate middleware (feature_guard.rs + authorization.rs, ~900 LoC) — owner: pm-tech-lead
-- Confirm whether #4215's intended fix landed via another branch (close #4287) or needs re-promotion (owner: pm-tech-lead)
+- Ratify watch-module graduation rule — owner: pm-tech-lead.
+- Quarantine deadline: commit capacity to 19 rows/week or plan an extension — owner: pm-tech-lead with pm-backend.
+
+## Shipped since last run
+
+- No story, epic, or watch module moved to done.
+- SSO: #4297, #4339, #4342, #4331, #4328, #4345.
+- Auth / Security / Integrity: #4341, #4307, #4305, #4303, #4310, #4302.
+- Dead code: #4309, #4299.
+- Tooling: #4343, #4308.

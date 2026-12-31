@@ -1,0 +1,222 @@
+{
+  "signals": [
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/pm_client.rs",
+      "type": "churn-hotspot",
+      "source": "commit-log 2026-12-28..2026-12-31",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "3 commits this run modify sso/pm_client.rs: c776e60 (#4297 PKCE helpers), cd5f350 (#4339 token-cache TTL), f03a3f7 (#4342 outage retryable)",
+        "new hotspot — not previously in hotspot_history"
+      ]
+    },
+    {
+      "id": "churn-hotspot-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "churn-hotspot",
+      "source": "commit-log 2026-12-28..2026-12-31",
+      "score_delta": 0,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "3 commits this run modify sso/tests.rs: cd5f350, f03a3f7, fdfade5 (#4331 SSO error sanitize)",
+        "cumulative re-emit — already in seen_signals (score_delta suppressed per G4)"
+      ]
+    },
+    {
+      "id": "repeated-churn-backend/servers/reality-server/src/routes/sso/tests.rs",
+      "type": "repeated-churn",
+      "source": "commit-log 2026-12-28..2026-12-31",
+      "score_delta": 0,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "hotspot_history.runs_seen=5 → now 6",
+        "cumulative re-emit — already in seen_signals"
+      ]
+    },
+    {
+      "id": "churn-hotspot-frontend/apps/ppt-web/messages/en.json",
+      "type": "churn-hotspot",
+      "source": "commit-log 2026-12-28..2026-12-31",
+      "score_delta": 0,
+      "confidence": "medium",
+      "candidate_vector": "refactor",
+      "evidence": [
+        "3 commits touched i18n messages/en.json — bulk translation churn",
+        "cumulative re-emit — already in seen_signals"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-4334-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4334",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #4334 touched frontend/apps/reality-web/src/app/[locale]/journal/_empty.ts without updating docs/screens/reality/journal.md",
+        "finding-already-remediated doc-comment cleanup — screen doc update was skipped"
+      ]
+    },
+    {
+      "id": "screen-map-drift-pr-4337-reality",
+      "type": "screen-map-drift",
+      "source": "PR #4337",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "test-gap",
+      "evidence": [
+        "PR #4337 touched frontend/apps/reality-web/src/app/[locale]/inquiries/page.tsx without updating docs/screens/reality/inquiries.md",
+        "cancel-inquiry pending/error states added — behavior relevant; screen doc not updated"
+      ]
+    },
+    {
+      "id": "closed-not-merged-pr-4245",
+      "type": "closed-not-merged-pr",
+      "source": "PR #4245",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "bug",
+      "evidence": [
+        "PR #4245 (code-review-mobile-offline-4xx-drop: cascade-drop offline edits) closed unmerged on 2026-12-29 due to non-mechanical merge conflict",
+        "follow-up already tracked via issue #4254 (stalled-pr, needs-human-review)"
+      ]
+    },
+    {
+      "id": "closed-not-merged-pr-4165",
+      "type": "closed-not-merged-pr",
+      "source": "PR #4165",
+      "score_delta": 1,
+      "confidence": "high",
+      "candidate_vector": "dep-update",
+      "evidence": [
+        "dependabot PR #4165 (bump actions/github-script 7→9) closed unmerged on 2026-12-29",
+        "superseded by #4308 (stalled-review-pr-4165) which merged on 2026-12-29 — net result: dep upgrade landed"
+      ]
+    }
+  ],
+  "goal_checks": [
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f briefs/<today>.md && head -1 matches",
+      "observed": "exit 0",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq slurpfile prev state.json",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G3",
+      "passed": true,
+      "command": "backlog ids unique",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G4",
+      "passed": true,
+      "command": "no double-count non-cumulative signals",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G5",
+      "passed": true,
+      "command": "no score > 8; decay applied to open items >14d (none this run)",
+      "observed": "true",
+      "expected": "true"
+    },
+    {
+      "goal": "G6",
+      "passed": true,
+      "command": "promoted plans have adversarial pass",
+      "observed": "no new plans",
+      "expected": "N/A"
+    },
+    {
+      "goal": "G7",
+      "passed": true,
+      "command": "≤2 new plans + readiness gates",
+      "observed": "0 new plans",
+      "expected": "≤2"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "only .research/ paths staged",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "no secrets or private hostnames",
+      "observed": "0",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "backlog.md byte-identical to regen",
+      "observed": "match",
+      "expected": "match"
+    },
+    {
+      "goal": "G11",
+      "passed": true,
+      "command": "phase-failure honesty",
+      "observed": "no failures reported",
+      "expected": "N/A"
+    },
+    {
+      "goal": "G12",
+      "passed": true,
+      "command": "prior plans still in plans/ or _archive/",
+      "observed": "0 missing",
+      "expected": "0"
+    },
+    {
+      "goal": "G13",
+      "passed": true,
+      "command": "archive only grows",
+      "observed": "staged=24 head=24",
+      "expected": "staged ≥ head"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "IDEAS_TRIAGE.md byte-identical to regen",
+      "observed": "match",
+      "expected": "match"
+    },
+    {
+      "goal": "G15",
+      "passed": true,
+      "command": "auto-fix caps + idempotency",
+      "observed": "no actions this run",
+      "expected": "≤1 pr, ≤1 issue, ≤1 comment"
+    },
+    {
+      "goal": "G16",
+      "passed": true,
+      "command": "management artifacts valid; coverage_cursor advanced",
+      "observed": "pm 7→0, coverage 11→12 (epics=13)",
+      "expected": "valid"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "no Telegram bot token",
+      "observed": "0",
+      "expected": "0"
+    }
+  ],
+  "auto_fix_actions": []
+}

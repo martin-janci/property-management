@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T04:06:22Z",
+  "generated": "2026-12-31T04:16:33Z",
   "items": [
     {
       "id": "pm-devops-swagger-ui-egress-blocking-security-2026-10-01",
@@ -2070,6 +2070,66 @@
       "trigger": null,
       "status": "open",
       "source": "pm-analysis 2026-12-28"
+    },
+    {
+      "id": "pm-scrum-master-quarantine-burn-down-deadline-miss-2026-12-31",
+      "risk": "Quarantine burn-down misses 2027-02-19: 136 rows open, 50 days left, 19 rows/week needed",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Dedicated weekly batch; decide by mid-January whether any due dates need an explicit extension",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-dispatcher-6-claimed-6-failed-2026-12-31",
+      "risk": "Dispatcher run of 2026-12-31 02:37 reports 6 claimed, 6 failed (commit subject only; cause not checked)",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "pm-devops checks the failure cause before the next dispatch",
+      "owner_role": "pm-devops",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-scrum-master-code-review-findings-crowd-out-sprint-tracks-2026-12-31",
+      "risk": "Code-review findings crowd out the sprint tracks: 52 PRs merged this run, no sprint counter moved",
+      "probability": "high",
+      "impact": "medium",
+      "mitigation": "Reserve dispatcher slots for Track 1 and Track 2",
+      "owner_role": "pm-scrum-master",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-integration-no-outbound-syndication-portal-client-2026-12-31",
+      "risk": "Users expecting listings on external portals get none: there is no outbound client (backend/servers/api-server/src/services/syndication.rs), only FAILED status with last_error",
+      "probability": "high",
+      "impact": "high",
+      "mitigation": "Product decision on scope; clear unavailable state in the UI",
+      "owner_role": "pm-product-owner",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-integration-pm-staff-sso-reality-collision-2026-12-31",
+      "risk": "PM staff or platform principals cannot sign in to Reality via SSO when their email is in the shared users table: sso_upsert refuses non-public principals",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Confirm intended behaviour; clarify user-facing error and collision-resolution owner",
+      "owner_role": "pm-security",
+      "trigger": null,
+      "status": "open"
+    },
+    {
+      "id": "pm-integration-pm-tokens-persist-after-reality-logout-2026-12-31",
+      "risk": "PM-issued tokens may stay valid after Reality logout until they expire",
+      "probability": "medium",
+      "impact": "medium",
+      "mitigation": "Revoke on logout",
+      "owner_role": "pm-security",
+      "trigger": null,
+      "status": "open"
     }
   ]
 }

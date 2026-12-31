@@ -1,4 +1,4 @@
-# Delivery roadmap — generated 2026-12-28T04:06:22Z
+# Delivery roadmap — generated 2026-12-31T04:23:59Z
 
 ## State of the project
 
@@ -8,4 +8,4 @@
 ## Ranked plan (top 30)
 
 
-Buffer: 65/36 open · 0 candidates ranked but unqueued
+Buffer: 68/36 open · 0 candidates ranked but unqueued

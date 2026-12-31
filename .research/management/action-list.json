@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T04:06:22Z",
+  "generated": "2026-12-31T04:16:29Z",
   "items": [
     {
       "id": "code-review-mobile-native-kmp-http-client-no-timeout",
@@ -651,7 +651,7 @@
       "action": "api core voice facility contact fabricated success",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -662,14 +662,16 @@
         "score": 2,
         "vector": "bug",
         "generated": ""
-      }
+      },
+      "resolved_pr": 4316,
+      "resolved_at": "2026-12-31T04:16:29Z"
     },
     {
       "id": "code-review-reality-server-sso-outage-401-conflation",
       "action": "reality server sso outage 401 conflation",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -680,14 +682,16 @@
         "score": 2,
         "vector": "bug",
         "generated": ""
-      }
+      },
+      "resolved_pr": 4342,
+      "resolved_at": "2026-12-31T04:16:29Z"
     },
     {
       "id": "code-review-reality-web-realtor-routes-unlocalized",
       "action": "reality web realtor routes unlocalized",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d reality-web score=2 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -698,14 +702,16 @@
         "score": 2,
         "vector": "bug",
         "generated": ""
-      }
+      },
+      "resolved_pr": 4340,
+      "resolved_at": "2026-12-31T04:16:29Z"
     },
     {
       "id": "code-review-api-core-oauth-refresh-revoke-before-issue-lockout",
       "action": "api core oauth refresh revoke before issue lockout",
       "owner_role": "pm-backend",
       "priority": "low",
-      "status": "in-progress",
+      "status": "done",
       "source": "dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug)",
       "deadline": null,
       "dependency": null,
@@ -716,7 +722,9 @@
         "score": 1,
         "vector": "bug",
         "generated": ""
-      }
+      },
+      "resolved_pr": 4341,
+      "resolved_at": "2026-12-31T04:16:29Z"
     },
     {
       "id": "code-review-api-core-workflow-matches-regex-recompile",
@@ -1053,6 +1061,94 @@
       "first_open_at": "2026-12-31T02:25:24Z",
       "retry_of": "code-review-reality-web-listings-no-error-branch",
       "retry_round": 1
+    },
+    {
+      "id": "pm-scrum-master-quarantine-batch-burn-down-2026-12-31",
+      "action": "pm-backend: resume release-248 quarantine burn-down with a gated Postgres lane batch of 20 rows, and reconcile the counter to the live registry",
+      "owner_role": "pm-backend",
+      "priority": "high",
+      "dependency": "pm-devops",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-31"
+    },
+    {
+      "id": "pm-scrum-master-watch-module-graduation-rule-2026-12-31",
+      "action": "pm-tech-lead: ratify the watch-module graduation rule, then assess the SSO module against it",
+      "owner_role": "pm-tech-lead",
+      "priority": "high",
+      "dependency": "pm-scrum-master",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-31"
+    },
+    {
+      "id": "pm-scrum-master-residency-chain-valid-failopen-verify-2026-12-31",
+      "action": "pm-security: verify and fix code-review-api-handlers-residency-chain-valid-failopen (confirm not already covered by #4307)",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "pm-backend",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-31"
+    },
+    {
+      "id": "pm-scrum-master-branch-guard-wrapped-force-push-4349-2026-12-31",
+      "action": "pm-devops: fix #4349 (wrapped force-push bypasses branch-guard); close or rebase stalled CI-unblock PRs #4025/#4028/#4031",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "dependency": "none",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-31"
+    },
+    {
+      "id": "pm-integration-syndication-outbound-scope-decision-2026-12-31",
+      "action": "Decide whether external portal syndication is in scope; if not, stop offering or enqueuing unsupported portals and do not retry this permanent failure",
+      "owner_role": "pm-product-owner",
+      "priority": "high",
+      "dependency": "pm-product-owner",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-31"
+    },
+    {
+      "id": "pm-integration-cross-service-contract-check-userinfo-token-introspect-2026-12-31",
+      "action": "Add a cross-service contract check for userinfo, token and introspection between api-server and reality-server",
+      "owner_role": "pm-qa",
+      "priority": "medium",
+      "dependency": "pm-qa",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-31"
+    },
+    {
+      "id": "pm-integration-reality-logout-pm-token-revoke-2026-12-31",
+      "action": "Specify the PM token lifecycle on Reality logout — add call to /api/v1/oauth/revoke or document expiry-only decision",
+      "owner_role": "pm-security",
+      "priority": "medium",
+      "dependency": "pm-security",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-31"
+    },
+    {
+      "id": "pm-integration-watch-sso-reconcile-sprint-status-2026-12-31",
+      "action": "Reconcile watch-reality-server-routes-sso in sprint-status.yaml: sso.rs now a sso/ directory (largest non-test file sessions.rs, 730 lines)",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "dependency": "pm-scrum-master",
+      "depends_on": [],
+      "status": "open",
+      "deadline": null,
+      "source": "pm-analysis 2026-12-31"
     }
   ]
 }

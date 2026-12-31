@@ -20629,6 +20629,77 @@
         "assignment_status": "merged",
         "pr_number": 4309
       }
+    },
+    {
+      "id": "screen-map-drift-pr-4334-reality-journal",
+      "title": "Update docs/screens/reality/journal.md to reflect _empty.ts doc-comment cleanup (PR #4334)",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4334"
+      ],
+      "evidence": [
+        "PR #4334 touched frontend/apps/reality-web/src/app/[locale]/journal/_empty.ts without updating docs/screens/reality/journal.md",
+        "doc-comment cleanup for already-remediated finding; screen doc update skipped",
+        "best-effort heuristic — review as candidate, not promotable plan"
+      ],
+      "files": [
+        "docs/screens/reality/journal.md",
+        "frontend/apps/reality-web/src/app/[locale]/journal/_empty.ts"
+      ],
+      "created_at": "2026-12-31",
+      "updated_at": "2026-12-31",
+      "plan": null
+    },
+    {
+      "id": "screen-map-drift-pr-4337-reality-inquiries",
+      "title": "Update docs/screens/reality/inquiries.md to reflect cancel-inquiry pending/error states (PR #4337)",
+      "vector": "test-gap",
+      "confidence": "medium",
+      "score": 2,
+      "status": "open",
+      "sources": [
+        "PR #4337"
+      ],
+      "evidence": [
+        "PR #4337 added pending/error states to cancel-inquiry on frontend/apps/reality-web/src/app/[locale]/inquiries/page.tsx without updating docs/screens/reality/inquiries.md",
+        "behavior-visible change — screen doc should reflect new UX states",
+        "best-effort heuristic — review as candidate, not promotable plan"
+      ],
+      "files": [
+        "docs/screens/reality/inquiries.md",
+        "frontend/apps/reality-web/src/app/[locale]/inquiries/page.tsx"
+      ],
+      "created_at": "2026-12-31",
+      "updated_at": "2026-12-31",
+      "plan": null
+    },
+    {
+      "id": "refactor-sso-pm-client-rs-churn-hotspot",
+      "title": "Watch reality-server sso/pm_client.rs — new churn hotspot (3 touches in 3-day window)",
+      "vector": "refactor",
+      "confidence": "medium",
+      "score": 1,
+      "status": "open",
+      "sources": [
+        "commit log 2026-12-28..2026-12-31",
+        "PR #4297",
+        "PR #4339",
+        "PR #4342"
+      ],
+      "evidence": [
+        "sso/pm_client.rs modified by 3 PRs this run: #4297 PKCE helpers, #4339 token-cache TTL, #4342 outage retryable",
+        "all 3 PRs reviewed clean per Phase 1.5 rust review — code is defensively hardened, no new findings",
+        "watch for instability pattern; graduate from watch list if no further churn in 14 days (per proposed rule)"
+      ],
+      "files": [
+        "backend/servers/reality-server/src/routes/sso/pm_client.rs"
+      ],
+      "created_at": "2026-12-31",
+      "updated_at": "2026-12-31",
+      "plan": null
     }
   ]
 }

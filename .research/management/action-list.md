@@ -1,72 +1,84 @@
-# Action list — generated 2026-12-28T04:06:22Z
+# Action list
 
-Open items: 65 · Total: 150
+_Generated: 2026-12-31T04:16:41Z_
 
-| ID | Action | Owner | Priority | Status |
-|---|---|---|---|---|
-| `code-review-mobile-native-kmp-create-listing-not-wired` | KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded | pm-backend | medium | open |
-| `code-review-mobile-native-kmp-inquiries-response-contract` | mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` — MissingFieldException on ever | pm-backend | medium | open |
-| `code-review-mobile-native-kmp-http-client-no-timeout` | Shared Ktor HttpClient has no HttpTimeout - mobile API calls can hang indefinitely | pm-backend | low | open |
-| `code-review-mobile-native-kmp-my-listings-pagination-cap` | Reality mobile MyListings + portfolio analytics silently cap at 100 listings (no pagination) | pm-backend | low | open |
-| `code-review-mobile-native-kmp-sso-error-body-unguarded` | KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response | pm-backend | low | open |
-| `pm-qa-confirm-non-kmp-medium-confidence-2026-11-09` | QA audit: non-mobile-native backlog items with confidence=medium need a one-shot verification step before Phase 3 can pr | pm-qa | medium | open |
-| `pm-scrum-master-cloud-runner-kmp-swagger-ui-egress-unblock-2026-11-16` | Unblock mobile-native/KMP and swagger-ui egress in the cloud runner (#2652, #2966). Claimable work is a small share of t | pm-scrum-master | high | open |
-| `pm-scrum-master-unblock-kmp-and-swagger-ui-egress-in-the-cloud-runner-2652-2-2026-11-20` | Unblock KMP and swagger-ui egress in the cloud runner (#2652, #2966) | pm-scrum-master | high | open |
-| `pm-backend-address-mobile-native-stubs-2026-11-21` | Address mobile-native stubs: CreateListingScreen onSubmit NotImplementedError + InquiriesResponse page_size/limit contra | pm-backend | medium | open |
-| `pm-scrum-master-unblock-kmp-swagger-ui-egress-2652-2966-2026-11-21` | Unblock KMP + swagger-ui egress in the cloud runner (#2652, #2966) — claimable still ≈9/72 | pm-scrum-master | high | open |
-| `pm-scrum-master-unblock-mobile-native-kmp-swagger-ui-egress-in-the-cloud-run-2026-11-22` | Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurall | pm-scrum-master | high | open |
-| `pm-scrum-master-unblock-kmp-and-swagger-ui-egress-2652-2966-2026-11-24` | Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurall | pm-devops | high | open |
-| `pm-security-submit-overwrite-semantics-2026-11-25` | Fix submit overwrite semantics on person_month_submissions: ON CONFLICT DO UPDATE lets a co-resident overwrite another r | pm-security | medium | open |
-| `pm-tech-lead-watch-module-graduation-rule-2026-11-30` | Define watch-module graduation rule (<800 LoC AND characterization tests AND runs_seen resets to 0 for 14d) — ratify or  | pm-tech-lead | high | open |
-| `pm-tech-lead-draft-pr-surge-audit-2026-11-30` | Draft-PR surge audit — 11 drafts open, 5 in last 2h; confirm these are legitimate dispatcher auto-opens, not a verdict=c | pm-tech-lead | medium | open |
-| `pm-security-shepherd-4010-voice-webhook-rls-release-2026-12-06` | Shepherd PR #4010 (api-handlers voice-webhook RLS no release on error) through merge — security gate: RLS connection mus | pm-security | high | open |
-| `pm-security-audit-3794-worker-tenant-context-2026-12-06` | Audit the fire-and-forget tokio::spawn report/automation workers from PR #3794 (tracked by #3996) for tenant-context pro | pm-security | high | open |
-| `pm-security-quarantine-burn-rls-penetration-2026-12-06` | Plan the 2 pm-security-owned rows in .github/quarantine/registry.toml (RLS/penetration coverage) burn-down ahead of the  | pm-security | medium | open |
-| `pm-scrum-master-decompose-watch-sso-financial-lease-llm-2026-12-06` | Continue Track-1 watch-module decomposition — sso / financial / lease / llm_document, one per PR, behavior-preserving. 2 | pm-scrum-master | medium | open |
-| `pm-integration-update-utoipa-voice-oauth-responses-2026-12-08` | Update utoipa responses for /webhooks/voice/oauth/exchange and /refresh (400 OAuthError, 503), then regenerate the TypeS | pm-integration | medium | open |
-| `pm-scrum-master-re-check-the-kmp-cloud-runner-blockers-2652-2966-and-decide-whether-to-u-2026-12-09` | Re-check the KMP cloud-runner blockers (#2652, #2966) and decide whether to unblock the 4 mobile-native items | pm-scrum-master | low | open |
-| `pm-backend-resume-quarantine-burndown-gated-pg-lane-2026-12-10` | Resume pm-backend release-248 quarantine burn-down: open a PR that moves the first 10-20 'requires Postgres test DB' row | pm-backend | medium | open |
-| `pm-scrum-master-rebase-merge-approved-queue-post-cargo-deny-2026-12-11` | Rebase & merge the approved PR queue now that cargo-deny is green on dev (#4013 quarantine burn-down, #4016 worker-super | pm-scrum-master | high | open |
-| `pm-scrum-master-resolve-4034-stalled-pr-follow-up-2026-12-11` | Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter update quarantined by SLA) — reopen with curren | pm-scrum-master | medium | open |
-| `pm-qa-dev-base-ci-smoke-after-00252-repair-2026-12-12` | Smoke dev base CI after the 00252 duplicate-migration repair runbook (PR #4052) lands: observe one green run of backend. | pm-qa | high | open |
-| `pm-scrum-master-close-out-the-mark-the-two-mobile-native-disposition-action-list-items-d-2026-12-15` | Close out the 'mark the two mobile-native disposition action-list items done' row now that track-3 is formally rescoped- | pm-scrum-master | medium | open |
-| `pm-integration-verify-fk-sanitizer-consistency-2026-12-18` | Verify #4161 typed-400 unknown-FK policy is applied consistently across api-server and reality-server error mappings | pm-integration | medium | open |
-| `pm-scrum-master-rebase-stalled-migration-prs-2026-12-18` | Rebase/renumber migrations on stalled PRs #4006/#4018/#4019/#4024/#4025/#4028/#4031 + 2 story-2.5 | pm-scrum-master | high | open |
-| `pm-scrum-master-split-sso-mod-tests-2026-12-18` | Split oversized sso/mod.rs and sso/tests.rs (9 touches this window) along domain seams | pm-scrum-master | medium | open |
-| `code-review-mobile-native-kmp-inquiry-pending-postfilter` | InquiryRepository client-side PENDING filter mismatches paginated page sizes | pm-backend | low | open |
-| `code-review-mobile-native-kmp-inquiry-viewings-page-cap` | Inquiry viewings tab silently truncates: hard-coded limit=100, no pagination, client-side filter | pm-backend | low | open |
-| `code-review-mobile-native-kmp-apiclient-health-tostring` | ApiClient.healthCheck returns Ktor response.toString() instead of body text | pm-backend | low | open |
-| `pm-scrum-master-open-kmp-egress-issue-2026-12-19` | Open a fresh infra issue for the KMP/AGP dl.google.com egress unblock, with an owner and date, so the parked Track 3 mob | pm-scrum-master | low | open |
-| `pm-backend-review-4227-board-vote-member-id` | Review #4227 (board vote uses the wrong member id) before it leaves draft; verify voter identity comes from authenticate | pm-backend | high | open |
-| `pm-backend-saved-search-worker-lock` | Add pg_advisory_lock or FOR UPDATE SKIP LOCKED around saved-search worker run_once, or enforce single-replica deploy con | pm-backend | medium | open |
-| `code-review-mobile-offline-4xx-drop` | mobile offline 4xx drop | pm-backend | low | open |
-| `pm-frontend-triage-stacked-ui-prs-3262-3272` | Triage #3262 (budgets wiring) and #3272 (lease and meters UI): both conflict, target non-dev claude/* branches and were  | pm-frontend | low | open |
-| `pm-frontend-recheck-partial-screens-coverage` | Re-check the screen refs that coverage.json still marks partial or in-progress (onboarding-tour, accessibility-settings, | pm-frontend | low | open |
-| `pm-scrum-master-reconcile-trackers-3215-4217-3104` | Reconcile trackers: close or rewrite #3215; verify #4217 and #3104 against #4235 and #4145 and close if fixed; record SS | pm-scrum-master | medium | open |
-| `stalled-review-pr-4215` | stalled review: PR #4215 pm-tech-lead-verify-saved-search-keyset-pagination (8d open, reviewDecision null) | pm-devops | low | open |
-| `code-review-reality-web-listinggrid-empty-i18n-retry1` | [DUPLICATE of #2888: already i18n] reality web listinggrid empty i18n [retry 1/2 of failed code-review-reality-web-listi | pm-backend | low | open |
-| `code-review-ppt-web-ui-faultlist-no-i18n-retry2` | [STALE: already i18n on dev commit a3a123f73] ppt web ui faultlist no i18n [retry 2/2 of failed code-review-ppt-web-ui-f | pm-tech-lead | low | open |
-| `code-review-ppt-web-ui-createdispute-fake-submit-retry1` | [RECONCILED-DROP: already-resolved on dev: fake-submit stub removed 61c7bb18c; real useCreateDispute wired 8faca5cb6] pp | pm-backend | low | open |
-| `code-review-ppt-web-ui-disputedetail-i18n-gap-retry1` | [RECONCILED-DROP: already-resolved on dev: disputes screens localized 0c09ee494 (ancestor of base)] ppt web ui disputede | pm-backend | low | open |
-| `code-review-ppt-web-ui-error-strings-i18n-retry1` | [STALE: already fixed on dev] ppt web ui error strings i18n [retry 1/2 of failed code-review-ppt-web-ui-error-strings-i1 | pm-backend | low | open |
-| `code-review-reality-web-comparison-export-pdf-stub-retry1` | reality web comparison export pdf stub [retry 1/2 of failed code-review-reality-web-comparison-export-pdf-stub] | pm-backend | low | open |
-| `code-review-api-core-announcement-roles-legacy-membership` | api core announcement roles legacy membership | pm-backend | low | open |
-| `code-review-api-core-fault-report-csv-injection` | api core fault report csv injection | pm-backend | low | open |
-| `code-review-api-core-fcm-malformed-token-never-evicted` | api core fcm malformed token never evicted | pm-backend | low | open |
-| `code-review-api-core-legacy-notif-push-noop` | api core legacy notif push noop | pm-backend | low | open |
-| `code-review-api-core-oauth-refresh-race-drops-revoke-guard` | api core oauth refresh race drops revoke guard | pm-backend | low | open |
-| `code-review-api-core-rls-context-deprecated-exported` | api core rls context deprecated exported | pm-security | low | open |
-| `code-review-api-core-stmt-import-no-tx` | api core stmt import no tx | pm-backend | low | open |
-| `code-review-api-core-syndication-stub-never-called` | api core syndication stub never called | pm-backend | low | open |
-| `code-review-api-core-tenant-filter-header-trust` | api core tenant filter header trust | pm-backend | low | open |
-| `code-review-api-core-voice-facility-contact-fabricated-success` | api core voice facility contact fabricated success | pm-backend | low | open |
-| `code-review-api-core-voice-meter-fake-success` | api core voice meter fake success | pm-backend | low | open |
-| `pm-scrum-master-decide-the-api-core-dead-authz-middleware-disposition-delete-vs-wire-1-real-rout` | Decide the api-core dead authz middleware disposition (delete vs wire ≥1 real route behind require_admin / require_authe | pm-scrum-master | medium | open |
-| `pm-scrum-master-land-the-named-sso-sso-pm-client-rs-seam-extraction-pkce-exchange-code-for-token` | Land the named SSO sso/pm_client.rs seam extraction (PKCE + exchange_code_for_tokens + get_user_info + introspect_pm_tok | pm-scrum-master | high | open |
-| `pm-scrum-master-resume-track-2-quarantine-burn-down-cadence-track-has-not-moved-since-2026-12-20` | Resume Track 2 quarantine burn-down cadence — track has not moved since 2026-12-20 (62/201, 139 pm-backend rows remain,  | pm-scrum-master | high | open |
-| `pm-scrum-master-reconcile-stalled-dependabot-cluster-3443-utoipa-swagger-ui-15d-3449-3448-3446-e` | Reconcile stalled dependabot cluster (#3443 utoipa-swagger-ui 15d, #3449/#3448/#3446 expo-* 15d, #4165 github-script 10d | pm-scrum-master | medium | open |
-| `pm-scrum-master-act-on-issue-4287-stalled-pr-follow-up-for-the-closed-pr-4215-saved-search-keyse` | Act on issue #4287 (stalled-pr follow-up for the closed PR #4215 saved-search keyset pagination) — the body documents a  | pm-scrum-master | medium | open |
-| `pm-data-add-a-one-line-integration-test-that-proves-get-api-v1-agencies-id-and-get-api-v` | Add a one-line integration test that proves `GET /api/v1/agencies/{id}` and `GET /api/v1/agencies/by-slug/{slug}` answer | pm-data | medium | open |
-| `pm-data-confirm-reality-server-mark-read-on-view-error-4288-emits-a-tracing-warn-with-in` | Confirm reality-server mark-read-on-view error (#4288) emits a tracing::warn with `inquiry_id` + `user_id` so analytics  | pm-data | low | open |
-| `pm-data-open-a-data-quality-follow-up-for-4292-s-llm-max-retries-cap-when-retries-exhaus` | Open a data-quality follow-up for #4292's LLM max_retries cap — when retries exhaust, record the final-attempt failure + | pm-data | low | open |
-
+| Status | Priority | Owner | Action | Dependency | Source |
+|--------|----------|-------|--------|------------|--------|
+| open | high | pm-backend | KMP realtor CreateListingScreen onSubmit is a NotImplementedError stub — form data discarded | none | dispatcher-backlog-refill 2026-12-28T22:26:55Z (score=6 conf=high vector=bug) |
+| open | high | pm-backend | Review #4227 (board vote uses the wrong member id) before it leaves draft; verify voter identity comes from authenticate | pm-security | pm-analysis 2026-12-20 |
+| open | high | pm-frontend | Promote drafts #3714 (ppt-web date/number locale formatters) and #3715 (ppt-web native confirm dialogs) to ready-for-rev | none | dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-frontend-promote-drafts-3714-ppt-web-date-number-locale-formatters-an-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T16:30:57Z) |
+| open | high | pm-product-owner | Decide whether external portal syndication is in scope; if not, stop offering or enqueuing unsupported portals and do no | pm-product-owner | pm-analysis 2026-12-31 |
+| open | high | pm-qa | Smoke dev base CI after the 00252 duplicate-migration repair runbook (PR #4052) lands: observe one green run of backend. | pm-backend 00252 migration repair runbook (#4052) merged | pm-analysis 2026-12-12 |
+| open | high | pm-scrum-master | Decide fate of #3612 (paginate agency import history): #3610 fixed total; confirm if #3612 still adds page/offset or clo | none | dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-3612-supersede-check-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T12:35:47Z) |
+| open | high | pm-scrum-master | Unblock mobile-native/KMP and swagger-ui egress in the cloud runner (#2652, #2966). Claimable work is a small share of t | none | pm-analysis 2026-11-16 |
+| open | high | pm-scrum-master | Dispatch the 4 stalled dependabot bumps (~32d) + still-open #4116/#4110 through the 2-min auto-approve gate, same cadenc | none | dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=pm-scrum-master-dispatch-the-4-stalled-dependabot-bumps-32d-still-open-4116-4110-through-2026-12-15 reason=failed-no-pr cooldown_ok newest_failure=2026-12-16T06:24:20Z) |
+| open | high | pm-scrum-master | Sequence listings.rs PRs: rebase #3617 (record_view existence + per-IP throttle) and #3628 (suggestions region seed); me | none | dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-listings-rs-merge-sequence-2026-11-19 reason=failed-no-pr cooldown_ok newest_failure=2026-11-28T12:35:47Z) |
+| open | high | pm-security | Review and merge dispatcher drafts #3891, #3892 and #3893 (listings.rs db-error leak first) [retry 2/2 of failed pm-scru | none | dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=pm-scrum-master-merge-dispatcher-drafts-3891-3893-2026-11-28 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T14:37:05Z) |
+| open | high | pm-backend | pm-backend: resume release-248 quarantine burn-down with a gated Postgres lane batch of 20 rows, and reconcile the count | pm-devops | pm-analysis 2026-12-31 |
+| open | high | pm-scrum-master | Rebase & merge the approved PR queue now that cargo-deny is green on dev (#4013 quarantine burn-down, #4016 worker-super | pm-backend | pm-analysis 2026-12-11 |
+| open | high | pm-scrum-master | Rebase/renumber migrations on stalled PRs #4006/#4018/#4019/#4024/#4025/#4028/#4031 + 2 story-2.5 | pm-data | pm-analysis 2026-12-18 |
+| open | high | pm-devops | Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurall | none | pm-analysis 2026-11-24 |
+| open | high | pm-scrum-master | Unblock KMP and swagger-ui egress in the cloud runner (#2652, #2966) | none | pm-analysis 2026-11-20 |
+| open | high | pm-scrum-master | Unblock KMP + swagger-ui egress in the cloud runner (#2652, #2966) — claimable still ≈9/72 | none | pm-analysis 2026-11-21 |
+| open | high | pm-scrum-master | Unblock mobile-native/KMP + swagger-ui egress in the cloud runner (#2652, #2966) — 4 KMP backlog items still structurall | none | pm-analysis 2026-11-22 |
+| open | high | pm-tech-lead | pm-tech-lead: ratify the watch-module graduation rule, then assess the SSO module against it | pm-scrum-master | pm-analysis 2026-12-31 |
+| open | high | pm-security | Audit the fire-and-forget tokio::spawn report/automation workers from PR #3794 (tracked by #3996) for tenant-context pro | pm-scrum-master | pm-analysis 2026-12-06 |
+| open | high | pm-security | Shepherd PR #4010 (api-handlers voice-webhook RLS no release on error) through merge — security gate: RLS connection mus | pm-qa | pm-analysis 2026-12-06 |
+| open | high | pm-tech-lead | Define watch-module graduation rule (<800 LoC AND characterization tests AND runs_seen resets to 0 for 14d) — ratify or  | pm-scrum-master | pm-analysis 2026-11-30 |
+| open | medium | pm-backend | mobile-native-kmp InquiriesResponse required page_size mismatches reality-server `limit` — MissingFieldException on ever | none | dispatcher-backlog-refill 2026-12-28T22:26:55Z (score=3 conf=high vector=bug) |
+| open | medium | pm-tech-lead | stalled-pr: code-review-mobile-offline-4xx-drop (approved PR #4245 — non-mechanical conflict) (Closes #4254) | none | dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4254) |
+| open | medium | pm-tech-lead | stalled-pr: pm-tech-lead-verify-saved-search-keyset-pagination-2026-12-19 (quarantine SLA — was PR #4215) (Closes #4287) | none | dispatcher-issue-ingest 2026-12-30T16:28:15Z (#4287) |
+| open | medium | pm-backend | Address mobile-native stubs: CreateListingScreen onSubmit NotImplementedError + InquiriesResponse page_size/limit contra | none | pm-analysis 2026-11-21 |
+| open | medium | pm-backend | Resume pm-backend release-248 quarantine burn-down: open a PR that moves the first 10-20 'requires Postgres test DB' row | pm-backend-shepherd-4031-canonical-cargo-deny-fix-2026-12-10 | pm-analysis 2026-12-10 |
+| open | medium | pm-backend | Add pg_advisory_lock or FOR UPDATE SKIP LOCKED around saved-search worker run_once, or enforce single-replica deploy con | pm-devops | pm-analysis 2026-12-20 |
+| open | medium | pm-qa | Add a cross-service contract check for userinfo, token and introspection between api-server and reality-server | pm-qa | pm-analysis 2026-12-31 |
+| open | medium | pm-security | Specify the PM token lifecycle on Reality logout — add call to /api/v1/oauth/revoke or document expiry-only decision | pm-security | pm-analysis 2026-12-31 |
+| open | medium | pm-integration | Update utoipa responses for /webhooks/voice/oauth/exchange and /refresh (400 OAuthError, 503), then regenerate the TypeS | gh-issue-4026 | pm-analysis 2026-12-08 |
+| open | medium | pm-integration | Verify #4161 typed-400 unknown-FK policy is applied consistently across api-server and reality-server error mappings | pm-security | pm-analysis 2026-12-18 |
+| open | medium | pm-qa | QA audit: non-mobile-native backlog items with confidence=medium need a one-shot verification step before Phase 3 can pr | none | pm-analysis 2026-11-09 |
+| open | medium | pm-scrum-master | Close out the 'mark the two mobile-native disposition action-list items done' row now that track-3 is formally rescoped- | none | pm-analysis 2026-12-15 |
+| open | medium | pm-scrum-master | Continue Track-1 watch-module decomposition — sso / financial / lease / llm_document, one per PR, behavior-preserving. 2 | pm-backend | pm-analysis 2026-12-06 |
+| open | medium | pm-scrum-master | Promote-or-close the 5 draft PRs (#3713 dispatcher dev-truth guard, #3714 ppt-web date/number locale, #3715 ppt-web nati | none | dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-promote-or-close-the-5-draft-prs-3713-dispatcher-dev-truth-g-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T16:31:32Z) |
+| open | medium | pm-scrum-master | Reconcile trackers: close or rewrite #3215; verify #4217 and #3104 against #4235 and #4145 and close if fixed; record SS | pm-devops for #3215 | pm-analysis 2026-12-22 |
+| open | medium | pm-security | pm-security: verify and fix code-review-api-handlers-residency-chain-valid-failopen (confirm not already covered by #430 | pm-backend | pm-analysis 2026-12-31 |
+| open | medium | pm-scrum-master | Resolve stalled-pr follow-up issue #4034 (PR #3987 sprint-status counter update quarantined by SLA) — reopen with curren | pm-backend | pm-analysis 2026-12-11 |
+| open | medium | pm-scrum-master | Split oversized sso/mod.rs and sso/tests.rs (9 touches this window) along domain seams | pm-tech-lead | pm-analysis 2026-12-18 |
+| open | medium | pm-scrum-master | Triage new issue #3711 (dispatcher signals-promote dev-truth guard follow-up) into the dispatcher-reliability track [ret | none | dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=pm-scrum-master-triage-new-issue-3711-dispatcher-signals-promote-dev-truth-g-2026-11-22 reason=failed-no-pr cooldown_ok newest_failure=2026-11-29T16:31:20Z) |
+| open | medium | pm-security | Plan the 2 pm-security-owned rows in .github/quarantine/registry.toml (RLS/penetration coverage) burn-down ahead of the  | pm-qa | pm-analysis 2026-12-06 |
+| open | medium | pm-security | Fix submit overwrite semantics on person_month_submissions: ON CONFLICT DO UPDATE lets a co-resident overwrite another r | pm-product | pm-analysis 2026-11-25 |
+| open | medium | pm-tech-lead | Draft-PR surge audit — 11 drafts open, 5 in last 2h; confirm these are legitimate dispatcher auto-opens, not a verdict=c | dispatcher owner | pm-analysis 2026-11-30 |
+| open | low | pm-backend | [NEEDS-RESCOPE: confirmed real bug; true fix needs a db-migration slice (pending-claim ledger) + #[sqlx::test] w/ Postgr | none | dispatcher-retry-remint 2026-12-30T22:32:51Z (retry_of=code-review-api-core-idempotency-tx-across-handler reason=failed-no-pr cooldown_ok newest_failure=2026-11-25T12:41:05Z) |
+| open | low | pm-backend | api core workflow cond fail open [retry 1/2 of failed code-review-api-core-workflow-cond-fail-open] | none | dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=code-review-api-core-workflow-cond-fail-open reason=failed-no-pr cooldown_ok newest_failure=2026-12-21T04:37:31Z) |
+| open | low | pm-devops | api core workflow matches regex recompile | none | dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-core score=1 vector=dx) |
+| open | low | pm-backend | api handlers residency chain valid failopen | none | dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d api-handlers score=1 vector=bug) |
+| open | low | pm-backend | ApiClient.healthCheck returns Ktor response.toString() instead of body text | none | dispatcher-backlog-refill 2026-12-18T12:29:35Z (score=1 conf=medium vector=bug) |
+| open | low | pm-backend | Shared Ktor HttpClient has no HttpTimeout - mobile API calls can hang indefinitely | none | dispatcher-backlog-refill 2026-10-25T08:29:08Z (score=2 conf=medium vector=bug) |
+| open | low | pm-backend | InquiryRepository client-side PENDING filter mismatches paginated page sizes | none | dispatcher-backlog-refill 2026-12-18T12:29:35Z (score=2 conf=medium vector=bug) |
+| open | low | pm-backend | Inquiry viewings tab silently truncates: hard-coded limit=100, no pagination, client-side filter | none | dispatcher-backlog-refill 2026-12-18T12:29:35Z (score=2 conf=medium vector=bug) |
+| open | low | pm-backend | Reality mobile MyListings + portfolio analytics silently cap at 100 listings (no pagination) | none | dispatcher-backlog-refill 2026-10-25T08:29:08Z (score=1 conf=medium vector=bug) |
+| open | low | pm-backend | KMP realtor SSO error-body parsing is unguarded — crashes on non-JSON response | none | dispatcher-backlog-refill 2026-11-04T04:24:45Z (score=2 conf=medium vector=bug) |
+| open | low | pm-backend | mobile rn deeplink pathparam not decoded | none | dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d mobile-rn score=1 vector=bug) |
+| open | low | pm-backend | ppt web core home role hardcoded | none | dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug) |
+| open | low | pm-backend | ppt web core iot ws token in url [retry 1/2 of failed code-review-ppt-web-core-iot-ws-token-in-url] | none | dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=code-review-ppt-web-core-iot-ws-token-in-url reason=failed-no-pr cooldown_ok newest_failure=2026-12-16T10:56:34Z) |
+| open | low | pm-backend | ppt web core person months toast i18n | none | dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug) |
+| open | low | pm-backend | ppt web core refresh queue never invoked | none | dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug) |
+| open | low | pm-backend | ppt web core route group toasts i18n | none | dispatcher-signals-promote 2026-12-30T10:29:46Z (tier1d ppt-web-core score=1 vector=bug) |
+| open | low | pm-backend | reality web listings no error branch [retry 1/2 of failed code-review-reality-web-listings-no-error-branch] | none | dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=code-review-reality-web-listings-no-error-branch reason=failed-no-pr cooldown_ok newest_failure=2026-12-21T04:37:31Z) |
+| open | low | pm-data | Open a data-quality follow-up for #4292's LLM max_retries cap — when retries exhaust, record the final-attempt failure + | none | pm-analysis 2026-12-28 |
+| open | low | pm-frontend | Re-check the screen refs that coverage.json still marks partial or in-progress (onboarding-tour, accessibility-settings, | pm-tech-lead | pm-analysis 2026-12-22 |
+| open | low | pm-frontend | Triage #3262 (budgets wiring) and #3272 (lease and meters UI): both conflict, target non-dev claude/* branches and were  | pm-scrum-master | pm-analysis 2026-12-22 |
+| open | low | pm-scrum-master | Reconcile watch-reality-server-routes-sso in sprint-status.yaml: sso.rs now a sso/ directory (largest non-test file sess | pm-scrum-master | pm-analysis 2026-12-31 |
+| open | low | pm-devops | pm-devops: fix #4349 (wrapped force-push bypasses branch-guard); close or rebase stalled CI-unblock PRs #4025/#4028/#403 | none | pm-analysis 2026-12-31 |
+| open | low | pm-scrum-master | Open a fresh infra issue for the KMP/AGP dl.google.com egress unblock, with an owner and date, so the parked Track 3 mob | none | pm-analysis 2026-12-19 |
+| open | low | pm-scrum-master | Re-check the KMP cloud-runner blockers (#2652, #2966) and decide whether to unblock the 4 mobile-native items | none | pm-analysis 2026-12-09 |
+| open | low | pm-tech-lead | Stalled review: PR #3830 chore(deps) gradle-minor-patch bump (8d, no reviewDecision) [retry 1/2 of failed stalled-review | none | dispatcher-retry-remint 2026-12-31T02:25:24Z (retry_of=stalled-review-pr-3830 reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T14:37:05Z) |
+| in-progress | high | pm-security | ci: cargo-deny red on all backend PRs — serde_json advisories + yanked pin-project-lite (blocks merge pipeline) (Closes  | none | dispatcher-issue-ingest 2026-12-08T02:32:44Z (#4026) |
+| in-progress | high | pm-scrum-master | Mark #4035 (nightly cargo-deny issue-opener on dev) ready-for-review and land as the regression gate against recurrence  | none | dispatcher-retry-remint 2026-12-21T02:25:54Z (retry_of=pm-scrum-master-land-4035-ready-cargo-deny-issue-opener-2026-12-11 reason=failed-no-pr cooldown_ok newest_failure=2026-12-12T00:42:26Z) |
+| in-progress | medium | pm-scrum-master | Manually rebase quarantined PR #3987 (sprint-status counters) — 3 auto-rebase attempts exhausted on a non-mechanical con | none | dispatcher-retry-remint 2026-12-21T02:25:54Z (retry_of=pm-scrum-master-rebase-quarantined-3987-2026-12-07 reason=failed-no-pr cooldown_ok newest_failure=2026-12-11T22:40:58Z) |
+| in-progress | medium | pm-scrum-master | Triage issue #4001 (stalled PR #3987 sprint-status counters/notes) — either revive author, reassign, or close PR and reo | none | dispatcher-retry-remint 2026-12-21T02:25:54Z (retry_of=pm-scrum-master-triage-4001-stalled-pr-3987-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-11T16:41:30Z) |
+| in-progress | medium | pm-tech-lead | test-gap-pr-3900-no-regression-test [retry 2/2 of failed test-gap-pr-3900-no-regression-test] | none | dispatcher-retry-remint 2026-12-22T22:35:26Z (retry_of=test-gap-pr-3900-no-regression-test reason=failed-no-pr cooldown_ok newest_failure=2026-12-13T20:40:29Z) |
+| in-progress | low | pm-backend | reality server view no visibility gate | none | dispatcher-signals-promote 2026-12-26T20:26:07Z (tier1d reality-server score=1 vector=bug) |
+| done | low | pm-backend | api core oauth refresh revoke before issue lockout | none | dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d api-core score=1 vector=bug) |
+| done | low | pm-backend | api core voice facility contact fabricated success | none | dispatcher-signals-promote 2026-12-28T22:26:56Z (tier1d api-core score=2 vector=bug) |
+| done | low | pm-backend | reality server sso outage 401 conflation | none | dispatcher-signals-promote 2026-12-29T16:28:48Z (tier1d reality-server score=2 vector=bug) |
+| done | low | pm-backend | reality web realtor routes unlocalized | none | dispatcher-signals-promote 2026-12-30T02:26:46Z (tier1d reality-web score=2 vector=bug) |
