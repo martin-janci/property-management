@@ -106,6 +106,27 @@ export function parseDeepLink(url: string): ParsedDeepLink {
 }
 
 /**
+ * URL-decode a captured path segment.
+ *
+ * Path params arrive percent-encoded: `normalizeLinkUrl` derives the path from
+ * `new URL(url).pathname`, which preserves percent-encoding (unlike the query
+ * string, which `URLSearchParams` decodes for us). Without decoding here, an
+ * encoded id or slug (e.g. `doc%20123`, or an `%2F`-escaped slash) would reach
+ * in-app screens still percent-encoded and fail to match the real resource.
+ *
+ * Falls back to the raw segment when it is not valid percent-encoding (a lone
+ * `%` makes `decodeURIComponent` throw) so a malformed escape doesn't fail the
+ * whole parse.
+ */
+function decodePathParam(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
+}
+
+/**
  * Match a path against a route pattern.
  */
 function matchRoute(
@@ -130,7 +151,7 @@ function matchRoute(
     if (patternPart.startsWith(':')) {
       // Parameter
       const paramName = paramNames?.[paramIndex] ?? patternPart.substring(1);
-      params[paramName] = pathPart;
+      params[paramName] = decodePathParam(pathPart);
       paramIndex++;
     } else if (patternPart !== pathPart) {
       return null;
