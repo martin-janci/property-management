@@ -19786,6 +19786,28 @@
       "merge_attempted_at": "2026-12-19T00:41:55Z"
     },
     {
+      "task_id": "code-review-ppt-web-ui-compliance-hardcoded-i18n",
+      "branch": "auto-impl/code-review-ppt-web-ui-compliance-hardco-65b8cfc3",
+      "status": "done",
+      "claimed_at": "2026-12-31T16:37:48Z",
+      "last_updated": "2026-12-31T16:45:20Z",
+      "status_changed_at": "2026-12-31T16:45:20Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=done specialist=react-web scope_drift=false code_reuse_warn=none note=stale finding; AML/DSA pages already use t(...) + i18n.language dates on dev (AML #2829/#2833/#2847, DSA #2847/#2855/#3795); regression tests exist. Residual en-GB in EddRecordCard/ModerationCaseCard split to a new item.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-compliance-prompt-i18n-gap",
       "branch": "auto-impl/code-review-ppt-web-ui-compliance-prompt-cb7cc9c0",
       "status": "merged",
@@ -19888,6 +19910,28 @@
       "reviewer_summary": "verdict=approve head_oid=e7fc570d736a985ea1d459701fd55367afab8fa2 note=clean-useId-fix-matches-PromptDialog-good-IG3-test-CI-green-selfreview-blocked-post",
       "last_reviewed_oid": "e7fc570d736a985ea1d459701fd55367afab8fa2",
       "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-confirmdialog-i18n-gap",
+      "branch": "auto-impl/code-review-ppt-web-ui-confirmdialog-i18-fad81ffe",
+      "status": "done",
+      "claimed_at": "2026-12-31T16:37:48Z",
+      "last_updated": "2026-12-31T16:45:20Z",
+      "status_changed_at": "2026-12-31T16:45:20Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=done specialist=react-web scope_drift=false code_reuse_warn=none note=stale finding; already fixed on dev by PRs #2940/#4092 (useTranslation + loadingLabel prop; i18n keys in all locales; regression test present). No diff to ship.",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
       "code_reuse_warn": null,
       "empty_branch": null,
       "rebase_attempts": 0,
@@ -55971,5 +56015,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2026-12-31T16:38:45Z"
+  "archived_at": "2026-12-31T16:45:27Z"
 }

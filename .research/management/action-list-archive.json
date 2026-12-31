@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2026-12-31T10:31:43Z",
+  "archived_at": "2026-12-31T16:45:28Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -20548,6 +20548,24 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-compliance-hardcoded-i18n",
+      "action": "[RESOLVED: stale finding, already fixed on dev] ppt web ui compliance hardcoded i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T16:34:21Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-compliance-prompt-i18n-gap",
       "action": "ppt web ui compliance prompt i18n gap",
       "owner_role": "pm-backend",
@@ -20661,6 +20679,24 @@
         "merged_pr": 3820,
         "merged_at": "2026-11-26T08:38:25Z",
         "at": "2026-11-26T10:24:19Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-confirmdialog-i18n-gap",
+      "action": "[RESOLVED: stale finding, already fixed on dev] ppt web ui confirmdialog i18n gap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T16:34:21Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
       }
     },
     {
