@@ -343,20 +343,14 @@ function BulkEntryPageRoute() {
           setResults(mapResult(res, data));
           showToast({
             type: res.failed > 0 ? 'warning' : 'success',
-            title: t('common.saved', { defaultValue: 'Saved' }),
-            message: t('personMonths.unitsUpdated', {
-              count: res.successful,
-              defaultValue: '{{count}} unit(s) updated',
-            }),
+            title: t('common.saved'),
+            message: t('personMonths.unitsUpdated', { count: res.successful }),
           });
         } catch (err) {
           showToast({
             type: 'error',
-            title: t('personMonths.bulkFailedTitle', { defaultValue: 'Bulk entry failed' }),
-            message:
-              err instanceof Error
-                ? err.message
-                : t('personMonths.bulkFailed', { defaultValue: 'Could not save person-months' }),
+            title: t('personMonths.bulkFailedTitle'),
+            message: err instanceof Error ? err.message : t('personMonths.bulkFailed'),
           });
         }
       }}
@@ -411,17 +405,14 @@ function UnitPersonMonthsPageRoute() {
                 await deleteEntry.mutateAsync(pm.id);
                 showToast({
                   type: 'success',
-                  title: t('common.deleted', { defaultValue: 'Deleted' }),
-                  message: t('personMonths.entryRemoved', { defaultValue: 'Entry removed' }),
+                  title: t('common.deleted'),
+                  message: t('personMonths.entryRemoved'),
                 });
               } catch (err) {
                 showToast({
                   type: 'error',
-                  title: t('common.deleteFailed', { defaultValue: 'Delete failed' }),
-                  message:
-                    err instanceof Error
-                      ? err.message
-                      : t('personMonths.deleteFailed', { defaultValue: 'Could not delete entry' }),
+                  title: t('common.deleteFailed'),
+                  message: err instanceof Error ? err.message : t('personMonths.deleteFailed'),
                 });
               }
             }
@@ -497,18 +488,15 @@ function EditPersonMonthPageRoute() {
           });
           showToast({
             type: 'success',
-            title: t('common.saved', { defaultValue: 'Saved' }),
-            message: t('personMonths.saved', { defaultValue: 'Person-month saved' }),
+            title: t('common.saved'),
+            message: t('personMonths.saved'),
           });
           backToUnit();
         } catch (err) {
           showToast({
             type: 'error',
-            title: t('common.saveFailed', { defaultValue: 'Save failed' }),
-            message:
-              err instanceof Error
-                ? err.message
-                : t('personMonths.saveFailed', { defaultValue: 'Could not save person-month' }),
+            title: t('common.saveFailed'),
+            message: err instanceof Error ? err.message : t('personMonths.saveFailed'),
           });
         }
       }}
