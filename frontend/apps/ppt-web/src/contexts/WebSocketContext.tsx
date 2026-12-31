@@ -96,6 +96,22 @@ export const categoryToQueryKeys: Record<string, string[]> = {
 export interface AuthContextForWebSocket {
   accessToken: string | null;
   isAuthenticated: boolean;
+  /**
+   * Live access-token getter (e.g. AuthContext's `getAccessToken`).
+   *
+   * This is the token source the socket handshake MUST read from: it returns
+   * the *current* stored token every time it is called, so a reconnect that
+   * fires after a silent token rotation — the backoff retry loop, or the
+   * regained-connectivity resume — opens the new socket with the rotated token
+   * rather than a value snapshotted at the last provider render. `accessToken`
+   * above stays as the reactivity signal that drives the connect/disconnect
+   * effect (a ref can't trigger a re-render), but it must not be the value the
+   * handshake is built from.
+   *
+   * Optional for backward compatibility: when omitted the provider falls back
+   * to the `accessToken` snapshot (the previous, snapshot-only behaviour).
+   */
+  getToken?: () => string | null;
 }
 
 /**
@@ -270,7 +286,14 @@ export function WebSocketProvider({
   useEffect(() => {
     const service = new WebSocketService({
       url: wsUrlRef.current,
-      getToken: () => authRef.current.accessToken,
+      // Read the LIVE token on every handshake, not a value captured at render.
+      // `authRef` is kept current by the effect below, and its `getToken`
+      // (AuthContext's `getAccessToken`) reads storage each call — so a
+      // reconnect driven by the backoff loop or a connectivity resume, which
+      // can fire before a token-rotation re-render lands, still opens the
+      // socket with the current token. Falls back to the `accessToken`
+      // snapshot when no getter was supplied.
+      getToken: () => authRef.current.getToken?.() ?? authRef.current.accessToken,
     });
 
     serviceRef.current = service;
