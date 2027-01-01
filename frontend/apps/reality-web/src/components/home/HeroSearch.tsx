@@ -14,6 +14,7 @@ export function HeroSearch() {
   const router = useRouter();
   const tHome = useTranslations('home');
   const tSearch = useTranslations('search');
+  const tCity = useTranslations('home.city');
   const [query, setQuery] = useState('');
   const [transactionType, setTransactionType] = useState<'sale' | 'rent'>('sale');
 
@@ -88,21 +89,21 @@ export function HeroSearch() {
             className="quick-link"
             onClick={() => router.push('/listings?city=Bratislava&transactionType=sale')}
           >
-            Bratislava
+            {tCity('bratislava')}
           </button>
           <button
             type="button"
             className="quick-link"
             onClick={() => router.push('/listings?city=Prague&transactionType=sale')}
           >
-            Prague
+            {tCity('prague')}
           </button>
           <button
             type="button"
             className="quick-link"
             onClick={() => router.push('/listings?city=Vienna&transactionType=sale')}
           >
-            Vienna
+            {tCity('vienna')}
           </button>
         </div>
       </div>
