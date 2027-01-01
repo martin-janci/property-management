@@ -369,6 +369,45 @@ ignore = [
     # or once jsonwebtoken moves to a backend without ed25519-dalek. Tracked by
     # GH #3963.
     "RUSTSEC-2026-0620",
+
+    # RUSTSEC-2026-0756 (observed reddening the non-required cargo-deny job on
+    # backend PRs #4374/#4375/#4376, none of which touch Cargo manifests) —
+    # "Panic via deeply nested CSS in a style attribute" in `cssparser`. A
+    # recursive-descent blow-up: parsing a `style="..."` value nested past the
+    # parser's stack budget panics (aborting the parse task) instead of returning
+    # an error — a denial-of-service, NOT memory unsafety or code execution.
+    # Pulled in transitively by `ammonia 4.2.7` (-> `cssparser 0.38.0`),
+    # api-server's HTML/CSS sanitizer.
+    #
+    # Unlike the AWS-SDK-pinned / JWT-backend ignores above (whose vulnerable
+    # paths are unexercised), this path IS reachable: ammonia sanitizes untrusted,
+    # user-supplied markup — announcement bodies
+    # (servers/api-server/src/routes/announcements/shared.rs `sanitize`) and
+    # outbound email content (servers/api-server/src/services/email.rs) — and those
+    # paths parse inline `style` CSS, so a crafted deeply-nested style value can
+    # reach the panicking code. Impact is bounded to a DoS of the single request
+    # whose sanitize call panics (the panic aborts that task / surfaces as a 500,
+    # not a process-wide crash); no data exposure, no RCE.
+    #
+    # No reachable fix: cssparser 0.38.0 is the ONLY published cssparser release
+    # (`cargo update -p cssparser --precise 0.38.1|0.39.0|0.40.0` each reports
+    # "no matching package named `cssparser` found"), and ammonia — including the
+    # latest 4.2.9 — pins `cssparser ^0.38`, so there is no patched version to bump
+    # to and no manifest edit that clears the advisory. Reaching a fix needs an
+    # upstream cssparser patch release AND an ammonia bump onto it — out of scope
+    # for clearing this (non-required) deny job. Unlike the tokio (-0386) /
+    # ctutils (-0385) / ammonia (-0373/-0533) patched lines — all BUMPED in
+    # Cargo.lock and guarded by a `[bans]` patched-floor — there is no reachable
+    # patched release to pin to, so (as with curve25519-dalek -0620, crypto-bigint
+    # -0387, lopdf -0187 and rsa -2023-0071 above) this is suppressed here with a
+    # bounded deadline instead of a ban guard. cargo-deny is a non-required check
+    # (branch protection requires only check+test), so this advisory does not block
+    # merge but reds every backend PR; the ignore clears that noise until a patched
+    # cssparser ships.
+    # REMOVAL / RE-EVALUATION DEADLINE: 2027-05-31 — drop once a patched cssparser
+    # ( > 0.38.0 ) ships and ammonia reaches it (or ammonia drops cssparser), or
+    # re-confirm the time-box with a fresh tracking note by that date.
+    "RUSTSEC-2026-0756",
 ]
 
 [bans]
