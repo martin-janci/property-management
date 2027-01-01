@@ -6,6 +6,7 @@
 
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
+import { getActiveLocale } from '../../../lib/locale';
 
 export type EddStatus =
   | 'required'
@@ -62,7 +63,7 @@ export interface EddRecordCardProps {
 }
 
 const formatDate = (dateStr: string): string => {
-  return new Date(dateStr).toLocaleDateString('en-GB', {
+  return new Date(dateStr).toLocaleDateString(getActiveLocale(), {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
