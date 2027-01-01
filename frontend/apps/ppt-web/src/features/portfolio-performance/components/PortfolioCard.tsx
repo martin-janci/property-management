@@ -1,5 +1,6 @@
 // Epic 144: Portfolio Performance Analytics - Portfolio Card Component
 import type React from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface PortfolioCardProps {
   id: string;
@@ -27,6 +28,8 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({
   isActive,
   onClick,
 }) => {
+  const { t } = useTranslation();
+
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -57,33 +60,45 @@ export const PortfolioCard: React.FC<PortfolioCardProps> = ({
             isActive ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'
           }`}
         >
-          {isActive ? 'Active' : 'Inactive'}
+          {isActive
+            ? t('portfolio.card.active', { defaultValue: 'Active' })
+            : t('portfolio.card.inactive', { defaultValue: 'Inactive' })}
         </span>
       </div>
 
       <div className="grid grid-cols-2 gap-4 mb-4">
         <div>
-          <p className="text-sm text-gray-500">Total Value</p>
+          <p className="text-sm text-gray-500">
+            {t('portfolio.card.totalValue', { defaultValue: 'Total Value' })}
+          </p>
           <p className="text-xl font-bold text-gray-900">{formatCurrency(totalValue)}</p>
         </div>
         <div>
-          <p className="text-sm text-gray-500">Total Equity</p>
+          <p className="text-sm text-gray-500">
+            {t('portfolio.card.totalEquity', { defaultValue: 'Total Equity' })}
+          </p>
           <p className="text-xl font-bold text-green-600">{formatCurrency(totalEquity)}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-4 pt-4 border-t border-gray-100">
         <div>
-          <p className="text-xs text-gray-500">Properties</p>
+          <p className="text-xs text-gray-500">
+            {t('portfolio.card.properties', { defaultValue: 'Properties' })}
+          </p>
           <p className="text-sm font-semibold">{propertyCount}</p>
         </div>
         <div>
-          <p className="text-xs text-gray-500">LTV Ratio</p>
+          <p className="text-xs text-gray-500">
+            {t('portfolio.card.ltvRatio', { defaultValue: 'LTV Ratio' })}
+          </p>
           <p className="text-sm font-semibold">{ltvRatio.toFixed(1)}%</p>
         </div>
         {targetReturnPct && (
           <div>
-            <p className="text-xs text-gray-500">Target Return</p>
+            <p className="text-xs text-gray-500">
+              {t('portfolio.card.targetReturn', { defaultValue: 'Target Return' })}
+            </p>
             <p className="text-sm font-semibold">{targetReturnPct}%</p>
           </div>
         )}

@@ -8924,6 +8924,15 @@
       "current": "Jelenlegi: {{value}}",
       "threshold": "Küszöbérték: {{value}}"
     },
+    "card": {
+      "active": "Aktív",
+      "inactive": "Inaktív",
+      "totalValue": "Teljes érték",
+      "totalEquity": "Teljes saját tőke",
+      "properties": "Ingatlanok",
+      "ltvRatio": "LTV-arány",
+      "targetReturn": "Cél hozam"
+    },
     "cashFlow": {
       "title": "Pénzforgalmi trend",
       "empty": "Nincs elérhető pénzforgalmi adat",

@@ -9470,6 +9470,15 @@
       "current": "Current: {{value}}",
       "threshold": "Threshold: {{value}}"
     },
+    "card": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "totalValue": "Total Value",
+      "totalEquity": "Total Equity",
+      "properties": "Properties",
+      "ltvRatio": "LTV Ratio",
+      "targetReturn": "Target Return"
+    },
     "cashFlow": {
       "title": "Cash Flow Trend",
       "empty": "No cash flow data available",
