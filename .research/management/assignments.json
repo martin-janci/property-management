@@ -3,12 +3,12 @@
     {
       "task_id": "code-review-ppt-web-ui-ocr-silent-fail",
       "branch": "auto-impl/code-review-ppt-web-ui-ocr-silent-fail-10140477",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2027-01-01T12:32:24Z",
-      "last_updated": "2027-01-01T12:32:24Z",
-      "status_changed_at": "2027-01-01T12:32:24Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2027-01-01T14:26:29Z",
+      "status_changed_at": "2027-01-01T14:26:29Z",
+      "pr_number": 4368,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4368",
       "merged_at": null,
       "specialist": null,
       "implementer_summary": null,
@@ -25,12 +25,12 @@
     {
       "task_id": "code-review-ppt-web-ui-portfolio-perf-no-i18n",
       "branch": "auto-impl/code-review-ppt-web-ui-portfolio-perf-no-cf0584c6",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2027-01-01T12:32:24Z",
-      "last_updated": "2027-01-01T12:32:24Z",
-      "status_changed_at": "2027-01-01T12:32:24Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2027-01-01T14:26:29Z",
+      "status_changed_at": "2027-01-01T14:26:29Z",
+      "pr_number": 4367,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4367",
       "merged_at": null,
       "specialist": null,
       "implementer_summary": null,
@@ -47,12 +47,12 @@
     {
       "task_id": "code-review-ppt-web-ui-registry-review-approve-only",
       "branch": "auto-impl/code-review-ppt-web-ui-registry-review-a-bb1a3a63",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2027-01-01T12:32:24Z",
-      "last_updated": "2027-01-01T12:32:24Z",
-      "status_changed_at": "2027-01-01T12:32:24Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2027-01-01T14:26:29Z",
+      "status_changed_at": "2027-01-01T14:26:29Z",
+      "pr_number": 4369,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4369",
       "merged_at": null,
       "specialist": null,
       "implementer_summary": null,
@@ -67,5 +67,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2027-01-01T12:41:13Z"
+  "generated": "2027-01-01T14:26:29Z"
 }
