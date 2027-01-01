@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2027-01-01T14:33:41Z",
+  "archived_at": "2027-01-01T16:40:12Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -23899,6 +23899,30 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-ocr-silent-fail",
+      "action": "ppt web ui ocr silent fail",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug) | dev-reconcile 2027-01-01T16:34:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "896f60ab6a11a38546feb12790af8b3a36895d82",
+        "subject": "code-review-ppt-web-ui-ocr-silent-fail: surface OCR reprocess failures in ppt-web (#4368)",
+        "at": "2027-01-01T16:34:44Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-offline-ind-i18n",
       "action": "ppt-web-ui: OfflineIndicator banner text is hardcoded English, not i18n",
       "owner_role": "pm-tech-lead",
@@ -24377,6 +24401,30 @@
         "merged_pr": 3891,
         "merged_at": "2026-11-28T04:37:41Z",
         "at": "2026-11-28T06:23:55Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-portfolio-perf-no-i18n",
+      "action": "ppt web ui portfolio perf no i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug) | dev-reconcile 2027-01-01T16:34:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "539a32759e9fe88ac3d84eb4497ed9583c7d4b72",
+        "subject": "code-review-ppt-web-ui-portfolio-perf-no-i18n: localize PortfolioCard chrome (portfolio.card.*) (#4367)",
+        "at": "2027-01-01T16:34:44Z"
       }
     },
     {
@@ -25087,6 +25135,30 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-21T14:26:04Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-registry-review-approve-only",
+      "action": "ppt web ui registry review approve only",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=completeness) | dev-reconcile 2027-01-01T16:34:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "completeness",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "900764dbfb81c603f44e6c9a7c5b9dda19c0b81e",
+        "subject": "code-review-ppt-web-ui-registry-review-approve-only: wire registry review reject path (#4369)",
+        "at": "2027-01-01T16:34:44Z"
       }
     },
     {
@@ -25931,6 +26003,30 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-workflow-automation-i18n-gap",
+      "action": "ppt web ui workflow automation i18n gap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug) | dev-reconcile 2027-01-01T16:34:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "8c796f824cad7789c01e765cf68e93e863dc04a2",
+        "subject": "code-review-ppt-web-ui-workflow-automation-i18n-gap: localize ExecutionDetailsModal trigger-type label (#4370)",
+        "at": "2027-01-01T16:34:44Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-workflow-automation-toasts-hardcoded-english",
       "action": "workflow-automation pages emit English-literal toast titles while rest of file uses i18n",
       "owner_role": "pm-tech-lead",
@@ -26203,6 +26299,30 @@
         "merged_pr": 2896,
         "merged_at": "2026-08-30T18:32:11Z",
         "at": "2026-08-30T18:54:59Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-alert-drainer-stub-delivery",
+      "action": "reality server alert drainer stub delivery",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d reality-server score=1 vector=bug) | dev-reconcile 2027-01-01T16:34:44Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "e4e4ecc4f4044c67800b4cfaa906a6290d5c2735",
+        "subject": "code-review-reality-server-alert-drainer-stub-delivery: route alert drainer push through env-driven builder (#4371)",
+        "at": "2027-01-01T16:34:44Z"
       }
     },
     {
@@ -27481,6 +27601,31 @@
       }
     },
     {
+      "id": "code-review-reality-server-inquiry-detail-empty-msgs",
+      "action": "reality server inquiry detail empty msgs",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d reality-server score=1 vector=bug) | gc1-reconcile 2027-01-01T16:35:01Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T16:35:01Z"
+      }
+    },
+    {
       "id": "code-review-reality-server-inquiry-email-stub",
       "action": "reality-server: a shipped-but-non-functional notification path.",
       "owner_role": "pm-backend",
@@ -27622,6 +27767,31 @@
         "merged_pr": 3406,
         "merged_at": "2026-11-10T20:32:23Z",
         "at": "2026-11-10T20:42:08Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-link-account-noop-success",
+      "action": "reality server link account noop success",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d reality-server score=1 vector=bug) | gc1-reconcile 2027-01-01T16:35:01Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T16:35:01Z"
       }
     },
     {
@@ -27793,6 +27963,31 @@
         "commit": "74523a0a12441f9c1f4186e66b1ec39bc9d46cd4",
         "subject": "code-review-reality-server-login-sso-account-enum: add IG3 regression guard for SSO-only login account-enumeration (#4252)",
         "at": "2026-12-22T12:30:10Z"
+      }
+    },
+    {
+      "id": "code-review-reality-server-mark-read-error-swallow",
+      "action": "reality server mark read error swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-server score=1 vector=bug) | gc1-reconcile 2027-01-01T16:35:01Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T16:35:01Z"
       }
     },
     {
