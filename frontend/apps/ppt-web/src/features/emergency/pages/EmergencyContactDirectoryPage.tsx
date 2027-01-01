@@ -6,7 +6,6 @@
 
 import type { CreateEmergencyContact, EmergencyContact } from '@ppt/api-client';
 import {
-  CONTACT_TYPE_LABELS,
   createEmergencyContact,
   deleteEmergencyContact,
   listEmergencyContacts,
@@ -19,6 +18,7 @@ import { ConfirmationDialog } from '../../../components';
 import { useOrganization } from '../../../hooks';
 import { logError } from '../../../lib/logger';
 import { EmergencyContactForm, EmergencyContactsList } from '../components';
+import { CONTACT_TYPE_ORDER, contactTypeLabelKey } from '../contactTypes';
 import '../styles/emergency-contacts.css';
 
 interface EmergencyContactDirectoryPageProps {
@@ -226,9 +226,9 @@ export const EmergencyContactDirectoryPage: React.FC<EmergencyContactDirectoryPa
                 className="emergency-contact-directory-select"
               >
                 <option value="">{t('emergency.allTypes')}</option>
-                {Object.entries(CONTACT_TYPE_LABELS).map(([value, label]) => (
+                {CONTACT_TYPE_ORDER.map((value) => (
                   <option key={value} value={value}>
-                    {t(`emergency.contactTypes.${value}`, { defaultValue: label })}
+                    {t(contactTypeLabelKey(value))}
                   </option>
                 ))}
               </select>

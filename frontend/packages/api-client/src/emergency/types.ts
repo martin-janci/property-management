@@ -74,14 +74,8 @@ export const CONTACT_TYPES = {
 
 export type ContactType = (typeof CONTACT_TYPES)[keyof typeof CONTACT_TYPES];
 
-export const CONTACT_TYPE_LABELS: Record<ContactType, string> = {
-  [CONTACT_TYPES.FIRE_DEPARTMENT]: 'Fire Department',
-  [CONTACT_TYPES.POLICE]: 'Police',
-  [CONTACT_TYPES.AMBULANCE]: 'Ambulance',
-  [CONTACT_TYPES.UTILITY_COMPANY]: 'Utility Company',
-  [CONTACT_TYPES.BUILDING_MANAGER]: 'Building Manager',
-  [CONTACT_TYPES.SECURITY]: 'Security',
-  [CONTACT_TYPES.MAINTENANCE]: 'Maintenance',
-  [CONTACT_TYPES.MEDICAL]: 'Medical',
-  [CONTACT_TYPES.OTHER]: 'Other',
-};
+// NOTE: Human-readable contact-type labels are UI presentation copy and do NOT
+// live here. The api-client carries only the `CONTACT_TYPES` code values; the
+// display strings are keyed in each app's i18n catalog (ppt-web:
+// `emergency.contactTypes.*`) so they are reachable by react-i18next. See
+// `apps/ppt-web/src/features/emergency/contactTypes.ts`.

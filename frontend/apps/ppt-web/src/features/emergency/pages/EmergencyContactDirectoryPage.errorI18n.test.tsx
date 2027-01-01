@@ -37,7 +37,19 @@ const updateEmergencyContact = vi.fn();
 const deleteEmergencyContact = vi.fn();
 
 vi.mock('@ppt/api-client', () => ({
-  CONTACT_TYPE_LABELS: {},
+  // Only the code values live in the transport layer now; the UI module
+  // (`../contactTypes`) builds its selector order + label keys from these.
+  CONTACT_TYPES: {
+    FIRE_DEPARTMENT: 'fire_department',
+    POLICE: 'police',
+    AMBULANCE: 'ambulance',
+    UTILITY_COMPANY: 'utility_company',
+    BUILDING_MANAGER: 'building_manager',
+    SECURITY: 'security',
+    MAINTENANCE: 'maintenance',
+    MEDICAL: 'medical',
+    OTHER: 'other',
+  },
   listEmergencyContacts: (...args: unknown[]) => listEmergencyContacts(...args),
   createEmergencyContact: (...args: unknown[]) => createEmergencyContact(...args),
   updateEmergencyContact: (...args: unknown[]) => updateEmergencyContact(...args),

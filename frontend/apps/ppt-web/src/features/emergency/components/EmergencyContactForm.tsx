@@ -5,10 +5,11 @@
  */
 
 import type { CreateEmergencyContact, EmergencyContact } from '@ppt/api-client';
-import { CONTACT_TYPE_LABELS, CONTACT_TYPES } from '@ppt/api-client';
+import { CONTACT_TYPES } from '@ppt/api-client';
 import type React from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CONTACT_TYPE_ORDER, contactTypeLabelKey } from '../contactTypes';
 
 export interface EmergencyContactFormProps {
   contact?: EmergencyContact;
@@ -170,9 +171,9 @@ export const EmergencyContactForm: React.FC<EmergencyContactFormProps> = ({
           aria-describedby={errors.contact_type ? 'contact_type-error' : undefined}
           disabled={isSubmitting}
         >
-          {Object.entries(CONTACT_TYPE_LABELS).map(([value, label]) => (
+          {CONTACT_TYPE_ORDER.map((value) => (
             <option key={value} value={value}>
-              {t(`emergency.contactTypes.${value}`, { defaultValue: label })}
+              {t(contactTypeLabelKey(value))}
             </option>
           ))}
         </select>
