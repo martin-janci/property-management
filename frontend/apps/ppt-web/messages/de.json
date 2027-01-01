@@ -8924,6 +8924,15 @@
       "current": "Aktuell: {{value}}",
       "threshold": "Schwellenwert: {{value}}"
     },
+    "card": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv",
+      "totalValue": "Gesamtwert",
+      "totalEquity": "Gesamtes Eigenkapital",
+      "properties": "Immobilien",
+      "ltvRatio": "LTV-Verhältnis",
+      "targetReturn": "Zielrendite"
+    },
     "cashFlow": {
       "title": "Cashflow-Verlauf",
       "empty": "Keine Cashflow-Daten verfügbar",

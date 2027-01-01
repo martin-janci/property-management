@@ -9096,6 +9096,15 @@
       "current": "Bieżąca: {{value}}",
       "threshold": "Próg: {{value}}"
     },
+    "card": {
+      "active": "Aktywny",
+      "inactive": "Nieaktywny",
+      "totalValue": "Wartość całkowita",
+      "totalEquity": "Kapitał własny ogółem",
+      "properties": "Nieruchomości",
+      "ltvRatio": "Wskaźnik LTV",
+      "targetReturn": "Docelowy zwrot"
+    },
     "cashFlow": {
       "title": "Trend przepływów pieniężnych",
       "empty": "Brak dostępnych danych o przepływach pieniężnych",

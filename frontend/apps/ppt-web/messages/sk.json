@@ -9658,6 +9658,15 @@
       "current": "Aktuálne: {{value}}",
       "threshold": "Prahová hodnota: {{value}}"
     },
+    "card": {
+      "active": "Aktívne",
+      "inactive": "Neaktívne",
+      "totalValue": "Celková hodnota",
+      "totalEquity": "Celkový vlastný kapitál",
+      "properties": "Nehnuteľnosti",
+      "ltvRatio": "Pomer LTV",
+      "targetReturn": "Cieľový výnos"
+    },
     "cashFlow": {
       "title": "Vývoj cash flow",
       "empty": "Nie sú k dispozícii žiadne údaje o cash flow",
