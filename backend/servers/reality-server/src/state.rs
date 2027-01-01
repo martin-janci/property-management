@@ -781,17 +781,33 @@ impl TokenValidationCache {
                 cache.remove(&key);
             }
 
-            // If still full after eviction, remove oldest entries
+            // If still full after eviction, evict the entries closest to expiry.
+            //
+            // `HashMap` iteration order is non-deterministic, so the previous
+            // `cache.iter().take(n)` evicted an ARBITRARY set of entries — it
+            // could drop a token that is still live and valid for almost the
+            // full TTL while leaving a near-dead one in place (code-review
+            // finding: token cache evicts an arbitrary entry). Select the
+            // victims deterministically by soonest `expires_at` instead, so the
+            // entries with the least remaining useful lifetime go first and a
+            // long-lived entry is never collaterally dropped ahead of a
+            // near-expired one.
             if cache.len() >= self.max_entries {
                 let entries_to_remove = cache.len() - self.max_entries + 1;
-                let keys_to_remove: Vec<String> = cache
+                let mut candidates: Vec<(String, Instant)> = cache
                     .iter()
-                    .take(entries_to_remove)
-                    .map(|(k, _)| k.clone())
+                    .map(|(k, v)| (k.clone(), v.expires_at))
                     .collect();
-                for key in keys_to_remove {
+                // Soonest-to-expire first; ties broken by key for a total,
+                // reproducible order.
+                candidates.sort_by(|a, b| a.1.cmp(&b.1).then_with(|| a.0.cmp(&b.0)));
+                let evicted = entries_to_remove.min(candidates.len());
+                for (key, _) in candidates.into_iter().take(entries_to_remove) {
                     cache.remove(&key);
                 }
+
+                let mut metrics = self.metrics.write().await;
+                metrics.evictions += evicted as u64;
             }
         }
 
