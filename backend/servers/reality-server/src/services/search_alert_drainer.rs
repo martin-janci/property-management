@@ -205,6 +205,37 @@ impl AlertPushTransport for LogPushTransport {
     }
 }
 
+/// Select the saved-search alert **push** transport from the environment.
+///
+/// This mirrors [`crate::services::email::build_alert_email_transport`] so both
+/// of the drainer's delivery channels are wired the same way — through an
+/// env-driven builder that returns a real transport when a provider is
+/// configured and the logging stub ([`LogPushTransport`], which reports
+/// [`AlertDelivery::Skipped`] so alerts stay pending) otherwise — instead of the
+/// push side being a bare `Arc::new(LogPushTransport)` hardcoded at the
+/// `main.rs` call site. Centralizing the decision here gives push the same
+/// single, documented seam the email channel already has.
+///
+/// reality-server has **no** push provider wired today, by design:
+/// - the FCM (HTTP v1) and APNs (HTTP/2) adapters live in the `api-server`
+///   binary crate (`api_server::services::push`, ~3k LOC), so they cannot be
+///   imported across the crate boundary from here, and
+/// - the alternative — handing jobs to `api-server`'s Redis `push_fanout_queue`
+///   — needs a Redis dependency reality-server deliberately does not carry yet
+///   (see the deferred shared-store notes in `state.rs`).
+///
+/// Until a real adapter lands this returns the logging stub, and the drainer
+/// correctly leaves every alert pending rather than silently dropping it (email
+/// still delivers over SMTP when `SMTP_*` is configured). Wiring a real push
+/// transport later is a one-line swap here, exactly like the email side.
+pub fn build_alert_push_transport() -> Arc<dyn AlertPushTransport> {
+    tracing::info!(
+        "No push provider wired for reality-server; saved-search alert push \
+         notifications stay pending (email still delivers over SMTP when configured)"
+    );
+    Arc::new(LogPushTransport)
+}
+
 /// Configuration for the saved-search alert transport drainer.
 #[derive(Debug, Clone)]
 pub struct SearchAlertDrainerConfig {
@@ -597,6 +628,22 @@ mod tests {
         );
         assert_eq!(
             LogPushTransport.send_push("tok", "fcm", &n).await.unwrap(),
+            AlertDelivery::Skipped
+        );
+    }
+
+    #[tokio::test]
+    async fn built_push_transport_is_the_skipping_stub() {
+        // reality-server has no push provider wired, so the env-driven builder
+        // must return a transport that reports `Skipped` — never a false `Sent`
+        // the drainer would mistake for delivery. This keeps the "leave pending,
+        // never silently drop" contract intact while the push adapter is out of
+        // scope, and mirrors how `build_alert_email_transport` falls back to its
+        // logging stub when SMTP is unconfigured.
+        let transport = build_alert_push_transport();
+        let n = AlertNotification::localized(Some("en"), 1, "S");
+        assert_eq!(
+            transport.send_push("tok", "fcm", &n).await.unwrap(),
             AlertDelivery::Skipped
         );
     }
