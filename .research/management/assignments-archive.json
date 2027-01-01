@@ -19918,6 +19918,28 @@
       "merge_attempted_at": "2026-12-19T00:41:55Z"
     },
     {
+      "task_id": "code-review-ppt-web-ui-compliance-cards-en-gb-date-locale",
+      "branch": "auto-impl/code-review-ppt-web-ui-compliance-cards-627ec10e",
+      "status": "merged",
+      "claimed_at": "2027-01-01T10:30:16Z",
+      "last_updated": "2027-01-01T12:39:47Z",
+      "status_changed_at": "2027-01-01T12:39:47Z",
+      "pr_number": 4366,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4366",
+      "merged_at": "2027-01-01T12:39:17Z",
+      "specialist": "react-web",
+      "implementer_summary": "pr=4366 status=done specialist=react-web scope_drift=false code_reuse_warn=none note=compliance cards format dates via getActiveLocale() not hardcoded en-GB; +2 de-locale regression tests (IG3 split); VERIFY OK 44aa4a5b",
+      "reviewer_summary": "verdict=approve note=correct-reuses-getActiveLocale-helper-tests-added-posted-as-COMMENT-self-approval-forbidden",
+      "last_reviewed_oid": "6bb44409529d4a31d32d6b6540c2abbb37097faf",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2027-01-01T12:37:51Z"
+    },
+    {
       "task_id": "code-review-ppt-web-ui-compliance-hardcoded-i18n",
       "branch": "auto-impl/code-review-ppt-web-ui-compliance-hardco-65b8cfc3",
       "status": "done",
@@ -21055,6 +21077,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-09-01T14:34:21Z"
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-emergency-untranslated-ui",
+      "branch": "auto-impl/code-review-ppt-web-ui-emergency-untrans-199e9253",
+      "status": "failed",
+      "claimed_at": "2027-01-01T12:32:24Z",
+      "last_updated": "2027-01-01T12:39:47Z",
+      "status_changed_at": "2027-01-01T12:39:47Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=done specialist=react-web scope_drift=false code_reuse_warn=none note=stale finding; Emergency ppt-web UI already fully i18n'd on dev (6-locale coverage + regression tests); no fail-on-dev IG3 possible; no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-ppt-web-ui-errbdry-raw-console",
@@ -23106,6 +23150,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-ppt-web-ui-offlineindicator-i18n-gap",
+      "branch": "auto-impl/code-review-ppt-web-ui-offlineindicator-f9f355ad",
+      "status": "failed",
+      "claimed_at": "2027-01-01T12:32:24Z",
+      "last_updated": "2027-01-01T12:37:22Z",
+      "status_changed_at": "2027-01-01T12:37:22Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "react-web",
+      "implementer_summary": "pr=none status=done specialist=react-web scope_drift=false code_reuse_warn=none note=already-fixed-on-dev (PR #2736); OfflineIndicator already i18n'd + regression test exists; no-op, no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-ppt-web-ui-outages-page-swallows-query-error",
       "branch": "auto-impl/code-review-ppt-web-ui-outages-page-swal-943afb01",
       "status": "merged",
@@ -23617,6 +23683,28 @@
       "merge_attempted_at": "2026-08-12T06:07:30Z",
       "quarantined_at": null,
       "quarantine_reason": null
+    },
+    {
+      "task_id": "code-review-ppt-web-ui-protectedroute-i18n-gap",
+      "branch": "auto-impl/code-review-ppt-web-ui-protectedroute-i1-250ae2be",
+      "status": "failed",
+      "claimed_at": "2027-01-01T12:32:24Z",
+      "last_updated": "2027-01-01T12:37:22Z",
+      "status_changed_at": "2027-01-01T12:37:22Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "ppt-frontend",
+      "implementer_summary": "pr=none status=blocked specialist=ppt-frontend scope_drift=false code_reuse_warn=none note=stale finding; ProtectedRoute already fully i18n'd (PRs #2737,#2757,#2767); no IG3 can fail on dev; no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": false,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-ppt-web-ui-questionresults-i18n",
@@ -56499,5 +56587,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2027-01-01T10:47:54Z"
+  "archived_at": "2027-01-01T12:41:13Z"
 }
