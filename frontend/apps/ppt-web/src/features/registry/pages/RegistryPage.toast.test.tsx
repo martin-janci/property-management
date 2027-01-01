@@ -105,6 +105,18 @@ vi.mock('../components/VehicleRegistrationList', () => ({
   ),
 }));
 
+// Review modal: `review-*` now opens this instead of auto-approving. Expose a
+// bare Approve button so the review toast cases can drive the approve path
+// without the real modal's action-selection UI.
+vi.mock('../components/ReviewRegistrationModal', () => ({
+  ReviewRegistrationModal: ({ isOpen, onApprove }: { isOpen: boolean; onApprove: () => void }) =>
+    isOpen ? (
+      <button type="button" onClick={onApprove}>
+        modal-approve
+      </button>
+    ) : null,
+}));
+
 import { RegistryPage } from './RegistryPage';
 
 function switchToVehiclesTab() {
@@ -146,6 +158,7 @@ describe('RegistryPage destructive-action toasts', () => {
   it('shows a success toast when a pet review resolves', async () => {
     render(<RegistryPage />);
     fireEvent.click(screen.getByText('review-pet'));
+    fireEvent.click(screen.getByText('modal-approve'));
 
     await waitFor(() => expect(showToast).toHaveBeenCalled());
     expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
@@ -155,6 +168,7 @@ describe('RegistryPage destructive-action toasts', () => {
     mutations.reviewPet.mockRejectedValue(new Error('server said no (pet review)'));
     render(<RegistryPage />);
     fireEvent.click(screen.getByText('review-pet'));
+    fireEvent.click(screen.getByText('modal-approve'));
 
     await waitFor(() => expect(showToast).toHaveBeenCalled());
     expect(showToast).toHaveBeenCalledWith(
@@ -187,6 +201,7 @@ describe('RegistryPage destructive-action toasts', () => {
     render(<RegistryPage />);
     switchToVehiclesTab();
     fireEvent.click(screen.getByText('review-vehicle'));
+    fireEvent.click(screen.getByText('modal-approve'));
 
     await waitFor(() => expect(showToast).toHaveBeenCalled());
     expect(showToast).toHaveBeenCalledWith(expect.objectContaining({ type: 'success' }));
@@ -197,6 +212,7 @@ describe('RegistryPage destructive-action toasts', () => {
     render(<RegistryPage />);
     switchToVehiclesTab();
     fireEvent.click(screen.getByText('review-vehicle'));
+    fireEvent.click(screen.getByText('modal-approve'));
 
     await waitFor(() => expect(showToast).toHaveBeenCalled());
     expect(showToast).toHaveBeenCalledWith(
