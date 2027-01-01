@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "generated_at": "2027-01-01T04:06:06Z",
+  "stale_routine": true,
+  "stale_routine_reason": "lag-floor guard exited 1: gap = 3d 95h since last_run_iso=2026-12-28T04:06:22Z (floor = 2d).",
+  "signals": [
+    {
+      "id": "lag-warning-2027-01-01",
+      "type": "lag_warning",
+      "source": "lag-floor-guard.sh",
+      "score_delta": 0,
+      "evidence": ["routine has not run in 3d 95h since 2026-12-28T04:06:22Z; advisory lag_warning per Phase 1 cadence block"],
+      "confidence": "high",
+      "candidate_vector": "dx"
+    },
+    {
+      "id": "stale-routine-alert-2027-01-01",
+      "type": "lag_warning",
+      "source": "lag-floor-guard.sh",
+      "score_delta": 0,
+      "evidence": ["LAG_FLOOR_BREACHED: 3d 95h exceeds 2d floor; routine aborted before Phase 1 scan. Dispatcher cron is still running (PRs #4295..#4364 merged in the gap via spot-check outside Phase 1), but research routine cron has drifted/paused. Fix: re-enable ppt-research schedule or fire text: \"deep\" with LAG_FLOOR_ACK=1 to back-fill."],
+      "confidence": "high",
+      "candidate_vector": "dx"
+    }
+  ],
+  "auto_fix_actions": [],
+  "auto_fix_skipped_reason": "phase-5 not reached — lag-floor guard aborted pipeline at Phase 1",
+  "goal_checks": [
+    {
+      "goal": "G0-lag-floor",
+      "passed": false,
+      "command": "bash .research/lag-floor-guard.sh",
+      "observed": "exit 1; lag = 3d 95h; floor = 2d",
+      "expected": "exit 0",
+      "remediation": "re-enable the ppt-research cloud cron, or fire a deep sweep with LAG_FLOOR_ACK=1 to intentionally catch up."
+    },
+    {
+      "goal": "G1",
+      "passed": true,
+      "command": "test -f .research/briefs/2027-01-01.md && head -1 matches '# 2027-01-01'",
+      "observed": "brief exists with correct H1",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G2",
+      "passed": true,
+      "command": "jq '.stats.quiet_days != prev.stats.quiet_days or seen_signals grew' .research/state.json",
+      "observed": "stats.quiet_days bumped 8 -> 9; seen_signals grew by 2 (lag-warning-2027-01-01, stale-routine-alert-2027-01-01)",
+      "expected": "true"
+    },
+    {
+      "goal": "G8",
+      "passed": true,
+      "command": "git diff --cached --name-only | grep -v '^.research/' | wc -l",
+      "observed": "0 — only .research/ paths staged",
+      "expected": "0"
+    },
+    {
+      "goal": "G9",
+      "passed": true,
+      "command": "grep secret/hostname patterns in staged diff",
+      "observed": "no matches",
+      "expected": "0"
+    },
+    {
+      "goal": "G10",
+      "passed": true,
+      "command": "regenerate backlog.md, diff against staged",
+      "observed": "timestamp refreshed to 2027-01-01 04:06 UTC; data rows unchanged from last run; byte-identical to regen",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G14",
+      "passed": true,
+      "command": "regenerate IDEAS_TRIAGE.md, diff against staged",
+      "observed": "timestamp refreshed to 2027-01-01 04:06 UTC; triage rows unchanged from last run; byte-identical to regen",
+      "expected": "exit 0"
+    },
+    {
+      "goal": "G17",
+      "passed": true,
+      "command": "grep Telegram token patterns in staged diff",
+      "observed": "no matches",
+      "expected": "0"
+    }
+  ]
+}

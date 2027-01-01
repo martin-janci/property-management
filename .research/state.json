@@ -6,7 +6,7 @@
     "note": "state.json is the daily routine's cursor file and is rewritten only by routine-prompt.md. The autonomous dispatcher loop writes its own state to assignments.json on a separate planning branch and never touches this file. See .research/README.md > Routine vs dispatcher state."
   },
   "last_run_iso": "2026-12-28T04:06:22Z",
-  "last_run_ms": 60000,
+  "last_run_ms": 0,
   "last_pr_seen": 4294,
   "last_issue_seen": 4287,
   "last_commit_sha": "3d8c684bf7e1953af856cbb668bf58fc394b0f39",
@@ -1865,7 +1865,9 @@
     "untriaged-issue-920",
     "untriaged-issue-950",
     "untriaged-issue-951",
-    "untriaged-issue-952"
+    "untriaged-issue-952",
+    "lag-warning-2027-01-01",
+    "stale-routine-alert-2027-01-01"
   ],
   "auto_fix_history": {},
   "review_cursor": {
@@ -1879,10 +1881,10 @@
     "mobile-native-kmp": "2026-12-18"
   },
   "stats": {
-    "runs": 156,
+    "runs": 157,
     "vectors_created": 719,
     "plans_created": 42,
-    "quiet_days": 8,
+    "quiet_days": 9,
     "auto_fix_count": 0
   },
   "pm_cursor": {
