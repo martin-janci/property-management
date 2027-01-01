@@ -4563,6 +4563,7 @@
     "extractingText": "Szöveg kinyerése a dokumentumból... Ez eltarthat egy ideig.",
     "textExtractedOn": "Szöveg kinyerve: {{date}}",
     "processingFailed": "Az OCR feldolgozás sikertelen. A dokumentum nem támogatott vagy sérült lehet.",
+    "reprocessFailed": "Az OCR ismételt feldolgozását nem sikerült elindítani. Kérjük, próbálja újra.",
     "clickRetry": "Kattintson az „Újra” gombra az ismételt próbálkozáshoz.",
     "queuedForExtraction": "A dokumentum sorban áll a szövegkinyeréshez."
   },

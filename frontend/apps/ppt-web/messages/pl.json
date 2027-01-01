@@ -4651,6 +4651,7 @@
     "extractingText": "Wyodrębnianie tekstu z dokumentu... Może to chwilę potrwać.",
     "textExtractedOn": "Tekst wyodrębniono {{date}}",
     "processingFailed": "Przetwarzanie OCR nie powiodło się. Dokument może być nieobsługiwany lub uszkodzony.",
+    "reprocessFailed": "Nie udało się uruchomić ponownego przetwarzania OCR. Spróbuj ponownie.",
     "clickRetry": "Kliknij „Ponów”, aby spróbować ponownie.",
     "queuedForExtraction": "Dokument oczekuje w kolejce na wyodrębnienie tekstu."
   },
