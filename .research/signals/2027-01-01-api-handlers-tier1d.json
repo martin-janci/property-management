@@ -1,0 +1,43 @@
+{
+  "generator": "dev-review",
+  "generated_at": "2027-01-01",
+  "segment_reviewed": "api-handlers",
+  "selection_reason": "oldest-unreviewed (dispatcher tier1d, demand-driven; claimable buffer starved, claimable=25 < floor=36; deterministic refill sources exhausted). review_cursor: api-handlers=2026-12-12 is the oldest across all segments (reality-server=2026-12-15, mobile-native-kmp=2026-12-18, reality-web=2026-12-19, ppt-web-ui=2026-12-20, mobile-rn=2026-12-24, ppt-web-core=2026-12-25, api-core=2026-12-28). mobile-native-kmp excluded per dispatcher override (structurally unlandable in cloud runner: AGP egress proxy-blocked); api-handlers is the oldest landable backend segment, so no tie-break needed. Saturation check against backlog.json: zero open code-review-finding rows for any segment — not saturated. Segment root maps to backend/servers/api-server/src/routes/ (226 .rs files). Static review only (no compile/run): Rust + Security grep hit-list (unwrap/expect outside tests, unsafe, todo!/unimplemented!, sensitive-value logging, CORS AllowAny/mirror_request, discarded-result let _ / .ok() on mutation paths, Err=>Ok error-swallow, StatusCode::OK-on-error, unclamped pagination casts, multipart upload size caps, param parse panics). The segment is exceptionally well-hardened: all 10 production unwrap/expect are justified (mutex-poison, constant date, HMAC-any-key, startup-validated secret) or carry regression-guard comments; rls_authz.rs:116 Err(_)=>Ok(false) is deliberate fail-closed with Internal errors propagated; onboarding.rs:455 let _ = start_tour is a documented best-effort upsert before skip_tour; workflows.rs enable-discard has a source-level guard test; pagination is clamp(1,100) across admin/users_lifecycle, audit, platform_admin; OCR image upload is bounded by the global DefaultBodyLimit::max(16 MiB) at main.rs:233 (documents raises it to 50 MiB per-route). The two findings below are the genuine low-severity gaps that survived verification, in files distinct from prior api-handlers runs (ai/ocr.rs, ai/llm.rs).",
+  "experts_used": [
+    "rust",
+    "security"
+  ],
+  "findings_count": 2,
+  "signals": [
+    {
+      "id": "code-review-api-handlers-ocr-decimal-f64-roundtrip",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "rust",
+      "evidence": [
+        "backend/servers/api-server/src/routes/ai/ocr.rs:284 — process_meter_reading computes the response value as `let extracted = reading.to_string().parse::<f64>().unwrap_or(0.0);` where `reading` is a `rust_decimal::Decimal` (bound at L182 from `reading_value: Option<Decimal>`, parsed via Decimal::from_str at L159-161). This then populates OcrProcessResponse.result.extracted_value (f64, L290) and raw_text = extracted.to_string() (L300).",
+        "Two smells in one line. (1) The `.unwrap_or(0.0)` fallback is dead/unreachable: Decimal::to_string always emits a canonical decimal string that f64::from_str parses, so the 0.0 branch can never execute — it masquerades as error-handling for a failure that cannot occur and obscures intent. (2) The Decimal -> String -> f64 round-trip is a lossy, needless conversion: the value echoed back to the client in extracted_value / raw_text is an f64 that can silently diverge from the Decimal actually persisted to the meter-reading row (submit_photo_reading at L271-277 stores the Decimal), so for a high-precision reading the API-reported value differs from the stored value with no indication.",
+        "Impact: low — meter readings rarely exceed f64's ~15-16 significant digits, so observable divergence is unlikely in practice; the dead unwrap_or is a maintainability/intent hazard rather than a live bug. Landable backend-only fix: drop the round-trip entirely and derive extracted_value from the Decimal directly (e.g. `reading.to_f64().unwrap_or(0.0)` via rust_decimal::prelude::ToPrimitive, which names the real lossy step) or keep the precise Decimal in the response type; and set raw_text from the Decimal's own to_string() rather than the f64's. Confidence medium: static review only, types and data flow code-verified end-to-end, not runtime-exercised."
+      ]
+    },
+    {
+      "id": "code-review-api-handlers-llm-input-data-null-swallow",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "rust",
+      "evidence": [
+        "backend/servers/api-server/src/routes/ai/llm.rs:573 (and the identical pattern at L881) — `let input_data = serde_json::to_value(&req).unwrap_or_default();` then persists input_data as the `input_data` audit column of the generation-request record via llm_document_repo.create_generation_request(..., input_data.clone(), ...) (L574-584). This column is the durable record of exactly what the caller asked the LLM to generate (reproducibility / audit / billing reconciliation for lease_generation).",
+        "If serde_json::to_value(&req) ever returns Err (a Serialize impl can error — e.g. a map with non-string keys or a custom Serialize that fails), `.unwrap_or_default()` silently substitutes serde_json::Value::Null. The request record is still created and the (billed) LLM round-trip still runs, but the audit trail of the request payload is stored as Null with no tracing::error / no surfaced error — an irreproducible usage record that looks valid. The same swallow repeats at L881 for the second generation path (L654 and L1272 use the same idiom for result/metadata persistence).",
+        "Impact: low — to_value failure is rare for a plain request DTO, so this is an observability / audit-integrity gap rather than a crash or data-loss on the hot path. Landable backend-only fix: log-and-continue with a tracing::error on the Err arm (and/or persist a typed marker) instead of a bare unwrap_or_default(), so a serialization failure on the audit column is visible rather than silent. Confidence medium: static review only; the swallow path is code-verified but serialization was not made to fail at runtime."
+      ]
+    }
+  ]
+}

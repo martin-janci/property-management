@@ -32161,6 +32161,30 @@
       "merge_attempted_at": "2026-10-05T10:31:30Z"
     },
     {
+      "task_id": "code-review-reality-web-price-map-hardcoded-sk-i18n",
+      "branch": "auto-impl/code-review-reality-web-price-map-hardco-ab40478b",
+      "status": "failed",
+      "claimed_at": "2027-01-01T22:30:31Z",
+      "last_updated": "2027-01-01T22:40:46Z",
+      "status_changed_at": "2027-01-01T22:40:46Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=done specialist=nextjs-web note=already-fixed-in-dev by PR #4233 (cae603874); no diff; no-op duplicate",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
+    },
+    {
       "task_id": "code-review-reality-web-price-map-i18n-hardcoded",
       "branch": "auto-impl/code-review-reality-web-price-map-i18n-h-c7f3efae",
       "status": "failed",
@@ -32405,6 +32429,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-profile-page-mock-data",
+      "branch": "auto-impl/code-review-reality-web-profile-page-moc-029de21f",
+      "status": "failed",
+      "claimed_at": "2027-01-01T22:30:31Z",
+      "last_updated": "2027-01-01T22:40:46Z",
+      "status_changed_at": "2027-01-01T22:40:46Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=done specialist=nextjs-web note=already-fixed-on-dev by PR #3033 (37afaed05); no diff; no-op duplicate",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-reality-web-profile-pages-i18n-gap",
@@ -33027,6 +33075,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-realtor-profile-hardcoded-slovak",
+      "branch": "auto-impl/code-review-reality-web-realtor-profile-6ee1b29a",
+      "status": "failed",
+      "claimed_at": "2027-01-01T22:30:31Z",
+      "last_updated": "2027-01-01T22:40:46Z",
+      "status_changed_at": "2027-01-01T22:40:46Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=done specialist=nextjs-web note=already-resolved on dev by PR #3293 (f80a4e3c9); no diff; no-op duplicate",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null,
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-reality-web-realtor-profile-mock-data",
@@ -56939,5 +57011,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2027-01-01T21:07:32Z"
+  "archived_at": "2027-01-01T22:46:17Z"
 }
