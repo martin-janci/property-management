@@ -372,16 +372,17 @@ pub async fn sso_callback(
     // already completed the PM-OAuth redirect, so the SameSite attribute only
     // governs future requests originating from the reality-web SPA (same site).
     let session_cookie =
-        build_portal_session_cookie(&session_token, 7 * 24 * 60 * 60).map_err(|e| {
-            tracing::error!(error = e, "session token failed injection guard");
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(SsoError::new(
-                    "internal_error",
-                    "Failed to build session cookie",
-                )),
-            )
-        })?;
+        build_portal_session_cookie(&session_token, crate::state::PORTAL_SESSION_TTL_SECONDS)
+            .map_err(|e| {
+                tracing::error!(error = e, "session token failed injection guard");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(SsoError::new(
+                        "internal_error",
+                        "Failed to build session cookie",
+                    )),
+                )
+            })?;
     Ok((
         axum::response::AppendHeaders([
             (axum::http::header::SET_COOKIE, session_cookie),
