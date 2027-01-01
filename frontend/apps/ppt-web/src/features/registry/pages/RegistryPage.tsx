@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom';
 import { useToastOptional } from '../../../components';
 import { useConfirmDialog } from '../../../components/useConfirmDialog';
 import { PetRegistrationList } from '../components/PetRegistrationList';
+import { ReviewRegistrationModal } from '../components/ReviewRegistrationModal';
 import { VehicleRegistrationList } from '../components/VehicleRegistrationList';
 import { useRegistryApi } from '../hooks/useRegistry';
 
@@ -32,6 +33,16 @@ export function RegistryPage() {
   const showToast = useToastOptional()?.showToast;
   const { confirm, confirmDialog } = useConfirmDialog();
   const [activeTab, setActiveTab] = useState<'pets' | 'vehicles'>('pets');
+
+  // The pending-registration under review in the approve/reject modal, or null
+  // when the modal is closed. Opening it is how a manager reaches BOTH the
+  // approve and the reject (with reason) paths — see handle{Pet,Vehicle}Review
+  // and handleReviewSubmit below.
+  const [reviewTarget, setReviewTarget] = useState<{
+    type: 'pet' | 'vehicle';
+    id: string;
+    name: string;
+  } | null>(null);
 
   // Pet state
   const [petPage, setPetPage] = useState(1);
@@ -146,40 +157,16 @@ export function RegistryPage() {
   );
 
   const handlePetReview = useCallback(
-    async (id: string) => {
-      // Simple approval - in a real app, this would open a modal to approve/reject with reason
-      if (
-        await confirm({
-          message: t('registry.confirm.approvePet'),
-          confirmLabel: t('registry.confirm.approve'),
-          variant: 'default',
-        })
-      ) {
-        try {
-          await reviewPetMutation.mutateAsync({
-            id,
-            data: { approve: true },
-          });
-          showToast?.({
-            type: 'success',
-            title: t('registry.toast.petReviewed'),
-            message: t('registry.toast.petReviewedBody'),
-          });
-        } catch (error) {
-          // Keep the console trace for diagnostics, but always surface the
-          // failure via a persistent error toast (with the server's message
-          // when we have one) so a failed review can never look successful.
-          console.error('Failed to review pet registration:', error);
-          showToast?.({
-            type: 'error',
-            title: t('registry.toast.petReviewFailed'),
-            message:
-              error instanceof Error ? error.message : t('registry.toast.petReviewFailedBody'),
-          });
-        }
-      }
+    (id: string) => {
+      // Open the approve/reject modal rather than auto-approving. The modal
+      // surfaces both outcomes: approve, and reject with a mandatory reason
+      // (the backend's ReviewRegistrationRequest.rejectionReason). Previously
+      // this handler confirmed-and-approved with no reject path at all
+      // (code-review finding: registry review was Approve-only).
+      const reg = petsData?.items.find((p) => p.id === id);
+      setReviewTarget({ type: 'pet', id, name: reg?.name ?? '' });
     },
-    [reviewPetMutation, confirm, t, showToast]
+    [petsData]
   );
 
   const handlePetCreate = useCallback(() => {
@@ -249,45 +236,67 @@ export function RegistryPage() {
   );
 
   const handleVehicleReview = useCallback(
-    async (id: string) => {
-      // Simple approval - in a real app, this would open a modal to approve/reject with reason
-      if (
-        await confirm({
-          message: t('registry.confirm.approveVehicle'),
-          confirmLabel: t('registry.confirm.approve'),
-          variant: 'default',
-        })
-      ) {
-        try {
-          await reviewVehicleMutation.mutateAsync({
-            id,
-            data: { approve: true },
-          });
-          showToast?.({
-            type: 'success',
-            title: t('registry.toast.vehicleReviewed'),
-            message: t('registry.toast.vehicleReviewedBody'),
-          });
-        } catch (error) {
-          // Keep the console trace for diagnostics, but always surface the
-          // failure via a persistent error toast (with the server's message
-          // when we have one) so a failed review can never look successful.
-          console.error('Failed to review vehicle registration:', error);
-          showToast?.({
-            type: 'error',
-            title: t('registry.toast.vehicleReviewFailed'),
-            message:
-              error instanceof Error ? error.message : t('registry.toast.vehicleReviewFailedBody'),
-          });
-        }
-      }
+    (id: string) => {
+      // Open the approve/reject modal (see handlePetReview) instead of the old
+      // Approve-only confirm flow.
+      const reg = vehiclesData?.items.find((v) => v.id === id);
+      setReviewTarget({ type: 'vehicle', id, name: reg?.licensePlate ?? '' });
     },
-    [reviewVehicleMutation, confirm, t, showToast]
+    [vehiclesData]
   );
 
   const handleVehicleCreate = useCallback(() => {
     navigate('/registry/vehicles/new');
   }, [navigate]);
+
+  // Unified submit for the review modal: runs the right mutation with the
+  // chosen outcome. `approve=false` carries the mandatory rejectionReason the
+  // modal collects, so the reject path is wired end-to-end to the API.
+  const handleReviewSubmit = useCallback(
+    async (approve: boolean, rejectionReason?: string) => {
+      if (!reviewTarget) return;
+      const { type, id } = reviewTarget;
+      const mutation = type === 'pet' ? reviewPetMutation : reviewVehicleMutation;
+      const keys =
+        type === 'pet'
+          ? {
+              success: 'registry.toast.petReviewed',
+              successBody: 'registry.toast.petReviewedBody',
+              failed: 'registry.toast.petReviewFailed',
+              failedBody: 'registry.toast.petReviewFailedBody',
+            }
+          : {
+              success: 'registry.toast.vehicleReviewed',
+              successBody: 'registry.toast.vehicleReviewedBody',
+              failed: 'registry.toast.vehicleReviewFailed',
+              failedBody: 'registry.toast.vehicleReviewFailedBody',
+            };
+      try {
+        await mutation.mutateAsync({
+          id,
+          data: approve ? { approve: true } : { approve: false, rejectionReason },
+        });
+        showToast?.({
+          type: 'success',
+          title: t(keys.success),
+          message: t(keys.successBody),
+        });
+        setReviewTarget(null);
+      } catch (error) {
+        // Keep the console trace for diagnostics, but always surface the
+        // failure via a persistent error toast (with the server's message
+        // when we have one) so a failed review can never look successful. The
+        // modal stays open so the manager can retry.
+        console.error(`Failed to review ${type} registration:`, error);
+        showToast?.({
+          type: 'error',
+          title: t(keys.failed),
+          message: error instanceof Error ? error.message : t(keys.failedBody),
+        });
+      }
+    },
+    [reviewTarget, reviewPetMutation, reviewVehicleMutation, showToast, t]
+  );
 
   // Transform API response to component format
   const petListData = petsData
@@ -430,6 +439,18 @@ export function RegistryPage() {
           />
         )}
       </div>
+
+      {reviewTarget && (
+        <ReviewRegistrationModal
+          registrationType={reviewTarget.type}
+          registrationName={reviewTarget.name}
+          isOpen
+          onClose={() => setReviewTarget(null)}
+          onApprove={() => handleReviewSubmit(true)}
+          onReject={(reason) => handleReviewSubmit(false, reason)}
+          isSubmitting={reviewPetMutation.isPending || reviewVehicleMutation.isPending}
+        />
+      )}
       {confirmDialog}
     </div>
   );

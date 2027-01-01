@@ -3,12 +3,16 @@
 /**
  * RegistryPage destructive-action i18n regression guard.
  *
- * The four destructive handlers on `features/registry/pages/RegistryPage.tsx`
- * (handlePetDelete, handlePetReview, handleVehicleDelete, handleVehicleReview)
- * route every confirm prompt and every success/error toast through `t()`:
+ * The destructive handlers on `features/registry/pages/RegistryPage.tsx`
+ * (handlePetDelete, handleVehicleDelete) and the review submit handler
+ * (handleReviewSubmit) route their confirm prompts and every success/error
+ * toast through `t()`:
  *
- *   • `registry.confirm.*` — the confirm-dialog copy (added with the
- *     auth-context / review work, #3354).
+ *   • `registry.confirm.*` — the delete confirm-dialog copy (added with the
+ *     auth-context / review work, #3354). NOTE: the review (approve) path no
+ *     longer uses a confirm dialog — it moved to the ReviewRegistrationModal
+ *     (approve + reject-with-reason), so `registry.confirm.approve*` are no
+ *     longer read by RegistryPage and are not guarded here.
  *   • `registry.toast.*`   — the success + failure toast title/body pairs
  *     (added when the handlers started surfacing outcomes via toast, #3359).
  *
@@ -55,14 +59,14 @@ const TOAST_KEYS = [
   'vehicleReviewFailedBody',
 ] as const;
 
-/** Leaf keys the confirm prompts read, relative to `registry.confirm`. */
-const CONFIRM_KEYS = [
-  'approve',
-  'approvePet',
-  'approveVehicle',
-  'deletePet',
-  'deleteVehicle',
-] as const;
+/**
+ * Leaf keys the confirm prompts read, relative to `registry.confirm`.
+ *
+ * Only the delete confirms remain: the approve confirm (`approve` /
+ * `approvePet` / `approveVehicle`) was replaced by the ReviewRegistrationModal,
+ * so RegistryPage no longer reads those keys.
+ */
+const CONFIRM_KEYS = ['deletePet', 'deleteVehicle'] as const;
 
 const leaf = (bundle: Json, namespace: string, key: string): unknown => {
   const registry = bundle.registry as Json | undefined;
