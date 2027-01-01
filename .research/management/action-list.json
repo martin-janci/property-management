@@ -812,24 +812,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-accounting-invoice-native-confirm-i18n",
-      "action": "ppt web ui accounting invoice native confirm i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:34:21Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-contact-labels-in-api-client",
       "action": "ppt web ui contact labels in api client",
       "owner_role": "pm-tech-lead",
@@ -886,24 +868,6 @@
     {
       "id": "code-review-ppt-web-ui-emergency-untranslated-ui",
       "action": "ppt web ui emergency untranslated ui",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:34:21Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-error-pages-i18n",
-      "action": "ppt web ui error pages i18n",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",

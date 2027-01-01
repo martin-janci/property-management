@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2027-01-01T02:38:32Z",
+  "archived_at": "2027-01-01T08:40:42Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -19499,6 +19499,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-accounting-invoice-native-confirm-i18n",
+      "action": "ppt web ui accounting invoice native confirm i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T08:40:41Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T16:34:21Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T08:40:41Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-accounting-invoice-silent-fail",
       "action": "AccountingInvoiceManagementPage: create/delete mutations have no onError — silent invoice failures",
       "owner_role": "pm-backend",
@@ -21693,6 +21718,31 @@
         "pr": 4240,
         "at": "2026-12-20T22:26:09Z",
         "ran": "2026-12-30T16:28:05Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-error-pages-i18n",
+      "action": "ppt web ui error pages i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T08:40:41Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T16:34:21Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T08:40:41Z"
       }
     },
     {
