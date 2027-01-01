@@ -1937,3 +1937,48 @@ mod pm_api_client_retry_tests {
         );
     }
 }
+
+#[cfg(test)]
+mod portal_session_ttl_tests {
+    use super::{portal_session_ttl, PORTAL_SESSION_TTL_DAYS, PORTAL_SESSION_TTL_SECONDS};
+
+    /// Regression (code-review: reality-server session TTL duplicated): the
+    /// 7-day portal session lifetime used to be hard-coded independently in six
+    /// places — the session-row `expires_at` (`create_session`,
+    /// `create_mobile_session`, `refresh_session`), the session JWT `exp`, the
+    /// `/login` response `expires_at`, the `portal_session` cookie `Max-Age`,
+    /// and the SSO `expires_in` fields. They were only *coincidentally* equal,
+    /// so editing one could silently desync the rest. They now all derive from
+    /// [`PORTAL_SESSION_TTL_DAYS`]. This test pins that the shared
+    /// representations stay in lock-step and keep the original 7-day value.
+    ///
+    /// It references the consolidated API (`portal_session_ttl`,
+    /// `PORTAL_SESSION_TTL_SECONDS`), so it does not compile against the
+    /// pre-consolidation tree — the failing-before-fix proof for this dedup.
+    #[test]
+    fn all_representations_agree() {
+        // Const-evaluated so a drifting derivation breaks the build, not just
+        // the test run.
+        const {
+            assert!(
+                PORTAL_SESSION_TTL_SECONDS == PORTAL_SESSION_TTL_DAYS * 24 * 60 * 60,
+                "seconds constant must derive from the day constant",
+            );
+            assert!(
+                PORTAL_SESSION_TTL_DAYS == 7,
+                "portal session TTL must stay 7 days (behaviour unchanged)",
+            );
+            assert!(
+                PORTAL_SESSION_TTL_SECONDS == 604_800,
+                "7 days is 604_800 seconds",
+            );
+        }
+        // The chrono Duration helper agrees with the seconds constant, so the
+        // DB/JWT expiry path and the cookie/`expires_in` path can never drift.
+        assert_eq!(
+            portal_session_ttl().num_seconds(),
+            PORTAL_SESSION_TTL_SECONDS,
+            "chrono TTL must equal the seconds constant",
+        );
+    }
+}
