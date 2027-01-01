@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2027-01-01T20:33:03Z",
+  "archived_at": "2027-01-01T21:07:32Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -32213,6 +32213,24 @@
       }
     },
     {
+      "id": "code-review-reality-web-journal-card-i18n",
+      "action": "[DROPPED: stale finding — already fixed on dev by #3496/#3764/#4145; implementer confirmed no change warranted] reality web journal card i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
       "id": "code-review-reality-web-journal-mock-content-shipped",
       "action": "reality web journal mock content shipped",
       "owner_role": "pm-tech-lead",
@@ -32454,6 +32472,24 @@
         "merged_pr": 3197,
         "merged_at": "2026-10-31T04:28:27Z",
         "at": "2026-10-31T06:24:39Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-listing-edit-slovak-fallback",
+      "action": "[DROPPED: duplicate of #3203 listing-edit-i18n-sk (+#3741/#3793); implementer confirmed no hardcoded Slovak remains] reality web listing edit slovak fallback",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
       }
     },
     {

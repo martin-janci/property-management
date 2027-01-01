@@ -830,44 +830,8 @@
       }
     },
     {
-      "id": "code-review-reality-web-journal-card-i18n",
-      "action": "reality web journal card i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T10:48:57Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-web-layout-section-boundary-swallows-errors",
       "action": "reality web layout section boundary swallows errors",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T10:48:57Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-listing-edit-slovak-fallback",
-      "action": "reality web listing edit slovak fallback",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",

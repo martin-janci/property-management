@@ -31223,6 +31223,28 @@
       "owner_role": "pm-tech-lead"
     },
     {
+      "task_id": "code-review-reality-web-journal-card-i18n",
+      "branch": "auto-impl/code-review-reality-web-journal-card-i18-239e02d3",
+      "status": "failed",
+      "claimed_at": "2027-01-01T20:39:26Z",
+      "last_updated": "2027-01-01T21:07:15Z",
+      "status_changed_at": "2027-01-01T21:07:15Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=done specialist=nextjs-web note=stale finding already fixed on dev (journal ArticleCard data-driven; min-read suffix removed by #3496/#3764/#4145); no change warranted, no PR",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-journal-mock-content-shipped",
       "branch": "auto-impl/code-review-reality-web-journal-mock-con-fd6ae85a",
       "status": "merged",
@@ -31445,6 +31467,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-10-31T04:29:04Z"
+    },
+    {
+      "task_id": "code-review-reality-web-listing-edit-slovak-fallback",
+      "branch": "auto-impl/code-review-reality-web-listing-edit-slo-1d804f95",
+      "status": "failed",
+      "claimed_at": "2027-01-01T20:39:26Z",
+      "last_updated": "2027-01-01T21:07:15Z",
+      "status_changed_at": "2027-01-01T21:07:15Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=none status=blocked specialist=nextjs-web note=duplicate: listing-edit fully i18n across 6 locales by #3203 (+parity #3741, error copy #3793); no hardcoded Slovak remains; no-op, close as dup",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
     },
     {
       "task_id": "code-review-reality-web-listing-edit-slovak-i18n",
@@ -56895,5 +56939,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2027-01-01T20:31:10Z"
+  "archived_at": "2027-01-01T21:07:32Z"
 }
