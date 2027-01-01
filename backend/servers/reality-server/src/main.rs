@@ -476,10 +476,13 @@ async fn main() -> anyhow::Result<()> {
     let drainer_worker = services::SearchAlertDrainerWorker::with_transports(
         db.clone(),
         services::SearchAlertDrainerConfig::from_env(),
-        // SMTP when `SMTP_*` is set, otherwise the logging stub (alerts stay
-        // pending). Push has no reality-server adapter yet.
+        // Both channels are selected through their env-driven builder so the
+        // wiring is symmetric: email is SMTP when `SMTP_*` is set, otherwise the
+        // logging stub (alerts stay pending). Push has no reality-server adapter
+        // yet, so its builder returns the logging stub today — see
+        // `build_alert_push_transport` for the rationale and the real-adapter seam.
         services::email::build_alert_email_transport(),
-        std::sync::Arc::new(services::search_alert_drainer::LogPushTransport),
+        services::search_alert_drainer::build_alert_push_transport(),
     );
     let _drainer_worker_handle = drainer_worker.start();
 
