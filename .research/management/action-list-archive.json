@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2027-01-01T00:30:50Z",
+  "archived_at": "2027-01-01T02:38:32Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -23189,6 +23189,31 @@
         "merged_pr": 2917,
         "merged_at": "2026-09-01T18:32:29Z",
         "at": "2026-09-01T20:38:46Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-meters-windowopen-tabnab",
+      "action": "ppt web ui meters windowopen tabnab",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T02:38:13Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T02:38:13Z"
       }
     },
     {
@@ -57142,6 +57167,27 @@
       }
     },
     {
+      "id": "stalled-review-pr-3272-retry2",
+      "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle) [retry 2/2 of failed stalled-review-pr-3272]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=stalled-review-pr-3272 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z) | gc1-reconcile 2027-01-01T02:27:50Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T04:26:08Z",
+      "retry_of": "stalled-review-pr-3272",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T02:27:50Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-3276",
       "action": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle)",
       "owner_role": "pm-security",
@@ -57185,6 +57231,27 @@
       }
     },
     {
+      "id": "stalled-review-pr-3276-retry2",
+      "action": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle) [retry 2/2 of failed stalled-review-pr-3276]",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-31T06:27:25Z (retry_of=stalled-review-pr-3276 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z) | gc1-reconcile 2027-01-01T02:27:50Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T06:27:25Z",
+      "retry_of": "stalled-review-pr-3276",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T02:27:50Z"
+      }
+    },
+    {
       "id": "stalled-review-pr-3288",
       "action": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle)",
       "owner_role": "pm-security",
@@ -57225,6 +57292,27 @@
         "at": "2026-12-21T14:32:50Z",
         "reason": "stale-retry-already-resolved-on-dev",
         "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
+      }
+    },
+    {
+      "id": "stalled-review-pr-3288-retry2",
+      "action": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle) [retry 2/2 of failed stalled-review-pr-3288]",
+      "owner_role": "pm-security",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2026-12-31T06:27:25Z (retry_of=stalled-review-pr-3288 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z) | gc1-reconcile 2027-01-01T02:27:50Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T06:27:25Z",
+      "retry_of": "stalled-review-pr-3288",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T02:27:50Z"
       }
     },
     {

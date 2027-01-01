@@ -794,102 +794,6 @@
       "retry_round": 1
     },
     {
-      "id": "stalled-review-pr-3272-retry2",
-      "action": "stalled review: PR #3272 feat(epic-19) lease edit/renew/terminate, i18n (26d idle) [retry 2/2 of failed stalled-review-pr-3272]",
-      "owner_role": "pm-devops",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-31T04:26:08Z (retry_of=stalled-review-pr-3272 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T04:26:08Z",
-      "retry_of": "stalled-review-pr-3272",
-      "retry_round": 2
-    },
-    {
-      "id": "stalled-review-pr-3276-retry2",
-      "action": "stalled review: PR #3276 fix(ppt-web) hide manager actions from residents (26d idle) [retry 2/2 of failed stalled-review-pr-3276]",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-31T06:27:25Z (retry_of=stalled-review-pr-3276 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T06:27:25Z",
-      "retry_of": "stalled-review-pr-3276",
-      "retry_round": 2
-    },
-    {
-      "id": "stalled-review-pr-3288-retry2",
-      "action": "stalled review: PR #3288 fix(api-server) vote ballots ownership, scope reply parents (26d idle) [retry 2/2 of failed stalled-review-pr-3288]",
-      "owner_role": "pm-security",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2026-12-31T06:27:25Z (retry_of=stalled-review-pr-3288 reason=failed-no-pr cooldown_ok newest_failure=2026-12-23T20:38:57Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T06:27:25Z",
-      "retry_of": "stalled-review-pr-3288",
-      "retry_round": 2
-    },
-    {
-      "id": "code-review-api-handlers-rng-expect-panic",
-      "action": "api handlers rng expect panic",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d api-handlers score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:34:21Z",
-      "signal_ref": {
-        "segment": "api-handlers",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-api-default-export-stale-singleton",
-      "action": "ppt web core api default export stale singleton",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:34:21Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-core-iot-ws-no-backoff",
-      "action": "ppt web core iot ws no backoff",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-core score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:34:21Z",
-      "signal_ref": {
-        "segment": "ppt-web-core",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-core-ws-token-snapshot",
       "action": "ppt web core ws token snapshot",
       "owner_role": "pm-backend",
@@ -1076,24 +980,6 @@
     {
       "id": "code-review-ppt-web-ui-marketplace-pages-no-i18n",
       "action": "ppt web ui marketplace pages no i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T00:27:13Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-meters-windowopen-tabnab",
-      "action": "ppt web ui meters windowopen tabnab",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",

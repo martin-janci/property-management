@@ -1,27 +1,4 @@
 {
-  "assignments": [
-    {
-      "task_id": "code-review-api-handlers-rng-expect-panic",
-      "branch": "auto-impl/code-review-api-handlers-rng-expect-pani-96114a74",
-      "status": "review",
-      "claimed_at": "2027-01-01T00:30:15Z",
-      "last_updated": "2027-01-01T00:58:28Z",
-      "status_changed_at": "2027-01-01T00:56:18Z",
-      "pr_number": 4364,
-      "pr_url": "https://github.com/martin-janci/property-management/pull/4364",
-      "merged_at": null,
-      "specialist": "ppt-rust-backend",
-      "implementer_summary": "pr=4364 status=done specialist=ppt-rust-backend note=Fixed RNG panic in api-server TOTP backup-code gen: generate_random_code now fallible (try_fill_bytes -> TotpError, clean 500); regression test added; clippy+tests green. draft PR #4364.",
-      "reviewer_summary": "verdict=approve note=TOTP backup-code RNG made fallible; mirrors nonce pattern, no modulo bias, good regression test; posted as COMMENT (GitHub self-approve blocked, issue #3215)",
-      "last_reviewed_oid": "516112e80b3f6f6aaef3c7c60d5346bbc8464691",
-      "scope_drift": false,
-      "code_reuse_warn": null,
-      "empty_branch": null,
-      "rebase_attempts": 0,
-      "reclaim_attempts": 0,
-      "fix_rounds": 0,
-      "merge_attempted_at": null
-    }
-  ],
-  "generated": "2027-01-01T01:01:05Z"
+  "assignments": [],
+  "generated": "2027-01-01T02:38:45Z"
 }
