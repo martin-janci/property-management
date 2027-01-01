@@ -190,6 +190,6 @@ pub async fn validate_mobile_sso_token(
     Ok(Json(SessionResponse {
         session_token,
         user: user_info,
-        expires_in: 7 * 24 * 60 * 60, // 7 days
+        expires_in: crate::state::PORTAL_SESSION_TTL_SECONDS as u64,
     }))
 }

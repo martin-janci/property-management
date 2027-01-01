@@ -150,7 +150,7 @@ pub async fn exchange_pm_token(
         portal_role: portal_role.to_string(),
         permissions,
         pm_roles,
-        expires_in: 7 * 24 * 60 * 60, // 7 days
+        expires_in: crate::state::PORTAL_SESSION_TTL_SECONDS as u64,
     }))
 }
 

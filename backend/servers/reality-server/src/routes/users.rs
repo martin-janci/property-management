@@ -330,7 +330,7 @@ pub async fn login(
                 }
             };
 
-            let expires_at = chrono::Utc::now() + chrono::Duration::days(7);
+            let expires_at = chrono::Utc::now() + crate::state::portal_session_ttl();
 
             tracing::info!(user_id = %user.id, "User logged in");
 

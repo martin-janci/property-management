@@ -21,6 +21,23 @@ use db::{
 use crate::handlers::inquiries::InquiriesHandler;
 use crate::routes::sso::{OAuthTokens, PendingSsoSession, SessionInfo, SsoUserInfo};
 
+/// Portal session lifetime — the single source of truth for how long a portal
+/// session stays valid. Every representation of the TTL derives from this one
+/// value so they can never drift apart: the session-row `expires_at`, the
+/// session JWT `exp` claim, the `portal_session` cookie `Max-Age`, and the
+/// `expires_in` / `expires_at` fields reported to clients.
+pub const PORTAL_SESSION_TTL_DAYS: i64 = 7;
+
+/// [`PORTAL_SESSION_TTL_DAYS`] expressed in seconds — for the session cookie
+/// `Max-Age` and the OAuth-style `expires_in` response fields.
+pub const PORTAL_SESSION_TTL_SECONDS: i64 = PORTAL_SESSION_TTL_DAYS * 24 * 60 * 60;
+
+/// [`PORTAL_SESSION_TTL_DAYS`] as a [`chrono::Duration`], for computing the
+/// absolute expiry of a session (`Utc::now() + portal_session_ttl()`).
+pub fn portal_session_ttl() -> chrono::Duration {
+    chrono::Duration::days(PORTAL_SESSION_TTL_DAYS)
+}
+
 /// Application configuration.
 #[derive(Clone, Debug)]
 pub struct AppConfig {
@@ -302,7 +319,7 @@ impl SessionService {
     ) -> Result<String, anyhow::Error> {
         let session_token = self.generate_session_token(user_id)?;
         let token_hash = Self::hash_token(&session_token);
-        let expires_at = chrono::Utc::now() + chrono::Duration::days(7);
+        let expires_at = chrono::Utc::now() + portal_session_ttl();
 
         self.repo
             .create_session(user_id, &token_hash, expires_at)
@@ -319,7 +336,7 @@ impl SessionService {
     ) -> Result<String, anyhow::Error> {
         let session_token = self.generate_session_token(user_id)?;
         let token_hash = Self::hash_token(&session_token);
-        let expires_at = chrono::Utc::now() + chrono::Duration::days(7);
+        let expires_at = chrono::Utc::now() + portal_session_ttl();
 
         self.repo
             .create_session(user_id, &token_hash, expires_at)
@@ -369,7 +386,7 @@ impl SessionService {
     /// infrastructure failure is a [`SessionLookupError::Backend`] (`500`).
     pub async fn refresh_session(&self, token: &str) -> Result<SessionInfo, SessionLookupError> {
         let token_hash = Self::hash_token(token);
-        let new_expires_at = chrono::Utc::now() + chrono::Duration::days(7);
+        let new_expires_at = chrono::Utc::now() + portal_session_ttl();
 
         let session = self
             .repo
@@ -458,7 +475,7 @@ impl SessionService {
         let claims = Claims {
             sub: user_id.to_string(),
             kind: "public",
-            exp: (now + chrono::Duration::days(7)).timestamp(),
+            exp: (now + portal_session_ttl()).timestamp(),
             iat: now.timestamp(),
         };
 
