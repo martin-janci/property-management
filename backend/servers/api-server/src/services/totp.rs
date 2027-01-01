@@ -8,7 +8,6 @@ use argon2::{
     password_hash::{phc::PasswordHash, PasswordHasher, PasswordVerifier},
     Argon2,
 };
-use rand::RngExt;
 use thiserror::Error;
 use totp_rs::{Algorithm, Secret, TOTP};
 
@@ -301,7 +300,7 @@ impl TotpService {
         let mut hashed_codes = Vec::with_capacity(self.backup_code_count);
 
         for _ in 0..self.backup_code_count {
-            let code = self.generate_random_code();
+            let code = self.generate_random_code()?;
             let hashed = self.hash_backup_code(&code)?;
             plain_codes.push(code);
             hashed_codes.push(hashed);
@@ -418,15 +417,32 @@ impl TotpService {
     ///
     /// Uses OS CSPRNG directly; backup codes are shared secrets used to
     /// recover a TOTP-protected account.
-    fn generate_random_code(&self) -> String {
-        let mut rng = rand::rand_core::UnwrapErr(rand::rngs::SysRng);
+    ///
+    /// A failure of the OS CSPRNG must not panic the request task. The old
+    /// code drew each character through `rand_core::UnwrapErr(SysRng)`, which
+    /// panics (aborting the handler's task) if the OS CSPRNG errors. Instead
+    /// we fill the bytes via the fallible `try_fill_bytes` and map the error to
+    /// `TotpError`, so the calling MFA-enrollment handler returns a clean 500
+    /// rather than aborting. Mirrors the graceful `try_fill_bytes` handling
+    /// used for the AES-GCM nonce above.
+    fn generate_random_code(&self) -> Result<String, TotpError> {
+        use rand::TryRng;
+        let mut bytes = vec![0u8; self.backup_code_length];
+        rand::rngs::SysRng.try_fill_bytes(&mut bytes).map_err(|e| {
+            TotpError::SecretGenerationError(format!(
+                "secure RNG failed to generate backup code: {e}"
+            ))
+        })?;
 
-        (0..self.backup_code_length)
-            .map(|_| {
-                let idx = rng.random_range(0..BACKUP_CODE_CHARSET.len());
-                BACKUP_CODE_CHARSET[idx] as char
-            })
-            .collect()
+        // `BACKUP_CODE_CHARSET` has exactly 32 entries and 256 is an integer
+        // multiple of 32, so reducing each random byte modulo the charset
+        // length is an unbiased uniform index (no modulo bias).
+        debug_assert_eq!(256 % BACKUP_CODE_CHARSET.len(), 0);
+        let code = bytes
+            .iter()
+            .map(|b| BACKUP_CODE_CHARSET[(*b as usize) % BACKUP_CODE_CHARSET.len()] as char)
+            .collect();
+        Ok(code)
     }
 
     /// Hash a backup code using Argon2.
@@ -526,6 +542,30 @@ mod tests {
         for hash in &hashed {
             assert!(hash.starts_with("$argon2"));
         }
+    }
+
+    /// Regression (`code-review-api-handlers-rng-expect-panic`): backup-code
+    /// generation must thread an OS-CSPRNG failure through a `Result` rather
+    /// than abort the request task. The previous implementation drew each
+    /// character through `rand_core::UnwrapErr(SysRng)`, which *panics* the
+    /// running handler task if the OS CSPRNG errors. `generate_random_code`
+    /// must instead be fallible (`Result<String, TotpError>`); if it ever
+    /// reverts to an infallible `-> String` signature this test stops
+    /// compiling (the `?`-shaped binding below requires a `Result`).
+    #[test]
+    fn generate_random_code_is_fallible_not_panicking() {
+        let service = TotpService::test_default();
+        let code: Result<String, TotpError> = service.generate_random_code();
+        let code = code.expect("OS CSPRNG is available in the test environment");
+        assert_eq!(
+            code.len(),
+            service.backup_code_length,
+            "unexpected backup-code length: {code}"
+        );
+        assert!(
+            code.bytes().all(|b| BACKUP_CODE_CHARSET.contains(&b)),
+            "backup code drew a character outside the charset: {code}"
+        );
     }
 
     #[test]
