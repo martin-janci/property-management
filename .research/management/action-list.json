@@ -812,60 +812,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-contact-labels-in-api-client",
-      "action": "ppt web ui contact labels in api client",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=refactor)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:34:21Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "refactor",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-content-mod-window-location-nav",
-      "action": "ppt web ui content mod window location nav",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:34:21Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-create-rule-partial-cast",
-      "action": "ppt web ui create rule partial cast",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:34:21Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-emergency-untranslated-ui",
       "action": "ppt web ui emergency untranslated ui",
       "owner_role": "pm-backend",
@@ -894,70 +840,6 @@
       "dependency": null,
       "depends_on": [],
       "first_open_at": "2026-12-31T16:45:20Z"
-    },
-    {
-      "id": "code-review-reality-server-realtors-err-string-status-retry2",
-      "action": "[SUPERSEDED by PRs #3302,#3345] reality server realtors err string status [retry 2/2 of failed code-review-reality-server-realtors-err-string-status]",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2027-01-01T00:27:13Z (retry_of=code-review-reality-server-realtors-err-string-status reason=failed-no-pr cooldown_ok newest_failure=2026-12-24T16:41:51Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T00:27:13Z",
-      "retry_of": "code-review-reality-server-realtors-err-string-status",
-      "retry_round": 2
-    },
-    {
-      "id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04-retry2",
-      "action": "Verify sprint-status modules-under-watch counter reads 2/6 post-#3997 and that watch-backend-repositories-vote is marked done in development_status [retry 2/2 of failed pm-scrum-master-record-vote-split-counter-ack-2026-12-04]",
-      "owner_role": "pm-scrum-master",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-retry-remint 2027-01-01T00:27:13Z (retry_of=pm-scrum-master-record-vote-split-counter-ack-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-24T16:41:51Z)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T00:27:13Z",
-      "retry_of": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
-      "retry_round": 2
-    },
-    {
-      "id": "code-review-ppt-web-ui-facilities-bookings-hardcoded-toasts",
-      "action": "ppt web ui facilities bookings hardcoded toasts",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T00:27:13Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-marketplace-pages-no-i18n",
-      "action": "ppt web ui marketplace pages no i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T00:27:13Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
     },
     {
       "id": "code-review-ppt-web-ui-ocr-silent-fail",
@@ -1118,6 +1000,222 @@
         "segment": "reality-server",
         "score": 1,
         "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-server-mark-read-error-swallow",
+      "action": "reality server mark read error swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-server-session-ttl-dup",
+      "action": "reality server session ttl dup",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-server score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "refactor",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-server-token-cache-evict-arbitrary",
+      "action": "reality server token cache evict arbitrary",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-server score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-server-url-validator-dup",
+      "action": "reality server url validator dup",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-server score=1 vector=refactor)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-server",
+        "score": 1,
+        "vector": "refactor",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-agency-dashboard-local-formatnumber",
+      "action": "reality web agency dashboard local formatnumber",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-agencylistings-en-us-price",
+      "action": "reality web agencylistings en us price",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-categorycards-tolocalestring-no-locale",
+      "action": "reality web categorycards tolocalestring no locale",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-herosearch-hardcoded-city-i18n",
+      "action": "reality web herosearch hardcoded city i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-journal-card-i18n",
+      "action": "reality web journal card i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-layout-section-boundary-swallows-errors",
+      "action": "reality web layout section boundary swallows errors",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-listing-edit-slovak-fallback",
+      "action": "reality web listing edit slovak fallback",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-locale-pages-hardcoded-i18n",
+      "action": "reality web locale pages hardcoded i18n",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=i18n)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "i18n",
         "generated": ""
       }
     }

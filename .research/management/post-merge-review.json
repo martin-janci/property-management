@@ -1,9 +1,32 @@
 {
-  "generated": "2026-12-31T02:29:01Z",
+  "generated": "2027-01-01T10:40:28Z",
   "window": "14d",
   "base": "dev",
   "scope": null,
   "runs": [
+    {
+      "run_at": "2027-01-01T10:40:28Z",
+      "prs_scanned": 15,
+      "clean": [
+        4364,
+        4363,
+        4362,
+        4358,
+        4356,
+        4355,
+        4357,
+        4353,
+        4352,
+        4351,
+        4350,
+        4317,
+        4314,
+        4313,
+        4315
+      ],
+      "with_issues": [],
+      "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1). repo=martin-janci/property-management, window=14d (merged>=2026-12-18), base=dev, max_prs=15, labels=follow-up,from-merged-review. GitHub I/O via gh api REST only (gh porcelain + GraphQL 403'd); no Task fan-out tool available so reviewed inline. 27 in-window dev merges lacked post-merge-reviewed; reviewed the 15 most-recently-merged (cap=max_prs). ALL 15 CLEAN, 0 follow-ups. Backend: #4364 TOTP backup-code RNG made fallible (try_fill_bytes -> 500 instead of panicking the request task), unbiased modulo over 32-char charset, regression test; #4353 process-wide LazyLock<RwLock<HashMap>> compiled-regex cache for workflow Matches hot path, fail-closed on invalid/non-string pattern preserved, lock-poison recovery, 3 tests; #4351 structured WARN log on LLM retry-budget exhaustion (provider/retry_count/max_retries/final_status|final_error/outcome), tenant rides the span, hermetic mock-server tests. ppt-web: #4363 thread live getToken into WebSocket layer so a backoff/connectivity reconnect before a rotation re-render uses the current token (accessToken kept as reactivity signal), optional getter w/ snapshot fallback + test; #4358 drop 12 inline English defaultValue toast fallbacks in person-months route group + new all-six-locale key-parity + no-defaultValue source guard; #4356 test-only: 401->successful-refresh replay regression for AuthContext; #4357 test-only: extend route-group toast i18n guard to cover disputes.tsx (14 keys + source guard); #4317 hide dead TaxSummaryCard View-Full-Report/Export buttons when handler undefined (export not api-backed) + test. reality-web: #4352 add ErrorState+retry error branch to agency profile listings fetch (was falling through to empty-state) + test. mobile (RN): #4355 URL-decode deep-link path params (decodeURIComponent w/ raw fallback on malformed escape) + tests; #4315 proactive live-session token refresh on AppState foreground + periodic tick, single-flight ref prevents double refresh-token rotation, offline keeps session + tests; #4314 ApiError carries HTTP status + shared isPermanentClientError so report-fault surfaces a permanent 4xx as failure instead of false 'saved'/queue, 6-locale copy + tests; #4313 fix Apple Wallet passTypeIdentifier namespace pass.bit.two.three -> pass.three.two.bit.ppt.access (CLAUDE.md canonical) + regression pin. devops/hooks: #4362 route >128KiB assignment-id set through tempfile+--slurpfile in 4 dispatcher jq scripts to dodge MAX_ARG_STRLEN E2BIG + offline regression harness; #4350 branch-guard _dequote_token catches force-push wrapped in bash -c \"git push --force origin main\" (closes #4349) while keeping #4284 precision, +5 test cases. All 15 labeled post-merge-reviewed via gh api."
+    },
     {
       "run_at": "2026-12-31T02:29:01Z",
       "prs_scanned": 15,
@@ -483,58 +506,6 @@
         }
       ],
       "note": "GitHub writes available this run (prior 2026-12-05 run was write-blocked and left these 15 unlabeled); filed #4020 (reality-web ErrorState reuse, PRs 4004+3998) and #4021 (MoreMenu i18n, PR 3980); 12 clean."
-    },
-    {
-      "run_at": "2026-12-05T02:42:01Z",
-      "prs_scanned": 15,
-      "clean": [
-        4009,
-        4008,
-        4005,
-        4003,
-        3999,
-        3998,
-        3997,
-        3981,
-        3979,
-        3978,
-        3977,
-        3976,
-        3975
-      ],
-      "with_issues": [
-        {
-          "pr": 4004,
-          "issue": null,
-          "findings": 1,
-          "specialist": "nextjs-web",
-          "note": "reality-web import LoadError component copy-pasted verbatim (markup + styled-jsx + icon) from #3998 CrmConnection.tsx into FeedImport.tsx; consolidate into one shared component.",
-          "would_be_issue": {
-            "title": "Follow-up: consolidate duplicated reality-web import LoadError component (PR #4004)",
-            "labels": [
-              "follow-up",
-              "from-merged-review"
-            ],
-            "body": "## Context\nSpotted during post-merge review of PR #4004 (merged 2026-12-03), which surfaced an error state for the reality-web feed-import list \u2014 mirroring PR #3998 (CRM connections list error state).\n\n## Findings\n### better-approach / simplification \u2014 severity: low\nPR #4004 introduced `function LoadError({ onRetry })` in `frontend/apps/reality-web/src/components/import/FeedImport.tsx` as a verbatim copy of the `LoadError` component PR #3998 added to `frontend/apps/reality-web/src/components/import/CrmConnection.tsx`: identical SVG icon, identical `<div className=\"load-error\" role=\"alert\">` markup, and an identical ~45-line `<style jsx>` block. The only difference is the `useTranslations('import.feed')` vs `('import.crm')` namespace and the translation keys. Two divergent copies will drift (styling, a11y, retry wiring) as the import UI evolves.\n\n**Proposed improvement:**\nExtract a single shared `ImportLoadError` component (e.g. `frontend/apps/reality-web/src/components/import/ImportLoadError.tsx`) that takes `onRetry` plus the three resolved strings (title/text/retry) \u2014 or a `namespace` prop \u2014 and have both `CrmConnection` and `FeedImport` render it. Keeps one copy of the markup, styling and `role=\"alert\"` a11y contract. Existing per-component tests (CrmConnection.test.tsx, FeedImport.test.tsx) already assert the alert+retry behaviour and would continue to guard it.\n\n## Suggested specialist\nnextjs-web\n\n---\n_Would-be follow-up recorded by `ppt-review-merged` (GitHub write-blocked this run; file later)._"
-          }
-        },
-        {
-          "pr": 3980,
-          "issue": null,
-          "findings": 1,
-          "specialist": "react-native",
-          "note": "MoreMenu extracted from App.tsx still carries 10 hardcoded English MORE_ITEMS labels + 'More'/'Everything else available in the app.' header literals (not routed through t()); escapes the i18n lint gate because they live in a data array, not JSX.",
-          "would_be_issue": {
-            "title": "Follow-up: localize MoreMenu overflow-nav labels + header in mobile app shell (PR #3980)",
-            "labels": [
-              "follow-up",
-              "from-merged-review"
-            ],
-            "body": "## Context\nSpotted during post-merge review of PR #3980 (merged 2026-12-01), a behaviour-preserving churn refactor that extracted `NavButton` + `MoreMenu` verbatim from `frontend/apps/mobile/src/App.tsx` into `frontend/apps/mobile/src/components/`.\n\n## Findings\n### conventions / i18n \u2014 severity: low\nThe extracted `MoreMenu` (`frontend/apps/mobile/src/components/MoreMenu.tsx`) still ships hardcoded English user-facing strings: 10 of the 12 `MORE_ITEMS` rows use a literal `label` ('Notifications', 'Messages', 'Neighbours', 'Meters', 'Outages', 'News', 'Forms', 'Buildings', 'Leases', 'Profile') instead of a `labelKey`, and the header renders literal 'More' and 'Everything else available in the app.' Only `personMonths.title` and `scanner.title` go through `t()`. The refactor was correctly behaviour-preserving so it carried the gap forward (the PR docstring even flags it: \"Prefer `labelKey` for new rows\"). These escape the repo's `no-hardcoded-strings` biome/grit gate (flipped to `error` in #3994) because they sit in a data array / JSX header text the plugin does not flag \u2014 so CI will not catch them. Sibling PR #3978 localized comparable faults/messages strings the same week, leaving this nav visibly English-only in sk/cs/de/hu/pl.\n\n**Proposed improvement:**\nGive every `MORE_ITEMS` row a `labelKey` (e.g. `notifications.title`, `messages.title`, `neighbors.title`, `meters.title`, `outages.title`, `news.title`, `forms.title`, `buildings.title`, `leases.title`, `profile.title`), add the keys to all six `src/locales/*.json` bundles, and route the 'More' title + subtitle through `t()` too. Drop the optional `label` field once all rows use `labelKey`. Extend `MoreMenu.test.tsx` to assert each row resolves via i18n (renders the key under the global `t(key)=>key` mock) with no English literal, matching the FaultsListScreen/MessagesScreen i18n regression tests from #3978.\n\n## Suggested specialist\nreact-native\n\n---\n_Would-be follow-up recorded by `ppt-review-merged` (GitHub write-blocked this run; file later)._"
-          }
-        }
-      ],
-      "note": "Dispatcher Phase 2.5 post-merge review (DISPATCHER_OWNED_COMMIT=1). repo=martin-janci/property-management window=14d base=dev max_prs=15 label=follow-up,from-merged-review. GitHub REST-read-only this run: issues could NOT be created and PRs could NOT be labeled post-merge-reviewed \u2014 2 would-be follow-ups recorded as structured `would_be_issue` entries (PRs #4004, #3980) for later filing; the 15 reviewed PRs remain unlabeled on GitHub. Reviewed newest-merged-first; older unlabeled in-window PRs (<= #3974, #3957 and the 3944-3955 batch) roll to the next run under the max_prs cap."
     }
   ]
 }

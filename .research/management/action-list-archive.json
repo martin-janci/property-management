@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2027-01-01T08:40:42Z",
+  "archived_at": "2027-01-01T10:47:54Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -20842,6 +20842,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-contact-labels-in-api-client",
+      "action": "ppt web ui contact labels in api client",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=refactor) | gc1-reconcile 2027-01-01T10:47:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T16:34:21Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "refactor",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4365,
+        "merged_at": "2027-01-01T10:41:05Z",
+        "at": "2027-01-01T10:47:54Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-content-mod-overdue-noop",
       "action": "frontend/apps/ppt-web/src/features/compliance/pages/ContentModerationPage.tsx:198-202 — user-facing ",
       "owner_role": "pm-backend",
@@ -20914,6 +20939,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-content-mod-window-location-nav",
+      "action": "ppt web ui content mod window location nav",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T10:47:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T16:34:21Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T10:47:54Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-create-dispute-page-stub-submit",
       "action": "ppt-web CreateDisputePage.handleSubmit is a `setTimeout(1000)` stub — data silently discarded; orphaned trap re-exported from feature barrel",
       "owner_role": "pm-backend",
@@ -20935,6 +20985,31 @@
         "merged_pr": 2877,
         "merged_at": "2026-08-30T02:35:22Z",
         "at": "2026-08-30T02:36:47Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-create-rule-partial-cast",
+      "action": "ppt web ui create rule partial cast",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T10:47:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T16:34:21Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T10:47:54Z"
       }
     },
     {
@@ -21927,6 +22002,31 @@
         "vector": "bug"
       },
       "last_updated": "2026-08-22T10:24:03Z"
+    },
+    {
+      "id": "code-review-ppt-web-ui-facilities-bookings-hardcoded-toasts",
+      "action": "ppt web ui facilities bookings hardcoded toasts",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T10:47:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T10:47:54Z"
+      }
     },
     {
       "id": "code-review-ppt-web-ui-facilities-fetch-no-error-ui",
@@ -23165,6 +23265,31 @@
         "merged_pr": 3347,
         "merged_at": "2026-11-06T12:35:36Z",
         "at": "2026-11-06T14:25:26Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-marketplace-pages-no-i18n",
+      "action": "ppt web ui marketplace pages no i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T10:47:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T10:47:54Z"
       }
     },
     {
@@ -28189,6 +28314,20 @@
       "retry_of": "code-review-reality-server-realtors-err-string-status",
       "retry_round": 1,
       "dropped_evidence": "dispatcher backlog-honesty 2026-12-14T14:35:22Z: action annotated already-on-dev/stale/superseded/dup — no remaining work"
+    },
+    {
+      "id": "code-review-reality-server-realtors-err-string-status-retry2",
+      "action": "[GHOST-RETRY-DROP: superseded by merged PRs #3302,#3345; retry-remint #4281 regression] [SUPERSEDED by PRs #3302,#3345] reality server realtors err string status [retry 2/2 of failed code-review-reality-server-realtors-err-string-status]",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2027-01-01T00:27:13Z (retry_of=code-review-reality-server-realtors-err-string-status reason=failed-no-pr cooldown_ok newest_failure=2026-12-24T16:41:51Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "retry_of": "code-review-reality-server-realtors-err-string-status",
+      "retry_round": 2
     },
     {
       "id": "code-review-reality-server-record-view-no-check",
@@ -51527,6 +51666,27 @@
         "at": "2026-12-21T14:32:50Z",
         "reason": "stale-retry-already-resolved-on-dev",
         "run": "ppt-research-dispatcher 2026-12-21T14:20Z"
+      }
+    },
+    {
+      "id": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04-retry2",
+      "action": "Verify sprint-status modules-under-watch counter reads 2/6 post-#3997 and that watch-backend-repositories-vote is marked done in development_status [retry 2/2 of failed pm-scrum-master-record-vote-split-counter-ack-2026-12-04]",
+      "owner_role": "pm-scrum-master",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-retry-remint 2027-01-01T00:27:13Z (retry_of=pm-scrum-master-record-vote-split-counter-ack-2026-12-04 reason=failed-no-pr cooldown_ok newest_failure=2026-12-24T16:41:51Z) | gc1-reconcile 2027-01-01T10:47:54Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "retry_of": "pm-scrum-master-record-vote-split-counter-ack-2026-12-04",
+      "retry_round": 2,
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T10:47:54Z"
       }
     },
     {
