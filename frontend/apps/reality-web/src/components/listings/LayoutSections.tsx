@@ -64,8 +64,11 @@ class SectionBoundary extends Component<{ children: ReactNode }, BoundaryState> 
     return { hasError: true };
   }
 
-  componentDidCatch(_error: Error, _info: ErrorInfo) {
-    // Intentionally swallowed — console.error suppressed by tests
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    // Surface the failure so a crashing section is visible in logs/observability
+    // instead of being silently masked by the <Placeholder /> fallback. Sibling
+    // isolation (render-the-fallback) is intentional; swallowing the error is not.
+    console.error('reality-web layout section boundary caught:', error, info.componentStack);
   }
 
   render() {
