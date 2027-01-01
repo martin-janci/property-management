@@ -16,9 +16,51 @@
 //! server-side, only echoed to a browser. Prior to this module the identical
 //! check was copy-pasted into `routes::agency_branding`, `routes::users` and
 //! `routes::reports`; keep the single copy here.
+//!
+//! The low-level "parse a string and reject any non-`http(s)` scheme" step is
+//! factored into [`parse_http_or_https_url`], shared with the SSO
+//! open-redirect guard in `routes::sso::redirect` (which layers its own
+//! allowlist/origin policy on top). That guard previously re-implemented the
+//! same `url::Url::parse` + scheme match inline.
 
 /// Maximum accepted length (in characters) of an image/link URL field.
 pub const MAX_IMAGE_OR_LINK_URL_LEN: usize = 2048;
+
+/// Why [`parse_http_or_https_url`] rejected a string.
+///
+/// The variants carry the underlying detail (parse error / rejected scheme) so
+/// each call site can keep mapping them to its *own* caller-facing message:
+/// consolidating the parse-then-scheme logic here must not change any existing
+/// error string. The image/link XSS check collapses both into generic,
+/// non-reflecting messages (`"Invalid URL"` / `"URL scheme must be http or
+/// https"`); the SSO open-redirect guard discloses the detail into a
+/// server-side log (`"invalid URL: <ParseError>"` / `"scheme '<s>' not
+/// allowed"`).
+#[derive(Debug)]
+pub enum UrlSchemeError {
+    /// The string could not be parsed as a URL.
+    Parse(url::ParseError),
+    /// The URL parsed but its scheme is neither `http` nor `https`. Carries the
+    /// rejected scheme for callers that name it.
+    BadScheme(String),
+}
+
+/// Parse `s` as a URL and confirm its scheme is `http` or `https`, returning
+/// the parsed [`url::Url`].
+///
+/// This is the single implementation of the "parse then gate on an http(s)
+/// scheme" step shared by [`validate_image_or_link_url`] (image/link XSS
+/// hygiene) and the SSO open-redirect guard in `routes::sso::redirect`. Each
+/// caller layers its own length / allowlist / origin policy and its own
+/// caller-facing error messages on top of the [`UrlSchemeError`] returned here,
+/// so both behave exactly as they did before this was factored out.
+pub fn parse_http_or_https_url(s: &str) -> Result<url::Url, UrlSchemeError> {
+    let parsed = url::Url::parse(s).map_err(UrlSchemeError::Parse)?;
+    match parsed.scheme() {
+        "https" | "http" => Ok(parsed),
+        other => Err(UrlSchemeError::BadScheme(other.to_string())),
+    }
+}
 
 /// Validate a user-supplied URL that will be rendered in `<img src=>` /
 /// `<a href=>` on the frontend.
@@ -34,10 +76,13 @@ pub fn validate_image_or_link_url(s: &str) -> Result<(), String> {
             MAX_IMAGE_OR_LINK_URL_LEN
         ));
     }
-    let parsed = url::Url::parse(s).map_err(|_| "Invalid URL".to_string())?;
-    match parsed.scheme() {
-        "https" | "http" => Ok(()),
-        _ => Err("URL scheme must be http or https".to_string()),
+    // Reuse the shared parse-then-scheme gate, collapsing its typed error into
+    // the generic, non-reflecting messages this XSS check has always returned
+    // (the error string must never echo the rejected URL back).
+    match parse_http_or_https_url(s) {
+        Ok(_) => Ok(()),
+        Err(UrlSchemeError::Parse(_)) => Err("Invalid URL".to_string()),
+        Err(UrlSchemeError::BadScheme(_)) => Err("URL scheme must be http or https".to_string()),
     }
 }
 
@@ -76,6 +121,42 @@ pub fn check_optional_image_or_link_url_field(
 mod tests {
     use super::*;
     use axum::http::StatusCode;
+
+    #[test]
+    fn parse_http_or_https_accepts_both_schemes() {
+        assert_eq!(
+            parse_http_or_https_url("https://example.com/x")
+                .unwrap()
+                .scheme(),
+            "https"
+        );
+        assert_eq!(
+            parse_http_or_https_url("http://localhost:3000/x")
+                .unwrap()
+                .scheme(),
+            "http"
+        );
+    }
+
+    #[test]
+    fn parse_http_or_https_rejects_other_schemes_naming_the_scheme() {
+        match parse_http_or_https_url("javascript:alert(1)") {
+            Err(UrlSchemeError::BadScheme(s)) => assert_eq!(s, "javascript"),
+            other => panic!("expected BadScheme, got {other:?}"),
+        }
+        match parse_http_or_https_url("file:///etc/passwd") {
+            Err(UrlSchemeError::BadScheme(s)) => assert_eq!(s, "file"),
+            other => panic!("expected BadScheme, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn parse_http_or_https_reports_parse_errors() {
+        assert!(matches!(
+            parse_http_or_https_url("not a url"),
+            Err(UrlSchemeError::Parse(_))
+        ));
+    }
 
     #[test]
     fn accepts_https_url() {

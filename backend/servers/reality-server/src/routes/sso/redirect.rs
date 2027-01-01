@@ -75,12 +75,18 @@ pub(super) fn check_redirect_uri_allowed(
         return Ok(());
     }
 
-    let parsed = url::Url::parse(&normalized).map_err(|e| format!("invalid URL: {}", e))?;
-    // Only http(s) — block javascript:, data:, file:, etc.
-    match parsed.scheme() {
-        "http" | "https" => {}
-        other => return Err(format!("scheme '{}' not allowed", other)),
-    }
+    // Parse + gate on an http(s) scheme via the shared helper (blocks
+    // javascript:, data:, file:, etc.), mapping its typed error back to the
+    // exact reason strings this guard has always surfaced server-side.
+    let parsed = match crate::util::url::parse_http_or_https_url(&normalized) {
+        Ok(parsed) => parsed,
+        Err(crate::util::url::UrlSchemeError::Parse(e)) => {
+            return Err(format!("invalid URL: {}", e))
+        }
+        Err(crate::util::url::UrlSchemeError::BadScheme(other)) => {
+            return Err(format!("scheme '{}' not allowed", other))
+        }
+    };
     let host = parsed
         .host_str()
         .ok_or_else(|| "URL has no host".to_string())?;
