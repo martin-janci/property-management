@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2027-01-01T10:47:54Z",
+  "archived_at": "2027-01-01T14:33:41Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -20594,6 +20594,25 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-compliance-cards-en-gb-date-locale",
+      "action": "Compliance cards hardcode toLocaleDateString('en-GB') instead of the active i18n locale: frontend/apps/ppt-web/src/features/compliance/components/EddRecordCard.tsx:65 and ModerationCaseCard.tsx:171. Format dates with the active i18n.language (sk/cs/de/en). Surfaced as a residual during code-review-ppt-web-ui-compliance-hardcoded-i18n (that finding was already fixed on dev; this was out of its scope).",
+      "owner_role": "pm-frontend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-implementer-residual 2026-12-31T16:45:20Z (from code-review-ppt-web-ui-compliance-hardcoded-i18n) | gc1-reconcile 2027-01-01T14:28:38Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T16:45:20Z",
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4366,
+        "merged_at": "2027-01-01T12:39:17Z",
+        "at": "2027-01-01T14:28:38Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-compliance-hardcoded-i18n",
       "action": "[RESOLVED: stale finding, already fixed on dev] ppt web ui compliance hardcoded i18n",
       "owner_role": "pm-backend",
@@ -21768,6 +21787,31 @@
         "merged_pr": 2913,
         "merged_at": "2026-09-01T14:34:21Z",
         "at": "2026-09-01T20:38:46Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-emergency-untranslated-ui",
+      "action": "ppt web ui emergency untranslated ui",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T14:28:38Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2026-12-31T16:34:21Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T14:28:38Z"
       }
     },
     {
@@ -23878,6 +23922,31 @@
       }
     },
     {
+      "id": "code-review-ppt-web-ui-offlineindicator-i18n-gap",
+      "action": "ppt web ui offlineindicator i18n gap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T14:28:38Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T14:28:38Z"
+      }
+    },
+    {
       "id": "code-review-ppt-web-ui-outages-page-swallows-query-error",
       "action": "ppt web ui outages page swallows query error",
       "owner_role": "pm-backend",
@@ -24429,6 +24498,31 @@
         "commit": "2ef5672fdc073e6f68ea07aedfeaf07c758e660d",
         "subject": "code-review-ppt-web-ui-protectedroute-i18n: i18n ProtectedRoute strings (#2737)",
         "at": "2026-08-12T06:06:45Z"
+      }
+    },
+    {
+      "id": "code-review-ppt-web-ui-protectedroute-i18n-gap",
+      "action": "ppt web ui protectedroute i18n gap",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug) | gc1-reconcile 2027-01-01T14:28:38Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T00:27:13Z",
+      "signal_ref": {
+        "segment": "ppt-web-ui",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-01T14:28:38Z"
       }
     },
     {

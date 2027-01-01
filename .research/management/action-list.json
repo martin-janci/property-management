@@ -812,36 +812,6 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-emergency-untranslated-ui",
-      "action": "ppt web ui emergency untranslated ui",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2026-12-31T16:34:21Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:34:21Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-compliance-cards-en-gb-date-locale",
-      "action": "Compliance cards hardcode toLocaleDateString('en-GB') instead of the active i18n locale: frontend/apps/ppt-web/src/features/compliance/components/EddRecordCard.tsx:65 and ModerationCaseCard.tsx:171. Format dates with the active i18n.language (sk/cs/de/en). Surfaced as a residual during code-review-ppt-web-ui-compliance-hardcoded-i18n (that finding was already fixed on dev; this was out of its scope).",
-      "owner_role": "pm-frontend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-implementer-residual 2026-12-31T16:45:20Z (from code-review-ppt-web-ui-compliance-hardcoded-i18n)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2026-12-31T16:45:20Z"
-    },
-    {
       "id": "code-review-ppt-web-ui-ocr-silent-fail",
       "action": "ppt web ui ocr silent fail",
       "owner_role": "pm-backend",
@@ -860,44 +830,8 @@
       }
     },
     {
-      "id": "code-review-ppt-web-ui-offlineindicator-i18n-gap",
-      "action": "ppt web ui offlineindicator i18n gap",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T00:27:13Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-ppt-web-ui-portfolio-perf-no-i18n",
       "action": "ppt web ui portfolio perf no i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T00:27:13Z (tier1d ppt-web-ui score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T00:27:13Z",
-      "signal_ref": {
-        "segment": "ppt-web-ui",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-ppt-web-ui-protectedroute-i18n-gap",
-      "action": "ppt web ui protectedroute i18n gap",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",
@@ -1216,6 +1150,114 @@
         "segment": "reality-web",
         "score": 1,
         "vector": "i18n",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-photogallery-index-oob",
+      "action": "reality web photogallery index oob",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-price-map-hardcoded-sk-i18n",
+      "action": "reality web price map hardcoded sk i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-profile-page-mock-data",
+      "action": "reality web profile page mock data",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-profile-hardcoded-slovak",
+      "action": "reality web realtor profile hardcoded slovak",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-sell-price-nan",
+      "action": "reality web sell price nan",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      }
+    },
+    {
+      "id": "code-review-reality-web-sso-callback-i18n",
+      "action": "reality web sso callback i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
         "generated": ""
       }
     }
