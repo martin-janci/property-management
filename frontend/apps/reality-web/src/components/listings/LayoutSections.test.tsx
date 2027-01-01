@@ -119,6 +119,30 @@ describe('LayoutSections', () => {
     err.mockRestore();
   });
 
+  it('surfaces a crashing section error instead of silently swallowing it', () => {
+    // Regression guard: the SectionBoundary must not swallow the caught error.
+    // It renders a <Placeholder /> fallback (intentional sibling isolation) AND
+    // logs the underlying error so the failure is observable in logs. Matching
+    // on the boundary's own prefix keeps this independent of React's internal
+    // error-boundary logging.
+    const err = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <LayoutSections
+        registry={registry}
+        layout={layoutOf([{ type: 'boom.v1', presentation: 'visible' }])}
+        listing={dummyListing}
+      />
+    );
+    const boundaryLogs = err.mock.calls.filter((c) =>
+      String(c[0]).includes('reality-web layout section boundary caught:')
+    );
+    expect(boundaryLogs).toHaveLength(1);
+    // The actual Error object is forwarded, not discarded.
+    expect(boundaryLogs[0][1]).toBeInstanceOf(Error);
+    expect((boundaryLogs[0][1] as Error).message).toBe('section crash');
+    err.mockRestore();
+  });
+
   // -------------------------------------------------------------------------
   // data-layout-section tagging
   // -------------------------------------------------------------------------
