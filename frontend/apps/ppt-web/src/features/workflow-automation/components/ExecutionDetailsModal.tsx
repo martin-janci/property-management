@@ -5,9 +5,23 @@
  * Part of Story 43.3: Execution Monitoring.
  */
 
-import type { ExecutionLog } from '@ppt/api-client';
+import type { ExecutionLog, TriggerType } from '@ppt/api-client';
 import { useTranslation } from 'react-i18next';
 import { getActiveLocale } from '../../../lib/locale';
+
+/**
+ * Map an execution's trigger type to its `automation.execution.*` i18n key.
+ * Mirrors `ExecutionLogItem` so the modal and the list row label a trigger
+ * identically — instead of the old `triggerType.replace('_', ' ')` string
+ * surgery, which rendered an English-only (and, for multi-word enum values,
+ * mangled) label to every locale.
+ */
+const TRIGGER_TYPE_LABEL_KEY: Record<TriggerType, string> = {
+  time_based: 'automation.execution.scheduled',
+  event_based: 'automation.execution.event',
+  manual: 'automation.execution.manual',
+  condition_based: 'automation.execution.condition',
+};
 
 interface ExecutionDetailsModalProps {
   log: ExecutionLog;
@@ -144,8 +158,8 @@ export function ExecutionDetailsModal({ log, onClose }: ExecutionDetailsModalPro
                 <p className="text-xs text-gray-500 uppercase font-medium">
                   {t('automation.execution.triggerCol')}
                 </p>
-                <p className="text-sm font-medium text-gray-900 mt-1 capitalize">
-                  {log.triggerType.replace('_', ' ')}
+                <p className="text-sm font-medium text-gray-900 mt-1">
+                  {t(TRIGGER_TYPE_LABEL_KEY[log.triggerType] ?? 'automation.execution.condition')}
                 </p>
               </div>
             )}

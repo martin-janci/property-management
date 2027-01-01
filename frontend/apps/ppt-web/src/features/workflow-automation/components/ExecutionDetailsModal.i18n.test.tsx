@@ -125,7 +125,9 @@ describe('ExecutionDetailsModal trigger-type label — non-English regression gu
       for (const triggerType of TRIGGERS) {
         it(`renders the localized ${triggerType} label, never the English literal`, () => {
           const { container } = renderModal(lng, triggerType);
-          expect(container.textContent).toContain(EXEC_STRINGS[lng][TRIGGER_LABEL_LEAF[triggerType]]);
+          expect(container.textContent).toContain(
+            EXEC_STRINGS[lng][TRIGGER_LABEL_LEAF[triggerType]]
+          );
           for (const raw of ENGLISH_RAW_TRIGGERS) {
             expect(container.textContent).not.toContain(raw);
           }
