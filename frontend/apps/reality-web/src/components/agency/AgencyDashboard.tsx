@@ -14,8 +14,9 @@ import {
   useRealtors,
 } from '@ppt/reality-api-client';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
+import { formatNumber } from '@/lib/format';
 import {
   AgencyLoadError,
   isNotFoundError,
@@ -417,6 +418,7 @@ export function AgencyDashboard() {
 
 function StatsCards({ stats }: { stats: AgencyStats }) {
   const t = useTranslations('agency');
+  const locale = useLocale();
   const cards = [
     {
       label: t('statActiveListings'),
@@ -439,7 +441,14 @@ function StatsCards({ stats }: { stats: AgencyStats }) {
     },
     {
       label: t('statTotalViews'),
-      value: formatNumber(stats.totalViews),
+      // Compact ("1.5K"/"1.5M"), but routed through the active next-intl
+      // locale so the grouping/decimal separator and the compact suffix
+      // follow the visitor's locale (de: "1,5 Mio.", sk: "1,5 mil.") instead
+      // of the hardcoded en-style point the old local helper emitted.
+      value: formatNumber(stats.totalViews, locale, {
+        notation: 'compact',
+        maximumFractionDigits: 1,
+      }),
       icon: (
         <svg
           width="20"
@@ -924,10 +933,4 @@ function StatsCardsSkeleton() {
       `}</style>
     </div>
   );
-}
-
-function formatNumber(num: number): string {
-  if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
-  if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
-  return num.toString();
 }
