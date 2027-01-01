@@ -29436,6 +29436,28 @@
       "reviewer_summary": null
     },
     {
+      "task_id": "code-review-reality-web-agencylistings-en-us-price",
+      "branch": "auto-impl/code-review-reality-web-agencylistings-e-3f08649d",
+      "status": "failed",
+      "claimed_at": "2027-01-01T16:40:36Z",
+      "last_updated": "2027-01-01T17:29:55Z",
+      "status_changed_at": "2027-01-01T17:29:55Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": "pr=none status=done specialist=nextjs-web note=already-resolved on dev (AgencyListings uses useLocale+formatPrice/formatDate, fixed #3140/#3381); no PR opened",
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-agent-contact-no-persist",
       "branch": "auto-impl/code-review-reality-web-agent-contact-no-e4dd0e2a",
       "status": "merged",
@@ -56763,5 +56785,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2027-01-01T16:40:07Z"
+  "archived_at": "2027-01-01T17:30:03Z"
 }
