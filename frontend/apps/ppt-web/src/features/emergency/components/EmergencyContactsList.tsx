@@ -5,9 +5,9 @@
  */
 
 import type { EmergencyContact } from '@ppt/api-client';
-import { CONTACT_TYPE_LABELS } from '@ppt/api-client';
 import type React from 'react';
 import { useTranslation } from 'react-i18next';
+import { contactTypeLabelKey, isKnownContactType } from '../contactTypes';
 import { EmergencyContactCard } from './EmergencyContactCard';
 
 export interface EmergencyContactsListProps {
@@ -26,10 +26,8 @@ export const EmergencyContactsList: React.FC<EmergencyContactsListProps> = ({
   groupByType = true,
 }) => {
   const { t } = useTranslation();
-  const typeLabelOf = (type: string) => {
-    const english = CONTACT_TYPE_LABELS[type as keyof typeof CONTACT_TYPE_LABELS];
-    return english ? t(`emergency.contactTypes.${type}`, { defaultValue: english }) : type;
-  };
+  const typeLabelOf = (type: string) =>
+    isKnownContactType(type) ? t(contactTypeLabelKey(type)) : type;
 
   if (contacts.length === 0) {
     return (
