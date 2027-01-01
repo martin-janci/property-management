@@ -388,6 +388,16 @@ export function DocumentDetail({ documentId }: DocumentDetailProps) {
               onReprocess={() => reprocessOcr.mutate(doc.id)}
               isReprocessing={reprocessOcr.isPending}
             />
+            {/* Reprocess is fired with `.mutate` (fire-and-forget): on failure
+                the rejection is recorded on the mutation but nothing in the UI
+                reacted to it, so a failed retry looked like a no-op to the
+                user. Surface the failure inline, matching the sibling
+                DocumentSummary's `error-message` pattern. */}
+            {reprocessOcr.isError && (
+              <p className="error-message ocr-reprocess-error" role="alert">
+                {t('ocrStatus.reprocessFailed')}
+              </p>
+            )}
           </div>
         )}
 
@@ -545,6 +555,12 @@ const detailStyles = `
   .error-message {
     color: var(--ppt-color-danger);
     margin-bottom: 1rem;
+  }
+
+  .ocr-reprocess-error {
+    margin-top: 0.5rem;
+    margin-bottom: 0;
+    font-size: 0.8125rem;
   }
 
   .retry-btn {

@@ -4962,6 +4962,7 @@
     "extractingText": "Extrahuje se text z dokumentu... Může to chvíli trvat.",
     "textExtractedOn": "Text extrahován {{date}}",
     "processingFailed": "Zpracování OCR selhalo. Dokument může být nepodporovaný nebo poškozený.",
+    "reprocessFailed": "Nepodařilo se spustit opakované zpracování OCR. Zkuste to znovu.",
     "clickRetry": "Klikněte na „Opakovat“ pro nový pokus.",
     "queuedForExtraction": "Dokument je zařazen k extrakci textu."
   },

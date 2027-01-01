@@ -5104,6 +5104,7 @@
     "extractingText": "Text wird aus dem Dokument extrahiert... Dies kann einen Moment dauern.",
     "textExtractedOn": "Text extrahiert am {{date}}",
     "processingFailed": "OCR-Verarbeitung fehlgeschlagen. Das Dokument wird möglicherweise nicht unterstützt oder ist beschädigt.",
+    "reprocessFailed": "Die erneute OCR-Verarbeitung konnte nicht gestartet werden. Bitte versuchen Sie es erneut.",
     "clickRetry": "Klicken Sie auf „Wiederholen“, um es erneut zu versuchen.",
     "queuedForExtraction": "Das Dokument ist für die Textextraktion eingereiht."
   },
