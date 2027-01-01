@@ -7,9 +7,10 @@
 'use client';
 
 import { useCategoryCounts } from '@ppt/reality-api-client';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import type { ReactElement } from 'react';
 import { Link } from '../../i18n/routing';
+import { formatNumber } from '../../lib/format';
 import { ErrorState } from '../states';
 
 const categoryIcons: Record<string, ReactElement> = {
@@ -119,6 +120,7 @@ const defaultIcon = (
 
 export function CategoryCards() {
   const t = useTranslations('home');
+  const locale = useLocale();
   const { data: categories, isLoading, error, refetch } = useCategoryCounts();
 
   if (isLoading) {
@@ -228,7 +230,7 @@ export function CategoryCards() {
               <div className="icon">{categoryIcons[category.type] || defaultIcon}</div>
               <h3 className="label">{category.label}</h3>
               <p className="count">
-                {t('listingsCount', { count: category.count.toLocaleString() })}
+                {t('listingsCount', { count: formatNumber(category.count, locale) })}
               </p>
             </Link>
           ))}
