@@ -29751,6 +29751,28 @@
       "merge_attempted_at": "2026-09-27T14:30:58Z"
     },
     {
+      "task_id": "code-review-reality-web-categorycards-tolocalestring-no-locale",
+      "branch": "auto-impl/code-review-reality-web-categorycards-to-ce869533",
+      "status": "merged",
+      "claimed_at": "2027-01-01T16:40:36Z",
+      "last_updated": "2027-01-01T18:34:48Z",
+      "status_changed_at": "2027-01-01T18:34:48Z",
+      "pr_number": 4372,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4372",
+      "merged_at": "2027-01-01T18:31:51Z",
+      "specialist": null,
+      "implementer_summary": "pr=4372 status=done specialist=nextjs-web scope_drift=false note=CategoryCards count now formatNumber(count,useLocale()); biome+typecheck clean, 832 tests; IG3 split proven",
+      "reviewer_summary": "verdict=approve head_oid=ba243439a16e9d5e034bdfae72eb20e98e53598a note=categorycards locale-aware formatNumber; all CI green; merged this run",
+      "last_reviewed_oid": "ba243439a16e9d5e034bdfae72eb20e98e53598a",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-checksession-5xx-logout",
       "branch": "auto-impl/code-review-reality-web-checksession-5xx-f310c5f0",
       "status": "failed",
@@ -56785,5 +56807,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2027-01-01T17:30:03Z"
+  "archived_at": "2027-01-01T18:38:42Z"
 }

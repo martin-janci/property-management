@@ -884,24 +884,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-agencylistings-en-us-price",
-      "action": "reality web agencylistings en us price",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T10:48:57Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-web-categorycards-tolocalestring-no-locale",
       "action": "reality web categorycards tolocalestring no locale",
       "owner_role": "pm-backend",
@@ -1116,6 +1098,18 @@
         "vector": "bug",
         "generated": ""
       }
+    },
+    {
+      "id": "ci-cargo-deny-rustsec-2026-0756-cssparser",
+      "action": "ci: cargo-deny red on all backend PRs — RUSTSEC-2026-0756 (cssparser: panic via deeply nested CSS in style attribute). Pre-existing dependency advisory unrelated to any PR diff; observed failing cargo-deny on #4374/#4375/#4376 (none touch Cargo manifests). cargo-deny is NON-required (branch protection requires only check+test) so it does not block merge, but it reds every backend PR. Fix: bump cssparser to a patched release, or add RUSTSEC-2026-0756 to backend/deny.toml [advisories].ignore (as RUSTSEC-2026-0620 already is).",
+      "owner_role": "pm-security",
+      "priority": "high",
+      "status": "open",
+      "source": "dispatcher 2027-01-01 reviewer-observation (2027-01-01T18:38:29Z)",
+      "deadline": null,
+      "dependency": "none",
+      "depends_on": [],
+      "first_open_at": "2027-01-01T18:38:29Z"
     }
   ]
 }
