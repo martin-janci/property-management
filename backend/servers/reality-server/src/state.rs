@@ -1696,6 +1696,107 @@ mod token_validation_cache_exp_tests {
     }
 }
 
+// Regression (code-review finding: reality-server token cache evicts an
+// arbitrary entry). When `TokenValidationCache::set` hits the capacity bound
+// and no expired entries can be reaped, it must evict the entries CLOSEST to
+// expiry — not whichever entries `HashMap` iteration happens to yield first.
+// The old `cache.iter().take(n)` fallback picked victims in non-deterministic
+// hash order, so a token still valid for almost the full TTL could be dropped
+// while a near-dead one survived. `set` now sorts candidates by `expires_at`
+// and evicts the soonest-to-expire first.
+#[cfg(test)]
+mod token_validation_cache_eviction_tests {
+    use super::TokenValidationCache;
+
+    /// The longest-lived entry must survive a capacity eviction; the
+    /// soonest-to-expire live entry must be the one dropped.
+    ///
+    /// The scenario is repeated many times with a fresh cache each iteration.
+    /// `HashMap`'s iteration order is randomized per instance (SipHash with a
+    /// per-map seed), so the pre-fix `iter().take(1)` fallback evicted a
+    /// uniformly random victim: across this many independent rounds it would,
+    /// with overwhelming probability, drop the long-lived entry at least once
+    /// and fail the assertion. The fix evicts deterministically by `expires_at`,
+    /// so the long-lived entry survives every round.
+    #[tokio::test]
+    async fn capacity_eviction_drops_soonest_to_expire_not_arbitrary() {
+        // 50 independent rounds: pre-fix, P(long-lived survives all) = 2^-50.
+        for round in 0..50 {
+            // Capacity 2, long TTL so only the `exp` clamp sets entry lifetimes.
+            let cache = TokenValidationCache::new(3600, 2);
+            let now = chrono::Utc::now().timestamp();
+
+            // "long" is valid for ~an hour; "short" expires in ~5s (still live
+            // at eviction time, but soonest-to-expire of the two).
+            cache
+                .set(
+                    "tok-long",
+                    true,
+                    Some("u-long".to_string()),
+                    None,
+                    Some(now + 3600),
+                )
+                .await;
+            cache
+                .set(
+                    "tok-short",
+                    true,
+                    Some("u-short".to_string()),
+                    None,
+                    Some(now + 5),
+                )
+                .await;
+
+            // Cache is now at capacity (2 == max). Inserting a third entry
+            // triggers the capacity eviction: no entry is expired yet, so the
+            // soonest-to-expire live entry ("tok-short") must be evicted.
+            cache
+                .set(
+                    "tok-new",
+                    true,
+                    Some("u-new".to_string()),
+                    None,
+                    Some(now + 3600),
+                )
+                .await;
+
+            assert!(
+                cache.get("tok-long").await.is_some(),
+                "round {round}: the long-lived entry must survive capacity eviction, \
+                 not be dropped in arbitrary hash order",
+            );
+            assert!(
+                cache.get("tok-short").await.is_none(),
+                "round {round}: the soonest-to-expire entry must be the one evicted",
+            );
+            assert!(
+                cache.get("tok-new").await.is_some(),
+                "round {round}: the just-inserted entry must be present",
+            );
+        }
+    }
+
+    /// Capacity eviction must also be counted in the eviction metric, so the
+    /// `/health` cache dashboard reflects pressure-driven drops and not only the
+    /// expired-entry sweep.
+    #[tokio::test]
+    async fn capacity_eviction_is_counted_in_metrics() {
+        let cache = TokenValidationCache::new(3600, 2);
+        let now = chrono::Utc::now().timestamp();
+
+        cache.set("a", true, None, None, Some(now + 3600)).await;
+        cache.set("b", true, None, None, Some(now + 10)).await;
+        // Third insert forces one capacity eviction (no expired entries).
+        cache.set("c", true, None, None, Some(now + 3600)).await;
+
+        let metrics = cache.get_metrics().await;
+        assert!(
+            metrics.evictions >= 1,
+            "a capacity-driven eviction must increment the evictions metric",
+        );
+    }
+}
+
 #[cfg(test)]
 mod pm_oauth_client_timeout_tests {
     use super::{
