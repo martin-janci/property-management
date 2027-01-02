@@ -47,6 +47,26 @@ fn check_optional_color_field(
     Ok(())
 }
 
+/// Validate an optional opacity field. The `agency_branding` table has a
+/// `CHECK (watermark_opacity IS NULL OR (watermark_opacity >= 0 AND
+/// watermark_opacity <= 1))` constraint (migration 00108), so an out-of-range
+/// value would otherwise reach the DB and surface as an opaque 500. Fail-fast
+/// with a clean 400 instead, mirroring the color/URL validators in this module.
+fn check_optional_opacity_field(
+    value: &Option<f64>,
+    field: &'static str,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    if let Some(o) = value {
+        if !(0.0..=1.0).contains(o) {
+            return Err((
+                axum::http::StatusCode::BAD_REQUEST,
+                format!("{} must be between 0 and 1", field),
+            ));
+        }
+    }
+    Ok(())
+}
+
 /// Create agency branding router.
 /// Mounted at /api/v1/agencies/:id/branding to avoid prefix collision with
 /// routes::agencies (which nests under /api/v1/agencies — Axum's .nest() with
@@ -327,6 +347,11 @@ pub async fn update_branding(
     check_optional_color_field(&primary_color, "primary_color")?;
     check_optional_color_field(&secondary_color, "secondary_color")?;
 
+    // Validate opacity up-front: the column has a CHECK (0..=1) constraint, so
+    // an out-of-range value would otherwise fail in the DB and map to an opaque
+    // 500. Cleared/absent values are None above and skipped.
+    check_optional_opacity_field(&watermark_opacity, "watermark_opacity")?;
+
     let mut conn = state
         .acquire_public_conn()
         .await
@@ -473,5 +498,34 @@ mod tests {
         )
         .expect_err("injection attempt must be rejected");
         assert_eq!(inj.0, StatusCode::BAD_REQUEST);
+    }
+
+    #[test]
+    fn check_optional_opacity_field_accepts_in_range() {
+        // Boundary and interior values within [0, 1] pass.
+        assert!(check_optional_opacity_field(&Some(0.0), "watermark_opacity").is_ok());
+        assert!(check_optional_opacity_field(&Some(1.0), "watermark_opacity").is_ok());
+        assert!(check_optional_opacity_field(&Some(0.5), "watermark_opacity").is_ok());
+    }
+
+    #[test]
+    fn check_optional_opacity_field_skips_absent() {
+        // An absent (None) opacity is not validated — it leaves the column
+        // unchanged (or NULL on insert), which the CHECK constraint allows.
+        assert!(check_optional_opacity_field(&None, "watermark_opacity").is_ok());
+    }
+
+    #[test]
+    fn check_optional_opacity_field_rejects_out_of_range_with_400() {
+        // Values outside [0, 1] fail-fast with a 400 instead of reaching the
+        // DB CHECK constraint and surfacing as an opaque 500.
+        let over = check_optional_opacity_field(&Some(1.5), "watermark_opacity")
+            .expect_err("above 1 must be rejected");
+        assert_eq!(over.0, StatusCode::BAD_REQUEST);
+        assert!(over.1.contains("watermark_opacity"));
+
+        let under = check_optional_opacity_field(&Some(-0.2), "watermark_opacity")
+            .expect_err("below 0 must be rejected");
+        assert_eq!(under.0, StatusCode::BAD_REQUEST);
     }
 }
