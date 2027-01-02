@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2027-01-01T21:07:32Z",
+  "archived_at": "2027-01-02T00:37:24Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -32306,6 +32306,30 @@
       }
     },
     {
+      "id": "code-review-reality-web-layout-section-boundary-swallows-errors",
+      "action": "reality web layout section boundary swallows errors",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug) | dev-reconcile 2027-01-02T00:32:36Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "7b386482901dc58fe1093ff28207fee00cd64d51",
+        "subject": "code-review-reality-web-layout-section-boundary-swallows-errors: surface errors swallowed by layout SectionBoundary (#4377)",
+        "at": "2027-01-02T00:32:36Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-layoutsections-dup-key",
       "action": "reality web layoutsections dup key",
       "owner_role": "pm-backend",
@@ -32935,6 +32959,30 @@
       "gc1_closed": "no-op: already resolved on origin/dev (implementer nextjs-web confirmed, no diff) 2026-11-20"
     },
     {
+      "id": "code-review-reality-web-locale-pages-hardcoded-i18n",
+      "action": "reality web locale pages hardcoded i18n",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=i18n) | dev-reconcile 2027-01-02T00:32:36Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T10:48:57Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "i18n",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "eb8a11ff4dae42215fa722eb1fe5fa2c5987985e",
+        "subject": "code-review-reality-web-locale-pages-hardcoded-i18n: i18n the [locale]/forbidden 403 page (#4378)",
+        "at": "2027-01-02T00:32:36Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-login-open-redirect-backslash",
       "action": "reality web login open redirect backslash",
       "owner_role": "pm-backend",
@@ -33056,6 +33104,30 @@
       }
     },
     {
+      "id": "code-review-reality-web-photogallery-index-oob",
+      "action": "reality web photogallery index oob",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug) | dev-reconcile 2027-01-02T00:32:36Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "dev_reconciled": {
+        "reason": "landed-on-dev",
+        "commit": "28f59207e60f51b95f42773cc2e8148a4eb57962",
+        "subject": "code-review-reality-web-photogallery-index-oob: clamp PhotoGallery selectedIndex on photos change (#4381)",
+        "at": "2027-01-02T00:32:36Z"
+      }
+    },
+    {
       "id": "code-review-reality-web-preview-hardcoded-alt-text",
       "action": "reality-web agency branding preview uses hardcoded English alt text (Preview, Logo)",
       "owner_role": "pm-backend",
@@ -33124,6 +33196,31 @@
         "commit": "086a898f7e423283509822f0a6597c48fce0e0cc",
         "subject": "code-review-reality-web-price-alert-markread-silent-fail: surface error when PriceAlerts mark-read fails (#3021)",
         "at": "2026-10-05T10:32:41Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-price-map-hardcoded-sk-i18n",
+      "action": "reality web price map hardcoded sk i18n",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug) | gc1-reconcile 2027-01-02T00:31:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-02T00:31:57Z"
       }
     },
     {
@@ -33367,6 +33464,31 @@
         "merged_pr": null,
         "merged_at": null,
         "at": "2026-12-26T22:24:05Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-profile-page-mock-data",
+      "action": "reality web profile page mock data",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug) | gc1-reconcile 2027-01-02T00:31:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-02T00:31:57Z"
       }
     },
     {
@@ -34001,6 +34123,31 @@
         "merged_pr": 3484,
         "merged_at": "2026-11-13T15:43:53Z",
         "at": "2026-11-13T18:24:20Z"
+      }
+    },
+    {
+      "id": "code-review-reality-web-realtor-profile-hardcoded-slovak",
+      "action": "reality web realtor profile hardcoded slovak",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "dropped",
+      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug) | gc1-reconcile 2027-01-02T00:31:57Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-01T14:29:27Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
+        "vector": "bug",
+        "generated": ""
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "failed",
+        "merged_pr": null,
+        "merged_at": null,
+        "at": "2027-01-02T00:31:57Z"
       }
     },
     {

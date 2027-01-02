@@ -830,114 +830,6 @@
       }
     },
     {
-      "id": "code-review-reality-web-layout-section-boundary-swallows-errors",
-      "action": "reality web layout section boundary swallows errors",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T10:48:57Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-locale-pages-hardcoded-i18n",
-      "action": "reality web locale pages hardcoded i18n",
-      "owner_role": "pm-tech-lead",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T10:48:57Z (tier1d reality-web score=1 vector=i18n)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T10:48:57Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "i18n",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-photogallery-index-oob",
-      "action": "reality web photogallery index oob",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T14:29:27Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-price-map-hardcoded-sk-i18n",
-      "action": "reality web price map hardcoded sk i18n",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T14:29:27Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-profile-page-mock-data",
-      "action": "reality web profile page mock data",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T14:29:27Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
-      "id": "code-review-reality-web-realtor-profile-hardcoded-slovak",
-      "action": "reality web realtor profile hardcoded slovak",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-01T14:29:27Z (tier1d reality-web score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-01T14:29:27Z",
-      "signal_ref": {
-        "segment": "reality-web",
-        "score": 1,
-        "vector": "bug",
-        "generated": ""
-      }
-    },
-    {
       "id": "code-review-reality-web-sell-price-nan",
       "action": "reality web sell price nan",
       "owner_role": "pm-backend",
@@ -984,6 +876,42 @@
       "dependency": "none",
       "depends_on": [],
       "first_open_at": "2027-01-01T18:38:29Z"
+    },
+    {
+      "id": "code-review-api-handlers-llm-input-data-null-swallow",
+      "action": "api handlers llm input data null swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-02T00:33:40Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T00:33:40Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2027-01-01"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-ocr-decimal-f64-roundtrip",
+      "action": "api handlers ocr decimal f64 roundtrip",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-02T00:33:40Z (tier1d api-handlers score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T00:33:40Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2027-01-01"
+      }
     }
   ]
 }

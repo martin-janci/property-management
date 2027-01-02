@@ -3899,6 +3899,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "ci-cargo-deny-rustsec-2026-0756-cssparser",
+      "branch": "auto-impl/ci-cargo-deny-rustsec-2026-0756-cssparse-d1443724",
+      "status": "merged",
+      "claimed_at": "2027-01-01T20:39:26Z",
+      "last_updated": "2027-01-02T00:29:23Z",
+      "status_changed_at": "2027-01-02T00:29:23Z",
+      "pr_number": 4380,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4380",
+      "merged_at": "2027-01-02T00:28:26Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4380 status=done specialist=rust-backend scope_drift=false note=deny.toml [advisories].ignore += RUSTSEC-2026-0756 (cssparser 0.38.0 via ammonia) mirrors -0620 + 2027-05-31 deadline; fmt+clippy+DB-free tests GREEN; cargo-deny runs CI-only",
+      "reviewer_summary": "verdict=approve head_oid=e5fb8dce note=deny.toml single RUSTSEC-2026-0756 ignore correctly scoped; review posted",
+      "last_reviewed_oid": "e5fb8dce2b8315d26b45ccb4435af6d39962e14d",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "closed-not-merged-pr-2705",
       "branch": "auto-impl/closed-not-merged-pr-2705-edf1feff",
       "status": "merged",
@@ -30888,6 +30910,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-reality-web-herosearch-hardcoded-city-i18n",
+      "branch": "auto-impl/code-review-reality-web-herosearch-hardc-278cda3f",
+      "status": "merged",
+      "claimed_at": "2027-01-01T20:39:26Z",
+      "last_updated": "2027-01-02T00:29:23Z",
+      "status_changed_at": "2027-01-02T00:29:23Z",
+      "pr_number": 4379,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4379",
+      "merged_at": "2027-01-02T00:28:19Z",
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4379 status=done specialist=nextjs-web scope_drift=true note=i18n HeroSearch quick-link city labels via home.city (prague/vienna across 6 locales, query params unchanged); VERIFY OK",
+      "reviewer_summary": "verdict=approve head_oid=3e0c01c0 note=clean i18n refactor; reuses home.city ns; scope_drift justified; review posted",
+      "last_reviewed_oid": "3e0c01c0f6f2d133b89f55e3c10114b64f89722b",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
       "task_id": "code-review-reality-web-home-sections-null-on-error",
       "branch": "auto-impl/code-review-reality-web-home-sections-nu-30810394",
       "status": "merged",
@@ -31309,6 +31353,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-10T02:43:27Z"
+    },
+    {
+      "task_id": "code-review-reality-web-layout-section-boundary-swallows-errors",
+      "branch": "auto-impl/code-review-reality-web-layout-section-b-7002c8ae",
+      "status": "merged",
+      "claimed_at": "2027-01-01T20:39:26Z",
+      "last_updated": "2027-01-02T00:29:23Z",
+      "status_changed_at": "2027-01-02T00:29:23Z",
+      "pr_number": 4377,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4377",
+      "merged_at": "2027-01-02T00:27:23Z",
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4377 status=done specialist=nextjs-web scope_drift=true note=SectionBoundary componentDidCatch now logs error+componentStack instead of swallowing; IG3 two-commit split proven (1/11 before, 11/11 after); verify OK",
+      "reviewer_summary": "verdict=approve head_oid=4b045db2 note=SectionBoundary now logs errors; scope_drift ok; CI green; review posted",
+      "last_reviewed_oid": "4b045db26a8a96016da4c379a87487990edbaa15",
+      "scope_drift": true,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2027-01-01T22:42:49Z"
     },
     {
       "task_id": "code-review-reality-web-layoutsections-dup-key",
@@ -31981,6 +32047,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-reality-web-locale-pages-hardcoded-i18n",
+      "branch": "auto-impl/code-review-reality-web-locale-pages-har-c3e02b15",
+      "status": "merged",
+      "claimed_at": "2027-01-01T20:39:26Z",
+      "last_updated": "2027-01-02T00:29:23Z",
+      "status_changed_at": "2027-01-02T00:29:23Z",
+      "pr_number": 4378,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4378",
+      "merged_at": "2027-01-02T00:27:54Z",
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4378 status=done specialist=nextjs-web scope_drift=false note=i18n [locale]/forbidden 403 page; forbidden namespace (title/description/home) across 6 catalogs + getTranslations; verify green 840 tests; IG3 proven",
+      "reviewer_summary": "verdict=approve head_oid=166803df note=clean i18n extraction all 6 locales; CI green; review posted",
+      "last_reviewed_oid": "166803df7850f8b07c44ad1444e9464a4e0f691d",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2027-01-01T22:42:49Z"
+    },
+    {
       "task_id": "code-review-reality-web-login-open-redirect-backslash",
       "branch": "auto-impl/code-review-reality-web-login-open-redir-5206f204",
       "status": "merged",
@@ -32089,6 +32177,30 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-web-photogallery-index-oob",
+      "branch": "auto-impl/code-review-reality-web-photogallery-ind-0d01ab14",
+      "status": "merged",
+      "claimed_at": "2027-01-01T22:30:31Z",
+      "last_updated": "2027-01-02T00:31:34Z",
+      "status_changed_at": "2027-01-02T00:31:34Z",
+      "pr_number": 4381,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4381",
+      "merged_at": "2027-01-02T00:31:26Z",
+      "specialist": "nextjs-web",
+      "implementer_summary": "pr=4381 status=done specialist=nextjs-web scope_drift=false code_reuse_warn=none note=PhotoGallery clamps selectedIndex + reset effect; IG3 proof; verify OK (836 tests); draft PR #4381",
+      "reviewer_summary": "verdict=approve head_oid=343c4814 note=photogallery-oob-clamp-correct-tests-ci-green; review posted (COMMENT)",
+      "last_reviewed_oid": "343c4814b9101fc771c630d28d5625f2c705e74a",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2027-01-02T00:31:20Z",
+      "quarantined_at": null,
+      "quarantine_reason": null
     },
     {
       "task_id": "code-review-reality-web-preview-hardcoded-alt-text",
@@ -57011,5 +57123,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2027-01-01T22:46:17Z"
+  "archived_at": "2027-01-02T00:37:08Z"
 }
