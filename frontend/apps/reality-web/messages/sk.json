@@ -1292,6 +1292,11 @@
     "description": "Stránka, ktorú hľadáte, neexistuje alebo bola presunutá.",
     "home": "Späť na hlavnú stránku"
   },
+  "forbidden": {
+    "title": "Prístup zamietnutý",
+    "description": "Nemáte oprávnenie na zobrazenie tejto stránky. Ak si myslíte, že ide o omyl, kontaktujte podporu.",
+    "home": "Späť na hlavnú stránku"
+  },
   "cookieBanner": {
     "title": "Používame cookies",
     "body": "Nevyhnutné cookies udržujú stránku funkčnú. Voliteľné analytické a marketingové cookies nám pomáhajú ju zlepšovať — nenastavíme ich, pokiaľ ich neprijmete.",

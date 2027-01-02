@@ -6,6 +6,7 @@
  * inline styles instead of styled-jsx (which is client-only).
  */
 
+import { getTranslations } from 'next-intl/server';
 import type { CSSProperties } from 'react';
 import { StateView } from '@/components/states';
 import { Link } from '@/i18n/routing';
@@ -21,16 +22,12 @@ const linkStyle: CSSProperties = {
   textAlign: 'center',
 };
 
-export default function ForbiddenPage() {
+export default async function ForbiddenPage() {
+  const t = await getTranslations('forbidden');
   return (
-    <StateView
-      icon="🔒"
-      code="403"
-      title="Access denied"
-      description="You don't have permission to view this page. Contact support if you think this is a mistake."
-    >
+    <StateView icon="🔒" code="403" title={t('title')} description={t('description')}>
       <Link href="/" style={linkStyle}>
-        Back to home
+        {t('home')}
       </Link>
     </StateView>
   );

@@ -1292,6 +1292,11 @@
     "description": "Strona, której szukasz, nie istnieje lub została przeniesiona.",
     "home": "Powrót do strony głównej"
   },
+  "forbidden": {
+    "title": "Brak dostępu",
+    "description": "Nie masz uprawnień do wyświetlenia tej strony. Jeśli uważasz, że to pomyłka, skontaktuj się z pomocą techniczną.",
+    "home": "Powrót do strony głównej"
+  },
   "cookieBanner": {
     "title": "We use cookies",
     "body": "Essential cookies keep the site working. Optional analytics + marketing cookies help us improve it — we won't set them unless you accept.",
