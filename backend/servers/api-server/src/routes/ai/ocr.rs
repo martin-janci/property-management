@@ -11,6 +11,7 @@ use axum::{extract::State, http::StatusCode, routing::post, Json, Router};
 use axum_extra::extract::Multipart;
 use common::errors::ErrorResponse;
 use db::models::meter::CreateOcrCorrection;
+use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use std::str::FromStr;
@@ -105,6 +106,19 @@ fn service_unavailable(msg: &str) -> (StatusCode, Json<ErrorResponse>) {
         StatusCode::SERVICE_UNAVAILABLE,
         Json(ErrorResponse::new("STORAGE_UNAVAILABLE", msg)),
     )
+}
+
+/// Build the OCR result's echoed `extracted_value` (f64) and `raw_text`
+/// (string) from the `Decimal` that was persisted to the meter-reading row.
+///
+/// `extracted_value` is narrowed to f64 because the response schema field is
+/// f64; `Decimal::to_f64` names that one genuinely lossy step (the earlier
+/// `to_string().parse::<f64>()` hid it behind a dead `unwrap_or(0.0)`, since a
+/// `Decimal`'s string always parses as f64). `raw_text` carries the Decimal's
+/// own exact string so the text echoed to the client never diverges from the
+/// value written to the row.
+fn ocr_extracted_fields(reading: Decimal) -> (f64, String) {
+    (reading.to_f64().unwrap_or(0.0), reading.to_string())
 }
 
 /// Process a meter image and persist a photo-backed reading.
@@ -281,13 +295,13 @@ async fn process_meter_reading(
             internal_err("Failed to persist meter reading")
         })?;
 
-    let extracted = reading.to_string().parse::<f64>().unwrap_or(0.0);
+    let (extracted_value, raw_text) = ocr_extracted_fields(reading);
 
     Ok((
         StatusCode::CREATED,
         Json(OcrProcessResponse {
             result: OcrResult {
-                extracted_value: extracted,
+                extracted_value,
                 // Confidence is 0 until a real OCR pipeline is wired; the
                 // value here is caller-supplied, not machine-extracted.
                 confidence: 0.0,
@@ -297,7 +311,7 @@ async fn process_meter_reading(
                     width: 0.0,
                     height: 0.0,
                 },
-                raw_text: extracted.to_string(),
+                raw_text,
                 processing_time_ms: 0,
             },
             // Empty when no image was supplied; never a fabricated placeholder.
@@ -414,4 +428,27 @@ async fn submit_correction(
             message: "Correction recorded".to_string(),
         }),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // A reading carrying more significant digits than an f64 can round-trip
+    // through its decimal string form. The value echoed to the client must
+    // match the `Decimal` persisted to the meter-reading row exactly — it must
+    // not be a lossy f64 rendering (the Decimal→String→f64→String round-trip
+    // silently rounds `...789` to `...79`).
+    #[test]
+    fn ocr_raw_text_preserves_decimal_precision() {
+        let reading = Decimal::from_str("123456789.123456789").unwrap();
+        let (_value, raw_text) = ocr_extracted_fields(reading);
+
+        assert_eq!(
+            raw_text,
+            reading.to_string(),
+            "raw_text must echo the persisted Decimal verbatim"
+        );
+        assert_eq!(raw_text, "123456789.123456789");
+    }
 }
