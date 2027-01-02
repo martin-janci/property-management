@@ -635,4 +635,78 @@ mod tests {
         // The escape character itself must be escaped first.
         assert_eq!(search_like_pattern("c:\\d"), "%c:\\\\d%");
     }
+
+    /// Rate-limit regression (code-review finding
+    /// `code-review-reality-server-article-comment-no-throttle`): the
+    /// authenticated article-comment POST MUST throttle repeated writes from one
+    /// client so a single portal account cannot flood an article with an
+    /// unbounded stream of comments. Before the fix the endpoint enforced only an
+    /// empty-body check and a 5000-char cap — no per-client limiter — so it
+    /// happily accepted comment after comment. `enforce_comment_rate_limit` now
+    /// denies with HTTP 429 once the per-IP quota in the rolling window is
+    /// exceeded. Genuinely red before the fix (no enforcement path existed),
+    /// green after.
+    #[tokio::test]
+    async fn comment_enforcement_blocks_after_quota() {
+        use api_core::middleware::TenantRateLimiterSet;
+        use axum::http::{HeaderMap, StatusCode};
+
+        // Low quota so the governor burst is exhausted quickly and
+        // deterministically (mirrors the inquiry/view/login throttle tests).
+        let limiters = TenantRateLimiterSet::with_default(5);
+        let mut headers = HeaderMap::new();
+        headers.insert("x-forwarded-for", "198.51.100.42".parse().unwrap());
+
+        let mut allowed = 0u32;
+        let mut blocked = 0u32;
+        for _ in 0..50 {
+            match enforce_comment_rate_limit(&limiters, &headers, 1).await {
+                Ok(()) => allowed += 1,
+                Err((status, _)) => {
+                    assert_eq!(
+                        status,
+                        StatusCode::TOO_MANY_REQUESTS,
+                        "comment throttle must reject with HTTP 429"
+                    );
+                    blocked += 1;
+                }
+            }
+        }
+        assert!(
+            allowed > 0,
+            "early comments within the quota must be allowed"
+        );
+        assert!(
+            blocked > 0,
+            "a flood of comments from one IP must eventually be blocked \
+             (regression guard: with no throttle the endpoint never blocks)"
+        );
+    }
+
+    /// Distinct clients must not share a budget: one IP exhausting its quota
+    /// cannot block another IP's comments (keying is per client-IP bucket).
+    #[tokio::test]
+    async fn comment_throttle_is_per_client() {
+        use api_core::middleware::TenantRateLimiterSet;
+        use axum::http::HeaderMap;
+
+        let limiters = TenantRateLimiterSet::with_default(3);
+        let mut a = HeaderMap::new();
+        a.insert("x-forwarded-for", "203.0.113.7".parse().unwrap());
+        // Exhaust client A's budget.
+        for _ in 0..50 {
+            let _ = enforce_comment_rate_limit(&limiters, &a, 1).await;
+        }
+        assert!(
+            enforce_comment_rate_limit(&limiters, &a, 1).await.is_err(),
+            "client A must be blocked after exhausting its quota"
+        );
+        // A different source IP still gets a fresh budget.
+        let mut b = HeaderMap::new();
+        b.insert("x-forwarded-for", "203.0.113.200".parse().unwrap());
+        assert!(
+            enforce_comment_rate_limit(&limiters, &b, 1).await.is_ok(),
+            "a different client IP must not inherit A's exhausted budget"
+        );
+    }
 }
