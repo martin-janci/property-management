@@ -5,7 +5,7 @@
       "branch": "auto-impl/code-review-api-handlers-ai-equipment-li-088f14ff",
       "status": "in-progress",
       "claimed_at": "2027-01-02T06:31:53Z",
-      "last_updated": "2027-01-02T06:31:53Z",
+      "last_updated": "2027-01-02T08:25:59Z",
       "status_changed_at": "2027-01-02T06:31:53Z",
       "pr_number": null,
       "pr_url": null,
@@ -25,12 +25,12 @@
     {
       "task_id": "code-review-api-handlers-predictive-equip-limit",
       "branch": "auto-impl/code-review-api-handlers-predictive-equi-10465a77",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2027-01-02T06:31:53Z",
-      "last_updated": "2027-01-02T06:31:53Z",
-      "status_changed_at": "2027-01-02T06:31:53Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2027-01-02T08:25:59Z",
+      "status_changed_at": "2027-01-02T08:25:59Z",
+      "pr_number": 4388,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4388",
       "merged_at": null,
       "specialist": null,
       "implementer_summary": null,
@@ -47,12 +47,12 @@
     {
       "task_id": "code-review-api-handlers-vendors-unclamped-limit",
       "branch": "auto-impl/code-review-api-handlers-vendors-unclamp-5a6d0c67",
-      "status": "in-progress",
+      "status": "review",
       "claimed_at": "2027-01-02T06:31:53Z",
-      "last_updated": "2027-01-02T06:31:53Z",
-      "status_changed_at": "2027-01-02T06:31:53Z",
-      "pr_number": null,
-      "pr_url": null,
+      "last_updated": "2027-01-02T08:25:59Z",
+      "status_changed_at": "2027-01-02T08:25:59Z",
+      "pr_number": 4387,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4387",
       "merged_at": null,
       "specialist": null,
       "implementer_summary": null,
@@ -67,5 +67,5 @@
       "merge_attempted_at": null
     }
   ],
-  "generated": "2027-01-02T06:43:23Z"
+  "generated": "2027-01-02T08:25:59Z"
 }

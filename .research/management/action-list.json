@@ -812,42 +812,6 @@
       }
     },
     {
-      "id": "code-review-reality-server-article-comment-no-throttle",
-      "action": "reality server article comment no throttle",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-02T04:24:47Z (tier1d reality-server score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-02T04:24:47Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2027-01-02"
-      }
-    },
-    {
-      "id": "code-review-reality-server-branding-opacity-no-validation",
-      "action": "reality server branding opacity no validation",
-      "owner_role": "pm-backend",
-      "priority": "low",
-      "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-02T04:24:47Z (tier1d reality-server score=1 vector=bug)",
-      "deadline": null,
-      "dependency": null,
-      "depends_on": [],
-      "first_open_at": "2027-01-02T04:24:47Z",
-      "signal_ref": {
-        "segment": "reality-server",
-        "score": 1,
-        "vector": "bug",
-        "generated": "2027-01-02"
-      }
-    },
-    {
       "id": "code-review-api-handlers-ai-equipment-limit",
       "action": "api handlers ai equipment limit",
       "owner_role": "pm-backend",
@@ -897,6 +861,84 @@
       "signal_ref": {
         "segment": "api-handlers",
         "score": 2,
+        "vector": "bug",
+        "generated": "2027-01-02"
+      }
+    },
+    {
+      "id": "closed-not-merged-pr-4023-retry2",
+      "action": "PR #4023 closed unmerged: bump yanked pin-project-lite — superseded by #4024 (combined migration rename + lockfile bump) [retry 2/2 of failed closed-not-merged-pr-4023]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2027-01-02T08:27:19Z (retry_of=closed-not-merged-pr-4023 reason=failed-no-pr cooldown_ok newest_failure=2026-12-26T06:33:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T08:27:19Z",
+      "retry_of": "closed-not-merged-pr-4023",
+      "retry_round": 2
+    },
+    {
+      "id": "stalled-review-pr-4000-retry2",
+      "action": "PR #4000 (watch-module decompose record) stalled 7d, comments only [retry 2/2 of failed stalled-review-pr-4000]",
+      "owner_role": "pm-tech-lead",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2027-01-02T08:27:19Z (retry_of=stalled-review-pr-4000 reason=failed-no-pr cooldown_ok newest_failure=2026-12-26T06:33:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T08:27:19Z",
+      "retry_of": "stalled-review-pr-4000",
+      "retry_round": 2
+    },
+    {
+      "id": "stalled-review-pr-4006-retry2",
+      "action": "stalled-review: PR #4006 fix(db) 00252 migration renumber + yanked pin-project-lite bump [retry 2/2 of failed stalled-review-pr-4006]",
+      "owner_role": "pm-devops",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-retry-remint 2027-01-02T08:27:19Z (retry_of=stalled-review-pr-4006 reason=failed-no-pr cooldown_ok newest_failure=2026-12-26T06:33:25Z)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T08:27:19Z",
+      "retry_of": "stalled-review-pr-4006",
+      "retry_round": 2
+    },
+    {
+      "id": "code-review-reality-web-profile-formatprice-dup",
+      "action": "reality web profile formatprice dup",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-02T08:27:20Z (tier1d reality-web score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T08:27:20Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2027-01-02"
+      }
+    },
+    {
+      "id": "code-review-reality-web-listingresponse-decimal-type",
+      "action": "reality web listingresponse decimal type",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-02T08:27:20Z (tier1d reality-web score=1 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T08:27:20Z",
+      "signal_ref": {
+        "segment": "reality-web",
+        "score": 1,
         "vector": "bug",
         "generated": "2027-01-02"
       }
