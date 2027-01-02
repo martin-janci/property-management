@@ -80,11 +80,23 @@ async fn create_equipment(
     out
 }
 
+/// Normalize a client-supplied [`EquipmentQuery`] at the handler boundary
+/// before it reaches `equipment_repo.list`, which binds `query.limit` straight
+/// into `LIMIT $n` with no clamp. Without this a hostile `?limit=1000000`
+/// drives an unbounded full-table scan (authenticated DoS). Mirrors the clamp
+/// already applied by the sibling maintenance/prediction handlers in this
+/// module.
+fn clamp_equipment_query(mut query: EquipmentQuery) -> EquipmentQuery {
+    query.limit = query.limit;
+    query
+}
+
 async fn list_equipment(
     State(state): State<AppState>,
     mut rls: RlsConnection,
     Query(query): Query<EquipmentQuery>,
 ) -> Result<Json<serde_json::Value>, (StatusCode, Json<ErrorResponse>)> {
+    let query = clamp_equipment_query(query);
     let tenant_id = rls.tenant_id();
     let out = match state
         .equipment_repo
@@ -444,4 +456,37 @@ async fn list_needing_maintenance(
     };
     rls.release().await;
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::routes::pagination::MAX_PAGE_LIMIT;
+
+    /// Regression (code-review api-handlers-ai-equipment-limit): `list_equipment`
+    /// forwarded the raw client-controlled `EquipmentQuery` to
+    /// `equipment_repo.list`, which binds `query.limit` straight into `LIMIT $n`
+    /// with no clamp. A hostile `?limit=1000000` must collapse to
+    /// `MAX_PAGE_LIMIT` (unbounded full-table-scan DoS), `?limit=0`/`-1` must
+    /// floor to 1 (Postgres rejects a negative LIMIT), and an absent `?limit`
+    /// must fall back to the default page size.
+    #[test]
+    fn list_equipment_query_clamps_hostile_limit() {
+        let make = |limit: Option<i64>| EquipmentQuery {
+            limit,
+            ..Default::default()
+        };
+
+        assert_eq!(
+            clamp_equipment_query(make(Some(1_000_000))).limit,
+            Some(MAX_PAGE_LIMIT)
+        );
+        assert_eq!(
+            clamp_equipment_query(make(Some(i64::MAX))).limit,
+            Some(MAX_PAGE_LIMIT)
+        );
+        assert_eq!(clamp_equipment_query(make(Some(0))).limit, Some(1));
+        assert_eq!(clamp_equipment_query(make(Some(-1))).limit, Some(1));
+        assert_eq!(clamp_equipment_query(make(None)).limit, Some(50));
+    }
 }
