@@ -87,7 +87,7 @@ async fn create_equipment(
 /// already applied by the sibling maintenance/prediction handlers in this
 /// module.
 fn clamp_equipment_query(mut query: EquipmentQuery) -> EquipmentQuery {
-    query.limit = query.limit;
+    query.limit = Some(clamp_limit(query.limit, 50));
     query
 }
 
