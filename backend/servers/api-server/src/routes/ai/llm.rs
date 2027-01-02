@@ -128,6 +128,28 @@ fn embedding_batch_is_complete(chunk_count: usize, embedding_count: usize) -> bo
     chunk_count == embedding_count
 }
 
+/// Serialize a value for a durable audit / reproducibility JSON column
+/// (`llm_generation_requests.input_data` and result, photo-enhancement
+/// metadata).
+///
+/// `serde_json::to_value` only errors for unusual `Serialize` impls (a map with
+/// non-string keys, or a custom serializer that fails), but when it did the
+/// previous `unwrap_or_default()` idiom silently substituted `Value::Null`: the
+/// billed LLM round-trip still ran while the audit row was stored as null with
+/// no trace and no surfaced error. Log the failure with context so a
+/// serialization regression is visible, then fall back to `Value::Null` so the
+/// request can still record its (best-effort) status row.
+fn audit_json<T: Serialize>(value: &T, context: &str) -> serde_json::Value {
+    serde_json::to_value(value).unwrap_or_else(|e| {
+        tracing::error!(
+            error = %e,
+            context,
+            "failed to serialize value for audit/reproducibility JSON column; persisting null"
+        );
+        serde_json::Value::Null
+    })
+}
+
 /// Index a document into the pgvector RAG store (Story 84.5 / 103.5).
 ///
 /// This is the missing application-side embedding-write flow: it generates an
@@ -570,7 +592,7 @@ async fn generate_lease(
     });
 
     // Create a generation request record
-    let input_data = serde_json::to_value(&req).unwrap_or_default();
+    let input_data = audit_json(&req, "lease_generation input_data");
     let request = state
         .llm_document_repo
         .create_generation_request(
@@ -651,7 +673,7 @@ async fn generate_lease(
         Ok(lease_result) => {
             // Update the generation request with the result on a short-lived
             // org-context connection (best-effort; status row is non-critical).
-            let result_json = serde_json::to_value(&lease_result).unwrap_or_default();
+            let result_json = audit_json(&lease_result, "lease_generation result");
             if let Ok(mut guard) = RlsPool::new(state.db.clone())
                 .acquire_with_rls(tenant_id, user_id, false)
                 .await
@@ -878,7 +900,7 @@ async fn generate_listing_description(
     });
 
     // Create a generation request
-    let input_data = serde_json::to_value(&req).unwrap_or_default();
+    let input_data = audit_json(&req, "listing_description input_data");
     let request = state
         .llm_document_repo
         .create_generation_request(
@@ -1269,7 +1291,7 @@ async fn enhance_photo(
     let tenant_id = rls.tenant_id();
     let user_id = rls.user_id();
 
-    let metadata = serde_json::to_value(&req.options).unwrap_or_default();
+    let metadata = audit_json(&req.options, "photo_enhancement metadata");
 
     let enhancement = state
         .llm_document_repo
