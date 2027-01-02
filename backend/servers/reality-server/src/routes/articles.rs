@@ -6,7 +6,8 @@
 use crate::state::AppState;
 use api_core::extractors::PortalPrincipal;
 use axum::{
-    extract::{Path, Query, State},
+    extract::{DefaultBodyLimit, Path, Query, State},
+    http::HeaderMap,
     routing::{get, post},
     Json, Router,
 };
@@ -22,6 +23,16 @@ use uuid::Uuid;
 // Comments are public-write (after auth) but a 100MB body still bloats the
 // DB. Mirror the 5000-char cap used elsewhere in this server.
 const MAX_COMMENT_BODY_LEN: usize = 5000;
+// Maximum size (in bytes) of a comment-create request body. A valid payload
+// carries only a `body` string capped at MAX_COMMENT_BODY_LEN chars, so 64 KiB
+// comfortably fits the largest legitimate request (5000 UTF-8 chars + JSON
+// envelope) while bounding what the server buffers into memory. The char-count
+// cap above runs only AFTER `Json(data)` is fully buffered, so without this
+// per-route limit the endpoint inherited only the 4 MiB global
+// `DefaultBodyLimit` (see `main.rs`) — a wide gap between the ~20 KiB a real
+// comment needs and the multi-MiB blob an authenticated client could force the
+// server to read first. Mirrors `agent_reviews.rs`'s per-route cap.
+const MAX_COMMENT_REQUEST_BODY_BYTES: usize = 64 * 1024;
 // Default page size for unauthenticated comment listing. Without a cap a
 // popular article DoSs both the API request and the SSR page that renders
 // it.
@@ -34,7 +45,15 @@ pub fn router() -> Router<AppState> {
         .route("/", get(list_articles))
         .route("/{slug}", get(get_article))
         .route("/{slug}/comments", get(list_comments))
-        .route("/{slug}/comments", post(create_comment))
+        .route(
+            "/{slug}/comments",
+            // Bound the request body this POST will buffer. Tighter than the
+            // global 4 MiB cap in main.rs: a comment payload is tiny, so a 413
+            // fires at the layer before the handler reads an oversized body into
+            // memory (the 5000-char check only runs after the body is buffered).
+            // Scoped to the POST so the sibling GET keeps the global limit.
+            post(create_comment).layer(DefaultBodyLimit::max(MAX_COMMENT_REQUEST_BODY_BYTES)),
+        )
 }
 
 /// Article summary (for list view).
@@ -449,6 +468,34 @@ pub async fn list_comments(
     Ok(Json(CommentsResponse { comments, total }))
 }
 
+/// Enforce the per-IP article-comment throttle. Returns `Err(429)` once the
+/// client has exceeded its quota (`AppState::comment_rate_limiters`), so a single
+/// authenticated portal account cannot flood an article with an unbounded stream
+/// of comments.
+///
+/// Reuses the existing, already-reviewed rate-limit mechanism rather than
+/// inventing a parallel one: the same `TenantRateLimiterSet` the anonymous
+/// inquiry/view/login/price-map throttles use, keyed on the same spoof-resistant
+/// client-IP hash (`crate::routes::inquiries::client_ip_bucket`).
+async fn enforce_comment_rate_limit(
+    limiters: &api_core::middleware::TenantRateLimiterSet,
+    headers: &HeaderMap,
+    trusted_hops: usize,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    use api_core::middleware::RateLimitDecision;
+    let key = crate::routes::inquiries::client_ip_bucket(headers, trusted_hops);
+    match limiters.check(key).await {
+        RateLimitDecision::Allow => Ok(()),
+        RateLimitDecision::DenyTooManyRequests => {
+            tracing::warn!("Article comment rate limit tripped");
+            Err((
+                axum::http::StatusCode::TOO_MANY_REQUESTS,
+                "Too many comments. Please try again in a minute.".to_string(),
+            ))
+        }
+    }
+}
+
 /// Create a comment on an article (requires authentication).
 #[utoipa::path(
     post,
@@ -460,7 +507,8 @@ pub async fn list_comments(
         (status = 201, description = "Comment created", body = ArticleComment),
         (status = 400, description = "Empty comment body"),
         (status = 401, description = "Unauthorized"),
-        (status = 404, description = "Article not found")
+        (status = 404, description = "Article not found"),
+        (status = 429, description = "Too many comments")
     ),
     security(("session_token" = []))
 )]
@@ -468,8 +516,20 @@ pub async fn create_comment(
     State(state): State<AppState>,
     principal: PortalPrincipal,
     Path(slug): Path<String>,
+    headers: HeaderMap,
     Json(data): Json<CreateCommentRequest>,
 ) -> Result<(axum::http::StatusCode, Json<ArticleComment>), (axum::http::StatusCode, String)> {
+    // Flood throttle: reject once this client's per-IP comment quota in the
+    // rolling window is exhausted, BEFORE any validation or DB work, so a single
+    // authenticated account cannot spam an article unbounded. Keyed per client-IP
+    // bucket so one abuser cannot starve other users' ability to comment.
+    enforce_comment_rate_limit(
+        &state.comment_rate_limiters,
+        &headers,
+        state.inquiry_trusted_proxy_hops,
+    )
+    .await?;
+
     if data.body.trim().is_empty() {
         return Err((
             axum::http::StatusCode::BAD_REQUEST,
