@@ -11,6 +11,7 @@ use axum::{extract::State, http::StatusCode, routing::post, Json, Router};
 use axum_extra::extract::Multipart;
 use common::errors::ErrorResponse;
 use db::models::meter::CreateOcrCorrection;
+use rust_decimal::prelude::ToPrimitive;
 use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use std::str::FromStr;
@@ -109,9 +110,15 @@ fn service_unavailable(msg: &str) -> (StatusCode, Json<ErrorResponse>) {
 
 /// Build the OCR result's echoed `extracted_value` (f64) and `raw_text`
 /// (string) from the `Decimal` that was persisted to the meter-reading row.
+///
+/// `extracted_value` is narrowed to f64 because the response schema field is
+/// f64; `Decimal::to_f64` names that one genuinely lossy step (the earlier
+/// `to_string().parse::<f64>()` hid it behind a dead `unwrap_or(0.0)`, since a
+/// `Decimal`'s string always parses as f64). `raw_text` carries the Decimal's
+/// own exact string so the text echoed to the client never diverges from the
+/// value written to the row.
 fn ocr_extracted_fields(reading: Decimal) -> (f64, String) {
-    let extracted = reading.to_string().parse::<f64>().unwrap_or(0.0);
-    (extracted, extracted.to_string())
+    (reading.to_f64().unwrap_or(0.0), reading.to_string())
 }
 
 /// Process a meter image and persist a photo-backed reading.
