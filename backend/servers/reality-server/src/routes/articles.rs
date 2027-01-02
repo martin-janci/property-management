@@ -6,7 +6,8 @@
 use crate::state::AppState;
 use api_core::extractors::PortalPrincipal;
 use axum::{
-    extract::{Path, Query, State},
+    extract::{DefaultBodyLimit, Path, Query, State},
+    http::HeaderMap,
     routing::{get, post},
     Json, Router,
 };
@@ -22,6 +23,16 @@ use uuid::Uuid;
 // Comments are public-write (after auth) but a 100MB body still bloats the
 // DB. Mirror the 5000-char cap used elsewhere in this server.
 const MAX_COMMENT_BODY_LEN: usize = 5000;
+// Maximum size (in bytes) of a comment-create request body. A valid payload
+// carries only a `body` string capped at MAX_COMMENT_BODY_LEN chars, so 64 KiB
+// comfortably fits the largest legitimate request (5000 UTF-8 chars + JSON
+// envelope) while bounding what the server buffers into memory. The char-count
+// cap above runs only AFTER `Json(data)` is fully buffered, so without this
+// per-route limit the endpoint inherited only the 4 MiB global
+// `DefaultBodyLimit` (see `main.rs`) — a wide gap between the ~20 KiB a real
+// comment needs and the multi-MiB blob an authenticated client could force the
+// server to read first. Mirrors `agent_reviews.rs`'s per-route cap.
+const MAX_COMMENT_REQUEST_BODY_BYTES: usize = 64 * 1024;
 // Default page size for unauthenticated comment listing. Without a cap a
 // popular article DoSs both the API request and the SSR page that renders
 // it.
@@ -34,7 +45,15 @@ pub fn router() -> Router<AppState> {
         .route("/", get(list_articles))
         .route("/{slug}", get(get_article))
         .route("/{slug}/comments", get(list_comments))
-        .route("/{slug}/comments", post(create_comment))
+        .route(
+            "/{slug}/comments",
+            // Bound the request body this POST will buffer. Tighter than the
+            // global 4 MiB cap in main.rs: a comment payload is tiny, so a 413
+            // fires at the layer before the handler reads an oversized body into
+            // memory (the 5000-char check only runs after the body is buffered).
+            // Scoped to the POST so the sibling GET keeps the global limit.
+            post(create_comment).layer(DefaultBodyLimit::max(MAX_COMMENT_REQUEST_BODY_BYTES)),
+        )
 }
 
 /// Article summary (for list view).
@@ -449,6 +468,34 @@ pub async fn list_comments(
     Ok(Json(CommentsResponse { comments, total }))
 }
 
+/// Enforce the per-IP article-comment throttle. Returns `Err(429)` once the
+/// client has exceeded its quota (`AppState::comment_rate_limiters`), so a single
+/// authenticated portal account cannot flood an article with an unbounded stream
+/// of comments.
+///
+/// Reuses the existing, already-reviewed rate-limit mechanism rather than
+/// inventing a parallel one: the same `TenantRateLimiterSet` the anonymous
+/// inquiry/view/login/price-map throttles use, keyed on the same spoof-resistant
+/// client-IP hash (`crate::routes::inquiries::client_ip_bucket`).
+async fn enforce_comment_rate_limit(
+    limiters: &api_core::middleware::TenantRateLimiterSet,
+    headers: &HeaderMap,
+    trusted_hops: usize,
+) -> Result<(), (axum::http::StatusCode, String)> {
+    use api_core::middleware::RateLimitDecision;
+    let key = crate::routes::inquiries::client_ip_bucket(headers, trusted_hops);
+    match limiters.check(key).await {
+        RateLimitDecision::Allow => Ok(()),
+        RateLimitDecision::DenyTooManyRequests => {
+            tracing::warn!("Article comment rate limit tripped");
+            Err((
+                axum::http::StatusCode::TOO_MANY_REQUESTS,
+                "Too many comments. Please try again in a minute.".to_string(),
+            ))
+        }
+    }
+}
+
 /// Create a comment on an article (requires authentication).
 #[utoipa::path(
     post,
@@ -460,7 +507,8 @@ pub async fn list_comments(
         (status = 201, description = "Comment created", body = ArticleComment),
         (status = 400, description = "Empty comment body"),
         (status = 401, description = "Unauthorized"),
-        (status = 404, description = "Article not found")
+        (status = 404, description = "Article not found"),
+        (status = 429, description = "Too many comments")
     ),
     security(("session_token" = []))
 )]
@@ -468,8 +516,20 @@ pub async fn create_comment(
     State(state): State<AppState>,
     principal: PortalPrincipal,
     Path(slug): Path<String>,
+    headers: HeaderMap,
     Json(data): Json<CreateCommentRequest>,
 ) -> Result<(axum::http::StatusCode, Json<ArticleComment>), (axum::http::StatusCode, String)> {
+    // Flood throttle: reject once this client's per-IP comment quota in the
+    // rolling window is exhausted, BEFORE any validation or DB work, so a single
+    // authenticated account cannot spam an article unbounded. Keyed per client-IP
+    // bucket so one abuser cannot starve other users' ability to comment.
+    enforce_comment_rate_limit(
+        &state.comment_rate_limiters,
+        &headers,
+        state.inquiry_trusted_proxy_hops,
+    )
+    .await?;
+
     if data.body.trim().is_empty() {
         return Err((
             axum::http::StatusCode::BAD_REQUEST,
@@ -574,5 +634,79 @@ mod tests {
         assert_eq!(search_like_pattern("a_b"), "%a\\_b%");
         // The escape character itself must be escaped first.
         assert_eq!(search_like_pattern("c:\\d"), "%c:\\\\d%");
+    }
+
+    /// Rate-limit regression (code-review finding
+    /// `code-review-reality-server-article-comment-no-throttle`): the
+    /// authenticated article-comment POST MUST throttle repeated writes from one
+    /// client so a single portal account cannot flood an article with an
+    /// unbounded stream of comments. Before the fix the endpoint enforced only an
+    /// empty-body check and a 5000-char cap — no per-client limiter — so it
+    /// happily accepted comment after comment. `enforce_comment_rate_limit` now
+    /// denies with HTTP 429 once the per-IP quota in the rolling window is
+    /// exceeded. Genuinely red before the fix (no enforcement path existed),
+    /// green after.
+    #[tokio::test]
+    async fn comment_enforcement_blocks_after_quota() {
+        use api_core::middleware::TenantRateLimiterSet;
+        use axum::http::{HeaderMap, StatusCode};
+
+        // Low quota so the governor burst is exhausted quickly and
+        // deterministically (mirrors the inquiry/view/login throttle tests).
+        let limiters = TenantRateLimiterSet::with_default(5);
+        let mut headers = HeaderMap::new();
+        headers.insert("x-forwarded-for", "198.51.100.42".parse().unwrap());
+
+        let mut allowed = 0u32;
+        let mut blocked = 0u32;
+        for _ in 0..50 {
+            match enforce_comment_rate_limit(&limiters, &headers, 1).await {
+                Ok(()) => allowed += 1,
+                Err((status, _)) => {
+                    assert_eq!(
+                        status,
+                        StatusCode::TOO_MANY_REQUESTS,
+                        "comment throttle must reject with HTTP 429"
+                    );
+                    blocked += 1;
+                }
+            }
+        }
+        assert!(
+            allowed > 0,
+            "early comments within the quota must be allowed"
+        );
+        assert!(
+            blocked > 0,
+            "a flood of comments from one IP must eventually be blocked \
+             (regression guard: with no throttle the endpoint never blocks)"
+        );
+    }
+
+    /// Distinct clients must not share a budget: one IP exhausting its quota
+    /// cannot block another IP's comments (keying is per client-IP bucket).
+    #[tokio::test]
+    async fn comment_throttle_is_per_client() {
+        use api_core::middleware::TenantRateLimiterSet;
+        use axum::http::HeaderMap;
+
+        let limiters = TenantRateLimiterSet::with_default(3);
+        let mut a = HeaderMap::new();
+        a.insert("x-forwarded-for", "203.0.113.7".parse().unwrap());
+        // Exhaust client A's budget.
+        for _ in 0..50 {
+            let _ = enforce_comment_rate_limit(&limiters, &a, 1).await;
+        }
+        assert!(
+            enforce_comment_rate_limit(&limiters, &a, 1).await.is_err(),
+            "client A must be blocked after exhausting its quota"
+        );
+        // A different source IP still gets a fresh budget.
+        let mut b = HeaderMap::new();
+        b.insert("x-forwarded-for", "203.0.113.200".parse().unwrap());
+        assert!(
+            enforce_comment_rate_limit(&limiters, &b, 1).await.is_ok(),
+            "a different client IP must not inherit A's exhausted budget"
+        );
     }
 }

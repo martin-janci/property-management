@@ -1247,6 +1247,18 @@ pub struct AppState {
     /// tighter budget than cheap anonymous traffic. Bounded like the sibling sets
     /// so a rotating-IP flood can't grow the map without bound.
     pub price_map_rate_limiters: std::sync::Arc<api_core::middleware::TenantRateLimiterSet>,
+    /// Per-IP throttle for the AUTHENTICATED article-comment POST endpoint
+    /// (`POST /api/v1/articles/{slug}/comments`, `routes::articles::create_comment`).
+    /// The endpoint is an authenticated *public-content write* (`PortalPrincipal`)
+    /// that persists a row into `reality_article_comments`; its only guards were an
+    /// empty-body check and a 5000-char cap, so a single authenticated portal
+    /// account could flood an article with an unbounded stream of comments. Keyed on
+    /// the SAME spoof-resistant client-IP hash the inquiry/view/login/price-map
+    /// throttles use (`routes::inquiries::client_ip_bucket`) but held in a SEPARATE
+    /// set with its own quota (`COMMENT_RATE_LIMIT_RPM`) so comment writes get their
+    /// own budget. Bounded like the sibling sets so a rotating-IP flood can't grow
+    /// the map without bound.
+    pub comment_rate_limiters: std::sync::Arc<api_core::middleware::TenantRateLimiterSet>,
     /// Number of trusted reverse-proxy hops in front of reality-server, used to
     /// pick a **spoof-resistant** client address out of `X-Forwarded-For` (the
     /// hop our own trusted proxy appended, counted from the right — see
@@ -1297,6 +1309,13 @@ pub const LOGIN_RATE_LIMIT_RPM: u32 = 10;
 /// bypass the result cache and hammer the DB needs far more throughput.
 /// Override with `PRICE_MAP_RATE_LIMIT_RPM`.
 pub const PRICE_MAP_RATE_LIMIT_RPM: u32 = 60;
+
+/// Default per-IP quota (requests/minute) for the authenticated article-comment
+/// POST endpoint (`routes::articles::create_comment`). Deliberately low: a
+/// legitimate reader posts only a handful of comments per minute, whereas an
+/// authenticated account spamming an article needs far more throughput. This is
+/// the flood throttle, not a UX limit. Override with `COMMENT_RATE_LIMIT_RPM`.
+pub const COMMENT_RATE_LIMIT_RPM: u32 = 10;
 
 impl AppState {
     /// Create a new AppState with database pool.
@@ -1421,6 +1440,23 @@ impl AppState {
                 inquiry_max_ips,
             ),
         );
+        // Per-IP throttle for the authenticated article-comment POST endpoint.
+        // Same bounded construction and client-IP keying as the inquiry/view/
+        // login/price-map sets, but a separate, deliberately low quota so one
+        // authenticated account cannot flood an article with comments without
+        // affecting the sibling anonymous traffic.
+        let comment_rpm = std::env::var("COMMENT_RATE_LIMIT_RPM")
+            .ok()
+            .and_then(|v| v.parse::<u32>().ok())
+            .filter(|v| *v > 0)
+            .unwrap_or(COMMENT_RATE_LIMIT_RPM);
+        let comment_rate_limiters = Arc::new(
+            api_core::middleware::TenantRateLimiterSet::with_default_bounded(
+                comment_rpm,
+                INQUIRY_RATE_LIMIT_IDLE_TTL,
+                inquiry_max_ips,
+            ),
+        );
         // Trusted reverse-proxy hop count for spoof-resistant client-IP
         // derivation (default 1 = a single reverse proxy in front of us).
         let inquiry_trusted_proxy_hops = std::env::var("INQUIRY_TRUSTED_PROXY_HOPS")
@@ -1457,6 +1493,8 @@ impl AppState {
             login_rate_limiters,
             // Per-IP throttle for the unauthenticated price-map aggregation.
             price_map_rate_limiters,
+            // Per-IP throttle for the authenticated article-comment POST.
+            comment_rate_limiters,
             inquiry_trusted_proxy_hops,
         })
     }
