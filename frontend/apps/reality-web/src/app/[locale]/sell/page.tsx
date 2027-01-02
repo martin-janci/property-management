@@ -122,7 +122,11 @@ type StepErrors = Partial<Record<keyof SellFormData, string>>;
  * without photos still publish (the UI flags low photo counts as a warning
  * once the API enforces it). Step terms checkbox is enforced at publish.
  */
-function validateStep(step: number, form: SellFormData, tKey: (k: string) => string): StepErrors {
+export function validateStep(
+  step: number,
+  form: SellFormData,
+  tKey: (k: string) => string
+): StepErrors {
   const errors: StepErrors = {};
   if (step === 1) {
     if (!form.address.trim()) errors.address = tKey('addressRequired');
@@ -138,7 +142,8 @@ function validateStep(step: number, form: SellFormData, tKey: (k: string) => str
       errors.rooms = tKey('roomsRequired');
     else if (Number(form.rooms) <= 0) errors.rooms = tKey('roomsPositive');
   } else if (step === 4) {
-    if (form.price === '' || form.price === null) errors.price = tKey('priceRequired');
+    if (form.price === '' || form.price === null || Number.isNaN(form.price))
+      errors.price = tKey('priceRequired');
     else if (Number(form.price) <= 0) errors.price = tKey('pricePositive');
   }
   // Step 5 (summary + terms) has no field-level validation — the seller's
