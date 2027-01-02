@@ -16,6 +16,7 @@ use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
+use crate::routes::pagination::clamp_limit;
 use crate::state::AppState;
 
 // ==================== Error Helpers ====================
@@ -154,7 +155,9 @@ impl From<&ListVendorsQuery> for VendorQuery {
             is_preferred: q.is_preferred,
             contract_expiring_days: q.contract_expiring_days,
             search: q.search.clone(),
-            limit: q.limit,
+            // Clamp at the handler boundary so a hostile `?limit` never reaches
+            // the repository's `LIMIT $n` unbounded (see `pagination`).
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }
@@ -193,7 +196,8 @@ impl From<&ListContractsQuery> for ContractQuery {
             status: q.status.clone(),
             contract_type: q.contract_type.clone(),
             expiring_days: q.expiring_days,
-            limit: q.limit,
+            // Clamp at the handler boundary (see `pagination`).
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }
@@ -235,7 +239,8 @@ impl From<&ListInvoicesQuery> for InvoiceQuery {
             due_before: q.due_before,
             due_after: q.due_after,
             work_order_id: q.work_order_id,
-            limit: q.limit,
+            // Clamp at the handler boundary (see `pagination`).
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }
