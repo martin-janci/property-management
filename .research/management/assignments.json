@@ -1,4 +1,49 @@
 {
-  "assignments": [],
+  "assignments": [
+    {
+      "task_id": "code-review-reality-server-article-comment-no-throttle",
+      "branch": "auto-impl/code-review-reality-server-article-comme-d004167a",
+      "status": "in-progress",
+      "claimed_at": "2027-01-02T04:28:15Z",
+      "last_updated": "2027-01-02T04:28:15Z",
+      "status_changed_at": "2027-01-02T04:28:15Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    },
+    {
+      "task_id": "code-review-reality-server-branding-opacity-no-validation",
+      "branch": "auto-impl/code-review-reality-server-branding-opac-ca23f708",
+      "status": "in-progress",
+      "claimed_at": "2027-01-02T04:28:15Z",
+      "last_updated": "2027-01-02T04:28:15Z",
+      "status_changed_at": "2027-01-02T04:28:15Z",
+      "pr_number": null,
+      "pr_url": null,
+      "merged_at": null,
+      "specialist": null,
+      "implementer_summary": null,
+      "reviewer_summary": null,
+      "last_reviewed_oid": null,
+      "scope_drift": null,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": null
+    }
+  ],
   "generated": "2027-01-02T02:34:39Z"
 }

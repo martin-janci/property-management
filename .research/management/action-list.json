@@ -812,39 +812,39 @@
       }
     },
     {
-      "id": "code-review-api-handlers-llm-input-data-null-swallow",
-      "action": "api handlers llm input data null swallow",
+      "id": "code-review-reality-server-article-comment-no-throttle",
+      "action": "reality server article comment no throttle",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-02T00:33:40Z (tier1d api-handlers score=1 vector=bug)",
+      "source": "dispatcher-signals-promote 2027-01-02T04:24:47Z (tier1d reality-server score=1 vector=bug)",
       "deadline": null,
       "dependency": null,
       "depends_on": [],
-      "first_open_at": "2027-01-02T00:33:40Z",
+      "first_open_at": "2027-01-02T04:24:47Z",
       "signal_ref": {
-        "segment": "api-handlers",
+        "segment": "reality-server",
         "score": 1,
         "vector": "bug",
-        "generated": "2027-01-01"
+        "generated": "2027-01-02"
       }
     },
     {
-      "id": "code-review-api-handlers-ocr-decimal-f64-roundtrip",
-      "action": "api handlers ocr decimal f64 roundtrip",
+      "id": "code-review-reality-server-branding-opacity-no-validation",
+      "action": "reality server branding opacity no validation",
       "owner_role": "pm-backend",
       "priority": "low",
       "status": "open",
-      "source": "dispatcher-signals-promote 2027-01-02T00:33:40Z (tier1d api-handlers score=1 vector=bug)",
+      "source": "dispatcher-signals-promote 2027-01-02T04:24:47Z (tier1d reality-server score=1 vector=bug)",
       "deadline": null,
       "dependency": null,
       "depends_on": [],
-      "first_open_at": "2027-01-02T00:33:40Z",
+      "first_open_at": "2027-01-02T04:24:47Z",
       "signal_ref": {
-        "segment": "api-handlers",
+        "segment": "reality-server",
         "score": 1,
         "vector": "bug",
-        "generated": "2027-01-01"
+        "generated": "2027-01-02"
       }
     }
   ]

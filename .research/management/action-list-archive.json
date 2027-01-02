@@ -1,6 +1,6 @@
 {
   "generated": "2026-11-09T06:45:00Z",
-  "archived_at": "2027-01-02T01:11:18Z",
+  "archived_at": "2027-01-02T04:28:41Z",
   "items": [
     {
       "id": "10b-1-organization-management-dashboard",
@@ -9501,6 +9501,31 @@
       }
     },
     {
+      "id": "code-review-api-handlers-llm-input-data-null-swallow",
+      "action": "api handlers llm input data null swallow",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-02T00:33:40Z (tier1d api-handlers score=1 vector=bug) | gc1-reconcile 2027-01-02T04:23:42Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T00:33:40Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2027-01-01"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4383,
+        "merged_at": "2027-01-02T02:27:41Z",
+        "at": "2027-01-02T04:23:42Z"
+      }
+    },
+    {
       "id": "code-review-api-handlers-marketplace-award-quote-idor",
       "action": "backend/servers/api-server/src/routes/marketplace.rs:922-951 — award_quote (wired POST /api/v1/marketplace/rfqs/{id}/award at marketplace.rs:246) authorizes ONLY the parent RFQ: load_rfq_for_org(&state, user.user_id, id) verifies the path {",
       "owner_role": "pm-security",
@@ -9811,6 +9836,31 @@
         "merged_pr": 3621,
         "merged_at": "2026-11-18T23:09:11Z",
         "at": "2026-11-19T02:26:17Z"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-ocr-decimal-f64-roundtrip",
+      "action": "api handlers ocr decimal f64 roundtrip",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "done",
+      "source": "dispatcher-signals-promote 2027-01-02T00:33:40Z (tier1d api-handlers score=1 vector=bug) | gc1-reconcile 2027-01-02T04:23:42Z",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T00:33:40Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 1,
+        "vector": "bug",
+        "generated": "2027-01-01"
+      },
+      "gc1_closed": {
+        "reason": "archive-terminal",
+        "archive_status": "merged",
+        "merged_pr": 4384,
+        "merged_at": "2027-01-02T02:27:25Z",
+        "at": "2027-01-02T04:23:42Z"
       }
     },
     {
