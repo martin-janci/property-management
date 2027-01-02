@@ -31,6 +31,8 @@ mod platform_settings_patch_tests;
 mod portal_webhook_signature_tests;
 #[path = "suites/predictive_maintenance_happy_path_tests.rs"]
 mod predictive_maintenance_happy_path_tests;
+#[path = "suites/predictive_maintenance_list_clamp_tests.rs"]
+mod predictive_maintenance_list_clamp_tests;
 #[path = "suites/predictive_maintenance_photos_idor_tests.rs"]
 mod predictive_maintenance_photos_idor_tests;
 #[path = "suites/principal_platform_host_tests.rs"]
