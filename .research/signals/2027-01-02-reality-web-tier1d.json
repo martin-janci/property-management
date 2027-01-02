@@ -1,0 +1,39 @@
+{
+  "generator": "dev-review",
+  "generated_at": "2027-01-02",
+  "segment_reviewed": "reality-web",
+  "selection_reason": "oldest-unreviewed (dispatcher tier1d demand-driven; claimable backlog below floor, ~22 < 36). review_cursor: api-handlers & reality-server both already reviewed 2027-01-02 (overridden per dispatcher constraint); mobile-native-kmp skipped (structurally unlandable — AGP egress proxy-blocked in cloud runner). Among remaining landable segments the oldest cursor is reality-web (2026-11-06), older than ppt-web-core/mobile-rn (2026-11-07) and api-core/ppt-web-ui (2026-11-08). Saturation check: reality-web has 0 open code-review-finding rows in backlog.json (<3, not saturated). Frontend expert primary only per Step 2.",
+  "experts_used": ["frontend"],
+  "findings_count": 2,
+  "signals": [
+    {
+      "id": "code-review-reality-web-profile-formatprice-dup",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "reality-web",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "frontend",
+      "evidence": [
+        "frontend/apps/reality-web/src/app/[locale]/profile/page.tsx:80-85 — a file-local formatPrice(price, currency, locale) shadows the centralized @/lib/format.formatPrice and reimplements it wrongly: it builds the output as `${symbol}${amount}` (symbol ALWAYS prefixed) using CURRENCY_SYMBOLS={EUR:'€',CZK:'Kč'} (line 76) and value.toLocaleString(locale). Reachable in production: rendered per listing in ListingsTab at profile/page.tsx:528 for any signed-in realtor who has at least one listing.",
+        "Configured portal locales are cs/de/en/hu/pl/sk (frontend/apps/reality-web/messages/*.json). In 5 of the 6 (cs, de, sk, pl, hu) the currency symbol/code belongs AFTER the amount with a space ('1 234 €', '1 234 Kč'), so the hardcoded prefix renders '€1 234' / 'Kč1 234' — the exact locale-formatting class of bug that was removed from the sibling realtor listings page when the shared helper was introduced (see the comment in frontend/apps/reality-web/src/app/[locale]/realtor/listings/page.test.tsx:4 — 'inline formatPrice helper hardcoded Intl.NumberFormat, …').",
+        "The shared helper (frontend/apps/reality-web/src/lib/format.ts:70-92) uses Intl.NumberFormat with style:'currency' (locale-correct symbol placement + grouping) and validates the ISO-4217 code (isWellFormedCurrencyCode, lines 55-57) with a graceful fallback — all of which the profile-page duplicate bypasses. Landable fix: delete the local helper and call the shared one as formatPrice(Number(listing.price), locale, { currency: listing.currency }), matching realtor/listings/page.tsx:33 and components/listings/ListingCard.tsx:106."
+      ]
+    },
+    {
+      "id": "code-review-reality-web-listingresponse-decimal-type",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "reality-web",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "frontend",
+      "evidence": [
+        "frontend/apps/reality-web/src/lib/realtor-api.ts:257-269 — ListingResponse (returned by createListing/getMyListing/updateListing) types price as strictly `number` (inherited from ListingDraft, line 230) and sizeSqm as `number`, but the sibling MyListing interface deliberately types the SAME reality-server Decimal columns as `number | string` (lines 338 `price: number | string`, 344 `sizeSqm?: number | string | null`) with the comment 'Decimals that can arrive as a number or a string depending on the serializer, so callers must coerce before formatting'. The two wire mirrors of the same backend fields disagree, so the ListingResponse typing is unsound at the API boundary.",
+        "Runtime confirmation the value really can be a string: frontend/apps/reality-web/src/app/[locale]/account/listings/[id]/edit/page.tsx:747 guards with `typeof form.price === 'number' ? formatPrice(form.price, locale) : '–'` — a defensive check that only makes sense because the Decimal field is not reliably a number. The realtor edit flow (realtor/listings/[id]/edit/page.tsx → ListingForm initialValue) currently survives only because ListingForm coerces via `.toString()`; any consumer doing arithmetic/`.toFixed()` on ListingResponse.price/sizeSqm trusting the declared `number` type would break. Landable fix: widen ListingResponse price/sizeSqm to `number | string` (matching MyListing) or coerce them in parseJsonBody at the edge."
+      ]
+    }
+  ]
+}

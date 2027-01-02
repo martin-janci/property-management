@@ -846,6 +846,60 @@
         "vector": "bug",
         "generated": "2027-01-02"
       }
+    },
+    {
+      "id": "code-review-api-handlers-ai-equipment-limit",
+      "action": "api handlers ai equipment limit",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-02T06:25:29Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T06:25:29Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2027-01-02"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-predictive-equip-limit",
+      "action": "api handlers predictive equip limit",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-02T06:25:29Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T06:25:29Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2027-01-02"
+      }
+    },
+    {
+      "id": "code-review-api-handlers-vendors-unclamped-limit",
+      "action": "api handlers vendors unclamped limit",
+      "owner_role": "pm-backend",
+      "priority": "low",
+      "status": "open",
+      "source": "dispatcher-signals-promote 2027-01-02T06:25:29Z (tier1d api-handlers score=2 vector=bug)",
+      "deadline": null,
+      "dependency": null,
+      "depends_on": [],
+      "first_open_at": "2027-01-02T06:25:29Z",
+      "signal_ref": {
+        "segment": "api-handlers",
+        "score": 2,
+        "vector": "bug",
+        "generated": "2027-01-02"
+      }
     }
   ]
 }

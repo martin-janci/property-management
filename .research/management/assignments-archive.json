@@ -25664,6 +25664,28 @@
       "quarantine_reason": null
     },
     {
+      "task_id": "code-review-reality-server-article-comment-no-throttle",
+      "branch": "auto-impl/code-review-reality-server-article-comme-d004167a",
+      "status": "merged",
+      "claimed_at": "2027-01-02T04:28:15Z",
+      "last_updated": "2027-01-02T06:43:23Z",
+      "status_changed_at": "2027-01-02T06:43:23Z",
+      "pr_number": 4385,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4385",
+      "merged_at": "2027-01-02T06:42:11Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4385 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=reality-server article comment POST now throttled (reused client_ip_bucket+TenantRateLimiterSet, new bounded comment_rate_limiters, COMMENT_RATE_LIMIT_RPM=10) + 64KiB DefaultBodyLimit scoped to the POST; +2 regression tests via test:/fix: split; full verify green",
+      "reviewer_summary": "verdict=approve head_oid=afd9dab4f0be130a5e4ca1d0915c81d334f4c31b note=approved-via-comment-review (bot-authored PR; self-APPROVE 422, posted APPROVE as COMMENT review; security hot-path ok, CI green)",
+      "last_reviewed_oid": "afd9dab4f0be130a5e4ca1d0915c81d334f4c31b",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2027-01-02T06:43:23Z"
+    },
+    {
       "task_id": "code-review-reality-server-articles-like-wildcard",
       "branch": "auto-impl/code-review-reality-server-articles-like-98b49418",
       "status": "merged",
@@ -25840,6 +25862,28 @@
       "reclaim_attempts": 0,
       "fix_rounds": 0,
       "merge_attempted_at": "2026-11-27T00:36:09Z"
+    },
+    {
+      "task_id": "code-review-reality-server-branding-opacity-no-validation",
+      "branch": "auto-impl/code-review-reality-server-branding-opac-ca23f708",
+      "status": "merged",
+      "claimed_at": "2027-01-02T04:28:15Z",
+      "last_updated": "2027-01-02T06:43:23Z",
+      "status_changed_at": "2027-01-02T06:43:23Z",
+      "pr_number": 4386,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4386",
+      "merged_at": "2027-01-02T06:42:37Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4386 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=added check_optional_opacity_field (0..=1) up-front guard in update_branding + 3 unit tests; clean 400 not 500; VERIFY OK",
+      "reviewer_summary": "verdict=approve head_oid=16c817d0f22e9d3be5322981a161dfa5d3885499 note=approved-via-comment-review (bot-authored PR; self-APPROVE 422, posted APPROVE as COMMENT; opacity-range validator correct, CI green)",
+      "last_reviewed_oid": "16c817d0f22e9d3be5322981a161dfa5d3885499",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2027-01-02T06:43:23Z"
     },
     {
       "task_id": "code-review-reality-server-bytelen-charcount-validation",
@@ -57211,5 +57255,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2027-01-02T02:34:04Z"
+  "archived_at": "2027-01-02T06:43:23Z"
 }
