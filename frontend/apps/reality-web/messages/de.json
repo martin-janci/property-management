@@ -330,7 +330,9 @@
       "dubravka": "Dúbravka"
     },
     "city": {
-      "bratislava": "Bratislava"
+      "bratislava": "Bratislava",
+      "prague": "Prag",
+      "vienna": "Wien"
     },
     "value": {
       "agents": {
