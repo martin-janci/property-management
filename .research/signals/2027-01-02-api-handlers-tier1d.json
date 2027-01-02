@@ -1,0 +1,55 @@
+{
+  "generator": "dev-review",
+  "generated_at": "2027-01-02",
+  "segment_reviewed": "api-handlers",
+  "selection_reason": "oldest-unreviewed (dispatcher tier1d, demand-driven; claimable buffer starved, claimable=21 < floor=36). review_cursor: api-handlers=2026-12-12 is the oldest across all segments (reality-server=2026-12-15 EXCLUDED per dispatcher note as reviewed earlier today; mobile-native-kmp=2026-12-18 deprioritized as structurally unlandable in cloud runner / AGP egress-blocked). api-handlers is the oldest landable backend (Rust) segment. Saturation check against backlog.json: zero open code-review-finding rows for any segment - not saturated. Two prior api-handlers runs today/yesterday (2027-01-02-api-handlers.json, 2027-01-01-api-handlers-tier1d.json) covered messaging.rs, onboarding.rs, webhook/subscriptions.rs, ai/ocr.rs, ai/llm.rs; the findings below are in DISTINCT files (vendors/shared.rs, predictive_maintenance.rs, ai/equipment.rs) and a distinct class (unbounded-pagination DoS) not previously flagged. Segment root maps to backend/servers/api-server/src/routes/. Static analysis only (no compile/run): Rust + Security grep hit-list (unwrap/expect outside tests, panics, todo!/unimplemented!, sensitive-value logging, CORS AllowAny/mirror_request, discarded-result let _, Err=>Ok swallow, StatusCode::OK-on-error, unclamped pagination limits). All 8 production unwrap/expect are justified (mutex-poison, infallible constant dates, HMAC-any-key, startup-validated secret); both production-looking panics are test-only; multipart-drain let _ in documents/core.rs:1978 is intentional+commented. The genuine gaps that survived verification are three handler->repo pagination paths where the client-supplied ?limit is passed through WITHOUT the clamp_limit/.min(MAX_PAGE_LIMIT) guard that routes/pagination.rs defines and that budgets.rs/compliance.rs/marketplace.rs/disputes.rs/ai-workflows.rs and the sibling predictive-maintenance handlers already apply.",
+  "experts_used": ["rust", "security"],
+  "findings_count": 3,
+  "signals": [
+    {
+      "id": "code-review-api-handlers-vendors-unclamped-limit",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "security",
+      "evidence": [
+        "backend/servers/api-server/src/routes/vendors/shared.rs:157 — `From<&ListVendorsQuery> for VendorQuery` passes `limit: q.limit` straight through with no clamp; same unclamped pass-through for `ListContractsQuery`->`ContractQuery` (:196) and the third query conversion (:238). The client-supplied `?limit=` therefore reaches the repository unbounded.",
+        "backend/crates/db/src/repositories/vendor.rs:156 (and :199, :545, :742) — the vendor/contract list queries bind `query.limit.unwrap_or(50)` into SQL `LIMIT` with NO `.min(MAX_PAGE_LIMIT)`/clamp. A hostile `?limit=1000000` on the authenticated vendor-list / contract-list endpoints triggers an unbounded full-table scan (cheap authenticated DoS).",
+        "Established fix pattern already exists: backend/servers/api-server/src/routes/pagination.rs defines `clamp_limit`/`clamp_limit_capped` with `MAX_PAGE_LIMIT=100`; budgets.rs, compliance.rs, marketplace.rs and disputes.rs clamp at the handler boundary. Fix: apply `clamp_limit(q.limit, 50)` in the From impls in vendors/shared.rs (or add `.min(MAX_PAGE_LIMIT)` in vendor.rs)."
+      ]
+    },
+    {
+      "id": "code-review-api-handlers-predictive-equip-limit",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "rust",
+      "evidence": [
+        "backend/servers/api-server/src/routes/predictive_maintenance.rs:198-206 — the `list_equipment` handler (GET /equipment) extracts `Query(query): Query<EquipmentQuery>` and passes the raw `query` (client-controlled `limit`) straight into `predictive_maintenance_repo.list_equipment(&mut **rls.conn(), org_id, query)` WITHOUT calling `clamp_limit`, even though every sibling list handler in the same file clamps (L404, L593, L626, L802 all `let limit = clamp_limit(query.limit, ...)`).",
+        "backend/crates/db/src/repositories/predictive_maintenance.rs:147 — the `list_equipment` repo impl binds `let limit = query.limit.unwrap_or(50);` (no `.min()`), so `?limit=1000000` produces an unbounded SQL `LIMIT` full-table scan. The parallel internal caller at routes/predictive_maintenance.rs:541 uses a `Default` query (no client limit) and is not affected.",
+        "Fix: clamp before the repo call, e.g. `query.limit = Some(clamp_limit(query.limit, 50));` mirroring L404/L593/L626/L802 in the same file."
+      ]
+    },
+    {
+      "id": "code-review-api-handlers-ai-equipment-limit",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "rust",
+      "evidence": [
+        "backend/servers/api-server/src/routes/ai/equipment.rs:83-91 — the `list_equipment` handler extracts `Query(query): Query<EquipmentQuery>` and forwards the raw `query` (client-controlled `limit`) to `equipment_repo.list(&mut **rls.conn(), tenant_id, query)` with no `clamp_limit` / bound.",
+        "backend/crates/db/src/repositories/equipment.rs:120 — the repo `list` impl binds `let limit = query.limit.unwrap_or(50);` into SQL `LIMIT` with NO clamp, so `?limit=1000000` yields an unbounded full-table scan (authenticated DoS) on the AI equipment list endpoint.",
+        "Fix: apply `clamp_limit(query.limit, 50)` at the handler boundary (routes/pagination.rs) or add `.min(MAX_PAGE_LIMIT)` in equipment.rs:120, matching the guard already used across budgets/compliance/marketplace/disputes."
+      ]
+    }
+  ]
+}
