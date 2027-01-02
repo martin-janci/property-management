@@ -1,0 +1,47 @@
+{
+  "generator": "dev-review",
+  "generated_at": "2027-01-02",
+  "segment_reviewed": "reality-server",
+  "selection_reason": "oldest-unreviewed landable segment (dispatcher tier1d, demand-driven; claimable backlog starved of LANDABLE work — everything currently claimable is mobile-native/KMP, structurally unlandable in the cloud runner). Per state.json review_cursor, reality-server is the oldest-unreviewed landable segment (2026-12-15; api-handlers already reviewed today 2027-01-02, api-core 2026-12-28, reality-web 2026-12-19, ppt-web-ui 2026-12-20, ppt-web-core 2026-12-25 are all newer; mobile-rn/mobile-native-kmp excluded as unlandable). Saturation check against backlog.json: 0 open code-review-finding rows touch reality-server (the only open/ready code-review rows are mobile-native-kmp) — NOT saturated, so no fall-through. Static review only (no compile/run): Rust + Security grep hit-list over the segment — unwrap()/expect()/panic! in non-test code, todo!/unimplemented!, format!-into-sqlx (SQL injection), StatusCode::OK-on-error, raw-error leaks, missing tenant/owner scoping, input-validation gaps, write-path abuse caps. The segment is exceptionally mature: nearly every risky line carries an inline comment referencing a PRIOR code-review finding that was since FIXED. Discards verified benign this run: handlers/inquiries/mod.rs:272 chars().next().unwrap() guarded by the cleaned.is_empty() early-return at L267; main.rs:633 to_str().unwrap() is in #[cfg(test)] cors_default_tests; state.rs panic!s (L100/L119/L125) are startup JWT_SECRET config fail-fast; routes/agency_insights.rs:153/287 + price_map.rs:393 format!-built SQL all interpolate only whitelisted literals (interval/mode already matched against a fixed set) with user input bound as params under documented sqlx::AssertSqlSafe, and the insights handlers gate on require_member(agency_id, principal.user_id) before any query; articles.rs:158 / price_map.rs:190 LIKE patterns backslash-escape metacharacters with regression tests; favorites add_favorite uses the atomic add_favorite_capped (no TOCTOU); saved_searches + agent_reviews + notification_settings enforce name/criteria/body caps, rating bounds, frequency whitelists, clamped pagination, RLS request-context set/clear with conn.detach() on clear failure, and agent_reviews tightens its route body limit to 64 KiB; services/search_alert_drainer.rs run_once logs every error branch and its partial-delivery 'a real delivery wins' rule is deliberate and documented; check_agency_membership (agency_imports.rs:547) correctly 404s non-existent then 403s non-members. The two findings below are the genuine open gaps that survived verification; the segment is otherwise notably clean.",
+  "experts_used": [
+    "rust",
+    "security"
+  ],
+  "findings_count": 2,
+  "signals": [
+    {
+      "id": "code-review-reality-server-branding-opacity-no-validation",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "reality-server",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "rust",
+      "evidence": [
+        "backend/servers/reality-server/src/routes/agency_branding.rs:299 update_branding validates every patch field up-front EXCEPT watermark_opacity: check_optional_image_or_link_url_field runs for logo_url/banner_url/watermark_url (L320-322) and check_optional_color_field runs for primary/secondary_color (L327-328), but watermark_opacity (an Option<f64> via patch_parts at L313) is bound straight into the INSERT ... ON CONFLICT query at L406 with no range check.",
+        "backend/crates/db/migrations/00108_create_agency_branding.sql:17 defines `watermark_opacity DOUBLE PRECISION CHECK (watermark_opacity IS NULL OR (watermark_opacity >= 0 AND watermark_opacity <= 1))`. So a PUT with watermark_opacity outside [0,1] (e.g. 1.5 or -0.2) does NOT fail-fast with a 400 — it reaches the DB, violates the CHECK constraint, and is mapped by `crate::util::errors::db_error(\"update branding\", e)` (L419) into an opaque 500 INTERNAL error with no actionable message.",
+        "This is exactly the anti-pattern the sibling saved_searches validator was built to prevent: backend/servers/reality-server/src/routes/saved_searches.rs:62 documents 'an over-long name or frequency hit the column width and surfaced as an opaque 500 ... this validator returns a clean 400 instead.' Agency branding applies that discipline to colors/URLs/enums but skipped opacity, so the field is handled inconsistently with every other field on the same endpoint.",
+        "Impact: low — authenticated (PortalPrincipal) + active-agency-member-gated endpoint, no security exposure and browsers clamp CSS opacity, but a valid-looking client request gets a confusing 500 instead of a 400, and the 500 is indistinguishable from a real server fault in logs/metrics. Fresh: no open backlog row or prior reality-server finding covers branding opacity validation.",
+        "Landable backend-only fix: add an up-front guard in update_branding before the DB write, mirroring check_optional_color_field, e.g. `if let Some(o) = watermark_opacity { if !(0.0..=1.0).contains(&o) { return Err((StatusCode::BAD_REQUEST, \"watermark_opacity must be between 0 and 1\".to_string())); } }`. Confidence medium: static review only — the missing guard, the bind path, and the DB CHECK are code-verified end-to-end, but the 500-on-out-of-range was not reproduced at runtime."
+      ]
+    },
+    {
+      "id": "code-review-reality-server-article-comment-no-throttle",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "reality-server",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "expert": "security",
+      "evidence": [
+        "backend/servers/reality-server/src/routes/articles.rs:467 create_comment is an authenticated public-content write (PortalPrincipal) that inserts into reality_article_comments. It enforces an empty-body check (L473) and a MAX_COMMENT_BODY_LEN=5000 char cap (L479), but applies NO per-user / per-IP rate limit and NO dedup — a single authenticated portal account can flood an article with comments unbounded.",
+        "Sibling public write paths in the same server were explicitly hardened against exactly this: inquiries enforce a per-IP/per-listing limiter (routes/inquiries.rs rate_limit_result; prior finding reality-server-inquiries-no-ratelimit) and price_map enforce_price_map_rate_limit throttles before any work. The article comment route has no equivalent abuse control.",
+        "Body-buffering inconsistency reinforces it: agent_reviews.rs:74 tightens its route to `DefaultBodyLimit::max(64 * 1024)` precisely because its char-count cap runs only AFTER the body is buffered (unbounded-body memory pressure). create_comment has the identical structure (5000-char check at L479 runs after Json(data) is fully buffered) but the articles router (L32-38) adds no DefaultBodyLimit layer, so it relies on the global 4 MiB default in main.rs:559 while a valid payload is <= ~5 KB.",
+        "Impact: low — authenticated (abuse requires a portal account), so lower risk than the anonymous inquiry path, but still a content-spam / memory-amplification vector on a public-facing surface with no throttle. Fresh: no open backlog row or prior reality-server finding covers article comment throttling.",
+        "Landable backend-only fix: reuse the existing per-IP limiter pattern (routes/inquiries.rs client_ip_bucket + a per-user/per-IP decision) on POST /api/v1/articles/{slug}/comments, and add `.layer(DefaultBodyLimit::max(64 * 1024))` to the comment POST route to match agent_reviews. Confidence medium: static review only — the absence of a limiter and of a tightened body limit are code-verified; no runtime flood was reproduced."
+      ]
+    }
+  ]
+}

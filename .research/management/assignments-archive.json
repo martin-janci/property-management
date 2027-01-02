@@ -9223,6 +9223,28 @@
       "merge_attempted_at": null
     },
     {
+      "task_id": "code-review-api-handlers-llm-input-data-null-swallow",
+      "branch": "auto-impl/code-review-api-handlers-llm-input-data-acf5642f",
+      "status": "merged",
+      "claimed_at": "2027-01-02T00:36:45Z",
+      "last_updated": "2027-01-02T02:28:08Z",
+      "status_changed_at": "2027-01-02T02:28:08Z",
+      "pr_number": 4383,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4383",
+      "merged_at": "2027-01-02T02:27:41Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4383 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=audit_json helper logs tracing::error before Null-fallback; routed L573/L654/L881/L1272; fmt+clippy green; new unit test; 36 verify failures pre-existing DB-less-env (no DATABASE_URL), none in routes::ai::llm; CI backend.yml authoritative DB gate",
+      "reviewer_summary": "verdict=approve head_oid=1fc31e05 note=log-only fix correct (behavior-preserving; adds tracing::error on serde err arm, keeps Null fallback); CI pending; env-only local failures plausible; review posted (COMMENT)",
+      "last_reviewed_oid": "1fc31e053233584d178408f227dde1a111b42a62",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2027-01-02T02:28:08Z"
+    },
+    {
       "task_id": "code-review-api-handlers-marketplace-award-quote-idor",
       "branch": "auto-impl/code-review-api-handlers-marketplace-awa-7ef14062",
       "status": "failed",
@@ -9532,6 +9554,28 @@
       "quarantined_at": null,
       "quarantine_reason": null,
       "first_open_at": null
+    },
+    {
+      "task_id": "code-review-api-handlers-ocr-decimal-f64-roundtrip",
+      "branch": "auto-impl/code-review-api-handlers-ocr-decimal-f64-abbd0bbd",
+      "status": "merged",
+      "claimed_at": "2027-01-02T00:36:45Z",
+      "last_updated": "2027-01-02T02:28:08Z",
+      "status_changed_at": "2027-01-02T02:28:08Z",
+      "pr_number": 4384,
+      "pr_url": "https://github.com/martin-janci/property-management/pull/4384",
+      "merged_at": "2027-01-02T02:27:25Z",
+      "specialist": "rust-backend",
+      "implementer_summary": "pr=4384 status=done specialist=rust-backend scope_drift=false code_reuse_warn=none note=OCR Decimal->f64 round-trip dropped (to_f64 value, Decimal.to_string raw_text); fmt+clippy+new regression test green; 35 DATABASE_URL-only sqlx failures pre-existing env; CI provisions DB",
+      "reviewer_summary": "verdict=approve head_oid=509b403c note=ocr decimal->f64 round-trip fix correct; schema unchanged (extracted_value f64, raw_text from persisted Decimal.to_string, precision preserved); new regression test valid; CI pending; ~35 sqlx failures env-only; review posted (COMMENT)",
+      "last_reviewed_oid": "509b403c0943a1d5ebcbb1eb1714d985f85df8bd",
+      "scope_drift": false,
+      "code_reuse_warn": null,
+      "empty_branch": null,
+      "rebase_attempts": 0,
+      "reclaim_attempts": 0,
+      "fix_rounds": 0,
+      "merge_attempted_at": "2027-01-02T02:28:08Z"
     },
     {
       "task_id": "code-review-api-handlers-ocr-photo-url-silent-loss",
@@ -57167,5 +57211,5 @@
       "merge_attempted_at": null
     }
   ],
-  "archived_at": "2027-01-02T01:11:18Z"
+  "archived_at": "2027-01-02T02:34:04Z"
 }
