@@ -16,6 +16,7 @@ use serde::Deserialize;
 use utoipa::IntoParams;
 use uuid::Uuid;
 
+use crate::routes::pagination::clamp_limit;
 use crate::state::AppState;
 
 // ==================== Error Helpers ====================
@@ -154,7 +155,9 @@ impl From<&ListVendorsQuery> for VendorQuery {
             is_preferred: q.is_preferred,
             contract_expiring_days: q.contract_expiring_days,
             search: q.search.clone(),
-            limit: q.limit,
+            // Clamp at the handler boundary so a hostile `?limit` never reaches
+            // the repository's `LIMIT $n` unbounded (see `pagination`).
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }
@@ -193,7 +196,8 @@ impl From<&ListContractsQuery> for ContractQuery {
             status: q.status.clone(),
             contract_type: q.contract_type.clone(),
             expiring_days: q.expiring_days,
-            limit: q.limit,
+            // Clamp at the handler boundary (see `pagination`).
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }
@@ -235,7 +239,8 @@ impl From<&ListInvoicesQuery> for InvoiceQuery {
             due_before: q.due_before,
             due_after: q.due_after,
             work_order_id: q.work_order_id,
-            limit: q.limit,
+            // Clamp at the handler boundary (see `pagination`).
+            limit: Some(clamp_limit(q.limit.map(i64::from), 50) as i32),
             offset: q.offset,
         }
     }
@@ -268,4 +273,81 @@ pub struct RecordPaymentRequest {
 pub struct PaginationQuery {
     pub limit: Option<i32>,
     pub offset: Option<i32>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Regression (code-review api-handlers-vendors-unclamped-limit): the
+    /// `List*Query -> *Query` conversions feeding the vendor-, contract-, and
+    /// invoice-list repositories must clamp a client-supplied `?limit` at the
+    /// handler boundary before it reaches the repository's `LIMIT $n`. A hostile
+    /// `?limit=1000000` must collapse to `MAX_PAGE_LIMIT` (unbounded full-table
+    /// scan DoS), and a non-positive `?limit` must floor to 1 (Postgres rejects
+    /// a negative LIMIT with a 500).
+    #[test]
+    fn list_vendors_query_clamps_hostile_limit() {
+        use crate::routes::pagination::MAX_PAGE_LIMIT;
+        let cap = MAX_PAGE_LIMIT as i32;
+
+        let make = |limit: Option<i32>| ListVendorsQuery {
+            organization_id: None,
+            status: None,
+            service: None,
+            is_preferred: None,
+            contract_expiring_days: None,
+            search: None,
+            limit,
+            offset: None,
+        };
+
+        assert_eq!(VendorQuery::from(&make(Some(1_000_000))).limit, Some(cap));
+        assert_eq!(VendorQuery::from(&make(Some(i32::MAX))).limit, Some(cap));
+        assert_eq!(VendorQuery::from(&make(Some(-1))).limit, Some(1));
+        assert_eq!(VendorQuery::from(&make(None)).limit, Some(50));
+    }
+
+    #[test]
+    fn list_contracts_query_clamps_hostile_limit() {
+        use crate::routes::pagination::MAX_PAGE_LIMIT;
+        let cap = MAX_PAGE_LIMIT as i32;
+
+        let make = |limit: Option<i32>| ListContractsQuery {
+            organization_id: None,
+            vendor_id: None,
+            status: None,
+            contract_type: None,
+            expiring_days: None,
+            limit,
+            offset: None,
+        };
+
+        assert_eq!(ContractQuery::from(&make(Some(1_000_000))).limit, Some(cap));
+        assert_eq!(ContractQuery::from(&make(Some(i32::MAX))).limit, Some(cap));
+        assert_eq!(ContractQuery::from(&make(Some(-1))).limit, Some(1));
+        assert_eq!(ContractQuery::from(&make(None)).limit, Some(50));
+    }
+
+    #[test]
+    fn list_invoices_query_clamps_hostile_limit() {
+        use crate::routes::pagination::MAX_PAGE_LIMIT;
+        let cap = MAX_PAGE_LIMIT as i32;
+
+        let make = |limit: Option<i32>| ListInvoicesQuery {
+            organization_id: None,
+            vendor_id: None,
+            status: None,
+            due_before: None,
+            due_after: None,
+            work_order_id: None,
+            limit,
+            offset: None,
+        };
+
+        assert_eq!(InvoiceQuery::from(&make(Some(1_000_000))).limit, Some(cap));
+        assert_eq!(InvoiceQuery::from(&make(Some(i32::MAX))).limit, Some(cap));
+        assert_eq!(InvoiceQuery::from(&make(Some(-1))).limit, Some(1));
+        assert_eq!(InvoiceQuery::from(&make(None)).limit, Some(50));
+    }
 }
