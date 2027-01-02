@@ -73,7 +73,8 @@ async fn seed_equipment(pool: &PgPool, org_id: Uuid, building_id: Uuid, count: i
 #[sqlx::test(migrator = "db::MIGRATOR")]
 async fn list_equipment_limit_above_max_clamps_to_hundred(pool: PgPool) {
     let app = TestApp::new(pool.clone()).await;
-    let (token, org_id) = create_authenticated_user_with_org(&app, &TestUser::new(), "pmclamp1").await;
+    let (token, org_id) =
+        create_authenticated_user_with_org(&app, &TestUser::new(), "pmclamp1").await;
     let building_id = seed_building(&pool, org_id).await;
 
     // One more than MAX_PAGE_LIMIT, so an unclamped LIMIT returns a strictly

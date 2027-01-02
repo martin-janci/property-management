@@ -198,9 +198,16 @@ async fn create_equipment(
 async fn list_equipment(
     State(s): State<AppState>,
     mut rls: RlsConnection,
-    Query(query): Query<EquipmentQuery>,
+    Query(mut query): Query<EquipmentQuery>,
 ) -> Response {
     let org_id = rls.tenant_id();
+    // Clamp the client-supplied `?limit` into `[1, MAX_PAGE_LIMIT]` before it
+    // reaches the repository's SQL `LIMIT`, mirroring every sibling list
+    // handler in this file (maintenance-logs, documents, alerts, predictions).
+    // Without this an unbounded `?limit=1000000` drives a full-table scan — a
+    // cheap denial-of-service. The repo's internal caller (`run_prediction`)
+    // uses a `Default` query and is unaffected.
+    query.limit = Some(clamp_limit(query.limit, 50));
     let resp = match s
         .predictive_maintenance_repo
         .list_equipment(&mut **rls.conn(), org_id, query)
