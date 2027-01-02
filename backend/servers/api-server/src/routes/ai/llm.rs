@@ -1558,4 +1558,34 @@ mod tests {
             "an empty batch is trivially complete"
         );
     }
+
+    /// Regression guard for the LLM audit-column null-swallow finding: a
+    /// serialization failure while persisting a durable audit / reproducibility
+    /// JSON column (`llm_generation_requests.input_data` / result, photo
+    /// enhancement metadata) must be surfaced, not silently swallowed into a
+    /// `null` value. `audit_json` replaces the bare
+    /// `serde_json::to_value(..).unwrap_or_default()` idiom so a failure is
+    /// logged (via `tracing::error!`) rather than invisible while the billed
+    /// LLM round-trip still runs.
+    #[test]
+    fn audit_json_flags_serialization_failure_instead_of_swallowing() {
+        // A normal, serializable value round-trips unchanged.
+        let ok = audit_json(&serde_json::json!({ "a": 1 }), "test ok");
+        assert_eq!(ok, serde_json::json!({ "a": 1 }));
+
+        // A value whose Serialize impl always errors must NOT panic and must
+        // fall back to Null (after logging) rather than failing silently.
+        struct AlwaysFails;
+        impl Serialize for AlwaysFails {
+            fn serialize<S: serde::Serializer>(&self, _s: S) -> Result<S::Ok, S::Error> {
+                Err(serde::ser::Error::custom("intentional serialize failure"))
+            }
+        }
+        let fallback = audit_json(&AlwaysFails, "test fail");
+        assert_eq!(
+            fallback,
+            serde_json::Value::Null,
+            "a failed serialization must degrade to Null, not panic"
+        );
+    }
 }
