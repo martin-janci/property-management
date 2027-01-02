@@ -52,6 +52,17 @@ export function PhotoGallery({ photos, title }: PhotoGalleryProps) {
     };
   }, [showLightbox]);
 
+  // Reset the selected index whenever the `photos` prop changes to a shorter
+  // array, so a stale index from a previous (longer) gallery can't point past
+  // the new end. Without this, re-rendering the same mounted instance with a
+  // shorter `photos` array (e.g. a client slug->slug navigation) would leave
+  // `selectedIndex` out of bounds and `photos[selectedIndex]` would be
+  // `undefined`, crashing on `.url`. The clamp below guards the first render;
+  // this effect keeps the stored state in sync afterwards.
+  useEffect(() => {
+    setSelectedIndex((prev) => (prev > photos.length - 1 ? 0 : prev));
+  }, [photos]);
+
   if (photos.length === 0) {
     return (
       <div className="empty-gallery">
@@ -88,7 +99,10 @@ export function PhotoGallery({ photos, title }: PhotoGalleryProps) {
     );
   }
 
-  const mainPhoto = photos[selectedIndex];
+  // Clamp the index on read so the first render after `photos` shrinks (before
+  // the reset effect above runs) can never dereference an out-of-bounds photo.
+  const safeIndex = Math.min(selectedIndex, photos.length - 1);
+  const mainPhoto = photos[safeIndex];
 
   return (
     <>
@@ -116,7 +130,7 @@ export function PhotoGallery({ photos, title }: PhotoGalleryProps) {
               <polyline points="21 15 16 10 5 21" />
             </svg>
             <span>
-              {selectedIndex + 1} / {photos.length}
+              {safeIndex + 1} / {photos.length}
             </span>
           </div>
         </button>
@@ -128,7 +142,7 @@ export function PhotoGallery({ photos, title }: PhotoGalleryProps) {
               <button
                 key={photo.id}
                 type="button"
-                className={`thumbnail ${index === selectedIndex ? 'active' : ''}`}
+                className={`thumbnail ${index === safeIndex ? 'active' : ''}`}
                 onClick={() => setSelectedIndex(index)}
                 aria-label={t('viewPhoto', { number: index + 1 })}
               >
@@ -188,14 +202,12 @@ export function PhotoGallery({ photos, title }: PhotoGalleryProps) {
 
           <div className="lightbox-content">
             <img
-              src={photos[selectedIndex].url}
-              alt={
-                photos[selectedIndex].caption || t('photoOf', { number: selectedIndex + 1, title })
-              }
+              src={photos[safeIndex].url}
+              alt={photos[safeIndex].caption || t('photoOf', { number: safeIndex + 1, title })}
               className="lightbox-image"
             />
-            {photos[selectedIndex].caption && (
-              <p className="lightbox-caption">{photos[selectedIndex].caption}</p>
+            {photos[safeIndex].caption && (
+              <p className="lightbox-caption">{photos[safeIndex].caption}</p>
             )}
           </div>
 
@@ -219,7 +231,7 @@ export function PhotoGallery({ photos, title }: PhotoGalleryProps) {
           </button>
 
           <div className="lightbox-counter">
-            {selectedIndex + 1} / {photos.length}
+            {safeIndex + 1} / {photos.length}
           </div>
 
           {/* Lightbox Thumbnails */}
@@ -228,7 +240,7 @@ export function PhotoGallery({ photos, title }: PhotoGalleryProps) {
               <button
                 key={photo.id}
                 type="button"
-                className={`lightbox-thumbnail ${index === selectedIndex ? 'active' : ''}`}
+                className={`lightbox-thumbnail ${index === safeIndex ? 'active' : ''}`}
                 onClick={() => setSelectedIndex(index)}
                 aria-label={t('viewPhoto', { number: index + 1 })}
               >
