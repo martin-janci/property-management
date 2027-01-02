@@ -1,0 +1,56 @@
+{
+  "generator": "dev-review",
+  "generated_at": "2027-01-02",
+  "segment_reviewed": "api-handlers",
+  "selection_reason": "oldest-unreviewed",
+  "experts_used": [
+    "rust",
+    "security"
+  ],
+  "findings_count": 3,
+  "signals": [
+    {
+      "id": "code-review-api-handlers-messaging-markread-swallow",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 2,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "backend/servers/api-server/src/routes/messaging.rs:595 \u2014 `let _ = repo.mark_thread_read_rls(rls.conn(), id, user_id).await;` in the GET thread-detail handler swallows the DB write Result with no logging. A transient DB error silently fails the mark-as-read side effect, so the unread badge persists for the user with no trace in logs.",
+        "This is the exact bare `let _ = ...await` anti-pattern the team is systematically removing elsewhere with log-or-propagate: see the documented removals at backend/servers/api-server/src/routes/auth/mod.rs:1321 (refresh revoke), routes/ai/workflows.rs:944 (workflow update), and routes/admin/mfa/mod.rs:192 (audit record). messaging.rs:595 was missed by that sweep.",
+        "Minimal fix consistent with repo convention: keep it non-fatal but `if let Err(e) = ... { tracing::warn!(error = %e, thread_id = %id, \"failed to mark thread read\"); }`."
+      ],
+      "expert": "rust"
+    },
+    {
+      "id": "code-review-api-handlers-onboarding-starttour-swallow",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "backend/servers/api-server/src/routes/onboarding.rs:455 \u2014 `let _ = state.onboarding_repo.start_tour(user_id, &tour_id).await;` (comment: \"Ensure progress record exists\") discards the write Result before calling skip_tour. A genuine DB error on start_tour is swallowed; only because the following skip_tour() is error-checked does the handler not fully mask it. Same bare `let _ =` smell as messaging.rs:595 and the auth/workflows/mfa removals \u2014 at minimum it should log the error rather than drop it.",
+        "Lower severity than the messaging case because skip_tour() immediately after is `.map_err(...)?` + `.ok_or(404)?`, so a hard DB failure still surfaces on the next line."
+      ],
+      "expert": "rust"
+    },
+    {
+      "id": "code-review-api-handlers-webhook-logs-no-org-check",
+      "type": "code-review-finding",
+      "source": "rotating-expert-review",
+      "segment": "api-handlers",
+      "score_delta": 1,
+      "confidence": "medium",
+      "candidate_vector": "bug",
+      "evidence": [
+        "backend/servers/api-server/src/routes/integrations/webhook/subscriptions.rs:690 (list_webhook_logs) and :738 (get_webhook_stats) take a subscription id from the path and query by it WITHOUT the explicit `verify_org_access(&state, rls.user_id(), ...)` defense-in-depth check that all four sibling by-id handlers apply (get :244, update :307, delete :384, test :473). They rely solely on FORCE-RLS scoping.",
+        "Reachability today is low: the whole subscriptions module is marked UNMOUNTED (PAP-122) \u2014 see routes/integrations/webhook.rs:5 and the ROADMAP(PAP-122) remount note at webhook.rs:51. Flagged so the inconsistency is fixed before/at remount, not shipped as a cross-tenant defense-in-depth gap on webhook delivery logs (which can contain payloads/URLs). Confidence capped at medium \u2014 not production-reachable while unmounted."
+      ],
+      "expert": "security"
+    }
+  ]
+}
